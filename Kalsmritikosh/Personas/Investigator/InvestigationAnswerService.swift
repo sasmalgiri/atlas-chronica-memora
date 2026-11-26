@@ -274,6 +274,8 @@ public actor InvestigationAnswerService {
             }
             return CaseReader.subjectChecklist(question: question, answer: answer, shownQuotes: shown, records: pictureRecords, number: number)
         }
+        // Difference classifier (FAIR6): the second look gets the answer's differing statements with their kind.
+        path.differences = { merged in CaseReader.differenceChecklist(reply: merged, documents: documents) }
         var written: VerifiedAnswer
         do {
             let clearance = prepared.clearance, ttl = plan.questionTTL

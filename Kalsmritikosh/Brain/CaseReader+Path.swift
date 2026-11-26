@@ -151,8 +151,10 @@ extension CaseReader {
     /// same verifier). Empty: the task is as before.
     /// Accuracy F3 (FAIR3 root cause, 2026-11-25): `checklist` — the picture records about the names of the question or the
     /// answer that no shown claim cites (`subjectChecklist`); the second look must address each or say why not.
+    /// Difference classifier (FAIR6): `differences` — the answer's statements from different documents that differ, each pair
+    /// with the kind of difference the app read mechanically (`differenceChecklist`); the second look says which kind each is.
     public static func secondLookSuffix(_ question: String, answer: String, dropped: [VerifiedAnswerComposer.DroppedClaim] = [],
-                                        checklist: [String] = []) -> String {
+                                        checklist: [String] = [], differences: [String] = []) -> String {
         var s = """
         Task: a check of an answer already given (its statements were checked against the documents). Question: \(question)
         Answer given: \(answer.prefix(2_000))
@@ -169,6 +171,9 @@ extension CaseReader {
         if !checklist.isEmpty {
             s += "\n" + checklistLead + "\n" + checklist.joined(separator: "\n") + "\n"
         }
+        if !differences.isEmpty {
+            s += "\n" + differencesLead + "\n" + differences.joined(separator: "\n") + "\n"
+        }
         s += """
 
         Using ONLY the documents above (and the briefing as a pointer), list statements that CONTRADICT this answer, or \
@@ -180,6 +185,39 @@ extension CaseReader {
         Reply with JSON only: {"status": "answered", "addresses_question": "yes", "why": "...", "claims": [{"text": "...", "quote": "...", "passage": 1}], "answer": "..."}
         """
         return s
+    }
+
+    /// Difference classifier — the heading over the answer's differing statements in the second look's task.
+    static let differencesLead = "Statements of the answer that differ between documents, with the kind of difference the app read " +
+        "mechanically. " + DifferenceClassifier.instruction + " If the answer calls one of these a conflict and the app reads rounding " +
+        "or scope, say so in \"why\" and give the claims that show it:"
+    static let maxDifferences = 8
+
+    /// Difference classifier (FAIR6 design gap) — pairs of the reply's VERIFIED claims from different documents that state
+    /// different figures or dates about a shared name word, each with the kind of difference (`DifferenceClassifier`). At most
+    /// `maxDifferences`; exact matching only.
+    public static func differenceChecklist(reply: String, documents: [Document]) -> [String] {
+        guard let parsed = VerifiedAnswerComposer.parse(reply) else { return [] }
+        let claims = VerifiedAnswerComposer.verify(parsed, passages: passages(documents), question: "", person: nil).verified
+        func words(_ t: String) -> Set<String> {
+            Set(t.split(whereSeparator: { !$0.isLetter }).filter { $0.count >= 4 && ($0.first?.isUppercase ?? false) }.map { $0.lowercased() })
+                .subtracting(["january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
+                              "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "document", "release"])
+        }
+        var out: [String] = []
+        for (i, x) in claims.enumerated() {
+            for y in claims.dropFirst(i + 1) where out.count < maxDifferences {
+                guard x.passage != y.passage, x.passage >= 1, y.passage >= 1, x.passage <= documents.count, y.passage <= documents.count else { continue }
+                let tx = x.text + " " + x.quote, ty = y.text + " " + y.quote
+                guard !words(tx).isDisjoint(with: words(ty)), DifferenceClassifier.differ(x.quote, y.quote) else { continue }
+                let dx = documents[x.passage - 1], dy = documents[y.passage - 1]
+                let kind = DifferenceClassifier.classify(
+                    DifferenceClassifier.Statement(text: x.quote, document: x.passage, documentText: dx.text, fileName: dx.fileName),
+                    DifferenceClassifier.Statement(text: y.quote, document: y.passage, documentText: dy.text, fileName: dy.fileName))
+                out.append("- [Document \(x.passage)] \u{201C}\(x.quote.prefix(160))\u{201D} vs [Document \(y.passage)] \u{201C}\(y.quote.prefix(160))\u{201D}: " + kind.line)
+            }
+        }
+        return out
     }
 
     /// Accuracy F3 — the heading over the subject checklist in the second look's task.
@@ -363,6 +401,8 @@ extension CaseReader {
         public var taskNotes: [String] = []
         /// Accuracy F3 — (merged reply, verified answer text) → the subject checklist for the second look. nil = none.
         public var checklist: (@Sendable (String, String) -> [String])?
+        /// Difference classifier (FAIR6) — the merged reply → its verified statements that differ, with their kind. nil = none.
+        public var differences: (@Sendable (String) -> [String])?
         public init(tools: (@Sendable ([ToolRequest]) async -> String)? = nil, concurrency: Int = 2, toolRounds: Int = 2, secondLook: Bool = true,
                     caseID: UUID? = nil, agent: CaseAgentTools? = nil, tokenCeiling: Int? = nil,
                     verifiedAnswer: (@Sendable (String) -> String?)? = nil) {
@@ -473,7 +513,8 @@ extension CaseReader {
             answer = parsed.answer ?? (parsed.claims ?? []).compactMap(\.text).joined(separator: " ")
         }
         let lookTask = Self.secondLookSuffix(question, answer: answer, dropped: context.droppedClaims?(merged) ?? [],
-                                             checklist: context.checklist?(merged, answer) ?? [])
+                                             checklist: context.checklist?(merged, answer) ?? [],
+                                             differences: context.differences?(merged) ?? [])
         let looks = try await AdaptiveConcurrency.map(Array(parts.indices), cap: context.concurrency, start: start) { i in
             try await Self.keptOrRead(store: store, caseID: caseID, prefix: parts[i], task: lookTask, part: i) {
                 try await send(parts[i], lookTask)

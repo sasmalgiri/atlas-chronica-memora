@@ -156,7 +156,13 @@ public nonisolated struct CaseLedgerBriefing: Sendable, Equatable {
             counts[title] = (shown.count, lines.count - shown.count)
             out.append("## " + title)
             // Accuracy D6: a discrepancy line is already fitted (its descriptions shortened); it is never cut.
-            out.append(contentsOf: shown.map { title == Self.discrepancyTitle ? $0 : clip($0) })
+            // A continuation line ("  kind of difference …") is clipped on its own, so it is never cut off by the line above.
+            out.append(contentsOf: shown.map { entry in
+                entry.split(separator: "\n", omittingEmptySubsequences: false).enumerated().map { i, l in
+                    i == 0 ? (title == Self.discrepancyTitle ? String(l) : clip(String(l)))
+                        : "  " + clip(l.trimmingCharacters(in: .whitespaces), to: lineLength - 2)
+                }.joined(separator: "\n")
+            })
             if lines.count > shown.count { out.append("(\(lines.count - shown.count) more not listed here; they are in the documents.)") }
         }
         let records = m.aiRecords.filter { $0.origin == "picture" }
@@ -197,19 +203,22 @@ public nonisolated struct CaseLedgerBriefing: Sendable, Equatable {
                 guard q.count > 100 else { return q }
                 return String(q.prefix(100)).split(separator: " ").dropLast().joined(separator: " ") + "…"
             }
-            // Accuracy G5: two figures that differ only by rounding at their stated precision are said so (exact).
-            let rounding = CaseAgent.roundingNote(between: r.quote ?? "", and: r.quoteB ?? "").map { " (app, exact: " + $0 + ")" } ?? ""
-            return "- \(r.text): \u{201C}\(cut(r.quote))\u{201D} \(a) / \u{201C}\(cut(r.quoteB))\u{201D} \(b)" + rounding
+            // Accuracy G5 + difference classifier (FAIR6): the kind of difference the two quotes show (rounding, scope, corrected
+            // or superseded, or genuine), exact and mechanical, on its own line under the conflict.
+            let kind = Self.kindLine(r.quote ?? "", r.document, r.quoteB ?? "", r.documentB ?? r.document, m: m, number: number)
+            return "- \(r.text): \u{201C}\(cut(r.quote))\u{201D} \(a) / \u{201C}\(cut(r.quoteB))\u{201D} \(b)" + kind
         }
         conflicts += m.contradictions.compactMap { c in
             guard c.foundByAI, let a = tag(c.sourceA) else { return nil }
             let b = c.sourceB.flatMap { tag($0) }.map { " vs " + $0 } ?? ""
-            let rounding = CaseAgent.roundingNote(between: c.claimA, and: c.claimB).map { " (app, exact: " + $0 + ")" } ?? ""
-            return "- \(c.description): \"\(c.claimA)\" / \"\(c.claimB)\" \(a)\(b)" + rounding
+            let kind = Self.kindLine(c.claimA, c.sourceA, c.claimB, c.sourceB ?? c.sourceA, m: m, number: number)
+            return "- \(c.description): \"\(c.claimA)\" / \"\(c.claimB)\" \(a)\(b)" + kind
         }
         section("Conflicts " + checked, conflicts)
         // Accuracy F4 (FAIR3 root cause, 2026-11-25): exact cross-document mismatches the app found, for the AI to judge.
-        section(Self.discrepancyTitle, Self.discrepancies(texts: m.documentTexts, number: number, records: records))
+        section(Self.discrepancyTitle, Self.discrepancyItems(texts: m.documentTexts, number: number, records: records).map { item in
+            item.line + (item.kind.map { "\n  " + $0 } ?? "")
+        })
         section("Hypotheses (the AI's own, NOT findings; their quotes checked)", of(.hypothesis).map { r in
             let t = tag(r.document).map { " " + $0 } ?? ""
             return "- \(r.text) (\(r.supporting.count) quote\(r.supporting.count == 1 ? "" : "s") for, \(r.against.count) against)\(t)"
@@ -289,6 +298,14 @@ public nonisolated struct CaseLedgerBriefing: Sendable, Equatable {
         """
         return CaseLedgerBriefing(text: head + "\n" + out.joined(separator: "\n") + "\n=== End of the case briefing ===",
                                   lineCounts: counts.mapValues { (shown: $0.0, more: $0.1) })
+    }
+
+    /// Difference classifier (FAIR6) — the continuation line under a conflict: "\n  kind of difference (app, mechanical): …".
+    static func kindLine(_ a: String, _ docA: UUID?, _ b: String, _ docB: UUID?, m: Material, number: [UUID: Int]) -> String {
+        func statement(_ text: String, _ doc: UUID?) -> DifferenceClassifier.Statement {
+            DifferenceClassifier.Statement(text: text, document: doc.flatMap { number[$0] }, documentText: doc.flatMap { m.documentTexts[$0] })
+        }
+        return "\n  " + DifferenceClassifier.classify(statement(a, docA), statement(b, docB)).line
     }
 
     /// The briefing before AI-45 (retired path: RetiredPaths .ruleBriefingFacts on).
@@ -444,6 +461,8 @@ extension CaseLedgerBriefing {
         let document: Int
         let day: VerifiedAnswerComposer.Day
         let amounts: Set<Double>
+        /// The document line the mention is written in.
+        var line: String = ""
     }
 
     /// Amounts written in a line as money ("$180,000", "180,000.00", "180000.00", "€ 500.000,00" via CaseAgent), dates removed
@@ -502,7 +521,19 @@ extension CaseLedgerBriefing {
     /// same date and different amounts; each with its documents and where each date falls next to the nearest dated money
     /// record of the AI's picture (other than the key's own). Exact text matching only; never stated as a conclusion.
     static func discrepancies(texts: [UUID: String], number: [UUID: Int], records: [CaseAIRecord]) -> [String] {
+        discrepancyItems(texts: texts, number: number, records: records).map(\.line)
+    }
+
+    /// The discrepancy lines, each with the kind of difference its two documents' lines show (difference classifier, FAIR6).
+    static func discrepancyItems(texts: [UUID: String], number: [UUID: Int], records: [CaseAIRecord]) -> [(line: String, kind: String?)] {
         guard texts.count >= 2 else { return [] }
+        let idByNumber = Dictionary(number.map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        func kind(_ x: KeyedMention, _ y: KeyedMention) -> String {
+            func statement(_ k: KeyedMention) -> DifferenceClassifier.Statement {
+                DifferenceClassifier.Statement(text: k.line, document: k.document, documentText: idByNumber[k.document].flatMap { texts[$0] })
+            }
+            return DifferenceClassifier.classify(statement(x), statement(y)).line
+        }
         var mentions: [KeyedMention] = []
         for (id, text) in texts.sorted(by: { (number[$0.key] ?? 0) < (number[$1.key] ?? 0) }) {
             guard let n = number[id] else { continue }
@@ -531,7 +562,7 @@ extension CaseLedgerBriefing {
                     }
                 }
                 if ids.isEmpty { for a in amounts where a >= 1_000 { for w in nameWords(line) { keys.append(("amt:\(a)|\(w)", "\(Self.amountText(a)) with \u{201C}\(w)\u{201D}")) } } }
-                for (k, label) in keys { mentions.append(KeyedMention(key: k, label: label, document: n, day: day, amounts: amounts)) }
+                for (k, label) in keys { mentions.append(KeyedMention(key: k, label: label, document: n, day: day, amounts: amounts, line: line)) }
             }
         }
         // Dated money records (the AI's picture) for "where each date falls".
@@ -540,7 +571,7 @@ extension CaseLedgerBriefing {
                   let d = VerifiedAnswerComposer.values(in: r.dateText ?? "").dates.first, d.day != nil else { return nil }
             return (DateOrder.resolved(d, dayFirst: r.document.flatMap { texts[$0] }.flatMap(DateOrder.dayFirst)), r)
         }
-        var out: [(key: String, line: String, docs: Set<Int>)] = []
+        var out: [(key: String, line: String, docs: Set<Int>, kind: String?)] = []
         for (key, group) in Dictionary(grouping: mentions, by: \.key).sorted(by: { $0.key < $1.key }) {
             guard Set(group.map(\.document)).count >= 2 else { continue }
             // Distinct dates (a missing year matches any year).
@@ -593,25 +624,32 @@ extension CaseLedgerBriefing {
                 }
                 var line = composed(describing: 90)
                 for limit in [60, 40, 24, 0] where line.count > lineLength { line = composed(describing: limit) }
-                out.append((key, line, Set(group.map(\.document))))
+                // The kind: the first two mentions in different documents on days that do not agree.
+                let pair = group.lazy.flatMap { x in group.lazy.map { (x, $0) } }.first { x, y in
+                    x.document < y.document && !agree([x.day], [y.day])
+                }
+                out.append((key, line, Set(group.map(\.document)), pair.map { kind($0.0, $0.1) }))
             } else if key.hasPrefix("ref:"), let c = clusters.first {
                 // Same reference, same date, amounts that share nothing across documents.
                 let byDoc = Dictionary(grouping: group, by: \.document).mapValues { $0.reduce(Set<Double>()) { $0.union($1.amounts) } }.filter { !$0.value.isEmpty }
                 let sets = Array(byDoc.values)
                 guard sets.count >= 2, sets.indices.contains(where: { i in sets.indices.contains { j in j > i && sets[i].isDisjoint(with: sets[j]) } }) else { continue }
                 let parts = byDoc.keys.sorted().map { d in (byDoc[d] ?? []).sorted().map(Self.amountText).joined(separator: ", ") + " in [D\(d)]" }
-                out.append((key, "- \(label): same date (\(show(c.day))), different amounts — " + parts.joined(separator: "; "), Set(byDoc.keys)))
+                let docsSorted = byDoc.keys.sorted()
+                let pair = docsSorted.count >= 2 ? (group.first { $0.document == docsSorted[0] }, group.first { $0.document == docsSorted[1] }) : (nil, nil)
+                let k: String? = pair.0.flatMap { x in pair.1.map { kind(x, $0) } }
+                out.append((key, "- \(label): same date (\(show(c.day))), different amounts — " + parts.joined(separator: "; "), Set(byDoc.keys), k))
             }
         }
         // An amount-with-name line whose documents a reference line already covers adds nothing.
         let refDocs = out.filter { $0.key.hasPrefix("ref:") }.map(\.docs)
         let kept = out.filter { o in !(o.key.hasPrefix("amt:") && refDocs.contains { o.docs.isSubset(of: $0) }) }
         // One amount-with-name mismatch per document set and dates (the same rows matched through several name words).
-        var seen = Set<String>(), lines: [String] = []
+        var seen = Set<String>(), lines: [(line: String, kind: String?)] = []
         for o in kept {
             let sig = o.key.hasPrefix("amt:") ? (o.key.split(separator: "|").first.map(String.init) ?? o.key) + o.docs.sorted().map(String.init).joined(separator: ",") : o.key
             guard seen.insert(sig).inserted else { continue }
-            lines.append(o.line)
+            lines.append((o.line, o.kind))
         }
         return Array(lines.prefix(maxDiscrepancies))
     }

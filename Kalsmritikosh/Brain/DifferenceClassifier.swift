@@ -1,0 +1,289 @@
+//
+//  DifferenceClassifier.swift
+//  Kalsmritikosh
+//
+//  Difference classifier (FAIR6 design gap behind most reader errors, owner 2026-11-26). For any comparison the agent
+//  makes — the compare tool, the conflicts and cross-document discrepancies of the case picture, the statements of an
+//  answer that differ — the app states, exactly and mechanically, which KIND of difference two statements show:
+//    (a) rounding — they differ only within the precision each is stated to (or one is a bound the other satisfies);
+//    (b) scope — a different period, date range, set of items, currency or units, per-unit vs total, cumulative vs
+//        per-period, or each as of its own document's date;
+//    (c) corrected / superseded — a later document from the same source restates it;
+//    (d) otherwise a genuine difference — the AI judges.
+//  Nothing here understands the case: each kind rests on exact figures, dates, years and fixed marker words, and the
+//  reason names them. The AI says which kind each difference is; the app never decides what a difference means.
+//
+
+import Foundation
+
+public nonisolated enum DifferenceClassifier {
+    public enum Kind: String, Sendable, Equatable, CaseIterable {
+        case rounding, scope, corrected, genuine
+
+        public var label: String {
+            switch self {
+            case .rounding: return "rounding"
+            case .scope: return "scope"
+            case .corrected: return "corrected or superseded"
+            case .genuine: return "a genuine difference"
+            }
+        }
+    }
+
+    /// One statement: its text (a quote or a figure as written), and — when known — its document's number, text and file
+    /// name (for the document's own date and its source).
+    public struct Statement: Sendable, Equatable {
+        public let text: String
+        public let document: Int?
+        public let documentText: String?
+        public let fileName: String?
+        /// The figure compared, when the statement is the line around one figure (the compare tool): rounding, currency and
+        /// units are read from it alone, the period and marker words from the whole line.
+        public var figure: String? = nil
+        public init(text: String, document: Int? = nil, documentText: String? = nil, fileName: String? = nil, figure: String? = nil) {
+            self.text = text; self.document = document; self.documentText = documentText; self.fileName = fileName; self.figure = figure
+        }
+        var values: String { figure ?? text }
+    }
+
+    public struct Result: Sendable, Equatable {
+        public let kind: Kind
+        public let reason: String
+        /// "kind of difference (app, mechanical): scope — different periods (2018; 2019)".
+        public var line: String { Self.lead + " " + kind.label + " — " + reason }
+        public static let lead = "kind of difference (app, mechanical):"
+    }
+
+    /// The instruction the question task and the second look carry.
+    public static let instruction = "For each difference between statements or documents, say which kind it is — rounding (only within the "
+        + "stated precision), scope (a different period, date range, set of items, currency or units, per-unit vs total, cumulative vs "
+        + "per-period, or each as of its own date), corrected or superseded (a later document from the same source restates it), or a "
+        + "genuine difference; the app's compare tool and the \u{201C}kind of difference\u{201D} notes give the kind mechanically. Never call "
+        + "a rounding or scope difference a conflict."
+
+    // MARK: - Classifying
+
+    public static func classify(_ a: Statement, _ b: Statement) -> Result {
+        if let r = rounding(a.values, b.values) { return r }
+        if let r = scope(a, b) { return r }
+        if let r = corrected(a, b) { return r }
+        let what = differingValues(a.values, b.values)
+        return Result(kind: .genuine, reason: (what.isEmpty ? "the wording differs" : what)
+                      + "; no rounding, scope or later correction explains it mechanically — judge what each document says")
+    }
+
+    // MARK: (a) rounding
+
+    /// Every figure of one statement that the other does not state exactly is within rounding of one of the other's (or
+    /// within the other's bound), and no date differs.
+    static func rounding(_ a: String, _ b: String) -> Result? {
+        let xs = CaseAgent.figures(in: a), ys = CaseAgent.figures(in: b)
+        guard !xs.isEmpty, !ys.isEmpty else { return nil }
+        let xv = Set(xs.map(\.value)), yv = Set(ys.map(\.value))
+        let dx = xs.filter { !yv.contains($0.value) }, dy = ys.filter { !xv.contains($0.value) }
+        guard !dx.isEmpty || !dy.isEmpty, !datesDiffer(a, b) else { return nil }
+        var notes: [String] = []
+        func explained(_ f: CaseAgent.StatedFigure, by others: [CaseAgent.StatedFigure]) -> Bool {
+            for o in others {
+                if let note = CaseAgent.roundingNote(f, o) { notes.append("\u{201C}\(f.text)\u{201D} vs \u{201C}\(o.text)\u{201D}: " + note); return true }
+                if let note = withinBound(f, o) ?? withinBound(o, f) { notes.append(note); return true }
+            }
+            return false
+        }
+        guard dx.allSatisfy({ explained($0, by: dy.isEmpty ? ys : dy) }), dy.allSatisfy({ explained($0, by: dx.isEmpty ? xs : dx) }) else { return nil }
+        var seen = Set<String>()
+        let shown = notes.filter { seen.insert($0).inserted }
+        return Result(kind: .rounding, reason: shown.first ?? "")
+    }
+
+    /// "“more than $35,000” is a bound and “$35,170.60” is within it" — `bound` a bound, `other` an exact figure inside it.
+    static func withinBound(_ bound: CaseAgent.StatedFigure, _ other: CaseAgent.StatedFigure) -> String? {
+        // Two bounds ("more than $100 million", "more than $120 million") are two different statements, never rounding.
+        guard let kind = bound.bound, other.bound == nil, !CaseAgent.differentCurrencies(bound, other),
+              !CaseAgent.incomparableMeasures(bound, other) else { return nil }
+        let inside = (kind == "more" && other.value > bound.value) || (kind == "less" && other.value < bound.value)
+        guard inside else { return nil }
+        return "\u{201C}\(bound.text)\u{201D} is a bound and \u{201C}\(other.text)\u{201D} is within it"
+    }
+
+    // MARK: (b) scope
+
+    static func scope(_ a: Statement, _ b: Statement) -> Result? {
+        let xs = CaseAgent.figures(in: a.values), ys = CaseAgent.figures(in: b.values)
+        // Currency and units: every pair of figures that differ is in different currencies / units.
+        if !xs.isEmpty, !ys.isEmpty {
+            let pairs = xs.flatMap { x in ys.compactMap { y in x.value == y.value ? nil : (x, y) } }
+            if !pairs.isEmpty, pairs.allSatisfy({ CaseAgent.differentCurrencies($0.0, $0.1) }) {
+                return Result(kind: .scope, reason: "different currencies (" + CaseAgent.currencyText(xs[0]) + "; " + CaseAgent.currencyText(ys[0])
+                              + "), never compared as one amount")
+            }
+            if !pairs.isEmpty, pairs.allSatisfy({ CaseAgent.incomparableMeasures($0.0, $0.1) || differentMeasures($0.0, $0.1) }) {
+                return Result(kind: .scope, reason: "different units (" + (xs[0].measure ?? "a number") + "; " + (ys[0].measure ?? "a number") + ")")
+            }
+        }
+        // A period or date range each states, with no year in common.
+        let pa = periods(a.text), pb = periods(b.text)
+        if !pa.isEmpty, !pb.isEmpty, pa.isDisjoint(with: pb) {
+            return Result(kind: .scope, reason: "different periods (" + yearsText(pa) + "; " + yearsText(pb) + ")")
+        }
+        if let ra = range(a.text), let rb = range(b.text), ra != rb {
+            return Result(kind: .scope, reason: "different date ranges (\u{201C}\(ra)\u{201D}; \u{201C}\(rb)\u{201D})")
+        }
+        // Per-unit vs total; cumulative vs per-period.
+        let perA = matches(perUnit, a.text), perB = matches(perUnit, b.text)
+        if perA != perB {
+            return Result(kind: .scope, reason: "per-unit vs total (" + (perA ? "the first" : "the second") + " is per unit or per period: \u{201C}"
+                          + (marker(perUnit, perA ? a.text : b.text) ?? "") + "\u{201D})")
+        }
+        let cumA = matches(cumulative, a.text), cumB = matches(cumulative, b.text)
+        if cumA != cumB {
+            return Result(kind: .scope, reason: "cumulative vs per-period (" + (cumA ? "the first" : "the second") + " is a running total: \u{201C}"
+                          + (marker(cumulative, cumA ? a.text : b.text) ?? "") + "\u{201D})")
+        }
+        // Different sets of named people or companies (each statement names two or more): one list inside the other.
+        let na = Set(VerifiedAnswerComposer.names(in: a.text).map(surnameKey)), nb = Set(VerifiedAnswerComposer.names(in: b.text).map(surnameKey))
+        if na.count >= 2, nb.count >= 2, na != nb {
+            if na.isSubset(of: nb) || nb.isSubset(of: na) {
+                let extra = na.isSubset(of: nb) ? nb.subtracting(na) : na.subtracting(nb)
+                return Result(kind: .scope, reason: "different sets of items — " + (na.isSubset(of: nb) ? "the second" : "the first")
+                              + " also names " + extra.sorted().prefix(4).joined(separator: ", "))
+            }
+        }
+        // Each as of its own document's date: the documents are dated differently and one speaks of "today", "to date" ….
+        if let da = ownDate(a), let db = ownDate(b), da != db, matches(asOf, a.text) || matches(asOf, b.text) {
+            return Result(kind: .scope, reason: "each as of its own document's date (" + da + "; " + db + "; \u{201C}"
+                          + (marker(asOf, a.text) ?? marker(asOf, b.text) ?? "") + "\u{201D})")
+        }
+        return nil
+    }
+
+    /// Two figures that name different unit words ("knots", "boxes").
+    static func differentMeasures(_ x: CaseAgent.StatedFigure, _ y: CaseAgent.StatedFigure) -> Bool {
+        guard let a = x.measure, let b = y.measure else { return false }
+        return a != b
+    }
+
+    static let perUnit = #"(?i)(?<![\p{L}])(?:per\s+(?:unit|item|piece|month|year|annum|day|week|share|person|head|kit|claim|victim|patient|employee|hour)|each|apiece|a\s+(?:month|year|week|day)|monthly|annual(?:ly)?|weekly|daily|hourly)(?![\p{L}])|/(?:month|year|day|week|unit|hour)\b"#
+    static let cumulative = #"(?i)(?<![\p{L}])(?:to date|so far|thus far|cumulative(?:ly)?|running total|in total|all told|altogether|overall|since (?:19|20)\d{2}|since (?:the )?(?:start|beginning)|in all)(?![\p{L}])"#
+    static let asOf = #"(?i)(?<![\p{L}])(?:today|yesterday|to date|so far|currently|now|as of|this week|this month|this year|at present|to this point)(?![\p{L}])"#
+    static let correction = #"(?i)(?<![\p{L}])(?:correct(?:s|ed|ion|ing)?|amend(?:s|ed|ment)?|revis(?:e|es|ed|ion)|updat(?:e|es|ed)|restat(?:e|es|ed|ement)|supersed(?:e|es|ed)|replac(?:e|es|ed)|erratum|errata|previously (?:reported|stated|announced)|earlier (?:reported|stated|release)|instead of)(?![\p{L}])"#
+
+    static func matches(_ pattern: String, _ text: String) -> Bool { text.range(of: pattern, options: .regularExpression) != nil }
+    static func marker(_ pattern: String, _ text: String) -> String? { text.range(of: pattern, options: .regularExpression).map { String(text[$0]) } }
+
+    /// The years a statement's own period names: years written alone or in its dates, a range's years in full ("2016–2018",
+    /// "between 2016 and 2018", "from March 2016 to May 2018").
+    static func periods(_ text: String) -> Set<Int> {
+        var out = Set<Int>()
+        for d in VerifiedAnswerComposer.values(in: text).dates { if let y = d.year { out.insert(y) } }
+        let ns = text as NSString
+        if let re = try? NSRegularExpression(pattern: #"(?<![\d.,$€£₹])((?:19|20)\d{2})(?![\d,.]\d|\d)"#) {
+            for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) { if let y = Int(ns.substring(with: m.range(at: 1))) { out.insert(y) } }
+        }
+        if let r = range(text), let years = VerifiedAnswerComposer.labelYears(r), years.count == 2, let lo = years.first, let hi = years.last, hi - lo <= 30 {
+            for y in lo...hi { out.insert(y) }
+        }
+        return out
+    }
+
+    /// A date range the statement writes ("between 2016 and 2018", "from March 2016 to May 2018", "2016–2018"), or nil.
+    static func range(_ text: String) -> String? {
+        let month = VerifiedAnswerComposer.monthAlternation
+        let point = #"(?:(?:\d{1,2}\s+)?(?:"# + month + #"\s+)?(?:\d{1,2},?\s+)?(?:19|20)\d{2})"#
+        let pattern = #"(?i)(?:between\s+"# + point + #"\s+and\s+"# + point + #"|from\s+"# + point + #"\s+(?:to|until|through|till)\s+"# + point
+            + #"|(?<!\d)(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|\d{2})(?!\d))"#
+        return text.range(of: pattern, options: .regularExpression).map { String(text[$0]) }
+    }
+
+    static func yearsText(_ years: Set<Int>) -> String {
+        let s = years.sorted()
+        guard let lo = s.first, let hi = s.last else { return "" }
+        return s.count > 2 && hi - lo + 1 == s.count ? "\(lo)–\(hi)" : s.map(String.init).joined(separator: ", ")
+    }
+
+    static func surnameKey(_ name: String) -> String {
+        (name.split(separator: " ").last.map(String.init) ?? name).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+
+    // MARK: (c) corrected / superseded
+
+    static func corrected(_ a: Statement, _ b: Statement) -> Result? {
+        guard let da = ownDay(a), let db = ownDay(b), da != db, sameSource(a, b) else { return nil }
+        let (later, laterDate) = before(da, db) ? (b, db) : (a, da)
+        let laterText = later.text + "\n" + (later.documentText ?? "")
+        let tag = later.document.map { " [D\($0)]" } ?? ""
+        if let word = marker(correction, laterText) {
+            return Result(kind: .corrected, reason: "the later document\(tag) (\(show(laterDate))), from the same source, restates it and says \u{201C}\(word)\u{201D}")
+        }
+        return Result(kind: .corrected, reason: "the later document\(tag) (\(show(laterDate))), from the same source, restates it (superseded; "
+                      + "it does not say why the figure changed)")
+    }
+
+    typealias Day = VerifiedAnswerComposer.Day
+
+    static func ownDay(_ s: Statement) -> Day? {
+        guard s.documentText != nil || s.fileName != nil else { return nil }
+        let own = VerifiedAnswerComposer.documentDates(passage: s.documentText ?? "", fileName: s.fileName)
+        return own.dates.first { $0.year != nil }
+    }
+    static func ownDate(_ s: Statement) -> String? { ownDay(s).map(show) }
+    static func show(_ d: Day) -> String { DateOrder.show(d) }
+    static func before(_ a: Day, _ b: Day) -> Bool {
+        (a.year ?? 0, a.month, a.day ?? 0) < (b.year ?? 0, b.month, b.day ?? 0)
+    }
+
+    /// The same source: the documents' file names name the same issuer (their letter words, dates, numbers and document
+    /// nouns aside), or their first header lines are the same.
+    static func sameSource(_ a: Statement, _ b: Statement) -> Bool {
+        func words(_ name: String?) -> Set<String> {
+            guard let name else { return [] }
+            let stem = (name as NSString).deletingPathExtension.lowercased()
+            let generic: Set<String> = ["release", "releases", "press", "news", "media", "statement", "doc", "document", "update", "final",
+                                        "the", "and", "of", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+                                        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december",
+                                        "txt", "pdf", "copy", "page"]
+            return Set(stem.split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count >= 2 && !generic.contains($0) })
+        }
+        let wa = words(a.fileName), wb = words(b.fileName)
+        if !wa.isEmpty, wa == wb { return true }
+        func head(_ t: String?) -> String {
+            let first = (t ?? "").split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
+            return first.lowercased().filter { $0.isLetter || $0 == " " }.trimmingCharacters(in: .whitespaces)
+        }
+        let ha = head(a.documentText), hb = head(b.documentText)
+        return ha.count >= 8 && ha == hb
+    }
+
+    // MARK: - What differs
+
+    static func datesDiffer(_ a: String, _ b: String) -> Bool {
+        let da = VerifiedAnswerComposer.values(in: a).dates.filter { $0.day != nil }
+        let db = VerifiedAnswerComposer.values(in: b).dates.filter { $0.day != nil }
+        guard !da.isEmpty, !db.isEmpty else { return false }
+        return !da.contains { x in db.contains { y in DateOrder.sameDay(x, y) } }
+    }
+
+    /// "“$100 million” vs “$120 million”" — the first figures (or dates) of each that the other does not state.
+    static func differingValues(_ a: String, _ b: String) -> String {
+        let xs = CaseAgent.figures(in: a), ys = CaseAgent.figures(in: b)
+        let xv = Set(xs.map(\.value)), yv = Set(ys.map(\.value))
+        if let x = xs.first(where: { !yv.contains($0.value) }), let y = ys.first(where: { !xv.contains($0.value) }) {
+            return "\u{201C}\(x.text)\u{201D} vs \u{201C}\(y.text)\u{201D}"
+        }
+        if datesDiffer(a, b), let x = VerifiedAnswerComposer.values(in: a).dates.first(where: { $0.day != nil }),
+           let y = VerifiedAnswerComposer.values(in: b).dates.first(where: { $0.day != nil }) {
+            return show(x) + " vs " + show(y)
+        }
+        return ""
+    }
+
+    /// Two statements state something different: a figure or a full date of each that the other does not state.
+    public static func differ(_ a: String, _ b: String) -> Bool {
+        let xs = CaseAgent.figures(in: a), ys = CaseAgent.figures(in: b)
+        if !xs.isEmpty, !ys.isEmpty {
+            let xv = Set(xs.map(\.value)), yv = Set(ys.map(\.value))
+            if xs.contains(where: { !yv.contains($0.value) }) && ys.contains(where: { !xv.contains($0.value) }) { return true }
+        }
+        return datesDiffer(a, b)
+    }
+}

@@ -563,7 +563,9 @@ public nonisolated enum CaseAgent {
             func g(_ i: Int) -> String? { m.range(at: i).location == NSNotFound ? nil : ns.substring(with: m.range(at: i)) }
             let before = original.substring(to: m.range.location)
             let afterText = original.substring(from: m.range.location + m.range.length)
-            let boundWord = before.range(of: boundBefore, options: .regularExpression).map { String(before[$0]).lowercased() }
+            // Difference classifier (FAIR6 sharma q1): "just over" / "just under" is a hedge (close to the figure), not a bound.
+            let justNear = before.range(of: #"(?i)(?<![\p{L}])just\s+(?:over|under|above|below)[\s\p{Sc}A-Z.]{0,6}$"#, options: .regularExpression) != nil
+            let boundWord = justNear ? nil : before.range(of: boundBefore, options: .regularExpression).map { String(before[$0]).lowercased() }
             let bound: String? = boundWord.map { w in
                 ["under", "below", "less", "fewer", "at most", "up to", "not more", "no more"].contains { w.hasPrefix($0) } ? "less" : "more"
             }
@@ -765,7 +767,8 @@ public nonisolated enum CaseAgent {
         "minus": ["INR 50,000"]} (each item an amount copied from a document, or a record id; the app reads the currency and \
         scale words such as million, lakh, crore and returns the exact total with every term) · \
         {"tool": "compare_dates", "a": "...", "b": "..."} · {"tool": "compare", "a": "about 170 knots", "b": "167 knots"} (two \
-        figures as written: the exact difference, and whether they differ only by rounding at the precision each is stated to) · \
+        figures as written, optionally "document_a": N and "document_b": M: the exact difference, whether they differ only by rounding \
+        at the precision each is stated to, and the kind of difference — rounding, scope, corrected or superseded, or genuine) · \
         {"tool": "count", "items": [...]} or {"tool": "count", "words": "..."}.
         """
         if write {
@@ -925,7 +928,12 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
                 let a = call.string("a") ?? call.strings("items").first ?? "", b = call.string("b") ?? call.strings("items").dropFirst().first ?? ""
                 let text = CaseAgent.compareFigures(a, b)
                 lock.withLock { if !arithmeticLines.contains(text) { arithmeticLines.append(text) } }
-                out.append(head + ": " + text)
+                // Difference classifier (FAIR6): which kind of difference the two figures show, from the line of the document
+                // each is written in (the AI says the kind; the app never decides what it means).
+                let kind = text.contains("are the same figure") ? "" : "\n" + DifferenceClassifier.classify(
+                    statement(for: a, document: call.int("document_a") ?? call.int("a_document")),
+                    statement(for: b, document: call.int("document_b") ?? call.int("b_document"))).line
+                out.append(head + ": " + text + kind)
             case "count": out.append(head + ": " + count(call))
             case "history", "passages", "shelf":
                 if let ledger { out.append(head + ": " + (await ledger([CaseReader.ToolRequest(tool: call.tool, arg: call.words)]))) }
@@ -1091,6 +1099,22 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
         var rounding = ""
         if p.count == 1, m.count == 1, let note = CaseAgent.sameQuantityRounding(p[0].term, m[0].term) { rounding = "\n" + note }
         return result.text + subtotals.map { "\n" + $0 }.joined() + rounding + "\n" + whereLines.joined(separator: "\n")
+    }
+
+    /// Difference classifier — a compared figure as a statement: the line of the document that writes it (the document the AI
+    /// names, else the ONE document that writes it verbatim), with that document; the figure alone when no single document
+    /// writes it.
+    func statement(for figure: String, document named: Int?) -> DifferenceClassifier.Statement {
+        let f = figure.trimmingCharacters(in: .whitespacesAndNewlines)
+        let holding = documents.indices.filter { documents[$0].text.contains(f) }
+        let index: Int?
+        if let n = named, n >= 1, n <= documents.count, documents[n - 1].text.contains(f) { index = n - 1 }
+        else { index = holding.count == 1 ? holding.first : nil }
+        guard let i = index, !f.isEmpty else { return DifferenceClassifier.Statement(text: figure, figure: figure) }
+        let text = documents[i].text
+        let line = text.split(whereSeparator: \.isNewline).first { $0.contains(f) }.map(String.init) ?? f
+        let sentence = line.count > 400 ? (ProceedingEventExtractor.rawSentences(of: line).first { $0.contains(f) } ?? f) : line
+        return DifferenceClassifier.Statement(text: sentence, document: i + 1, documentText: text, fileName: documents[i].fileName, figure: figure)
     }
 
     /// Accuracy D9 — the documents holding a sum term verbatim ("[D2]", "[D2, D5]"), its record, or "not found verbatim".
