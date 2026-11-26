@@ -303,6 +303,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // FAIR3 §8 item 1 (2026-11-25): the cited document's own date (file name, title and dateline) may be named in the
         // claim ("The 2014 release says …") without being in the quote.
         let own = documentDates(passage: passage, fileName: passages[n - 1].fileName)
+        // Accuracy D8: the quote's yearless months, completed with the document's own year.
+        let monthYears = completedMonths(quote: quote, passage: passage, documentDates: own)
         // F5: identifiers as whole tokens — allowed from the quote, the document's own name and header, any verified quote.
         let quoteKey = normalized(quote)
         let others = verified.filter { normalized($0.quote) != quoteKey }
@@ -329,7 +331,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // value of the claim, checked below); otherwise under 12 characters means nothing.
         if fragments.reduce(0, { $0 + $1.count }) < 12 {
             let c = values(in: claimText, role: .claim), q = values(in: quote)
-            let carries = !c.isEmpty && !q.isEmpty && valueMissing(claim: claimText, quote: quote, passage: passage, documentDates: own) == nil
+            let carries = !c.isEmpty && !q.isEmpty && valueMissing(claim: claimText, quote: quote, passage: passage, documentDates: own, monthYears: monthYears) == nil
             guard carries, fragments.reduce(0, { $0 + $1.count }) >= 3 else { return CheckResult(why: "quote too short") }
         }
         let body = normalized(passage)
@@ -343,7 +345,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let sameDocument = others.filter { o in
             o.passage == n || (o.passage >= 1 && o.passage <= passages.count && passages[o.passage - 1].objectID == passages[n - 1].objectID)
         }.map(\.quote)
-        let support = valueSupport(claim: claimText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument)
+        let support = valueSupport(claim: claimText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument,
+                                   monthYears: monthYears)
         if let missing = support.missing { return CheckResult(why: "\(missing) not in the quote") }
         // 3. The AI's own "about", when it gives one: that name is in the cited passage (`namesInPassage`).
         if let about = claim.about.map(collapsedSpaces), !about.isEmpty, !namesInPassage(about, passage) {
@@ -362,16 +365,16 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// The claim's values against its quote, then against the app's exact arithmetic over the quote's amounts, then against
     /// the verified quotes of the same document (the fewest needed). `missing` nil = backed; `notes` say what backed it.
     static func valueSupport(claim: String, quote: String, passage: String, documentDates own: DocumentDates?,
-                             siblings: [String]) -> (missing: String?, notes: [String]) {
-        guard let first = valueMissing(claim: claim, quote: quote, passage: passage, documentDates: own) else { return (nil, []) }
+                             siblings: [String], monthYears: [Day] = []) -> (missing: String?, notes: [String]) {
+        guard let first = valueMissing(claim: claim, quote: quote, passage: passage, documentDates: own, monthYears: monthYears) else { return (nil, []) }
         let arithmetic = quoteArithmetic(claim: claim, quote: quote)
         let withArithmetic = ([quote] + arithmetic.map(\.result)).joined(separator: "\n")
         var notes = arithmetic.map { quoteArithmeticLabel + ": " + $0.expression }
-        if valueMissing(claim: claim, quote: withArithmetic, passage: passage, documentDates: own) == nil { return (nil, notes) }
+        if valueMissing(claim: claim, quote: withArithmetic, passage: passage, documentDates: own, monthYears: monthYears) == nil { return (nil, notes) }
         guard !siblings.isEmpty else { return (first, []) }
         var used = siblings
         func backed(_ list: [String]) -> Bool {
-            valueMissing(claim: claim, quote: ([withArithmetic] + list).joined(separator: "\n"), passage: passage, documentDates: own) == nil
+            valueMissing(claim: claim, quote: ([withArithmetic] + list).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil
         }
         guard backed(used) else { return (first, []) }
         // The fewest same-document quotes needed: drop each one the claim does not need.
@@ -380,7 +383,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             if backed(without) { used = without }
         }
         // Arithmetic is shown only when it is still needed with those quotes.
-        if valueMissing(claim: claim, quote: ([quote] + used).joined(separator: "\n"), passage: passage, documentDates: own) == nil { notes = [] }
+        if valueMissing(claim: claim, quote: ([quote] + used).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil { notes = [] }
         return (nil, notes + used.map { sameDocumentLabel + ": " + ProceedingAnswerer.quote(String($0.prefix(300))) })
     }
 
@@ -1322,7 +1325,10 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// FAIR3 §8 item 1 (2026-11-25): with `documentDates` (the cited document's own dates, `documentDates(passage:fileName:)`),
     /// a date or a year of the claim that IS the document's own date or year ("The 2014 release says …", "the November 6,
     /// 2014 release") need not be in the quote. Every other date, amount and number still must.
-    static func valueMissing(claim: String, quote: String, passage: String, documentDates own: DocumentDates? = nil) -> String? {
+    /// Accuracy D8: `monthYears` — the yearless months of the quote completed with its document's year (`completedMonths`); a
+    /// claim's month and year (no day) matching one is backed.
+    static func valueMissing(claim: String, quote: String, passage: String, documentDates own: DocumentDates? = nil,
+                             monthYears: [Day] = []) -> String? {
         let c = values(in: claim, role: .claim), q = values(in: quote)
         // A swappable quote date's month is also one of its digits (either reading).
         let bag = q.numbers.union(q.money).union(q.dates.compactMap { $0.year.map(Double.init) }).union(q.dates.compactMap { $0.day.map(Double.init) })
@@ -1334,7 +1340,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 d.matches(qd) { y in qd.year == y || (qd.year == nil && passage.contains(String(y))) }
             }
             let ownDate = own?.dates.contains { od in d.matches(od) { y in od.year == y } } ?? false
-            if !ok && !ownDate { return "the date" }
+            let completed = d.day == nil && d.year != nil && monthYears.contains { m in d.matches(m) { y in m.year == y } }
+            if !ok && !ownDate && !completed { return "the date" }
         }
         for m in c.money where !q.money.contains(m) && !q.numbers.contains(m) { return "the amount" }
         for n in c.numbers where !bag.contains(n) {
@@ -1342,6 +1349,44 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             return "the number \(n == n.rounded() ? String(Int(n)) : String(n))"
         }
         return nil
+    }
+
+    /// Accuracy D8 (FAIR6 §6 item 2) — the months a quote writes without a day or a year ("expected to be sentenced in May"),
+    /// each completed with its document's year: the ONE own year of the document (file name or header), or — when the
+    /// document has no own date — the one year its text writes. Several candidate years, or none: nothing is completed, so a
+    /// month is never given a year the document does not fix ("May 2025" stays unbacked under a 2026 release). A month word
+    /// counts only capitalised ("May", "March", "Sept."), never the verb "may" or "march" (nor an all-capitals "MAY").
+    static func completedMonths(quote: String, passage: String, documentDates own: DocumentDates?) -> [Day] {
+        let ownYears = own?.years ?? []
+        let year: Int?
+        if ownYears.count == 1 { year = ownYears.first }
+        else if ownYears.isEmpty, own?.dates.isEmpty ?? true {
+            var written = Set<Int>()
+            let ns = passage as NSString
+            if let re = try? NSRegularExpression(pattern: #"(?<![\d.,])(?:19|20)\d{2}(?![\d,.]\d|\d)"#) {
+                for m in re.matches(in: passage, range: NSRange(location: 0, length: ns.length)) {
+                    if let y = Int(ns.substring(with: m.range)) { written.insert(y) }
+                }
+            }
+            year = written.count == 1 ? written.first : nil
+        } else { year = nil }
+        guard let year else { return [] }
+        // A capitalised month word with no day before or after it and no year after it.
+        let month = #"(?-i:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?))(?![\p{L}])\.?"#
+        let pattern = #"(?<![\p{L}\d])"# + month + #"(?!,?\s*\d)(?![-/.]\d)"#
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = quote as NSString
+        var out: [Day] = []
+        for m in re.matches(in: quote, range: NSRange(location: 0, length: ns.length)) {
+            let word = ns.substring(with: m.range(at: 1)).lowercased()
+            guard let n = monthNumbers[String(word.prefix(3))] else { continue }
+            // "3 May", "the 3rd of May", "03-May": a day before the month makes a date, not a bare month.
+            let before = ns.substring(to: m.range.location)
+            if before.range(of: #"\d(?:st|nd|rd|th)?(?:\s+of)?[\s\-/.]*$"#, options: .regularExpression) != nil { continue }
+            let d = Day(year: year, month: n, day: nil)
+            if !out.contains(d) { out.append(d) }
+        }
+        return out
     }
 
     /// The quiet note on an answer whose evidence-only reading did not answer the question.
@@ -1446,10 +1491,16 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let support = (claims.map(\.quote) + claims.map(\.text) + arithmetic).joined(separator: "\n")
         var own: DocumentDates?
         var ownTexts: [String] = []
+        var monthYears: [Day] = []
         for n in Set(claims.map(\.passage)).sorted() where n >= 1 && n <= passages.count {
             let d = documentDates(passage: passages[n - 1].text, fileName: passages[n - 1].fileName)
             own = DocumentDates(dates: (own?.dates ?? []) + d.dates, years: (own?.years ?? []).union(d.years))
             ownTexts += [d.header, d.name]
+            // Accuracy D8 (FAIR6 §6 item 2): a checked quote's yearless month, with ITS document's year ("May" in a 2026
+            // release backs the conclusion's "May 2026", never "May 2025").
+            for c in claims where c.passage == n {
+                for m in completedMonths(quote: c.quote, passage: passages[n - 1].text, documentDates: d) where !monthYears.contains(m) { monthYears.append(m) }
+            }
         }
         let citedNumbers = Set(claims.map(\.passage)).filter { $0 >= 1 && $0 <= passages.count }.sorted()
         let cited = citedNumbers.map { passages[$0 - 1].text }
@@ -1465,7 +1516,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         if let unknownID { return "the identifier \(unknownID) in it is not in any checked quote" }
         // Accuracy G4: a name with a digit ("4X", "3M", "7-Eleven") written in a checked quote or a cited document.
         let text = strippingNameTokens(idFree, sources: [support] + cited)
-        if let missing = valueMissing(claim: text, quote: support, passage: support, documentDates: own) {
+        if let missing = valueMissing(claim: text, quote: support, passage: support, documentDates: own, monthYears: monthYears) {
             return "\(missing) in it is not in any checked quote or the app's arithmetic"
         }
         if addressesAModel(conclusion) { return "it reads like an instruction" }
