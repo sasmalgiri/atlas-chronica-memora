@@ -916,9 +916,12 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// all of them close together — any case, punctuation, a middle initial or middle name, any order ("Bradley Kerr" ≈
     /// "BRADLEY J KERR", "Kerr, Bradley"). A different given name or surname never matches ("Brock Taylor" is not
     /// "Jonathan Taylor").
+    /// Names with particles (FAIR6 §9, 2026-11-26): particles are name tokens ("Juan del Cueto" needs "del" and "cueto"), and
+    /// one name written joined or split matches ("McDonald" ≈ "Mc Donald", "al-Rashid" ≈ "Al Rashid", "O'Brien" ≈ "OBrien").
     static func namesInPassage(_ about: String, _ passage: String) -> Bool {
         if collapsedSpaces(passage).range(of: about, options: [.caseInsensitive, .diacriticInsensitive]) != nil { return true }
-        let all = Set(nameTokens(about).filter { $0.count > 1 && !aboutHonorifics.contains($0) })
+        let aboutTokens = nameTokens(about).filter { $0.count > 1 && !aboutHonorifics.contains($0) }
+        let all = Set(aboutTokens)
         // Universality: a company's legal form ("Pvt Ltd", "LLC", "GmbH", "S.A.") need not be written in the passage; the
         // rest of the name must.
         let core = all.subtracting(aboutLegalForms)
@@ -927,21 +930,31 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let tokens = nameTokens(passage)
         // The tokens of one mention: the name's own tokens plus up to two more (middle names or initials, a comma's order).
         let window = wanted.count + 2
-        guard tokens.count >= wanted.count else { return false }
-        for start in tokens.indices where wanted.contains(tokens[start]) {
-            let slice = tokens[start..<min(tokens.count, start + window)]
-            if wanted.isSubset(of: Set(slice)) { return true }
+        if tokens.count >= wanted.count {
+            for start in tokens.indices where wanted.contains(tokens[start]) {
+                let slice = tokens[start..<min(tokens.count, start + window)]
+                if wanted.isSubset(of: Set(slice)) { return true }
+            }
+        }
+        // The same name joined or split differently: the name's words in order, spaces removed, equal to a run of the
+        // passage's words joined.
+        let compact = aboutTokens.filter { wanted.contains($0) }.joined()
+        guard compact.count >= 4 else { return false }
+        for start in tokens.indices where compact.hasPrefix(tokens[start]) {
+            var run = ""
+            for t in tokens[start...].prefix(window + 2) {
+                run += t
+                if run == compact { return true }
+                if !compact.hasPrefix(run) { break }
+            }
         }
         return false
     }
 
     /// Titles that are not part of a name, in any of the case's conventions.
-    static let aboutHonorifics: Set<String> = ["mr", "mrs", "ms", "miss", "mx", "dr", "prof", "sir", "dame", "shri", "sri", "smt", "shrimati",
-                                               "kumari", "km", "hon", "rev", "fr", "sheikh", "mme", "mlle", "herr", "frau", "sr", "jr"]
+    static let aboutHonorifics: Set<String> = NameParts.honorifics.union(NameParts.generational)
     /// Legal forms of a company, in any jurisdiction (dots already dropped by `nameTokens`: "S.A." → "s", "a").
-    static let aboutLegalForms: Set<String> = ["ltd", "limited", "pvt", "private", "llc", "llp", "lp", "inc", "incorporated", "corp",
-                                               "corporation", "co", "company", "plc", "gmbh", "ag", "sa", "sas", "sarl", "srl", "spa", "bv",
-                                               "nv", "pty", "pte", "kk", "oy", "ab", "as", "the", "and", "group"]
+    static let aboutLegalForms: Set<String> = NameParts.legalForms.union(["the", "and", "group"])
 
     /// Lower-cased, diacritic-folded letter/digit runs; a possessive "'s" is dropped ("Kerr's" → "kerr").
     static func nameTokens(_ s: String) -> [String] {
@@ -1020,19 +1033,24 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         return n.count == 1 ? n[0] : nil
     }
 
-    /// Capitalised names of two to four words in a claim, leading titles and initials removed.
+    /// Capitalised names of two to six words in a claim, leading titles and initials removed.
+    /// Names with particles, honorifics and company suffixes (FAIR6 §9, 2026-11-26): lower-case particles are part of the name
+    /// ("Carmen Lourdes del Cueto", "del Cueto", "Maria de la Cruz", "Ahmed bin Rashid", "al-Rashid"), as are Mc/Mac/O'/D'
+    /// prefixes, hyphenated parts, initials with or without a dot ("Bradley J Kerr") and capitals of any script ("Émile Zola").
     static func names(in text: String) -> [String] {
-        guard let re = try? NSRegularExpression(pattern: #"(?:(?:Mc|Mac|De|O')?[A-Z][a-z'’\-]+|[A-Z]\.)(?:\s+(?:(?:Mc|Mac|De|O')?[A-Z][a-z'’\-]+|[A-Z]\.)){1,5}"#) else { return [] }
-        let ns = text as NSString
+        let months: Set<String> = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
         var out: [String] = []
-        for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
-            var words = ns.substring(with: m.range).components(separatedBy: .whitespaces).filter { !$0.isEmpty }
-            while let f = words.first, titleWords.contains(f.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))) || f.hasSuffix(".") {
+        for run in NameParts.nameRuns(in: text) {
+            var words = run.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
+            func initial(_ w: String) -> Bool { w.hasSuffix(".") || (w.count == 1 && (w.first?.isUppercase ?? false)) }
+            while let f = words.first, titleWords.contains(f.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")))
+                    || NameParts.honorifics.contains(f.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))) || initial(f) {
                 words.removeFirst()
             }
-            while let l = words.last, l.hasSuffix(".") { words.removeLast() }
-            let months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+            while let l = words.last, initial(l) || NameParts.particles.contains(l) { words.removeLast() }
             words = words.filter { !months.contains($0.lowercased()) }
+            // A name is at least one capitalised word (particles alone are not a name).
+            guard words.contains(where: { $0.first?.isUppercase ?? false }) else { continue }
             if words.count >= 2 { out.append(words.joined(separator: " ").replacingOccurrences(of: #"['’]s$"#, with: "", options: .regularExpression)) }
         }
         return out
@@ -1417,7 +1435,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         if asked.contains(.amount), !a.money.isEmpty, !r.money.isEmpty, a.money.isDisjoint(with: r.money) { return true }
         if asked.contains(.number), !asked.contains(.amount), !a.numbers.isEmpty, !r.numbers.isEmpty, a.numbers.isDisjoint(with: r.numbers) { return true }
         if asked.contains(.person) {
-            func surnames(_ t: String) -> Set<String> { Set(names(in: t).compactMap { $0.split(separator: " ").last.map { $0.lowercased() } }) }
+            func surnames(_ t: String) -> Set<String> { Set(names(in: t).map { NameParts.parse($0).surnameKey }.filter { !$0.isEmpty }) }
             let x = surnames(aiText), y = surnames(answerPart(of: rules))
             if !x.isEmpty, !y.isEmpty, x.isDisjoint(with: y) { return true }
         }

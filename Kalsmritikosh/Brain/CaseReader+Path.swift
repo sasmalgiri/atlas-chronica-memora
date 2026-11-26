@@ -203,6 +203,7 @@ extension CaseReader {
             Set(t.split(whereSeparator: { !$0.isLetter }).filter { $0.count >= 4 && ($0.first?.isUppercase ?? false) }.map { $0.lowercased() })
                 .subtracting(["january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
                               "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "document", "release"])
+                .subtracting(NameParts.honorifics).subtracting(NameParts.legalForms)
         }
         var out: [String] = []
         for (i, x) in claims.enumerated() {

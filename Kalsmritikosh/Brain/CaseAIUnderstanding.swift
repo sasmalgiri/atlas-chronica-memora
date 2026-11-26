@@ -197,10 +197,11 @@ public nonisolated enum CaseAIUnderstanding {
 
     static let movementKinds: Set<String> = paidKinds.union(returnedKinds).union(["receipt", "fee"])
     /// Universality (2026-11-25): legal forms of any jurisdiction and titles are not part of a party's name key.
-    static let legalSuffixes: Set<String> = ["ltd", "limited", "pty", "llc", "llp", "lp", "inc", "incorporated", "bv", "nv", "plc", "co", "corp",
-                                             "corporation", "company", "gmbh", "sa", "sas", "sarl", "srl", "spa", "ag", "kg", "pvt", "private",
-                                             "pte", "kk", "oy", "ab", "the", "and",
-                                             "mr", "mrs", "ms", "miss", "mx", "dr", "prof", "shri", "sri", "smt", "kumari", "sir", "dame"]
+    /// Names with particles, honorifics and company suffixes (FAIR6 §9, 2026-11-26): the one list of `NameParts` (legal forms,
+    /// honorifics, generational suffixes); "as", "se" and "cv" (also ordinary words or initials) only through NameParts' own
+    /// reading of a name's end.
+    static let legalSuffixes: Set<String> = NameParts.legalForms.union(NameParts.honorifics).union(NameParts.generational)
+        .union(["the", "and"]).subtracting(["as", "se", "cv"])
 
     /// A written party name split into its name key tokens and account tails: "Pemberton Wholesale (Westpac ****6610)" →
     /// (["pemberton", "wholesale"], ["6610"]). Matching uses the money model's normalisation (CaseMoneyLedger.norm).
@@ -229,13 +230,20 @@ public nonisolated enum CaseAIUnderstanding {
 
     /// Accuracy G1 — every token of the shorter name is a token of the longer one, or an initial of one ("B KERR" ⊂
     /// "BRADLEY J KERR"); at least two tokens, and one of them a whole word of three or more letters.
+    /// Names with particles (FAIR6 §9): a particle is not the whole word that joins two names, and a surname's particles are
+    /// part of it — "Juan Cueto" is not inside "Juan del Cueto", "Ahmed al Rashid" is not "Ahmed el Rashid".
     static func nameContained(_ a: [String], _ b: [String]) -> Bool {
         let (small, large) = a.count <= b.count ? (a, b) : (b, a)
         guard small.count >= 2 else { return false }
         var wholeWord = false
         for t in small {
-            if large.contains(t) { if t.count >= 3 { wholeWord = true }; continue }
+            if large.contains(t) { if t.count >= 3 && !NameParts.particles.contains(t) { wholeWord = true }; continue }
             guard t.count == 1, large.contains(where: { $0.count > 1 && $0.hasPrefix(t) }) else { return false }
+        }
+        // The large name's particles before a word the small name shares must be the small name's too.
+        for (i, t) in large.enumerated() where NameParts.particles.contains(t) && !small.contains(t) && i > 0 {
+            guard let next = large[(i + 1)...].first(where: { !NameParts.particles.contains($0) }) else { continue }
+            if small.contains(next) { return false }
         }
         return wholeWord
     }
@@ -317,7 +325,8 @@ public nonisolated enum CaseAIUnderstanding {
                 let a = keys[i], b = keys[j]
                 let ta = a.tokens.joined(separator: " "), tb = b.tokens.joined(separator: " ")
                 let sameAccount = !Set(a.accounts).isDisjoint(with: b.accounts)
-                let sameName = !ta.isEmpty && ta == tb
+                // One name written joined or split ("O'Brien" / "OBrien", "Al-Rashid" / "Al Rashid") is the same name.
+                let sameName = !ta.isEmpty && (ta == tb || NameParts.compactEqual(a.tokens, b.tokens))
                 let contained = nameContained(a.tokens, b.tokens)
                 let aliased = aliasGroups.contains { $0.contains(ta) && $0.contains(tb) }
                 // Two different account tails are two parties, whatever the names say.

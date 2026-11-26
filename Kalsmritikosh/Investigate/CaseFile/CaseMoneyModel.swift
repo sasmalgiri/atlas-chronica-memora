@@ -443,15 +443,23 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             let d = day.flatMap { Self.date($0) == nil ? nil : $0 }
             let holders = ownership.filter { $0.isActive && $0.accountID == id && $0.relation.definesParty && $0.holds(onDay: d) != false }
             if !holders.isEmpty {
-                return (Set(holders.map { h in h.holderPersonID.map { "person:\($0.uuidString.lowercased())" } ?? "name:\(Self.norm(h.holderName))" }),
+                return (Set(holders.map { h in h.holderPersonID.map { "person:\($0.uuidString.lowercased())" } ?? "name:\(Self.nameKey(h.holderName))" }),
                         "the recorded holder(s) of \(acct.title)")
             }
             return (["account:\(id.uuidString.lowercased())"], "\(acct.title) (no holder recorded)")
         }
         guard let name, !Self.norm(name).isEmpty else { return ([], "no party recorded") }
-        return (["name:\(Self.norm(name))"], "the written name only (no account recorded)")
+        return (["name:\(Self.nameKey(name))"], "the written name only (no account recorded)")
     }
     static func norm(_ s: String) -> String { s.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: " ") }
+    /// Names with particles, honorifics and company suffixes (FAIR6 §9, 2026-11-26): the written name's key — its name words
+    /// joined, diacritics folded, honorifics, generational suffixes and legal forms aside, a comma's surname-first order read
+    /// ("Mr. Sean O'Brien" = "O'Brien, Sean" = "Sean OBrien"; "Kestrel Supplies" = "KESTREL SUPPLIES PVT LTD"). A different
+    /// word is a different name.
+    static func nameKey(_ s: String) -> String {
+        let key = NameParts.parse(s).compact
+        return key.isEmpty ? norm(s) : key
+    }
     static func normRef(_ s: String?) -> String? {
         guard let s else { return nil }
         let r = s.uppercased().replacingOccurrences(of: #"^(UTR|REF|REFERENCE|CHQ|CHEQUE|NO)\b[.:#\s]*"#, with: "", options: .regularExpression).filter { $0.isLetter || $0.isNumber }

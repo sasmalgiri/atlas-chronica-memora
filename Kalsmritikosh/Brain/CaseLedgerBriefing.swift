@@ -490,7 +490,9 @@ extension CaseLedgerBriefing {
         var out = Set<String>()
         for w in line.split(whereSeparator: { !$0.isLetter }) where w.count >= 4 && (w.first?.isUppercase ?? false) {
             let l = w.lowercased()
-            if !skip.contains(l) { out.insert(l) }
+            // Names with particles, honorifics and company suffixes (FAIR6 §9): a title or a legal form ("Shri", "Dame", "GmbH",
+            // "Corp") is no name word.
+            if !skip.contains(l), !NameParts.honorifics.contains(l), !NameParts.legalForms.contains(l), !NameParts.generational.contains(l) { out.insert(l) }
         }
         return out
     }

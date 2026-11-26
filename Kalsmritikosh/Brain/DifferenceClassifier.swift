@@ -180,14 +180,15 @@ public nonisolated enum DifferenceClassifier {
                           + (marker(cumulative, cumA ? a.text : b.text) ?? "") + "\u{201D})")
         }
         // Different sets of named people or companies (each statement names two or more): one list inside the other.
-        let fullA = VerifiedAnswerComposer.names(in: a.text), fullB = VerifiedAnswerComposer.names(in: b.text)
-        let na = Set(fullA.map(surnameKey)), nb = Set(fullB.map(surnameKey))
-        if na.count >= 2, nb.count >= 2, na != nb {
-            if na.isSubset(of: nb) || nb.isSubset(of: na) {
-                let (extraKeys, names) = na.isSubset(of: nb) ? (nb.subtracting(na), fullB) : (na.subtracting(nb), fullA)
-                var shown: [String] = []
-                for n in names where extraKeys.contains(surnameKey(n)) && !shown.contains(n) { shown.append(n) }
-                return Result(kind: .scope, reason: "different sets of items — " + (na.isSubset(of: nb) ? "the second" : "the first")
+        // Names with particles, honorifics and company suffixes (FAIR6 §9): one person or company per name, matched by
+        // NameParts.same ("Carmen Lourdes del Cueto" = "Dr. del Cueto"; "Brock Taylor" ≠ "Jonathan Taylor").
+        let na = distinctNames(VerifiedAnswerComposer.names(in: a.text)), nb = distinctNames(VerifiedAnswerComposer.names(in: b.text))
+        if na.count >= 2, nb.count >= 2 {
+            let extraB = nb.filter { n in !na.contains { NameParts.same($0, n) } }
+            let extraA = na.filter { n in !nb.contains { NameParts.same($0, n) } }
+            if extraA.isEmpty != extraB.isEmpty {
+                let (second, shown) = extraA.isEmpty ? (true, extraB) : (false, extraA)
+                return Result(kind: .scope, reason: "different sets of items — " + (second ? "the second" : "the first")
                               + " also names " + shown.prefix(4).joined(separator: ", "))
             }
         }
@@ -245,8 +246,15 @@ public nonisolated enum DifferenceClassifier {
         return s.count > 2 && hi - lo + 1 == s.count ? "\(lo)–\(hi)" : s.map(String.init).joined(separator: ", ")
     }
 
-    static func surnameKey(_ name: String) -> String {
-        (name.split(separator: " ").last.map(String.init) ?? name).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    /// The surname of a name, particles included and joined ("Juan del Cueto" → "delcueto"); honorifics, generational
+    /// suffixes and legal forms aside (`NameParts`).
+    static func surnameKey(_ name: String) -> String { NameParts.parse(name).surnameKey }
+
+    /// The names of a statement, one per person or company (`NameParts.same`), in first-seen order.
+    static func distinctNames(_ names: [String]) -> [String] {
+        var out: [String] = []
+        for n in names where !out.contains(where: { NameParts.same($0, n) }) { out.append(n) }
+        return out
     }
 
     // MARK: (c) corrected / superseded
