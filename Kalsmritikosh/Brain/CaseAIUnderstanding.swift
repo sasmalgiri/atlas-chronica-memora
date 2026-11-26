@@ -181,6 +181,18 @@ public nonisolated enum CaseAIUnderstanding {
         public let documents: [UUID]
         /// The amount as a sum term ("EUR 600,000").
         public var term: String { CaseAgent.format(value, currency.isEmpty ? nil : currency) }
+        /// Accuracy D3b — an undated movement that two or more dated movements of the same amount and parties could be: their
+        /// dates and documents (it is still counted on its own; the AI and the person decide).
+        public var maybeSameAsDates: [String] = []
+        public var maybeSameAsDocuments: [UUID] = []
+    }
+
+    /// Accuracy D3b — a month with no day and no year in a money record's date ("June", "in June", "advance released in
+    /// June"), or nil. Capitalised month words only (the verb "may" is no month).
+    static func monthOnly(_ text: String?) -> VerifiedAnswerComposer.Day? {
+        guard let text, !text.isEmpty else { return nil }
+        return VerifiedAnswerComposer.completedMonths(quote: text, passage: "", documentDates: VerifiedAnswerComposer.DocumentDates(years: [0]))
+            .first.map { VerifiedAnswerComposer.Day(year: nil, month: $0.month, day: nil) }
     }
 
     static let movementKinds: Set<String> = paidKinds.union(returnedKinds).union(["receipt", "fee"])
@@ -279,6 +291,27 @@ public nonisolated enum CaseAIUnderstanding {
         func find(_ i: Int) -> Int { var i = i; while parent[i] != i { parent[i] = parent[parent[i]]; i = parent[i] }; return i }
         func union(_ a: Int, _ b: Int) { let x = find(a), y = find(b); if x != y { parent[max(x, y)] = min(x, y) } }
         let keys = written.map(partyKey)
+        // Accuracy D3b (FAIR6 §6 item 4): an account label written as one word and a tail ("Larkfield ****3307") is the
+        // party whose full name starts with that word ("LARKFIELD EDUCATIONAL SUPPLIES LTD") — only when exactly one full
+        // name of the case starts with it and that one-word label is seen with exactly one account tail.
+        // The name words without the account tail itself ("larkfield 3307" → "larkfield", "hdfc xxxx2201" → "hdfc").
+        func words(_ k: (tokens: [String], accounts: [String])) -> [String] {
+            k.tokens.filter { t in !k.accounts.contains { a in t.hasSuffix(a) && t.drop(while: { $0 == "x" }).allSatisfy(\.isNumber) } }
+        }
+        var fullNamesByFirst: [String: Set<String>] = [:]
+        var tailsByWord: [String: Set<String>] = [:]
+        for k in keys {
+            let w = words(k)
+            if w.count >= 2, let first = w.first { fullNamesByFirst[first, default: []].insert(w.joined(separator: " ")) }
+            if w.count == 1, let only = w.first { tailsByWord[only, default: []].formUnion(k.accounts) }
+        }
+        func accountLabel(_ shortKey: (tokens: [String], accounts: [String]), of fullKey: (tokens: [String], accounts: [String])) -> Bool {
+            let short = (tokens: words(shortKey), accounts: shortKey.accounts), full = (tokens: words(fullKey), accounts: fullKey.accounts)
+            guard short.tokens.count == 1, let word = short.tokens.first, word.count >= 4, word.contains(where: \.isLetter), !short.accounts.isEmpty,
+                  full.tokens.count >= 2, full.tokens.first == word,
+                  (fullNamesByFirst[word] ?? []).count == 1, (tailsByWord[word] ?? []).count == 1 else { return false }
+            return full.accounts.isEmpty || !Set(full.accounts).isDisjoint(with: short.accounts)
+        }
         for i in written.indices {
             for j in written.indices where j > i {
                 let a = keys[i], b = keys[j]
@@ -289,7 +322,8 @@ public nonisolated enum CaseAIUnderstanding {
                 let aliased = aliasGroups.contains { $0.contains(ta) && $0.contains(tb) }
                 // Two different account tails are two parties, whatever the names say.
                 let differentAccounts = !a.accounts.isEmpty && !b.accounts.isEmpty && !sameAccount
-                if sameAccount || (!differentAccounts && (sameName || contained || aliased)) { union(i, j) }
+                let labelled = accountLabel(a, of: b) || accountLabel(b, of: a)
+                if sameAccount || (!differentAccounts && (sameName || contained || aliased || labelled)) { union(i, j) }
             }
         }
         var order: [Int] = []
@@ -306,13 +340,20 @@ public nonisolated enum CaseAIUnderstanding {
         let orderByDoc = datesByDoc.mapValues { DateOrder.dayFirst($0.joined(separator: "\n")) }
 
         // One entry per record, then clusters of the same movement.
-        struct Entry { let record: CaseAIRecord; let value: Decimal; let currency: String?; let payer: Int?; let payee: Int?; let day: VerifiedAnswerComposer.Day?; let ref: String? }
+        struct Entry {
+            let record: CaseAIRecord; let value: Decimal; let currency: String?; let payer: Int?; let payee: Int?; let day: VerifiedAnswerComposer.Day?; let ref: String?
+            /// Accuracy D3b — a date with a month and no day ("June 2026", "in June"), when the record has no full day.
+            var month: VerifiedAnswerComposer.Day? = nil
+        }
         let entries: [Entry] = movements.compactMap { r in
             guard let a = r.relation.flatMap(CaseAgent.amount) else { return nil }
             let cur = a.currency ?? (a.isCurrencyUnclear ? CaseAgent.unclearPrefix + (a.symbol ?? "?") : nil)
-            let day = VerifiedAnswerComposer.values(in: r.dateText ?? "").dates.first(where: { $0.day != nil })
+            let dates = VerifiedAnswerComposer.values(in: r.dateText ?? "").dates
+            let day = dates.first(where: { $0.day != nil })
                 .map { DateOrder.resolved($0, dayFirst: r.document.flatMap { orderByDoc[$0] ?? nil }) }
-            return Entry(record: r, value: a.value < 0 ? -a.value : a.value, currency: cur, payer: root(r.from), payee: root(r.to), day: day, ref: reference(of: r))
+            var e = Entry(record: r, value: a.value < 0 ? -a.value : a.value, currency: cur, payer: root(r.from), payee: root(r.to), day: day, ref: reference(of: r))
+            if day == nil { e.month = dates.first { $0.day == nil } ?? monthOnly(r.dateText) }
+            return e
         }
         func duplicate(_ a: Entry, _ b: Entry) -> Bool {
             guard a.value == b.value, a.payer == b.payer, a.payee == b.payee, a.payer != nil || a.payee != nil else { return false }
@@ -341,6 +382,46 @@ public nonisolated enum CaseAIUnderstanding {
                 c.allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e)) }
             }) { clusters[i].append(e) } else { clusters.append([e]) }
         }
+        // Accuracy D3b (FAIR6 §6 item 4): ACROSS documents, a movement recorded without a day (undated, or a month only) is
+        // the ONE dated movement of the same amount, a compatible currency, the same payer and payee, whose references do not
+        // contradict it (two different codes) and whose day falls in its month. Two or more such dated movements: kept apart,
+        // and the undated one says it may be the same as them. Never within one document (two lines there are two
+        // transactions, D3), and never two undated records of one document into one dated movement.
+        func hasDay(_ c: [Entry]) -> Bool { c.contains { $0.day != nil } }
+        func documents(_ c: [Entry]) -> Set<UUID> { Set(c.compactMap(\.record.document)) }
+        func referencesContradict(_ a: [Entry], _ b: [Entry]) -> Bool {
+            a.compactMap(\.ref).contains { x in b.compactMap(\.ref).contains { y in
+                !VerifiedAnswerComposer.identifiers(in: x).isEmpty && !VerifiedAnswerComposer.identifiers(in: y).isEmpty && !sameReference(x, y)
+            } }
+        }
+        func monthFits(_ undated: [Entry], _ dated: [Entry]) -> Bool {
+            let days = dated.compactMap(\.day)
+            return undated.compactMap(\.month).allSatisfy { m in
+                days.contains { d in d.readings.contains { $0.month == m.month } && (m.year == nil || d.year == nil || m.year == d.year) }
+            }
+        }
+        var absorbed = Set<Int>()
+        var maybeSame: [Int: [Int]] = [:]
+        for i in clusters.indices where !hasDay(clusters[i]) {
+            let c = clusters[i], e = c[0], docs = documents(c)
+            guard e.payer != nil, e.payee != nil, !docs.isEmpty else { continue }
+            let candidates = clusters.indices.filter { j in
+                guard j != i, !absorbed.contains(j), hasDay(clusters[j]) else { return false }
+                let o = clusters[j][0]
+                guard o.value == e.value, o.payer == e.payer, o.payee == e.payee else { return false }
+                if let x = clusters[j].compactMap(\.currency).first, let y = c.compactMap(\.currency).first, x != y { return false }
+                return documents(clusters[j]).isDisjoint(with: docs) && !referencesContradict(c, clusters[j]) && monthFits(c, clusters[j])
+            }
+            if candidates.count == 1, let j = candidates.first { clusters[j] += c; absorbed.insert(i) }
+            else if candidates.count > 1 { maybeSame[i] = candidates }
+        }
+        var possible: [Int: [(date: String?, documents: [UUID])]] = [:]
+        for (i, js) in maybeSame where !absorbed.contains(i) {
+            possible[i] = js.map { j in (clusters[j].compactMap(\.day).first.map(DateOrder.show), Array(documents(clusters[j])).sorted { $0.uuidString < $1.uuidString }) }
+        }
+        let keptIndices = clusters.indices.filter { !absorbed.contains($0) }
+        let possibleKept = keptIndices.map { possible[$0] ?? [] }
+        clusters = keptIndices.map { clusters[$0] }
         // Currency: a cluster's named currency; else the one currency every named movement of the case uses.
         let clusterCurrency: [String?] = clusters.map { c in c.compactMap(\.currency).first }
         let named = Set(clusterCurrency.compactMap { $0 }.filter { !$0.hasPrefix(CaseAgent.unclearPrefix) })
@@ -352,8 +433,10 @@ public nonisolated enum CaseAIUnderstanding {
             var docs: [UUID] = []
             for e in c { if let d = e.record.document, !docs.contains(d) { docs.append(d) } }
             let day = c.compactMap(\.day).first
-            let m = Movement(value: first.value, currency: clusterCurrency[i] ?? caseCurrency ?? "", date: day.map(DateOrder.show),
+            var m = Movement(value: first.value, currency: clusterCurrency[i] ?? caseCurrency ?? "", date: day.map(DateOrder.show),
                              reference: c.compactMap(\.ref).first, records: c.map(\.record.id), documents: docs)
+            m.maybeSameAsDates = possibleKept[i].map { $0.date ?? "undated" }
+            m.maybeSameAsDocuments = possibleKept[i].flatMap(\.documents)
             return Cluster(movement: m, payer: first.payer, payee: first.payee)
         }
 
@@ -421,7 +504,10 @@ public nonisolated enum CaseAIUnderstanding {
                 let items = byCurrency[cur] ?? []
                 let terms = items.map { m -> String in
                     let tags = docTags(m.documents)
-                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags)].compactMap { $0 }.joined(separator: ", ")
+                    // Accuracy D3b: an undated movement that may be one of several dated ones is said so (still counted).
+                    let maybe = m.maybeSameAsDates.isEmpty ? nil : "may be the same as the movement dated " + m.maybeSameAsDates.joined(separator: " or ")
+                        + (docTags(m.maybeSameAsDocuments).isEmpty ? "" : " " + docTags(m.maybeSameAsDocuments)) + " — counted separately"
+                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe].compactMap { $0 }.joined(separator: ", ")
                     return m.term + (detail.isEmpty ? "" : " (\(detail))")
                 }
                 let total = CaseAgent.format(items.reduce(Decimal(0)) { $0 + $1.value }, cur.isEmpty ? nil : cur)
