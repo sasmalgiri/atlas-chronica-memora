@@ -696,7 +696,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             }
             for d in dated {
                 let v = values(in: d.date)
-                let years = v.numbers.filter { $0 == $0.rounded() && (1900...2100).contains($0) }.map { Int($0) }
+                // Accuracy D7: every year the label names, a range's short end in full; a range that does not run forward is
+                // no label (left in the text and checked).
+                guard let named = labelYears(d.date) else { continue }
+                let datedYears = Set(v.dates.compactMap(\.year))
+                let years = named.filter { !datedYears.contains($0) }
                 guard !v.dates.isEmpty || !years.isEmpty else { continue }
                 // A full date must be a sent document's own date; a month and year (or a year) may also be one an undated
                 // cited document writes.
@@ -719,6 +723,34 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             out = out.replacingCharacters(in: r, with: String(repeating: " ", count: r.length)) as NSString
         }
         return (out as String, nil)
+    }
+
+    /// Accuracy D7 (FAIR6 §6 item 1) — the years a dated document label names, in order: each four-digit year, and a range's
+    /// short end in full ("2016–17" → 2016, 2017). nil when a range does not run forward ("2019–2018", "2018-03"): such a
+    /// text is not read as a label.
+    static func labelYears(_ written: String) -> [Int]? {
+        // A full numeric date ("2026-03-04") is a date, not a range of years.
+        let s = written.replacingOccurrences(of: #"(?<!\d)(?:19|20)\d{2}[-/.]\d{1,2}[-/.]\d{1,2}(?!\d)"#, with: " ", options: .regularExpression)
+        let ns = s as NSString
+        guard let re = try? NSRegularExpression(pattern: #"(?<!\d)((?:19|20)\d{2})(?!\d)(?:\s*(?:[-–—]|\bto\b|\bthrough\b|\buntil\b|\btill\b)\s*(?:((?:19|20)\d{2})|(\d{2}))(?!\d))?"#,
+                                                options: [.caseInsensitive]) else { return [] }
+        var out: [Int] = []
+        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+            guard let start = Int(ns.substring(with: m.range(at: 1))) else { continue }
+            out.append(start)
+            var end: Int?
+            if m.range(at: 2).location != NSNotFound { end = Int(ns.substring(with: m.range(at: 2))) }
+            if m.range(at: 3).location != NSNotFound, let yy = Int(ns.substring(with: m.range(at: 3))) {
+                // "1998–03" crosses a century: the short end is the next one after the start.
+                let same = start / 100 * 100 + yy
+                end = same > start ? same : same + 100
+            }
+            if let end {
+                guard end > start else { return nil }
+                out.append(end)
+            }
+        }
+        return out
     }
 
     /// The labels of a part reference: "12", "4.2", "302(a)", "B", "A-4", a list ("3 and 4", "12-14", "1, 2 and 5").
@@ -810,7 +842,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let month = monthAlternation
         let date = #"(?:(?:19|20)\d{2}-\d{2}-\d{2}|"# + month + #"\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?"#
             + month + #",?\s+(?:19|20)\d{2}|"# + month + #",?\s+(?:19|20)\d{2}|(?:19|20)\d{2})(?![\d,.]\d|\d)"#
-        let dates = date + #"(?:\s*(?:,|&|\band\b|\bor\b)\s*"# + date + ")*"
+        // Accuracy D7 (FAIR6 §6 item 1): a list or a RANGE of dates or years names documents too ("the 2018–2019 releases",
+        // "the 2014 and 2016 filings", "the 2016-17 reports", "the 2015 to 2017 statements"); a range's short end is a year.
+        let listJoiner = #"\s*(?:,|&|\band\b|\bor\b)\s*"#
+        let rangeJoiner = #"\s*(?:[-–—]|\bto\b|\bthrough\b|\buntil\b|\btill\b)\s*"#
+        let dates = date + "(?:" + listJoiner + date + "|" + rangeJoiner + "(?:" + date + #"|\d{2}(?![\d,.]\d|\d)))*"#
         let determiner = #"(?:the|a|an|this|that|its|their|his|her|earlier|later|whose|each|both)\s+"#
         // "the 2023 release", "the July 2017 sentencing release", "the 2013 and 2016 releases", "the 2023 release's".
         let before = #"(?i)(?<![\p{L}\d])"# + determiner + "(" + dates + #")(?:['’]s)?\s+(?:[\p{L}][\p{L}'’-]*\s+){0,2}?(?:"# + documentNouns + #")(?![\p{L}])"#
