@@ -25,6 +25,8 @@ struct DifferenceClassifierTests {
         #expect(Self.kind("more than $35,000 from the Known Person", "a total of $35,170.60 from the Known Person") == .rounding)
         #expect(Self.kind("more than $100 million in losses", "more than $120 million in losses") != .rounding, "two bounds are never rounding")
         #expect(Self.kind("more than $35,000 was taken", "$30,000 was taken") == .genuine, "outside the bound")
+        let cook = D.classify(D.Statement(text: "kickbacks of more than £70,000"), D.Statement(text: "a confiscation order of £123,000"))
+        #expect(cook.kind == .genuine && cook.reason.contains("consistent with the bound, not the same amount"), "\(cook)")
         #expect(Self.kind("bribes of $25 million", "an order of £280 million") == .scope)
         let march = "Robert Dagnesses and Luis Ortega pleaded guilty"
         let june = "Robert Dagnesses, Luis Ortega, Ana Rodriguez and Luis Perez pleaded guilty"

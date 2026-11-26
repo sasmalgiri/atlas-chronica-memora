@@ -71,6 +71,7 @@ public nonisolated enum DifferenceClassifier {
         let what = differingValues(a.values, b.values)
         var notes: [String] = []
         if let partly = partlyRounding(a.values, b.values) { notes.append("partly rounding: " + partly) }
+        if let bound = farInsideBound(a.values, b.values) { notes.append(bound) }
         if let restated { notes.append("the later document" + restated.tag + " (" + restated.date + "), from the same source, gives the other "
                                        + "statement; it does not say it corrects the earlier one") }
         return Result(kind: .genuine, reason: (what.isEmpty ? "the wording differs" : what)
@@ -117,13 +118,30 @@ public nonisolated enum DifferenceClassifier {
         return pairs.isEmpty ? nil : pairs.prefix(2).joined(separator: ", ")
     }
 
+    /// "“more than £70,000” is a bound and “£123,000” is inside it (consistent with the bound, a different amount)".
+    static func farInsideBound(_ a: String, _ b: String) -> String? {
+        for x in CaseAgent.figures(in: a) { for y in CaseAgent.figures(in: b) {
+            for (bound, other) in [(x, y), (y, x)] {
+                guard let kind = bound.bound, other.bound == nil, !CaseAgent.differentCurrencies(bound, other),
+                      !CaseAgent.incomparableMeasures(bound, other) else { continue }
+                if (kind == "more" && other.value > bound.value) || (kind == "less" && other.value < bound.value) {
+                    return "\u{201C}\(bound.text)\u{201D} is a bound and \u{201C}\(other.text)\u{201D} is inside it: consistent with the bound, not the same amount"
+                }
+            }
+        } }
+        return nil
+    }
+
     /// "“more than $35,000” is a bound and “$35,170.60” is within it" — `bound` a bound, `other` an exact figure inside it.
     static func withinBound(_ bound: CaseAgent.StatedFigure, _ other: CaseAgent.StatedFigure) -> String? {
         // Two bounds ("more than $100 million", "more than $120 million") are two different statements, never rounding.
         guard let kind = bound.bound, other.bound == nil, !CaseAgent.differentCurrencies(bound, other),
               !CaseAgent.incomparableMeasures(bound, other) else { return nil }
         let inside = (kind == "more" && other.value > bound.value) || (kind == "less" && other.value < bound.value)
-        guard inside else { return nil }
+        // Inside the bound and close to it (within a tenth): one amount stated as a bound and exactly. Far inside ("more
+        // than £70,000" vs £123,000) is consistent but not the same amount — named under a genuine difference instead.
+        let larger = max(abs(bound.value), abs(other.value))
+        guard inside, larger > 0, abs(bound.value - other.value) * 10 <= larger else { return nil }
         return "\u{201C}\(bound.text)\u{201D} is a bound and \u{201C}\(other.text)\u{201D} is within it"
     }
 
