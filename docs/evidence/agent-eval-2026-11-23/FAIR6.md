@@ -216,3 +216,58 @@ with k = 3 readers per case to separate reader variance from app effects, and a 
 credit. Evidence (local, git-ignored): build/agent-eval-fair6/run/ (final.txt per question, briefing-after-picture.txt,
 picture-records.txt, picture-steps.txt, summaries), build/agent-eval-fair6/requests/ (677 requests + replies),
 build/agent-eval-fair6/misses.md, console log above.
+
+## 9. After D7–D10, D3b, classifier (same blind replies, 2026-11-26)
+
+Code: D7 06de14bb (year ranges / lists naming documents are labels), D8 daab1e7c (a yearless month takes its document's
+own year), D3b 4875d08f (one payment dated in one document and undated / month-only in another counts once; an account
+label "NAME ****NNNN" joins the one full name starting with that word), D9/D10 17276444 (gross subtotals of a net sum,
+each term with its documents; the rounding note on a subtraction only for one amount written twice), difference
+classifier bd3448b3 + a24b77b1 + 292d1a55 (rounding / scope / corrected or superseded / genuine, stated mechanically in
+the compare tool's result, under each conflict and discrepancy of the case picture, and in the second look's list of the
+answer's differing statements; the question task asks the AI to say which kind each difference is; "just over" is a
+hedge, not a bound). Each fix is general, with property tests over generated variants plus the FAIR6 examples and
+negatives (AccuracyD7/D8/D9D10/D3bTests, DifferenceClassifierTests); the suites touching the changed files passed
+(Accuracy*, AgentEval*, AgentSplit*, ALCOAGroup1, UnifiedPath*, CaseWholeReading, VerifiedAnswerComposer).
+Re-run: Xcode RunSomeTests 2026-11-26 19:45, `AgentReaderEvalTests/run()` + `AgentReaderHardEvalTests/run()` in one call,
+both passed (console log test-console-log-2026-11-26T19-45-26+05-30.txt). **The 677 replies are the SAME blind replies as
+§1–§8; none was written, edited or re-filed.** Shown answers compared with the §1 run after removing run-local ids and
+timings. 0 MISFILED / LEAK / UNPARSEABLE; 0 pending.
+
+- **Requests changed: 649 of 677** (the question task's new instruction, the "kind of difference" lines under the
+  briefing's conflicts and discrepancies, D3b's money-by-party lines, the compare results' kinds, the second looks' list
+  of differing statements); 28 unchanged, **0 new**. The replies were written for the old requests, so the classifier,
+  D3b and the new instruction — which act through what the reader is told — are NOT measured here: that needs a fresh
+  blind round.
+- **Shown answers changed: 6 of 259**, all conclusions now shown with the reader's own wording: ethical q3 (D8, "May
+  2026"), inv104 q2 (D9, "INR 100,000 went out" with the gross line "INR 50,000 + INR 50,000 = INR 100,000 (gross of the
+  added terms; terms from [D2, D5, D6, D9], …)"), archcoal q6, leondi q7, newark q6 (D7, "the 2016–2017 / 2018–2019
+  releases"); sharma q6's compare line now reads "just over $2.1 million" as a hedged figure (more than rounding from
+  $1.4 million) instead of a bound. No kept claim was dropped. (valenti q3's withheld reason text varies between runs —
+  1989 vs 1990, both unquoted — a set-order effect, not a change.)
+- **Conclusions withheld: 11 → 6**, the 6 all by contract (a fact in the conclusion that is in none of its quotes:
+  archcoal q2, valenti q3, crash q3, vantage q3, siddiqui q3, midway q3).
+- **Score with the same replies: unchanged, 252 / 259 = 97.3 %.** The five conclusions were withheld from answers already
+  judged on the rest; archcoal q6 stays partly (its now-shown conclusion "they do not agree on the total" still misses the
+  key's "consistent"). 0 confident-wrong, 0 refused.
+- **D3b in the briefing:** meridian HOLLINS FOUNDATION money out GBP 2,400,000 once (recorded in [D3] [D8]; was
+  4,800,000); Larkfield ****3307 joined to LARKFIELD EDUCATIONAL SUPPLIES LTD (kept GBP 310,000 − 290,000 = 20,000; was
+  two entries); solace hospital INR 2,400,000 once ([D2] [D5]; was 4,800,000); Vitalair kept INR 450,000 (was 2,850,000;
+  the true 500,000 includes the 50,000 opening balance, which is not a movement).
+- **Classifier output (mechanical, for the AI to use):** briefing conflict / discrepancy lines across the 39 cases: 3
+  rounding, 16 scope, 101 genuine, 0 corrected; compare results: 11 rounding, 2 scope, 6 genuine; 50 second looks carry
+  the list of differing statements. On the FAIR6 reader-error cases: sharma q1 "just over $2 million" vs "approximately
+  $2.1 million" → rounding; midway strike-force totals → scope (each as of its own date, running totals); archcoal
+  $35,170.60 (2010–2011) vs ~$230,000 (2009–2014) → scope (different periods); 4x q3 "approximately $2.8 million" vs
+  $2,745,226 → genuine (G5 rule unchanged; the later court document named in the reason); cook q6 "more than £70,000" vs
+  £123,000 → genuine with "consistent with the bound, not the same amount"; bec $100M vs $120M → genuine; midway q2's
+  March four-plea list vs the June list → genuine in this run (the March quote names its people with a lower-case
+  particle, "del Cueto", which the name reader does not join). Found during the re-run and fixed before the final run:
+  a "corrected / superseded" verdict for every later same-source restatement (now only with a correction word), "each
+  of which carries" read as per-unit, two lower bounds called rounding, rounding inside the coarse band but 12 % apart.
+- Not changed: the 4x q3 key-vs-G5 decision (owner); the whole-conclusion withhold for one unquoted fact.
+
+**Verdict for this re-run: the checker part is fixed where the replies can show it (5 conclusions unblocked, 0 lost);
+the classifier and D3b now reach the reader in 649 requests but need a fresh blind round to be measured.**
+Evidence (local, git-ignored): build/agent-eval-fair6-after/ (requests + run of this re-run), build/agent-eval-fair6-before-d7/
+(the §1 run, copied before the re-run).
