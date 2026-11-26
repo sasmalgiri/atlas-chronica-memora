@@ -685,6 +685,32 @@ public nonisolated enum CaseAgent {
             + format(coarse.unit, nil) + unitName + ", so it covers " + format(low, nil) + " to " + format(high, nil) + unitName + ")"
     }
 
+    /// Accuracy D10 (FAIR6 §6 item 5) — the rounding note for a SUBTRACTION, only when the two figures could be one amount
+    /// written twice: they differ only by rounding at the coarser one's stated precision AND by at most a tenth of the larger.
+    /// "about $2 million" − "$1,985,754" gets the note; "$2.1 million" − "$680,000", or "about $2 million" − "$1,600,000"
+    /// (a 20 % gap inside the coarse band), are two different amounts and get none.
+    public static func sameQuantityRounding(_ a: String, _ b: String) -> String? {
+        guard let x = statedFigure(a), let y = statedFigure(b), let note = roundingNote(x, y) else { return nil }
+        let larger = max(abs(x.value), abs(y.value))
+        let diff = abs(x.value - y.value)
+        guard larger > 0, diff * 10 <= larger else { return nil }
+        return note
+    }
+
+    /// Accuracy D9 (FAIR6 §6 item 3) — for a sum with minus terms: the gross subtotal of the added terms (two or more) and of
+    /// the subtracted terms (two or more), each the app's exact sum with the documents of its terms in order. Empty for a sum
+    /// without minus terms, or with one term on each side (the result line is then the whole arithmetic).
+    public static func subtotalLines(plus: [(term: String, tag: String)], minus: [(term: String, tag: String)], currency: String? = nil,
+                                     context: (String) -> [String] = { _ in [] }) -> [String] {
+        guard !minus.isEmpty else { return [] }
+        var out: [String] = []
+        for (list, label) in [(plus, "gross of the added terms"), (minus, "subtotal of the subtracted terms")] where list.count >= 2 {
+            guard let s = sum(plus: list.map(\.term), minus: [], currency: currency, context: context) else { continue }
+            out.append(s.expression + " (" + label + "; terms from " + list.map(\.tag).joined(separator: ", ") + ")")
+        }
+        return out
+    }
+
     /// Accuracy G5 — for two texts that disagree (a conflict's two quotes): the first pair of figures, one from each, that
     /// differ only by rounding at their stated precision, as a note; nil when none does.
     public static func roundingNote(between a: String, and b: String) -> String? {
@@ -1053,11 +1079,25 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
             let at = docs.isEmpty ? (t.from.isEmpty ? "not found verbatim in the documents" : t.from) : "in " + docs.prefix(6).joined(separator: ", ")
             return "  \(sign) \u{201C}\(t.term)\u{201D} — \(at)"
         }
-        lock.withLock { if !arithmeticLines.contains(result.expression) { arithmeticLines.append(result.expression) } }
-        // Accuracy G5: one figure minus another — say whether they differ only by rounding at their stated precision.
+        // Accuracy D9 (FAIR6 §6 item 3): a sum with minus terms also shows its gross subtotal(s), each term with its document,
+        // so a conclusion's "INR 100,000 went out … net INR 50,000" rests on the app's arithmetic, not the AI's.
+        let subtotals = CaseAgent.subtotalLines(plus: p.map { ($0.term, tag($0)) }, minus: m.map { ($0.term, tag($0)) },
+                                                currency: call.string("currency"), context: { term in texts.filter { $0.contains(term) } })
+        lock.withLock {
+            for line in [result.expression] + subtotals where !arithmeticLines.contains(line) { arithmeticLines.append(line) }
+        }
+        // Accuracy G5 / D10: one figure minus another — whether they differ only by rounding, only when the two could be ONE
+        // amount written twice (`sameQuantityRounding`); never for a subtraction of two different amounts.
         var rounding = ""
-        if p.count == 1, m.count == 1, let note = CaseAgent.roundingNote(p[0].term, m[0].term) { rounding = "\n" + note }
-        return result.text + rounding + "\n" + whereLines.joined(separator: "\n")
+        if p.count == 1, m.count == 1, let note = CaseAgent.sameQuantityRounding(p[0].term, m[0].term) { rounding = "\n" + note }
+        return result.text + subtotals.map { "\n" + $0 }.joined() + rounding + "\n" + whereLines.joined(separator: "\n")
+    }
+
+    /// Accuracy D9 — the documents holding a sum term verbatim ("[D2]", "[D2, D5]"), its record, or "not found verbatim".
+    func tag(_ t: (term: String, from: String)) -> String {
+        let docs = documents.enumerated().filter { $0.element.text.contains(t.term) }.map { "D\($0.offset + 1)" }
+        if !docs.isEmpty { return "[" + docs.prefix(6).joined(separator: ", ") + "]" }
+        return t.from.isEmpty ? "[not found verbatim]" : "[" + t.from + "]"
     }
 
     /// Accuracy D2 — the app's arithmetic line for two dates ("“3 Mar 2026” → “13 Mar 2026” = 10 days", earlier first), or
