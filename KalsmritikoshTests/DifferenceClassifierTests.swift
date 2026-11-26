@@ -34,7 +34,20 @@ struct DifferenceClassifierTests {
         let b = D.Statement(text: "losses of more than $120 million", document: 3, documentText: "U.S. Attorney's Office SDNY\nDecember 19, 2019\n\nText.",
                             fileName: "bec-sdny-2019-12-19-release.txt")
         let r = D.classify(a, b)
-        #expect(r.kind == .corrected && r.reason.contains("[D3]") && r.reason.contains("superseded"), "\(r)")
+        // A later release of the same office with another figure and no correction word: a genuine difference, the later
+        // restatement named.
+        #expect(r.kind == .genuine && r.reason.contains("the later document [D3]"), "\(r)")
+        // FAIR6 rerun findings: "each of which carries a maximum" is no per-unit figure; a 12.5 % gap is not rounding; the
+        // same figure hedged and exact is no correction.
+        #expect(Self.kind("each of which carries a maximum sentence of 20 years", "which carries a maximum sentence of 30 years") == .genuine)
+        #expect(Self.kind("he paid approximately $400,000 in kickbacks", "he agreed to forfeit $350,000") != .rounding)
+        let c1 = D.Statement(text: "solicited approximately $4.8 million", document: 1, documentText: "SEC\nMarch 5, 2015\n\nText.", fileName: "4x-sec-2015-03-05.txt")
+        let c2 = D.Statement(text: "found that they solicited $4.8 million", document: 2, documentText: "SEC\nFebruary 8, 2016\n\nText.", fileName: "4x-sec-2016-02-08.txt")
+        #expect(D.classify(c1, c2).kind != .corrected, "\(D.classify(c1, c2))")
+        // Two running totals in releases of different dates: each as of its own date.
+        let t1 = D.Statement(text: "Since strike force operations began in March 2007, 107 cases have been filed", document: 1, documentText: "DOJ\nFebruary 18, 2009\n\nText.")
+        let t2 = D.Statement(text: "Since strike force operations began in March 2007, 106 cases have been filed", document: 2, documentText: "DOJ\nMarch 23, 2009\n\nText.")
+        #expect(D.classify(t1, t2).kind == .scope, "\(D.classify(t1, t2))")
         // 4x q3 (G5 rule unchanged): "approximately $2.8 million" vs $2,745,226 is more than rounding.
         #expect(Self.kind("approximately $2.8 million", "$2,745,226") != .rounding)
     }
@@ -43,7 +56,7 @@ struct DifferenceClassifierTests {
     func generatedRounding() {
         for cur in ["$", "€", "£", "₹", "USD ", "EUR "] {
             for (stated, exact, rounded) in [("about \(cur)2 million", "\(cur)1,985,754", true), ("\(cur)1.6 million", "\(cur)1,575,000", true),
-                                             ("approximately \(cur)3 million", "\(cur)3,400,000", true), ("\(cur)1.6 million", "\(cur)1,250,000", false),
+                                             ("approximately \(cur)3 million", "\(cur)3,150,000", true), ("approximately \(cur)3 million", "\(cur)3,400,000", false), ("\(cur)1.6 million", "\(cur)1,250,000", false),
                                              ("\(cur)730,000", "\(cur)956,948", false), ("\(cur)500,000", "\(cur)500,001", false)] {
                 let k = Self.kind("the firm received \(stated) in fees", "the firm received \(exact) in fees")
                 #expect((k == .rounding) == rounded, "\(stated) vs \(exact): \(k)")

@@ -8,7 +8,7 @@
 //    (a) rounding — they differ only within the precision each is stated to (or one is a bound the other satisfies);
 //    (b) scope — a different period, date range, set of items, currency or units, per-unit vs total, cumulative vs
 //        per-period, or each as of its own document's date;
-//    (c) corrected / superseded — a later document from the same source restates it;
+//    (c) corrected / superseded — a later document from the same source restates it and says it corrects it;
 //    (d) otherwise a genuine difference — the AI judges.
 //  Nothing here understands the case: each kind rests on exact figures, dates, years and fixed marker words, and the
 //  reason names them. The AI says which kind each difference is; the app never decides what a difference means.
@@ -66,10 +66,16 @@ public nonisolated enum DifferenceClassifier {
     public static func classify(_ a: Statement, _ b: Statement) -> Result {
         if let r = rounding(a.values, b.values) { return r }
         if let r = scope(a, b) { return r }
-        if let r = corrected(a, b) { return r }
+        let restated = laterRestatement(a, b)
+        if let r = corrected(a, b, restated: restated) { return r }
         let what = differingValues(a.values, b.values)
+        var notes: [String] = []
+        if let partly = partlyRounding(a.values, b.values) { notes.append("partly rounding: " + partly) }
+        if let restated { notes.append("the later document" + restated.tag + " (" + restated.date + "), from the same source, gives the other "
+                                       + "statement; it does not say it corrects the earlier one") }
         return Result(kind: .genuine, reason: (what.isEmpty ? "the wording differs" : what)
-                      + "; no rounding, scope or later correction explains it mechanically — judge what each document says")
+                      + (notes.isEmpty ? "" : " (" + notes.joined(separator: "; ") + ")")
+                      + "; no rounding, scope or correction explains it mechanically — judge what each document says")
     }
 
     // MARK: (a) rounding
@@ -85,7 +91,7 @@ public nonisolated enum DifferenceClassifier {
         var notes: [String] = []
         func explained(_ f: CaseAgent.StatedFigure, by others: [CaseAgent.StatedFigure]) -> Bool {
             for o in others {
-                if let note = CaseAgent.roundingNote(f, o) { notes.append("\u{201C}\(f.text)\u{201D} vs \u{201C}\(o.text)\u{201D}: " + note); return true }
+                if let note = sameAmountRounding(f, o) { notes.append("\u{201C}\(f.text)\u{201D} vs \u{201C}\(o.text)\u{201D}: " + note); return true }
                 if let note = withinBound(f, o) ?? withinBound(o, f) { notes.append(note); return true }
             }
             return false
@@ -94,6 +100,21 @@ public nonisolated enum DifferenceClassifier {
         var seen = Set<String>()
         let shown = notes.filter { seen.insert($0).inserted }
         return Result(kind: .rounding, reason: shown.first ?? "")
+    }
+
+    /// G5's rounding note, only for two figures that could be one amount written twice (D10: within a tenth of the larger) —
+    /// "approximately $400,000" vs "$350,000" is inside the coarse band but 12.5 % apart: not rounding.
+    static func sameAmountRounding(_ x: CaseAgent.StatedFigure, _ y: CaseAgent.StatedFigure) -> String? {
+        guard let note = CaseAgent.roundingNote(x, y) else { return nil }
+        let larger = max(abs(x.value), abs(y.value)), diff = abs(x.value - y.value)
+        return larger > 0 && diff * 10 <= larger ? note : nil
+    }
+
+    /// The figure pairs that differ only by rounding when the statements as a whole do not ("“$2 million” vs “$1,985,754”").
+    static func partlyRounding(_ a: String, _ b: String) -> String? {
+        let xs = CaseAgent.figures(in: a), ys = CaseAgent.figures(in: b)
+        let pairs = xs.flatMap { x in ys.compactMap { y in x.value != y.value && sameAmountRounding(x, y) != nil ? "\u{201C}\(x.text)\u{201D} vs \u{201C}\(y.text)\u{201D}" : nil } }
+        return pairs.isEmpty ? nil : pairs.prefix(2).joined(separator: ", ")
     }
 
     /// "“more than $35,000” is a bound and “$35,170.60” is within it" — `bound` a bound, `other` an exact figure inside it.
@@ -141,18 +162,23 @@ public nonisolated enum DifferenceClassifier {
                           + (marker(cumulative, cumA ? a.text : b.text) ?? "") + "\u{201D})")
         }
         // Different sets of named people or companies (each statement names two or more): one list inside the other.
-        let na = Set(VerifiedAnswerComposer.names(in: a.text).map(surnameKey)), nb = Set(VerifiedAnswerComposer.names(in: b.text).map(surnameKey))
+        let fullA = VerifiedAnswerComposer.names(in: a.text), fullB = VerifiedAnswerComposer.names(in: b.text)
+        let na = Set(fullA.map(surnameKey)), nb = Set(fullB.map(surnameKey))
         if na.count >= 2, nb.count >= 2, na != nb {
             if na.isSubset(of: nb) || nb.isSubset(of: na) {
-                let extra = na.isSubset(of: nb) ? nb.subtracting(na) : na.subtracting(nb)
+                let (extraKeys, names) = na.isSubset(of: nb) ? (nb.subtracting(na), fullB) : (na.subtracting(nb), fullA)
+                var shown: [String] = []
+                for n in names where extraKeys.contains(surnameKey(n)) && !shown.contains(n) { shown.append(n) }
                 return Result(kind: .scope, reason: "different sets of items — " + (na.isSubset(of: nb) ? "the second" : "the first")
-                              + " also names " + extra.sorted().prefix(4).joined(separator: ", "))
+                              + " also names " + shown.prefix(4).joined(separator: ", "))
             }
         }
         // Each as of its own document's date: the documents are dated differently and one speaks of "today", "to date" ….
-        if let da = ownDate(a), let db = ownDate(b), da != db, matches(asOf, a.text) || matches(asOf, b.text) {
+        // Two running totals ("since 2007", "to date") in documents of different dates are each as of their own date too.
+        let bothRunning = cumA && cumB
+        if let da = ownDate(a), let db = ownDate(b), da != db, matches(asOf, a.text) || matches(asOf, b.text) || bothRunning {
             return Result(kind: .scope, reason: "each as of its own document's date (" + da + "; " + db + "; \u{201C}"
-                          + (marker(asOf, a.text) ?? marker(asOf, b.text) ?? "") + "\u{201D})")
+                          + (marker(asOf, a.text) ?? marker(asOf, b.text) ?? marker(cumulative, a.text) ?? "") + "\u{201D})")
         }
         return nil
     }
@@ -163,8 +189,8 @@ public nonisolated enum DifferenceClassifier {
         return a != b
     }
 
-    static let perUnit = #"(?i)(?<![\p{L}])(?:per\s+(?:unit|item|piece|month|year|annum|day|week|share|person|head|kit|claim|victim|patient|employee|hour)|each|apiece|a\s+(?:month|year|week|day)|monthly|annual(?:ly)?|weekly|daily|hourly)(?![\p{L}])|/(?:month|year|day|week|unit|hour)\b"#
-    static let cumulative = #"(?i)(?<![\p{L}])(?:to date|so far|thus far|cumulative(?:ly)?|running total|in total|all told|altogether|overall|since (?:19|20)\d{2}|since (?:the )?(?:start|beginning)|in all)(?![\p{L}])"#
+    static let perUnit = #"(?i)(?<![\p{L}])(?:per\s+(?:unit|item|piece|month|year|annum|day|week|share|person|head|kit|claim|victim|patient|employee|hour)|a\s+(?:month|year|week|day)|monthly|annual(?:ly)?|weekly|daily|hourly)(?![\p{L}])|\d(?:[\d,.]*\d)?(?:\s*(?:million|thousand|lakh|crore|bn|m|k))?\s+(?:each|apiece)(?![\p{L}])|/(?:month|year|day|week|unit|hour)\b"#
+    static let cumulative = #"(?i)(?<![\p{L}])(?:to date|so far|thus far|cumulative(?:ly)?|running total|in total|all told|altogether|overall|since\s+(?:\p{L}+\s+){0,4}?(?:(?:19|20)\d{2}|began|begun|started|commenced|inception|start|beginning)|in all)(?![\p{L}])"#
     static let asOf = #"(?i)(?<![\p{L}])(?:today|yesterday|to date|so far|currently|now|as of|this week|this month|this year|at present|to this point)(?![\p{L}])"#
     static let correction = #"(?i)(?<![\p{L}])(?:correct(?:s|ed|ion|ing)?|amend(?:s|ed|ment)?|revis(?:e|es|ed|ion)|updat(?:e|es|ed)|restat(?:e|es|ed|ement)|supersed(?:e|es|ed)|replac(?:e|es|ed)|erratum|errata|previously (?:reported|stated|announced)|earlier (?:reported|stated|release)|instead of)(?![\p{L}])"#
 
@@ -207,16 +233,22 @@ public nonisolated enum DifferenceClassifier {
 
     // MARK: (c) corrected / superseded
 
-    static func corrected(_ a: Statement, _ b: Statement) -> Result? {
-        guard let da = ownDay(a), let db = ownDay(b), da != db, sameSource(a, b) else { return nil }
+    /// A later document from the same source restating something that differs: its tag, date and statement; nil otherwise.
+    static func laterRestatement(_ a: Statement, _ b: Statement) -> (tag: String, date: String, later: Statement)? {
+        guard differ(a.values, b.values) || differ(a.text, b.text), let da = ownDay(a), let db = ownDay(b), da != db, sameSource(a, b) else { return nil }
         let (later, laterDate) = before(da, db) ? (b, db) : (a, da)
-        let laterText = later.text + "\n" + (later.documentText ?? "")
-        let tag = later.document.map { " [D\($0)]" } ?? ""
-        if let word = marker(correction, laterText) {
-            return Result(kind: .corrected, reason: "the later document\(tag) (\(show(laterDate))), from the same source, restates it and says \u{201C}\(word)\u{201D}")
-        }
-        return Result(kind: .corrected, reason: "the later document\(tag) (\(show(laterDate))), from the same source, restates it (superseded; "
-                      + "it does not say why the figure changed)")
+        return (later.document.map { " [D\($0)]" } ?? "", show(laterDate), later)
+    }
+
+    /// (c) corrected or superseded: the later document from the same source restates it AND says it corrects, amends,
+    /// revises, updates or replaces it (its statement, or its text). A later restatement without such a word is not taken as a
+    /// correction (an allegation and a later court finding differ for a reason the documents give); the genuine-difference
+    /// reason names it.
+    static func corrected(_ a: Statement, _ b: Statement, restated: (tag: String, date: String, later: Statement)?) -> Result? {
+        guard let restated else { return nil }
+        let laterText = restated.later.text + "\n" + (restated.later.documentText ?? "")
+        guard let word = marker(correction, laterText) else { return nil }
+        return Result(kind: .corrected, reason: "the later document\(restated.tag) (\(restated.date)), from the same source, restates it and says \u{201C}\(word)\u{201D}")
     }
 
     typealias Day = VerifiedAnswerComposer.Day
@@ -265,14 +297,14 @@ public nonisolated enum DifferenceClassifier {
 
     /// "“$100 million” vs “$120 million”" — the first figures (or dates) of each that the other does not state.
     static func differingValues(_ a: String, _ b: String) -> String {
+        if datesDiffer(a, b), let x = VerifiedAnswerComposer.values(in: a).dates.first(where: { $0.day != nil }),
+           let y = VerifiedAnswerComposer.values(in: b).dates.first(where: { $0.day != nil }) {
+            return show(x) + " vs " + show(y)
+        }
         let xs = CaseAgent.figures(in: a), ys = CaseAgent.figures(in: b)
         let xv = Set(xs.map(\.value)), yv = Set(ys.map(\.value))
         if let x = xs.first(where: { !yv.contains($0.value) }), let y = ys.first(where: { !xv.contains($0.value) }) {
             return "\u{201C}\(x.text)\u{201D} vs \u{201C}\(y.text)\u{201D}"
-        }
-        if datesDiffer(a, b), let x = VerifiedAnswerComposer.values(in: a).dates.first(where: { $0.day != nil }),
-           let y = VerifiedAnswerComposer.values(in: b).dates.first(where: { $0.day != nil }) {
-            return show(x) + " vs " + show(y)
         }
         return ""
     }
