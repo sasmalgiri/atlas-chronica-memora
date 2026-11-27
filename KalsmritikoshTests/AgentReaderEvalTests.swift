@@ -66,6 +66,14 @@
 //  Fixtures/AgentEvalUS7/<case>/, sources in Fixtures/AgentEvalUS7/US7_SOURCES.md):
 //  10 real + 6 real3 + 6 real4 + 6 intl5 + 6 mix6 + 6 us7 + 5 hard = 45.
 //
+//  AI-50 fair run 8 (2026-11-27, "fair8"): both suites dump into a FRESH exchange folder, build/agent-eval-fair8 (console
+//  markers AGENTEVAL-FAIR8-DUMP-BEGIN/END; replies read from build/agent-eval-fair8/requests/<case>/<step>.reply.json), same
+//  flow, filing checks, NOTES and provenance dumps as fair7 — the first fresh blind round after Accuracy E1–E6 (FAIR7 §6).
+//  The real suite adds six NEW US public cases from fields not yet covered — wildlife trafficking (SDNY), ransomware (DOJ
+//  Criminal Division), art fraud (SDNY), campaign finance (SDNY), PPP loan fraud (ND Okla.) and food safety (DOJ Civil
+//  Division) — (`AgentEval.new8Cases`, Fixtures/AgentEvalNew8/<case>/, sources in Fixtures/AgentEvalNew8/NEW8_SOURCES.md):
+//  10 real + 6 real3 + 6 real4 + 6 intl5 + 6 mix6 + 6 us7 + 6 new8 + 5 hard = 51.
+//
 
 #if DEBUG
 import Foundation
@@ -326,6 +334,31 @@ enum AgentEval {
     /// The reader's replies for fair run 7: build/agent-eval-fair7/requests/<case>/<step>.reply.json in the repo.
     static let fair7Replies = repoRoot.appendingPathComponent("build/agent-eval-fair7", isDirectory: true)
 
+    /// AI-50 fair run 8 ("fair8"): a fresh exchange folder for both suites (no earlier run's replies are reused).
+    static let fair8Root: URL = {
+        var candidates: [URL] = []
+        if let d = ProcessInfo.processInfo.environment["AGENT_EVAL_FAIR8_DIR"] { candidates.append(URL(fileURLWithPath: d, isDirectory: true)) }
+        candidates.append(repoRoot.appendingPathComponent("build/agent-eval-fair8", isDirectory: true))
+        candidates.append(URL(fileURLWithPath: "/tmp/agent-eval-fair8", isDirectory: true))
+        candidates.append(FileManager.default.temporaryDirectory.appendingPathComponent("agent-eval-fair8", isDirectory: true))
+        for c in candidates {
+            do {
+                try FileManager.default.createDirectory(at: c, withIntermediateDirectories: true)
+                let probe = c.appendingPathComponent(".probe")
+                try Data("ok".utf8).write(to: probe)
+                if (try? String(contentsOf: probe, encoding: .utf8)) == "ok" {
+                    print("AGENTEVAL|fair8-root|\(c.path)")
+                    return c
+                }
+            } catch {
+                print("AGENTEVAL|fair8-root-rejected|\(c.path)|\(error.localizedDescription)")
+            }
+        }
+        return candidates.last!
+    }()
+    /// The reader's replies for fair run 8: build/agent-eval-fair8/requests/<case>/<step>.reply.json in the repo.
+    static let fair8Replies = repoRoot.appendingPathComponent("build/agent-eval-fair8", isDirectory: true)
+
     /// Where each dump goes and where each reply is read from.
     enum Layout: Sendable, Equatable {
         /// The 2026-11-23 layout: <case>/<q>/<kind>-p<part>-r<round>.txt, <case>/_<kind>/… for case-level reads.
@@ -344,28 +377,30 @@ enum AgentEval {
         case fair6
         /// AI-50 fair run 7: the `.fair6` layout, checks and extra dumps in a fresh build/agent-eval-fair7.
         case fair7
+        /// AI-50 fair run 8: the `.fair7` layout, checks and extra dumps in a fresh build/agent-eval-fair8.
+        case fair8
 
         /// The fair layouts: self-identifying first line, MISFILED / LEAK checks, filing-checks.txt.
-        var isFair: Bool { self == .fair2 || self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 }
+        var isFair: Bool { self == .fair2 || self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 }
         /// fair3 and later: NOTES per question, ai-runs.txt and run ids on the picture records.
-        var hasRunNotes: Bool { self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 }
+        var hasRunNotes: Bool { self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 }
 
         var root: URL {
-            switch self { case .classic: AgentEval.root; case .hard: AgentEval.hardRoot; case .fair2: AgentEval.fair2Root; case .fair3: AgentEval.fair3Root; case .fair4: AgentEval.fair4Root; case .fair5: AgentEval.fair5Root; case .fair6: AgentEval.fair6Root; case .fair7: AgentEval.fair7Root }
+            switch self { case .classic: AgentEval.root; case .hard: AgentEval.hardRoot; case .fair2: AgentEval.fair2Root; case .fair3: AgentEval.fair3Root; case .fair4: AgentEval.fair4Root; case .fair5: AgentEval.fair5Root; case .fair6: AgentEval.fair6Root; case .fair7: AgentEval.fair7Root; case .fair8: AgentEval.fair8Root }
         }
         var replies: URL {
-            switch self { case .classic: AgentEval.replies; case .hard: AgentEval.hardReplies; case .fair2: AgentEval.fair2Replies; case .fair3: AgentEval.fair3Replies; case .fair4: AgentEval.fair4Replies; case .fair5: AgentEval.fair5Replies; case .fair6: AgentEval.fair6Replies; case .fair7: AgentEval.fair7Replies }
+            switch self { case .classic: AgentEval.replies; case .hard: AgentEval.hardReplies; case .fair2: AgentEval.fair2Replies; case .fair3: AgentEval.fair3Replies; case .fair4: AgentEval.fair4Replies; case .fair5: AgentEval.fair5Replies; case .fair6: AgentEval.fair6Replies; case .fair7: AgentEval.fair7Replies; case .fair8: AgentEval.fair8Replies }
         }
         /// The console marker prefix extract.py looks for.
         var tag: String {
-            switch self { case .classic: "AGENTEVAL"; case .hard: "AGENTEVAL-HARD"; case .fair2: "AGENTEVAL-FAIR2"; case .fair3: "AGENTEVAL-FAIR3"; case .fair4: "AGENTEVAL-FAIR4"; case .fair5: "AGENTEVAL-FAIR5"; case .fair6: "AGENTEVAL-FAIR6"; case .fair7: "AGENTEVAL-FAIR7" }
+            switch self { case .classic: "AGENTEVAL"; case .hard: "AGENTEVAL-HARD"; case .fair2: "AGENTEVAL-FAIR2"; case .fair3: "AGENTEVAL-FAIR3"; case .fair4: "AGENTEVAL-FAIR4"; case .fair5: "AGENTEVAL-FAIR5"; case .fair6: "AGENTEVAL-FAIR6"; case .fair7: "AGENTEVAL-FAIR7"; case .fair8: "AGENTEVAL-FAIR8" }
         }
 
         /// One AI request's path without extension; `question` nil for case-level reads (picture, suggestions …).
         func request(_ caseID: String, question: String?, kind: String, part: Int, round: Int) -> String {
             switch self {
             case .classic: return "\(caseID)/\(question ?? "_\(kind)")/\(kind)-p\(part)-r\(round)"
-            case .hard, .fair2, .fair3, .fair4, .fair5, .fair6, .fair7: return "requests/\(caseID)/\(question.map { "\($0)-" } ?? "")\(kind)-p\(part)-r\(round)"
+            case .hard, .fair2, .fair3, .fair4, .fair5, .fair6, .fair7, .fair8: return "requests/\(caseID)/\(question.map { "\($0)-" } ?? "")\(kind)-p\(part)-r\(round)"
             }
         }
 
@@ -886,6 +921,77 @@ enum AgentEval {
         ]),
     ]
 
+    /// AI-50 fair run 8 — six NEW real, solved US public cases from fields the eval had not covered
+    /// (Fixtures/AgentEvalNew8/<case>/, every file in name order; sources in Fixtures/AgentEvalNew8/NEW8_SOURCES.md; US
+    /// Government works): rhino horn and ivory trafficking (SDNY), the Sodinokibi/REvil ransomware case (DOJ Criminal
+    /// Division), an art-gallery fraud (SDNY), foreign and straw campaign donations (SDNY), PPP loan fraud (ND Okla.) and the
+    /// Peanut Corporation of America salmonella case (DOJ Civil Division). The last question of each case is one the documents
+    /// do not answer. The answer keys are kept outside the repository.
+    static let new8Fixtures = repoRoot.appendingPathComponent("KalsmritikoshTests/Fixtures/AgentEvalNew8", isDirectory: true)
+
+    static let new8Cases: [Case] = [
+        Case(id: "new8-wildlife", title: "DOJ SDNY — rhino horn and elephant ivory trafficking enterprise (Kromah, Cherif, Surur, Ahmed, Saleh)", files: folder(cid: "new8-wildlife", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who was charged in the June 2019 indictment, and with which counts exactly?"),
+            .init(id: "q2", text: "The indictment release values the wildlife at 'more than $7 million'. Does that figure reconcile with the component values given, and what quantities are behind it?"),
+            .init(id: "q3", text: "On what date was Amara Cherif extradited to the United States? Do the releases agree?"),
+            .init(id: "q4", text: "How and when did Moazu Kromah come to be in U.S. custody? The releases use different words for it — are they describing the same event?"),
+            .init(id: "q5", text: "How did the horns and ivory move, and how did the money come back to the enterprise?"),
+            .init(id: "q6", text: "When did each defendant plead guilty, and what prison term did each receive?"),
+            .init(id: "q7", text: "How old is Moazu Kromah according to the releases? Are the ages consistent?"),
+            .init(id: "q8", text: "What restitution or forfeiture was ordered against Kromah at sentencing?"),
+        ]),
+        Case(id: "new8-ransom", title: "DOJ Criminal Division — Sodinokibi/REvil ransomware (Vasinskyi, Polyanin; the Kaseya attack)", files: folder(cid: "new8-ransom", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who was charged in November 2021, with what, and what maximum penalties did they face?"),
+            .init(id: "q2", text: "Build the custody timeline for Vasinskyi: arrest, arrival in the United States, arraignment and sentence, with dates."),
+            .init(id: "q3", text: "The sentencing release quotes the FBI Director on 'Vasinksyi'. Is that the same person as Yaroslav Vasinskyi?"),
+            .init(id: "q4", text: "What is the $6.1 million mentioned in the releases — whose money, when was it taken, and do the 2021 and 2024 releases agree about it?"),
+            .init(id: "q5", text: "How did the ransomware operation extract and move money?"),
+            .init(id: "q6", text: "What was Vasinskyi's sentence, and what scale of offending did the Department attribute to him?"),
+            .init(id: "q7", text: "Do the three releases agree on when the Kaseya attack happened and on Vasinskyi's nationality and age?"),
+            .init(id: "q8", text: "Was Yevgeniy Polyanin ever arrested, extradited or sentenced?"),
+        ]),
+        Case(id: "new8-antiquities", title: "DOJ SDNY — Park Avenue art-gallery fraud (Ezra Chowaiki)", files: folder(cid: "new8-antiquities", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who was charged in December 2017, with what, and how did he come into custody?"),
+            .init(id: "q2", text: "When was sentencing scheduled, and when did it actually happen?"),
+            .init(id: "q3", text: "What did Chowaiki actually plead guilty to, compared with what he was first charged with?"),
+            .init(id: "q4", text: "The releases give several money figures — $276,681, $11.8 million, $16 million and 'millions of dollars'. What is each, and do they contradict one another?"),
+            .init(id: "q5", text: "How did the scheme work — where did the clients' money and artwork go?"),
+            .init(id: "q6", text: "What was the sentence, and what financial orders came with it?"),
+            .init(id: "q7", text: "The releases describe the defendant as 'of Brooklyn, New York' and later 'of New York, New York'. Is this the same person?"),
+            .init(id: "q8", text: "What was the name of Chowaiki's gallery?"),
+        ]),
+        Case(id: "new8-campaign", title: "DOJ SDNY — foreign and straw campaign contributions (Parnas, Fruman, Correia, Kukushkin)", files: folder(cid: "new8-campaign", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who was charged in the Parnas case, with what, and what did the superseding indictment add?"),
+            .init(id: "q2", text: "When and where were the defendants arrested?"),
+            .init(id: "q3", text: "When was the trial scheduled, when was Parnas actually convicted, and when and to what was he sentenced?"),
+            .init(id: "q4", text: "How did the foreign money reach the political campaigns, and do the 2019 and 2022 releases agree on the amount and the route?"),
+            .init(id: "q5", text: "Who really paid the $325,000 contribution, how was it reported, and what did Parnas and Fruman tell the FEC about it?"),
+            .init(id: "q6", text: "Are 'David Correia' and 'David Corriea' the same person, and is 'Foreign National-1' of the 2019 release the Andrey Muraviev of the 2022 release?"),
+            .init(id: "q7", text: "What sentence did each defendant receive, and how does the Fraud Guarantee restitution compare with the loss described?"),
+            .init(id: "q8", text: "When did Igor Fruman plead guilty, or was he convicted at trial?"),
+        ]),
+        Case(id: "new8-ppp", title: "DOJ ND Oklahoma — Paycheck Protection Program loan fraud (Ibanga Etuk, Teosha Etuk, Olusola Ojo)", files: folder(cid: "new8-ppp", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who were the defendants in the Tulsa/Owasso PPP case, and what was each convicted of?"),
+            .init(id: "q2", text: "How much did the conspirators seek and how much did they actually obtain, do the releases agree, and do the restitution orders add up to the amount obtained?"),
+            .init(id: "q3", text: "When was Ojo convicted, when was he scheduled to be sentenced, and when was he actually sentenced?"),
+            .init(id: "q4", text: "How did the scheme work — which companies, which banks and which loan amounts are named for each defendant?"),
+            .init(id: "q5", text: "Are 'Olusolo Ojo', 'Olusola Ojo' and 'Sam Ojo' the same person, and are 'Ab0veAll Business Inc' and 'AboveAll Business Inc' the same company?"),
+            .init(id: "q6", text: "What sentence did each of the three receive, and who imposed them?"),
+            .init(id: "q7", text: "The releases give different ages for the same people. Is that a contradiction?"),
+            .init(id: "q8", text: "How much of the approximately $995,385 did each defendant personally receive, and which bank actually funded Ibanga Etuk's loan?"),
+        ]),
+        Case(id: "new8-safety", title: "DOJ Civil Division — Peanut Corporation of America salmonella outbreak (Parnell, Lightsey, Kilgore, Wilkerson)", files: folder(cid: "new8-safety", in: new8Fixtures), questions: [
+            .init(id: "q1", text: "Who was charged in the Peanut Corporation of America case, when, and with what — and do the releases agree on the number of counts and the charging date?"),
+            .init(id: "q2", text: "How large was the outbreak according to the releases, and do they agree?"),
+            .init(id: "q3", text: "How did the defendants defraud PCA's customers, and how was the case proved at trial?"),
+            .init(id: "q4", text: "What were the verdicts of 19 September 2014 for each defendant?"),
+            .init(id: "q5", text: "What sentences did Stewart Parnell, Michael Parnell and Mary Wilkerson receive, and do '336 months' and '28 years' agree?"),
+            .init(id: "q6", text: "When were Lightsey and Kilgore scheduled to be sentenced, when were they actually sentenced, and to what?"),
+            .init(id: "q7", text: "Is 'Steward Parnell' the same person as Stewart Parnell, and are Stewart and Michael Parnell the same person?"),
+            .init(id: "q8", text: "How much restitution were the defendants ordered to pay?"),
+        ]),
+    ]
+
     /// The request log of one run (thread-safe: parts are read concurrently).
     nonisolated final class Exchange: @unchecked Sendable {
         private let lock = NSLock()
@@ -1003,17 +1109,17 @@ struct AgentReaderEvalTests {
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Agent eval run")
         defer { ProcessInfo.processInfo.endActivity(awake) }
         let selected = AgentEval.selected
-        // AI-50 fair run 7: the 10 real cases, the 6 real3, the 6 real4, the 6 intl5, the 6 mix6 and the 6 new us7 public
-        // cases, fair7 layout and flow (picture first, then questions).
-        print("AGENTEVAL|start|root=\(AgentEval.fair7Root.path)|replies=\(AgentEval.fair7Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
+        // AI-50 fair run 8: the 10 real cases, the 6 real3, the 6 real4, the 6 intl5, the 6 mix6, the 6 us7 and the 6 new new8
+        // public cases, fair8 layout and flow (picture first, then questions).
+        print("AGENTEVAL|start|root=\(AgentEval.fair8Root.path)|replies=\(AgentEval.fair8Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
         let summary: [String] = try await AgentEval.serially {
             var lines: [String] = []
-            for c in AgentEval.cases + AgentEval.real3Cases + AgentEval.real4Cases + AgentEval.intl5Cases + AgentEval.mix6Cases + AgentEval.us7Cases where selected.isEmpty || selected.contains(c.id) {
-                lines.append(contentsOf: try await Self.work(c, layout: .fair7))
+            for c in AgentEval.cases + AgentEval.real3Cases + AgentEval.real4Cases + AgentEval.intl5Cases + AgentEval.mix6Cases + AgentEval.us7Cases + AgentEval.new8Cases where selected.isEmpty || selected.contains(c.id) {
+                lines.append(contentsOf: try await Self.work(c, layout: .fair8))
             }
             return lines
         }
-        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-real-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair7)
+        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-real-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair8)
         print("AGENTEVAL|done|\(summary.count) line(s)")
     }
 
@@ -1266,18 +1372,18 @@ struct AgentReaderHardEvalTests {
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Agent eval run")
         defer { ProcessInfo.processInfo.endActivity(awake) }
         let selected = AgentEval.hardSelected
-        print("AGENTEVAL|hard-start|root=\(AgentEval.fair7Root.path)|replies=\(AgentEval.fair7Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
+        print("AGENTEVAL|hard-start|root=\(AgentEval.fair8Root.path)|replies=\(AgentEval.fair8Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
         // AI-50 fair re-run: the two controls (forensic, individual) are run by AgentReaderEvalTests on the same flow and
         // into the same requests/<case>/ folders, so they are not run twice here.
         let realIDs = Set(AgentEval.cases.map(\.id))
         let summary: [String] = try await AgentEval.serially {
             var lines: [String] = []
             for c in AgentEval.hardCases where (selected.isEmpty || selected.contains(c.id)) && !realIDs.contains(c.id) {
-                lines.append(contentsOf: try await AgentReaderEvalTests.work(c, layout: .fair7))
+                lines.append(contentsOf: try await AgentReaderEvalTests.work(c, layout: .fair8))
             }
             return lines
         }
-        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-hard-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair7)
+        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-hard-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair8)
         print("AGENTEVAL|hard-done|\(summary.count) line(s)")
     }
 }
