@@ -240,3 +240,34 @@ a fresh blind round, and a live AI run when the bench key has credit. Evidence (
 (final.txt per question, briefing-after-picture.txt, picture-records.txt, picture-steps.txt, summaries, console-log-final.txt),
 build/agent-eval-fair7/requests/ (860 requests + replies), build/agent-eval-fair7/score/*.json (per-question verdicts),
 build/agent-eval-fair7/misses.md.
+
+## 9. After E1–E6 (same blind replies, 2026-11-27)
+
+Code: 5a7d8b41 (E1 hedged vs exact figure within 5 %, E2 month lists sharing one year, E3 resolve_date tool + own-date
+headers, E4 not-stated context, E5 control characters, E6 ranked second look; AccuracyE1–E6Tests, 19 tests, plus the 41
+suites touching the changed types — 275 tests passing; DifferenceClassifierTests.fair6 updated for E1). Re-run: Xcode
+RunSomeTests 2026-11-27 05:38, both suites in one call, both passed (console log test-console-log-2026-11-27T05-38-38+05-30.txt).
+**The 860 replies are the SAME blind replies as §1–§8; none was written, edited or re-filed.** Shown answers compared with
+the §1 run (build/agent-eval-fair7-before-e/, local) after removing run-local ids and timings. 0 MISFILED / LEAK /
+UNPARSEABLE; 0 pending; 0 new requests.
+
+- **Requests changed: 819 of 860** (the [Document N] own-date headers, the resolve_date line of the tools guide, the
+  question task's not-stated form and relative-date rule, E1's kind-of-difference lines); 41 unchanged, 0 new. The
+  replies were written for the old requests, so E1, E3 and E4's reader side are NOT measured here: that needs a fresh
+  blind round.
+- **Shown answers changed: 169 of 306.** 72 second-look notes are longer (up to ten ranked lines; 11 answers show fewer
+  of their old first-six lines, all out-ranked filler such as an OCR note or a page count); 17 more claims kept (3,157 →
+  3,174) and 17 fewer dropped (89 → 72): every "quote not in passage" drop is gone (15 → 0, E5 — the jfk ASDE\u{1E}X quotes),
+  2 "date not in the quote" drops gone (E2, barclays q4). No kept claim was lost.
+- **Conclusions withheld: 2 → 0** (barclays q4 by E2, jfk q5 by E5).
+- **The four app-side misses on the same replies:** solace q5 — the look's "[X] No" relatives line is now in the shown
+  note (ranked first of 15) → **C**; barclays q4 — the "October 2025" claim kept and the conclusion ("Document 3 … pairs
+  Antrobus with October 2025, so the releases do not agree unambiguously") shown → **C**; 4x q3 — the classifier line now
+  reads rounding ("an approximate figure … 2.0 % apart") but the old reply still says "they differ" → **P until a fresh
+  round**; fifa q1 — unchanged (the reader never asked a tool that did not exist) → **P until a fresh round**.
+- **Score with the same replies: 303 / 306 = 99.0 %** (individual q4, 4x q3, fifa q1 partly; 0 confident-wrong, 0
+  refused). Strict unchanged in substance: the 14 bare not-stated replies carry no claims, so E4's context shows nowhere
+  in this run (0 answers).
+
+**Verdict for this re-run: the checker and the shown text are fixed where the old replies can show it (two misses
+cured, 0 lost, 0 withheld); E1, E3 and E4 act through the requests and need a fresh blind round.**
