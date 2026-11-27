@@ -104,7 +104,9 @@ public nonisolated enum DifferenceClassifier {
     }
 
     /// G5's rounding note, only for two figures that could be one amount written twice (D10: within a tenth of the larger) —
-    /// "approximately $400,000" vs "$350,000" is inside the coarse band but 12.5 % apart: not rounding.
+    /// "approximately $400,000" vs "$350,000" is inside the coarse band but 12.5 % apart: not rounding. Accuracy E1 (FAIR7):
+    /// a hedged figure and an exact one within 5 % ("approximately $2.8 million" vs $2,745,226) are rounding too — the hedge
+    /// word is looser than the digits' band (`CaseAgent.approximationNote`).
     static func sameAmountRounding(_ x: CaseAgent.StatedFigure, _ y: CaseAgent.StatedFigure) -> String? {
         guard let note = CaseAgent.roundingNote(x, y) else { return nil }
         let larger = max(abs(x.value), abs(y.value)), diff = abs(x.value - y.value)

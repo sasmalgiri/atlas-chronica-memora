@@ -289,7 +289,8 @@ public actor InvestigationAnswerService {
             case .answered(let a):
                 let parts = prepared.parts.count
                 var shown = parts > 1 ? CaseReader.noting(a, "(Read by AI in \(parts) parts, every part with the case briefing; the claims were merged and each checked against its document.)") : a
-                if let note = CaseReader.secondLookNote(reply: look, question: question, documents: prepared.documents) { shown = CaseReader.noting(shown, note) }
+                if let note = CaseReader.secondLookNote(reply: look, question: question, documents: prepared.documents,
+                                                        answer: CaseReader.verifiedText(a)) { shown = CaseReader.noting(shown, note) }
                 // Fix (AI-50 hard eval, 2026-11-24): the second look said the verified answer may not address the question.
                 if let warning = CaseReader.relevanceWarning(look: look) { shown = CaseReader.warning(shown, warning) }
                 // AI split AI-49 — the conflicts the AI recorded (quote checked) about the documents this answer cites, and

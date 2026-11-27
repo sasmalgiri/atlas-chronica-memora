@@ -70,8 +70,12 @@ public nonisolated struct VerifiedRecordExtractor: Sendable {
     }
 
     /// Spacing, curly quotes and dashes made uniform so a faithful copy matches.
+    /// Accuracy E5 (FAIR7 §6 item 4, 2026-11-27): C0 / C1 control characters inside a word (a PDF extraction's "ASDE\u{1E}X"
+    /// for "ASDE-X", a soft hyphen, a zero-width space) are dropped on both sides of a match, so a faithful copy that does
+    /// not carry the invisible character still matches; tab, newline and carriage return stay whitespace.
     static func normalized(_ s: String) -> String {
-        s.replacingOccurrences(of: "[“”″]", with: "\"", options: .regularExpression)
+        s.replacingOccurrences(of: #"[\x{00}-\x{08}\x{0B}\x{0C}\x{0E}-\x{1F}\x{7F}-\x{9F}\x{AD}\x{200B}-\x{200D}\x{2060}\x{FEFF}]"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: "[“”″]", with: "\"", options: .regularExpression)
             .replacingOccurrences(of: "[‘’′]", with: "'", options: .regularExpression)
             .replacingOccurrences(of: "[–—]", with: "-", options: .regularExpression)
             .replacingOccurrences(of: "\u{00A0}", with: " ")

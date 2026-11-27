@@ -103,11 +103,23 @@ public nonisolated struct CaseReader: Sendable {
     public static func prefix(_ documents: [Document]) -> [String] {
         var blocks = [header]
         for (i, d) in documents.enumerated() {
-            var block = "[Document \(i + 1)]" + (d.fileName.map { " file: \($0)" } ?? "") + "\n" + d.text
+            var block = "[Document \(i + 1)]" + (d.fileName.map { " file: \($0)" } ?? "") + ownDateNote(d) + "\n" + d.text
             if i == documents.count - 1 { block += "\n\n" + footer }
             blocks.append(block)
         }
         return blocks
+    }
+
+    /// Accuracy E3 (FAIR7 §6 item 5, 2026-11-27) — the document's own date (its header or file name, `documentDates`) with
+    /// its weekday, named in the [Document N] line so the reader knows the anchor of "yesterday", "Friday" or "today" and
+    /// can ask the resolve_date tool: " (own date, read by the app: Tuesday 26 December 2017 — not part of the text)".
+    /// Empty when the document has no own full date or has several.
+    static func ownDateNote(_ d: Document) -> String {
+        let own = VerifiedAnswerComposer.documentDates(passage: d.text, fileName: d.fileName).dates.filter { $0.year != nil && $0.day != nil && $0.readings.count == 1 }
+        var seen: [VerifiedAnswerComposer.Day] = []
+        for x in own where !seen.contains(where: { DateOrder.sameDay($0, x) }) { seen.append(x) }
+        guard seen.count == 1, let day = seen.first, let text = CaseAgent.longDate(day) else { return "" }
+        return " (own date, read by the app: \(text) — not part of the text)"
     }
 
     /// At most how many tokens a text is: THE estimator the relay sizes requests with (AIPricing
@@ -133,9 +145,10 @@ public nonisolated struct CaseReader: Sendable {
         - \(DifferenceClassifier.instruction)
         - Never state guilt, a cause, a motive or a conclusion unless a document states it.
         - "answer": a short answer composed only of the claims.
-        - "conclusion": your own conclusion in one or two sentences, in your words, answering the question directly (for example "No — paid once; the second debit settles a different invoice", or "Not established — the documents give no net figure"). It must follow from your claims; every date, amount and number in it must be in a claim's quote or in a result of the sum tool. It is shown first, labelled as the AI's conclusion, and only when your claims check out.
+        - "conclusion": your own conclusion in one or two sentences, in your words, answering the question directly (for example "No — paid once; the second debit settles a different invoice", or "Not established — the documents give no net figure"). It must follow from your claims; every date, amount and number in it must be in a claim's quote or in a result of the app's exact tools (sum, compare, compare_dates, resolve_date). It is shown first, labelled as the AI's conclusion, and only when your claims check out.
+        - A relative date in a document ("yesterday", "today", "Friday", "last week") is resolved with the resolve_date tool against that document's own date (shown in its [Document N] line); never compute it yourself.
         - "answers_question": the question your reply answers, copied word for word from "Question:" above. The app compares it with the question asked; a reply for any other question is not shown as the answer.
-        - If the documents do not state the answer, reply {"status": "not_stated", "answers_question": "...", "claims": [], "answer": ""}.
+        - If the documents do not state the answer, reply {"status": "not_stated", "answers_question": "...", "claims": [...], "answer": ""} where "claims" are the nearest statements the documents DO make about what was asked (same claim rules; for example the hearing that was scheduled, the figure that is given, the person who is named), or [] when there are none. They are shown as context under "the documents don't say", never as the answer. Do not infer the answer from them.
         Reply with JSON only: {"status": "answered", "answers_question": "...", "conclusion": "...", "claims": [{"text": "...", "quote": "...", "passage": 1, "about": "..."}], "answer": "..."}
         """
     }
@@ -190,7 +203,12 @@ public nonisolated struct CaseReader: Sendable {
             // The rules value is never shown in its place (it would be the rules answering).
             guard let parsed = VerifiedAnswerComposer.parse(reply),
                   (parsed.status ?? "answered").lowercased() != "not_stated", !(parsed.claims ?? []).isEmpty else {
-                return .notStated(notStated(documents: documents.count, dropped: 0))
+                // Accuracy E4 (FAIR7 §6 item 6): the reader's not-stated reply may carry the nearest statements the documents
+                // DO make; the checked ones are shown as context under "don't say" (never as the answer).
+                let context = VerifiedAnswerComposer.parse(reply).map {
+                    VerifiedAnswerComposer.verify($0, passages: passages, question: question, person: person, context: true).verified
+                } ?? []
+                return .notStated(notStated(documents: documents.count, dropped: 0, context: context, passages: passages))
             }
             let dropped = VerifiedAnswerComposer.verify(parsed, passages: passages, question: question, person: person).dropped.count
             return .notStated(unconfirmed(documents: documents, claims: parsed.claims ?? [], dropped: max(dropped, 1), question: question))
@@ -261,11 +279,23 @@ public nonisolated struct CaseReader: Sendable {
         return String(text.prefix(300)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func notStated(documents: Int, dropped: Int) -> VerifiedAnswer {
+    /// Accuracy E4 (FAIR7 §6 item 6, 2026-11-27): `context` — the nearest statements the reader offered with its not-stated
+    /// reply, each checked against its document, shown under the "don't say" line with its quote and file. The answer stays
+    /// "not stated": nothing in the context is an answer, and nothing is inferred from it.
+    static func notStated(documents: Int, dropped: Int, context: [VerifiedAnswerComposer.VerifiedClaim] = [],
+                          passages: [VerifiedAnswerComposer.Passage] = []) -> VerifiedAnswer {
         var body = "The case's documents don't say. The AI read all \(documents) document\(documents == 1 ? "" : "s") of this case and found no statement answering the question"
         body += dropped > 0 ? " (\(dropped) proposed statement\(dropped == 1 ? "" : "s") did not check out against the documents)." : "."
+        if !context.isEmpty {
+            body += "\n\n" + VerifiedAnswerComposer.contextLabel + "\n" + VerifiedAnswerComposer.contextLines(context, passages: passages)
+        }
+        let cited = context.compactMap { c -> VerifiedAnswer.Citation? in
+            guard c.passage >= 1, c.passage <= passages.count else { return nil }
+            let p = passages[c.passage - 1]
+            return VerifiedAnswer.Citation(objectID: p.objectID, chunkID: p.chunkID, snippet: String(c.quote.prefix(300)))
+        }
         return VerifiedAnswer(body: body, answerText: "The case's documents don't say.", intentKind: VerifiedAnswerComposer.notStatedKind,
-                              citations: [], confidence: .zero, refused: true,
+                              citations: cited, confidence: .zero, refused: true,
                               refusalReason: "No statement in the case's documents answers the question.", source: .experts,
                               answerState: .notFound)
     }

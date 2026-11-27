@@ -196,7 +196,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             KalsmritikoshLog.brain.error("verified reading: reply was not the expected JSON")
             return .failed(reason: "the AI reader's reply could not be read")
         }
-        let check = verify(parsed, passages: passages, question: question, person: person)
+        let check = verify(parsed, passages: passages, question: question, person: person, context: true)
         if !check.dropped.isEmpty {
             KalsmritikoshLog.brain.info("verified reading: \(check.verified.count, privacy: .public) claim(s) verified, \(check.dropped.count, privacy: .public) dropped (\(check.dropped.joined(separator: "; "), privacy: .public))")
         }
@@ -214,8 +214,12 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 answeredRules = nil
             }
         }
-        guard !check.verified.isEmpty else {
-            var a = notStated(question: question, passages: passages, dropped: check.dropped.count, rules: answeredRules)
+        // Accuracy E4 (FAIR7 §6 item 6, 2026-11-27): the reader said the documents do not state the answer. Its claims, if
+        // any, are the nearest statements they DO make — shown as context under "don't say", never as the answer.
+        let saidNotStated = (parsed.status ?? "answered").lowercased() == "not_stated"
+        guard !check.verified.isEmpty, !saidNotStated else {
+            var a = notStated(question: question, passages: passages, dropped: check.dropped.count, rules: answeredRules,
+                              context: saidNotStated ? check.verified : [])
             if rulesOffTarget != nil { a = noted(a, offTargetNote) }
             return .notStated(a)
         }
@@ -237,9 +241,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// re-checks the claims still failing with what the earlier rounds verified: a value may sit in another VERIFIED quote of
     /// the SAME document (both quotes shown), and an identifier ("VQ-REL-01", account 8804) in ANY verified quote. Rounds stop
     /// when nothing new verifies. Every acceptance is exact text or exact arithmetic; nothing is inferred.
-    static func verify(_ reply: Reply, passages: [Passage], question: String, person: String?) -> Verification {
+    /// Accuracy E4: `context` — check the claims of a not-stated reply too (the nearest statements it offers as context);
+    /// by default a not-stated reply verifies nothing.
+    static func verify(_ reply: Reply, passages: [Passage], question: String, person: String?, context: Bool = false) -> Verification {
         var out = Verification()
-        guard (reply.status ?? "answered").lowercased() != "not_stated" else { return out }
+        guard context || (reply.status ?? "answered").lowercased() != "not_stated" else { return out }
         let claims = reply.claims ?? []
         var results: [CheckResult?] = Array(repeating: nil, count: claims.count)
         var verifiedQuotes: [(passage: Int, quote: String)] = []
@@ -303,8 +309,9 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // FAIR3 §8 item 1 (2026-11-25): the cited document's own date (file name, title and dateline) may be named in the
         // claim ("The 2014 release says …") without being in the quote.
         let own = documentDates(passage: passage, fileName: passages[n - 1].fileName)
-        // Accuracy D8: the quote's yearless months, completed with the document's own year.
-        let monthYears = completedMonths(quote: quote, passage: passage, documentDates: own)
+        // Accuracy D8: the quote's yearless months, completed with the document's own year. Accuracy E2: the months of a
+        // list that shares one year ("October and August 2025"), each with that year.
+        let monthYears = completedMonths(quote: quote, passage: passage, documentDates: own) + listedMonthYears(quote: quote)
         // F5: identifiers as whole tokens — allowed from the quote, the document's own name and header, any verified quote.
         let quoteKey = normalized(quote)
         let others = verified.filter { normalized($0.quote) != quoteKey }
@@ -1407,6 +1414,38 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         return out
     }
 
+    /// Accuracy E2 (FAIR7 §6 item 3, 2026-11-27) — the months of a list that shares ONE year, each given that year:
+    /// "declared bankrupt in October and August 2025" states October 2025 and August 2025; "October, November and December
+    /// 2025", "October or August 2025", "October/November 2025" likewise. The last month of the list carries the year
+    /// itself (`values(in:)` reads it); this adds the earlier ones. A month followed by a day or by its own year, or a day
+    /// before a month ("3 October and 5 August 2025" is two full dates), is left to the date readers. Capitalised month words
+    /// only (never the verb "may"); a lone month before "and" with no year after the list gives nothing.
+    static func listedMonthYears(quote: String) -> [Day] {
+        let month = #"(?-i:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?))\.?"#
+        let joiner = #"(?:\s*,\s*|\s*/\s*|\s+(?:and|or|&)\s+|\s*,\s*(?:and|or)\s+)"#
+        // Two or more months joined, the last one followed by a year.
+        let pattern = #"(?<![\p{L}\d])"# + month + #"(?:"# + joiner + month + #")+,?\s+((?:19|20)\d{2})(?![\d:])"#
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = quote as NSString
+        var out: [Day] = []
+        for m in re.matches(in: quote, range: NSRange(location: 0, length: ns.length)) {
+            guard let year = Int(ns.substring(with: m.range(at: m.numberOfRanges - 1))) else { continue }
+            // A day right before the list ("3 October and 5 August 2025") makes dates, not bare months.
+            let before = ns.substring(to: m.range.location)
+            if before.range(of: #"\d(?:st|nd|rd|th)?(?:\s+of)?[\s\-/.]*$"#, options: .regularExpression) != nil { continue }
+            let span = ns.substring(with: m.range)
+            guard let words = try? NSRegularExpression(pattern: month) else { continue }
+            let spanNS = span as NSString
+            for w in words.matches(in: span, range: NSRange(location: 0, length: spanNS.length)) {
+                let word = spanNS.substring(with: w.range(at: 1)).lowercased()
+                guard let n = monthNumbers[String(word.prefix(3))] else { continue }
+                let d = Day(year: year, month: n, day: nil)
+                if !out.contains(d) { out.append(d) }
+            }
+        }
+        return out
+    }
+
     /// The quiet note on an answer whose evidence-only reading did not answer the question.
     static let offTargetNote = "(The evidence-only reading did not answer this question, so it is not shown as a competing value.)"
 
@@ -1517,7 +1556,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             // Accuracy D8 (FAIR6 §6 item 2): a checked quote's yearless month, with ITS document's year ("May" in a 2026
             // release backs the conclusion's "May 2026", never "May 2025").
             for c in claims where c.passage == n {
-                for m in completedMonths(quote: c.quote, passage: passages[n - 1].text, documentDates: d) where !monthYears.contains(m) { monthYears.append(m) }
+                for m in completedMonths(quote: c.quote, passage: passages[n - 1].text, documentDates: d) + listedMonthYears(quote: c.quote)
+                    where !monthYears.contains(m) { monthYears.append(m) }
             }
         }
         let citedNumbers = Set(claims.map(\.passage)).filter { $0 >= 1 && $0 <= passages.count }.sorted()
@@ -1630,13 +1670,31 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                               answerState: .contradicted)
     }
 
-    static func notStated(question: String, passages: [Passage], dropped: Int, rules: VerifiedAnswer?) -> VerifiedAnswer {
+    /// Accuracy E4 — the heading over the nearest statements a not-stated answer shows.
+    public static let contextLabel = "What they do say about it (each line checked against its document):"
+
+    /// Accuracy E4 — the context lines of a not-stated answer: each verified claim's text and its quote with the document.
+    static func contextLines(_ context: [VerifiedClaim], passages: [Passage]) -> String {
+        context.map { c in
+            let name = c.passage >= 1 && c.passage <= passages.count ? passages[c.passage - 1].fileName : nil
+            return "• \(c.text)\n  \u{201C}\(c.quote.prefix(300))\u{201D}" + (name.map { " — \($0)" } ?? "")
+        }.joined(separator: "\n")
+    }
+
+    static func notStated(question: String, passages: [Passage], dropped: Int, rules: VerifiedAnswer?, context: [VerifiedClaim] = []) -> VerifiedAnswer {
         let shown = passages.prefix(3).map { VerifiedAnswer.Citation(objectID: $0.objectID, chunkID: $0.chunkID, snippet: String($0.text.prefix(300))) }
         var body = "The documents searched don't say. The AI reader found no passage stating the answer among the \(passages.count) passage\(passages.count == 1 ? "" : "s") it read"
         body += dropped > 0 ? " (\(dropped) proposed statement\(dropped == 1 ? "" : "s") did not check out against the documents)." : "."
         guard let rules else {
+            if !context.isEmpty { body += "\n\n" + contextLabel + "\n" + contextLines(context, passages: passages) }
             body += "\n\nThe passages it read first are listed as sources.\n\n" + receipt(passages: passages.count)
-            return VerifiedAnswer(body: body, answerText: "The documents searched don't say.", intentKind: notStatedKind, citations: shown,
+            let cited = context.compactMap { c -> VerifiedAnswer.Citation? in
+                guard c.passage >= 1, c.passage <= passages.count else { return nil }
+                let p = passages[c.passage - 1]
+                return VerifiedAnswer.Citation(objectID: p.objectID, chunkID: p.chunkID, snippet: String(c.quote.prefix(300)))
+            }
+            return VerifiedAnswer(body: body, answerText: "The documents searched don't say.", intentKind: notStatedKind,
+                                  citations: cited.isEmpty ? Array(shown) : cited,
                                   confidence: .zero, refused: true,
                                   refusalReason: "No statement in the documents searched answers the question.", source: .experts,
                                   answerState: .notFound)

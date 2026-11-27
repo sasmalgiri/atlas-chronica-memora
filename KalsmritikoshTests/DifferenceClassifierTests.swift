@@ -50,8 +50,10 @@ struct DifferenceClassifierTests {
         let t1 = D.Statement(text: "Since strike force operations began in March 2007, 107 cases have been filed", document: 1, documentText: "DOJ\nFebruary 18, 2009\n\nText.")
         let t2 = D.Statement(text: "Since strike force operations began in March 2007, 106 cases have been filed", document: 2, documentText: "DOJ\nMarch 23, 2009\n\nText.")
         #expect(D.classify(t1, t2).kind == .scope, "\(D.classify(t1, t2))")
-        // 4x q3 (G5 rule unchanged): "approximately $2.8 million" vs $2,745,226 is more than rounding.
-        #expect(Self.kind("approximately $2.8 million", "$2,745,226") != .rounding)
+        // 4x q3 — Accuracy E1 (FAIR7 §6 item 2): a hedged figure and an exact one 2 % apart are one amount, approximate
+        // and exact (rounding); without the hedge word the digits' band decides and it is not.
+        #expect(Self.kind("approximately $2.8 million", "$2,745,226") == .rounding)
+        #expect(Self.kind("$2.8 million", "$2,745,226") != .rounding)
     }
 
     @Test("Generated rounding vs genuine: any currency, scale and hedge; a gap beyond the stated precision is never rounding")

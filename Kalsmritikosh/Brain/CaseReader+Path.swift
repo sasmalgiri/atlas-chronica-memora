@@ -93,7 +93,7 @@ extension CaseReader {
         for (k, p) in part.enumerated() {
             let d = documents[p.document]
             var block = "[Document \(p.document + 1)]" + (d.fileName.map { " file: \($0)" } ?? "")
-                + (p.pieces > 1 ? " (piece \(p.piece) of \(p.pieces))" : "") + "\n" + p.text
+                + (p.pieces > 1 ? " (piece \(p.piece) of \(p.pieces))" : "") + ownDateNote(d) + "\n" + p.text
             if k == part.count - 1 { block += "\n\n" + footer }
             blocks.append(block)
         }
@@ -337,6 +337,9 @@ extension CaseReader {
         var claims: [PartClaim] = [], seen = Set<String>(), answers: [String] = [], answered = false, conclusions: [String] = []
         var named: [String] = [], matched = false
         var addresses: String?, why: String?
+        // Accuracy E4 (FAIR7 §6 item 6): the nearest statements a not-stated part offers as context (shown only when every
+        // part said not stated; a part that answered makes them moot).
+        var context: [PartClaim] = [], contextConclusions: [String] = []
         for r in replies {
             guard let p = parsePart(r) else { continue }
             if let a = p.addressesQuestion?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !a.isEmpty {
@@ -349,7 +352,17 @@ extension CaseReader {
             if !said.isEmpty {
                 if otherQuestion { if !named.contains(said) { named.append(said) } } else { matched = true }
             }
-            if (p.status ?? "answered").lowercased() == "not_stated" { continue }
+            if (p.status ?? "answered").lowercased() == "not_stated" {
+                for c in p.claims ?? [] {
+                    let key = "\(c.passage ?? 0)|\(VerifiedRecordExtractor.normalized(c.quote ?? ""))"
+                    guard seen.insert("ns|" + key).inserted else { continue }
+                    context.append(c)
+                }
+                if let c = p.conclusion?.trimmingCharacters(in: .whitespacesAndNewlines), !c.isEmpty, !otherQuestion, !contextConclusions.contains(c) {
+                    contextConclusions.append(c)
+                }
+                continue
+            }
             if otherQuestion {
                 KalsmritikoshLog.brain.info("case reading: a part's reply names another question; its conclusion is not used")
             } else if let c = p.conclusion?.trimmingCharacters(in: .whitespacesAndNewlines), !c.isEmpty, !conclusions.contains(c) {
@@ -365,8 +378,10 @@ extension CaseReader {
         }
         let answersQuestion: String? = matched ? (question ?? replies.lazy.compactMap { parsePart($0)?.answersQuestion }.first { !$0.isEmpty })
             : named.first
-        let merged = PartReply(status: answered ? "answered" : "not_stated", claims: claims, answer: answers.joined(separator: " "), requests: nil,
-                               conclusion: conclusions.isEmpty ? nil : conclusions.joined(separator: " "),
+        let merged = PartReply(status: answered ? "answered" : "not_stated", claims: answered ? claims : context,
+                               answer: answers.joined(separator: " "), requests: nil,
+                               conclusion: answered ? (conclusions.isEmpty ? nil : conclusions.joined(separator: " "))
+                                   : (contextConclusions.isEmpty ? nil : contextConclusions.joined(separator: " ")),
                                answersQuestion: answersQuestion, addressesQuestion: addresses, why: why)
         do {
             return String(decoding: try JSONEncoder().encode(merged), as: UTF8.self)
@@ -504,7 +519,9 @@ extension CaseReader {
             }.text
         }
         let merged = Self.merge(replies, question: question)
-        guard context.secondLook, let parsed = Self.parsePart(merged), (parsed.claims ?? []).isEmpty == false else { return (merged, nil) }
+        // Accuracy E4: a not-stated reply may carry the nearest statements as context; it is no answer to look at twice.
+        guard context.secondLook, let parsed = Self.parsePart(merged), (parsed.claims ?? []).isEmpty == false,
+              (parsed.status ?? "answered").lowercased() != "not_stated" else { return (merged, nil) }
         // AI-46 (owner 2026-11-23): the second look is asked about the VERIFIED answer (nothing verified: no second look).
         let answer: String
         if let verified = context.verifiedAnswer {
@@ -544,13 +561,63 @@ extension CaseReader {
     }
 
     /// The second look's verified claims as a note under the answer ("Also worth checking").
-    public static func secondLookNote(reply: String?, question: String, documents: [Document]) -> String? {
-        guard let reply, let parsed = parsePart(reply), !(parsed.claims ?? []).isEmpty else { return nil }
-        guard case .answered(let a) = VerifiedAnswerComposer.decide(reply: reply, question: question, passages: passages(documents),
-                                                                    person: ProceedingAnswerer.person(in: question), rules: nil),
-              !a.citations.isEmpty else { return nil }
-        let lines = a.citations.prefix(6).map { "• \u{201C}\($0.snippet.prefix(240))\u{201D}" }
+    /// Accuracy E6 (FAIR7 §6 item 1, 2026-11-27): the kept lines are RANKED by what they share with the question and the
+    /// shown answer (name words, numbers, longer words), not shown in reply order — FAIR7 solace q5's "ticked No … relatives
+    /// deal with the hospital" was the 11th of 15 kept look claims and fell under the old cap of six. Up to `maxLookLines`
+    /// are shown; a line that shares nothing with the question or the answer comes last.
+    public static let maxLookLines = 10
+
+    public static func secondLookNote(reply: String?, question: String, documents: [Document], answer: String? = nil) -> String? {
+        guard let reply, let parsed = VerifiedAnswerComposer.parse(reply), !(parsed.claims ?? []).isEmpty else { return nil }
+        let kept = VerifiedAnswerComposer.verify(parsed, passages: passages(documents), question: question, person: nil).verified
+        guard !kept.isEmpty else { return nil }
+        let ranked = rankedLookClaims(kept.map { (text: $0.text, quote: $0.quote) }, question: question, answer: answer ?? "")
+        let lines = ranked.prefix(maxLookLines).map { "• \u{201C}\($0.quote.prefix(240))\u{201D}" }
         return "Also worth checking (a second AI look, each line checked against its document):\n" + lines.joined(separator: "\n")
+    }
+
+    /// Accuracy E6 — the look's claims ordered by relevance: the count of the question's and the answer's words (capitalised
+    /// words and words of five letters or more, dates and numbers) that the claim's text or quote carries; ties keep the
+    /// reply's order. Mechanical: no claim is judged, only ordered.
+    static func rankedLookClaims(_ claims: [(text: String, quote: String)], question: String, answer: String) -> [(text: String, quote: String)] {
+        let wanted = relevanceTokens(question).union(relevanceTokens(answer))
+        guard !wanted.isEmpty else { return claims }
+        let scored = claims.enumerated().map { (i, c) -> (Int, Int, (text: String, quote: String)) in
+            let have = relevanceTokens(c.text + " " + c.quote)
+            // A question word counts double: the question is what the reader is asked about.
+            let q = relevanceTokens(question)
+            let score = have.intersection(wanted).count + have.intersection(q).count
+            return (score, i, c)
+        }
+        return scored.sorted { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }.map(\.2)
+    }
+
+    static let relevanceStopWords: Set<String> = ["which", "where", "there", "their", "these", "those", "about", "after", "before",
+                                                  "between", "whether", "would", "could", "should", "other", "while", "being", "does",
+                                                  "document", "documents", "release", "releases", "states", "stated", "according",
+                                                  "please", "answer", "question", "every", "under", "within", "through", "against",
+                                                  // Sentence starters and function words a capital letter does not make names.
+                                                  "the", "this", "that", "they", "them", "then", "than", "when", "what", "with", "from",
+                                                  "into", "also", "only", "both", "each", "such", "over", "some", "were", "have", "been",
+                                                  "will", "here", "more", "most", "many", "much", "very", "just", "like", "your", "our",
+                                                  "its", "his", "her", "she", "him", "and", "for", "are", "but", "not", "nor", "yet", "all",
+                                                  "any", "can", "may", "who", "why", "how", "was", "has", "had", "did", "not", "one", "two",
+                                                  "note", "notes", "see", "says", "said", "same", "first", "second", "later", "earlier",
+                                                  "still", "never", "again", "thus", "there", "however", "although", "because", "since",
+                                                  "page", "line", "lines", "text", "scan", "file", "data", "statement", "statements"]
+
+    /// The words a relevance count uses: capitalised words of three letters or more, lower-case words of five or more
+    /// (stop words aside), and every number or year, all lower-cased.
+    static func relevanceTokens(_ text: String) -> Set<String> {
+        var out = Set<String>()
+        for raw in text.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" }) {
+            let w = String(raw)
+            if w.first?.isNumber == true { out.insert(w.lowercased()); continue }
+            let lower = w.lowercased()
+            guard !relevanceStopWords.contains(lower) else { continue }
+            if (w.first?.isUppercase == true && w.count >= 3) || w.count >= 5 { out.insert(lower) }
+        }
+        return out
     }
 
     /// Near-duplicate documents (MinHash ≥ 0.9) sent once: the first of each group stays, the others are

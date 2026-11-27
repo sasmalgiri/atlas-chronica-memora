@@ -680,11 +680,32 @@ public nonisolated enum CaseAgent {
         if differentCurrencies(x, y) || incomparableMeasures(x, y) || x.bound != nil || y.bound != nil { return nil }
         let diff = x.value > y.value ? x.value - y.value : y.value - x.value
         let coarse = x.unit >= y.unit ? x : y
-        guard diff > 0, diff * 2 <= coarse.unit else { return nil }
+        guard diff > 0 else { return nil }
+        guard diff * 2 <= coarse.unit else { return approximationNote(x, y) }
         let unitName = coarse.measure == "month" ? " months" : coarse.measure == "day" ? " days" : ""
         let low = coarse.value - coarse.unit / 2, high = coarse.value + coarse.unit / 2
         return "these differ only by rounding at the stated precision (\u{201C}\(coarse.text)\u{201D} is stated to the nearest "
             + format(coarse.unit, nil) + unitName + ", so it covers " + format(low, nil) + " to " + format(high, nil) + unitName + ")"
+    }
+
+    /// Accuracy E1 (FAIR7 §6 item 2, 2026-11-27) — a figure with a hedge word ("approximately $2.8 million", "about 170
+    /// knots", "just over $2 million") and an EXACT figure ("$2,745,226", 167) within `approximationTolerance` of the hedged
+    /// one are one amount written approximately and exactly: a hedge word is looser than the digits' rounding band
+    /// (2.75–2.85 M), which G5 alone would call a difference. Two exact figures, two hedged figures, bounds, different
+    /// currencies or units, and gaps over the tolerance ("approximately $400,000" vs $350,000, 12.5 %) return nil.
+    public static let approximationTolerance: Decimal = Decimal(string: "0.05") ?? 0.05
+
+    static func approximationNote(_ x: StatedFigure, _ y: StatedFigure) -> String? {
+        guard x.hedged != y.hedged, x.bound == nil, y.bound == nil, !differentCurrencies(x, y), !incomparableMeasures(x, y) else { return nil }
+        let hedged = x.hedged ? x : y, exact = x.hedged ? y : x
+        guard hedged.value != 0, exact.unit <= hedged.unit else { return nil }
+        let diff = abs(hedged.value - exact.value)
+        guard diff > 0, diff <= abs(hedged.value) * approximationTolerance else { return nil }
+        let percent = NSDecimalNumber(decimal: diff / abs(hedged.value) * 100).doubleValue
+        let unitName = hedged.measure == "month" ? " months" : hedged.measure == "day" ? " days" : ""
+        return "\u{201C}\(hedged.text)\u{201D} is an approximate figure and \u{201C}\(exact.text)\u{201D} is within "
+            + format(approximationTolerance * 100, nil) + " % of it (" + String(format: "%.1f", percent) + " % apart" + unitName
+            + "): one amount written approximately and exactly"
     }
 
     /// Accuracy D10 (FAIR6 §6 item 5) — the rounding note for a SUBTRACTION, only when the two figures could be one amount
@@ -754,6 +775,118 @@ public nonisolated enum CaseAgent {
         return "cannot tell which is earlier: a day or year is missing"
     }
 
+    // MARK: Relative dates (EXACT) — Accuracy E3 (FAIR7 §6 item 5, 2026-11-27)
+
+    typealias Day = VerifiedAnswerComposer.Day
+
+    /// What a relative expression resolves to against an anchor day.
+    enum Resolution: Equatable {
+        /// One day ("yesterday", "Friday", "three days ago").
+        case day(Day)
+        /// A month ("last month").
+        case month(Day)
+        /// Not one day: why ("Friday" when the anchor is itself a Friday; "last week").
+        case ambiguous(String)
+        /// Not a relative date the app resolves.
+        case unknown
+    }
+
+    static var utcGregorian: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        cal.locale = Locale(identifier: "en_US_POSIX")
+        return cal
+    }
+
+    static func date(_ d: Day) -> Date? {
+        guard let y = d.year, let day = d.day else { return nil }
+        return utcGregorian.date(from: DateComponents(year: y, month: d.month, day: day))
+    }
+
+    static func day(_ date: Date) -> Day {
+        let c = utcGregorian.dateComponents([.year, .month, .day], from: date)
+        return Day(year: c.year, month: c.month ?? 1, day: c.day)
+    }
+
+    /// "Tuesday 26 December 2017" — a full date with its weekday; nil without a year or a day.
+    static func longDate(_ d: Day) -> String? {
+        guard let date = date(d), let y = d.year, let day = d.day else { return nil }
+        let cal = utcGregorian
+        let weekday = cal.weekdaySymbols[max(0, min(6, cal.component(.weekday, from: date) - 1))]
+        let month = cal.monthSymbols[max(0, min(11, d.month - 1))]
+        return "\(weekday) \(day) \(month) \(y)"
+    }
+
+    static let weekdayNames: [String: Int] = ["sunday": 1, "sun": 1, "monday": 2, "mon": 2, "tuesday": 3, "tue": 3, "tues": 3, "wednesday": 4,
+                                              "wed": 4, "thursday": 5, "thu": 5, "thur": 5, "thurs": 5, "friday": 6, "fri": 6, "saturday": 7, "sat": 7]
+    static let smallCounts: [String: Int] = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+                                             "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fourteen": 14, "twenty": 20, "thirty": 30]
+
+    /// A relative expression as a document writes it, resolved against the anchor day, mechanically: today / yesterday /
+    /// tomorrow and their neighbours, "N days (weeks) ago / earlier / before", "in N days", "N days later", a weekday name
+    /// (the most recent one strictly before the anchor; "last Friday" the same; "next Friday" the first after it), "last /
+    /// next / this month". A weekday that is the anchor's own weekday, written without "last" or "next", is ambiguous (that
+    /// day or seven days earlier) and so is a week. Anything else is unknown. The anchor needs a year and a day.
+    static func resolveRelative(_ expression: String, from anchor: Day) -> Resolution {
+        guard let base = date(anchor) else { return .unknown }
+        let cal = utcGregorian
+        var e = expression.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        e = e.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        for lead in ["on ", "the ", "since ", "until ", "by "] where e.hasPrefix(lead) && !e.hasPrefix("the day") { e = String(e.dropFirst(lead.count)) }
+        func shifted(_ days: Int) -> Resolution {
+            guard let d = cal.date(byAdding: .day, value: days, to: base) else { return .unknown }
+            return .day(day(d))
+        }
+        func count(_ s: String) -> Int? { Int(s) ?? smallCounts[s] }
+        if e.range(of: #"^(?:today|this (?:morning|afternoon|evening|day)|earlier today|later today|tonight)$"#, options: .regularExpression) != nil { return .day(anchor) }
+        if e.range(of: #"^yesterday(?: (?:morning|afternoon|evening|night))?$"#, options: .regularExpression) != nil { return shifted(-1) }
+        if e.range(of: #"^(?:the )?day before yesterday$"#, options: .regularExpression) != nil { return shifted(-2) }
+        if e.range(of: #"^tomorrow(?: (?:morning|afternoon|evening|night))?$"#, options: .regularExpression) != nil { return shifted(1) }
+        if e.range(of: #"^(?:the )?day after tomorrow$"#, options: .regularExpression) != nil { return shifted(2) }
+        let ns = e as NSString
+        if let re = try? NSRegularExpression(pattern: #"^(\d+|[a-z]+) (day|days|week|weeks) (?:ago|earlier|before|prior|previously|back)$"#),
+           let m = re.firstMatch(in: e, range: NSRange(location: 0, length: ns.length)), let n = count(ns.substring(with: m.range(at: 1))) {
+            return shifted(-n * (ns.substring(with: m.range(at: 2)).hasPrefix("week") ? 7 : 1))
+        }
+        if let re = try? NSRegularExpression(pattern: #"^(?:in (\d+|[a-z]+) (day|days|week|weeks)|(\d+|[a-z]+) (day|days|week|weeks) (?:later|from now|hence|after|afterwards|on))$"#),
+           let m = re.firstMatch(in: e, range: NSRange(location: 0, length: ns.length)) {
+            let g1 = m.range(at: 1).location != NSNotFound ? ns.substring(with: m.range(at: 1)) : ns.substring(with: m.range(at: 3))
+            let g2 = m.range(at: 2).location != NSNotFound ? ns.substring(with: m.range(at: 2)) : ns.substring(with: m.range(at: 4))
+            if let n = count(g1) { return shifted(n * (g2.hasPrefix("week") ? 7 : 1)) }
+        }
+        let names = weekdayNames.keys.sorted { $0.count > $1.count }.joined(separator: "|")
+        if let re = try? NSRegularExpression(pattern: #"^(?:(last|this past|past|previous|earlier this week on|earlier on|earlier this week,? on|next|this coming|coming|the following|following) )?("# + names + #")(?: (?:morning|afternoon|evening|night))?$"#),
+           let m = re.firstMatch(in: e, range: NSRange(location: 0, length: ns.length)), let target = weekdayNames[ns.substring(with: m.range(at: 2))] {
+            let qualifier = m.range(at: 1).location != NSNotFound ? ns.substring(with: m.range(at: 1)) : ""
+            let own = cal.component(.weekday, from: base)
+            let forward = ["next", "this coming", "coming", "the following", "following"].contains(qualifier)
+            if forward {
+                let ahead = ((target - own) + 7) % 7
+                return shifted(ahead == 0 ? 7 : ahead)
+            }
+            let back = ((own - target) + 7) % 7
+            if back == 0 {
+                if qualifier.isEmpty {
+                    let weekAgo = cal.date(byAdding: .day, value: -7, to: base).map(day).flatMap(longDate) ?? ""
+                    return .ambiguous("the anchor is itself a \(cal.weekdaySymbols[target - 1]); \u{201C}\(expression)\u{201D} may be that day or seven days earlier (\(weekAgo)) — the document decides")
+                }
+                return shifted(-7)
+            }
+            return shifted(-back)
+        }
+        if e.range(of: #"^(?:last|previous|the previous|past) month$"#, options: .regularExpression) != nil, let d = cal.date(byAdding: .month, value: -1, to: base) {
+            let c = cal.dateComponents([.year, .month], from: d); return .month(Day(year: c.year, month: c.month ?? 1, day: nil))
+        }
+        if e.range(of: #"^(?:next|the following|following|the coming) month$"#, options: .regularExpression) != nil, let d = cal.date(byAdding: .month, value: 1, to: base) {
+            let c = cal.dateComponents([.year, .month], from: d); return .month(Day(year: c.year, month: c.month ?? 1, day: nil))
+        }
+        if e.range(of: #"^(?:this|the current) month$"#, options: .regularExpression) != nil { return .month(Day(year: anchor.year, month: anchor.month, day: nil)) }
+        if e.range(of: #"^(?:last|this|next|the past|the previous|the coming|earlier this|later this) week$"#, options: .regularExpression) != nil {
+            return .ambiguous("a week, not one day — give the day the document names, or the weekday")
+        }
+        return .unknown
+    }
+
     // MARK: The tools' guide (the task text the AI reads)
 
     public static func guide(write: Bool) -> String {
@@ -766,7 +899,10 @@ public nonisolated enum CaseAgent {
         EXACT (use these instead of doing arithmetic yourself): {"tool": "sum", "items": ["INR 50,000", "R-1a2b3c4d"], \
         "minus": ["INR 50,000"]} (each item an amount copied from a document, or a record id; the app reads the currency and \
         scale words such as million, lakh, crore and returns the exact total with every term) · \
-        {"tool": "compare_dates", "a": "...", "b": "..."} · {"tool": "compare", "a": "about 170 knots", "b": "167 knots"} (two \
+        {"tool": "compare_dates", "a": "...", "b": "..."} · {"tool": "resolve_date", "expression": "yesterday", "document": N} \
+        (a relative date as a document writes it — "yesterday", "today", "Friday", "last Friday", "two days ago", "last month" — \
+        resolved against that document's own date, or against "date": "..." when you give one; the result names the day and its \
+        weekday and counts as the app's arithmetic) · {"tool": "compare", "a": "about 170 knots", "b": "167 knots"} (two \
         figures as written, optionally "document_a": N and "document_b": M: the exact difference, whether they differ only by rounding \
         at the precision each is stated to, and the kind of difference — rounding, scope, corrected or superseded, or genuine) · \
         {"tool": "count", "items": [...]} or {"tool": "count", "words": "..."}.
@@ -924,6 +1060,12 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
                 // Accuracy D2 (FAIR5 §6 item 2): a day count between two dates the case's documents write is the app's
                 // arithmetic, like a sum — shown under the answer, and a conclusion's "9 days" may come from it.
                 if let line = dateArithmetic(a, b) { lock.withLock { if !arithmeticLines.contains(line) { arithmeticLines.append(line) } } }
+            case "resolve_date", "relative_date":
+                // Accuracy E3 (FAIR7 §6 item 5): a relative date against a document's own date (or a date given) is the
+                // app's arithmetic — shown under the answer, and a conclusion's "22 December 2017" may come from it.
+                let result = resolveDate(call)
+                out.append(head + ": " + result.text)
+                if let line = result.line { lock.withLock { if !arithmeticLines.contains(line) { arithmeticLines.append(line) } } }
             case "compare", "compare_figures", "compare_amounts":
                 let a = call.string("a") ?? call.strings("items").first ?? "", b = call.string("b") ?? call.strings("items").dropFirst().first ?? ""
                 let text = CaseAgent.compareFigures(a, b)
@@ -1140,6 +1282,57 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
         let (first, second) = days >= 0 ? (a, b) : (b, a)
         let n = abs(days)
         return "\u{201C}\(first)\u{201D} → \u{201C}\(second)\u{201D} = \(n) day\(n == 1 ? "" : "s")"
+    }
+
+    /// Accuracy E3 (FAIR7 §6 item 5, 2026-11-27) — the resolve_date tool: the anchor is the named document's own date (its
+    /// header or file name, `documentDates`; one full date, else the tool says so) or the "date" given when it is a full date
+    /// a document of the case writes or owns. The result text names the anchor with its weekday and the resolved day with
+    /// its weekday; `line` is the arithmetic line (nil when nothing resolved to one day).
+    func resolveDate(_ call: CaseAgent.Call) -> (text: String, line: String?) {
+        let expression = call.string("expression") ?? call.string("text") ?? call.string("relative") ?? call.words ?? ""
+        guard !expression.isEmpty else { return ("no expression given (\"expression\": \"yesterday\", \"document\": N)", nil) }
+        var anchor: VerifiedAnswerComposer.Day?
+        var anchorLabel = ""
+        if let n = call.int("document") ?? call.int("passage"), n >= 1, n <= documents.count {
+            let d = documents[n - 1]
+            let own = VerifiedAnswerComposer.documentDates(passage: d.text, fileName: d.fileName).dates
+                .filter { $0.year != nil && $0.day != nil && $0.readings.count == 1 }
+            var seen: [VerifiedAnswerComposer.Day] = []
+            for x in own where !seen.contains(where: { DateOrder.sameDay($0, x) }) { seen.append(x) }
+            guard seen.count == 1, let day = seen.first else {
+                return (seen.isEmpty ? "Document \(n) has no own full date in its header or file name; give \"date\": \"...\" as the anchor (a date the document writes)"
+                        : "Document \(n) has \(seen.count) own dates (" + seen.compactMap(CaseAgent.longDate).joined(separator: "; ") + "); give \"date\": \"...\" as the anchor", nil)
+            }
+            anchor = day; anchorLabel = "Document \(n)'s date "
+        } else if let given = call.string("date") ?? call.string("anchor") {
+            guard let day = CaseAgent.day(given), day.year != nil, day.day != nil, day.readings.count == 1 else {
+                return ("no full date read in \u{201C}\(given)\u{201D}", nil)
+            }
+            let written = documentDays()
+            let owned = documents.flatMap { VerifiedAnswerComposer.documentDates(passage: $0.text, fileName: $0.fileName).dates }
+            guard (written + owned).contains(where: { DateOrder.sameDay($0, day) }) else {
+                return ("\u{201C}\(given)\u{201D} is not a date any document of this case writes; anchor on a document (\"document\": N) or a date one writes", nil)
+            }
+            anchor = day
+        }
+        guard let anchor, let anchorText = CaseAgent.longDate(anchor) else {
+            return ("give the anchor: \"document\": N (its own date) or \"date\": \"...\" (a date a document writes)", nil)
+        }
+        switch CaseAgent.resolveRelative(expression, from: anchor) {
+        case .day(let d):
+            guard let text = CaseAgent.longDate(d) else { return ("could not resolve \u{201C}\(expression)\u{201D}", nil) }
+            let line = "\u{201C}\(expression)\u{201D} from \(anchorLabel)\(anchorText) = \(text)"
+            return (line, line)
+        case .month(let d):
+            let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+            let text = months[max(0, min(11, d.month - 1))] + (d.year.map { " \($0)" } ?? "")
+            let line = "\u{201C}\(expression)\u{201D} from \(anchorLabel)\(anchorText) = \(text) (a month, not a day)"
+            return (line, line)
+        case .ambiguous(let why):
+            return ("\u{201C}\(expression)\u{201D} from \(anchorLabel)\(anchorText): " + why, nil)
+        case .unknown:
+            return ("\u{201C}\(expression)\u{201D} is not a relative date the app resolves (today, yesterday, tomorrow, the day before yesterday, N days/weeks ago, in N days, a weekday name, last/next weekday, last/next month)", nil)
+        }
     }
 
     private var daysWritten: [VerifiedAnswerComposer.Day]?
