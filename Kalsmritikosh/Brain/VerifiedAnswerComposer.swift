@@ -1559,7 +1559,104 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// FAIR3 §8 item 1 (2026-11-25): with `passages`, a year or date that is the own date of a document a checked claim
     /// cites ("the 2014 release") may be named too.
     static func conclusionWithheld(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage] = []) -> String? {
-        guard !claims.isEmpty else { return "no statement checked out" }
+        let p = preparedConclusion(conclusion, claims: claims, arithmetic: arithmetic, passages: passages)
+        if let failure = p.failure { return failure }
+        if let missing = valueMissing(claim: p.text, quote: p.support, passage: p.support, documentDates: p.own, monthYears: p.monthYears) {
+            return "\(missing) in it is not in any checked quote or the app's arithmetic"
+        }
+        if addressesAModel(conclusion) { return "it reads like an instruction" }
+        return nil
+    }
+
+    /// The conclusion with its labels removed and the text its values are checked against (shared by
+    /// `conclusionWithheld` and `derivedArithmetic`, so both read the same figures).
+    struct PreparedConclusion {
+        var text = "", support = ""
+        var own: DocumentDates?
+        var monthYears: [Day] = []
+        var failure: String?
+    }
+
+    /// Accuracy E10 (FAIR8 §6, 2026-11-28) — the lines the app can compute itself for a conclusion's figures that no quote
+    /// writes: a figure that is EXACTLY the sum or difference of two or three figures that are both in a checked quote (or
+    /// the app's arithmetic) AND named in the conclusion ("profits of $19,780 and $107,416 … together $127,196"; "closing
+    /// 26,250 including the 1,250 opening, so 25,000 stayed"). Each line is exact arithmetic over quoted figures, shown as
+    /// the app's; one derived figure may feed the next (310,000 − 290,000 after 150,000 + 40,000 + 100,000). Nothing is
+    /// derived for a figure under 100, from years, or when two different combinations of the same size give it (ambiguous);
+    /// a figure the conclusion does not name is never an operand, so a coincidental pair elsewhere in the quotes cannot
+    /// back a number the AI did not take from them.
+    static func derivedArithmetic(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage] = []) -> [String] {
+        let p = preparedConclusion(conclusion, claims: claims, arithmetic: arithmetic, passages: passages)
+        guard p.failure == nil else { return [] }
+        let c = values(in: p.text, role: .claim), q = values(in: p.support)
+        func usable(_ x: Double) -> Bool {
+            x.isFinite && abs(x) >= 1 && !(x == x.rounded() && (1900...2099).contains(Int(x)))
+        }
+        var backed = q.numbers.union(q.money)
+        var pool = c.numbers.union(c.money).filter { backed.contains($0) && usable($0) }.sorted()
+        var missing = c.numbers.union(c.money).filter { !backed.contains($0) && usable($0) && abs($0) >= 100 }.sorted()
+        func same(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= 0.005 }
+        func text(_ x: Double) -> String {
+            let f = NumberFormatter(); f.numberStyle = .decimal; f.minimumFractionDigits = 0; f.maximumFractionDigits = 2
+            f.locale = Locale(identifier: "en_US_POSIX"); f.usesGroupingSeparator = true
+            return f.string(from: NSNumber(value: x)) ?? String(x)
+        }
+        let quoted = Set(pool)
+        // The combinations of `size` operands (each added or subtracted, the result positive) that give m.
+        func hits(_ m: Double, size: Int) -> [[(Double, Bool)]] {
+            var out: [[(Double, Bool)]] = []
+            let n = pool.count
+            for i in 0..<n {
+                for j in (i + 1)..<n {
+                    let a = pool[i], b = pool[j]
+                    if size == 2 {
+                        if same(a + b, m) { out.append([(a, true), (b, true)]) }
+                        if same(abs(a - b), m) { out.append(a > b ? [(a, true), (b, false)] : [(b, true), (a, false)]) }
+                        continue
+                    }
+                    for k in (j + 1)..<n {
+                        let c = pool[k]
+                        if same(a + b + c, m) { out.append([(a, true), (b, true), (c, true)]) }
+                        for (x, y, z) in [(a, b, c), (b, a, c), (c, a, b)] where same(x - y - z, m) { out.append([(x, true), (y, false), (z, false)]) }
+                        for (x, y, z) in [(a, b, c), (b, a, c), (c, a, b)] where same(y + z - x, m) && y + z - x > 0 { out.append([(y, true), (z, true), (x, false)]) }
+                    }
+                }
+            }
+            return out
+        }
+        var lines: [String] = []
+        // Pairs before triples, in passes: a figure derived in one pass may be an operand in the next ("32,180.91 − 31,000"
+        // after "22,500 + 8,500 = 31,000"). Among several combinations, those made only of quoted figures are preferred;
+        // two different combinations of the same standing leave the figure underived.
+        passes: for _ in 0..<4 where !missing.isEmpty {
+            for size in [2, 3] {
+                for m in missing {
+                    let all = hits(m, size: size)
+                    let fromQuotes = all.filter { $0.allSatisfy { quoted.contains($0.0) } }
+                    let candidates = fromQuotes.isEmpty ? all : fromQuotes
+                    let distinct = Set(candidates.map { $0.map { "\($0.1 ? "+" : "-")\($0.0)" }.sorted().joined() })
+                    guard distinct.count == 1, let found = candidates.first else { continue }
+                    // Operands in the order the conclusion names them, the added ones first.
+                    func position(_ x: Double) -> Int {
+                        let forms = [text(x), x == x.rounded() ? String(Int(x)) : String(x), text(x) + ".00"]
+                        return forms.compactMap { p.text.range(of: $0).map { p.text.distance(from: p.text.startIndex, to: $0.lowerBound) } }.min() ?? Int.max
+                    }
+                    let hit = found.filter(\.1).sorted { position($0.0) < position($1.0) } + found.filter { !$0.1 }.sorted { position($0.0) < position($1.0) }
+                    var expr = text(hit[0].0)
+                    for (x, added) in hit.dropFirst() { expr += (added ? " + " : " \u{2212} ") + text(x) }
+                    lines.append("\(expr) = \(text(m)) (figures from the checked quotes, added up by the app)")
+                    backed.insert(m); pool.append(m); pool.sort(); missing.removeAll { same($0, m) }
+                    continue passes
+                }
+            }
+            break
+        }
+        return lines
+    }
+
+    static func preparedConclusion(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage]) -> PreparedConclusion {
+        var out = PreparedConclusion()
+        guard !claims.isEmpty else { out.failure = "no statement checked out"; return out }
         let support = (claims.map(\.quote) + claims.map(\.text) + arithmetic).joined(separator: "\n")
         var own: DocumentDates?
         var ownTexts: [String] = []
@@ -1581,19 +1678,18 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // release") are labels, checked as such — never figures.
         let (refFree, unknownRef) = strippingReferences(conclusion, passages: passages, cited: citedNumbers,
                                                         sources: [support] + ownTexts + cited, quotes: claims.map(\.quote))
-        if let unknownRef { return "the reference \(unknownRef) in it is not in a cited document" }
+        if let unknownRef { out.failure = "the reference \(unknownRef) in it is not in a cited document"; return out }
         // Accuracy F5 (2026-11-25): an identifier in the conclusion ("VQ-REL-01") is one token — allowed when a checked quote
         // or statement, or the file name or header of a document a checked claim cites, holds it; D1(b): or the file name or
         // header of any sent document.
         let (idFree, unknownID) = strippingIdentifiers(refFree, allowedIn: [support] + ownTexts, orIn: { headersAndNames(passages) })
-        if let unknownID { return "the identifier \(unknownID) in it is not in any checked quote" }
+        if let unknownID { out.failure = "the identifier \(unknownID) in it is not in any checked quote"; return out }
         // Accuracy G4: a name with a digit ("4X", "3M", "7-Eleven") written in a checked quote or a cited document.
-        let text = strippingNameTokens(idFree, sources: [support] + cited)
-        if let missing = valueMissing(claim: text, quote: support, passage: support, documentDates: own, monthYears: monthYears) {
-            return "\(missing) in it is not in any checked quote or the app's arithmetic"
-        }
-        if addressesAModel(conclusion) { return "it reads like an instruction" }
-        return nil
+        out.text = strippingNameTokens(idFree, sources: [support] + cited)
+        out.support = support
+        out.own = own
+        out.monthYears = monthYears
+        return out
     }
 
     /// Fix (AI-50 hard eval, 2026-11-24) — the relevance check, mechanical: the question the AI says it answers
@@ -1630,6 +1726,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                          lookSupport: [String] = []) -> VerifiedAnswer {
         let prose = Self.prose(claims)
         var body = ""
+        var derived: [String] = []
         let c = conclusion?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let offQuestion = Self.offQuestion(asked: question, answersQuestion: answersQuestion, hasConclusion: !c.isEmpty)
         let otherQuestion = offQuestion != nil && !(answersQuestion ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1638,16 +1735,19 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             if !c.isEmpty { body += "(The AI's conclusion is not shown: \(offQuestion).)\n\n" }
             if otherQuestion { body += relatedEvidenceLabel + "\n" }
         } else if !c.isEmpty {
-            if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport, passages: passages) {
+            // Accuracy E10: the app's own sums / differences over quoted figures the conclusion names, shown with the arithmetic.
+            derived = derivedArithmetic(c, claims: claims, arithmetic: arithmetic + lookSupport, passages: passages)
+            if let why = conclusionWithheld(c, claims: claims, arithmetic: arithmetic + lookSupport + derived, passages: passages) {
                 KalsmritikoshLog.brain.info("AI conclusion not shown: \(why, privacy: .public)")
                 body += "(The AI's conclusion is not shown: \(why).)\n\n"
+                derived = []
             } else {
                 body += conclusionLabel + " " + c + "\n\nChecked statements:\n"
             }
         }
         body += prose + "\n\n" + claims.map { source($0, passages: passages) }.joined(separator: "\n")
-        if !arithmetic.isEmpty {
-            body += "\n\n" + arithmeticLabel + "\n" + arithmetic.map { "• " + $0 }.joined(separator: "\n")
+        if !arithmetic.isEmpty || !derived.isEmpty {
+            body += "\n\n" + arithmeticLabel + "\n" + (arithmetic + derived).map { "• " + $0 }.joined(separator: "\n")
         }
         body += "\n\n" + receipt(passages: passages.count)
         if dropped > 0 { body += " \(dropped) statement\(dropped == 1 ? "" : "s") the AI proposed did not check out and \(dropped == 1 ? "is" : "are") not shown." }

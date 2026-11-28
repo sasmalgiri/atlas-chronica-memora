@@ -261,9 +261,11 @@ public actor InvestigationAnswerService {
         let pictureRecords = await agent?.allRecords().filter { $0.origin == "picture" } ?? []
         let moneyLines = CaseAIUnderstanding.questionMoneyLines(question, records: pictureRecords, number: number)
         path.taskNotes = moneyLines
+        // Shown as arithmetic bullets, so the task's own "- " list marker is dropped (the figures are unchanged).
+        let moneyArithmetic = moneyLines.map { $0.hasPrefix("- ") ? String($0.dropFirst(2)) : $0 }
         path.verifiedAnswer = { merged in
             guard case .answered(let a) = CaseReader.verdict(reply: merged, question: question, documents: documents, rules: nil,
-                                                             arithmetic: (agent?.arithmetic ?? []) + moneyLines) else { return nil }
+                                                             arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic) else { return nil }
             return CaseReader.verifiedText(a)
         }
         // FAIR3 §8 item 3 (2026-11-25): the second look is told which statements the checker dropped and why.
@@ -273,7 +275,7 @@ public actor InvestigationAnswerService {
         path.checklist = { merged, answer in
             var shown: [String] = []
             if case .answered(let a) = CaseReader.verdict(reply: merged, question: question, documents: documents, rules: nil,
-                                                          arithmetic: (agent?.arithmetic ?? []) + moneyLines) {
+                                                          arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic) {
                 shown = a.citations.map(\.snippet)
             }
             return CaseReader.subjectChecklist(question: question, answer: answer, shownQuotes: shown, records: pictureRecords, number: number)
@@ -289,7 +291,7 @@ public actor InvestigationAnswerService {
                 return reply
             }
             switch CaseReader.verdict(reply: merged, question: question, documents: prepared.documents, rules: rules,
-                                      arithmetic: (agent?.arithmetic ?? []) + moneyLines, look: look) {
+                                      arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic, look: look) {
             case .answered(let a):
                 let parts = prepared.parts.count
                 var shown = parts > 1 ? CaseReader.noting(a, "(Read by AI in \(parts) parts, every part with the case briefing; the claims were merged and each checked against its document.)") : a
