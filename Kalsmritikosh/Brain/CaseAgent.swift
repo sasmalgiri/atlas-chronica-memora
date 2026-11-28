@@ -865,13 +865,10 @@ public nonisolated enum CaseAgent {
                 return shifted(ahead == 0 ? 7 : ahead)
             }
             let back = ((own - target) + 7) % 7
-            if back == 0 {
-                if qualifier.isEmpty {
-                    let weekAgo = cal.date(byAdding: .day, value: -7, to: base).map(day).flatMap(longDate) ?? ""
-                    return .ambiguous("the anchor is itself a \(cal.weekdaySymbols[target - 1]); \u{201C}\(expression)\u{201D} may be that day or seven days earlier (\(weekAgo)) — the document decides")
-                }
-                return shifted(-7)
-            }
+            // Accuracy E8 (FAIR8 new8-ppp q3, 2026-11-28): a weekday that is the anchor's own weekday, without "last", is
+            // that day — a release dated Monday that says "sentenced Monday" means its own day (the earlier reading was
+            // "ambiguous", and the reader hedged). "last Monday" from a Monday is seven days earlier.
+            if back == 0 { return qualifier.isEmpty ? .day(anchor) : shifted(-7) }
             return shifted(-back)
         }
         if e.range(of: #"^(?:last|previous|the previous|past) month$"#, options: .regularExpression) != nil, let d = cal.date(byAdding: .month, value: -1, to: base) {
@@ -1322,6 +1319,13 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
         case .day(let d):
             guard let text = CaseAgent.longDate(d) else { return ("could not resolve \u{201C}\(expression)\u{201D}", nil) }
             let line = "\u{201C}\(expression)\u{201D} from \(anchorLabel)\(anchorText) = \(text)"
+            // Accuracy E8: a weekday name that is the anchor's own weekday resolves to the anchor; say so, and name the
+            // alternative a week earlier, so the reader can weigh the document's wording.
+            let bareWeekday = CaseAgent.weekdayNames.keys.contains(expression.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+                .replacingOccurrences(of: #"^(?:on|the)\s+"#, with: "", options: .regularExpression))
+            if bareWeekday, DateOrder.sameDay(d, anchor), let weekAgo = CaseAgent.date(anchor).flatMap({ CaseAgent.utcGregorian.date(byAdding: .day, value: -7, to: $0) }).map(CaseAgent.day).flatMap(CaseAgent.longDate) {
+                return (line + " (the document's own day; \u{201C}last \(expression)\u{201D} would be \(weekAgo))", line)
+            }
             return (line, line)
         case .month(let d):
             let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

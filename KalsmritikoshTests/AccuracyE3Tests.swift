@@ -71,9 +71,8 @@ struct AccuracyE3Tests {
                 case .day(let d):
                     let date = CaseAgent.date(d)!
                     let back = cal.dateComponents([.day], from: date, to: base).day!
-                    #expect((1...6).contains(back) && cal.component(.weekday, from: date) == target, "\(name) from \(anchor)")
-                case .ambiguous:
-                    #expect(own == target, "only the anchor's own weekday is ambiguous: \(name) from \(anchor)")
+                    #expect((0...6).contains(back) && cal.component(.weekday, from: date) == target, "\(name) from \(anchor)")
+                    #expect((back == 0) == (own == target), "the anchor's own weekday is that day, every other weekday is strictly before")
                 default: Issue.record("\(name) from \(anchor) not resolved")
                 }
                 if case .day(let d) = CaseAgent.resolveRelative("last " + name, from: anchor) {
@@ -97,10 +96,15 @@ struct AccuracyE3Tests {
 
     @Test("Negatives: the anchor's own weekday is ambiguous, a week is not a day, unknown words, no anchor, two own dates")
     func negatives() async {
-        guard case .ambiguous(let why) = CaseAgent.resolveRelative("Tuesday", from: Day(year: 2017, month: 12, day: 26)) else {
-            Issue.record("Tuesday from a Tuesday must be ambiguous"); return
-        }
-        #expect(why.contains("Tuesday 19 December 2017"))
+        // Accuracy E8: the anchor's own weekday is that day ("sentenced Monday" in a Monday release); "last" goes a week back.
+        #expect(CaseAgent.resolveRelative("Tuesday", from: Day(year: 2017, month: 12, day: 26)) == .day(Day(year: 2017, month: 12, day: 26)))
+        #expect(CaseAgent.resolveRelative("Monday", from: Day(year: 2022, month: 5, day: 23)) == .day(Day(year: 2022, month: 5, day: 23)))
+        #expect(CaseAgent.resolveRelative("last Monday", from: Day(year: 2022, month: 5, day: 23)) == .day(Day(year: 2022, month: 5, day: 16)))
+        let monday = CaseReader.Document(objectID: UUID(), fileName: "etuk-2022-05-23-doj-press-release.txt", text: "U.S. Attorney's Office\nMay 23, 2022\n\nOjo was sentenced Monday in federal court.")
+        let agentM = CaseAgentTools(documents: [monday], writesAllowed: false)
+        let outM = await agentM.run([CaseAgent.Call(tool: "resolve_date", fields: ["expression": .string("Monday"), "document": .number(1)])])
+        #expect(outM.contains("= Monday 23 May 2022 (the document's own day; \u{201C}last Monday\u{201D} would be Monday 16 May 2022)"), Comment(rawValue: outM))
+        #expect(agentM.arithmetic == ["\u{201C}Monday\u{201D} from Document 1's date Monday 23 May 2022 = Monday 23 May 2022"])
         #expect(CaseAgent.resolveRelative("last week", from: Day(year: 2017, month: 12, day: 26)) == .ambiguous("a week, not one day — give the day the document names, or the weekday"))
         #expect(CaseAgent.resolveRelative("soon", from: Day(year: 2017, month: 12, day: 26)) == .unknown)
         #expect(CaseAgent.resolveRelative("yesterday", from: Day(year: nil, month: 12, day: 26)) == .unknown)

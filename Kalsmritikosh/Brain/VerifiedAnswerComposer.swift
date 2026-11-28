@@ -667,6 +667,21 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 let numbers = ns.substring(with: m.range(at: 1)).split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
                 guard !numbers.isEmpty else { continue }
                 if numbers.allSatisfy({ $0 >= 1 && $0 <= passages.count }) { blank.append(m.range); continue }
+                // Accuracy E7 (FAIR8 new8-ransom q7, 2026-11-28): "22 in Documents 1 and 2 and 24 in Document 3" — the list of
+                // sent documents ends at the last number that is one; a later number joined by "and" is text (here an age),
+                // checked as a value. Only a label whose FIRST number is a sent document is cut this way.
+                if let first = numbers.first, first >= 1, first <= passages.count, let numRe = try? NSRegularExpression(pattern: #"\d{1,4}"#) {
+                    let labelPart = ns.substring(with: m.range(at: 1)) as NSString
+                    var endOfLast = 0, cut: Int?
+                    for nm in numRe.matches(in: labelPart as String, range: NSRange(location: 0, length: labelPart.length)) {
+                        let v = Int(labelPart.substring(with: nm.range)) ?? 0
+                        if v >= 1 && v <= passages.count { endOfLast = nm.range.location + nm.range.length } else { cut = endOfLast; break }
+                    }
+                    if let cut, cut > 0 {
+                        blank.append(NSRange(location: m.range.location, length: (m.range(at: 1).location - m.range.location) + cut))
+                        continue
+                    }
+                }
                 // A document number the documents write themselves ("Document 45" of a court docket) is a part reference.
                 let phrase = ns.substring(with: m.range)
                 guard numbers.allSatisfy({ n in sources.contains { s in

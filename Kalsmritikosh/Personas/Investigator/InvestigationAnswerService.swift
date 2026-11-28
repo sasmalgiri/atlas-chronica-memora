@@ -253,23 +253,27 @@ public actor InvestigationAnswerService {
         var path = CaseReader.PathContext(tools: plan.tools(question, prepared.documents), concurrency: plan.concurrency(),
                                           toolRounds: agent == nil ? 2 : CaseAgent.maxRounds, caseID: caseID, agent: agent,
                                           tokenCeiling: agent == nil ? nil : CaseAgent.tokenCeiling(caseTokens: prepared.tokens, limit: prepared.limit))
+        // Accuracy F2 (FAIR3 root cause, 2026-11-25): a trace / where / net / kept question gets the named parties' money in,
+        // out and kept in its task (the app's exact sums over the AI's picture records; the prefix is unchanged).
+        // Accuracy E9 (FAIR8 hard-meridian q1 / hard-solace q1, 2026-11-28): those lines ARE the app's exact arithmetic (sums
+        // over quote-checked records), so a conclusion's "kept 20,000" may rest on them like a sum tool's result; they are
+        // passed with the agent's arithmetic to every verdict and shown with it.
+        let pictureRecords = await agent?.allRecords().filter { $0.origin == "picture" } ?? []
+        let moneyLines = CaseAIUnderstanding.questionMoneyLines(question, records: pictureRecords, number: number)
+        path.taskNotes = moneyLines
         path.verifiedAnswer = { merged in
             guard case .answered(let a) = CaseReader.verdict(reply: merged, question: question, documents: documents, rules: nil,
-                                                             arithmetic: agent?.arithmetic ?? []) else { return nil }
+                                                             arithmetic: (agent?.arithmetic ?? []) + moneyLines) else { return nil }
             return CaseReader.verifiedText(a)
         }
         // FAIR3 §8 item 3 (2026-11-25): the second look is told which statements the checker dropped and why.
         path.droppedClaims = { merged in CaseReader.droppedClaims(reply: merged, documents: documents) }
-        // Accuracy F2 (FAIR3 root cause, 2026-11-25): a trace / where / net / kept question gets the named parties' money in,
-        // out and kept in its task (the app's exact sums over the AI's picture records; the prefix is unchanged).
-        let pictureRecords = await agent?.allRecords().filter { $0.origin == "picture" } ?? []
-        path.taskNotes = CaseAIUnderstanding.questionMoneyLines(question, records: pictureRecords, number: number)
         // Accuracy F3: the second look gets the picture records about the question's / answer's names that no shown claim
         // cites, and must address each or say why not.
         path.checklist = { merged, answer in
             var shown: [String] = []
             if case .answered(let a) = CaseReader.verdict(reply: merged, question: question, documents: documents, rules: nil,
-                                                          arithmetic: agent?.arithmetic ?? []) {
+                                                          arithmetic: (agent?.arithmetic ?? []) + moneyLines) {
                 shown = a.citations.map(\.snippet)
             }
             return CaseReader.subjectChecklist(question: question, answer: answer, shownQuotes: shown, records: pictureRecords, number: number)
@@ -284,8 +288,8 @@ public actor InvestigationAnswerService {
                 calls.add(reply.usage)
                 return reply
             }
-            switch CaseReader.verdict(reply: merged, question: question, documents: prepared.documents, rules: rules, arithmetic: agent?.arithmetic ?? [],
-                                      look: look) {
+            switch CaseReader.verdict(reply: merged, question: question, documents: prepared.documents, rules: rules,
+                                      arithmetic: (agent?.arithmetic ?? []) + moneyLines, look: look) {
             case .answered(let a):
                 let parts = prepared.parts.count
                 var shown = parts > 1 ? CaseReader.noting(a, "(Read by AI in \(parts) parts, every part with the case briefing; the claims were merged and each checked against its document.)") : a
