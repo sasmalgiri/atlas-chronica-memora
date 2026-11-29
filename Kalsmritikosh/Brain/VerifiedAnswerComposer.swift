@@ -1168,6 +1168,30 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         return s.replacingOccurrences(of: #"(?<=\d,)(?:-(?:[ \t]*\r?\n[ \t]*)?|\x{00AD}\s*)(?=\d{3}(?!\d))"#, with: "", options: .regularExpression)
     }
 
+    /// Accuracy E11 (FAIR9 intl5-eurocartel q2/q3, 2026-11-29) — thousands grouped with ORDINARY spaces ("€ 485 456 000",
+    /// "465 861 000", the French/EU style a reader copies from a Commission decision) are one number: the spaces become
+    /// no-break spaces (same length, so positions stay) when two or more three-digit groups follow a one-to-three-digit
+    /// group, or one group follows it right after a currency sign or code. "in 2016 200 people" (a four-digit first group),
+    /// "lots 14 to 39", "Document 1 200" (one group, no currency) are untouched.
+    static func joiningSpacedThousands(_ s: String) -> String {
+        guard s.contains(" ") else { return s }
+        var out = s
+        let groups = #"(?<![\d.,])(\d{1,3})((?: \d{3}){2,})(?![\d.,]?\d)"#
+        let currency = #"((?:[$€£₹¥]|(?<![\p{L}])(?:EUR|USD|GBP|CHF|INR|AUD|CAD|NZD|SGD|HKD|JPY|CNY|ZAR|Rs\.?|R\$))\s?)(\d{1,3})((?: \d{3})+)(?![\d.,]?\d)"#
+        for (pattern, groupIndex) in [(groups, 2), (currency, 3)] {
+            guard let re = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = out as NSString
+            var mutable = ns
+            for m in re.matches(in: out, range: NSRange(location: 0, length: ns.length)).reversed() {
+                let r = m.range(at: groupIndex)
+                let joined = ns.substring(with: r).replacingOccurrences(of: " ", with: "\u{00A0}")
+                mutable = mutable.replacingCharacters(in: r, with: joined) as NSString
+            }
+            out = mutable as String
+        }
+        return out
+    }
+
     /// Universality (owner 2026-11-25): a written number in any common style, read as ONE number — 1,234,567.89 · Indian
     /// 1,23,45,678 · European 1.234.567,89 · Swiss 1'234'567 · 1 234 567 with a no-break or thin space · 12,50. Never split
     /// into digit groups (a claim's "3,00,000" is not backed by a quote's "3,50,000").
@@ -1211,7 +1235,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     static func values(in input: String, role: ValueRole = .any) -> Values {
         // Universality: digits of any script as ASCII; "Rs.5,00,000" / "No.5" — a dot between a letter and a digit is a
         // space (same length, so positions stay).
-        let raw = joiningBrokenNumbers(CaseAgent.asciiDigits(input))
+        let raw = joiningSpacedThousands(joiningBrokenNumbers(CaseAgent.asciiDigits(input)))
             .replacingOccurrences(of: #"(?<=\p{L})\.(?=\d)"#, with: " ", options: .regularExpression)
             // "Rs5,000", "INR50000": a currency glued to its amount.
             .replacingOccurrences(of: #"(?<=(?<![A-Za-z])(?:Rs|[A-Z]{3}))(?=\d)"#, with: " ", options: .regularExpression)
@@ -1289,15 +1313,28 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         }
         // Amounts: "$1.8 million", "$1,800,000", "1.8 million dollars", "250,000 dollars" (any number style).
         let scaleWord = #"(trillion|billion|million|thousand|lakhs?|lacs?|crores?|mio|mrd|mn|bn|tn|cr)"#
+        // Accuracy E12 (FAIR9 mix6-glencore q7, 2026-11-29): a QUOTE's scaled amount ("$25 million") also backs the bare
+        // mantissa a conclusion writes in the same scale ("280 against 25"): the mantissa joins the quote's numbers. Never
+        // for a claim (a claim's "25" alone is still a bare number the quote must carry).
+        let mantissaToo = role != .claim
         take(#"\$\s?"# + numberToken + #"(?:\s*(million|billion|thousand|lakhs?|crores?|mn|bn|m|k)\b)?"#) { g in
-            for n in numberReadings(g[1] ?? "") { v.money.insert((n * scaleValue(g[2]) * 100).rounded() / 100) }
+            for n in numberReadings(g[1] ?? "") {
+                v.money.insert((n * scaleValue(g[2]) * 100).rounded() / 100)
+                if mantissaToo, g[2] != nil { v.numbers.insert(n) }
+            }
         }
         take(#"(?<![\p{L}\d.,])"# + numberToken + #"\s*(million|billion|thousand)?\s+(?:dollars|usd)\b"#) { g in
-            for n in numberReadings(g[1] ?? "") { v.money.insert((n * scale(g[2]) * 100).rounded() / 100) }
+            for n in numberReadings(g[1] ?? "") {
+                v.money.insert((n * scale(g[2]) * 100).rounded() / 100)
+                if mantissaToo, g[2] != nil { v.numbers.insert(n) }
+            }
         }
         // Universality: a scale word in any currency or none — "2 crore", "5 lakh", "£3bn", "€5m", "40k", "2.5 million".
         take(#"(?<![\p{L}\d.,])"# + numberToken + #"(?:\s*"# + scaleWord + #"(?![\p{L}])\.?|([mk]|bn|mn|cr)(?![\p{L}\d]))"#) { g in
-            for n in numberReadings(g[1] ?? "") { v.numbers.insert(n * scaleValue(g[2] ?? g[3])) }
+            for n in numberReadings(g[1] ?? "") {
+                v.numbers.insert(n * scaleValue(g[2] ?? g[3]))
+                if mantissaToo { v.numbers.insert(n) }
+            }
         }
         // Fix (AI-50 hard eval, 2026-11-24): a count glued to a multiplier sign — "BW-V900 x4", "4x", "×4" — is a number.
         take(#"(?<![\p{L}\d])[x×](\d+)(?![\p{L}\d])"#) { g in

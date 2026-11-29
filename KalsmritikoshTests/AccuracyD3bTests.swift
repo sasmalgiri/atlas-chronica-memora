@@ -65,9 +65,10 @@ struct AccuracyD3bTests {
                 // Two dated payments of the same amount elsewhere: the undated one is kept, and says it may be one of them.
                 let two = one + [Self.rec(dated, "Alpha Ltd", "Beta Holdings", "2026-03-25", ref: "INV-4411", doc: c)]
                 let g = try #require(Self.flow(two, "Beta Holdings"))
-                #expect(g.inTotals.values.reduce(0, +) == value * 3, "\(g.inTotals)")
+                // Accuracy E15 (FAIR9): the undated one is listed but NOT counted (it may be either dated payment).
+                #expect(g.inTotals.values.reduce(0, +) == value * 2, "\(g.inTotals)")
                 let line = CaseAIUnderstanding.flowLine(g, number: [a: 1, b: 2, c: 3])
-                #expect(line.contains("may be the same as the movement dated"), "\(line)")
+                #expect(line.contains("not counted: ") && line.contains("may be the same as the movement dated"), "\(line)")
             }
         }
     }

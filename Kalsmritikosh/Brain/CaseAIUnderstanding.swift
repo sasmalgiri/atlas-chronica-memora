@@ -182,9 +182,12 @@ public nonisolated enum CaseAIUnderstanding {
         /// The amount as a sum term ("EUR 600,000").
         public var term: String { CaseAgent.format(value, currency.isEmpty ? nil : currency) }
         /// Accuracy D3b — an undated movement that two or more dated movements of the same amount and parties could be: their
-        /// dates and documents (it is still counted on its own; the AI and the person decide).
+        /// dates and documents. Accuracy E15 (FAIR9 hard-vantage q1, 2026-11-29): such a movement is listed but NOT counted in
+        /// the party's totals (`notCounted`) — counting it made "kept" figures false (one release counted three times); the
+        /// AI and the person decide, and the line says so.
         public var maybeSameAsDates: [String] = []
         public var maybeSameAsDocuments: [UUID] = []
+        public var notCounted: Bool = false
     }
 
     /// Accuracy D3b — a month with no day and no year in a money record's date ("June", "in June", "advance released in
@@ -274,8 +277,14 @@ public nonisolated enum CaseAIUnderstanding {
         return nil
     }
 
-    /// The most days a sender's debit and the receiver's credit of one referenced transfer may lie apart.
+    /// The most days a sender's debit and the receiver's credit of one referenced transfer may lie apart (also the briefing's
+    /// discrepancy flag: two dates for one reference further apart than this are flagged, G2).
     static let settlementDays = 3
+    /// Accuracy E15 (FAIR9 hard-harbor q1, 2026-11-29): the most days a LEDGER posting and the bank's clearing of one
+    /// referenced payment may lie apart and still be ONE movement in a party's money (the 4 March posting of the 13 March
+    /// wire, same reference BMC-0311, was counted as two receipts). The briefing still flags the two dates (G2): the money
+    /// is counted once, the date difference is still shown.
+    static let postingDays = 10
 
     /// Each party of the AI's money movements, one per real party: the same account tail, the same name (legal suffixes
     /// aside), one name's words all inside the other's (at least two words; an initial matches its word), or the AI's own
@@ -364,13 +373,28 @@ public nonisolated enum CaseAIUnderstanding {
             if day == nil { e.month = dates.first { $0.day == nil } ?? monthOnly(r.dateText) }
             return e
         }
+        func codesContradict(_ a: Entry, _ b: Entry) -> Bool {
+            guard let x = a.ref, let y = b.ref else { return false }
+            return !VerifiedAnswerComposer.identifiers(in: x).isEmpty && !VerifiedAnswerComposer.identifiers(in: y).isEmpty && !sameReference(x, y)
+        }
         func duplicate(_ a: Entry, _ b: Entry) -> Bool {
-            guard a.value == b.value, a.payer == b.payer, a.payee == b.payee, a.payer != nil || a.payee != nil else { return false }
+            guard a.value == b.value else { return false }
             if let x = a.currency, let y = b.currency, x != y { return false }
+            // Accuracy E15 (FAIR9 hard-vantage q1, 2026-11-29): the same amount credited to the same payee on the same day in
+            // two DIFFERENT documents is one transfer however the payer was named (a witness statement names the sender
+            // loosely, the bank statement by its account; the payer may be unknown on one side).
+            if let p = a.payee, p == b.payee, a.record.document != nil, a.record.document != b.record.document,
+               let x = a.day, let y = b.day, DateOrder.sameDay(x, y), !codesContradict(a, b) { return true }
+            guard a.payer == b.payer, a.payee == b.payee, a.payer != nil || a.payee != nil else { return false }
             if let x = a.day, let y = b.day, DateOrder.sameDay(x, y) { return true }
+            // Accuracy E15 (FAIR9 intl5-barclays q1): two UNDATED records of one movement in ONE narrative document (a release
+            // restating its figures in several sentences), neither carrying any reference, are one restatement. A line with a
+            // reference ("cheque 2") is a ledger line and stays its own transaction (D3).
+            if a.day == nil, b.day == nil, a.month == nil, b.month == nil, a.ref == nil, b.ref == nil, a.record.document != nil,
+               a.record.document == b.record.document { return true }
             guard sameReference(a.ref, b.ref) else { return false }
             guard let x = a.day, let y = b.day else { return true }
-            return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false
+            return DateOrder.daysApart(x, y).map { $0 <= postingDays } ?? false
         }
         // Accuracy D3 (FAIR5 §6 item 3): within ONE document, two records of the same movement are one when they cite the same
         // line (the same quote, or one quote inside the other) or carry the same reference — the AI recording a statement line
@@ -385,10 +409,12 @@ public nonisolated enum CaseAIUnderstanding {
             if qa.count >= 12, qb.count >= 12, qa == qb || qa.contains(qb) || qb.contains(qa) { return true }
             return sameReference(a.ref, b.ref) && !VerifiedAnswerComposer.identifiers(in: a.ref ?? "").isEmpty
         }
+        // Accuracy E15: within one document, two undated records (no day, no month) of the same movement are one restatement.
+        func bothUndated(_ a: Entry, _ b: Entry) -> Bool { a.day == nil && b.day == nil && a.month == nil && b.month == nil && a.ref == nil && b.ref == nil }
         var clusters: [[Entry]] = []
         for e in entries {
             if let i = clusters.firstIndex(where: { c in
-                c.allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e)) }
+                c.allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e) || bothUndated($0, e)) }
             }) { clusters[i].append(e) } else { clusters.append([e]) }
         }
         // Accuracy D3b (FAIR6 §6 item 4): ACROSS documents, a movement recorded without a day (undated, or a month only) is
@@ -446,15 +472,18 @@ public nonisolated enum CaseAIUnderstanding {
                              reference: c.compactMap(\.ref).first, records: c.map(\.record.id), documents: docs)
             m.maybeSameAsDates = possibleKept[i].map { $0.date ?? "undated" }
             m.maybeSameAsDocuments = possibleKept[i].flatMap(\.documents)
+            // Accuracy E15: an undated movement that may be one of several dated ones is listed but NOT counted.
+            m.notCounted = !possibleKept[i].isEmpty
             return Cluster(movement: m, payer: first.payer, payee: first.payee)
         }
 
         func totals(_ ms: [Movement]) -> [String: Decimal] {
             var t: [String: Decimal] = [:]
-            for m in ms { t[m.currency, default: 0] += m.value }
+            for m in ms where !m.notCounted { t[m.currency, default: 0] += m.value }
             return t
         }
-        func expression(_ ms: [Movement]) -> String? {
+        func expression(_ all: [Movement]) -> String? {
+            let ms = all.filter { !$0.notCounted }
             guard !ms.isEmpty else { return nil }
             let byCurrency = Dictionary(grouping: ms, by: \.currency)
             return byCurrency.keys.sorted().compactMap { cur in
@@ -511,16 +540,19 @@ public nonisolated enum CaseAIUnderstanding {
             let byCurrency = Dictionary(grouping: ms, by: \.currency)
             return byCurrency.keys.sorted().map { cur in
                 let items = byCurrency[cur] ?? []
-                let terms = items.map { m -> String in
+                func term(_ m: Movement) -> String {
                     let tags = docTags(m.documents)
-                    // Accuracy D3b: an undated movement that may be one of several dated ones is said so (still counted).
+                    // Accuracy D3b / E15: an undated movement that may be one of several dated ones is said so and not counted.
                     let maybe = m.maybeSameAsDates.isEmpty ? nil : "may be the same as the movement dated " + m.maybeSameAsDates.joined(separator: " or ")
-                        + (docTags(m.maybeSameAsDocuments).isEmpty ? "" : " " + docTags(m.maybeSameAsDocuments)) + " — counted separately"
+                        + (docTags(m.maybeSameAsDocuments).isEmpty ? "" : " " + docTags(m.maybeSameAsDocuments))
                     let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe].compactMap { $0 }.joined(separator: ", ")
                     return m.term + (detail.isEmpty ? "" : " (\(detail))")
                 }
-                let total = CaseAgent.format(items.reduce(Decimal(0)) { $0 + $1.value }, cur.isEmpty ? nil : cur)
-                return terms.joined(separator: " + ") + (items.count > 1 ? " = " + total : "")
+                let counted = items.filter { !$0.notCounted }, doubtful = items.filter(\.notCounted)
+                let total = CaseAgent.format(counted.reduce(Decimal(0)) { $0 + $1.value }, cur.isEmpty ? nil : cur)
+                var s = counted.isEmpty ? "" : counted.map(term).joined(separator: " + ") + (counted.count > 1 ? " = " + total : "")
+                if !doubtful.isEmpty { s += (s.isEmpty ? "" : "; ") + "not counted: " + doubtful.map(term).joined(separator: ", ") }
+                return s
             }.joined(separator: "; ")
         }
         var parts: [String] = []

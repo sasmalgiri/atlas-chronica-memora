@@ -679,13 +679,42 @@ public nonisolated enum CaseAgent {
     static func roundingNote(_ x: StatedFigure, _ y: StatedFigure) -> String? {
         if differentCurrencies(x, y) || incomparableMeasures(x, y) || x.bound != nil || y.bound != nil { return nil }
         let diff = x.value > y.value ? x.value - y.value : y.value - x.value
-        let coarse = x.unit >= y.unit ? x : y
+        let coarse = x.unit >= y.unit ? x : y, fine = x.unit >= y.unit ? y : x
         guard diff > 0 else { return nil }
-        guard diff * 2 <= coarse.unit else { return approximationNote(x, y) }
+        // Accuracy E14 (FAIR9 new9-visa q4, 2026-11-29): a whole-unit figure ("$1,193,440") against one with a fraction
+        // ("$1,193,440.87") that lies within the next whole unit above it is the same amount written to the unit (the cents
+        // dropped, as a release rounds or truncates to the dollar) — not a difference. Only when the coarse figure is a
+        // whole number, the fine one has a fraction, and the coarse one is the lower (truncation never rounds up).
+        guard diff * 2 <= coarse.unit else {
+            // Accuracy E14 (FAIR9 new9-visa q4, 2026-11-29): a whole-unit AMOUNT ("$1,193,440") against the same amount with
+            // its fraction ("$1,193,440.87"), within the next whole unit above it, is one amount written to the dollar and to
+            // the cent (a release rounds or truncates to the dollar) — not a difference. Money only (a currency named or a
+            // symbol written), both exact, the whole figure the lower one (truncation never rounds up); percentages,
+            // durations and counts keep the half-unit rule above.
+            var coarseValue = coarse.value, wholeCoarse = Decimal()
+            NSDecimalRound(&wholeCoarse, &coarseValue, 0, .plain)
+            let money = coarse.currency != nil || currencyUnitWord(coarse) != "unit"
+            if money, !x.hedged, !y.hedged, coarse.measure == nil, fine.measure == nil, coarse.unit == 1, fine.unit < 1,
+               wholeCoarse == coarse.value, fine.value > coarse.value, diff < 1 {
+                return "\u{201C}\(coarse.text)\u{201D} is written to the whole \(currencyUnitWord(coarse)) and \u{201C}\(fine.text)\u{201D} with its fraction: one amount, "
+                    + format(diff, nil) + " of fraction dropped at the stated precision"
+            }
+            return approximationNote(x, y)
+        }
         let unitName = coarse.measure == "month" ? " months" : coarse.measure == "day" ? " days" : ""
         let low = coarse.value - coarse.unit / 2, high = coarse.value + coarse.unit / 2
         return "these differ only by rounding at the stated precision (\u{201C}\(coarse.text)\u{201D} is stated to the nearest "
             + format(coarse.unit, nil) + unitName + ", so it covers " + format(low, nil) + " to " + format(high, nil) + unitName + ")"
+    }
+
+    /// Accuracy E14 — the whole unit a figure is written in, by its currency code or symbol ("dollar", "pound", "euro",
+    /// "rupee", "yen", "franc"), else "unit".
+    static func currencyUnitWord(_ f: StatedFigure) -> String {
+        let byCode: [String: String] = ["USD": "dollar", "AUD": "dollar", "CAD": "dollar", "NZD": "dollar", "SGD": "dollar", "HKD": "dollar",
+                                        "GBP": "pound", "EUR": "euro", "INR": "rupee", "PKR": "rupee", "JPY": "yen", "CNY": "yuan", "CHF": "franc"]
+        if let c = f.currency, let w = byCode[c.uppercased()] { return w }
+        for (symbol, word) in [("$", "dollar"), ("£", "pound"), ("€", "euro"), ("₹", "rupee"), ("¥", "yen")] where f.text.contains(symbol) { return word }
+        return "unit"
     }
 
     /// Accuracy E1 (FAIR7 §6 item 2, 2026-11-27) — a figure with a hedge word ("approximately $2.8 million", "about 170

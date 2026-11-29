@@ -572,7 +572,14 @@ extension CaseReader {
         let kept = VerifiedAnswerComposer.verify(parsed, passages: passages(documents), question: question, person: nil).verified
         guard !kept.isEmpty else { return nil }
         let ranked = rankedLookClaims(kept.map { (text: $0.text, quote: $0.quote) }, question: question, answer: answer ?? "")
-        let lines = ranked.prefix(maxLookLines).map { "• \u{201C}\($0.quote.prefix(240))\u{201D}" }
+        // Accuracy E16 (FAIR9 us7-airbit q3/q5, hard-vantage q5, 2026-11-29): the look's checked STATEMENT is shown with its
+        // quote — the quote alone ("scheduled to be sentenced on October 3, 2023") hid what the statement said about it (that
+        // the sentencing took place that day), and a long quote was cut mid-word.
+        let lines = ranked.prefix(maxLookLines).map { c -> String in
+            let text = c.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let quote = c.quote.count > 240 ? String(c.quote.prefix(240)) + "…" : c.quote
+            return text.isEmpty ? "• \u{201C}\(quote)\u{201D}" : "• \(text) — \u{201C}\(quote)\u{201D}"
+        }
         return "Also worth checking (a second AI look, each line checked against its document):\n" + lines.joined(separator: "\n")
     }
 

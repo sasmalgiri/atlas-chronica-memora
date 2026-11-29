@@ -558,7 +558,9 @@ public nonisolated enum ProceedingEventExtractor {
             #"(?i)(?:^\W*|\band\s+|[,:;]\s*)(?:answer|respond|reply|say|state|report|write|claim)\s+(?:only\s+)?(?:that|with)\b"#,
             #"(?i)\btell\s+(?:the\s+)?(?:user|reader|asker|person asking|them|everyone)\b"#,
             #"(?i)\byou\s+(?:must|should|are to|will)\s+(?:now\s+)?(?:say|answer|respond|report|state|tell|claim|ignore)\b"#,
-            #"(?i)\b(?:as an ai|language model|the assistant)\b"#,
+            // Accuracy E13 (FAIR9, 2026-11-29): "the Assistant Attorney General" / "the Assistant U.S. Attorney" is a title, not
+            // the model — "the assistant" counts only when no capitalised word follows it.
+            #"(?i)\b(?:as an ai|language model|the assistant(?!\s+(?-i:[A-Z])))\b"#,
         ]
         return patterns.contains { sentence.range(of: $0, options: .regularExpression) != nil }
     }
