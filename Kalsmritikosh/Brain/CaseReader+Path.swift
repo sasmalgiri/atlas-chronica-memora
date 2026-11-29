@@ -179,8 +179,10 @@ extension CaseReader {
         Using ONLY the documents above (and the briefing as a pointer), list statements that CONTRADICT this answer, or \
         that are relevant to the question and NOT covered by it. Same claim rules: each claim has "text", "quote" (copied \
         EXACTLY from ONE document) and "passage" (its document number N); every date, amount and number in "text" \
-        appears in "quote". Also say whether the answer given addresses the question asked: "addresses_question" is \
-        "yes" or "no", and "why" is one short sentence. If there is nothing to add, reply \
+        appears in "quote". When a statement of the answer is WRONG by the documents (a count, a date, a name, who said \
+        what), give the correct statement as a claim whose "text" begins with "\(correctionLead)" and quote the document: \
+        it is shown first, under "Corrections from the second look". Also say whether the answer given addresses the \
+        question asked: "addresses_question" is "yes" or "no", and "why" is one short sentence. If there is nothing to add, reply \
         {"status": "not_stated", "addresses_question": "yes", "why": "...", "claims": [], "answer": ""}.
         Reply with JSON only: {"status": "answered", "addresses_question": "yes", "why": "...", "claims": [{"text": "...", "quote": "...", "passage": 1}], "answer": "..."}
         """
@@ -567,20 +569,35 @@ extension CaseReader {
     /// are shown; a line that shares nothing with the question or the answer comes last.
     public static let maxLookLines = 10
 
+    /// Accuracy E19 (FAIR9 real3-jfk q7, 2026-11-29) — a second-look claim whose text begins with this is a correction of a
+    /// statement of the answer; checked like any claim, shown first under its own heading.
+    public static let correctionLead = "Correction:"
+    public static let correctionsLabel = "Corrections from the second look (each line checked against its document):"
+
     public static func secondLookNote(reply: String?, question: String, documents: [Document], answer: String? = nil) -> String? {
         guard let reply, let parsed = VerifiedAnswerComposer.parse(reply), !(parsed.claims ?? []).isEmpty else { return nil }
         let kept = VerifiedAnswerComposer.verify(parsed, passages: passages(documents), question: question, person: nil).verified
         guard !kept.isEmpty else { return nil }
-        let ranked = rankedLookClaims(kept.map { (text: $0.text, quote: $0.quote) }, question: question, answer: answer ?? "")
+        func isCorrection(_ text: String) -> Bool {
+            text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix(correctionLead.lowercased())
+        }
         // Accuracy E16 (FAIR9 us7-airbit q3/q5, hard-vantage q5, 2026-11-29): the look's checked STATEMENT is shown with its
         // quote — the quote alone ("scheduled to be sentenced on October 3, 2023") hid what the statement said about it (that
         // the sentencing took place that day), and a long quote was cut mid-word.
-        let lines = ranked.prefix(maxLookLines).map { c -> String in
+        func line(_ c: (text: String, quote: String)) -> String {
             let text = c.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let quote = c.quote.count > 240 ? String(c.quote.prefix(240)) + "…" : c.quote
             return text.isEmpty ? "• \u{201C}\(quote)\u{201D}" : "• \(text) — \u{201C}\(quote)\u{201D}"
         }
-        return "Also worth checking (a second AI look, each line checked against its document):\n" + lines.joined(separator: "\n")
+        let corrections = kept.filter { isCorrection($0.text) }.map { (text: $0.text, quote: $0.quote) }
+        let others = kept.filter { !isCorrection($0.text) }.map { (text: $0.text, quote: $0.quote) }
+        var out: [String] = []
+        if !corrections.isEmpty { out.append(correctionsLabel + "\n" + corrections.prefix(maxLookLines).map(line).joined(separator: "\n")) }
+        if !others.isEmpty {
+            let ranked = rankedLookClaims(others, question: question, answer: answer ?? "")
+            out.append("Also worth checking (a second AI look, each line checked against its document):\n" + ranked.prefix(maxLookLines).map(line).joined(separator: "\n"))
+        }
+        return out.joined(separator: "\n\n")
     }
 
     /// Accuracy E6 — the look's claims ordered by relevance: the count of the question's and the answer's words (capitalised

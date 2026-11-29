@@ -18,13 +18,14 @@ import Foundation
 
 public nonisolated enum DifferenceClassifier {
     public enum Kind: String, Sendable, Equatable, CaseIterable {
-        case rounding, scope, corrected, genuine
+        case rounding, scope, corrected, wording, genuine
 
         public var label: String {
             switch self {
             case .rounding: return "rounding"
             case .scope: return "scope"
             case .corrected: return "corrected or superseded"
+            case .wording: return "wording"
             case .genuine: return "a genuine difference"
             }
         }
@@ -57,9 +58,11 @@ public nonisolated enum DifferenceClassifier {
     /// The instruction the question task and the second look carry.
     public static let instruction = "For each difference between statements or documents, say which kind it is — rounding (only within the "
         + "stated precision), scope (a different period, date range, set of items, currency or units, per-unit vs total, cumulative vs "
-        + "per-period, or each as of its own date), corrected or superseded (a later document from the same source restates it), or a "
-        + "genuine difference; the app's compare tool and the \u{201C}kind of difference\u{201D} notes give the kind mechanically. Never call "
-        + "a rounding or scope difference a conflict."
+        + "per-period, each as of its own date, tax years vs the filing years one later, or more detail in one document — a name where the "
+        + "other says only \u{201C}another individual\u{201D}), corrected or superseded (a later document from the same source restates it), "
+        + "wording (no figure, date or name differs — the words differ: one charge, one event or one person written two ways is the same "
+        + "thing, not a difference), or a genuine difference; the app's compare tool and the \u{201C}kind of difference\u{201D} notes give "
+        + "the kind mechanically. Never call a rounding, scope or wording difference a conflict."
 
     // MARK: - Classifying
 
@@ -74,6 +77,20 @@ public nonisolated enum DifferenceClassifier {
         if let bound = farInsideBound(a.values, b.values) { notes.append(bound) }
         if let restated { notes.append("the later document" + restated.tag + " (" + restated.date + "), from the same source, gives the other "
                                        + "statement; it does not say it corrects the earlier one") }
+        // Accuracy E17 (FAIR9 new9-counterfeit q1, new8-campaign q4, 2026-11-29): when NO figure, date or name differs, the
+        // app cannot read a difference at all — only the words differ. That is said as such ("wording"), never as "a genuine
+        // difference": readers took the old label as a verdict and called one charge written three ways "not established".
+        // Two statements naming different people (each a name the other lacks) stay a genuine difference.
+        if what.isEmpty, notes.isEmpty {
+            let na = distinctNames(VerifiedAnswerComposer.names(in: a.text)), nb = distinctNames(VerifiedAnswerComposer.names(in: b.text))
+            let onlyA = na.filter { n in !nb.contains { NameParts.same($0, n) } }, onlyB = nb.filter { n in !na.contains { NameParts.same($0, n) } }
+            if !onlyA.isEmpty, !onlyB.isEmpty {
+                return Result(kind: .genuine, reason: "different names (" + onlyA.prefix(2).joined(separator: ", ") + " vs " + onlyB.prefix(2).joined(separator: ", ")
+                              + "); no rounding, scope or correction explains it mechanically — judge what each document says")
+            }
+            return Result(kind: .wording, reason: "no figure, date or name differs; the words differ — judge whether both describe one thing "
+                          + "(one charge, one event, one person written two ways), which is not a difference")
+        }
         return Result(kind: .genuine, reason: (what.isEmpty ? "the wording differs" : what)
                       + (notes.isEmpty ? "" : " (" + notes.joined(separator: "; ") + ")")
                       + "; no rounding, scope or correction explains it mechanically — judge what each document says")
@@ -162,8 +179,33 @@ public nonisolated enum DifferenceClassifier {
                 return Result(kind: .scope, reason: "different units (" + (xs[0].measure ?? "a number") + "; " + (ys[0].measure ?? "a number") + ")")
             }
         }
-        // A period or date range each states, with no year in common.
+        // Accuracy E17 (FAIR9 us7-primetime q2): tax years and the filing years one later are one period — a return for tax
+        // year N is filed in N+1. Only when one statement says "tax year(s)" and the other speaks of filing.
         let pa = periods(a.text), pb = periods(b.text)
+        if !pa.isEmpty, !pb.isEmpty, pa.count == pb.count {
+            let shiftedA = Set(pa.map { $0 + 1 }), shiftedB = Set(pb.map { $0 + 1 })
+            let taxA = matches(taxYear, a.text), taxB = matches(taxYear, b.text), fileA = matches(filing, a.text), fileB = matches(filing, b.text)
+            if (shiftedA == pb && taxA && fileB && !taxB) || (shiftedB == pa && taxB && fileA && !taxA) {
+                let (tax, filed) = taxA ? (pa, pb) : (pb, pa)
+                return Result(kind: .scope, reason: "tax years vs filing years (tax years " + yearsText(tax) + " are filed in " + yearsText(filed)
+                              + " — the same returns, a return for a tax year being filed the next year)")
+            }
+        }
+        // Accuracy E17 (FAIR9 new8-campaign q4): more detail in one statement — a generic placeholder ("another individual",
+        // "a co-conspirator", "Individual-1") where the other names the person or the relation ("Fruman's brother").
+        if !differ(a.values, b.values) {
+            let placeA = marker(placeholder, a.text), placeB = marker(placeholder, b.text)
+            if (placeA == nil) != (placeB == nil) {
+                let (vague, specific, place) = placeA != nil ? (a, b, placeA ?? "") : (b, a, placeB ?? "")
+                let named = distinctNames(VerifiedAnswerComposer.names(in: specific.text)).filter { n in !distinctNames(VerifiedAnswerComposer.names(in: vague.text)).contains { NameParts.same($0, n) } }
+                let relation = marker(namedRelation, specific.text)
+                if let detail = relation ?? named.first {
+                    return Result(kind: .scope, reason: "more detail in one document — \u{201C}" + place + "\u{201D} in one, \u{201C}" + detail
+                                  + "\u{201D} in the other: a name or relation where the other says only who in general, not a different person")
+                }
+            }
+        }
+        // A period or date range each states, with no year in common.
         if !pa.isEmpty, !pb.isEmpty, pa.isDisjoint(with: pb) {
             return Result(kind: .scope, reason: "different periods (" + yearsText(pa) + "; " + yearsText(pb) + ")")
         }
@@ -214,6 +256,14 @@ public nonisolated enum DifferenceClassifier {
     static let cumulative = #"(?i)(?<![\p{L}])(?:to date|so far|thus far|cumulative(?:ly)?|running total|in total|all told|altogether|overall|since\s+(?:\p{L}+\s+){0,4}?(?:(?:19|20)\d{2}|began|begun|started|commenced|inception|start|beginning)|in all)(?![\p{L}])"#
     static let asOf = #"(?i)(?<![\p{L}])(?:today|yesterday|to date|so far|currently|now|as of|this week|this month|this year|at present|to this point)(?![\p{L}])"#
     static let correction = #"(?i)(?<![\p{L}])(?:correct(?:s|ed|ion|ing)?|amend(?:s|ed|ment)?|revis(?:e|es|ed|ion)|updat(?:e|es|ed)|restat(?:e|es|ed|ement)|supersed(?:e|es|ed)|replac(?:e|es|ed)|erratum|errata|previously (?:reported|stated|announced)|earlier (?:reported|stated|release)|instead of)(?![\p{L}])"#
+    /// Accuracy E17 — "tax year(s)" and the words of filing a return.
+    static let taxYear = #"(?i)(?<![\p{L}])tax\s+years?(?![\p{L}])"#
+    static let filing = #"(?i)(?<![\p{L}])(?:fil(?:e|ed|es|ing)s?|submitted|prepared and filed)(?![\p{L}])"#
+    /// Accuracy E17 — a generic placeholder for a person or company: "another individual", "an unnamed co-conspirator",
+    /// "Individual-1", "Contractor No. 1", "Company A".
+    static let placeholder = #"(?i)(?<![\p{L}])(?:(?:another|an|a|one|some|the)\s+(?:(?:unnamed|unidentified|other|second|third|certain)\s+)?(?:individual|person|co-?conspirator|associate|relative|family member|accomplice|intermediary|nominee|third party)s?|(?:another|an|a|one|some|the)\s+(?:unnamed|unidentified|other|certain)\s+(?:company|entity|business|employee|official|firm)|(?:individual|person|company|entity|contractor|co-?conspirator|employee|official|cc)[- ]?(?:no\.?\s*)?(?:\d{1,3}|[A-Z])(?![\p{L}\d]))(?![\p{L}])"#
+    /// Accuracy E17 — a named relation: "Fruman's brother", "Parnas's business partner".
+    static let namedRelation = #"(?-i:\p{Lu}\p{L}+)(?:['’]s)\s+(?:(?:older|younger|elder|business|former|ex-)\s+)?(?:brother|sister|wife|husband|spouse|son|daughter|father|mother|partner|associate|cousin|nephew|niece|uncle|aunt|friend|girlfriend|boyfriend|fianc[ée]e?|relative|accountant|lawyer|attorney|assistant|driver|employee)(?![\p{L}])"#
 
     static func matches(_ pattern: String, _ text: String) -> Bool { text.range(of: pattern, options: .regularExpression) != nil }
     static func marker(_ pattern: String, _ text: String) -> String? { text.range(of: pattern, options: .regularExpression).map { String(text[$0]) } }
