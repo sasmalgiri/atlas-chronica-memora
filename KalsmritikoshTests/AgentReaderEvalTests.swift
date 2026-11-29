@@ -78,6 +78,9 @@
 //  same flow, plus 6 NEW US public cases from fields never used before (insider trading, export control, visa fraud,
 //  counterfeit goods, elder fraud, opioid diversion) — (`AgentEval.new9Cases`, Fixtures/AgentEvalNew9/<case>/, sources in
 //  Fixtures/AgentEvalNew9/NEW9_SOURCES.md): 10 real + 6 real3 + 6 real4 + 6 intl5 + 6 mix6 + 6 us7 + 6 new8 + 6 new9 + 5 hard = 57.
+//  AI-50 fair run 10 (2026-11-29, "fair10"): the first blind round after E11–E19 (the question task's name-variant,
+//  anonymised-party and dated-conflict rules, the second look's "Correction:" claims, the classifier's wording kind), a
+//  FRESH exchange folder build/agent-eval-fair10 (markers AGENTEVAL-FAIR10-DUMP-BEGIN/END); the same 57 cases as fair9.
 //
 
 #if DEBUG
@@ -389,6 +392,33 @@ enum AgentEval {
     /// The reader's replies for fair run 9: build/agent-eval-fair9/requests/<case>/<step>.reply.json in the repo.
     static let fair9Replies = repoRoot.appendingPathComponent("build/agent-eval-fair9", isDirectory: true)
 
+    /// AI-50 fair run 10 ("fair10", 2026-11-29): a fresh exchange folder for both suites — the first blind round after E11–E19
+    /// (the question task's name-variant, anonymised-party and dated-conflict rules, the second look's corrections, the
+    /// classifier's wording kind). Same 57 cases as fair9.
+    static let fair10Root: URL = {
+        var candidates: [URL] = []
+        if let d = ProcessInfo.processInfo.environment["AGENT_EVAL_FAIR10_DIR"] { candidates.append(URL(fileURLWithPath: d, isDirectory: true)) }
+        candidates.append(repoRoot.appendingPathComponent("build/agent-eval-fair10", isDirectory: true))
+        candidates.append(URL(fileURLWithPath: "/tmp/agent-eval-fair10", isDirectory: true))
+        candidates.append(FileManager.default.temporaryDirectory.appendingPathComponent("agent-eval-fair10", isDirectory: true))
+        for c in candidates {
+            do {
+                try FileManager.default.createDirectory(at: c, withIntermediateDirectories: true)
+                let probe = c.appendingPathComponent(".probe")
+                try Data("ok".utf8).write(to: probe)
+                if (try? String(contentsOf: probe, encoding: .utf8)) == "ok" {
+                    print("AGENTEVAL|fair10-root|\(c.path)")
+                    return c
+                }
+            } catch {
+                print("AGENTEVAL|fair10-root-rejected|\(c.path)|\(error.localizedDescription)")
+            }
+        }
+        return candidates.last!
+    }()
+    /// The reader's replies for fair run 10: build/agent-eval-fair10/requests/<case>/<step>.reply.json in the repo.
+    static let fair10Replies = repoRoot.appendingPathComponent("build/agent-eval-fair10", isDirectory: true)
+
     /// Where each dump goes and where each reply is read from.
     enum Layout: Sendable, Equatable {
         /// The 2026-11-23 layout: <case>/<q>/<kind>-p<part>-r<round>.txt, <case>/_<kind>/… for case-level reads.
@@ -411,28 +441,30 @@ enum AgentEval {
         case fair8
         /// AI-50 fair run 9: the `.fair8` layout, checks and extra dumps in a fresh build/agent-eval-fair9.
         case fair9
+        /// AI-50 fair run 10: the `.fair9` layout, checks and extra dumps in a fresh build/agent-eval-fair10.
+        case fair10
 
         /// The fair layouts: self-identifying first line, MISFILED / LEAK checks, filing-checks.txt.
-        var isFair: Bool { self == .fair2 || self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 || self == .fair9 }
+        var isFair: Bool { self == .fair2 || self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 || self == .fair9 || self == .fair10 }
         /// fair3 and later: NOTES per question, ai-runs.txt and run ids on the picture records.
-        var hasRunNotes: Bool { self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 || self == .fair9 }
+        var hasRunNotes: Bool { self == .fair3 || self == .fair4 || self == .fair5 || self == .fair6 || self == .fair7 || self == .fair8 || self == .fair9 || self == .fair10 }
 
         var root: URL {
-            switch self { case .classic: AgentEval.root; case .hard: AgentEval.hardRoot; case .fair2: AgentEval.fair2Root; case .fair3: AgentEval.fair3Root; case .fair4: AgentEval.fair4Root; case .fair5: AgentEval.fair5Root; case .fair6: AgentEval.fair6Root; case .fair7: AgentEval.fair7Root; case .fair8: AgentEval.fair8Root; case .fair9: AgentEval.fair9Root }
+            switch self { case .classic: AgentEval.root; case .hard: AgentEval.hardRoot; case .fair2: AgentEval.fair2Root; case .fair3: AgentEval.fair3Root; case .fair4: AgentEval.fair4Root; case .fair5: AgentEval.fair5Root; case .fair6: AgentEval.fair6Root; case .fair7: AgentEval.fair7Root; case .fair8: AgentEval.fair8Root; case .fair9: AgentEval.fair9Root; case .fair10: AgentEval.fair10Root }
         }
         var replies: URL {
-            switch self { case .classic: AgentEval.replies; case .hard: AgentEval.hardReplies; case .fair2: AgentEval.fair2Replies; case .fair3: AgentEval.fair3Replies; case .fair4: AgentEval.fair4Replies; case .fair5: AgentEval.fair5Replies; case .fair6: AgentEval.fair6Replies; case .fair7: AgentEval.fair7Replies; case .fair8: AgentEval.fair8Replies; case .fair9: AgentEval.fair9Replies }
+            switch self { case .classic: AgentEval.replies; case .hard: AgentEval.hardReplies; case .fair2: AgentEval.fair2Replies; case .fair3: AgentEval.fair3Replies; case .fair4: AgentEval.fair4Replies; case .fair5: AgentEval.fair5Replies; case .fair6: AgentEval.fair6Replies; case .fair7: AgentEval.fair7Replies; case .fair8: AgentEval.fair8Replies; case .fair9: AgentEval.fair9Replies; case .fair10: AgentEval.fair10Replies }
         }
         /// The console marker prefix extract.py looks for.
         var tag: String {
-            switch self { case .classic: "AGENTEVAL"; case .hard: "AGENTEVAL-HARD"; case .fair2: "AGENTEVAL-FAIR2"; case .fair3: "AGENTEVAL-FAIR3"; case .fair4: "AGENTEVAL-FAIR4"; case .fair5: "AGENTEVAL-FAIR5"; case .fair6: "AGENTEVAL-FAIR6"; case .fair7: "AGENTEVAL-FAIR7"; case .fair8: "AGENTEVAL-FAIR8"; case .fair9: "AGENTEVAL-FAIR9" }
+            switch self { case .classic: "AGENTEVAL"; case .hard: "AGENTEVAL-HARD"; case .fair2: "AGENTEVAL-FAIR2"; case .fair3: "AGENTEVAL-FAIR3"; case .fair4: "AGENTEVAL-FAIR4"; case .fair5: "AGENTEVAL-FAIR5"; case .fair6: "AGENTEVAL-FAIR6"; case .fair7: "AGENTEVAL-FAIR7"; case .fair8: "AGENTEVAL-FAIR8"; case .fair9: "AGENTEVAL-FAIR9"; case .fair10: "AGENTEVAL-FAIR10" }
         }
 
         /// One AI request's path without extension; `question` nil for case-level reads (picture, suggestions …).
         func request(_ caseID: String, question: String?, kind: String, part: Int, round: Int) -> String {
             switch self {
             case .classic: return "\(caseID)/\(question ?? "_\(kind)")/\(kind)-p\(part)-r\(round)"
-            case .hard, .fair2, .fair3, .fair4, .fair5, .fair6, .fair7, .fair8, .fair9: return "requests/\(caseID)/\(question.map { "\($0)-" } ?? "")\(kind)-p\(part)-r\(round)"
+            case .hard, .fair2, .fair3, .fair4, .fair5, .fair6, .fair7, .fair8, .fair9, .fair10: return "requests/\(caseID)/\(question.map { "\($0)-" } ?? "")\(kind)-p\(part)-r\(round)"
             }
         }
 
@@ -1213,15 +1245,15 @@ struct AgentReaderEvalTests {
         let selected = AgentEval.selected
         // AI-50 fair run 9: the 10 real cases, the 6 real3, the 6 real4, the 6 intl5, the 6 mix6, the 6 us7, the 6 new8 and the
         // 6 new new9 public cases, fair9 layout and flow (picture first, then questions).
-        print("AGENTEVAL|start|root=\(AgentEval.fair9Root.path)|replies=\(AgentEval.fair9Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
+        print("AGENTEVAL|start|root=\(AgentEval.fair10Root.path)|replies=\(AgentEval.fair10Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
         let summary: [String] = try await AgentEval.serially {
             var lines: [String] = []
             for c in AgentEval.cases + AgentEval.real3Cases + AgentEval.real4Cases + AgentEval.intl5Cases + AgentEval.mix6Cases + AgentEval.us7Cases + AgentEval.new8Cases + AgentEval.new9Cases where selected.isEmpty || selected.contains(c.id) {
-                lines.append(contentsOf: try await Self.work(c, layout: .fair9))
+                lines.append(contentsOf: try await Self.work(c, layout: .fair10))
             }
             return lines
         }
-        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-real-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair9)
+        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-real-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair10)
         print("AGENTEVAL|done|\(summary.count) line(s)")
     }
 
@@ -1474,18 +1506,18 @@ struct AgentReaderHardEvalTests {
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Agent eval run")
         defer { ProcessInfo.processInfo.endActivity(awake) }
         let selected = AgentEval.hardSelected
-        print("AGENTEVAL|hard-start|root=\(AgentEval.fair9Root.path)|replies=\(AgentEval.fair9Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
+        print("AGENTEVAL|hard-start|root=\(AgentEval.fair10Root.path)|replies=\(AgentEval.fair10Replies.path)|cases=\(selected.isEmpty ? "all" : selected.sorted().joined(separator: ","))")
         // AI-50 fair re-run: the two controls (forensic, individual) are run by AgentReaderEvalTests on the same flow and
         // into the same requests/<case>/ folders, so they are not run twice here.
         let realIDs = Set(AgentEval.cases.map(\.id))
         let summary: [String] = try await AgentEval.serially {
             var lines: [String] = []
             for c in AgentEval.hardCases where (selected.isEmpty || selected.contains(c.id)) && !realIDs.contains(c.id) {
-                lines.append(contentsOf: try await AgentReaderEvalTests.work(c, layout: .fair9))
+                lines.append(contentsOf: try await AgentReaderEvalTests.work(c, layout: .fair10))
             }
             return lines
         }
-        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-hard-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair9)
+        AgentEval.write(summary.joined(separator: "\n") + "\n", "run/summary-hard-\(selected.isEmpty ? "all" : selected.sorted().joined(separator: "_")).txt", .fair10)
         print("AGENTEVAL|hard-done|\(summary.count) line(s)")
     }
 }
