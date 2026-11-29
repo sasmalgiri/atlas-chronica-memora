@@ -87,9 +87,14 @@ struct AccuracyD3bTests {
         let euro = Self.rec("EUR 5,000", "Alpha Ltd", "Beta Holdings", "2026-03-11", ref: nil, doc: a)
         let dollars = try #require(Self.flow([euro, Self.rec("USD 5,000", "Alpha Ltd", "Beta Holdings", nil, ref: nil, doc: b)], "Beta Holdings"))
         #expect(dollars.inTotals == ["EUR": 5_000, "USD": 5_000], "another currency is another payment: \(dollars.inTotals)")
+        // Accuracy E15 (FAIR9): two undated lines of one document are one restatement unless one carries a reference CODE
+        // (a ledger line); "CHQ-0002" keeps the second line its own payment.
         let twoUndated = [dated, Self.rec("5,000.00", "Alpha Ltd", "Beta Holdings", nil, ref: nil, doc: b),
-                          Self.rec("5,000.00", "Alpha Ltd", "Beta Holdings", nil, ref: "cheque 2", doc: b)]
-        #expect(try total(twoUndated) == 10_000, "one of the two undated lines is the dated payment; the other stays")
+                          Self.rec("5,000.00", "Alpha Ltd", "Beta Holdings", nil, ref: "CHQ-0002", doc: b)]
+        #expect(try total(twoUndated) == 10_000, "one of the two undated lines is the dated payment; the coded other stays")
+        let twoProse = [dated, Self.rec("5,000.00", "Alpha Ltd", "Beta Holdings", nil, ref: nil, doc: b),
+                        Self.rec("5,000.00", "Alpha Limited", "Beta Holdings", nil, ref: "the payment described above", doc: b)]
+        #expect(try total(twoProse) == 5_000, "two code-less undated sentences of one document are one payment, which is the dated one")
     }
 
     @Test("Account labels: joined only when one full name starts with the word and the label has one tail")

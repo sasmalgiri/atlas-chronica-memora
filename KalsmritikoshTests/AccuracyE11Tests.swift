@@ -95,30 +95,33 @@ struct AccuracyE11Tests {
 
     @Test("E15 (vantage): one €600,000 release on one day in the bank statement and two witness statements is one receipt")
     func sameDaySamePayee() throws {
-        let bank = UUID(), brennan = UUID(), walsh = UUID()
+        let bank = UUID(), letter = UUID(), brennan = UUID(), walsh = UUID()
         let records = [
             Self.rec("600000.00", "HANLEY & MOORE SOLICITORS CLIENT", "ARDMORE PROJECT SERVICES LTD ****2218", "2026-09-03", ref: "VQ-REL-01", doc: bank),
-            Self.rec("EUR 600,000", "the client account", "Ardmore Project Services Ltd", "3 September 2026", ref: nil, doc: brennan),
+            // The instruction letter: undated, joined to the bank line by its reference alone.
+            Self.rec("EUR 600,000.00", "Hanley & Moore Solicitors client account", "Ardmore Project Services Ltd", nil, ref: "VQ-REL-01 site services", doc: letter),
+            Self.rec("EUR 600,000", "the client account", "Ardmore Project Services Ltd", "Thursday 3 September 2026", ref: "signed payment instruction handed to Aoife Brennan", doc: brennan),
             Self.rec("€600,000", nil, "Ardmore Project Services", "2026-09-03", ref: nil, doc: walsh),
             Self.rec("550000.00", "ARDMORE PROJECT SERVICES LTD ****2218", "TIDEWELL HOLDINGS BV", "2026-09-08", ref: "consultancy", doc: bank, kind: "transfer"),
         ]
         let ardmore = try #require(Self.flow(records, "ARDMORE PROJECT SERVICES LTD ****2218"))
         #expect(ardmore.inTotals == ["EUR": 600_000], "\(ardmore.inTotals)")
         #expect(ardmore.keptTotals == ["EUR": 50_000], "\(ardmore.keptTotals)")
-        let line = CaseAIUnderstanding.flowLine(ardmore, number: [bank: 1, brennan: 12, walsh: 14])
-        #expect(line.contains("recorded in [D1] [D12] [D14]"), Comment(rawValue: line))
+        let line = CaseAIUnderstanding.flowLine(ardmore, number: [bank: 1, letter: 2, brennan: 12, walsh: 14])
+        #expect(line.contains("recorded in [D1] [D2] [D12] [D14]"), Comment(rawValue: line))
     }
 
     @Test("E15 (barclays): a release restating one undated payment in three sentences counts it once; two undated codes stay two")
     func undatedRestatements() throws {
         let release = UUID()
+        // The payer written three ways, prose references without a code (as the picture recorded the release).
         let records = [
-            Self.rec("£1,042,220", "Oldcoft Ltd", "Daryl Dylan", nil, ref: nil, doc: release),
-            Self.rec("£1,042,220", "Oldcoft Ltd", "Daryl Dylan", nil, ref: nil, doc: release),
-            Self.rec("£1,042,220", "Oldcoft Ltd", "Daryl Dylan", nil, ref: nil, doc: release),
-            Self.rec("£586,454", "Oldcoft Ltd", "Daryl Dylan", nil, ref: nil, doc: release),
+            Self.rec("£1,042,220", "Oldcoft Ltd accounts (unarranged overdrafts)", "connected companies", nil, ref: "Net payments, most of which were transfers to connected companies", doc: release),
+            Self.rec("£1,042,220", "Oldcoft Ltd", "connected companies", nil, ref: "net payments funded by unarranged overdrafts on the Oldcoft Ltd accounts", doc: release),
+            Self.rec("£1,042,220", "Oldcoft Ltd accounts", "connected companies", nil, ref: nil, doc: release),
+            Self.rec("£586,454", "Oldcoft Ltd", "connected companies", nil, ref: nil, doc: release),
         ]
-        let dylan = try #require(Self.flow(records, "Daryl Dylan"))
+        let dylan = try #require(Self.flow(records, "connected companies"))
         #expect(dylan.inTotals == ["GBP": 1_628_674], "\(dylan.inTotals)")
         // Two undated payments with two different invoice codes in one document are two.
         let two = [Self.rec("£5,000", "Oldcoft Ltd", "Daryl Dylan", nil, ref: "INV-101", doc: release),

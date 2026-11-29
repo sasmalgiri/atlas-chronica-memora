@@ -373,9 +373,10 @@ public nonisolated enum CaseAIUnderstanding {
             if day == nil { e.month = dates.first { $0.day == nil } ?? monthOnly(r.dateText) }
             return e
         }
+        func hasCode(_ ref: String?) -> Bool { ref.map { !VerifiedAnswerComposer.identifiers(in: $0).isEmpty } ?? false }
         func codesContradict(_ a: Entry, _ b: Entry) -> Bool {
             guard let x = a.ref, let y = b.ref else { return false }
-            return !VerifiedAnswerComposer.identifiers(in: x).isEmpty && !VerifiedAnswerComposer.identifiers(in: y).isEmpty && !sameReference(x, y)
+            return hasCode(x) && hasCode(y) && !sameReference(x, y)
         }
         func duplicate(_ a: Entry, _ b: Entry) -> Bool {
             guard a.value == b.value else { return false }
@@ -383,15 +384,18 @@ public nonisolated enum CaseAIUnderstanding {
             // Accuracy E15 (FAIR9 hard-vantage q1, 2026-11-29): the same amount credited to the same payee on the same day in
             // two DIFFERENT documents is one transfer however the payer was named (a witness statement names the sender
             // loosely, the bank statement by its account; the payer may be unknown on one side).
-            if let p = a.payee, p == b.payee, a.record.document != nil, a.record.document != b.record.document,
-               let x = a.day, let y = b.day, DateOrder.sameDay(x, y), !codesContradict(a, b) { return true }
+            if let p = a.payee, p == b.payee, a.record.document != nil, !codesContradict(a, b) {
+                if a.record.document != b.record.document, let x = a.day, let y = b.day, DateOrder.sameDay(x, y) { return true }
+                // Accuracy E15 (FAIR9 intl5-barclays q1): two UNDATED records of one movement in ONE narrative document (a
+                // release restating its figures in several sentences, the payer written each time a little differently:
+                // "Oldcocdt Ltd", "Oldcocdt Ltd accounts"), neither carrying a reference code, are one restatement. A line with
+                // a reference code ("CHQ-0002") is a ledger line and stays its own transaction (D3); prose references ("net
+                // payments funded by overdrafts") are the sentence's wording, not a second payment.
+                if a.record.document == b.record.document, a.day == nil, b.day == nil, a.month == nil, b.month == nil,
+                   !hasCode(a.ref), !hasCode(b.ref) { return true }
+            }
             guard a.payer == b.payer, a.payee == b.payee, a.payer != nil || a.payee != nil else { return false }
             if let x = a.day, let y = b.day, DateOrder.sameDay(x, y) { return true }
-            // Accuracy E15 (FAIR9 intl5-barclays q1): two UNDATED records of one movement in ONE narrative document (a release
-            // restating its figures in several sentences), neither carrying any reference, are one restatement. A line with a
-            // reference ("cheque 2") is a ledger line and stays its own transaction (D3).
-            if a.day == nil, b.day == nil, a.month == nil, b.month == nil, a.ref == nil, b.ref == nil, a.record.document != nil,
-               a.record.document == b.record.document { return true }
             guard sameReference(a.ref, b.ref) else { return false }
             guard let x = a.day, let y = b.day else { return true }
             return DateOrder.daysApart(x, y).map { $0 <= postingDays } ?? false
@@ -409,12 +413,19 @@ public nonisolated enum CaseAIUnderstanding {
             if qa.count >= 12, qb.count >= 12, qa == qb || qa.contains(qb) || qb.contains(qa) { return true }
             return sameReference(a.ref, b.ref) && !VerifiedAnswerComposer.identifiers(in: a.ref ?? "").isEmpty
         }
-        // Accuracy E15: within one document, two undated records (no day, no month) of the same movement are one restatement.
-        func bothUndated(_ a: Entry, _ b: Entry) -> Bool { a.day == nil && b.day == nil && a.month == nil && b.month == nil && a.ref == nil && b.ref == nil }
+        // Accuracy E15: within one document, two undated records (no day, no month, no reference code) of the same movement
+        // are one restatement.
+        func bothUndated(_ a: Entry, _ b: Entry) -> Bool {
+            a.day == nil && b.day == nil && a.month == nil && b.month == nil && !hasCode(a.ref) && !hasCode(b.ref)
+        }
+        // Accuracy E15 (FAIR9 hard-vantage q1): a record joins a cluster when it duplicates every DATED member (the anchors);
+        // an undated member that joined by its reference alone ("VQ-REL-01 site services") must not keep a dated witness
+        // record of the same day out. A cluster with no dated member keeps the all-members rule.
         var clusters: [[Entry]] = []
         for e in entries {
             if let i = clusters.firstIndex(where: { c in
-                c.allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e) || bothUndated($0, e)) }
+                let anchors = c.filter { $0.day != nil }
+                return (anchors.isEmpty ? c : anchors).allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e) || bothUndated($0, e)) }
             }) { clusters[i].append(e) } else { clusters.append([e]) }
         }
         // Accuracy D3b (FAIR6 §6 item 4): ACROSS documents, a movement recorded without a day (undated, or a month only) is
