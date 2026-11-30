@@ -235,6 +235,9 @@ public actor InvestigationAnswerService {
             return InvestigationAnswer(context: context, verified: final)
         }
         let rules = steps.answer
+        // Accuracy E22 (owner 2026-11-30): the app's own reading (rules, no AI, no model call), shown next to the AI's answer
+        // where the AI may be weak.
+        let ruleReading = await brain.caseRuleReading(question: question, access: access)
         let number = Dictionary(prepared.documents.enumerated().map { ($1.objectID, $0 + 1) }, uniquingKeysWith: { a, _ in a })
         var related: [Int] = []
         for c in rules.citations { if let n = number[c.objectID], !related.contains(n) { related.append(n) } }
@@ -291,7 +294,7 @@ public actor InvestigationAnswerService {
                 return reply
             }
             switch CaseReader.verdict(reply: merged, question: question, documents: prepared.documents, rules: rules,
-                                      arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic, look: look) {
+                                      arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic, look: look, ruleReading: ruleReading) {
             case .answered(let a):
                 let parts = prepared.parts.count
                 var shown = parts > 1 ? CaseReader.noting(a, "(Read by AI in \(parts) parts, every part with the case briefing; the claims were merged and each checked against its document.)") : a

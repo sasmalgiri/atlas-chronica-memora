@@ -1964,6 +1964,18 @@ public actor MasterBrain {
         }
     }
 
+    /// Accuracy E22 (owner 2026-11-30) — the app's own reading of a case question, for the cross-check only: the retired rule
+    /// answer composers run inside `RetiredPaths.$crossCheck` (no rule interpretation, refusal or routing; no reader is
+    /// installed, so no model call). Nil when the rules compose nothing (a search result or a refusal) or the person turned
+    /// the cross-check off. It is shown next to the AI's answer, never in its place.
+    public func caseRuleReading(question: String, access: SensitiveAccessContext) async -> VerifiedAnswer? {
+        guard RetiredPaths.crossCheckEnabled() else { return nil }
+        let r = await RetiredPaths.$crossCheck.withValue(true) { await caseEvidenceSteps(question: question, access: access).answer }
+        guard !r.refused, r.intentKind != Self.searchAnswerKind, !r.citations.isEmpty,
+              !VerifiedAnswerComposer.answerPart(of: r).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return r
+    }
+
     /// AI split AI-47 (owner 2026-11-23). The brain's own search, with nothing composed: the question's words through the
     /// brain's retriever (every layer, in the locked order; access-filtered, and case-scoped when the brain is), the best
     /// passages as citations, one per document first. No rule interprets, answers, refuses or routes the question here.

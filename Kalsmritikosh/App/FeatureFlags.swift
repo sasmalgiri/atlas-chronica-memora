@@ -236,11 +236,28 @@ public nonisolated enum RetiredPaths {
 
     public static func key(_ p: Path) -> String { "kalsmritikosh.retired.\(p.rawValue)" }
 
+    /// Accuracy E22 (owner 2026-11-30): inside a cross-check run (`$crossCheck.withValue(true)`), the rule answer composers
+    /// run again — ONLY to produce the app's own reading that is shown next to the AI's answer where the AI may be weak (it
+    /// said not stated, or the values differ). Nothing else is switched back on: no rule interpretation, refusal or routing,
+    /// and the AI's answer is never replaced.
+    @TaskLocal public static var crossCheck = false
+
+    /// The switch for that cross-check — OFF unless set to true. Measured on FAIR10's 402 questions (2026-11-30): the rule
+    /// composers' "on target" readings were mostly headline sentences that do not answer the question ("£123,000 confiscation
+    /// order" for "how much has Cook paid?"; a release title for "who was charged?") and appeared on 32 answers, most of them
+    /// questions whose documents do not establish the answer — shown to a person they mislead (the AI-41 finding again). The
+    /// app's MECHANICAL fallbacks (sums, per-party money, dates, parts against a whole) stay on; this one is opt-in.
+    public static let crossCheckKey = "kalsmritikosh.ruleCrossCheck"
+    public static func crossCheckEnabled(defaults: UserDefaults = AppDefaults.store) -> Bool {
+        defaults.object(forKey: crossCheckKey) as? Bool ?? false
+    }
+
     /// True only when the person (or a test) explicitly turned the retired path back on.
     public static func isOn(_ p: Path, defaults: UserDefaults = AppDefaults.store) -> Bool {
         #if DEBUG
         if let o = TestOverride.paths?[p] { return o }
         #endif
+        if crossCheck, p == .ruleAnswerComposers { return true }
         return defaults.bool(forKey: key(p))
     }
 

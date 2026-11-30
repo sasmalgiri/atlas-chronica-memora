@@ -1747,6 +1747,71 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         return lines
     }
 
+    /// Accuracy E22 (owner 2026-11-30; FAIR10 real4-stoddard q4) — a rule fallback where the AI is weak at arithmetic: the
+    /// question asks whether amounts add up to, match or fall short of another ("does it match the refund?", "in total",
+    /// "paid back"), the AI's conclusion names three or more amounts of one currency that its checked quotes hold, but gives
+    /// no total. The largest is the whole; when the others add up to within 15 % of it, the app shows their exact sum and the
+    /// exact difference ("22,500 + 8,500 = 31,000; 32,180.91 − 31,000 = 1,180.91"). Nothing is shown when a total of those
+    /// parts is already written, the parts are not close to the whole, or the question does not ask for it.
+    static func partsAgainstWhole(question: String, conclusion: String, claims: [VerifiedClaim], known: [String]) -> [String] {
+        let asks = #"(?i)\b(total|in all|altogether|add(?:s|ed)?\s+up|sum|combined|match(?:es)?|agree|compare[sd]?|equal|short(?:fall)?|less than|more than|exceed|paid back|repa(?:id|y)|refund(?:ed)?|returned)\b"#
+        guard question.range(of: asks, options: .regularExpression) != nil else { return [] }
+        // Only where the AI itself says it has no total ("the documents do not state a total of what he paid back") — every
+        // other conclusion's figures are left alone (FAIR10 re-run: adding all smaller figures summed knots with a time of
+        // day and days with dollars in six answers).
+        let noTotal = #"(?i)\b(?:no|not|never|without)\b[^.;]{0,60}?\b(?:total|sum|add(?:s|ed)?\s+(?:\w+\s+)?up|combined|aggregate)\b"#
+        guard conclusion.range(of: noTotal, options: .regularExpression) != nil else { return [] }
+        let quoted = values(in: claims.map(\.quote).joined(separator: "\n"))
+        let backed = quoted.money.union(quoted.numbers)
+        // Account and reference numbers ("account 902314", "VQ-REL-01") are labels, never amounts.
+        var text0 = conclusion as NSString
+        for id in identifiers(in: conclusion).sorted(by: { $0.range.location > $1.range.location }) {
+            text0 = text0.replacingCharacters(in: id.range, with: " ") as NSString
+        }
+        let plain = text0 as String
+        let read = values(in: plain, role: .claim)
+        // Amounts: money, or numbers of 100 or more that are not years (a "£" or "€" amount is read as a number).
+        let amounts = read.money.union(read.numbers.filter { $0 >= 100 && !($0 == $0.rounded() && (1900...2100).contains(Int($0))) })
+            .filter { backed.contains($0) }.sorted()
+        guard amounts.count >= 3 else { return [] }
+        func text(_ x: Double) -> String {
+            let f = NumberFormatter(); f.numberStyle = .decimal; f.minimumFractionDigits = 0; f.maximumFractionDigits = 2
+            f.locale = Locale(identifier: "en_US_POSIX"); f.usesGroupingSeparator = true
+            return f.string(from: NSNumber(value: x)) ?? String(x)
+        }
+        // The parts in the order the conclusion names them.
+        func position(_ x: Double) -> Int {
+            let forms = [text(x), x == x.rounded() ? String(Int(x)) : String(x), text(x).replacingOccurrences(of: ",", with: ".")]
+            return forms.compactMap { plain.range(of: $0).map { plain.distance(from: plain.startIndex, to: $0.lowerBound) } }.min() ?? Int.max
+        }
+        func same(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= 0.005 }
+        let written = values(in: ([conclusion] + known).joined(separator: "\n"))
+        // The whole: the largest amount whose smaller amounts (two or more) add up to within 15 % of it — a larger figure the
+        // parts do not approach (an account number read as a number, a different total) is not the whole.
+        var found: (whole: Double, parts: [Double])?
+        for (i, w) in amounts.enumerated().reversed() where i >= 2 && w > 0 {
+            let candidates = Array(amounts[..<i])
+            // A figure within 5 % of another part is the same figure restated ("£18,415 (£18,000 in its headline)"), never
+            // a second part: no sum is made over such a list (FAIR10 mix6-crash q2).
+            let restated = candidates.indices.contains { a in candidates.indices.contains { b in
+                a < b && abs(candidates[a] - candidates[b]) / max(candidates[a], candidates[b]) <= 0.05 } }
+                || candidates.contains { abs(w - $0) / w <= 0.05 }   // the whole itself restates one part
+            if restated { continue }
+            let s = candidates.reduce(0, +)
+            if abs(w - s) / w <= 0.15 { found = (w, candidates); break }
+        }
+        guard let (whole, unordered) = found else { return [] }
+        let parts = unordered.sorted { position($0) < position($1) }
+        let sum = parts.reduce(0, +)
+        guard !written.money.union(written.numbers).contains(where: { same($0, sum) }) else { return [] }
+        let gap = abs(whole - sum)
+        let compare = same(gap, 0) ? "\(text(sum)) equals \(text(whole))"
+            : (whole > sum ? "\(text(whole)) \u{2212} \(text(sum)) = \(text(gap)) (the parts are \(text(gap)) less)"
+                           : "\(text(sum)) \u{2212} \(text(whole)) = \(text(gap)) (the parts are \(text(gap)) more)")
+        return [parts.map(text).joined(separator: " + ") + " = " + text(sum) + "; " + compare
+                + " (figures the AI's conclusion names, from the checked quotes, added up by the app — the AI gave no total)"]
+    }
+
     static func preparedConclusion(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage]) -> PreparedConclusion {
         var out = PreparedConclusion()
         guard !claims.isEmpty else { out.failure = "no statement checked out"; return out }
@@ -1836,6 +1901,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                 derived = []
             } else {
                 body += conclusionLabel + " " + c + "\n\nChecked statements:\n"
+                // Accuracy E22 (owner 2026-11-30): the AI named the parts and the whole but gave no total — the app adds them.
+                derived += partsAgainstWhole(question: question ?? "", conclusion: c, claims: claims, known: arithmetic + lookSupport + derived)
             }
         }
         body += prose + "\n\n" + claims.map { source($0, passages: passages) }.joined(separator: "\n")

@@ -102,3 +102,24 @@ Opus scorer re-scored all 16: 14 C + 2 NS, no strict miss, none withheld. **399 
 reader verdicts (barclays q4, newark q1, stoddard q4), and one false money line not scored against the answer — the client
 account "kept EUR 3,100,000" counts the press article's undated "€2.4 million in booking deposits" as a receipt besides the
 ledger's dated 800,000 (the reader recorded the press total as a movement and not the other two ledger receipts).
+
+## 6. E22 — the app's own rules as a fallback (owner 2026-11-30), same blind replies
+
+Owner decision: bring the rules back wherever the AI may be weak, shown openly. Built two kinds and measured both on fair10's
+same 1,135 replies (snapshot build/agent-eval-fair10-before-e22/):
+
+- **Old rule answer composers as a cross-check** (`MasterBrain.caseRuleReading` inside `RetiredPaths.$crossCheck`, shown by
+  `CaseReader.verdict` as "The app's own reading (rules, no AI) …" under a not-stated answer or a differing value; never a swap,
+  never "Needs review"). Measured: notes on 32 answers, almost all off-target headline sentences ("£123,000 confiscation order"
+  for "how much has Cook paid?", a release title for "who was charged?"), most of them on questions whose documents do not
+  establish the answer — misleading, the AI-41 finding again. **Kept in the code, OFF by default** (`kalsmritikosh.ruleCrossCheck`).
+- **Mechanical fallback: parts against the whole** (`VerifiedAnswerComposer.partsAgainstWhole`): when the question asks whether
+  amounts match / total / fall short and the AI's conclusion itself says no total is given, the app adds the parts it names (from
+  checked quotes; account numbers and restated roundings excluded; within 15 % of the whole) and shows the exact gap. First
+  version fired on 6 answers with nonsense sums (knots + a time of day, days + dollars, a figure + its own rounding) — each of
+  those is now a negative test; final version changes exactly one answer: real4-stoddard q4 ("22,500 + 8,500 = 31,000; 32,180.91 −
+  31,000 = 1,180.91 (the parts are 1,180.91 less)") — every must fact of the key shown → C.
+
+Result on the same replies: **400 / 402 = 99.5 %**. Left: barclays q4 and newark q1, both reader verdicts on debatable keys.
+Tests: AccuracyE22Tests (6, incl. the six FAIR10 false-sum shapes as negatives); 31 suites over the changed paths pass (one
+unrelated failure: PersonaJobCoverageMeasuredTests cannot write its CSV from the sandboxed test host).

@@ -189,8 +189,31 @@ public nonisolated struct CaseReader: Sendable {
     /// checked claims, and the only other place a number of the AI's conclusion may come from.
     /// Accuracy G4 (FAIR4 §5 item 2, 2026-11-25): `look` — the second look's reply; the statements it got verified (quote
     /// and text) may back the AI's conclusion too (4x q6: the amounts the look re-quoted and the checker kept).
+    /// Accuracy E22 (owner 2026-11-30): `ruleReading` — the app's own reading (`MasterBrain.caseRuleReading`, rules, no AI).
+    /// When it answered on target, it is shown NEXT TO the AI's answer where the AI may be weak: under a not-stated answer, or
+    /// when its value differs from the AI's. A labelled note only — the AI's answer, its state and its confidence stay as they
+    /// are (AI-41: the rules never raise "Needs review" by themselves).
     public static func verdict(reply: String, question: String, documents: [Document], rules: VerifiedAnswer?,
-                               arithmetic: [String] = [], look: String? = nil) -> VerifiedAnswerComposer.Outcome {
+                               arithmetic: [String] = [], look: String? = nil, ruleReading: VerifiedAnswer? = nil) -> VerifiedAnswerComposer.Outcome {
+        let outcome = verdictWithoutCrossCheck(reply: reply, question: question, documents: documents, arithmetic: arithmetic, look: look)
+        guard let r = onTargetRules(ruleReading, question: question, documents: documents) else { return outcome }
+        switch outcome {
+        case .answered(let a):
+            guard VerifiedAnswerComposer.disagree(aiText: a.answerText ?? a.body, rules: r, question: question) else { return outcome }
+            return .answered(noting(a, ruleCrossCheckDiffers + "\n" + VerifiedAnswerComposer.rulesLines(r)))
+        case .notStated(let a):
+            return .notStated(noting(a, ruleCrossCheckFound + "\n" + VerifiedAnswerComposer.rulesLines(r)))
+        case .failed, .notSent:
+            return outcome
+        }
+    }
+
+    /// Accuracy E22 — the labels of the app's own reading shown next to the AI's answer.
+    public static let ruleCrossCheckDiffers = "The app's own reading (rules, no AI) gives a different value — check the source:"
+    public static let ruleCrossCheckFound = "The AI found no statement of the answer, but the app's own reading (rules, no AI) found this — check the source:"
+
+    static func verdictWithoutCrossCheck(reply: String, question: String, documents: [Document],
+                                         arithmetic: [String], look: String?) -> VerifiedAnswerComposer.Outcome {
         let passages = passages(documents)
         let person: String? = nil
         let outcome = VerifiedAnswerComposer.decide(reply: reply, question: question, passages: passages, person: person, rules: nil,
