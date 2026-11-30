@@ -253,7 +253,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             var changed = false
             for (i, claim) in claims.enumerated() {
                 if let done = results[i], done.why == nil { continue }   // verified in an earlier round
-                let r = check(claim, passages: passages, person: person, verified: round == 0 ? [] : verifiedQuotes)
+                let r = check(claim, passages: passages, person: person, verified: round == 0 ? [] : verifiedQuotes, question: question)
                 if r.why == nil, let q = claim.quote, let n = claim.passage {
                     verifiedQuotes.append((n, cleanQuote(q).trimmingCharacters(in: .whitespacesAndNewlines))); changed = true
                 }
@@ -301,7 +301,13 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// too; (b) or when it is an exact sum or difference of the amounts in its own quote — shown as the app's arithmetic;
     /// (c) a document identifier in the claim ("VQ-REL-01", "BMC-0311", "account 8804") is read as one whole token, never as
     /// loose digits, and is accepted when it is in the quote, the cited document's file name or header, or any verified quote.
-    static func check(_ claim: Claim, passages: [Passage], person: String? = nil, verified: [(passage: Int, quote: String)]) -> CheckResult {
+    /// Accuracy E21 (FAIR10 hard-vantage q3, 2026-11-30): `question` — a date the question itself names, written in the claim
+    /// after a comparison word ("after 30 September"), is the question's reference point, not a fact the quote must carry
+    /// (`strippingQuestionReferences`); and a COMPARISON claim ("a conflict with the 02/10/2026 date on the client statement")
+    /// may take its other value from a verified quote of ANOTHER document — only when its own quote carries one of its dates or
+    /// amounts (it is anchored in its own document), and that other quote is shown under it.
+    static func check(_ claim: Claim, passages: [Passage], person: String? = nil, verified: [(passage: Int, quote: String)],
+                      question: String = "") -> CheckResult {
         guard let text = claim.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return CheckResult(why: "no text") }
         guard let raw = claim.quote, case let quote = cleanQuote(raw), !quote.isEmpty else { return CheckResult(why: "no quote") }
         guard let n = claim.passage, n >= 1, n <= passages.count else { return CheckResult(why: "passage not sent") }
@@ -352,8 +358,13 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let sameDocument = others.filter { o in
             o.passage == n || (o.passage >= 1 && o.passage <= passages.count && passages[o.passage - 1].objectID == passages[n - 1].objectID)
         }.map(\.quote)
-        let support = valueSupport(claim: claimText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument,
-                                   monthYears: monthYears)
+        let checkedText = strippingQuestionReferences(claimText, question: question)
+        let otherDocuments = others.filter { o in
+            !(o.passage == n || (o.passage >= 1 && o.passage <= passages.count && passages[o.passage - 1].objectID == passages[n - 1].objectID))
+        }.map(\.quote)
+        let comparing = comparesDocuments(checkedText) && anchored(checkedText, in: quote)
+        let support = valueSupport(claim: checkedText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument,
+                                   monthYears: monthYears, otherDocuments: comparing ? otherDocuments : [])
         if let missing = support.missing { return CheckResult(why: "\(missing) not in the quote") }
         // 3. The AI's own "about", when it gives one: that name is in the cited passage (`namesInPassage`).
         if let about = claim.about.map(collapsedSpaces), !about.isEmpty, !namesInPassage(about, passage) {
@@ -371,27 +382,72 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
 
     /// The claim's values against its quote, then against the app's exact arithmetic over the quote's amounts, then against
     /// the verified quotes of the same document (the fewest needed). `missing` nil = backed; `notes` say what backed it.
+    /// Accuracy E21: `otherDocuments` — verified quotes of OTHER documents, tried last and only for an anchored comparison claim
+    /// (the caller decides); each one used is shown as "another document says".
     static func valueSupport(claim: String, quote: String, passage: String, documentDates own: DocumentDates?,
-                             siblings: [String], monthYears: [Day] = []) -> (missing: String?, notes: [String]) {
+                             siblings: [String], monthYears: [Day] = [], otherDocuments: [String] = []) -> (missing: String?, notes: [String]) {
         guard let first = valueMissing(claim: claim, quote: quote, passage: passage, documentDates: own, monthYears: monthYears) else { return (nil, []) }
         let arithmetic = quoteArithmetic(claim: claim, quote: quote)
         let withArithmetic = ([quote] + arithmetic.map(\.result)).joined(separator: "\n")
         var notes = arithmetic.map { quoteArithmeticLabel + ": " + $0.expression }
         if valueMissing(claim: claim, quote: withArithmetic, passage: passage, documentDates: own, monthYears: monthYears) == nil { return (nil, notes) }
-        guard !siblings.isEmpty else { return (first, []) }
-        var used = siblings
-        func backed(_ list: [String]) -> Bool {
-            valueMissing(claim: claim, quote: ([withArithmetic] + list).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil
+        let pool = siblings.map { (label: sameDocumentLabel, text: $0) } + otherDocuments.map { (label: otherDocumentLabel, text: $0) }
+        guard !pool.isEmpty else { return (first, []) }
+        func backed(_ list: [(label: String, text: String)]) -> Bool {
+            valueMissing(claim: claim, quote: ([withArithmetic] + list.map(\.text)).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil
         }
+        // Same-document quotes first; other documents only when those are not enough.
+        var used = pool.filter { $0.label == sameDocumentLabel }
+        if used.isEmpty || !backed(used) { used = pool }
         guard backed(used) else { return (first, []) }
-        // The fewest same-document quotes needed: drop each one the claim does not need.
-        for s in siblings where used.count > 1 {
-            let without = used.filter { $0 != s }
+        // The fewest quotes needed: drop each one the claim does not need (other documents first).
+        for s in used.reversed() where used.count > 1 {
+            let without = used.filter { $0.text != s.text || $0.label != s.label }
             if backed(without) { used = without }
         }
         // Arithmetic is shown only when it is still needed with those quotes.
-        if valueMissing(claim: claim, quote: ([quote] + used).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil { notes = [] }
-        return (nil, notes + used.map { sameDocumentLabel + ": " + ProceedingAnswerer.quote(String($0.prefix(300))) })
+        if valueMissing(claim: claim, quote: ([quote] + used.map(\.text)).joined(separator: "\n"), passage: passage, documentDates: own, monthYears: monthYears) == nil { notes = [] }
+        return (nil, notes + used.map { $0.label + ": " + ProceedingAnswerer.quote(String($0.text.prefix(300))) })
+    }
+
+    /// Accuracy E21 — the label of another document's verified quote shown under a comparison claim.
+    static let otherDocumentLabel = "another document says"
+
+    /// Accuracy E21 — the claim sets its document against another value ("a conflict with", "differs from", "whereas",
+    /// "compared with", "against", "unlike", "earlier/later than", "a genuine difference from").
+    static func comparesDocuments(_ text: String) -> Bool {
+        text.range(of: #"(?i)\b(conflict(?:s|ing)?\s+with|contradict\w*|differ(?:s|ing)?\s+from|differen(?:t|ce)\s+from|in\s+contrast|whereas|compared\s+(?:with|to)|as\s+against|against\s+the|unlike|(?:earlier|later|more|less|higher|lower)\s+than|inconsistent\s+with|does\s+not\s+match|not\s+match(?:ing)?)\b"#,
+                   options: .regularExpression) != nil
+    }
+
+    /// Accuracy E21 — at least one date or amount of the claim is in its own quote (the claim is anchored in its own document).
+    static func anchored(_ claim: String, in quote: String) -> Bool {
+        let c = values(in: claim, role: .claim), q = values(in: quote)
+        let datesShared = c.dates.contains { d in q.dates.contains { qd in d.matches(qd) { y in qd.year == y } } }
+        if datesShared { return true }
+        let quoted = q.money.union(q.numbers)
+        let bigNumbers = c.numbers.filter { $0 >= 100 }
+        return !c.money.isDisjoint(with: quoted) || !bigNumbers.isDisjoint(with: quoted)
+    }
+
+    /// Accuracy E21 — the claim with each date that the QUESTION names removed where it follows a comparison word ("after
+    /// 30 September", "before 10 March 2026", "as of 30/09/2026"): that date is the question's reference point. A question
+    /// date written any other way in the claim ("the account was reconciled on 30 September") still has to be in the quote.
+    static func strippingQuestionReferences(_ claim: String, question: String) -> String {
+        let asked = values(in: question).dates
+        guard !asked.isEmpty else { return claim }
+        let m = monthAlternation
+        let date = #"(?:the\s+)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?"# + m + #"(?:,?\s+\d{4})?|"# + m + #"\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})"#
+        let pattern = #"(?i)\b(?:after|before|prior\s+to|as\s+(?:of|at)|by|until|since|than|on\s+or\s+(?:before|after))\s+("# + date + #")"#
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return claim }
+        let ns = claim as NSString
+        var out = claim
+        for match in re.matches(in: claim, range: NSRange(location: 0, length: ns.length)).reversed() {
+            let found = values(in: ns.substring(with: match.range(at: 1))).dates
+            guard !found.isEmpty, found.allSatisfy({ d in asked.contains { a in d.matches(a) { y in a.year == y } } }) else { continue }
+            out = (out as NSString).replacingCharacters(in: match.range, with: "")
+        }
+        return out
     }
 
     /// F1(b) — the amounts the claim names that its quote does not, each found as an exact sum or difference of two amounts in

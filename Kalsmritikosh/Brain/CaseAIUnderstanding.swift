@@ -188,6 +188,9 @@ public nonisolated enum CaseAIUnderstanding {
         public var maybeSameAsDates: [String] = []
         public var maybeSameAsDocuments: [UUID] = []
         public var notCounted: Bool = false
+        /// Accuracy E20 (FAIR10 intl5-barclays q1) — the stated total this undated movement is one itemised part of ("GBP
+        /// 11,700,000"): listed, not counted, because the total already counts it.
+        public var partOfTotal: String?
     }
 
     /// Accuracy D3b — a month with no day and no year in a money record's date ("June", "in June", "advance released in
@@ -249,6 +252,26 @@ public nonisolated enum CaseAIUnderstanding {
             if small.contains(next) { return false }
         }
         return wholeWord
+    }
+
+    /// Accuracy E20 (FAIR10 intl5-barclays q1, 2026-11-30) — words that describe a GROUP of parties, not one party's name.
+    static let groupWords: Set<String> = ["connected", "related", "associated", "affiliated", "other", "others", "various", "several",
+        "companies", "company", "entities", "entity", "firms", "businesses", "accounts", "account", "recipients", "payees", "payers",
+        "parties", "persons", "people", "individuals", "victims", "investors", "customers", "clients", "creditors", "members",
+        "associates", "subsidiaries", "recipient", "payee", "party", "person", "individual", "victim", "investor", "customer",
+        "client", "creditor", "member", "associate", "subsidiary", "family", "a", "an", "the", "of", "his", "her", "their", "its"]
+
+    /// Accuracy E20 — a written name that is a group ("10 connected companies", "other connected companies", "various
+    /// recipients", "Oldcoft Ltd and other connected companies"): its words are only group words and numbers, or it joins a
+    /// name to "other …". A group is one party only with a name written exactly the same (or the AI's own "also written as");
+    /// it never joins another name because they share words — "other connected companies" are by definition not the "10
+    /// connected companies" that paid.
+    static func isGroupName(_ written: String) -> Bool {
+        let lower = written.lowercased()
+        if lower.range(of: #"(?:^|\s)(?:and|&|plus)\s+(?:the\s+)?(?:other|various|several)\s"#, options: .regularExpression) != nil { return true }
+        if lower.range(of: #"^\s*(?:the\s+)?(?:other|various|several)\s"#, options: .regularExpression) != nil { return true }
+        let tokens = CaseMoneyLedger.norm(written).split(separator: " ").map(String.init)
+        return !tokens.isEmpty && tokens.allSatisfy { groupWords.contains($0) || $0.allSatisfy(\.isNumber) }
     }
 
     /// Accuracy G1 — the reference the AI gave a money record ("…, ref VQ-REL-01 site services").
@@ -341,6 +364,11 @@ public nonisolated enum CaseAIUnderstanding {
                 // Two different account tails are two parties, whatever the names say.
                 let differentAccounts = !a.accounts.isEmpty && !b.accounts.isEmpty && !sameAccount
                 let labelled = accountLabel(a, of: b) || accountLabel(b, of: a)
+                // Accuracy E20: a group name joins only an identical name or the AI's own alias, never by shared words.
+                if isGroupName(written[i]) || isGroupName(written[j]) {
+                    if !differentAccounts && (sameName || aliased) { union(i, j) }
+                    continue
+                }
                 if sameAccount || (!differentAccounts && (sameName || contained || aliased || labelled)) { union(i, j) }
             }
         }
@@ -421,12 +449,51 @@ public nonisolated enum CaseAIUnderstanding {
         // Accuracy E15 (FAIR9 hard-vantage q1): a record joins a cluster when it duplicates every DATED member (the anchors);
         // an undated member that joined by its reference alone ("VQ-REL-01 site services") must not keep a dated witness
         // record of the same day out. A cluster with no dated member keeps the all-members rule.
+        // Accuracy E20 (FAIR10 hard-vantage q1, 2026-11-30): the sender's statement, the receiver's statement and a ledger date
+        // one transfer differently (sent 01-10, credited 02/10). A record of ANOTHER document joins a dated cluster when it
+        // shares a reference CODE with one member (VQ-TOP-01) and every other dated member could be the same movement: the same
+        // amount, a compatible currency, the same payer and payee, no contradicting code, at most `settlementDays` apart. The
+        // receiver's line with only bank wording ("SEPA credit transfer IN") no longer keeps the coded sender's line out.
+        func couldBeSame(_ a: Entry, _ b: Entry) -> Bool {
+            guard a.value == b.value, a.payer != nil, a.payee != nil, a.payer == b.payer, a.payee == b.payee else { return false }
+            if let x = a.currency, let y = b.currency, x != y { return false }
+            guard a.record.document != nil, a.record.document != b.record.document, !codesContradict(a, b) else { return false }
+            guard let x = a.day, let y = b.day else { return false }
+            return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false
+        }
+        func joinsByCode(_ anchors: [Entry], _ e: Entry) -> Bool {
+            guard hasCode(e.ref), e.day != nil,
+                  anchors.contains(where: { hasCode($0.ref) && sameReference($0.ref, e.ref) && duplicate($0, e) && $0.record.document != e.record.document })
+            else { return false }
+            return anchors.allSatisfy { duplicate($0, e) && $0.record.document != e.record.document || couldBeSame($0, e) }
+        }
         var clusters: [[Entry]] = []
         for e in entries {
             if let i = clusters.firstIndex(where: { c in
                 let anchors = c.filter { $0.day != nil }
+                if !anchors.isEmpty, joinsByCode(anchors, e) { return true }
                 return (anchors.isEmpty ? c : anchors).allSatisfy { duplicate($0, e) && ($0.record.document == nil || $0.record.document != e.record.document || sameLine($0, e) || bothUndated($0, e)) }
             }) { clusters[i].append(e) } else { clusters.append([e]) }
+        }
+        // Accuracy E20: the same join whatever order the records come in — two dated clusters of different documents are one
+        // movement when one member of each joins by a shared reference code (or the same day) and every dated pair across them
+        // could be the same movement.
+        func joinable(_ x: [Entry], _ y: [Entry]) -> Bool {
+            let ax = x.filter { $0.day != nil }, ay = y.filter { $0.day != nil }
+            guard !ax.isEmpty, !ay.isEmpty, Set(x.compactMap(\.record.document)).isDisjoint(with: y.compactMap(\.record.document)) else { return false }
+            let linked = ax.contains { a in ay.contains { b in
+                duplicate(a, b) && ((hasCode(a.ref) && hasCode(b.ref) && sameReference(a.ref, b.ref)) || (a.day.flatMap { d in b.day.map { DateOrder.sameDay(d, $0) } } ?? false))
+            } }
+            return linked && ax.allSatisfy { a in ay.allSatisfy { b in duplicate(a, b) || couldBeSame(a, b) } }
+        }
+        var mergedAny = true
+        while mergedAny {
+            mergedAny = false
+            outer: for i in clusters.indices {
+                for j in clusters.indices where j > i && joinable(clusters[i], clusters[j]) {
+                    clusters[i] += clusters[j]; clusters.remove(at: j); mergedAny = true; break outer
+                }
+            }
         }
         // Accuracy D3b (FAIR6 §6 item 4): ACROSS documents, a movement recorded without a day (undated, or a month only) is
         // the ONE dated movement of the same amount, a compatible currency, the same payer and payee, whose references do not
@@ -473,8 +540,8 @@ public nonisolated enum CaseAIUnderstanding {
         let named = Set(clusterCurrency.compactMap { $0 }.filter { !$0.hasPrefix(CaseAgent.unclearPrefix) })
         let unclearAny = clusterCurrency.contains { $0?.hasPrefix(CaseAgent.unclearPrefix) ?? false }
         let caseCurrency = named.count == 1 && !unclearAny ? named.first : nil
-        struct Cluster { let movement: Movement; let payer: Int?; let payee: Int? }
-        let merged: [Cluster] = clusters.enumerated().map { i, c in
+        struct Cluster { var movement: Movement; let payer: Int?; let payee: Int? }
+        var merged: [Cluster] = clusters.enumerated().map { i, c in
             let first = c[0]
             var docs: [UUID] = []
             for e in c { if let d = e.record.document, !docs.contains(d) { docs.append(d) } }
@@ -486,6 +553,31 @@ public nonisolated enum CaseAIUnderstanding {
             // Accuracy E15: an undated movement that may be one of several dated ones is listed but NOT counted.
             m.notCounted = !possibleKept[i].isEmpty
             return Cluster(movement: m, payer: first.payer, payee: first.payee)
+        }
+        // Accuracy E20 (FAIR10 intl5-barclays q1, 2026-11-30): a narrative states a total and then itemises it ("payments of
+        // more than £11.7 million were made from the account … Dylan received £1.675 million, more than £7.4 million went to
+        // Old3, at least £1.545 million to other connected companies"). The total's counterparty is a group ("various
+        // recipients"); two or more undated movements of the same party, the same direction, the same single document and
+        // currency, to other counterparties, that together do not exceed it, are its parts: listed, not counted again.
+        func groupRoot(_ r: Int?) -> Bool {
+            guard let r else { return true }
+            return written.indices.filter { find($0) == r }.allSatisfy { isGroupName(written[$0]) }
+        }
+        for t in merged.indices where merged[t].movement.date == nil && !merged[t].movement.notCounted && merged[t].movement.documents.count == 1 {
+            for outgoing in [true, false] {
+                let own = outgoing ? merged[t].payer : merged[t].payee, other = outgoing ? merged[t].payee : merged[t].payer
+                guard let own, groupRoot(other) else { continue }
+                let total = merged[t].movement
+                let parts = merged.indices.filter { j in
+                    let m = merged[j].movement
+                    return j != t && (outgoing ? merged[j].payer : merged[j].payee) == own
+                        && (outgoing ? merged[j].payee : merged[j].payer) != other
+                        && m.date == nil && !m.notCounted && m.documents == total.documents && m.currency == total.currency && m.value < total.value
+                }
+                let sum = parts.reduce(Decimal(0)) { $0 + merged[$1].movement.value }
+                guard parts.count >= 2, sum <= total.value else { continue }
+                for j in parts { merged[j].movement.notCounted = true; merged[j].movement.partOfTotal = total.term }
+            }
         }
 
         func totals(_ ms: [Movement]) -> [String: Decimal] {
@@ -556,7 +648,8 @@ public nonisolated enum CaseAIUnderstanding {
                     // Accuracy D3b / E15: an undated movement that may be one of several dated ones is said so and not counted.
                     let maybe = m.maybeSameAsDates.isEmpty ? nil : "may be the same as the movement dated " + m.maybeSameAsDates.joined(separator: " or ")
                         + (docTags(m.maybeSameAsDocuments).isEmpty ? "" : " " + docTags(m.maybeSameAsDocuments))
-                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe].compactMap { $0 }.joined(separator: ", ")
+                    let part = m.partOfTotal.map { "part of the stated total " + $0 }
+                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe, part].compactMap { $0 }.joined(separator: ", ")
                     return m.term + (detail.isEmpty ? "" : " (\(detail))")
                 }
                 let counted = items.filter { !$0.notCounted }, doubtful = items.filter(\.notCounted)

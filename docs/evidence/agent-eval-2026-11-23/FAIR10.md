@@ -80,3 +80,25 @@ clearing window) counts once; a stated total and its listed parts are never both
 companies" are not merged into the payer group; "balance forward / carried forward / opening / closing" lines are balances,
 not receipts. E21 verifier: a date or amount in a claim's text that is the question's own reference value, or that another
 kept claim's quote supports, does not drop the claim. Then the same replies re-run (§5), then fair11.
+
+## 5. After E20–E21 (same blind replies, 2026-11-30)
+
+Code: E20 (Brain/CaseAIUnderstanding.swift `partyFlows`) — a sender's coded line joins the receiver's uncoded line and the
+ledger when a code links it to one record and the rest could be the same movement (at most `settlementDays` apart), in any
+record order; a stated total whose counterparty is a group ("various recipients") counts once and two or more undated parts
+of the same document that fit inside it are listed "part of the stated total", not counted; a group name ("other connected
+companies", "10 connected companies", "a family member") joins another party only by an identical name or the AI's own alias,
+never by shared words. E21 (Brain/VerifiedAnswerComposer.swift `check` / `valueSupport`) — a comparison claim ("a conflict
+with", "differs from", "earlier than") anchored by a value of its own quote may take its other value from another document's
+verified quote, shown as "another document says"; a date the question names after a comparison word ("after 30 September")
+is the question's reference point. Not loosened: a claim with no comparison word, no anchor, an unverified other quote, or a
+question date stated as a plain fact is still dropped (AccuracyE20Tests, 8 tests incl. generated orders and negatives; the 30
+verifier / money suites touching the changed functions, 176 tests, pass unchanged).
+
+Re-run: run/ snapshotted to build/agent-eval-fair10-before-e20/, same 1,135 replies, 0 pending. 16 shown answers changed; one
+Opus scorer re-scored all 16: 14 C + 2 NS, no strict miss, none withheld. **399 / 402 = 99.3 %** (blind 396). Cured: barclays q1
+(CW → C: "kept GBP 13,900,000 − GBP 11,700,000 = GBP 2,200,000", parts not counted), hard-vantage q1 (Tidewell "kept EUR
+50,000", one €500,000 "recorded in [D3] [D4] [D5]"), hard-vantage q3 (conclusion shown, nothing dropped). Left: the three
+reader verdicts (barclays q4, newark q1, stoddard q4), and one false money line not scored against the answer — the client
+account "kept EUR 3,100,000" counts the press article's undated "€2.4 million in booking deposits" as a receipt besides the
+ledger's dated 800,000 (the reader recorded the press total as a movement and not the other two ledger receipts).
