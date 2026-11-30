@@ -21,6 +21,10 @@ struct CaseReadConsentSheet: View {
                  ? "To answer questions about this case, its documents below, together with what the app extracted from them, are sent to \(request.provider), which reads them and answers. Every statement it makes is checked against the documents before you see it. You are asked once for this case, and again only if its documents change."
                  : "This case is larger than one AI read, so for each question it is sent in parts: every document below goes to \(request.provider), part by part, each part together with what the app extracted from the documents. Every statement it makes is checked against the documents before you see it. You are asked once for this case, and again only if its documents change.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            // Owner decision 2026-11-30 — the second AI check and the page images are part of reading this case; say so.
+            Text(Self.checksNote(full: PrecisionChecks.level == .full))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("caseConsent.checksNote")
             // LS1 — the recipient company, the relay, the question rule and retention, on the permission screen.
             Text(AISetupText.destination(OnlineSettings.kind)).font(.caption.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
@@ -92,5 +96,15 @@ struct CaseReadConsentSheet: View {
         }
         .padding(16)
         .frame(width: 620)
+    }
+}
+
+extension CaseReadConsentSheet {
+    /// Owner decision 2026-11-30 — what else reading the case sends: the second AI check re-reads the same documents, and
+    /// pages the Mac read poorly (every page on Highest Precision) are sent as page images.
+    static func checksNote(full: Bool) -> String {
+        full
+            ? "On Highest Precision every answer is read a second time by an independent AI (and, where the two differ, an AI decides), and every page of these documents is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
+            : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time by an independent AI, and pages the Mac could not read well are sent as page images so the AI can read them directly. These run in the background; their status is shown under the answer and in the activity list."
     }
 }

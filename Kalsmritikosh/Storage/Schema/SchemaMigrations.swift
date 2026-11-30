@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 223   // Owner 2026-11-30: answer_checks (the second AI check on a shipped answer). Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 224   // Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -856,7 +856,8 @@ public enum SchemaMigrations {
         (220, v220),  // ALCOA ALC-18 (owner 2026-11-24): rejected AI writes kept with the reason; Ask conversations retracted, not deleted.
         (221, v221),  // ALCOA ALC-20 (owner 2026-11-24): the retention register (per table class; changes kept; legal hold overrides).
         (222, v222),  // ALCOA ALC-21 (owner 2026-11-24): key rotations (sealed 'keyRotation') + retired audit-chain keys.
-        (223, v223)   // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
+        (223, v223),  // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
+        (224, v224)   // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12583,6 +12584,29 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v224 — owner decision 2026-11-30: the AI's reading of page images
+    //
+    // `ai_page_readings`: one row per page of a document the AI read from the page IMAGE (pages the Mac's text recognition
+    // read poorly; every page on Highest Precision). The newest row of a page is its reading; earlier ones stay. The case
+    // reader gets it beside the document's own text, labelled, and decides between them; its quotes are checked like any
+    // other text. Removed with its document by a case erasure (knowledge_object_id / source_version_id), by a person erasure
+    // (rows naming the person) and by a full erase. No CHECKs, so a backup round-trip of any row restores it unchanged.
+    private static let v224: String = """
+    CREATE TABLE IF NOT EXISTS ai_page_readings (
+        id                   TEXT PRIMARY KEY NOT NULL,
+        knowledge_object_id  TEXT NOT NULL,
+        source_version_id    TEXT NOT NULL,
+        page                 INTEGER NOT NULL,
+        text                 TEXT NOT NULL,
+        model                TEXT NOT NULL,
+        image_sha256         TEXT NOT NULL,
+        level                TEXT NOT NULL,
+        created_at           REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_ai_page_readings_object ON ai_page_readings(knowledge_object_id, page, created_at);
+    CREATE INDEX IF NOT EXISTS idx_ai_page_readings_version ON ai_page_readings(source_version_id, page);
     """
 
     // MARK: - v223 — owner decision 2026-11-30: the second AI check on a shipped answer

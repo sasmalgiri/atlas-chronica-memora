@@ -64,6 +64,11 @@ extension AppState {
     /// Connect the case answer service's second check to the front of the app and to the ledger.
     func installAnswerCheckSink() async {
         guard let service = investigationAnswers else { return }
+        // Owner decision 2026-11-30 — the case documents' page images, read by the AI in the background.
+        await service.setPageReader { [weak self] versions, level in
+            guard let self else { return }
+            await self.readCasePagesWithAI(versions: versions, level: level)
+        }
         await service.setCheckSink { [weak self] status in
             await MainActor.run { AnswerCheckCenter.shared.apply(status, app: self) }
             guard case .finished(let outcome, let summary, let decided) = status.step else { return }

@@ -67,6 +67,25 @@ nonisolated enum ScanRescue {
         return ([OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page 1")], 1, digest)
     }
 
+    /// Owner decision 2026-11-30 — only the chosen pages (1-based) of a PDF or an image, from its bytes, each labelled
+    /// "page N" with the digest of its image (the AI page reading records it). An image file is page 1.
+    static func pageImages(bytes: Data, isPDF: Bool, pages: [Int]) -> [(page: Int, image: OutboundImage, sha256: String)] {
+        var out: [(Int, OutboundImage, String)] = []
+        if isPDF {
+            guard let doc = PDFDocument(data: bytes) else { return [] }
+            for n in pages where n >= 1 && n <= doc.pageCount {
+                guard let page = doc.page(at: n - 1) else { continue }
+                let bounds = page.bounds(for: .mediaBox)
+                let scale = min(maxPixels / max(bounds.width, bounds.height), 4)
+                let image = page.thumbnail(of: NSSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
+                if let jpeg = jpeg(image) { out.append((n, OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page \(n)"), sha256(jpeg))) }
+            }
+            return out
+        }
+        guard pages.contains(1), let image = NSImage(data: bytes), let jpeg = jpeg(image, fit: maxPixels) else { return [] }
+        return [(1, OutboundImage(mediaType: "image/jpeg", data: jpeg, label: "page 1"), sha256(jpeg))]
+    }
+
     static func jpeg(_ image: NSImage, fit: CGFloat? = nil) -> Data? {
         guard var cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         if let fit, CGFloat(max(cg.width, cg.height)) > fit {

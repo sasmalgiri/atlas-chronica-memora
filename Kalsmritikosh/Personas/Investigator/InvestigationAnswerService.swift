@@ -368,6 +368,17 @@ public actor InvestigationAnswerService {
             }
             backgroundWork[caseID, default: [:]][token] = work
         }
+        // Owner decision 2026-11-30 — the AI reads the case documents' weak pages (every page on Highest Precision) from
+        // their images, in the background; the next reading of the case gets them beside the documents' own text.
+        if !closed, agent != nil, let pageReader {
+            let versions = context.scope.authorizedSourceVersionIDs, level = PrecisionChecks.level
+            let token = UUID()
+            let work = Task(priority: .utility) {
+                await pageReader(versions, level)
+                await self.backgroundFinished(caseID: caseID, token: token)
+            }
+            backgroundWork[caseID, default: [:]][token] = work
+        }
         // Unified path AI-37 (owner 2026-11-22, round 2) — not tested yet. AI all the time: the briefing's AI
         // suggestions, once per case document set, after the answer (never delays it).
         let suggestionPlan = plan, readPrepared = prepared
@@ -401,6 +412,11 @@ public actor InvestigationAnswerService {
     public typealias CheckSink = @Sendable (AnswerCheck.Status) async -> Void
     private var checkSink: CheckSink?
     public func setCheckSink(_ sink: CheckSink?) { checkSink = sink }
+
+    /// Reads the case documents' pages from their images (AppState.readCasePagesWithAI). nil = not read.
+    public typealias PageReader = @Sendable (Set<UUID>, PrecisionChecks.Level) async -> Void
+    private var pageReader: PageReader?
+    public func setPageReader(_ reader: PageReader?) { pageReader = reader }
 
     /// The independent second reading, the comparison and — when they differ — the AI decision. Each reading goes through
     /// the same agent loop, tools and checker as the first; the second never sees the first answer; the kept part replies

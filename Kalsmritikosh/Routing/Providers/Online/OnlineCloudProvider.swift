@@ -202,7 +202,7 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
         }
         guard !images.isEmpty else { return "" }
         let prompt = """
-        These are scanned pages of “\(fileName)” that on-device text recognition could not read. Transcribe every page verbatim, in reading order. Start each page with a line “=== \(images.count == 1 ? images[0].label : "page N") ===” using the page labels given in order: \(images.map(\.label).joined(separator: ", ")). Keep the original language, spelling, numbers and line breaks of tables. Mark anything you cannot read as [illegible] and handwriting you are unsure of as [uncertain: …]. Do not summarise, correct, translate, explain or add anything.
+        These are page images of “\(fileName)” (scanned or photographed pages, or pages whose text on-device recognition read poorly). Transcribe every page verbatim, in reading order. Start each page with a line “=== \(images.count == 1 ? images[0].label : "page N") ===” using the page labels given in order: \(images.map(\.label).joined(separator: ", ")). Keep the original language, spelling, numbers and line breaks of tables. Mark anything you cannot read as [illegible] and handwriting you are unsure of as [uncertain: …]. Do not summarise, correct, translate, explain or add anything.
         """
         return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 8_000), carriesDocuments: true, images: images)
     }

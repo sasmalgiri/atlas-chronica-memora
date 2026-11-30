@@ -745,6 +745,9 @@ public actor CaseEraser {
         // Speed PERF-34 torrent (owner 2026-11-23) — not tested yet: kept results (OCR text, typed fields, AI replies) naming them.
         let keptNaming = try scrubContentCacheNaming(db, tables: tables, strong: strongTerms, aliases: aliasTerms, caseScope: aliasScope)
         if keptNaming > 0 { counts["content_result_cache"] = keptNaming }
+        // Owner decision 2026-11-30 — the AI's readings of page images (v224) that name the person, like the kept OCR text.
+        let pagesNaming = try scrubPageReadingsNaming(db, tables: tables, strong: strongTerms)
+        if pagesNaming > 0 { counts["ai_page_readings"] = pagesNaming }
         // LS23 — the documents and other free text that still name them are counted with the same Unicode
         // matcher (case-, diacritic- and width-insensitive), read a page at a time. No SQL prefilter: lower()/LIKE
         // fold ASCII only and would miss "zoe muller" for "Zoë Müller".
@@ -1073,6 +1076,23 @@ public actor CaseEraser {
             after = last
         }
         for r in rowids { try db.exec("DELETE FROM content_result_cache WHERE rowid = ?;", [.integer(r)]) }
+        return rowids.count
+    }
+
+    /// Owner decision 2026-11-30 — the AI page readings (v224) naming the person, read a page at a time with the same Unicode
+    /// matcher (no SQL prefilter). They carry no case, so only the strong terms (the full name and its writings) apply.
+    static func scrubPageReadingsNaming(_ db: isolated Database, tables: Set<String>, strong: [String]) throws -> Int {
+        guard tables.contains("ai_page_readings") else { return 0 }
+        var rowids: [Int64] = []
+        var after: Int64 = Int64.min
+        while true {
+            let rows = try db.query("SELECT rowid, text FROM ai_page_readings WHERE rowid > ? ORDER BY rowid LIMIT ?;",
+                                    [.integer(after), .integer(Int64(namingPageSize))])
+            for row in rows where names(row.string(1), strong) { if let r = row.int(0) { rowids.append(r) } }
+            guard rows.count == namingPageSize, let last = rows.last?.int(0) else { break }
+            after = last
+        }
+        for r in rowids { try db.exec("DELETE FROM ai_page_readings WHERE rowid = ?;", [.integer(r)]) }
         return rowids.count
     }
 

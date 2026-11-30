@@ -14,6 +14,8 @@ import os
 extension AppState {
     func caseWholeReading(objects: KnowledgeObjectRepository, sensitiveScopes: SensitiveScopeRepository) -> CaseWholeReading {
         let readers = cloudReaderHolder
+        // Owner decision 2026-11-30 — the AI page readings (v224) sit beside each document's text.
+        let pageReadings = database.map { AIPageReadingRepository(database: $0) }
         var plan = CaseWholeReading(
             documents: { versions in
                 let byObject = try await objects.sourceVersionsByObject(inSourceVersionIDs: versions)
@@ -25,12 +27,20 @@ extension AppState {
                 }
                 var out: [CaseReader.Document] = []
                 for id in ids {
+                    let version = byObject[id]?.sorted { $0.uuidString < $1.uuidString }.first
+                    // Owner decision 2026-11-30 — the AI's reading of the document's page images, beside its own text.
+                    var readings: [Int: String] = [:]
+                    if let version, let pageReadings {
+                        do { readings = try await pageReadings.latest(sourceVersionID: version).mapValues(\.text) } catch {
+                            KalsmritikoshLog.brain.error("case reading: AI page readings unreadable: \(String(describing: error), privacy: .public)")
+                        }
+                    }
                     // AI-19 — the reader's cleaned copy (v199); cleaned now when the ingest has not written it yet.
-                    guard let stored = try await objects.fetchReaderText(id: id), !stored.content.isEmpty else { continue }
-                    let text = stored.clean ?? ReaderTextCleaner.clean(stored.content)
+                    let stored = try await objects.fetchReaderText(id: id)
+                    let own = stored.map { $0.clean ?? ReaderTextCleaner.clean($0.content) } ?? ""
+                    let text = AIPageReadingPlan.attaching(readings, to: own)
                     guard !text.isEmpty else { continue }
-                    out.append(CaseReader.Document(objectID: id, sourceVersionID: byObject[id]?.sorted { $0.uuidString < $1.uuidString }.first,
-                                                   fileName: fileNames[id], text: text))
+                    out.append(CaseReader.Document(objectID: id, sourceVersionID: version, fileName: fileNames[id], text: text))
                 }
                 return out
             },
