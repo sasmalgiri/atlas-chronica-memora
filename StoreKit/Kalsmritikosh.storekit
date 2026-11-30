@@ -45,7 +45,7 @@
       "id" : "21777001",
       "localizations" : [
         {
-          "description" : "Workbench, AI Included or AI Pro \u2014 every persona and job on your Mac.",
+          "description" : "Workbench, AI Included, AI Pro or Highest Precision \u2014 every persona and job on your Mac.",
           "displayName" : "Investigations Made Easy",
           "locale" : "en_US"
         }
@@ -57,7 +57,7 @@
           "codeOffers" : [],
           "displayPrice" : "4.99",
           "familyShareable" : false,
-          "groupNumber" : 3,
+          "groupNumber" : 4,
           "internalID" : "7A1F3B30",
           "localizations" : [
             {
@@ -83,7 +83,7 @@
           "codeOffers" : [],
           "displayPrice" : "39.99",
           "familyShareable" : false,
-          "groupNumber" : 3,
+          "groupNumber" : 4,
           "internalID" : "7A1F3B31",
           "localizations" : [
             {
@@ -109,7 +109,7 @@
           "codeOffers" : [],
           "displayPrice" : "39.0",
           "familyShareable" : false,
-          "groupNumber" : 2,
+          "groupNumber" : 3,
           "internalID" : "7A1F3B40",
           "localizations" : [
             {
@@ -130,7 +130,7 @@
           "codeOffers" : [],
           "displayPrice" : "389.99",
           "familyShareable" : false,
-          "groupNumber" : 2,
+          "groupNumber" : 3,
           "internalID" : "7A1F3B41",
           "localizations" : [
             {
@@ -151,7 +151,7 @@
           "codeOffers" : [],
           "displayPrice" : "99.0",
           "familyShareable" : false,
-          "groupNumber" : 1,
+          "groupNumber" : 2,
           "internalID" : "7A1F3B50",
           "localizations" : [
             {
@@ -172,7 +172,7 @@
           "codeOffers" : [],
           "displayPrice" : "989.99",
           "familyShareable" : false,
-          "groupNumber" : 1,
+          "groupNumber" : 2,
           "internalID" : "7A1F3B51",
           "localizations" : [
             {
@@ -184,6 +184,48 @@
           "productID" : "ecosanskritiinnovation.Kalsmritikosh.aipro.annual",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "AI Pro \u2014 yearly",
+          "subscriptionGroupID" : "21777001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "249.0",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "7A1F3B60",
+          "localizations" : [
+            {
+              "description" : "Everything in AI Pro, every answer read twice by independent AIs and every page read as an image; 15,000 AI credits a month. Renews unless cancelled.",
+              "displayName" : "Highest Precision monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "ecosanskritiinnovation.Kalsmritikosh.precision.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Highest Precision \u2014 monthly",
+          "subscriptionGroupID" : "21777001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2489.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "7A1F3B61",
+          "localizations" : [
+            {
+              "description" : "Everything in AI Pro, every answer read twice by independent AIs and every page read as an image; 13,500 AI credits a month. Renews unless cancelled.",
+              "displayName" : "Highest Precision yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "ecosanskritiinnovation.Kalsmritikosh.precision.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Highest Precision \u2014 yearly",
           "subscriptionGroupID" : "21777001",
           "type" : "RecurringSubscription",
           "winbackOffers" : []

@@ -329,7 +329,7 @@ export class D1Store implements Store {
   async cachedStatus(sub: string): Promise<PlanStatus | null> {
     const r = await this.q("SELECT tier, anchor, expires, checked_at, yearly FROM status_cache WHERE sub = ?1", sub)
       .first<{ tier: string | null; anchor: number; expires: number; checked_at: number; yearly: number | null }>();
-    return r ? { tier: (r.tier === "ai" || r.tier === "pro") ? r.tier : null, anchor: r.anchor, expires: r.expires, checkedAt: r.checked_at,
+    return r ? { tier: (r.tier === "ai" || r.tier === "pro" || r.tier === "precision") ? r.tier : null, anchor: r.anchor, expires: r.expires, checkedAt: r.checked_at,
                  yearly: r.yearly === 1 } : null;
   }
   async cacheStatus(sub: string, s: PlanStatus): Promise<void> {

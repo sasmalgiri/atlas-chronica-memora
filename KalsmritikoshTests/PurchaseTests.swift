@@ -84,16 +84,19 @@ struct PurchaseTests {
         #expect(Entitlement.evaluate(records: [monthly, annual], renewal: .init(willAutoRenew: true), storeAnswered: true, now: day(40)) == .subscribed(expiresAt: day(395), plan: .annual, willRenew: true))
     }
 
-    @Test("Three levels in one group: Workbench below AI Included below AI Pro; credits per plan; no legacy products")
+    @Test("Four levels in one group: Workbench below AI Included below AI Pro below Highest Precision; credits per plan; no legacy products")
     func plansAndTiers() {
-        #expect(SubscriptionPlan.allCases.map(\.tier) == [.workbench, .workbench, .aiIncluded, .aiIncluded, .aiPro, .aiPro])
-        #expect(PlanTier.workbench < .aiIncluded && PlanTier.aiIncluded < .aiPro)
+        #expect(SubscriptionPlan.allCases.map(\.tier) == [.workbench, .workbench, .aiIncluded, .aiIncluded, .aiPro, .aiPro, .precision, .precision])
+        #expect(PlanTier.workbench < .aiIncluded && PlanTier.aiIncluded < .aiPro && PlanTier.aiPro < .precision)
+        #expect(PlanTier.precision.fullPrecisionChecks && !PlanTier.aiPro.fullPrecisionChecks && PlanTier.precision.limits?.monthlyCredits == 15_000)
+        #expect(SubscriptionPlan.precisionMonthly.counterpart == .precisionAnnual && SubscriptionPlan.precisionAnnual.isAnnual && SubscriptionPlan.precisionAnnual.label == "Highest Precision yearly")
+        #expect(PlanTier(relayCode: "precision") == .precision)
         #expect(PlanTier.workbench.limits == nil && PlanTier.aiIncluded.limits?.monthlyCredits == 2_000 && PlanTier.aiPro.limits?.monthlyCredits == 6_000)
         #expect((PlanTier.aiPro.limits?.caseReadCredits ?? 0) > (PlanTier.aiIncluded.limits?.caseReadCredits ?? 0), "AI Pro reads more of a case at once")
         #expect(SubscriptionPlan.proAnnual.label == "AI Pro yearly" && SubscriptionPlan.monthly.label == "Workbench monthly")
         #expect(SubscriptionPlan.proMonthly.counterpart == .proAnnual && SubscriptionPlan.proAnnual.isAnnual)
-        #expect(PurchaseProducts.all == PurchaseProducts.subscriptions && PurchaseProducts.subscriptions.count == 6)
-        #expect(PurchaseProducts.storeProducts.count == 8)
+        #expect(PurchaseProducts.all == PurchaseProducts.subscriptions && PurchaseProducts.subscriptions.count == 8)
+        #expect(PurchaseProducts.storeProducts.count == 10)
         #expect(!PurchaseProducts.storeProducts.contains("ecosanskritiinnovation.Kalsmritikosh.unlock")
                 && !PurchaseProducts.storeProducts.contains("ecosanskritiinnovation.Kalsmritikosh.trial14"), "no earlier buyers: the legacy products are gone")
         #expect(PurchaseProducts.credits(inPack: PurchaseProducts.credits500) == 500 && PurchaseProducts.credits(inPack: PurchaseProducts.credits2000) == 2_000)
@@ -196,11 +199,12 @@ struct PurchaseTests {
         #expect(Set(subs.compactMap { $0["productID"] as? String }) == Set(PurchaseProducts.subscriptions))
         let prices = [PurchaseProducts.monthly: "4.99", PurchaseProducts.annual: "39.99",
                       PurchaseProducts.aiMonthly: "39.0", PurchaseProducts.aiAnnual: "389.99",
-                      PurchaseProducts.proMonthly: "99.0", PurchaseProducts.proAnnual: "989.99"]   // yearly AI prices: release decisions 2026-11-04
+                      PurchaseProducts.proMonthly: "99.0", PurchaseProducts.proAnnual: "989.99",
+                      PurchaseProducts.precisionMonthly: "249.0", PurchaseProducts.precisionAnnual: "2489.99"]   // yearly AI prices: release decisions 2026-11-04
         for s in subs {
             let id = try #require(s["productID"] as? String)
             let plan = try #require(SubscriptionPlan(productID: id))
-            #expect(s["groupNumber"] as? Int == [PlanTier.aiPro: 1, .aiIncluded: 2, .workbench: 3][plan.tier], "AI Pro above AI Included above Workbench")
+            #expect(s["groupNumber"] as? Int == [PlanTier.precision: 1, .aiPro: 2, .aiIncluded: 3, .workbench: 4][plan.tier], "Highest Precision above AI Pro above AI Included above Workbench")
             #expect(s["familyShareable"] as? Bool == false, "not advertised for the new subscriptions")
             if plan.includesAI {
                 #expect(s["introductoryOffer"] == nil, "only Workbench has a free trial")

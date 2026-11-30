@@ -204,7 +204,7 @@ struct CaseReadBudgetTests {
         let m = AICreditMeter()
         m.planChanged(tier)
         let l = tier.limits!
-        m.apply(AIIncludedRelay.Receipt(plan: tier == .aiPro ? "pro" : "ai", monthlyCredits: l.monthlyCredits, allowanceLeft: allowanceLeft, topUps: topUps,
+        m.apply(AIIncludedRelay.Receipt(plan: tier == .precision ? "precision" : tier == .aiPro ? "pro" : "ai", monthlyCredits: l.monthlyCredits, allowanceLeft: allowanceLeft, topUps: topUps,
                                         dailyUsed: dailyUsed, dailyLimit: l.dailyCredits, perRequestCredits: l.perRequestCredits,
                                         caseReadCredits: l.caseReadCredits, periodEndsAt: at.addingTimeInterval(20 * 86_400), charged: nil, reserved: nil), at: at)
         return m
@@ -226,9 +226,11 @@ struct CaseReadBudgetTests {
         let used = m2.localRefusal(reserved: 61, largeRead: true, now: now)
         #expect(used?.code == .creditsUsed && used?.message == AIPricing.creditsUsedMessage(estimate: 61, balance: 60) && used?.offers == [.buyCredits, .upgrade])
         #expect(m2.localRefusal(reserved: 60, largeRead: true, now: now) == nil, "exactly the balance fits")
-        // AI Pro: no Upgrade offered.
+        // AI Pro may upgrade to Highest Precision (owner 2026-11-30); the top plan is offered no Upgrade.
         let pro = Self.meter(.aiPro, allowanceLeft: 0, at: now)
-        #expect(pro.localRefusal(reserved: 5, largeRead: false, now: now)?.offers == [.buyCredits])
+        #expect(pro.localRefusal(reserved: 5, largeRead: false, now: now)?.offers == [.buyCredits, .upgrade])
+        let top = Self.meter(.precision, allowanceLeft: 0, at: now)
+        #expect(top.localRefusal(reserved: 5, largeRead: false, now: now)?.offers == [.buyCredits])
         // Stale (older than ten minutes), past the period's end, or no receipt: only the plan's fixed ceiling is known.
         #expect(m2.localRefusal(reserved: 61, largeRead: true, now: now.addingTimeInterval(11 * 60)) == nil)
         #expect(m2.localRefusal(reserved: 61, largeRead: true, now: now.addingTimeInterval(21 * 86_400)) == nil)

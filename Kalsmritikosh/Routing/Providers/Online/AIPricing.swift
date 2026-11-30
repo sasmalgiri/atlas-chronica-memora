@@ -35,6 +35,10 @@ public nonisolated enum AIPricing {
     public static let aiIncluded = PlanLimits(monthlyCredits: 2_000, yearlyMonthlyCredits: 2_000, perRequestCredits: 400, caseReadCredits: 600, dailyCredits: 1_500, caseReadTokens: 300_000)
     /// AI Pro.
     public static let aiPro = PlanLimits(monthlyCredits: 6_000, yearlyMonthlyCredits: 5_400, perRequestCredits: 400, caseReadCredits: 3_000, dailyCredits: 4_000, caseReadTokens: 800_000)
+    /// Highest Precision (owner 2026-11-30; price proposed $249 / $2,489.99, owner to confirm in App Store Connect): 2.5×
+    /// AI Pro's allowance for the second reading, the AI decision and the page images; a whole-case read may reserve more
+    /// (the page images); the same case size as AI Pro. A fully used plan stays within its net revenue at 27 % VAT and 15 %.
+    public static let precision = PlanLimits(monthlyCredits: 15_000, yearlyMonthlyCredits: 13_500, perRequestCredits: 400, caseReadCredits: 6_000, dailyCredits: 10_000, caseReadTokens: 800_000)
 
     /// Pay as you go (owner decision 2026-11-15, mirror of PAYG): credit packs with no subscription — no monthly
     /// allowance, AI Included's per-request and whole-case limits, the relay's default day (PAYG_DAILY_CREDITS).

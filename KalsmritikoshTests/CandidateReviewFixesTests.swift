@@ -158,6 +158,10 @@ struct CandidateReviewFixesTests {
         #expect(netPerMonth(389.99, months: 12) >= Double(SubscriptionPlan.aiAnnual.monthlyCredits) * creditUSD)
         #expect(netPerMonth(99, months: 1) >= Double(SubscriptionPlan.proMonthly.monthlyCredits) * creditUSD)
         #expect(netPerMonth(39, months: 1) >= Double(SubscriptionPlan.aiMonthly.monthlyCredits) * creditUSD)
+        // Highest Precision (owner 2026-11-30; proposed $249 / $2,489.99): a fully used plan stays within its net revenue too.
+        #expect(netPerMonth(249, months: 1) >= Double(SubscriptionPlan.precisionMonthly.monthlyCredits) * creditUSD)
+        #expect(netPerMonth(2_489.99, months: 12) >= Double(SubscriptionPlan.precisionAnnual.monthlyCredits) * creditUSD)
+        #expect(netPerMonth(2_489.99, months: 12) < 15_000 * creditUSD, "15,000 a month on the yearly plan would not be covered")
         let yearly = PlanOffer(plan: .proAnnual, displayPrice: "$989.99", periodText: "1 year", eligibleForTrial: false, trialDays: nil)
         #expect(yearly.disclosure.contains("5,400 AI credits a month") && !yearly.disclosure.contains("6,000 AI credits a month"))
         #expect(PlanTier.aiPro.includes.contains("5,400 a month on the yearly plan"))

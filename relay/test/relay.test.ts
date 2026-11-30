@@ -313,6 +313,23 @@ test("upgrade to AI Pro: 6,000 credits from the upgrade; Apple's grace keeps AI;
   assert.equal(g.appleCalls, calls, "cached");
 });
 
+test("Highest Precision (owner 2026-11-30): 15,000 a month, 13,500 on the yearly plan; above AI Pro; granted by its products", async () => {
+  assert.equal(monthlyAllowance("precision", false), 15_000);
+  assert.equal(monthlyAllowance("precision", true), 13_500);
+  const y = world(); y.subs = [{ status: APPLE_STATUS.active, productId: PRODUCTS.precisionAnnual, purchaseDate: NOW.getTime() - DAY, expires: NOW.getTime() + 364 * DAY }];
+  const k = await kals(await status(await setup(y)));
+  assert.deepEqual([k.plan, k.monthlyCredits, k.caseReadCredits], ["precision", 13500, 6000] as unknown[]);
+  // Highest Precision and AI Pro both active: the higher plan counts.
+  const both = world(); both.subs = [
+    { status: APPLE_STATUS.active, productId: PRODUCTS.proMonthly, purchaseDate: NOW.getTime() - DAY, expires: NOW.getTime() + 29 * DAY },
+    { status: APPLE_STATUS.active, productId: PRODUCTS.precisionMonthly, purchaseDate: NOW.getTime() - DAY, expires: NOW.getTime() + 29 * DAY },
+  ];
+  const kb = await kals(await status(await setup(both)));
+  assert.deepEqual([kb.plan, kb.monthlyCredits], ["precision", 15000] as unknown[]);
+  const tx = { productId: PRODUCTS.precisionMonthly, originalTransactionId: "1", transactionId: "1", purchaseDate: 0, expiresDate: NOW.getTime() + 1 };
+  assert.equal(grantedTier(APPLE_STATUS.active, tx, NOW), "precision");
+});
+
 test("AI Pro yearly: 5,400 credits a month (owner decision 2026-11-04); AI Pro monthly 6,000; AI Included yearly 2,000", async () => {
   assert.equal(monthlyAllowance("pro", true), 5_400);
   assert.equal(monthlyAllowance("pro", false), 6_000);

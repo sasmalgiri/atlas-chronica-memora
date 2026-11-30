@@ -133,7 +133,8 @@ final class AICreditMeter {
             if OwnKeyBudget.monthKey(at) != OwnKeyBudget.monthKey(now) { return nil }
             return r
         }()
-        let upgrade: [AIPlanRefusal.Offer] = tier == .aiPro || packsOnly ? [] : [.upgrade]
+        // Highest Precision (owner 2026-11-30) is the top plan; AI Pro may upgrade to it (larger whole-case reads).
+        let upgrade: [AIPlanRefusal.Offer] = tier == .precision || packsOnly ? [] : [.upgrade]
         let ceiling = largeRead ? (fresh.map { $0.caseReadCredits > 0 ? $0.caseReadCredits : plan.caseReadCredits } ?? plan.caseReadCredits)
                                 : (fresh.map { $0.perRequestCredits > 0 ? $0.perRequestCredits : plan.perRequestCredits } ?? plan.perRequestCredits)
         if reserved > ceiling {

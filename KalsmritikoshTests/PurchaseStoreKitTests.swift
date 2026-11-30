@@ -76,7 +76,7 @@ struct PurchaseStoreKitTests {
         defer { s.clearTransactions() }
         let c = await Self.centre()
         #expect(!c.productsUnavailable)
-        #expect(c.offers.map(\.plan) == [.monthly, .annual, .aiMonthly, .aiAnnual, .proMonthly, .proAnnual])
+        #expect(c.offers.map(\.plan) == [.monthly, .annual, .aiMonthly, .aiAnnual, .proMonthly, .proAnnual, .precisionMonthly, .precisionAnnual])
         // The AI plans: no introductory offer, their own prices and the credit terms with every price.
         let aiMonthly = try #require(c.offers.first { $0.plan == .aiMonthly })
         #expect(aiMonthly.displayPrice == "$39.00" && !aiMonthly.eligibleForTrial && aiMonthly.trialDays == nil)

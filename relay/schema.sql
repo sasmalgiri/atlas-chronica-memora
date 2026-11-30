@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS batch_holds (
 );
 CREATE TABLE IF NOT EXISTS status_cache (
   sub        TEXT PRIMARY KEY,
-  tier       TEXT,                     -- "ai" | "pro" | NULL (no AI plan) as Apple last reported
+  tier       TEXT,                     -- "ai" | "pro" | "precision" | NULL (no AI plan) as Apple last reported
   anchor     INTEGER NOT NULL,         -- ms: purchase of the current period (allowance anniversary)
   expires    INTEGER NOT NULL,         -- ms: end of the current period
   checked_at INTEGER NOT NULL,         -- ms since epoch; re-checked with Apple after 10 minutes

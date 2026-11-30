@@ -49,11 +49,15 @@ nonisolated enum PurchaseProducts {
     /// AI Pro — the same group, the top level. No introductory offer.
     static let proMonthly = "ecosanskritiinnovation.Kalsmritikosh.aipro.monthly"
     static let proAnnual = "ecosanskritiinnovation.Kalsmritikosh.aipro.annual"
+    /// Highest Precision (owner 2026-11-30) — the same group, above AI Pro: every answer gets an independent second AI reading
+    /// and an AI decision where the two differ, and every page is read by the AI as an image. No introductory offer.
+    static let precisionMonthly = "ecosanskritiinnovation.Kalsmritikosh.precision.monthly"
+    static let precisionAnnual = "ecosanskritiinnovation.Kalsmritikosh.precision.annual"
     /// Consumable credit packs (credited by the relay; never expire; with an AI plan or, pay as you go, without one).
     static let credits500 = "ecosanskritiinnovation.Kalsmritikosh.ai.credits500"
     static let credits2000 = "ecosanskritiinnovation.Kalsmritikosh.ai.credits2000"
 
-    static var subscriptions: [String] { [monthly, annual, aiMonthly, aiAnnual, proMonthly, proAnnual] }
+    static var subscriptions: [String] { [monthly, annual, aiMonthly, aiAnnual, proMonthly, proAnnual, precisionMonthly, precisionAnnual] }
     static var creditPacks: [String] { [credits500, credits2000] }
     /// Credits in a pack (mirror of relay TOPUP_CREDITS), nil for anything else.
     static func credits(inPack id: String) -> Int? {
@@ -75,29 +79,36 @@ nonisolated enum PurchaseProducts {
     static let cancelInstructionsURL = URL(string: "https://support.apple.com/en-us/118428")!
 }
 
-/// The three levels of the subscription group.
+/// The four levels of the subscription group.
 nonisolated enum PlanTier: String, Equatable, Sendable, CaseIterable, Comparable {
-    case workbench, aiIncluded, aiPro
+    case workbench, aiIncluded, aiPro, precision
     var name: String {
         switch self {
         case .workbench: return "Workbench"
         case .aiIncluded: return "AI Included"
         case .aiPro: return "AI Pro"
+        case .precision: return "Highest Precision"
         }
     }
+    /// Owner 2026-11-30: the plan that buys the full checks — an independent second AI reading of EVERY answer with an AI
+    /// decision where the readings differ, and every page read by the AI as an image. The other AI plans get these checks
+    /// only on risky answers and on pages the Mac read poorly.
+    var fullPrecisionChecks: Bool { self == .precision }
     /// The relay's limits (nil for Workbench, which has no relay credits).
     var limits: AIPricing.PlanLimits? {
         switch self {
         case .workbench: return nil
         case .aiIncluded: return AIPricing.aiIncluded
         case .aiPro: return AIPricing.aiPro
+        case .precision: return AIPricing.precision
         }
     }
-    /// The relay's code for this tier in its receipts ("ai" / "pro").
+    /// The relay's code for this tier in its receipts ("ai" / "pro" / "precision").
     init?(relayCode: String) {
         switch relayCode {
         case "ai": self = .aiIncluded
         case "pro": self = .aiPro
+        case "precision": self = .precision
         default: return nil
         }
     }
@@ -115,18 +126,20 @@ nonisolated enum PlanTier: String, Equatable, Sendable, CaseIterable, Comparable
             return "Everything in Workbench, plus \(AIPricing.aiIncluded.monthlyCredits.formatted()) AI credits a month for Claude through the publisher's service — no AI account or key needed. 1 credit = US$0.01 of AI cost. " + Self.creditUseNote + " No free trial."
         case .aiPro:
             return "Everything in Workbench, plus \(AIPricing.aiPro.monthlyCredits.formatted()) AI credits a month on the monthly plan, \(AIPricing.aiPro.yearlyMonthlyCredits.formatted()) a month on the yearly plan, and larger whole-case reads (up to \(AIPricing.aiPro.caseReadCredits.formatted()) credits at once). No free trial."
+        case .precision:
+            return "Everything in AI Pro, with the highest checking: every answer is read a second time by an independent AI and, where the two readings differ, an AI decides from the documents (the decision is still checked against every quote); every page of every document is also read by the AI as an image, so scans, tables and handwriting are read twice. \(AIPricing.precision.monthlyCredits.formatted()) AI credits a month on the monthly plan, \(AIPricing.precision.yearlyMonthlyCredits.formatted()) a month on the yearly plan — these checks use about 2–3 times the credits of an ordinary answer. No free trial."
         }
     }
     /// What credits buy, honestly (user evaluation US3): the first read of a case costs most; questions
     /// within an hour reuse the case the AI already read.
     static let creditUseNote = "Reading a case the first time costs about 1–2 credits per 1,000 words of its text; a question within an hour of the last one in that case usually costs 5–30 credits, because the AI re-uses the case it already read (after an idle hour the first question pays the first-read cost again). The app shows the estimate before a case is read."
     static func < (a: PlanTier, b: PlanTier) -> Bool { a.rank < b.rank }
-    private var rank: Int { self == .workbench ? 0 : self == .aiIncluded ? 1 : 2 }
+    private var rank: Int { switch self { case .workbench: 0; case .aiIncluded: 1; case .aiPro: 2; case .precision: 3 } }
 }
 
 /// Which plan and duration a transaction is for.
 nonisolated enum SubscriptionPlan: String, Equatable, Sendable, CaseIterable {
-    case monthly, annual, aiMonthly, aiAnnual, proMonthly, proAnnual
+    case monthly, annual, aiMonthly, aiAnnual, proMonthly, proAnnual, precisionMonthly, precisionAnnual
     init?(productID: String) {
         guard let p = Self.allCases.first(where: { $0.productID == productID }) else { return nil }
         self = p
@@ -139,6 +152,8 @@ nonisolated enum SubscriptionPlan: String, Equatable, Sendable, CaseIterable {
         case .aiAnnual: return PurchaseProducts.aiAnnual
         case .proMonthly: return PurchaseProducts.proMonthly
         case .proAnnual: return PurchaseProducts.proAnnual
+        case .precisionMonthly: return PurchaseProducts.precisionMonthly
+        case .precisionAnnual: return PurchaseProducts.precisionAnnual
         }
     }
     var tier: PlanTier {
@@ -146,9 +161,10 @@ nonisolated enum SubscriptionPlan: String, Equatable, Sendable, CaseIterable {
         case .monthly, .annual: return .workbench
         case .aiMonthly, .aiAnnual: return .aiIncluded
         case .proMonthly, .proAnnual: return .aiPro
+        case .precisionMonthly, .precisionAnnual: return .precision
         }
     }
-    var isAnnual: Bool { self == .annual || self == .aiAnnual || self == .proAnnual }
+    var isAnnual: Bool { self == .annual || self == .aiAnnual || self == .proAnnual || self == .precisionAnnual }
     /// AI Included or AI Pro: the publisher's AI credits come with the plan.
     var includesAI: Bool { tier != .workbench }
     /// The credits of one allowance month on this plan (0 for Workbench). AI Pro yearly: 5,400.
@@ -164,6 +180,8 @@ nonisolated enum SubscriptionPlan: String, Equatable, Sendable, CaseIterable {
         case .aiAnnual: return .aiMonthly
         case .proMonthly: return .proAnnual
         case .proAnnual: return .proMonthly
+        case .precisionMonthly: return .precisionAnnual
+        case .precisionAnnual: return .precisionMonthly
         }
     }
 }

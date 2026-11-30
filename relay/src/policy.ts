@@ -34,7 +34,7 @@ export const CREDIT_MICRO: Micro = 10_000;
 
 // MARK: - Plans
 
-export type Tier = "ai" | "pro";
+export type Tier = "ai" | "pro" | "precision";
 
 export interface PlanPolicy {
   label: string;
@@ -57,6 +57,9 @@ export interface PlanPolicy {
 export const PLANS: Record<Tier, PlanPolicy> = {
   ai:  { label: "AI Included", monthlyCredits: 2_000, yearlyMonthlyCredits: 2_000, perRequestCredits: 400, caseReadCredits:   600, dailyCredits: 1_500, caseReadTokens: 300_000 },
   pro: { label: "AI Pro",      monthlyCredits: 6_000, yearlyMonthlyCredits: 5_400, perRequestCredits: 400, caseReadCredits: 3_000, dailyCredits: 4_000, caseReadTokens: 800_000 },
+  /** Highest Precision (owner 2026-11-30): a second AI reading of every answer, an AI decision where readings differ, every
+   *  page read as an image — 2.5× AI Pro's allowance. Mirror of AIPricing.precision. */
+  precision: { label: "Highest Precision", monthlyCredits: 15_000, yearlyMonthlyCredits: 13_500, perRequestCredits: 400, caseReadCredits: 6_000, dailyCredits: 10_000, caseReadTokens: 800_000 },
 };
 /** Pay as you go (owner decision 2026-11-15): credit packs bought WITHOUT any subscription. No monthly allowance —
  *  pack credits only; one request and one whole-case read are limited as on AI Included; the day's limit is
@@ -79,7 +82,7 @@ export function tokenAccount(appAccountToken: string | undefined, environment: s
   return (environment === "Sandbox" ? SANDBOX_TOKEN_ACCOUNT_PREFIX : TOKEN_ACCOUNT_PREFIX) + t;
 }
 
-const TIER_RANK: Record<Tier, number> = { ai: 1, pro: 2 };
+const TIER_RANK: Record<Tier, number> = { ai: 1, pro: 2, precision: 3 };
 export const higherTier = (a: Tier | null, b: Tier | null): Tier | null =>
   a === null ? b : b === null ? a : (TIER_RANK[b] > TIER_RANK[a] ? b : a);
 
@@ -91,12 +94,14 @@ export const PRODUCTS = {
   aiAnnual: "ecosanskritiinnovation.Kalsmritikosh.ai.annual",
   proMonthly: "ecosanskritiinnovation.Kalsmritikosh.aipro.monthly",
   proAnnual: "ecosanskritiinnovation.Kalsmritikosh.aipro.annual",
+  precisionMonthly: "ecosanskritiinnovation.Kalsmritikosh.precision.monthly",
+  precisionAnnual: "ecosanskritiinnovation.Kalsmritikosh.precision.annual",
   credits500: "ecosanskritiinnovation.Kalsmritikosh.ai.credits500",
   credits2000: "ecosanskritiinnovation.Kalsmritikosh.ai.credits2000",
 } as const;
 
 /** The yearly subscription products (their allowance month is `yearlyMonthlyCredits`). */
-export const YEARLY_PRODUCTS: readonly string[] = [PRODUCTS.workbenchAnnual, PRODUCTS.aiAnnual, PRODUCTS.proAnnual];
+export const YEARLY_PRODUCTS: readonly string[] = [PRODUCTS.workbenchAnnual, PRODUCTS.aiAnnual, PRODUCTS.proAnnual, PRODUCTS.precisionAnnual];
 
 /** The credits of one allowance month for `tier` on a monthly or a yearly plan. */
 export const monthlyAllowance = (tier: Tier, yearly: boolean): number =>
@@ -105,6 +110,7 @@ export const monthlyAllowance = (tier: Tier, yearly: boolean): number =>
 /** Which AI tier a subscription product grants (Workbench grants none). */
 export const TIER_OF_PRODUCT: Record<string, Tier> = {
   [PRODUCTS.aiMonthly]: "ai", [PRODUCTS.aiAnnual]: "ai", [PRODUCTS.proMonthly]: "pro", [PRODUCTS.proAnnual]: "pro",
+  [PRODUCTS.precisionMonthly]: "precision", [PRODUCTS.precisionAnnual]: "precision",
 };
 
 /** Credits in each consumable pack. */
