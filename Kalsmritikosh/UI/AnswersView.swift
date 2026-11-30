@@ -37,6 +37,9 @@ public struct AnswersView: View {
                         }, loadReviewFlags: { id in
                             // Unified path AI-26 (owner 2026-11-22) — not tested yet.
                             (try? await appState.answerLedger?.reviewFlags(answerID: id)) ?? []
+                        }, loadChecks: { id in
+                            // Owner decision 2026-11-30 — the second AI check recorded beside the answer.
+                            (try? await appState.answerLedger?.checks(answerID: id)) ?? []
                         })
                     }
                 }
@@ -99,6 +102,9 @@ private struct AnswerCard: View {
     // beside the answer (an independent AI reading gave a different value).
     var loadReviewFlags: (UUID) async -> [AnswerReviewFlag] = { _ in [] }
     @State private var reviewFlags: [AnswerReviewFlag] = []
+    /// Owner decision 2026-11-30 — the second AI check: live while it runs, else the last one recorded.
+    var loadChecks: (UUID) async -> [AnswerCheckRecord] = { _ in [] }
+    @State private var checks: [AnswerCheckRecord] = []
     /// Unified path MAP-14 (owner 2026-11-22) — not tested yet: the answer's claims as a board.
     @State private var showClaimBoard = false
     @State private var expanded = false
@@ -126,6 +132,11 @@ private struct AnswerCard: View {
             ForEach(Array(reviewFlags.enumerated()), id: \.offset) { _, flag in
                 Text(flag.detail).font(.caption2).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let live = AnswerCheckCenter.shared.status(answerID: answer.id) {
+                AnswerCheckLine(status: live)
+            } else if let last = checks.last {
+                AnswerCheckLine(status: AnswerCheck.Status(record: last, question: answer.question))
             }
             HStack(spacing: 12) {
                 Label(confidenceText, systemImage: "gauge.medium")
@@ -170,7 +181,7 @@ private struct AnswerCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .task(id: answer.id) { reviewFlags = await loadReviewFlags(answer.id) }
+        .task(id: answer.id) { reviewFlags = await loadReviewFlags(answer.id); checks = await loadChecks(answer.id) }
     }
 
     /// A5.10 — the audit chain behind the answer: each claim and the evidence

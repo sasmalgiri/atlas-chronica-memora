@@ -286,6 +286,7 @@ public actor InvestigationAnswerService {
         // Difference classifier (FAIR6): the second look gets the answer's differing statements with their kind.
         path.differences = { merged in CaseReader.differenceChecklist(reply: merged, documents: documents) }
         var written: VerifiedAnswer
+        var firstNotStated = false   // owner 2026-11-30: the second check's risk rule
         do {
             let clearance = prepared.clearance, ttl = plan.questionTTL
             let (merged, look) = try await reader.readCase(parts: prepared.parts, question: question, related: related, context: path) { prefix, suffix in
@@ -313,7 +314,7 @@ public actor InvestigationAnswerService {
                     shown = AIFindingLabels.withAIConflicts(shown, conflicts)
                 }
                 written = shown
-            case .notStated(let a): written = a
+            case .notStated(let a): written = a; firstNotStated = true
             case .failed(let reason):
                 written = VerifiedAnswerComposer.flagged(OfflineSearchResults.present(rules, question: question, reason: Self.readingFailed), reason: reason)
             case .notSent:
@@ -348,6 +349,25 @@ public actor InvestigationAnswerService {
         // runs after the AI-read case answer (AI is on on this path); a differing value marks it
         // "Needs review" in the Answer Journal.
         await brain.scheduleComposeTwin(question: question, committed: final)
+        // Owner decision 2026-11-30 — the second AI check (an independent second reading; an AI decision where the two
+        // differ) runs in the BACKGROUND after this answer is shown: every answer on Highest Precision, a risky one otherwise.
+        // It is one of the case's after-answer jobs (cancelled with the case or when the ledger closes) and reports its steps.
+        if !closed, agent != nil, let answerID = final.ledgerAnswerID, !final.refused,
+           let reason = AnswerCheck.reason(level: PrecisionChecks.level, question: question,
+                                           first: AnswerCheck.FirstAnswer(shown: final, notStated: firstNotStated)) {
+            let level = PrecisionChecks.level
+            let firstReading: AnswerCheck.Reading = firstNotStated ? .notStated : .answered(written)
+            let checkPlan = plan, checkPrepared = prepared, checkRelated = related, notes = moneyLines, arithmeticLines = moneyArithmetic
+            let token = UUID()
+            let work = Task(priority: .utility) {
+                await self.runAnswerCheck(AnswerCheck.Status(answerID: answerID, caseID: caseID, question: question,
+                                                             step: .queued(reason: reason), level: level, reason: reason),
+                                          first: firstReading, plan: checkPlan, reader: reader, prepared: checkPrepared,
+                                          related: checkRelated, notes: notes, moneyArithmetic: arithmeticLines)
+                await self.backgroundFinished(caseID: caseID, token: token)
+            }
+            backgroundWork[caseID, default: [:]][token] = work
+        }
         // Unified path AI-37 (owner 2026-11-22, round 2) — not tested yet. AI all the time: the briefing's AI
         // suggestions, once per case document set, after the answer (never delays it).
         let suggestionPlan = plan, readPrepared = prepared
@@ -373,6 +393,100 @@ public actor InvestigationAnswerService {
     private func backgroundFinished(caseID: UUID, token: UUID) {
         backgroundWork[caseID]?[token] = nil
         if backgroundWork[caseID]?.isEmpty == true { backgroundWork[caseID] = nil }
+    }
+
+    // MARK: - The second AI check (owner decision 2026-11-30)
+
+    /// Where the check's steps go (AppState: the answer's status line, the activity list, the ledger). nil = not reported.
+    public typealias CheckSink = @Sendable (AnswerCheck.Status) async -> Void
+    private var checkSink: CheckSink?
+    public func setCheckSink(_ sink: CheckSink?) { checkSink = sink }
+
+    /// The independent second reading, the comparison and — when they differ — the AI decision. Each reading goes through
+    /// the same agent loop, tools and checker as the first; the second never sees the first answer; the kept part replies
+    /// make a stopped check resume where it stopped.
+    private func runAnswerCheck(_ start: AnswerCheck.Status, first: AnswerCheck.Reading, plan: CaseWholeReading, reader: CaseReader,
+                                prepared: CaseWholeReading.Prepared, related: [Int], notes: [String], moneyArithmetic: [String]) async {
+        var status = start
+        func report(_ step: AnswerCheck.Step) async { status.step = step; await checkSink?(status) }
+        await report(.queued(reason: start.reason))
+        guard let caseID = start.caseID else { return }
+        let question = start.question
+        let documents = prepared.documents
+        // One reading with its own task note, purpose and agent run; nil = it failed (the reason).
+        func read(note: String, purpose: String) async -> (reading: AnswerCheck.Reading, text: String, failure: String?) {
+            let agent = plan.agentTools(caseID: caseID, question: question, documents: documents)
+            let runStamp = agent == nil ? nil : await plan.openRun(caseID: caseID, kind: .question, task: "\(purpose): \(question)",
+                                                                   prepared: prepared, parts: prepared.parts.count)
+            agent?.setRun(runStamp)
+            let calls = CaseCallUsages()
+            var path = CaseReader.PathContext(tools: plan.tools(question, documents), concurrency: plan.concurrency(),
+                                              toolRounds: agent == nil ? 2 : CaseAgent.maxRounds, secondLook: false, caseID: caseID, agent: agent,
+                                              tokenCeiling: agent == nil ? nil : CaseAgent.tokenCeiling(caseTokens: prepared.tokens, limit: prepared.limit))
+            path.taskNotes = notes + [note]
+            var state = "done", reason: String?
+            do {
+                let clearance = prepared.clearance, ttl = plan.questionTTL
+                let (merged, _) = try await reader.readCase(parts: prepared.parts, question: question, related: related, context: path) { prefix, suffix in
+                    let reply = try await reader.send(CaseReadSend(caseID: caseID, prefix: prefix, suffix: suffix, ttl: ttl, purpose: purpose, clearance: clearance))
+                    calls.add(reply.usage)
+                    return reply
+                }
+                let outcome = CaseReader.verdict(reply: merged, question: question, documents: documents, rules: nil,
+                                                 arithmetic: (agent?.arithmetic ?? []) + moneyArithmetic)
+                if let agent {
+                    await plan.finishRun(runStamp, caseID: caseID, state: state, reason: reason, usage: calls.all, stored: agent.recorded.count,
+                                         rejected: agent.rejected, transcript: agent.transcript, rejectedWrites: agent.rejectedWrites)
+                }
+                switch outcome {
+                case .answered(let a): return (.answered(a), merged, nil)
+                case .notStated: return (.notStated, merged, nil)
+                case .failed(let why): return (.none, merged, why)
+                case .notSent: return (.none, merged, "not sent")
+                }
+            } catch {
+                state = error is CancellationError ? "cancelled" : "failed"
+                reason = OnlineFailure.scrubbed(String(describing: error))
+                if let agent {
+                    await plan.finishRun(runStamp, caseID: caseID, state: state, reason: reason, usage: calls.all, stored: agent.recorded.count,
+                                         rejected: agent.rejected, transcript: agent.transcript, rejectedWrites: agent.rejectedWrites)
+                }
+                return (.none, "", error is CancellationError ? "stopped" : OnlineFailure.note(for: error))
+            }
+        }
+        await report(.secondReading)
+        let second = await read(note: AnswerCheck.secondReadingNote, purpose: "case.second")
+        guard !Task.isCancelled else { return }
+        if let failure = second.failure { await report(.finished(.failed, summary: failure, decided: nil)); return }
+        await report(.comparing)
+        let (agree, note) = AnswerCheck.compare(first, second.reading)
+        if agree { await report(.finished(.agrees, summary: note, decided: nil)); return }
+        await report(.deciding)
+        func shown(_ r: AnswerCheck.Reading) -> String {
+            switch r {
+            case .answered(let a): return CaseReader.verifiedText(a)
+            case .notStated: return "The documents do not state the answer."
+            case .none: return "(no reading)"
+            }
+        }
+        let decision = await read(note: AnswerCheck.decisionNote(first: shown(first), second: shown(second.reading)), purpose: "case.decide")
+        guard !Task.isCancelled else { return }
+        let choice = AnswerCheck.decision(in: decision.text).map { " The AI chose: \($0)." } ?? ""
+        switch decision.reading {
+        case .answered(let a):
+            await report(.finished(.decided, summary: note + choice, decided: a.body))
+        case .notStated:
+            await report(.finished(.decided, summary: note + choice + " The decision: the documents do not state the answer.",
+                                   decided: "The documents do not state the answer (the AI decision after two readings)."))
+        case .none:
+            await report(.finished(.differs, summary: note + (decision.failure.map { " The decision could not finish: \($0)." } ?? ""), decided: nil))
+        }
+    }
+
+    /// Wait until the case's after-answer jobs running NOW have finished (the eval harness, before it writes an answer out;
+    /// the app itself never waits — the person keeps working).
+    public func waitForBackgroundWork(caseID: UUID) async {
+        for job in Array((backgroundWork[caseID] ?? [:]).values) { await job.value }
     }
 
     /// How many after-answer jobs are running (nil = every case).

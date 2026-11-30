@@ -145,6 +145,17 @@ enum AgentEval {
     }
     /// Debug escape hatch: dump the question requests even while picture steps still lack replies (unfair; off by default).
     static var forceQuestions: Bool { ProcessInfo.processInfo.environment["AGENT_EVAL_FORCE_QUESTIONS"] == "1" }
+    /// Owner decision 2026-11-30 — the second AI check's level for this run: AGENT_EVAL_PRECISION=full measures the Highest
+    /// Precision plan (every answer checked); anything else the standard plans (risky answers only).
+    static var precisionLevel: PrecisionChecks.Level {
+        ProcessInfo.processInfo.environment["AGENT_EVAL_PRECISION"] == "full" ? .full : .standard
+    }
+    /// The second AI check as the person sees it under the answer (its line, and the decided answer when there is one).
+    static func describeCheck(_ c: AnswerCheck.Status) -> String {
+        var out = "--- SECOND AI CHECK (level \(c.level.rawValue); \(c.reason)) ---\n\(c.line)\n"
+        if case .finished(_, _, let decided?) = c.step { out += "--- DECIDED ANSWER ---\n\(decided)\n" }
+        return out
+    }
 
     /// The hard set's exchange folder: requests/<case>/<step>.txt (what the reader may open) and run/<case>/… (everything
     /// else: the questions' rules readings, final answers, briefings — the reader never opens these).
@@ -1166,6 +1177,10 @@ enum AgentEval {
                 kind = send.suffix.hasPrefix("Task: a check of an answer already given") ? "look" : "q"
                 question = exchange.question
                 exchange.prefix(send.prefix)
+            } else if send.purpose == "case.second" || send.purpose == "case.decide" {
+                // Owner decision 2026-11-30 — the second AI check's readings belong to their question.
+                kind = send.purpose == "case.second" ? "second" : "decide"
+                question = exchange.question
             } else {
                 kind = send.purpose.replacingOccurrences(of: "case.", with: "")
                 question = nil
@@ -1445,10 +1460,17 @@ struct AgentReaderEvalTests {
             await MainActor.run { CaseReadConsent.shared.scriptedAnswer = true }   // the case permission: Allow, given programmatically
             exchange.set(q.id, text: q.text)
             let ta = Date()
-            let final = try await answers.answer(caseID: record.id, question: q.text, access: access).verified
+            let final = try await PrecisionChecks.$override.withValue(AgentEval.precisionLevel) {
+                try await answers.answer(caseID: record.id, question: q.text, access: access).verified
+            }
+            // Owner decision 2026-11-30 — the second AI check runs after the answer; the harness waits for it (the app does not).
+            await answers.waitForBackgroundWork(caseID: record.id)
             let seconds = Date().timeIntervalSince(ta)
             let path = await answers.lastCasePath
             var text = "Q: \(q.text)\n" + AgentEval.describe(final, path: path, seconds: seconds)
+            if let id = final.ledgerAnswerID, let check = await MainActor.run(body: { AnswerCheckCenter.shared.status(answerID: id) }) {
+                text += AgentEval.describeCheck(check)
+            }
             text += "--- SENDS ---\n" + exchange.log.joined(separator: "\n") + "\n"
             text += Self.verifierReasons(caseID: c.id, q: q, documents: caseDocuments, layout: layout)
             if layout.hasRunNotes { text += Self.notes(final) }

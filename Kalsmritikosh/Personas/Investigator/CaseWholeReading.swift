@@ -371,8 +371,13 @@ public nonisolated struct CaseWholeReading: Sendable {
         }
         let clearance = prepared.clearance, ttl = questionTTL
         let width = max(1, min(concurrency(), work.count))
+        // Owner decision 2026-11-30 — listed at the front of the app: the parts run in parallel, each counted when done.
+        let activity = BackgroundActivity.begin("AI reading the case picture — \(changed.count) document\(changed.count == 1 ? "" : "s")", total: work.count)
+        let partsDone = OSAllocatedUnfairLock(initialState: 0)
+        defer { BackgroundActivity.finish(activity) }
         do {
             let stored = try await AdaptiveConcurrency.map(work.map(\.0), cap: width, start: min(2, width)) { i in
+                defer { BackgroundActivity.update(activity, done: partsDone.withLock { $0 += 1; return $0 }) }
                 let nums = work.first { $0.0 == i }?.1 ?? []
                 let agent = CaseAgentTools(documents: docs, origin: "picture", storedRecords: Self.storedRecords(repo, caseID: caseID),
                                            store: Self.storing(repo, caseID: caseID))
@@ -487,6 +492,9 @@ public nonisolated struct CaseWholeReading: Sendable {
         guard !prepared.briefing.isEmpty, !prepared.briefing.contains("## AI suggestions"),
               permissions.isGranted(caseID: caseID, fingerprint: prepared.fingerprint),
               await cachedSuggestions(caseID, prepared.fingerprint) == nil else { return }
+        // Owner decision 2026-11-30 — listed at the front of the app while it runs.
+        let activity = BackgroundActivity.begin("AI writing the case's suggestions (leads, questions, gaps)")
+        defer { BackgroundActivity.finish(activity) }
         do {
             let reply = try await readForAnalysis(reader, prepared, caseID: caseID, task: CaseAISuggestions.task,
                                                   replyTokens: CaseAISuggestions.replyTokens, purpose: "case.suggestions")

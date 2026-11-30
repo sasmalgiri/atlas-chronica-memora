@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 222   // ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 223   // Owner 2026-11-30: answer_checks (the second AI check on a shipped answer). Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -855,7 +855,8 @@ public enum SchemaMigrations {
         (219, v219),  // ALCOA ALC-17 (owner 2026-11-24): the reader's cleaned text is versioned (cleaner version + SHA-256; earlier kept).
         (220, v220),  // ALCOA ALC-18 (owner 2026-11-24): rejected AI writes kept with the reason; Ask conversations retracted, not deleted.
         (221, v221),  // ALCOA ALC-20 (owner 2026-11-24): the retention register (per table class; changes kept; legal hold overrides).
-        (222, v222)   // ALCOA ALC-21 (owner 2026-11-24): key rotations (sealed 'keyRotation') + retired audit-chain keys.
+        (222, v222),  // ALCOA ALC-21 (owner 2026-11-24): key rotations (sealed 'keyRotation') + retired audit-chain keys.
+        (223, v223)   // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12582,6 +12583,28 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v223 — owner decision 2026-11-30: the second AI check on a shipped answer
+    //
+    // `answer_checks`: what the background second check found for a committed answer — an independent second AI reading,
+    // compared with the first, and an AI decision where they differed (`decided_body` holds the decided answer as shown,
+    // checked against its quotes). A shipped answer is terminal and never rewritten; the check rides beside it, like the
+    // v200 review flags: fixed once written, removed with its answer.
+    private static let v223: String = """
+    CREATE TABLE IF NOT EXISTS answer_checks (
+        id            TEXT PRIMARY KEY NOT NULL,
+        answer_id     TEXT NOT NULL REFERENCES answers(id) ON DELETE CASCADE,
+        outcome       TEXT NOT NULL CHECK (outcome IN ('agrees','decided','differs','failed')),
+        level         TEXT NOT NULL CHECK (level IN ('standard','full')),
+        reason        TEXT NOT NULL,
+        summary       TEXT NOT NULL,
+        decided_body  TEXT,
+        created_at    REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_answer_checks_answer ON answer_checks(answer_id, created_at);
+    CREATE TRIGGER IF NOT EXISTS answer_checks_no_update BEFORE UPDATE ON answer_checks
+    BEGIN SELECT RAISE(ABORT, 'answer_checks: a check is fixed once recorded'); END;
     """
 
     // MARK: - v222 — ALCOA ALC-21 (owner 2026-11-24): secure — key rotation

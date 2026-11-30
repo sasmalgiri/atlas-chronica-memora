@@ -47,6 +47,8 @@ public struct AskView: View {
     @State private var followUps: [UUID: [String]] = [:]
     /// Unified path AI-26 (owner 2026-11-22, round 2) — not tested yet. "Needs review" flags shown live under the answer
     /// (the independent second reading runs after the answer; its flag is polled for a few minutes).
+    /// Owner decision 2026-11-30 — each turn's committed answer, for its live second-AI-check line.
+    @State private var checkAnswerByTurn: [UUID: UUID] = [:]
     @State private var reviewFlagsByTurn: [UUID: [AnswerReviewFlag]] = [:]
     /// Unified path SEARCH-17 (owner 2026-11-22) — not tested yet: the reference-shelf lane (UI state only,
     /// like the GK block — never persisted, never evidence) and the shelf sheet.
@@ -744,6 +746,10 @@ public struct AskView: View {
                         .padding(.bottom, 6)
                         .accessibilityIdentifier("ask.closestPassage")
                     }
+                    // Owner decision 2026-11-30 — the second AI check, live while it runs in the background, then what it found.
+                    if let answerID = checkAnswerByTurn[turn.id], let check = AnswerCheckCenter.shared.status(answerID: answerID) {
+                        AnswerCheckLine(status: check)
+                    }
                     // Unified path AI-26 (owner 2026-11-22, round 2) — not tested yet. Needs review, live in Ask.
                     if let flags = reviewFlagsByTurn[turn.id], !flags.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
@@ -1247,6 +1253,7 @@ public struct AskView: View {
             // Unified path AI-26 (owner 2026-11-22, round 2) — not tested yet. Watch for the second reading's flag.
             if let flagID = answer.ledgerAnswerID ?? recordedAnswerID, let ledger = appState.answerLedger {
                 let turnID = placeholderID
+                checkAnswerByTurn[turnID] = flagID
                 Task(priority: .utility) {
                     for wait in [3, 10, 30, 60, 120] {
                         try? await Task.sleep(for: .seconds(wait))

@@ -662,8 +662,8 @@ public final class AppState {
 
     /// Register a task. Returns its id for update/finish.
     @discardableResult
-    public func beginProcess(_ title: String, total: Int? = nil) -> UUID {
-        let a = ProcessActivity(title: title, unitsTotal: total)
+    public func beginProcess(_ title: String, total: Int? = nil, id: UUID = UUID()) -> UUID {
+        let a = ProcessActivity(id: id, title: title, unitsTotal: total)
         activeProcesses.append(a)
         return a.id
     }
@@ -2800,6 +2800,10 @@ public final class AppState {
                 caseReading: caseWholeReading(objects: objects, sensitiveScopes: sensitiveScopesRepo),
                 // Unified path REASON-17 (owner 2026-11-22) — not tested yet.
                 scopeLedger: InvestigationScopeLedger(database: db))
+            // Owner decision 2026-11-30 — the second AI check reports to the front of the app and the ledger; every other
+            // background process reports into the same activity list.
+            Task { await self.installAnswerCheckSink() }
+            installBackgroundActivity()
             // Smart-map S10 (AI) — the case's AI assistant over the same whole-case reading, permission and provider. The
             // identity it records is the person's own settings (provider kind and model), read at run time.
             if let caseFiles = self.caseFiles {
