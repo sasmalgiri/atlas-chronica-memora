@@ -5,9 +5,11 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-01, AI agent split + ALCOA++ + precision tiers + second AI check + fair11 fixes, schema v224) — agent-frozen, simulation and unit tested only
+## Current candidate (2026-12-01, legal hygiene on top of: AI agent split + ALCOA++ + precision tiers + second AI check + fair11 fixes, schema v224) — agent-frozen, simulation and unit tested only
 
-Candidate: 024fc30284f6ba9d7048fbfb70dd87b2bba6c4f7
+Candidate: ea0cc7fa9480727422738525d1835360aee4ce4d
+
+ea0cc7fa = 024fc302 (frozen earlier the same day) + legal hygiene (owner 2026-12-01): the History suggestion and the entity search hint named a real law firm and are now generic; test data with real people's addresses and real company names replaced by fictional ones. Journeys re-run on ea0cc7fa (`release/approvals/simulation-journeys.md`).
 
 Frozen by the agent (Claude) so the gates can be checked against one commit. It is the code to build and upload only if the
 owner accepts it. Commits after it that change only docs, evidence or approvals do not change the candidate (§5).
