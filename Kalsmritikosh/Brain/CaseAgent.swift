@@ -641,6 +641,12 @@ public nonisolated enum CaseAgent {
     /// Accuracy G5 — two written figures compared exactly: equal, different only by rounding at the stated precision, or
     /// different by more than rounding. Never a conclusion about what the difference means.
     public static func compareFigures(_ a: String, _ b: String) -> String {
+        // fair11 (evridiki q5): a side written as a sum ("$2 million + $1 million") is not one figure — comparing only its
+        // first figure printed a false difference. Refuse and say why; the sum tool gives the total to compare.
+        for side in [a, b] where isArithmetic(side) {
+            return "\u{201C}\(side)\u{201D} holds " + String(figures(in: side).count) + " figures joined by arithmetic; not compared "
+                + "(compare one figure with one figure — use the sum tool's total for a sum)"
+        }
         guard let x = statedFigure(a) else { return "no figure read in \u{201C}\(a)\u{201D}" }
         guard let y = statedFigure(b) else { return "no figure read in \u{201C}\(b)\u{201D}" }
         if differentCurrencies(x, y) {
@@ -667,6 +673,12 @@ public nonisolated enum CaseAgent {
         if diff == 0 { return "\u{201C}\(a)\u{201D} and \u{201C}\(b)\u{201D} are the same figure" + unitsNote }
         return "\u{201C}\(a)\u{201D} and \u{201C}\(b)\u{201D} differ by " + format(diff, nil) + unitName + " — " + (roundingNote(x, y) ?? "more than rounding at the stated precision ("
             + [x, y].map { "\u{201C}\($0.text)\u{201D} is stated to the nearest " + format($0.unit, nil) + unitName }.joined(separator: "; ") + ")") + unitsNote
+    }
+
+    /// A written term holding two or more figures joined by "+", "plus", "−" or "minus" (a sum, not one stated figure).
+    static func isArithmetic(_ written: String) -> Bool {
+        guard figures(in: written).count >= 2 else { return false }
+        return written.range(of: #"(?i)(\s[+−]\s|\+|\bplus\b|\bminus\b|\s-\s)"#, options: .regularExpression) != nil
     }
 
     /// "these differ only by rounding at the stated precision (…)" when the two figures' ranges overlap (|a − b| is at most

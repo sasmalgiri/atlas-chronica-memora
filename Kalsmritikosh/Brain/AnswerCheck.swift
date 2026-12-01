@@ -182,7 +182,10 @@ public nonisolated enum AnswerCheck {
         case (.answered(let a), .answered(let b)):
             let la = lead(a), lb = lead(b)
             if let x = polarity(la), let y = polarity(lb), x != y { return (false, "One reading says yes, the other no.") }
-            let missingInB = missingValues(of: la, in: b.body), missingInA = missingValues(of: lb, in: a.body)
+            // fair11 (stoddard q3/q4, 4x q2): a total or gap the app computed is not a reading — the two readings only differ
+            // when a figure one of them READ is missing from the other.
+            let missingInB = missingValues(of: la, in: b.body, computed: arithmetic(a.body))
+            let missingInA = missingValues(of: lb, in: a.body, computed: arithmetic(b.body))
             if missingInB.isEmpty && missingInA.isEmpty { return (true, "Both readings give the same dates and amounts.") }
             let shown = (missingInB + missingInA).prefix(3).joined(separator: ", ")
             return (false, "The readings differ on \(shown).")
@@ -205,15 +208,30 @@ public nonisolated enum AnswerCheck {
         return nil
     }
 
-    /// The dates and amounts of `text` that `other` does not hold (as values, any writing).
-    static func missingValues(of text: String, in other: String) -> [String] {
-        let v = VerifiedAnswerComposer.values(in: text, role: .claim), o = VerifiedAnswerComposer.values(in: other)
+    /// The results the app's arithmetic lines of an answer show (after "="/"differ by"/"kept"…), "" when it has none.
+    static func arithmetic(_ body: String) -> String {
+        guard let r = body.range(of: VerifiedAnswerComposer.arithmeticLabel) else { return "" }
+        let rest = body[r.upperBound...]
+        let end = rest.range(of: "\n\n")?.lowerBound ?? rest.endIndex
+        let section = String(rest[..<end]) as NSString
+        // Only the results: the figure after "=", "differ by", "kept", "left", "is". The inputs are read figures and stay checked.
+        guard let re = try? NSRegularExpression(pattern: #"(?i)(?:=|differ by|kept|left|money (?:in|out) =?|is)\s*([^\s;,()]*\d[\d,.]*(?:\s*(?:million|billion|thousand|lakh|crore))?)"#) else { return "" }
+        return re.matches(in: section as String, range: NSRange(location: 0, length: section.length))
+            .map { section.substring(with: $0.range(at: 1)) }.joined(separator: " ")
+    }
+
+    /// The dates and amounts of `text` that `other` does not hold (as values, any writing). Values in `computed` (the
+    /// text's own answer's app arithmetic) are the app's results, not a reading, and never count as missing.
+    static func missingValues(of text: String, in other: String, computed: String = "") -> [String] {
+        let v = VerifiedAnswerComposer.values(in: text, role: .claim), o = VerifiedAnswerComposer.values(in: other + "\n" + computed)
         var out: [String] = []
         for d in v.dates where !o.dates.contains(where: { od in d.matches(od) { y in od.year == y || od.year == nil } }) {
             out.append([d.year.map(String.init), String(format: "%02d", d.month), d.day.map { String(format: "%02d", $0) }].compactMap { $0 }.joined(separator: "-"))
         }
+        out.sort()
         let held = o.money.union(o.numbers)
-        for m in v.money.union(v.numbers.filter { $0 >= 100 && !($0 == $0.rounded() && (1900...2100).contains(Int($0))) })
+        // Sorted: the note reads the same on every run.
+        for m in v.money.union(v.numbers.filter { $0 >= 100 && !($0 == $0.rounded() && (1900...2100).contains(Int($0))) }).sorted()
             where !held.contains(where: { abs($0 - m) < 0.005 }) {
             out.append(m == m.rounded() ? String(Int(m)) : String(format: "%.2f", m))
         }

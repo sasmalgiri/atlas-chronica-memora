@@ -191,6 +191,9 @@ public nonisolated enum CaseAIUnderstanding {
         /// Accuracy E20 (FAIR10 intl5-barclays q1) — the stated total this undated movement is one itemised part of ("GBP
         /// 11,700,000"): listed, not counted, because the total already counts it.
         public var partOfTotal: String?
+        /// Accuracy E23 (FAIR11 mix6-bec q2) — one of two or more documents' differing statements of the same total between
+        /// the same parties: listed, not counted (adding them counts one total twice).
+        public var restatedTotal: Bool = false
     }
 
     /// Accuracy D3b — a month with no day and no year in a money record's date ("June", "in June", "advance released in
@@ -495,6 +498,28 @@ public nonisolated enum CaseAIUnderstanding {
                 }
             }
         }
+        // Accuracy E24 (FAIR11 hard-vantage q1, 2026-12-01): the payer's bank dates a transfer the day it leaves (01-10, no
+        // code) and the payee's bank the day it arrives (02-10, ref VQ-TOP-01) — one transfer counted twice made "kept"
+        // figures false. Two dated clusters of different documents whose every pair could be the same movement (same
+        // amount, parties and currency, within the settlement window, codes not contradicting) are one movement when each is
+        // the OTHER's only such candidate in the case. Two or more candidates stay apart (they may be separate payments).
+        func couldJoin(_ x: [Entry], _ y: [Entry]) -> Bool {
+            let ax = x.filter { $0.day != nil }, ay = y.filter { $0.day != nil }
+            guard !ax.isEmpty, !ay.isEmpty, Set(x.compactMap(\.record.document)).isDisjoint(with: y.compactMap(\.record.document)) else { return false }
+            return ax.allSatisfy { a in ay.allSatisfy { b in couldBeSame(a, b) } }
+        }
+        mergedAny = true
+        while mergedAny {
+            mergedAny = false
+            outer: for i in clusters.indices {
+                let ci = clusters.indices.filter { $0 != i && couldJoin(clusters[i], clusters[$0]) }
+                guard ci.count == 1, let j = ci.first else { continue }
+                let cj = clusters.indices.filter { $0 != j && couldJoin(clusters[j], clusters[$0]) }
+                guard cj == [i] else { continue }
+                let (lo, hi) = (min(i, j), max(i, j))
+                clusters[lo] += clusters[hi]; clusters.remove(at: hi); mergedAny = true; break outer
+            }
+        }
         // Accuracy D3b (FAIR6 §6 item 4): ACROSS documents, a movement recorded without a day (undated, or a month only) is
         // the ONE dated movement of the same amount, a compatible currency, the same payer and payee, whose references do not
         // contradict it (two different codes) and whose day falls in its month. Two or more such dated movements: kept apart,
@@ -579,6 +604,32 @@ public nonisolated enum CaseAIUnderstanding {
                 for j in parts { merged[j].movement.notCounted = true; merged[j].movement.partOfTotal = total.term }
             }
         }
+        // Accuracy E23 (FAIR11 mix6-bec q2, 2026-12-01): two documents each state "a total of" what one party paid another
+        // ("a total of over $100 million" in the plea release, "a total of over $120,000,000" at sentencing). Those are two
+        // statements of ONE total, not two payments: undated movements of the same payer, payee and currency, from different
+        // documents, each recorded as a stated total, are listed and not added together.
+        let statedTotal = #"(?i)\b(?:a|the|in)\s+total\b|\btotal(?:l)?ing\b|\btotal of\b"#
+        let recordByID = Dictionary(movements.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        func isStatedTotal(_ m: Movement) -> Bool {
+            m.records.contains { id in
+                guard let r = recordByID[id] else { return false }
+                return [r.quote, r.text, r.relation].compactMap { $0 }.contains { $0.range(of: statedTotal, options: .regularExpression) != nil }
+            }
+        }
+        let totalCandidates = merged.indices.filter { i in
+            let m = merged[i].movement
+            return m.date == nil && !m.notCounted && merged[i].payer != nil && merged[i].payee != nil && isStatedTotal(m)
+        }
+        for i in totalCandidates where !merged[i].movement.notCounted {
+            let same = totalCandidates.filter { j in
+                merged[j].payer == merged[i].payer && merged[j].payee == merged[i].payee && merged[j].movement.currency == merged[i].movement.currency
+            }
+            guard same.count >= 2, Set(same.map { merged[$0].movement.value }).count >= 2 else { continue }
+            // Each from its own documents: one document listing two totals is two transactions (D3), never merged here.
+            let docSets = same.map { Set(merged[$0].movement.documents) }
+            guard docSets.indices.allSatisfy({ a in docSets.indices.allSatisfy { b in a == b || docSets[a].isDisjoint(with: docSets[b]) } }) else { continue }
+            for j in same { merged[j].movement.notCounted = true; merged[j].movement.restatedTotal = true }
+        }
 
         func totals(_ ms: [Movement]) -> [String: Decimal] {
             var t: [String: Decimal] = [:]
@@ -649,7 +700,8 @@ public nonisolated enum CaseAIUnderstanding {
                     let maybe = m.maybeSameAsDates.isEmpty ? nil : "may be the same as the movement dated " + m.maybeSameAsDates.joined(separator: " or ")
                         + (docTags(m.maybeSameAsDocuments).isEmpty ? "" : " " + docTags(m.maybeSameAsDocuments))
                     let part = m.partOfTotal.map { "part of the stated total " + $0 }
-                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe, part].compactMap { $0 }.joined(separator: ", ")
+                    let restated = m.restatedTotal ? "a stated total — the documents state this total differently, never added together" : nil
+                    let detail = [m.date, tags.isEmpty ? nil : (m.documents.count > 1 ? "recorded in " + tags : tags), maybe, part, restated].compactMap { $0 }.joined(separator: ", ")
                     return m.term + (detail.isEmpty ? "" : " (\(detail))")
                 }
                 let counted = items.filter { !$0.notCounted }, doubtful = items.filter(\.notCounted)
