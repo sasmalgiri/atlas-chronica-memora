@@ -160,7 +160,7 @@ public struct HistoryView: View {
             HStack(spacing: 10) {
                 suggestion("Tell me the story of Project Delta")
                 suggestion("What happened with Supplier ABC?")
-                suggestion("Reconstruct my correspondence with Khurana")
+                suggestion("Reconstruct my correspondence with my patent attorney")
             }
             .padding(.top, 8)
         }
