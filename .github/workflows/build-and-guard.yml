@@ -306,7 +306,7 @@ jobs:
   # These are IN ADDITION to build-and-test (the overall regression gate), not a replacement.
   migration-matrix:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -336,7 +336,7 @@ jobs:
 
   parser-fixtures:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -364,7 +364,7 @@ jobs:
 
   report-receipt-integrity:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -393,7 +393,7 @@ jobs:
   # S2 moves from IMPLEMENTED → PASS after this job turns hosted-green.
   sensitive-export:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60   # fair11: the build alone now passes 40 min on hosted runners (run 46449506303)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
