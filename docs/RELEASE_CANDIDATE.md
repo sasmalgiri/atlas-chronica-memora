@@ -5,9 +5,27 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-11-18, smart map + case methods + team folders, schema v198) — agent-frozen, simulation and unit tested only
+## Current candidate (2026-12-01, AI agent split + ALCOA++ + precision tiers + second AI check + fair11 fixes, schema v224) — agent-frozen, simulation and unit tested only
 
-Candidate: 56b9e08cfc75d3c37b7c65a145733a2915a8e72a
+Candidate: 024fc30284f6ba9d7048fbfb70dd87b2bba6c4f7
+
+Frozen by the agent (Claude) so the gates can be checked against one commit. It is the code to build and upload only if the
+owner accepts it. Commits after it that change only docs, evidence or approvals do not change the candidate (§5).
+
+| Field | Value |
+|---|---|
+| Branch | `investigations-next`, PR #169 |
+| Contents since 56b9e08c (283 commits) | the AI-agent split (AI-41..50: the AI does the thinking through the agent loop and the app's tools; rule answers retired, `RetiredPaths`), the unified path for every case size (memory-sized shard workers), the ALCOA++ programme (12 principles; key rotation and audit-chain keys), the Highest Precision plan (`PlanTier.precision`, products `*.precision.monthly/.annual`, relay tier `precision`), the background second AI check (v223 `answer_checks`), AI page reading (v224 `ai_page_readings`), the background activity list, accuracy fixes E1–E26 measured by the fair agent-reader runs (FAIR7–FAIR11, `docs/evidence/agent-eval-2026-11-23/`), and the CI time limit for the 40-minute jobs (8cd1ec24) |
+| Local changes not in the candidate | Xcode user metadata (`xcschememanagement.plist`) and Xcode-extracted entries in `InfoPlist.xcstrings` (app and share extension) and `Localizable.xcstrings`. These are not product code |
+| App version | `MARKETING_VERSION` 1.0, `CURRENT_PROJECT_VERSION` 1 |
+| Schema | **v224** (`SchemaMigrations.latestVersion`; `MigrationMatrixTests` pin; `scripts/release-check-schema-pin.sh`) |
+| Platforms / toolchain | macOS 15.6 or later; Xcode 27, Swift 6 language mode |
+| Verification on this commit (agent, this Mac, Xcode MCP `RunSomeTests`, Debug test host, no network) | `PurchaseStoreKitTests` + `CaseReadBudgetTests` 26/26 with all six plan journeys (`release/approvals/simulation-journeys.md`); relay `npm test` 46/46. On 25ecd2f6 (same product code): AccuracyE23 and the 13 suites touching the changed functions 75/75 and 17/17; the fair11 agent-reader eval — blind 394/402 (98.0 %), 395 after the second check; same replies after E23–E26: 397 (98.8 %) / 398 (99.0 %) (`docs/evidence/agent-eval-2026-11-23/FAIR11.md`). Architecture guards clean. CI run 46659706071 on 8cd1ec24 (same product code): migration-matrix, sensitive-export, parser-fixtures, report-receipt-integrity, architecture-guards green; build-and-test and release-build were still running when this packet was written |
+| Not done on this commit | hosted CI on 024fc302 itself (needs the push); a live fair evaluation of the model (gate `fair-eval`: the fair runs are agent-simulated, not a live model run); interactive GUI walks (acceptance case, consent and plans, output routes); unsigned and signed digests; everything owner-only (relay host, legal/privacy, publisher, TestFlight, StoreKit and the Highest Precision products in App Store Connect, distribution archive) |
+
+## Previous candidate (2026-11-18, smart map + case methods + team folders, schema v198) — agent-frozen, simulation and unit tested only (history)
+
+Candidate line at the time: 56b9e08cfc75d3c37b7c65a145733a2915a8e72a
 
 Frozen by the agent (Claude) so the gates can be checked against one commit. It is the code to build and upload only if the
 owner accepts it. Commits after it that change only docs, evidence or approvals do not change the candidate (§5).

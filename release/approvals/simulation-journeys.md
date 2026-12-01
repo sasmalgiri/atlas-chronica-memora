@@ -1,6 +1,8 @@
 # Evidence — simulated end-to-end journeys per plan (gate `simulation-journeys`)
 
-Candidate: 56b9e08cfc75d3c37b7c65a145733a2915a8e72a
+Candidate: 024fc30284f6ba9d7048fbfb70dd87b2bba6c4f7
+Re-run on the candidate: agent (Claude), 2026-12-01 20:57 IST, on 024fc302 (committed tree; only Xcode-extracted string catalogs and user metadata differ), Xcode MCP `RunSomeTests`, Debug test host, no network: `PurchaseStoreKitTests` (with the nested `PlanJourneySimulationTests`) + `CaseReadBudgetTests` 26/26 passed, 0 failed; all six journeys pass (workbenchJourney, aiIncludedJourney, payAsYouGoJourney, aiProJourney, proLimitMatchesRelaySizeLimit, offlineJourney) and billingRetryWithGrace passed. offlineJourney's labelled-field expectation follows AI-47 (owner 2026-11-23): offline, a labelled field is a search result, not the retired 'Found in the record' rule answer (024fc302, test only). Relay `npm test`: pass 46, fail 0.
+Earlier candidate: 56b9e08cfc75d3c37b7c65a145733a2915a8e72a
 Re-run on the candidate: agent (Claude), 2026-11-18 23:12 IST, on 56b9e08c: PurchaseStoreKitTests 17/17, all six journeys pass. Before that, 22:08 IST on 5fd9e79f: all six PlanJourneySimulationTests pass (25/26 with the billingRetryWithGrace environment failure). Before that, 13:16 IST on 59874d58 (team folders added): PurchaseStoreKitTests + CaseReadBudgetTests 26/26, all six journeys pass and billingRetryWithGrace passed this time. Before that, 11:10 IST on 32f5bd75 (same result: 25/26, all six journeys pass, the same
 billingRetryWithGrace environment failure). The first run that morning, on accd8d67, 10:08 IST, Xcode MCP `RunSomeTests` on the Debug test host, committed tree at
 accd8d67 (only Xcode-extracted string catalogs and user metadata differ), no network. `PurchaseStoreKitTests` + `CaseReadBudgetTests`
