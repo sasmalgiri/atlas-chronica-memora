@@ -921,7 +921,7 @@ struct PlanJourneySimulationTests {
 
     // MARK: - 4. Offline
 
-    @Test("Offline: no plan, no key, Online off → Ask in a case returns 'Search results for …' and sends nothing; a labelled field is 'Found in the record'")
+    @Test("Offline: no plan, no key, Online off → Ask in a case returns 'Search results for …' and sends nothing; a labelled field is a search result (no rule answer, AI-47)")
     func offlineJourney() async throws {
         let s = try Self.session()
         defer { s.clearTransactions() }
@@ -952,7 +952,7 @@ struct PlanJourneySimulationTests {
         #expect(requests.all.isEmpty)
 
         // The offline presentation of what the search found (SIMULATED at the unit: the fixture's retriever is
-        // empty): passages with the question's words in bold, and an exact labelled value as "Found in the record".
+        // empty): passages with the question's words in bold.
         let id = UUID()
         let prose = OfflineSearchResults.present(VerifiedAnswer(body: "The documents suggest John Smith was sentenced in 2021.", answerText: "x",
                                                                 citations: [.init(objectID: id, snippet: Self.sentencing)], confidence: Confidence(0.8)),
@@ -962,7 +962,10 @@ struct PlanJourneySimulationTests {
                                                                 citations: [.init(objectID: id, snippet: "Recall Number: Z-1234-2020\nClassification: Class II\nReason: mislabeled")],
                                                                 confidence: Confidence(0.9)),
                                                  question: "What was the recall's classification?")
-        #expect(field.intentKind == OfflineSearchResults.recordValueKind && field.body.hasPrefix("Found in the record: Class II"), "\(field.body)")
+        // AI split AI-47 (owner 2026-11-23): the rule reading "Found in the record" is retired (off by default) — offline, a
+        // labelled field is a search result showing its line, and no answer is written.
+        #expect(field.intentKind == OfflineSearchResults.searchKind && field.body.hasPrefix("Search results for"), "\(field.body)")
+        #expect(field.body.contains("Class II") && !field.body.contains("Found in the record"), "\(field.body)")
     }
 }
 }
