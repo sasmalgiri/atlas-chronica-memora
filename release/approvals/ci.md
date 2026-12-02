@@ -1,5 +1,30 @@
 # Evidence — hosted CI on the candidate (gate `ci`)
 
+Candidate: ea0cc7fa9480727422738525d1835360aee4ce4d
+Recorded by: agent (Claude), 2026-12-02, from `gh run view 46700194203` (read from GitHub, not from console text).
+
+Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/46700194203 — workflow "Build + Guards", head SHA
+c8742eff708fb0a9a59a3ea389b5a6f3f76c4baf, completed **success** (started 2026-12-01T17:11 UTC, 2 h 32 min). The head is the
+candidate plus one commit that changes only docs/RELEASE_CANDIDATE.md and release/approvals/simulation-journeys.md (no product
+code), so the run tested the candidate's code. The four 40-minute jobs now have 60 minutes (8cd1ec24); the two that had timed
+out mid-compile on 2026-11-30 passed.
+
+| Job | Conclusion |
+|---|---|
+| build-and-test | success |
+| release-build | success |
+| architecture-guards | success |
+| migration-matrix | success |
+| sensitive-export | success |
+| parser-fixtures | success |
+| report-receipt-integrity | success |
+
+Note: later commits (2026-12-02 deep-dive fixes, the internal notes moved out of the app bundle) change product code, so the
+final candidate — frozen again when the relay address is set — needs its own green run recorded here.
+
+## Earlier record (kept)
+
+
 Candidate: 59874d589bcdacaffc873778cd29fe7a852c114f
 Recorded by: agent (Claude), 2026-11-18, from `gh run view 44262553857` (read from GitHub, not from console text).
 
