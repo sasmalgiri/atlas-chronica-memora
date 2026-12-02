@@ -35,3 +35,13 @@ force until the responsible person records it** in `release/approvals/legal-priv
 - `Kalsmritikosh/PrivacyInfo.xcprivacy`: `NSPrivacyCollectedDataTypes` stays empty (option a) or lists Other User Content (option b).
 - `docs/privacy.html`: the disclosure sentence, tagged for `scripts/check-claims.sh`.
 - `Marketing/APP_STORE_LISTING.md`: already marked superseded (see its header); delete after the listing is final.
+
+## Owner decisions 2026-12-02
+
+- **L-6 / D-6 Publisher identity — decided:** the seller is **Shrabani Sasmal**, an individual Apple Developer account. Every
+  public text names Shrabani Sasmal (privacy policy, terms, support, app copyright "© 2026 Shrabani Sasmal. All rights reserved.").
+  The bank account Apple pays and the App Store seller name must be the same person. The bundle identifier
+  `ecosanskritiinnovation.Kalsmritikosh` is only an identifier, not a statement of who sells the app.
+- **Grievance officer (India, DPDP Act 2023):** Shrabani Sasmal, sasmalgiri@gmail.com — added to `docs/privacy.html` ▸ Contact.
+- **L-3 / D-3 Governing law:** the terms already read "the laws of India, and the courts of India, without depriving you of the
+  protection of mandatory consumer law of the country where you live"; a lawyer confirms the wording.
