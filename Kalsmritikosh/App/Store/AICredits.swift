@@ -55,7 +55,7 @@ final class AICreditMeter {
 
     /// nil when a request of about `credits` may be tried; otherwise why not (said before anything is sent).
     func refusal(credits: Int, largeRead: Bool) -> String? {
-        guard let l = limits else { return "No AI plan (AI Included or AI Pro) and no pay-as-you-go credits are active for this Apple account." }
+        guard let l = limits else { return "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account." }
         let ceiling = largeRead ? l.caseReadCredits : l.perRequestCredits
         if credits > ceiling {
             return largeRead

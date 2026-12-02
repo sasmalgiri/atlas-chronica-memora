@@ -210,7 +210,7 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
                               images: images, imagesCoveredByCase: clearance != nil)
     }
 
-    /// A11 — transcribe a recording with speaker labels and timecodes (AI Included or AI Pro). A document
+    /// A11 — transcribe a recording with speaker labels and timecodes (AI Included, AI Pro or Highest Precision). A document
     /// send: eligible, confirmed provider only; always previewed.
     public func transcribeRecording(_ audio: OutboundImage, fileName: String) async throws -> String {
         try await requireAvailable("transcribeRecording")

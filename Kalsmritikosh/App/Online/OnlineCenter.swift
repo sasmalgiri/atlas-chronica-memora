@@ -59,7 +59,7 @@ public nonisolated enum OnlineSettings {
         let notice = "Online AI with your own key now answers with Claude (Anthropic) only. Your earlier choice, \(name), is no longer offered, and its key was removed from this Mac's Keychain. "
             + (hasAnthropicKey
                ? "Your saved Anthropic key is used from now on."
-               : "Online AI is not set up: add an Anthropic key here, or choose AI Included or AI Pro. Until then answers come from your documents on this Mac.")
+               : "Online AI is not set up: add an Anthropic key here, or choose AI Included, AI Pro or Highest Precision. Until then answers come from your documents on this Mac.")
         defaults.set(notice, forKey: retiredNoticeKey)
         KalsmritikoshLog.app.notice("Online provider \(old.rawValue, privacy: .public) retired; setting migrated to anthropic (key present: \(hasAnthropicKey, privacy: .public))")
         return notice

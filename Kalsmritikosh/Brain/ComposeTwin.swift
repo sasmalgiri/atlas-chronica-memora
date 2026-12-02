@@ -32,7 +32,7 @@ public enum TwinVerdict: Sendable, Equatable {
     public var stripLine: String {
         switch self {
         case .agreed:                return "Independent AI reading agreed."
-        case .disagreed(let d):      return "Worth a second look: an independent AI reading differed (\(d))."
+        case .disagreed(let d):      return "Worth a second look: a separate AI reading differed (\(d))."
         case .skipped(let reason):   return "Independent AI check not run (\(reason))."
         }
     }

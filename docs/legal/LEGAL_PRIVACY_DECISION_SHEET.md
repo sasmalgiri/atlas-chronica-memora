@@ -45,3 +45,19 @@ force until the responsible person records it** in `release/approvals/legal-priv
 - **Grievance officer (India, DPDP Act 2023):** Shrabani Sasmal, sasmalgiri@gmail.com — added to `docs/privacy.html` ▸ Contact.
 - **L-3 / D-3 Governing law:** the terms already read "the laws of India, and the courts of India, without depriving you of the
   protection of mandatory consumer law of the country where you live"; a lawyer confirms the wording.
+- **Legal position strengthened (owner 2026-12-02, "make our position more strong"):** no disclaimer makes a publisher
+  immune (mandatory consumer law, gross negligence, data-protection duties and misleading marketing cannot be contracted
+  away), so the work keeps the investigator responsible and the claims honest:
+  - terms (version 1.14, 2 December 2026): Highest Precision named as the fourth level with its credits; §3 says the second
+    check, its AI decision, page-image reading and Highest Precision lower but do not remove mistakes, and an AI decision is
+    not a review by a person; new §10 *Your responsibilities* (the user decides why and how the personal data in their files
+    is processed and needs a lawful basis — DPDP Act 2023 / GDPR; checks output before relying on or sharing it; makes good
+    third-party claims from their breach or unlawful use, to the extent the law allows); new §11 changes and severability;
+  - privacy policy: the same split of responsibility for other people's data in the user's files;
+  - app: a responsibility statement on the AI setup sheet and on every case's AI permission sheet; every exported report's
+    disclaimer says its conclusions are the investigator's; "independent AI" (an overstatement — it is a second reading by
+    the same kind of AI) replaced by "a separate AI reading"; every plan list names Highest Precision; the Highest
+    Precision description says more checks do not make an answer certain;
+  - checked: no accuracy percentage, "guaranteed" or "court-ready" claim on the store listing or the website.
+  - **For the lawyer:** whether the §7 liability cap and the §10 indemnity are enforceable against consumers in India
+    (Consumer Protection Act 2019, unfair-contract rules) and in the main sales countries.

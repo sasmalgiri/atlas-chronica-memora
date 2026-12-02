@@ -49,7 +49,7 @@ public nonisolated enum OnlineProviderKind: String, CaseIterable, Codable, Senda
         case .anthropic: return "Claude (Anthropic)"
         case .openai:    return "OpenAI"
         case .gemini:    return "Gemini (Google)"
-        case .included:  return "AI Included or AI Pro (Claude Opus 5.5)"
+        case .included:  return "AI Included, AI Pro or Highest Precision (Claude Opus 5.5)"
         }
     }
 
@@ -125,7 +125,7 @@ public nonisolated enum OnlineRequestBuilder {
         public var errorDescription: String? {
             switch self {
             case .imagesNotSupported(let p): return "\(p) is not set up to read page images in this release — nothing was sent."
-            case .audioNotSupported(let p): return "\(p) does not transcribe recordings. Transcription is part of the AI plans: choose AI Included or AI Pro in Settings ▸ Online — nothing was sent."
+            case .audioNotSupported(let p): return "\(p) does not transcribe recordings. Transcription is part of the AI plans: choose AI Included, AI Pro or Highest Precision in Settings ▸ Online — nothing was sent."
             }
         }
     }

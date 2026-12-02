@@ -59,7 +59,7 @@ public nonisolated enum AnswerCheck {
         public var line: String {
             switch step {
             case .queued: return "Second AI check: waiting to start (\(reason))."
-            case .secondReading: return "Second AI check: an independent AI is reading the case again (\(reason))…"
+            case .secondReading: return "Second AI check: a separate AI reading of the case is under way (\(reason))…"
             case .comparing: return "Second AI check: comparing the two readings…"
             case .deciding: return "Second AI check: the readings differ — an AI is deciding from the documents…"
             case .finished(let o, let summary, _):

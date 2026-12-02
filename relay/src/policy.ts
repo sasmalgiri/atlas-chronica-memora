@@ -305,7 +305,7 @@ export type RefusalCode =
 export interface Refusal { code: RefusalCode; message: string; estimate?: number; balance?: number }
 
 export const REFUSALS = {
-  notSubscribed: (): Refusal => ({ code: "not-subscribed", message: "No AI plan (AI Included or AI Pro) is active for this Apple account. Subscribe, restore your purchase, or use your own AI key in Settings." }),
+  notSubscribed: (): Refusal => ({ code: "not-subscribed", message: "No AI plan (AI Included, AI Pro or Highest Precision) is active for this Apple account. Subscribe, restore your purchase, or use your own AI key in Settings." }),
   creditsUsed: (estimate: number, balance: number): Refusal => ({ code: "credits-used", estimate, balance,
     message: `This request needs up to ${estimate} credits and ${balance} are left (this month's allowance and your credit packs). Nothing was sent. Buy a credit pack, wait for the allowance to reset, or use your own AI key in Settings.` }),
   dailyLimit: (limit: number): Refusal => ({ code: "daily-limit", message: `Today's AI limit of ${limit} credits for this plan is reached. Nothing was sent; it resets at midnight UTC.` }),

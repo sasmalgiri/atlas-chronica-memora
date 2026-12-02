@@ -70,7 +70,7 @@ struct AnswerCheckTests {
     @Test("What the person sees: a running line with progress, then what it found; a decided answer can be opened")
     func statusLines() {
         var s = C.Status(answerID: UUID(), caseID: UUID(), question: "Q", step: .secondReading, level: .standard, reason: "the question compares figures")
-        #expect(s.line.contains("independent AI is reading") && s.line.contains("compares figures") && !s.isFinished && s.progress == (0, 3))
+        #expect(s.line.contains("separate AI reading of the case") && s.line.contains("compares figures") && !s.isFinished && s.progress == (0, 3))
         s.step = .deciding
         #expect(s.line.contains("deciding") && s.progress == (2, 3))
         s.step = .finished(.agrees, summary: "Both readings give the same dates and amounts.", decided: nil)

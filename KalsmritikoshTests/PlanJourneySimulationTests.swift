@@ -386,7 +386,7 @@ struct PlanJourneySimulationTests {
             let credentialOK = payAsYouGo ? packCredentialOK(req.headers["x-kals-signed-transaction"]) : req.headers["x-kals-signed-transaction"] == credential
             guard credentialOK, req.headers["x-kals-subscription"] == nil,
                   req.headers["x-api-key"] == nil else {
-                return refuse(402, "not-subscribed", "No AI plan (AI Included or AI Pro) is active for this Apple account.", reserved: nil, large: large, chars: chars, texts: texts)
+                return refuse(402, "not-subscribed", "No AI plan (AI Included, AI Pro or Highest Precision) is active for this Apple account.", reserved: nil, large: large, chars: chars, texts: texts)
             }
             if chars > (large ? 2_800_000 : 120_000) {
                 return refuse(413, "too-large", "This request is larger than the AI service accepts. Select fewer passages and try again.", reserved: nil, large: large, chars: chars, texts: texts)

@@ -88,6 +88,9 @@ struct CaseReadConsentSheet: View {
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
             Text("Names and contact details are masked when masking is on; protected source identities never leave this Mac. Everything sent is recorded in Settings › Online.")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            // Owner 2026-12-02 — the investigator's responsibility, beside the button that records the permission.
+            Text(AISetupText.responsibility).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("caseConsent.responsibility")
             HStack {
                 Button("Not now") { consent.resolve(allow: false) }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -104,7 +107,7 @@ extension CaseReadConsentSheet {
     /// pages the Mac read poorly (every page on Highest Precision) are sent as page images.
     static func checksNote(full: Bool) -> String {
         full
-            ? "On Highest Precision every answer is read a second time by an independent AI (and, where the two differ, an AI decides), and every page of these documents is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
-            : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time by an independent AI, and pages the Mac could not read well are sent as page images so the AI can read them directly. These run in the background; their status is shown under the answer and in the activity list."
+            ? "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
+            : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading, and pages the Mac could not read well are sent as page images so the AI can read them directly. These run in the background; their status is shown under the answer and in the activity list."
     }
 }

@@ -41,6 +41,8 @@ struct AISetupSheet: View {
             .padding(6)
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
             Text(AISetupText.accuracy).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(AISetupText.responsibility).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("aiSetup.responsibility")
             Text(AISetupText.turnsOn(regime: FeatureFlags.aiRegimeValue())).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 14) {
                 Link("Privacy policy", destination: PurchaseLinks.privacy).font(.caption)
@@ -76,6 +78,9 @@ nonisolated enum AISetupText {
     static let allowButton = "Allow AI to read case documents you permit"
     static let lead = "To answer questions about a case, the AI reads that case's documents. Nothing is sent now. In each case you are asked once, with the list of documents that would go and the ones that never go (privileged material, protected identities); your questions in an allowed case are then sent without a further prompt. You can stop AI for one case in its case file, or switch to Private at any time."
     static let accuracy = "Every statement the AI makes is checked against the quote it cites before you see it. This version's accuracy has not been measured — check each answer against its source before relying on it."
+    /// Owner 2026-12-02 ("make our position more strong") — the investigator's responsibility, said where AI is allowed:
+    /// on the setup sheet (whose button records that the terms were accepted) and on each case's permission sheet.
+    static let responsibility = "AI can be wrong, even when it quotes a document correctly, and more checks lower the chance of a mistake without removing it. You decide every finding and conclusion: check each answer against its source before you rely on it or share it. You are responsible for having the right to send the documents you allow, including what they say about other people."
     /// LN3 (Package B 2026-11-06) — exactly what the button changes: when the AI setting is “Fully private —
     /// no AI”, the setup also switches it to “AI · evidence-gated” (AISetup.ensureRegimeAllowsAI), and says so.
     static func turnsOn(regime: AIRegime) -> String {

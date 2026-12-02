@@ -2,7 +2,7 @@
 //  AISetup.swift
 //  Kalsmritikosh
 //
-//  Candidate review 7d720fe1 (UB1 / PB3 / US1, App Review 2.1): after buying AI Included or AI Pro, or
+//  Candidate review 7d720fe1 (UB1 / PB3 / US1, App Review 2.1): after buying AI Included, AI Pro or Highest Precision, or
 //  saving an Anthropic key, AI must work without hidden switches. AI answers in a case need six things:
 //  an AI plan or an own key, Online mode, the AI switch ("Use AI to write answers" and the document
 //  reading module), the provider's document terms accepted, a storefront where Online AI is allowed,
@@ -52,7 +52,7 @@ public nonisolated enum AISetupCause: String, Sendable, Equatable, CaseIterable 
     public var remedy: String {
         switch self {
         case .blockedStorefront: return "Search results and every case tool keep working; nothing can turn the AI on in this country."
-        case .noPlanOrKey:       return "Choose AI Included or AI Pro, or save your own Anthropic key in Settings ▸ Online."
+        case .noPlanOrKey:       return "Choose AI Included, AI Pro or Highest Precision, or save your own Anthropic key in Settings ▸ Online."
         case .onlineOff, .aiSwitchOff, .termsNotAccepted:
             return "Turn AI on in one step: review the AI's terms and allow it to read the case documents you permit."
         case .relayUnavailable:  return "Check the AI plan again (it needs a connection), or restore your purchases."

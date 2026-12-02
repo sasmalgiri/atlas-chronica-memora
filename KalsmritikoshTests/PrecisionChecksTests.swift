@@ -18,7 +18,7 @@ struct PrecisionChecksTests {
         #expect(PlanTier.allCases.max() == .precision)
         #expect(PlanTier.precision.name == "Highest Precision")
         let text = PlanTier.precision.includes
-        #expect(text.contains("second time by an independent AI") && text.contains("as an image") && text.contains("15,000"))
+        #expect(text.contains("second time in a separate AI reading") && text.contains("as an image") && text.contains("15,000"))
         #expect(PurchaseProducts.subscriptions.contains(PurchaseProducts.precisionMonthly) && PurchaseProducts.subscriptions.contains(PurchaseProducts.precisionAnnual))
         #expect(SubscriptionPlan(productID: PurchaseProducts.precisionAnnual) == .precisionAnnual)
         #expect(AIPricing.precision.caseReadCredits > AIPricing.aiPro.caseReadCredits, "the page images make a whole-case read larger")

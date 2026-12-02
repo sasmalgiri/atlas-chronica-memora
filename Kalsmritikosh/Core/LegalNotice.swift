@@ -47,6 +47,8 @@ public nonisolated enum LegalNotice {
     > inferred rather than directly proven. Every statement must be independently verified
     > against the cited source documents. This is **not** legal, financial, or professional
     > advice and must not be relied upon as the sole basis for any decision or filing.
+    > Conclusions in it are the investigator's, not the software's; whoever relies on or shares it is
+    > responsible for checking it against the sources first.
     """
 
     /// Smart-map S4 (REPORT-09) — shown with every table, figure, media item or dataset a specialist supplied with a
@@ -75,7 +77,7 @@ public nonisolated enum LegalNotice {
     answers use Apple’s on-device model (part of macOS), and the semantic-search models ship \
     inside the app package — nothing to install and nothing to download. The ledger is \
     encrypted on your Mac, with its key in your Keychain. Online mode is off unless you turn \
-    it on: then an AI plan (AI Included or AI Pro) or Claude with your own Anthropic API key may help understand \
+    it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand \
     a question and, if you allow it, read passages, page images or a recording to word an answer \
     or a transcript — you see exactly what would be sent, and nothing is sent until you agree. \
     Inside a case you are asked once: the first time you use AI there, the app lists which of the case's \
@@ -85,7 +87,7 @@ public nonisolated enum LegalNotice {
     source identities and other cases' documents are not sent. The app itself has no network permission; \
     only its separate network helper connects, and only in Online mode. \
     With your own key, document text goes only to Anthropic after you confirm its commercial terms apply \
-    to your account, and Anthropic keeps what it receives under those terms. With AI Included or AI Pro, requests pass \
+    to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass \
     through the publisher's relay to Anthropic (Claude) or Google (Gemini, for recordings) under the \
     publisher's account and are charged in credits at their actual cost; the relay keeps only counts, \
     credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court \
@@ -187,7 +189,7 @@ public nonisolated enum LegalNotice {
         "Conformance means this run satisfied the app's encoded rules at the stated version — not certification, endorsement, or legal compliance by any governing body."
 
     /// Version of these notices — bump on any material change, keep the date.
-    public static let termsVersion = "1.13 (2026-11-15)"
+    public static let termsVersion = "1.14 (2026-12-02)"
 
     /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, three levels; credit packs.
     public static let subscriptionStatement = """

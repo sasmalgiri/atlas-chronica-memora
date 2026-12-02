@@ -753,7 +753,7 @@ public struct AskView: View {
                     // Unified path AI-26 (owner 2026-11-22, round 2) — not tested yet. Needs review, live in Ask.
                     if let flags = reviewFlagsByTurn[turn.id], !flags.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            Label("Needs review — a second, independent reading of the same evidence differs", systemImage: "exclamationmark.bubble")
+                            Label("Needs review — a second, separate reading of the same evidence differs", systemImage: "exclamationmark.bubble")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.orange)
                             ForEach(Array(flags.enumerated()), id: \.offset) { _, flag in

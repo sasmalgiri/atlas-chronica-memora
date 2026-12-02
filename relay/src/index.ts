@@ -1,4 +1,4 @@
-// AI relay (Cloudflare Worker) for the AI Included and AI Pro plans. The owner's provider keys live here
+// AI relay (Cloudflare Worker) for the AI Included, AI Pro and Highest Precision plans. The owner's provider keys live here
 // as secrets and never in the app. Each request: (0) the app's StoreKit signed transaction is verified to
 // Apple's root (jws.ts — a bare transaction number is refused), (1) Apple confirms an active AI plan (and which),
 // (2) the request's WORST-CASE cost is reserved against the global monthly safety cap, (3) the same

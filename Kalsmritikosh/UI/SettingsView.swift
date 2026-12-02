@@ -1507,7 +1507,7 @@ public struct SettingsView: View {
                     set: { EvidenceOnlyRelease.aiEnabled = $0; moduleFlagsVersion &+= 1 }
                 ))
                 Text(EvidenceOnlyRelease.aiEnabled
-                     ? "AI may write answers from your evidence: with an AI plan (AI Included or AI Pro) or your own Anthropic key under Online mode, a case's documents are read by the AI once you allow that case (asked once per case); questions in an allowed case are then sent without a further prompt. Apple's on-device model can be chosen below."
+                     ? "AI may write answers from your evidence: with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic key under Online mode, a case's documents are read by the AI once you allow that case (asked once per case); questions in an allowed case are then sent without a further prompt. Apple's on-device model can be chosen below."
                      : "Off — evidence only. Every answer is a value or passage your documents state, with its source, or an honest \u{201C}the documents don't say\u{201D}. No AI model is used.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
