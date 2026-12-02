@@ -507,7 +507,14 @@ public nonisolated enum CaseAIUnderstanding {
             // Deep-dive fix (2026-12-02): only a ONE-document record (the sender's bank or the receiver's) joins its other side;
             // a cluster that already holds two documents' records is a whole movement (joining it would swallow a second
             // payment of the same amount a day later).
-            guard Set(x.compactMap(\.record.document)).count == 1, Set(y.compactMap(\.record.document)).count == 1 else { return false }
+            // Second review (2026-12-02): one exception — a side whose records of several documents all carry the SAME reference
+            // code is one receipt booked twice (the receiver's bank and its ledger), and joins the other side's one-document
+            // record (the payer's bank line, often without the code). Two documents' records without a shared code stay whole.
+            func oneDocument(_ c: [Entry]) -> Bool { Set(c.compactMap(\.record.document)).count == 1 }
+            func oneCodedReceipt(_ c: [Entry]) -> Bool {
+                c.allSatisfy { hasCode($0.ref) } && c.allSatisfy { a in c.allSatisfy { b in sameReference(a.ref, b.ref) } }
+            }
+            guard (oneDocument(x) && (oneDocument(y) || oneCodedReceipt(y))) || (oneDocument(y) && oneCodedReceipt(x)) else { return false }
             let ax = x.filter { $0.day != nil }, ay = y.filter { $0.day != nil }
             guard !ax.isEmpty, !ay.isEmpty, Set(x.compactMap(\.record.document)).isDisjoint(with: y.compactMap(\.record.document)) else { return false }
             return ax.allSatisfy { a in ay.allSatisfy { b in couldBeSame(a, b) } }

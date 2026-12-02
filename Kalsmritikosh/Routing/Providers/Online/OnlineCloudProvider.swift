@@ -348,6 +348,11 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
             KalsmritikoshLog.routing.info("online send covered by the question's permission — no per-send preview")
         } else if coveredByImport {
             KalsmritikoshLog.routing.info("online send covered by the import's AI permission — no per-send preview")
+        } else if BackgroundAIWork.active {
+            // Second review (2026-12-02): background work the case permission does not cover (withdrawn, or lapsed) asks
+            // nothing and sends nothing.
+            await log(kind, model, shownText, bytes, mapping.count, nil, "blocked", "background work not covered by the case's permission — nothing asked")
+            throw OnlineError.declined
         } else {
             // B2 (agent legal review): AI Included sends a recording to Google Gemini, not to Claude — the
             // preview names the provider and model that will actually receive it.

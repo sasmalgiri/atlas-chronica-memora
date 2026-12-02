@@ -139,6 +139,8 @@ extension AppState {
         // Fix (AI-50 hard eval, 2026-11-24): the case's after-answer AI work (suggestions, case picture) stops before the
         // erase, so nothing it reads or records lands after the case is gone.
         await answers.cancelBackgroundWorkAndWait(caseID: caseID)
+        // Second review (2026-12-02): however this erase ends, the case may answer again only afterwards.
+        defer { Task { await answers.erasureFinished(caseID: caseID) } }
         AnswerCheckCenter.shared.forget(caseID: caseID, app: self)
         // A4/B1 — writers are flushed (pending saves are kept and written), never discarded, before the
         // erase decides. A change for this case (or for no case yet) that would not save stops the

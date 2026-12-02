@@ -88,6 +88,9 @@ extension AppState {
         await service.setCheckSink { [weak self] status in
             await MainActor.run { AnswerCheckCenter.shared.apply(status, app: self) }
             guard case .finished(let outcome, let summary, let decided) = status.step else { return }
+            // Second review (2026-12-02): a check stopped by an erase, "Stop AI for this case" or the ledger closing shows
+            // that it stopped but records nothing — a record is fixed once written, and "stopped" is not a result.
+            guard !Task.isCancelled else { return }
             guard let ledger = await MainActor.run(body: { self?.answerLedger }) else { return }
             do {
                 try await ledger.recordCheck(answerID: status.answerID, outcome: outcome, level: status.level, reason: status.reason,

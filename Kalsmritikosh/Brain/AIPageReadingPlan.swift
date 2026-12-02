@@ -47,7 +47,10 @@ public nonisolated enum AIPageReadingPlan {
             let start = m.range.location + m.range.length
             let end = i + 1 < marks.count ? marks[i + 1].range.location : ns.length
             let text = ns.substring(with: NSRange(location: start, length: end - start)).trimmingCharacters(in: .whitespacesAndNewlines)
-            if !text.isEmpty { out[n] = text }
+            // Second review (2026-12-02): a page whose marker is there with nothing under it is a page the AI read as blank
+            // (kept as "", so it is not sent again); a page with no marker at all is absent (a cut-off or unmarked reply) and
+            // is retried on the next pass.
+            out[n] = text
         }
         return out
     }

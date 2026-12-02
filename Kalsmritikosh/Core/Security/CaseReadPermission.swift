@@ -98,6 +98,14 @@ public nonisolated enum CaseSendScope {
     @TaskLocal public static var caseID: UUID?
 }
 
+/// Second review (2026-12-02) — set around a case's after-answer work (the second AI check, page reading, suggestions and
+/// the case picture), which runs while the person does something else. Such work never asks the person anything: a send
+/// its case permission does not cover (withdrawn with "Stop AI for this case", or lapsed because the documents changed) is
+/// refused without a dialog, and nothing is sent.
+public nonisolated enum BackgroundAIWork {
+    @TaskLocal public static var active = false
+}
+
 /// Where case permissions are kept. Live: the app's defaults (a preference of the person, not ledger
 /// data — erasing a case also revokes it, and "Stop AI for this case" in the case file). Tests: in memory.
 public final nonisolated class CaseReadPermissionStore: Sendable {

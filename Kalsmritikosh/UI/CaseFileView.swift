@@ -840,6 +840,9 @@ struct CaseOverviewTab: View {
                     Button("Stop AI for this case") {
                         CaseReadPermissionStore.live.withdraw(caseID: model.caseID)
                         aiPermission = nil
+                        // Second review (2026-12-02): the case's background AI work stops now, too.
+                        let caseID = model.caseID
+                        Task { await appState.investigationAnswers?.stopAI(caseID: caseID) }
                     }
                     .disabled(reason: aiPermission == nil ? "The AI is not allowed to read this case." : nil, remedy: "Nothing to stop.")
                     .accessibilityIdentifier("case.stopAI")

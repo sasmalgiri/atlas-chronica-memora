@@ -20,22 +20,43 @@ public final class CaseReadConsent {
 
     public private(set) var pending: CaseReadConsentRequest?
     private var continuation: CheckedContinuation<Bool, Never>?
+    private var pendingToken: UUID?
     /// A test host (the case bench) answers for the person; nil in the app.
     public var scriptedAnswer: Bool?
 
+    /// Second review (2026-12-02): background work never raises the case's permission sheet (declined at once), and a
+    /// cancelled task stops waiting — its sheet is withdrawn and the read declined.
     public func request(_ request: CaseReadConsentRequest) async -> Bool {
         if let scriptedAnswer { return scriptedAnswer }
-        while pending != nil { try? await Task.sleep(nanoseconds: 200_000_000) }
-        return await withCheckedContinuation { c in
-            continuation = c
-            pending = request
+        if BackgroundAIWork.active { return false }
+        while pending != nil {
+            if Task.isCancelled { return false }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        if Task.isCancelled { return false }
+        let token = UUID()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { c in
+                continuation = c
+                pending = request
+                pendingToken = token
+            }
+        } onCancel: {
+            Task { @MainActor in self.withdraw(token) }
         }
     }
 
     public func resolve(allow: Bool) {
         pending = nil
+        pendingToken = nil
         continuation?.resume(returning: allow)
         continuation = nil
+    }
+
+    /// The asking task was cancelled: its sheet (and only its) is declined.
+    private func withdraw(_ token: UUID) {
+        guard pendingToken == token else { return }
+        resolve(allow: false)
     }
 }
 

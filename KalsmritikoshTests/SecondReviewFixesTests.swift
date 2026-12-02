@@ -1,0 +1,71 @@
+//
+//  SecondReviewFixesTests.swift
+//  KalsmritikoshTests
+//
+//  Second review (owner 2026-12-02, "yes" to a second debug pass) of the deep-dive fixes:
+//  • background AI work never asks the person anything — a send its case permission does not cover is declined at once;
+//  • a cancelled task stops waiting for a send dialog (an erasure can no longer hang on it);
+//  • a page the AI reply does not mark is not stored as read (retried), a marked blank page is;
+//  • a receipt booked twice under one reference code joins the payer's one-line record (one transfer, counted once).
+//
+
+import Foundation
+import Testing
+@testable import Kalsmritikosh
+
+@Suite("Second review 2026-12-02 — background asks, cancellable dialogs, page markers, coded receipts")
+struct SecondReviewFixesTests {
+    static func preview() -> OutboundPreview {
+        OutboundPreview(provider: "Test", model: "m", host: "example.invalid", text: "t", bytes: 1, maskedCount: 0)
+    }
+
+    @Test("Background work is never asked: the send dialog is declined at once and nothing is shown")
+    @MainActor func backgroundNeverAsks() async {
+        let consent = OutboundConsent()
+        let allowed = await BackgroundAIWork.$active.withValue(true) { await consent.request(Self.preview()) }
+        #expect(!allowed)
+        #expect(consent.pending == nil)
+    }
+
+    @Test("A cancelled task stops waiting for the send dialog: declined, and its dialog withdrawn")
+    @MainActor func cancelledAskIsWithdrawn() async {
+        let consent = OutboundConsent()
+        let asking = Task { @MainActor in await consent.request(Self.preview()) }
+        for _ in 0..<100 where consent.pending == nil { try? await Task.sleep(nanoseconds: 10_000_000) }
+        #expect(consent.pending != nil)
+        asking.cancel()
+        #expect(await asking.value == false)
+        for _ in 0..<100 where consent.pending != nil { try? await Task.sleep(nanoseconds: 10_000_000) }
+        #expect(consent.pending == nil)
+    }
+
+    @Test("Page markers: a marked blank page is read as blank; a page the reply never marks is absent (retried)")
+    func pageMarkers() {
+        let reply = "=== page 1 ===\nInvoice 7741\n=== page 2 ===\n\n"
+        let byPage = AIPageReadingPlan.split(reply, pages: [1, 2, 3])
+        #expect(byPage[1] == "Invoice 7741")
+        #expect(byPage[2] == "")
+        #expect(byPage[3] == nil, "a page cut off from the reply is not stored as read")
+        #expect(AIPageReadingPlan.attaching(byPage, to: "Own") == "Own\n\n" + AIPageReadingPlan.heading(page: 1) + "\nInvoice 7741")
+    }
+
+    static func rec(_ amount: String, _ from: String, _ to: String, _ date: String, ref: String? = nil, quote: String, doc: UUID) -> CaseAIRecord {
+        CaseAIRecord(kind: .fact, text: "\(from) → \(to): \(amount) (transfer)" + (ref.map { ", ref \($0)" } ?? ""), entityType: CaseAIRecord.moneyType, role: "transfer",
+                     dateText: date, from: from, to: to, relation: amount, quote: quote, document: doc, origin: "picture")
+    }
+
+    @Test("Money: the payer's uncoded line joins a receipt both the bank and the ledger record under one code — counted once")
+    func codedReceiptBookedTwice() throws {
+        let payer = UUID(), bank = UUID(), ledger = UUID()
+        let r = [Self.rec("€ 500.000,00", "Tidewell Holdings BV", "Hanley Client Account", "01-10-2026", quote: "01-10-2026 € 500.000,00", doc: payer),
+                 Self.rec("500000.00", "Tidewell Holdings BV", "Hanley Client Account", "2026-10-02", ref: "VQ-TOP-01", quote: "SEPA IN 500,000.00 Ref VQ-TOP-01", doc: bank),
+                 Self.rec("500000.00", "Tidewell Holdings BV", "Hanley Client Account", "2026-10-02", ref: "VQ-TOP-01 deposit top-up", quote: "VQ-TOP-01 deposit top-up 500000.00", doc: ledger)]
+        let flow = try #require(CaseAIUnderstanding.partyFlows(r).first { $0.names.contains("Tidewell Holdings BV") })
+        #expect(flow.outTotals["EUR"] == 500_000, "\(flow.outTotals)")
+        // Without the shared code the two receiver-side records are not one booked receipt: nothing joins, as before.
+        let plain = [r[0], Self.rec("500000.00", "Tidewell Holdings BV", "Hanley Client Account", "2026-10-02", quote: "SEPA IN 500,000.00", doc: bank),
+                     Self.rec("500000.00", "Tidewell Holdings BV", "Hanley Client Account", "2026-10-02", quote: "deposit top-up 500000.00", doc: ledger)]
+        let apart = try #require(CaseAIUnderstanding.partyFlows(plain).first { $0.names.contains("Tidewell Holdings BV") })
+        #expect(apart.outTotals["EUR"] == 1_000_000, "\(apart.outTotals)")
+    }
+}

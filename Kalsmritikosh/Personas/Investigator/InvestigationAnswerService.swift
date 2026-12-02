@@ -156,9 +156,11 @@ public actor InvestigationAnswerService {
     /// over the case-scoped retriever, so no unauthorized source can enter the evidence packet or the
     /// citations on any pass. Fast vs Full Evidence is the engine's depth concern; the scope is identical.
     public func answer(caseID: UUID, question: String, access: SensitiveAccessContext) async throws -> InvestigationAnswer {
+        // Second review (2026-12-02): a case being erased answers nothing.
+        guard !erasing.contains(caseID) else { throw CaseErasureError.caseNotFound }
         // LN1 — every send made while answering this question (the interpreter's and rewriter's
         // question-only sends included) is recorded with the case's marker, so erasing the case erases it.
-        try await CaseSendScope.$caseID.withValue(caseID) {
+        return try await CaseSendScope.$caseID.withValue(caseID) {
             try await answerInCase(caseID: caseID, question: question, access: access)
         }
     }
@@ -346,6 +348,8 @@ public actor InvestigationAnswerService {
         let unreadPicture = CasePictureFailures.shared.documents(caseID: caseID).intersection(prepared.documents.map(\.objectID))
         if !unreadPicture.isEmpty { stops.append(CaseAgent.pictureFailedNote(unreadPicture.count)) }
         if !stops.isEmpty, !written.refused { written = CaseReader.stoppedEarly(written, stops) }
+        // Second review (2026-12-02): a case erased while this question was being read keeps no answer and starts no work.
+        guard !erasing.contains(caseID) else { throw CaseErasureError.caseNotFound }
         let final = await brain.commitReading(question: question, verified: written, originScopeID: caseID)
         await recordAsk(caseID: caseID, question: question, context: context, committedAnswerID: final.ledgerAnswerID)
         // Unified path AI-26 (owner 2026-11-22) — not tested yet. The independent second reading
@@ -355,7 +359,7 @@ public actor InvestigationAnswerService {
         // Owner decision 2026-11-30 — the second AI check (an independent second reading; an AI decision where the two
         // differ) runs in the BACKGROUND after this answer is shown: every answer on Highest Precision, a risky one otherwise.
         // It is one of the case's after-answer jobs (cancelled with the case or when the ledger closes) and reports its steps.
-        if !closed, agent != nil, firstAnswered, let answerID = final.ledgerAnswerID, !final.refused,
+        if acceptsWork(caseID), agent != nil, firstAnswered, let answerID = final.ledgerAnswerID, !final.refused,
            let reason = AnswerCheck.reason(level: PrecisionChecks.level, question: question,
                                            first: AnswerCheck.FirstAnswer(shown: final, notStated: firstNotStated)) {
             let level = PrecisionChecks.level
@@ -363,10 +367,12 @@ public actor InvestigationAnswerService {
             let checkPlan = plan, checkPrepared = prepared, checkRelated = related, notes = moneyLines, arithmeticLines = moneyArithmetic
             let token = UUID()
             let work = Task(priority: .utility) {
-                await self.runAnswerCheck(AnswerCheck.Status(answerID: answerID, caseID: caseID, question: question,
-                                                             step: .queued(reason: reason), level: level, reason: reason),
-                                          first: firstReading, plan: checkPlan, reader: reader, prepared: checkPrepared,
-                                          related: checkRelated, notes: notes, moneyArithmetic: arithmeticLines)
+                await BackgroundAIWork.$active.withValue(true) {
+                    await self.runAnswerCheck(AnswerCheck.Status(answerID: answerID, caseID: caseID, question: question,
+                                                                 step: .queued(reason: reason), level: level, reason: reason),
+                                              first: firstReading, plan: checkPlan, reader: reader, prepared: checkPrepared,
+                                              related: checkRelated, notes: notes, moneyArithmetic: arithmeticLines)
+                }
                 await self.backgroundFinished(caseID: caseID, token: token)
             }
             backgroundWork[caseID, default: [:]][token] = work
@@ -377,12 +383,12 @@ public actor InvestigationAnswerService {
         // protected or another case's — and one version per document, the one the reading uses), under the case's own
         // clearance; one page job per case at a time (two questions never pay for the same pages twice).
         let pageVersions = Set(prepared.documents.compactMap(\.sourceVersionID))
-        if !closed, agent != nil, let pageReader, !pageVersions.isEmpty, !pageJobs.contains(caseID) {
+        if acceptsWork(caseID), agent != nil, let pageReader, !pageVersions.isEmpty, !pageJobs.contains(caseID) {
             let level = PrecisionChecks.level, clearance = prepared.clearance
             let token = UUID()
             pageJobs.insert(caseID)
             let work = Task(priority: .utility) {
-                await pageReader(caseID, clearance, pageVersions, level)
+                await BackgroundAIWork.$active.withValue(true) { await pageReader(caseID, clearance, pageVersions, level) }
                 await self.pageJobFinished(caseID: caseID)
                 await self.backgroundFinished(caseID: caseID, token: token)
             }
@@ -393,12 +399,14 @@ public actor InvestigationAnswerService {
         let suggestionPlan = plan, readPrepared = prepared
         // Fix (AI-50 hard eval, 2026-11-24): the after-answer work is kept per case, so closing the ledger or erasing the
         // case cancels it (`cancelBackgroundWork`) instead of leaving it running against a closed ledger.
-        if !closed {
+        if acceptsWork(caseID) {
             let token = UUID()
             let work = Task(priority: .utility) {
-                await suggestionPlan.ensureAISuggestions(reader, readPrepared, caseID: caseID)
-                // AI split AI-45 (owner 2026-11-23): new or changed documents are read into the case picture after the answer.
-                if !Task.isCancelled { await suggestionPlan.ensurePicture(reader, readPrepared, caseID: caseID) }
+                await BackgroundAIWork.$active.withValue(true) {
+                    await suggestionPlan.ensureAISuggestions(reader, readPrepared, caseID: caseID)
+                    // AI split AI-45 (owner 2026-11-23): new or changed documents are read into the case picture after the answer.
+                    if !Task.isCancelled { await suggestionPlan.ensurePicture(reader, readPrepared, caseID: caseID) }
+                }
                 await self.backgroundFinished(caseID: caseID, token: token)
             }
             backgroundWork[caseID, default: [:]][token] = work
@@ -409,6 +417,11 @@ public actor InvestigationAnswerService {
     /// Fix (AI-50 hard eval, 2026-11-24) — the after-answer background work (AI suggestions, case picture) per case.
     private var backgroundWork: [UUID: [UUID: Task<Void, Never>]] = [:]
     private var closed = false
+    /// Second review (2026-12-02) — the cases being erased: they answer nothing and start no after-answer work until the
+    /// erase has finished (`erasureFinished`).
+    private var erasing: Set<UUID> = []
+    /// Whether a question in this case may start after-answer work now.
+    private func acceptsWork(_ caseID: UUID) -> Bool { !closed && !erasing.contains(caseID) }
 
     private func backgroundFinished(caseID: UUID, token: UUID) {
         backgroundWork[caseID]?[token] = nil
@@ -538,11 +551,32 @@ public actor InvestigationAnswerService {
 
     /// Deep-dive fix (2026-12-02): cancel one case's after-answer work and WAIT until it has stopped — a case erasure calls
     /// this, so nothing a job was about to write (a page reading, a picture record) lands after the case is gone.
-    public func cancelBackgroundWorkAndWait(caseID: UUID) async {
+    /// Second review (2026-12-02): from this call until `erasureFinished`, the case answers nothing and starts no new work;
+    /// the wait is bounded (`stopWait`) so an erasure can never hang on a job that does not stop — a job still running then
+    /// is cancelled and writes nothing (each write checks cancellation), and the timeout is logged.
+    public func cancelBackgroundWorkAndWait(caseID: UUID, stopWait: Duration = .seconds(30)) async {
+        erasing.insert(caseID)
         let jobs = backgroundWork[caseID].map { Array($0.values) } ?? []
         cancelBackgroundWork(caseID: caseID)
-        for job in jobs { await job.value }
+        guard !jobs.isEmpty else { return }
+        let stopped = await withTaskGroup(of: Bool.self) { group in
+            group.addTask { for job in jobs { await job.value }; return true }
+            group.addTask { try? await Task.sleep(for: stopWait); return false }
+            let first = await group.next() ?? false
+            group.cancelAll()
+            return first
+        }
+        if !stopped {
+            KalsmritikoshLog.brain.error("case erasure: \(jobs.count, privacy: .public) background job(s) still stopping after the wait; the erase goes on")
+        }
     }
+
+    /// The erase of this case has finished (or was refused): the case may answer again (a refused erase leaves it as it was).
+    public func erasureFinished(caseID: UUID) { erasing.remove(caseID) }
+
+    /// "Stop AI for this case" (second review, 2026-12-02): the permission is withdrawn and the case's after-answer work
+    /// stops now, instead of running on to its next send.
+    public func stopAI(caseID: UUID) { cancelBackgroundWork(caseID: caseID) }
 
     /// The ledger closed (`cancelBackgroundWork()` with no case): no question starts more after-answer work.
     public var isClosed: Bool { closed }

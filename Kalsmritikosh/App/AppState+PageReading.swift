@@ -55,6 +55,9 @@ extension AppState {
         let model = OnlineSnapshot.current().model
         for job in jobs {
             if Task.isCancelled { break }
+            // Second review (2026-12-02): a permission withdrawn ("Stop AI for this case") or lapsed during the run stops it
+            // before the next document — nothing is asked and nothing more is sent.
+            guard CaseReadPermissionStore.live.isGranted(caseID: caseID, fingerprint: permitted.fingerprint) else { break }
             let resolved: SourceVersionByteResolver.Resolved
             do { resolved = try await resolver.resolve(sourceVersionID: job.version, at: Date()) } catch {
                 KalsmritikoshLog.app.error("AI page reading: document bytes not available: \(error.localizedDescription, privacy: .public)")
@@ -67,6 +70,8 @@ extension AppState {
             // Rendering and hashing the pages is heavy: off the main actor.
             let pages = job.pages
             let images = await Task.detached(priority: .utility) { ScanRescue.pageImages(bytes: bytes, isPDF: isPDF, pages: pages) }.value
+            // The rendering does not see the cancel (detached): checked as soon as it returns.
+            if Task.isCancelled { break }
             let batches = stride(from: 0, to: images.count, by: AIPageReadingPlan.pagesPerRequest).map {
                 Array(images[$0..<min($0 + AIPageReadingPlan.pagesPerRequest, images.count)])
             }
@@ -79,10 +84,12 @@ extension AppState {
                     let byPage = AIPageReadingPlan.split(reply, pages: batch.map(\.page))
                     for item in batch {
                         try Task.checkCancellation()
-                        // A page the reply gives no text for (blank, unreadable) is stored as read with no text, so it is
-                        // not sent again; a failed request stores nothing and is retried next time.
+                        // A page the reply marks with no text under it (blank, unreadable) is stored as read with no text,
+                        // so it is not sent again. Second review (2026-12-02): a page the reply does not mark at all (a
+                        // cut-off or unmarked reply) is not stored and is retried next time, as is a failed request.
+                        guard let text = byPage[item.page] else { continue }
                         try await repo.record(objectID: job.object, sourceVersionID: job.version, page: item.page,
-                                              text: byPage[item.page] ?? "", model: model, imageSHA256: item.sha256, level: level)
+                                              text: text, model: model, imageSHA256: item.sha256, level: level)
                         stored.withLock { $0 += 1 }
                     }
                     BackgroundActivity.update(activity, done: done.withLock { $0 += batch.count; return $0 })

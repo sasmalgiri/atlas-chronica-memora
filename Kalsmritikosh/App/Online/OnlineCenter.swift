@@ -169,24 +169,45 @@ public final class OutboundConsent {
 
     public private(set) var pending: OutboundPreview?
     private var continuation: CheckedContinuation<Bool, Never>?
+    private var pendingToken: UUID?
     private var allowedThisSession = false
 
     /// Ask the user. Returns true to send, false to decline.
+    /// Second review (2026-12-02): background work is never asked (declined at once), and a cancelled task (a case being
+    /// erased, the ledger closing) stops waiting — its dialog is withdrawn and the send declined.
     public func request(_ preview: OutboundPreview) async -> Bool {
+        if BackgroundAIWork.active { return false }
         if !OnlineSettings.askEveryTime, allowedThisSession, !preview.carriesDocuments { return true }
         // One prompt at a time: a second request waits for the first to resolve.
-        while pending != nil { try? await Task.sleep(nanoseconds: 200_000_000) }
-        return await withCheckedContinuation { c in
-            continuation = c
-            pending = preview
+        while pending != nil {
+            if Task.isCancelled { return false }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        if Task.isCancelled { return false }
+        let token = UUID()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { c in
+                continuation = c
+                pending = preview
+                pendingToken = token
+            }
+        } onCancel: {
+            Task { @MainActor in self.withdraw(token) }
         }
     }
 
     public func resolve(allow: Bool, forSession: Bool = false) {
         if allow && forSession { allowedThisSession = true }
         pending = nil
+        pendingToken = nil
         continuation?.resume(returning: allow)
         continuation = nil
+    }
+
+    /// The asking task was cancelled: its dialog (and only its) is declined.
+    private func withdraw(_ token: UUID) {
+        guard pendingToken == token else { return }
+        resolve(allow: false)
     }
 }
 
