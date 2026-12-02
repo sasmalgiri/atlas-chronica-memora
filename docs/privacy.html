@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Privacy Policy — Investigations Made Easy</title>
-<meta name="description" data-claim="privacy.never-leaves" content="Investigations Made Easy privacy policy: on-device by default, no analytics, no accounts; Online mode, the AI plans (AI Included, AI Pro) and what goes to Anthropic and Google with your permission once per case are disclosed here." />
+<meta name="description" data-claim="privacy.never-leaves" content="Investigations Made Easy privacy policy: on-device by default, no analytics, no accounts; Online mode, the AI plans (AI Included, AI Pro, Highest Precision) and what goes to Anthropic and Google with your permission once per case are disclosed here." />
 <style>
   :root{--bg:#0b0d12;--ink:#eef1f7;--muted:#9aa4b8;--line:rgba(255,255,255,.09);
     --grad:linear-gradient(120deg,#6d7cff,#22c1a6)}
@@ -37,12 +37,12 @@
 </div></nav>
 <div class="wrap">
   <h1 data-claims-exempt="heading">Privacy Policy</h1>
-  <div class="date" data-claims-exempt="narrative">Last updated: 15 November 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
+  <div class="date" data-claims-exempt="narrative">Last updated: 2 December 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
 
   <div class="box" data-claim="privacy.never-leaves privacy.nothing-collected"><strong>The short version.</strong> Investigations Made Easy is a private, on-device application.
   <strong>In Private mode — the default — your documents, the knowledge built from them, your questions, and the answers never leave your Mac.</strong>
   We run no servers that keep your content, in any mode. We do not have accounts, tracking, ads, analytics, or telemetry.
-  If you turn on Online mode and use AI — with an AI plan (AI Included or AI Pro) or your own Anthropic key — what you approve goes from your Mac
+  If you turn on Online mode and use AI — with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic key — what you approve goes from your Mac
   to a third-party AI: for a case you allow, that case's documents and your questions about it go to Anthropic (Claude); a recording
   you choose to transcribe goes to Google (Gemini). On an AI plan it passes through our relay, which passes it on and keeps only
   counts; with your own key it goes directly. The AI provider keeps it under its own terms (below). You give that permission once
@@ -79,7 +79,7 @@
 
   <h2 data-claims-exempt="heading">Online mode (optional)</h2>
   <p data-claim="privacy.online-opt-in">Online mode is off unless you turn it on (Settings ▸ Modules ▸ Connection). You then choose how AI is reached:
-  an <strong>AI plan</strong> (AI Included or AI Pro, below), or your own Anthropic API key (Claude — the only provider available with
+  an <strong>AI plan</strong> (AI Included, AI Pro or Highest Precision, below), or your own Anthropic API key (Claude — the only provider available with
   your own key), stored in your Mac's Keychain.</p>
   <p data-claim="privacy.case-permission privacy.question-no-prompt"><strong>Third-party AI reading a case — your permission, once per case.</strong> The first time you use AI
   inside a case, the app shows a permission sheet listing exactly which of that case's documents would be sent to Anthropic (Claude),
@@ -90,6 +90,11 @@
   permission covers sending, for each question, the passages of those documents most related to it. <strong>Not now</strong> sends nothing;
   the app then answers from your documents on your Mac. Inside a case you allowed, your questions are sent without a further prompt
   (each is still masked if you turned masking on, and recorded); anything outside the documents you allowed is shown to you first.
+  The same permission covers two further reads of those documents, which run in the background after an answer: images of the pages
+  your Mac could not read well (scanned, photographed or unclear pages — on Highest Precision, every page), so that Claude can read
+  the page itself; and an independent second reading of the question by Claude, with a deciding read where the two readings differ
+  (for answers the app marks as needing a check — on Highest Precision, every answer). Both go to Anthropic exactly as the documents
+  do and are recorded; page images cannot be masked. What Claude reads from a page image is kept in your encrypted database on your Mac.
   A recording you choose to transcribe is sent to Google (Gemini) through our relay on an AI plan, after you confirm that send.</p>
   <p data-claim="privacy.online-record-reading"><strong>What is never sent:</strong> material marked privileged is never sent, nor the identities of
   protected sources, nor the documents of any other case, nor anything in Private mode. Online mode's other parts each have their own
@@ -113,8 +118,8 @@
   and never passes through any server of ours. Every send is recorded on your Mac. Only a separate, sandboxed helper inside the
   app can connect, over HTTPS, and only to the destinations listed on this page. One click returns you to Private mode.</p>
 
-  <h2 data-claims-exempt="heading">AI Included, AI Pro and pay as you go</h2>
-  <p data-claim="privacy.ai-included-relay">With an AI Included or AI Pro plan, approved requests go from your Mac to our relay, which checks with Apple that your
+  <h2 data-claims-exempt="heading">AI Included, AI Pro, Highest Precision and pay as you go</h2>
+  <p data-claim="privacy.ai-included-relay">With an AI Included, AI Pro or Highest Precision plan, approved requests go from your Mac to our relay, which checks with Apple that your
   AI plan is active and passes the request on to Anthropic's commercial API (or, for transcribing a recording, to
   Google's paid Gemini API) under our account. The relay identifies you only by the App Store transaction number of the subscription —
   no name, email or Apple ID. To prove the plan is yours, the app sends the subscription's signed transaction from the App Store (Apple's signed record of the purchase:
@@ -142,11 +147,11 @@
   European Central Bank (the currency and date are sent). Sanctions checks download the complete public OFAC and UN lists and
   search them on your Mac — <strong>the name you check is not sent</strong>. Company-registry (GLEIF) and court-record
   (CourtListener) searches send the name you search to that service. A web capture fetches the https page you enter, from your
-  network. Recording transcription sends the recording through your AI plan (AI Included or AI Pro) to Google Gemini. Each of these is shown to you
+  network. Recording transcription sends the recording through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini. Each of these is shown to you
   before it is sent (the list downloads carry nothing of yours) and recorded on your Mac.</p>
 
   <h2 data-claims-exempt="heading">Subscription, trial and purchase</h2>
-  <p data-claim="privacy.purchase-by-apple">The subscription (Workbench, AI Included or AI Pro), Workbench's free introductory trial, credit packs, renewals, refunds and restores are handled by Apple through the App Store.
+  <p data-claim="privacy.purchase-by-apple">The subscription (Workbench, AI Included, AI Pro or Highest Precision), Workbench's free introductory trial, credit packs, renewals, refunds and restores are handled by Apple through the App Store.
   Investigations Made Easy itself opens no connection for them and never sees your payment details; the App Store only tells the app
   which verified plan or purchase this Apple account holds and until when. Subscribing turns nothing else on: it does not enable Online mode or send anything anywhere. When you choose an AI
   plan, the app asks the relay only whether the AI plans are open to new subscribers this month; checking your credits or

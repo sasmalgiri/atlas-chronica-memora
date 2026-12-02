@@ -10,8 +10,9 @@ legal review `docs/agent-reviews/legal-privacy.md` (S1). This file supersedes th
 
 - Apple counts data as **collected** when it leaves the device so that the developer **or its third-party partners** can
   access it for longer than needed to service the request in real time. Data that stays on the Mac is not collected.
-- **AI plans (AI Included, AI Pro):** a case's documents and questions (after the person allows it for that case) and recordings
-  for transcription go from the Mac through the publisher's relay to **Anthropic** (Claude) or **Google** (Gemini) under the
+- **AI plans (AI Included, AI Pro, Highest Precision):** a case's documents and questions (after the person allows it for that case),
+  images of the pages the Mac could not read well (every page on Highest Precision) and the second AI check's readings — both under the
+  same case permission — and recordings for transcription go from the Mac through the publisher's relay to **Anthropic** (Claude) or **Google** (Gemini) under the
   publisher's accounts. Anthropic and Google are the developer's third-party partners and keep inputs for a period under their
   commercial terms (Anthropic: up to 30 days by default) → **collected**. The relay forwards no user identifier and stores no
   content, and the providers see only the publisher's account → **not linked** to the user.
