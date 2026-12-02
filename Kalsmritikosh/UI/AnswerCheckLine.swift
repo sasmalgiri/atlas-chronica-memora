@@ -50,6 +50,10 @@ struct AnswerCheckLine: View {
         .padding(.bottom, 6)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ask.answerCheck")
+        // Deep-dive fix (2026-12-02): a check that finishes minutes later is announced, not changed silently.
+        .onChange(of: status.isFinished) { _, finished in
+            if finished { AccessibilityNotification.Announcement(status.line).post() }
+        }
     }
 
     private var icon: String {

@@ -20,9 +20,11 @@ public nonisolated enum PrecisionChecks {
         case standard, full
     }
 
-    /// The level for this Mac now: full only on the verified Highest Precision plan.
+    /// The level for this Mac now: full only on the verified Highest Precision plan, with AI reached through the plan.
+    /// Deep-dive fix (2026-12-02): with the person's own key chosen, the extra reads would be billed to that key — standard.
     public static var level: Level {
         if let o = override { return o }
+        guard OnlineSettings.kind == .included else { return .standard }
         return AICreditMeter.verifiedTier?.fullPrecisionChecks == true ? .full : .standard
     }
 

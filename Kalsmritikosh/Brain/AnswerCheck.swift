@@ -116,7 +116,8 @@ public nonisolated enum AnswerCheck {
     }
 
     /// The question compares, adds or matches figures (a risky question at the standard level).
-    static let comparesFigures = #"(?i)\b(total|in all|altogether|add(?:s|ed)?\s+up|sum|combined|match(?:es)?|agree|compare[sd]?|differ|equal|short(?:fall)?|less than|more than|exceed|net|kept|left|balance|how much|how many)\b"#
+    /// Deep-dive fix (2026-12-02): "left" ("who left the company") and "how many" ("how many times") are not figure questions.
+    static let comparesFigures = #"(?i)\b(total|in all|altogether|add(?:s|ed)?\s+up|sum|combined|match(?:es)?|agree|compare[sd]?|differ|equal|short(?:fall)?|less than|more than|exceed|net|kept|balance|how much)\b"#
 
     /// Why this answer gets the second check, or nil (no check). Full: always ("Highest Precision"). Standard: the first risk.
     public static func reason(level: PrecisionChecks.Level, question: String, first: FirstAnswer) -> String? {
@@ -174,7 +175,7 @@ public nonisolated enum AnswerCheck {
     /// Whether the two readings agree, and a short note. Two answers agree when neither says yes where the other says no,
     /// and every date and amount of each one's lead (conclusion, else its statements) appears somewhere in the other's shown
     /// answer (its statements, quotes or the app's arithmetic). Two "the documents don't say" agree. Anything else differs.
-    public static func compare(_ first: Reading, _ second: Reading) -> (agree: Bool, note: String) {
+    public static func compare(_ first: Reading, _ second: Reading, question: String = "") -> (agree: Bool, note: String) {
         switch (first, second) {
         case (.notStated, .notStated): return (true, "Both readings found no statement of the answer.")
         case (.answered, .notStated): return (false, "The second reading found no statement of the answer.")
@@ -182,6 +183,14 @@ public nonisolated enum AnswerCheck {
         case (.answered(let a), .answered(let b)):
             let la = lead(a), lb = lead(b)
             if let x = polarity(la), let y = polarity(lb), x != y { return (false, "One reading says yes, the other no.") }
+            // Deep-dive fix (2026-12-02): a who-question answered with different people is a difference (no figure to compare).
+            if EvidenceOnTarget.asked(question).contains(.person) {
+                func surnames(_ t: String) -> Set<String> {
+                    Set(VerifiedAnswerComposer.names(in: t).map { NameParts.parse($0).surnameKey }.filter { !$0.isEmpty })
+                }
+                let x = surnames(la), y = surnames(lb)
+                if !x.isEmpty, !y.isEmpty, x.isDisjoint(with: y) { return (false, "The readings name different people.") }
+            }
             // fair11 (stoddard q3/q4, 4x q2): a total or gap the app computed is not a reading — the two readings only differ
             // when a figure one of them READ is missing from the other.
             let missingInB = missingValues(of: la, in: b.body, computed: arithmetic(a.body))
@@ -194,9 +203,16 @@ public nonisolated enum AnswerCheck {
     }
 
     /// The part of an answer that answers: its conclusion when shown, else its statements.
+    /// Deep-dive fix (2026-12-02): the conclusion line wherever it starts a line — a warning or "stopped early" note may come
+    /// first (exactly the risky answers the check is for).
     static func lead(_ a: VerifiedAnswer) -> String {
-        if a.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel) {
-            return String(a.body.prefix { $0 != "\n" }.dropFirst(VerifiedAnswerComposer.conclusionLabel.count))
+        let label = VerifiedAnswerComposer.conclusionLabel
+        var from = a.body.startIndex
+        while let r = a.body.range(of: label, range: from..<a.body.endIndex) {
+            if r.lowerBound == a.body.startIndex || a.body[a.body.index(before: r.lowerBound)] == "\n" {
+                return String(a.body[r.upperBound...].prefix { $0 != "\n" })
+            }
+            from = r.upperBound
         }
         return a.answerText ?? a.body
     }
@@ -215,7 +231,9 @@ public nonisolated enum AnswerCheck {
         let end = rest.range(of: "\n\n")?.lowerBound ?? rest.endIndex
         let section = String(rest[..<end]) as NSString
         // Only the results: the figure after "=", "differ by", "kept", "left", "is". The inputs are read figures and stay checked.
-        guard let re = try? NSRegularExpression(pattern: #"(?i)(?:=|differ by|kept|left|money (?:in|out) =?|is)\s*([^\s;,()]*\d[\d,.]*(?:\s*(?:million|billion|thousand|lakh|crore))?)"#) else { return "" }
+        // Deep-dive fix (2026-12-02): whole words only ("this", "analysis" are not "is"), an optional currency code before the
+        // figure ("= USD 127,196"), and no "money in/out" (those are read figures, which stay checked).
+        guard let re = try? NSRegularExpression(pattern: #"(?i)(?:=|\bdiffer by\b|\bkept\b|\bleft\b|\bis\b)\s*(?-i:[A-Z]{3}\s+)?([^\s;,()]*\d[\d,.]*(?:\s*(?:million|billion|thousand|lakh|crore))?)"#) else { return "" }
         return re.matches(in: section as String, range: NSRange(location: 0, length: section.length))
             .map { section.substring(with: $0.range(at: 1)) }.joined(separator: " ")
     }

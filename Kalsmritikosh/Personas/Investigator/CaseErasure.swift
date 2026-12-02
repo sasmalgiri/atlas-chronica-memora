@@ -765,11 +765,13 @@ public actor CaseEraser {
         report.ambiguousFactsKept = ambiguous
         report.exportsOutside = exports
         // A5 — the complete inventory of what still names them.
-        for (kind, table, column) in [("studio drafts", "studio_records", "payload_json"), ("saved answers", "answers", "body"),
-                                      ("topics", "memory_objects", "narrative"), ("conversation turns", "conversation_turns", "body")]
+        // Deep-dive fix (2026-12-02): the second AI checks (v223 — their summary and decided answer) are listed too.
+        for (kind, table, columns) in [("studio drafts", "studio_records", ["payload_json"]), ("saved answers", "answers", ["body"]),
+                                       ("topics", "memory_objects", ["narrative"]), ("conversation turns", "conversation_turns", ["body"]),
+                                       ("second AI checks", "answer_checks", ["summary", "decided_body"])]
         where tables.contains(table) {
             do {
-                let n = try matchingCount(db, table: table, columns: [column], where: nil, terms: [name])
+                let n = try matchingCount(db, table: table, columns: columns, where: nil, terms: [name])
                 if n > 0 { report.stillNamedIn[kind] = n }
             } catch {
                 KalsmritikoshLog.app.error("Person erasure: the \(table, privacy: .public) inventory could not be read: \(error.localizedDescription, privacy: .public)")

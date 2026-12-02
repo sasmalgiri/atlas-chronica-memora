@@ -35,7 +35,7 @@ public final class AIPageReadingRepository: Sendable {
     public func latest(sourceVersionID: UUID) async throws -> [Int: AIPageReading] {
         let rows = try await database.query("""
         SELECT knowledge_object_id, source_version_id, page, text, model, created_at FROM ai_page_readings
-        WHERE source_version_id = ? ORDER BY page ASC, created_at ASC;
+        WHERE source_version_id = ? ORDER BY page ASC, created_at ASC, rowid ASC;
         """, [.uuid(sourceVersionID)])
         var out: [Int: AIPageReading] = [:]
         for row in rows {

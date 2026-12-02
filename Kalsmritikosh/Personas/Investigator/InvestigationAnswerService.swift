@@ -287,6 +287,9 @@ public actor InvestigationAnswerService {
         path.differences = { merged in CaseReader.differenceChecklist(reply: merged, documents: documents) }
         var written: VerifiedAnswer
         var firstNotStated = false   // owner 2026-11-30: the second check's risk rule
+        // Deep-dive fix (2026-12-02): the second check compares two READINGS — only when the first reading answered or found
+        // no statement (never search results after a failed, refused or cancelled reading).
+        var firstAnswered = false
         do {
             let clearance = prepared.clearance, ttl = plan.questionTTL
             let (merged, look) = try await reader.readCase(parts: prepared.parts, question: question, related: related, context: path) { prefix, suffix in
@@ -313,8 +316,8 @@ public actor InvestigationAnswerService {
                     }
                     shown = AIFindingLabels.withAIConflicts(shown, conflicts)
                 }
-                written = shown
-            case .notStated(let a): written = a; firstNotStated = true
+                written = shown; firstAnswered = true
+            case .notStated(let a): written = a; firstNotStated = true; firstAnswered = true
             case .failed(let reason):
                 written = VerifiedAnswerComposer.flagged(OfflineSearchResults.present(rules, question: question, reason: Self.readingFailed), reason: reason)
             case .notSent:
@@ -352,7 +355,7 @@ public actor InvestigationAnswerService {
         // Owner decision 2026-11-30 — the second AI check (an independent second reading; an AI decision where the two
         // differ) runs in the BACKGROUND after this answer is shown: every answer on Highest Precision, a risky one otherwise.
         // It is one of the case's after-answer jobs (cancelled with the case or when the ledger closes) and reports its steps.
-        if !closed, agent != nil, let answerID = final.ledgerAnswerID, !final.refused,
+        if !closed, agent != nil, firstAnswered, let answerID = final.ledgerAnswerID, !final.refused,
            let reason = AnswerCheck.reason(level: PrecisionChecks.level, question: question,
                                            first: AnswerCheck.FirstAnswer(shown: final, notStated: firstNotStated)) {
             let level = PrecisionChecks.level
@@ -370,11 +373,17 @@ public actor InvestigationAnswerService {
         }
         // Owner decision 2026-11-30 — the AI reads the case documents' weak pages (every page on Highest Precision) from
         // their images, in the background; the next reading of the case gets them beside the documents' own text.
-        if !closed, agent != nil, let pageReader {
-            let versions = context.scope.authorizedSourceVersionIDs, level = PrecisionChecks.level
+        // Deep-dive fix (2026-12-02): only the document versions the case reading itself sent (cleared — never privileged,
+        // protected or another case's — and one version per document, the one the reading uses), under the case's own
+        // clearance; one page job per case at a time (two questions never pay for the same pages twice).
+        let pageVersions = Set(prepared.documents.compactMap(\.sourceVersionID))
+        if !closed, agent != nil, let pageReader, !pageVersions.isEmpty, !pageJobs.contains(caseID) {
+            let level = PrecisionChecks.level, clearance = prepared.clearance
             let token = UUID()
+            pageJobs.insert(caseID)
             let work = Task(priority: .utility) {
-                await pageReader(versions, level)
+                await pageReader(caseID, clearance, pageVersions, level)
+                await self.pageJobFinished(caseID: caseID)
                 await self.backgroundFinished(caseID: caseID, token: token)
             }
             backgroundWork[caseID, default: [:]][token] = work
@@ -414,8 +423,12 @@ public actor InvestigationAnswerService {
     public func setCheckSink(_ sink: CheckSink?) { checkSink = sink }
 
     /// Reads the case documents' pages from their images (AppState.readCasePagesWithAI). nil = not read.
-    public typealias PageReader = @Sendable (Set<UUID>, PrecisionChecks.Level) async -> Void
+    /// (case, the case reading's clearance, the versions it sent, level).
+    public typealias PageReader = @Sendable (UUID, CloudSourceClearance, Set<UUID>, PrecisionChecks.Level) async -> Void
     private var pageReader: PageReader?
+    /// The cases whose page reading is running (one at a time per case).
+    private var pageJobs: Set<UUID> = []
+    private func pageJobFinished(caseID: UUID) { pageJobs.remove(caseID) }
     public func setPageReader(_ reader: PageReader?) { pageReader = reader }
 
     /// The independent second reading, the comparison and — when they differ — the AI decision. Each reading goes through
@@ -472,10 +485,11 @@ public actor InvestigationAnswerService {
         }
         await report(.secondReading)
         let second = await read(note: AnswerCheck.secondReadingNote, purpose: "case.second")
-        guard !Task.isCancelled else { return }
+        // Deep-dive fix (2026-12-02): a stopped check says so (its line and activity end) instead of spinning forever.
+        guard !Task.isCancelled else { await report(.finished(.failed, summary: "stopped", decided: nil)); return }
         if let failure = second.failure { await report(.finished(.failed, summary: failure, decided: nil)); return }
         await report(.comparing)
-        let (agree, note) = AnswerCheck.compare(first, second.reading)
+        let (agree, note) = AnswerCheck.compare(first, second.reading, question: question)
         if agree { await report(.finished(.agrees, summary: note, decided: nil)); return }
         await report(.deciding)
         func shown(_ r: AnswerCheck.Reading) -> String {
@@ -486,7 +500,7 @@ public actor InvestigationAnswerService {
             }
         }
         let decision = await read(note: AnswerCheck.decisionNote(first: shown(first), second: shown(second.reading)), purpose: "case.decide")
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else { await report(.finished(.failed, summary: "stopped", decided: nil)); return }
         let choice = AnswerCheck.decision(in: decision.text).map { " The AI chose: \($0)." } ?? ""
         switch decision.reading {
         case .answered(let a):
@@ -520,6 +534,14 @@ public actor InvestigationAnswerService {
         // ALCOA ALC-09 — the remembered failed picture parts of an erased (or closed) case go with it.
         if let caseID { CasePictureFailures.shared.forget(caseID: caseID) }
         if !jobs.isEmpty { KalsmritikoshLog.brain.info("case background work cancelled: \(jobs.count, privacy: .public) job(s)") }
+    }
+
+    /// Deep-dive fix (2026-12-02): cancel one case's after-answer work and WAIT until it has stopped — a case erasure calls
+    /// this, so nothing a job was about to write (a page reading, a picture record) lands after the case is gone.
+    public func cancelBackgroundWorkAndWait(caseID: UUID) async {
+        let jobs = backgroundWork[caseID].map { Array($0.values) } ?? []
+        cancelBackgroundWork(caseID: caseID)
+        for job in jobs { await job.value }
     }
 
     /// The ledger closed (`cancelBackgroundWork()` with no case): no question starts more after-answer work.

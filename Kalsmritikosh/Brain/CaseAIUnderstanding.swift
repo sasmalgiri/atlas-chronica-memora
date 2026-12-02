@@ -504,6 +504,10 @@ public nonisolated enum CaseAIUnderstanding {
         // amount, parties and currency, within the settlement window, codes not contradicting) are one movement when each is
         // the OTHER's only such candidate in the case. Two or more candidates stay apart (they may be separate payments).
         func couldJoin(_ x: [Entry], _ y: [Entry]) -> Bool {
+            // Deep-dive fix (2026-12-02): only a ONE-document record (the sender's bank or the receiver's) joins its other side;
+            // a cluster that already holds two documents' records is a whole movement (joining it would swallow a second
+            // payment of the same amount a day later).
+            guard Set(x.compactMap(\.record.document)).count == 1, Set(y.compactMap(\.record.document)).count == 1 else { return false }
             let ax = x.filter { $0.day != nil }, ay = y.filter { $0.day != nil }
             guard !ax.isEmpty, !ay.isEmpty, Set(x.compactMap(\.record.document)).isDisjoint(with: y.compactMap(\.record.document)) else { return false }
             return ax.allSatisfy { a in ay.allSatisfy { b in couldBeSame(a, b) } }
@@ -511,10 +515,20 @@ public nonisolated enum CaseAIUnderstanding {
         mergedAny = true
         while mergedAny {
             mergedAny = false
+            // Candidates share amount and parties (couldBeSame requires it): grouped once per pass, not every pair (big cases).
+            var byKey: [String: [Int]] = [:]
+            for k in clusters.indices {
+                let e = clusters[k][0]
+                byKey["\(e.value)|\(e.payer ?? -1)|\(e.payee ?? -1)", default: []].append(k)
+            }
+            func peers(_ k: Int) -> [Int] {
+                let e = clusters[k][0]
+                return byKey["\(e.value)|\(e.payer ?? -1)|\(e.payee ?? -1)"] ?? []
+            }
             outer: for i in clusters.indices {
-                let ci = clusters.indices.filter { $0 != i && couldJoin(clusters[i], clusters[$0]) }
+                let ci = peers(i).filter { $0 != i && couldJoin(clusters[i], clusters[$0]) }
                 guard ci.count == 1, let j = ci.first else { continue }
-                let cj = clusters.indices.filter { $0 != j && couldJoin(clusters[j], clusters[$0]) }
+                let cj = peers(j).filter { $0 != j && couldJoin(clusters[j], clusters[$0]) }
                 guard cj == [i] else { continue }
                 let (lo, hi) = (min(i, j), max(i, j))
                 clusters[lo] += clusters[hi]; clusters.remove(at: hi); mergedAny = true; break outer
@@ -585,7 +599,8 @@ public nonisolated enum CaseAIUnderstanding {
         // recipients"); two or more undated movements of the same party, the same direction, the same single document and
         // currency, to other counterparties, that together do not exceed it, are its parts: listed, not counted again.
         func groupRoot(_ r: Int?) -> Bool {
-            guard let r else { return true }
+            // Deep-dive fix (2026-12-02): an unknown counterparty (a cash withdrawal with no payee) is not a group total.
+            guard let r else { return false }
             return written.indices.filter { find($0) == r }.allSatisfy { isGroupName(written[$0]) }
         }
         for t in merged.indices where merged[t].movement.date == nil && !merged[t].movement.notCounted && merged[t].movement.documents.count == 1 {
@@ -608,12 +623,14 @@ public nonisolated enum CaseAIUnderstanding {
         // ("a total of over $100 million" in the plea release, "a total of over $120,000,000" at sentencing). Those are two
         // statements of ONE total, not two payments: undated movements of the same payer, payee and currency, from different
         // documents, each recorded as a stated total, are listed and not added together.
-        let statedTotal = #"(?i)\b(?:a|the|in)\s+total\b|\btotal(?:l)?ing\b|\btotal of\b"#
+        // Deep-dive fix (2026-12-02): only "a total of" in the document's own quote ("in total", "the total invoice", "totalling"
+        // also describe ordinary single payments).
+        let statedTotal = #"(?i)\ba\s+total\s+of\b"#
         let recordByID = Dictionary(movements.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         func isStatedTotal(_ m: Movement) -> Bool {
             m.records.contains { id in
                 guard let r = recordByID[id] else { return false }
-                return [r.quote, r.text, r.relation].compactMap { $0 }.contains { $0.range(of: statedTotal, options: .regularExpression) != nil }
+                return r.quote.map { $0.range(of: statedTotal, options: .regularExpression) != nil } ?? false
             }
         }
         let totalCandidates = merged.indices.filter { i in
@@ -624,11 +641,17 @@ public nonisolated enum CaseAIUnderstanding {
             let same = totalCandidates.filter { j in
                 merged[j].payer == merged[i].payer && merged[j].payee == merged[i].payee && merged[j].movement.currency == merged[i].movement.currency
             }
-            guard same.count >= 2, Set(same.map { merged[$0].movement.value }).count >= 2 else { continue }
+            guard same.count >= 2 else { continue }
             // Each from its own documents: one document listing two totals is two transactions (D3), never merged here.
             let docSets = same.map { Set(merged[$0].movement.documents) }
             guard docSets.indices.allSatisfy({ a in docSets.indices.allSatisfy { b in a == b || docSets[a].isDisjoint(with: docSets[b]) } }) else { continue }
-            for j in same { merged[j].movement.notCounted = true; merged[j].movement.restatedTotal = true }
+            // The same figure stated in two documents is one total: counted once (the first), the others listed. Differing
+            // figures: none counted (the documents disagree; the AI and the person decide).
+            if Set(same.map { merged[$0].movement.value }).count == 1 {
+                for j in same.dropFirst() { merged[j].movement.notCounted = true; merged[j].movement.restatedTotal = true }
+            } else {
+                for j in same { merged[j].movement.notCounted = true; merged[j].movement.restatedTotal = true }
+            }
         }
 
         func totals(_ ms: [Movement]) -> [String: Decimal] {

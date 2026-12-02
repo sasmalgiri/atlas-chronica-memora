@@ -643,8 +643,10 @@ public nonisolated enum CaseAgent {
     public static func compareFigures(_ a: String, _ b: String) -> String {
         // fair11 (evridiki q5): a side written as a sum ("$2 million + $1 million") is not one figure — comparing only its
         // first figure printed a false difference. Refuse and say why; the sum tool gives the total to compare.
-        for side in [a, b] where isArithmetic(side) {
-            return "\u{201C}\(side)\u{201D} holds " + String(figures(in: side).count) + " figures joined by arithmetic; not compared "
+        // Deep-dive fix (2026-12-02): any side holding two or more figures ("$2 million and $1 million", "between $2 million
+        // and $3 million", an en-dash range) is refused too — comparing only its first figure printed false differences.
+        for side in [a, b] where isArithmetic(side) || figures(in: side).count >= 2 {
+            return "\u{201C}\(side)\u{201D} holds " + String(figures(in: side).count) + " figures; not compared "
                 + "(compare one figure with one figure — use the sum tool's total for a sum)"
         }
         guard let x = statedFigure(a) else { return "no figure read in \u{201C}\(a)\u{201D}" }

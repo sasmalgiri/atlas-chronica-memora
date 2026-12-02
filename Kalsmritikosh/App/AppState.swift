@@ -5953,6 +5953,7 @@ public final class AppState {
         claimProjectionBackfillTask?.cancel()
         claimProjectionBackfillTask = nil
         await investigationAnswers?.cancelBackgroundWork()
+        AnswerCheckCenter.shared.forget(caseID: nil, app: self)
         let stops = backgroundStops
         backgroundStops = []
         for stop in stops { await stop() }

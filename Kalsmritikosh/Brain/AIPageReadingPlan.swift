@@ -58,9 +58,11 @@ public nonisolated enum AIPageReadingPlan {
     }
 
     /// The document's text with its AI page readings after it, in page order (unchanged when there are none).
+    /// A page read as empty (stored so it is not sent again) adds nothing.
     public static func attaching(_ readings: [Int: String], to text: String) -> String {
-        guard !readings.isEmpty else { return text }
-        let pages = readings.keys.sorted().map { heading(page: $0) + "\n" + (readings[$0] ?? "") }
+        let read = readings.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !read.isEmpty else { return text }
+        let pages = read.keys.sorted().map { heading(page: $0) + "\n" + (read[$0] ?? "") }
         return (text.isEmpty ? "" : text + "\n\n") + pages.joined(separator: "\n\n")
     }
 }

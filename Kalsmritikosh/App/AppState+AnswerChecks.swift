@@ -40,12 +40,28 @@ public final class AnswerCheckCenter {
             app.updateProcess(pid, done: p.done, total: p.total)
         }
     }
+
+    /// Deep-dive fix (2026-12-02): an erased case's checks (their question and decided text) are forgotten, and any of its
+    /// activity entries end. `caseID` nil: every check (the ledger closed).
+    func forget(caseID: UUID?, app: AppState?) {
+        let gone = statuses.values.filter { caseID == nil || $0.caseID == caseID }.map(\.answerID)
+        for id in gone {
+            statuses[id] = nil
+            if let pid = processes.removeValue(forKey: id) { app?.finishProcess(pid) }
+        }
+    }
 }
+
+/// Deep-dive fix (2026-12-02): the activity stream is installed once per launch — a re-boot (key rotation, ledger
+/// encryption) reuses it, so no second consumer and no events split across two streams.
+@MainActor private var backgroundActivityInstalled = false
 
 extension AppState {
     /// Owner decision 2026-11-30 — background work in actors and detached tasks (BackgroundActivity) is listed with the
     /// app's own processes, so the person always sees what is running.
     func installBackgroundActivity() {
+        guard !backgroundActivityInstalled else { return }
+        backgroundActivityInstalled = true
         // One ordered stream, read by one main-actor task: a process is never finished before it is begun.
         let (events, sink) = AsyncStream.makeStream(of: BackgroundActivity.Event.self, bufferingPolicy: .unbounded)
         BackgroundActivity.install { event in sink.yield(event) }
@@ -65,9 +81,9 @@ extension AppState {
     func installAnswerCheckSink() async {
         guard let service = investigationAnswers else { return }
         // Owner decision 2026-11-30 — the case documents' page images, read by the AI in the background.
-        await service.setPageReader { [weak self] versions, level in
+        await service.setPageReader { [weak self] caseID, clearance, versions, level in
             guard let self else { return }
-            await self.readCasePagesWithAI(versions: versions, level: level)
+            await self.readCasePagesWithAI(caseID: caseID, clearance: clearance, versions: versions, level: level)
         }
         await service.setCheckSink { [weak self] status in
             await MainActor.run { AnswerCheckCenter.shared.apply(status, app: self) }

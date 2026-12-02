@@ -123,7 +123,7 @@ struct OnlineStatusBar: View {
                         .accessibilityIdentifier("online.failure.buyCredits")
                     }
                     if status.lastFailureOffers.contains(.upgrade), AIRegion.sellsAIProducts {
-                        Button("Upgrade") { PurchaseCenter.shared.paywallRequested = "upgrade to AI Pro" }
+                        Button("Upgrade") { PurchaseCenter.shared.paywallRequested = "upgrade your AI plan" }
                             .font(.caption)
                             .accessibilityIdentifier("online.failure.upgrade")
                     }
@@ -340,7 +340,7 @@ struct AIIncludedStatusView: View {
                 Text("Checking sends only a credit pack's signed App Store transaction (Apple's proof of the purchase, with this Mac's random AI account number) to the AI service — nothing from your cases.")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("No AI plan is active for this Apple account. AI Included (2,000 credits a month) and AI Pro (6,000 a month; 5,400 on the yearly plan) need no AI account of your own; or pay as you go with credit packs and no subscription; on Workbench you can also pick Claude (Anthropic) above and use your own Anthropic key.")
+                Text("No AI plan is active for this Apple account. AI Included (2,000 credits a month), AI Pro (6,000 a month; 5,400 on the yearly plan) and Highest Precision (15,000 a month; 13,500 on the yearly plan; every answer checked by a second AI reading) need no AI account of your own; or pay as you go with credit packs and no subscription; on Workbench you can also pick Claude (Anthropic) above and use your own Anthropic key.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     if AIRegion.sellsAIProducts {

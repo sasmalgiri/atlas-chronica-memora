@@ -193,7 +193,9 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
     /// always previewed (the preview lists every image and says images cannot be masked).
     /// The person chose this file explicitly; it has no ledger record yet, so there is no source
     /// clearance to check — the choice and the consent are the authority.
-    public func readPageImages(_ images: [OutboundImage], fileName: String) async throws -> String {
+    /// Deep-dive fix (2026-12-02): `clearance` (the case reading's own, bound to the case) makes the send one of the case's —
+    /// re-cleared like any case send, and covered by the case permission when `CaseReadPermittedSet.current` is that case's.
+    public func readPageImages(_ images: [OutboundImage], fileName: String, clearance: CloudSourceClearance? = nil) async throws -> String {
         try await requireAvailable("readPageImages")
         let s = seams.settings()
         if let why = OnlineDocumentEligibility.refusal(kind: s.kind, confirmedTermsVersion: s.confirmedDocumentTerms) {
@@ -204,7 +206,8 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
         let prompt = """
         These are page images of “\(fileName)” (scanned or photographed pages, or pages whose text on-device recognition read poorly). Transcribe every page verbatim, in reading order. Start each page with a line “=== \(images.count == 1 ? images[0].label : "page N") ===” using the page labels given in order: \(images.map(\.label).joined(separator: ", ")). Keep the original language, spelling, numbers and line breaks of tables. Mark anything you cannot read as [illegible] and handwriting you are unsure of as [uncertain: …]. Do not summarise, correct, translate, explain or add anything.
         """
-        return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 8_000), carriesDocuments: true, images: images)
+        return try await send(prompt: prompt, options: GenerationOptions(maxTokens: 8_000, sourceClearance: clearance), carriesDocuments: true,
+                              images: images, imagesCoveredByCase: clearance != nil)
     }
 
     /// A11 — transcribe a recording with speaker labels and timecodes (AI Included or AI Pro). A document
@@ -234,16 +237,17 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
     public static func caseMarker(_ caseID: UUID) -> String { "case \(caseID.uuidString)" }
 
     private func send(prompt: String, options: GenerationOptions, carriesDocuments: Bool,
-                      images: [OutboundImage] = []) async throws -> String {
+                      images: [OutboundImage] = [], imagesCoveredByCase: Bool = false) async throws -> String {
         // LN1 — a question-only send made while asking in a case (no clearance) carries that case's marker too.
         let scope = options.sourceClearance?.binding.map { Self.caseMarker($0.scopeID) } ?? CaseSendScope.caseID.map(Self.caseMarker)
         return try await Self.$logScope.withValue(scope) {
-            try await sendInScope(prompt: prompt, options: options, carriesDocuments: carriesDocuments, images: images)
+            try await sendInScope(prompt: prompt, options: options, carriesDocuments: carriesDocuments, images: images,
+                                  imagesCoveredByCase: imagesCoveredByCase)
         }
     }
 
     private func sendInScope(prompt: String, options: GenerationOptions, carriesDocuments: Bool,
-                             images: [OutboundImage]) async throws -> String {
+                             images: [OutboundImage], imagesCoveredByCase: Bool = false) async throws -> String {
         let settings = seams.settings()
         let kind = settings.kind
         let model = settings.model
@@ -324,7 +328,10 @@ public actor OnlineCloudProvider: @preconcurrency ModelProvider {
         //    the documents the person allowed for that case (CaseReadPermittedSet, checked against the
         //    stored permission here) is covered by that permission — no second preview. Anything else —
         //    a document outside the permitted set, images, no case — is previewed as always.
-        let coveredByCase = images.isEmpty && Self.coveredByCasePermission(
+        // Deep-dive fix (2026-12-02): the case's page images (the background page reading) are covered by the case permission
+        // too — its sheet says page images are sent and cannot be masked — but only with the case clearance and permitted set;
+        // any other image send is previewed as always.
+        let coveredByCase = (images.isEmpty || imagesCoveredByCase) && Self.coveredByCasePermission(
             CaseReadPermittedSet.current, clearance: options.sourceClearance, carriesDocuments: carriesDocuments,
             granted: seams.casePermission)
         // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. A send from an import the person allowed

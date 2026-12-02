@@ -1680,7 +1680,7 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// back a number the AI did not take from them.
     static func derivedArithmetic(_ conclusion: String, claims: [VerifiedClaim], arithmetic: [String], passages: [Passage] = []) -> [String] {
         let p = preparedConclusion(conclusion, claims: claims, arithmetic: arithmetic, passages: passages)
-        guard p.failure == nil else { return [] }
+        guard p.failure == nil, !mixesCurrencies(conclusion) else { return [] }
         let c = values(in: p.text, role: .claim), q = values(in: p.support)
         func usable(_ x: Double) -> Bool {
             x.isFinite && abs(x) >= 1 && !(x == x.rounded() && (1900...2099).contains(Int(x)))
@@ -1753,6 +1753,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// no total. The largest is the whole; when the others add up to within 15 % of it, the app shows their exact sum and the
     /// exact difference ("22,500 + 8,500 = 31,000; 32,180.91 − 31,000 = 1,180.91"). Nothing is shown when a total of those
     /// parts is already written, the parts are not close to the whole, or the question does not ask for it.
+    /// Deep-dive fix (2026-12-02): the text names amounts in two or more different currencies (codes or clear symbols).
+    static func mixesCurrencies(_ text: String) -> Bool {
+        Set(CaseAgent.amounts(in: text).compactMap(\.currency)).count > 1
+    }
+
     static func partsAgainstWhole(question: String, conclusion: String, claims: [VerifiedClaim], known: [String]) -> [String] {
         let asks = #"(?i)\b(total|in all|altogether|add(?:s|ed)?\s+up|sum|combined|match(?:es)?|agree|compare[sd]?|equal|short(?:fall)?|less than|more than|exceed|paid back|repa(?:id|y)|refund(?:ed)?|returned)\b"#
         guard question.range(of: asks, options: .regularExpression) != nil else { return [] }
@@ -1761,6 +1766,8 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         // day and days with dollars in six answers).
         let noTotal = #"(?i)\b(?:no|not|never|without)\b[^.;]{0,60}?\b(?:total|sum|add(?:s|ed)?\s+(?:\w+\s+)?up|combined|aggregate)\b"#
         guard conclusion.range(of: noTotal, options: .regularExpression) != nil else { return [] }
+        // Deep-dive fix (2026-12-02): figures in different currencies are never added together.
+        guard !mixesCurrencies(conclusion) else { return [] }
         let quoted = values(in: claims.map(\.quote).joined(separator: "\n"))
         let backed = quoted.money.union(quoted.numbers)
         // Account and reference numbers ("account 902314", "VQ-REL-01") are labels, never amounts.
