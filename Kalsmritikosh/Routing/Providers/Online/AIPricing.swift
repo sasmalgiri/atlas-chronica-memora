@@ -135,9 +135,15 @@ public nonisolated enum AIPricing {
     }
 
     /// Characters as the relay counts them (estimateMessagesInput): the system prompt — or the two
-    /// characters `""` when there is none — and every text block, in UTF-16 units.
+    /// characters `""` when there is none — and every text block, in weighted UTF-16 units.
     public static func relayCharacters(system: String?, texts: [String]) -> Int {
-        (system?.utf16.count ?? 2) + texts.reduce(0) { $0 + $1.utf16.count }
+        (system.map(weightedCharacters) ?? 2) + texts.reduce(0) { $0 + weightedCharacters($1) }
+    }
+
+    /// Second review (2026-12-02) — mirror of the relay's weightedLength: other scripts cost more tokens per character,
+    /// so each UTF-16 unit counts ASCII 1, up to U+07FF 2, the Indic scripts U+0900–U+0DFF 6, anything else 3.
+    public static func weightedCharacters(_ s: String) -> Int {
+        s.utf16.reduce(0) { n, c in n + (c < 0x80 ? 1 : c < 0x800 ? 2 : (c >= 0x900 && c <= 0xDFF) ? 6 : 3) }
     }
 
     /// What the relay will RESERVE for a request of `inputCharacters` (the estimator above, every token

@@ -65,7 +65,7 @@ struct CaseReadBudgetTests {
         #expect(AIPricing.relayReservation(inputCharacters: 1, maxOutputTokens: 1_024, cacheWrite5m: true) == 3)
         // The case reader sizes text with it (UTF-8 bytes ≥ the relay's UTF-16 count).
         #expect(CaseReader.estimatedTokens(["abc", "défg"]) == AIPricing.maxTokensForText(characters: 3 + 5))
-        #expect(AIPricing.relayCharacters(system: nil, texts: ["défg"]) == 2 + 4)
+        #expect(AIPricing.relayCharacters(system: nil, texts: ["défg"]) == 2 + 5)   // é counts 2 (second review 2026-12-02)
     }
 
     @Test("Near the limit: the largest case the app reads whole on each plan fits the relay's size limit and the plan's read ceiling, with margin; one step beyond the credit ceiling does not")

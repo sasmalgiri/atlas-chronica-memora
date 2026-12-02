@@ -15,7 +15,7 @@
 
 import {
   AI_BLOCKED_REQUEST_COUNTRIES, AI_BLOCKED_STOREFRONTS, PAYG, PAYG_DAILY_CREDITS, PAYG_PLAN, SANDBOX_DAILY_CREDITS, tokenAccount, LARGE_READ_MAX_INPUT_CHARS, MAX_INPUT_CHARS, MAX_OUTPUT_TOKENS, PLANS, REFUSALS, SELL_STOP_SHARE,
-  TOPUP_CREDITS, accountToken, allowancePeriod, anthropicCost, creditsFor, dayKey, grantedTier, higherTier, maxInputTokens,
+  TOPUP_CREDITS, accountToken, allowancePeriod, anthropicCost, creditsFor, dayKey, grantedTier, higherTier, maxInputTokens, weightedLength,
   monthKey, monthlyAllowance, ratesFor, refundSplit, reservationRates, effortFor, DEFAULT_ANTHROPIC_MODEL, sellable, statusFor, tokenCost, usd, validTopUp, worstCaseCost, YEARLY_PRODUCTS,
   type AnthropicUsage, type CacheUse, type Micro, type PlanPolicy, type Refusal, type Tier,
 } from "./policy.ts";
@@ -223,17 +223,17 @@ export const FORWARDED_BLOCK_TYPES: readonly string[] = ["text", "image"];
 /** Input size of a Messages request: text characters, images counted at their token ceiling, and the
  *  dearest cache write it asks for. `unsupported` names a content block type that is not forwarded. */
 export function estimateMessagesInput(body: { system?: unknown; messages?: unknown[] }): { chars: number; images: number; cache: CacheUse; unsupported?: string } {
-  let chars = typeof body.system === "string" ? body.system.length : JSON.stringify(body.system ?? "").length;
+  let chars = weightedLength(typeof body.system === "string" ? body.system : JSON.stringify(body.system ?? ""));
   let images = 0;
   let unsupported: string | undefined;
   for (const m of body.messages ?? []) {
     const content = (m as { content?: unknown }).content;
-    if (typeof content === "string") { chars += content.length; continue; }
+    if (typeof content === "string") { chars += weightedLength(content); continue; }
     if (!Array.isArray(content)) { unsupported ??= "content"; continue; }
     for (const block of content as { type?: unknown; text?: string }[]) {
       const type = typeof block?.type === "string" ? block.type : "";
       if (!FORWARDED_BLOCK_TYPES.includes(type)) { unsupported ??= type || "untyped"; continue; }
-      if (type === "text") chars += (block.text ?? "").length;
+      if (type === "text") chars += weightedLength(block.text ?? "");
       else images += 1;
     }
   }
@@ -258,20 +258,32 @@ async function metered(a: Account, provider: Provider, worstMicro: Micro, ceilin
     if (held.reason === "daily") return refuse(a.packsOnly ? REFUSALS.dailyLimitPacks(a.dailyLimit) : REFUSALS.dailyLimit(a.dailyLimit));
     return refuse(a.packsOnly ? REFUSALS.creditsUsedPacks(reserved, held.balance) : REFUSALS.creditsUsed(reserved, held.balance));
   }
+  // Second review (2026-12-02): the reservation is written down while the provider answers, so a request the Worker
+  // runtime ends before it settles (a long reply after the app disconnected) is not left charged: the daily job gives
+  // such a hold back after LIVE_HOLD_MS (settleStaleBatches). Exactly one of the two settles it (claimBatch).
+  const holdId = `live:${provider}:${crypto.randomUUID()}`;
+  await d.store.holdBatch({ batchId: holdId, sub: a.sub, period: a.period.key, day: a.day, month, worstMicro, reserved,
+                            fromAllowance: held.fromAllowance, fromTopUps: held.fromTopUps, model: provider, createdAt: d.now().getTime() });
   let out: { status: number; text: string; cost: Micro | null; requested?: string; served?: string };
   try { out = await call(); } catch {
     // The provider did not answer (the request may have reached it): every reserved credit is given back.
-    await d.store.adjustSpend(month, provider, -worstMicro);
-    await d.store.releaseCredits(a.sub, a.period.key, a.day, held.fromAllowance, held.fromTopUps);
+    if (await d.store.claimBatch(holdId)) {
+      await d.store.adjustSpend(month, provider, -worstMicro);
+      await d.store.releaseCredits(a.sub, a.period.key, a.day, held.fromAllowance, held.fromTopUps);
+    }
     return refuse(REFUSALS.providerUnavailable());
   }
   const ok = out.status >= 200 && out.status < 300;
   const actualMicro = ok ? (out.cost ?? worstMicro) : 0;
   // The subscriber is never charged more than was reserved; the cap counts the real cost.
-  const charged = ok ? Math.min(reserved, creditsFor(actualMicro)) : 0;
-  await d.store.adjustSpend(month, provider, actualMicro - worstMicro);
-  const back = refundSplit(held.fromAllowance, held.fromTopUps, charged);
-  await d.store.releaseCredits(a.sub, a.period.key, a.day, back.allowance, back.topUps);
+  let charged = ok ? Math.min(reserved, creditsFor(actualMicro)) : 0;
+  if (await d.store.claimBatch(holdId)) {
+    await d.store.adjustSpend(month, provider, actualMicro - worstMicro);
+    const back = refundSplit(held.fromAllowance, held.fromTopUps, charged);
+    await d.store.releaseCredits(a.sub, a.period.key, a.day, back.allowance, back.topUps);
+  } else {
+    charged = 0;   // the daily job already gave this reservation back: nothing is charged
+  }
   // ALCOA ALC-08 (owner 2026-11-24): every reply is labelled with the model the relay asked for and the model Anthropic
   // says answered; a server-side fallback is said (fallback: true), never silent. The app logs both and shows a fallback.
   const label = out.requested
@@ -370,6 +382,8 @@ const ANTHROPIC_HEADERS = (env: Env) => ({ "content-type": "application/json", "
 const BATCH_ID = /^[A-Za-z0-9_-]{1,128}$/;
 /** A hold older than this is settled by the daily job (batches end within 24 hours). */
 const STALE_BATCH_MS = 2 * 86_400_000;
+/** Second review (2026-12-02): a live request's hold older than this was never settled (the Worker ended first). */
+export const LIVE_HOLD_MS = 3_600_000;
 
 async function batchCreate(req: Request, a: Account, env: Env, d: Deps): Promise<Response> {
   const large = req.headers.get(LARGE_READ_HEADER) === "confirmed";
@@ -468,7 +482,15 @@ async function batchResult(req: Request, a: Account, env: Env, d: Deps): Promise
 
 /** The daily job: holds nobody fetched for two days are settled (charged as answered, or given back). */
 export async function settleStaleBatches(env: Env, d: Deps): Promise<void> {
-  for (const h of await d.store.staleBatches(d.now().getTime() - STALE_BATCH_MS)) {
+  const now = d.now().getTime();
+  for (const h of await d.store.staleBatches(now - LIVE_HOLD_MS)) {
+    // Second review (2026-12-02): a live request the Worker never settled — its credits go back to the subscriber
+    // (a request that did not finish costs nothing); the month's spend keeps the worst case, as the cost is unknown.
+    if (h.batchId.startsWith("live:")) {
+      if (await d.store.claimBatch(h.batchId)) await d.store.releaseCredits(h.sub, h.period, h.day, h.fromAllowance, h.fromTopUps);
+      continue;
+    }
+    if (h.createdAt >= now - STALE_BATCH_MS) continue;
     try {
       const outcome = await batchOutcome(h, env, d);
       if (outcome === null) continue;

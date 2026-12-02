@@ -126,7 +126,8 @@ public nonisolated struct CaseReader: Sendable {
     /// .maxTokensForText — 3 characters a token + 64, mirror of relay/src/policy.ts), applied to UTF-8
     /// bytes, which are never fewer than the relay's UTF-16 count — so the app never under-estimates.
     public static func estimatedTokens(_ texts: [String]) -> Int {
-        AIPricing.maxTokensForText(characters: texts.reduce(0) { $0 + $1.utf8.count })
+        // Second review (2026-12-02): counted as the relay counts (weighted per script; never below the UTF-8 bytes).
+        AIPricing.maxTokensForText(characters: texts.reduce(0) { $0 + AIPricing.weightedCharacters($1) })
     }
 
     /// The task after the prefix: one question, the claim rules, the reply form.

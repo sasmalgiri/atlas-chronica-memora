@@ -201,6 +201,20 @@ export const TOKEN_OVERHEAD = 64;
 /** Claude bills an image at most ~1,600 tokens after its own resizing; counted at that ceiling. */
 export const IMAGE_TOKENS = 1_600;
 
+/** Second review (2026-12-02): text in other scripts costs more tokens per character than English — counted at a
+ *  weight per UTF-16 unit so a Hindi, Bengali or Chinese request is reserved (and size-limited) for what it may cost,
+ *  instead of the publisher paying the difference. ASCII 1; up to U+07FF (accented Latin, Greek, Cyrillic, Hebrew,
+ *  Arabic) 2; the Indic scripts U+0900–U+0DFF 6; everything else (CJK, Thai, symbols, each half of an emoji) 3.
+ *  The app counts the same way (AIPricing.weightedCharacters). */
+export function weightedLength(s: string): number {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    n += c < 0x80 ? 1 : c < 0x800 ? 2 : c >= 0x900 && c <= 0xdff ? 6 : 3;
+  }
+  return n;
+}
+
 /** Tokens a text is at most worth, conservatively. */
 export function maxTokensForText(chars: number): number {
   return Math.ceil(chars / CHARS_PER_TOKEN) + TOKEN_OVERHEAD;
@@ -275,8 +289,15 @@ export function dayKey(now: Date): string {
 /** New buyers are not offered AI plans, and new reservations are refused, once this share is spent. */
 export const SELL_STOP_SHARE = 0.9;
 
-export function sellable(spent: Micro, cap: Micro): boolean {
-  return spent < Math.floor(cap * SELL_STOP_SHARE);
+/** Second review (2026-12-02): the dearest single reservation any plan can make — Highest Precision's whole-case read
+ *  (its caseReadCredits at US$0.01 a credit). */
+export const LARGEST_RESERVATION: Micro = Math.max(...Object.values(PLANS).map((p) => p.caseReadCredits)) * CREDIT_MICRO;
+
+/** Whether AI plans may be sold now. Second review (2026-12-02): only while the month's remaining capacity (up to the
+ *  90 % stop) still fits the largest read a plan includes — a plan is never sold that the service could not serve
+ *  (a tiny GLOBAL_CAP_USD refused every whole-case read while the plans stayed on sale). */
+export function sellable(spent: Micro, cap: Micro, largest: Micro = LARGEST_RESERVATION): boolean {
+  return spent + largest <= Math.floor(cap * SELL_STOP_SHARE);
 }
 
 // MARK: - Settlement

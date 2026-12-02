@@ -204,7 +204,11 @@ export class D1Store implements Store {
     //    Pay as you go has none (allowance 0): no allowance row is written for it.
     if (allowance > 0) await this.q("INSERT OR IGNORE INTO allowance (sub, period, used) VALUES (?1, ?2, 0)", sub, period).run();
     let fromAllowance = 0;
-    for (let attempt = 0; attempt < 5 && allowance > 0; attempt++) {
+    // Second review (2026-12-02): the whole request from the allowance in ONE conditional update when it fits — busy
+    // moments no longer push a charge onto bought packs; the optimistic split below is only for the allowance's last part.
+    if (allowance > 0 && (await this.q("UPDATE allowance SET used = used + ?3 WHERE sub = ?1 AND period = ?2 AND used + ?3 <= ?4",
+                                       sub, period, credits, allowance).run()).meta.changes === 1) fromAllowance = credits;
+    for (let attempt = 0; attempt < 10 && allowance > 0 && fromAllowance === 0; attempt++) {
       const used = (await this.q("SELECT used FROM allowance WHERE sub = ?1 AND period = ?2", sub, period).first<{ used: number }>())?.used ?? 0;
       const take = Math.min(credits, Math.max(0, allowance - used));
       if (take === 0) break;
@@ -254,9 +258,12 @@ export class D1Store implements Store {
     const rows = (first[4]?.results ?? []) as { transaction_id: string; remaining: number }[];
     // The allowance: take what is left of it (optimistic; retried statement by statement when another request moved it).
     let fromAllowance = 0;
-    if (allowance > 0) {
+    if (allowance > 0 && used + credits <= allowance && (await this.q("UPDATE allowance SET used = used + ?3 WHERE sub = ?1 AND period = ?2 AND used + ?3 <= ?4",
+                                                                      sub, period, credits, allowance).run()).meta.changes === 1) {
+      fromAllowance = credits;   // second review (2026-12-02): the whole request in one conditional update
+    } else if (allowance > 0) {
       let seen = used;
-      for (let attempt = 0; attempt < 5; attempt++) {
+      for (let attempt = 0; attempt < 10; attempt++) {
         const take = Math.min(credits, Math.max(0, allowance - seen));
         if (take === 0) break;
         const u = await this.q("UPDATE allowance SET used = used + ?3 WHERE sub = ?1 AND period = ?2 AND used = ?4", sub, period, take, seen).run();

@@ -1,7 +1,7 @@
 // AI relay tests — Node's built-in runner, a fake Apple and fake providers. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appleNotification, handle, publicSellable, purgeOld, type Env, type Deps } from "../src/index.ts";
+import { LIVE_HOLD_MS, appleNotification, estimateMessagesInput, handle, publicSellable, purgeOld, settleStaleBatches, type Env, type Deps } from "../src/index.ts";
 import { MemoryStore } from "../src/store.ts";
 import { readFileSync } from "node:fs";
 import { APPLE_ROOT_CA_G3, GRACE_TOLERANCE_MS, LEGACY_SUBSCRIPTION_HEADER, SIGNED_TRANSACTION_HEADER, VERIFY_TTL_MS, VerificationCache,
@@ -9,7 +9,7 @@ import { APPLE_ROOT_CA_G3, GRACE_TOLERANCE_MS, LEGACY_SUBSCRIPTION_HEADER, SIGNE
 import {
   ANTHROPIC_RATES, APPLE_STATUS, DEFAULT_ANTHROPIC_MODEL, FALLBACK_MODELS, dearestRates, ratesFor, reservationRates, CHARS_PER_TOKEN, IMAGE_TOKENS, LARGE_READ_MAX_INPUT_CHARS, MAX_OUTPUT_TOKENS, PLANS, PRODUCTS,
   TOKEN_OVERHEAD, accountToken, allowancePeriod, anthropicCost, creditsFor, dayKey, grantedTier, maxInputTokens, maxTokensForText,
-  monthKey, monthlyAllowance, refundSplit, sellable, usd, worstCaseCost, SANDBOX_DAILY_CREDITS,
+  monthKey, monthlyAllowance, refundSplit, sellable, usd, weightedLength, worstCaseCost, SANDBOX_DAILY_CREDITS,
 } from "../src/policy.ts";
 
 const NOW = new Date("2026-11-15T10:00:00Z");
@@ -234,8 +234,12 @@ test("the global cap is never exceeded under 40 concurrent requests; refusals co
   assert.ok(await s.store.spent(monthKey(NOW), "anthropic") <= usd(5));
   assert.equal((await s.store.balance(SUB, period(w), dayKey(NOW))).allowanceUsed, ok * 1, "paused requests were charged nothing");
   // 90 %: no new reservation, AI plans not sold.
-  assert.equal(sellable(usd(17), usd(20)), true);
-  assert.equal(sellable(usd(18), usd(20)), false);
+  assert.equal(sellable(usd(17), usd(20), usd(1)), true);
+  assert.equal(sellable(usd(18), usd(20), usd(1)), false);
+  // Second review (2026-12-02): plans stay on sale only while the largest read a plan includes still fits.
+  assert.equal(sellable(usd(30), usd(100)), true);
+  assert.equal(sellable(usd(31), usd(100)), false);
+  assert.equal(sellable(0, usd(20)), false, "a cap below the largest case read sells nothing");
   const t = await setup(world());
   t.store.spend.set(`${monthKey(NOW)}|anthropic`, usd(18));
   assert.equal(((await (await publicSellable(t.env, t.deps)).json()) as { sellable: boolean }).sellable, false);
@@ -891,4 +895,44 @@ test("pay as you go: retention never deletes a pack account's credits; a pack fr
   const b = await setup(paygWorld({ "3000000000000007": { productId: PRODUCTS.credits500, purchaseDate: NOW.getTime(), appAccountToken: TOKEN, storefront: "CHN" } as Pack }));
   assert.equal((await handle(post("/v1/topup", { transactionId: "3000000000000007" }, {}, cred), b.env, b.deps)).status, 451);
   assert.equal(b.store.topups.size, 0);
+});
+
+// MARK: - Second review (owner 2026-12-02)
+
+test("second review: a request the Worker never settled is given back by the daily job, and only once", async () => {
+  const w = world(); const s = await setup(w);
+  // The provider never answers before the runtime ends the request: simulated by a reply that never comes.
+  const inner = s.deps.fetcher;
+  s.deps.fetcher = (u, i) => u.includes("anthropic") ? new Promise<Response>(() => {}) : inner(u, i);
+  void handle(ask(question), s.env, s.deps);
+  for (let i = 0; i < 50 && s.store.batches.size === 0; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(s.store.batches.size, 1, "the reservation is written down while the provider answers");
+  const held = (await s.store.balance(SUB, period(w), dayKey(NOW))).allowanceUsed;
+  assert.ok(held > 0);
+  // Not yet stale: kept.
+  await settleStaleBatches(s.env, s.deps);
+  assert.equal(s.store.batches.size, 1);
+  // An hour later the daily job gives every reserved credit back.
+  w.now = new Date(NOW.getTime() + LIVE_HOLD_MS + 1);
+  await settleStaleBatches(s.env, s.deps);
+  assert.equal(s.store.batches.size, 0);
+  assert.equal((await s.store.balance(SUB, period(w), dayKey(NOW))).allowanceUsed, 0, "a request that never finished costs nothing");
+  await settleStaleBatches(s.env, s.deps);
+  assert.equal((await s.store.balance(SUB, period(w), dayKey(NOW))).allowanceUsed, 0, "given back once");
+});
+
+test("second review: a settled request leaves no hold behind", async () => {
+  const w = world(); const s = await setup(w);
+  assert.equal((await handle(ask(question), s.env, s.deps)).status, 200);
+  assert.equal(s.store.batches.size, 0);
+});
+
+test("second review: text in other scripts is counted at its weight — never reserved below what it may cost", () => {
+  assert.equal(weightedLength("abc"), 3);
+  assert.equal(weightedLength("é"), 2);
+  assert.equal(weightedLength("कागज़"), 5 * 6, "Devanagari: 6 per unit");
+  assert.equal(weightedLength("合同"), 2 * 3, "CJK: 3 per unit");
+  const english = estimateMessagesInput({ system: "", messages: [{ role: "user", content: "paid" }] }).chars;
+  const hindi = estimateMessagesInput({ system: "", messages: [{ role: "user", content: "भुगतान" }] }).chars;
+  assert.ok(hindi > english * 4, `${hindi} vs ${english}`);
 });
