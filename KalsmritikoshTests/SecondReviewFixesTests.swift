@@ -49,6 +49,25 @@ struct SecondReviewFixesTests {
         #expect(AIPageReadingPlan.attaching(byPage, to: "Own") == "Own\n\n" + AIPageReadingPlan.heading(page: 1) + "\nInvoice 7741")
     }
 
+    @Test("Context check: two questions send byte-identical standing rules (cached); only the question part differs")
+    func standingRulesCached() {
+        func split(_ s: String) -> (String, String) {
+            let parts = s.components(separatedBy: CaseReader.standingRulesEnd)
+            return (parts.first ?? "", parts.count > 1 ? parts[1] : "")
+        }
+        for agent in [true, false] {
+            let a = CaseReader.partSuffix("Who signed the lease?", related: [2], toolsAllowed: true, toolResults: nil, agent: agent)
+            let b = CaseReader.partSuffix("How much was paid in March?", related: [], toolsAllowed: true, toolResults: "r1", agent: agent,
+                                          notes: ["- Acme: in $5"])
+            #expect(split(a).0 == split(b).0, "the standing part never depends on the question")
+            #expect(!split(a).0.contains("Who signed") && split(a).1.contains("Who signed the lease?"))
+            #expect(split(b).1.contains("r1") && split(b).1.contains("Acme"))
+        }
+        let content = OnlineRequestBuilder.caseReadContent(prefix: ["case"], suffix: CaseReader.questionSuffix("When?"), ttl: .oneHour)
+        #expect(content.count == 3 && content[1]["cache_control"] != nil && content[2]["cache_control"] == nil)
+        #expect((content[2]["text"] as? String)?.contains("When?") == true)
+    }
+
     static func rec(_ amount: String, _ from: String, _ to: String, _ date: String, ref: String? = nil, quote: String, doc: UUID) -> CaseAIRecord {
         CaseAIRecord(kind: .fact, text: "\(from) → \(to): \(amount) (transfer)" + (ref.map { ", ref \($0)" } ?? ""), entityType: CaseAIRecord.moneyType, role: "transfer",
                      dateText: date, from: from, to: to, relation: amount, quote: quote, document: doc, origin: "picture")

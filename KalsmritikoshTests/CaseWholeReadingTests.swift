@@ -374,10 +374,14 @@ struct CaseWholeReadingTests {
         let body = try #require(bodies.all.first)
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         let content = try #require(((json["messages"] as? [[String: Any]])?.first)?["content"] as? [[String: Any]])
-        #expect(content.count == 3)
+        // Context check (2026-12-04): the case blocks (breakpoint on the last), the standing rules (a second breakpoint), then
+        // only the question uncached.
+        #expect(content.count == 4)
         #expect((content[1]["cache_control"] as? [String: Any])?["type"] as? String == "ephemeral")
         #expect((content[1]["cache_control"] as? [String: Any])?["ttl"] == nil, "5-minute TTL is the default")
-        #expect(content[2]["cache_control"] == nil && (content[2]["text"] as? String)?.contains("When?") == true)
+        #expect((content[2]["cache_control"] as? [String: Any])?["type"] as? String == "ephemeral")
+        #expect((content[2]["text"] as? String)?.hasPrefix("Rules:") == true && (content[2]["text"] as? String)?.contains("When?") == false)
+        #expect(content[3]["cache_control"] == nil && (content[3]["text"] as? String)?.contains("When?") == true)
         #expect((json["output_config"] as? [String: Any])?["effort"] as? String == "high")
         #expect(json["max_tokens"] as? Int == OnlineRequestBuilder.anthropicMaxTokens(OnlineRequestBuilder.caseReadReplyTokens))
         let log = try await OutboundLogRepository(database: db).recent()

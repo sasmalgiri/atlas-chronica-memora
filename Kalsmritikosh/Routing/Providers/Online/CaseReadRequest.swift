@@ -45,6 +45,16 @@ extension OnlineRequestBuilder {
         for (i, block) in prefix.enumerated() {
             content.append(i == prefix.count - 1 ? cachedBlock(block, ttl: ttl) : ["type": "text", "text": block])
         }
+        // Context check (owner 2026-12-04): the task's standing rules (identical for every question) end at
+        // `CaseReader.standingRulesEnd`; up to and including that line they are a second cached block, so only the question
+        // part after it is paid in full. A task without the marker (analysis, picture, second look) is sent whole, as before.
+        if let r = suffix.range(of: CaseReader.standingRulesEnd) {
+            let lineEnd = suffix[r.upperBound...].firstIndex(of: "\n").map { suffix.index(after: $0) } ?? suffix.endIndex
+            let standing = String(suffix[..<lineEnd]), task = String(suffix[lineEnd...])
+            content.append(cachedBlock(standing, ttl: ttl))
+            if !task.isEmpty { content.append(["type": "text", "text": task]) }
+            return content
+        }
         content.append(["type": "text", "text": suffix])
         return content
     }

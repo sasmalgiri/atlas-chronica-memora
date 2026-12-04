@@ -166,8 +166,15 @@ public nonisolated struct CaseLedgerBriefing: Sendable, Equatable {
             if lines.count > shown.count { out.append("(\(lines.count - shown.count) more not listed here; they are in the documents.)") }
         }
         let records = m.aiRecords.filter { $0.origin == "picture" }
+        // Context check (owner 2026-12-04): records with the same text are ordered by their content (kind of entity, role, date,
+        // quote, document number) before their id, so a picture re-read with the same findings renders byte for byte the same
+        // and the cached prefix is not paid again (fair11: 14 of 57 cases re-wrote their cache over a line order alone).
+        func contentKey(_ r: CaseAIRecord) -> String {
+            [r.text.lowercased(), r.entityType ?? "", r.role ?? "", r.dateText ?? "", r.from ?? "", r.to ?? "", r.relation ?? "",
+             r.quote ?? "", r.document.flatMap { number[$0] }.map(String.init) ?? ""].joined(separator: "\u{1F}")
+        }
         func of(_ k: CaseAIRecord.Kind) -> [CaseAIRecord] {
-            records.filter { $0.kind == k }.sorted { ($0.text.lowercased(), $0.id.uuidString) < ($1.text.lowercased(), $1.id.uuidString) }
+            records.filter { $0.kind == k }.sorted { (contentKey($0), $0.id.uuidString) < (contentKey($1), $1.id.uuidString) }
         }
         let checked = "(found by AI, quote checked)"
         section("People and organisations " + checked, of(.entity).compactMap { r in
@@ -176,7 +183,7 @@ public nonisolated struct CaseLedgerBriefing: Sendable, Equatable {
         })
         func dayKey(_ r: CaseAIRecord) -> (Int, Int, Int, String) {
             let d = VerifiedAnswerComposer.values(in: r.dateText ?? "").dates.first
-            return (d?.year ?? 9_999, d?.month ?? 13, d?.day ?? 32, r.text.lowercased() + r.id.uuidString)
+            return (d?.year ?? 9_999, d?.month ?? 13, d?.day ?? 32, contentKey(r) + r.id.uuidString)
         }
         section("Dated events " + checked, of(.event).sorted { dayKey($0) < dayKey($1) }.compactMap { r in
             guard let t = tag(r.document) else { return nil }

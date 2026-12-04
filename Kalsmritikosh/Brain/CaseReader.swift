@@ -130,12 +130,27 @@ public nonisolated struct CaseReader: Sendable {
         AIPricing.maxTokensForText(characters: texts.reduce(0) { $0 + AIPricing.weightedCharacters($1) })
     }
 
-    /// The task after the prefix: one question, the claim rules, the reply form.
-    public static func questionSuffix(_ question: String) -> String {
-        """
-        Task: answer the investigator's question ONLY from the case's documents above.
-        Question: \(question)
+    /// Context check (owner 2026-12-04, "check if it consumes more context without any reason"): the standing rules are the
+    /// same for every question of every case (about 2,000 tokens), so they come FIRST and end at `standingRulesEnd`; the
+    /// request builder sends everything up to that marker as its own cached block (`OnlineRequestBuilder.caseReadContent`)
+    /// and only the question part after it is paid in full. Before, the rules followed the question and were never cached.
+    public static let standingRulesEnd = "=== End of the standing rules — the task follows ==="
 
+    /// The task after the prefix: the standing rules and reply form (cached), then the question.
+    public static func questionSuffix(_ question: String) -> String {
+        questionRules + "\n" + standingRulesEnd + "\n" + questionTask(question)
+    }
+
+    /// The question itself, after the standing rules.
+    public static func questionTask(_ question: String) -> String {
+        """
+        Task: answer the investigator's question ONLY from the case's documents above, following the standing rules.
+        Question: \(question)
+        """
+    }
+
+    /// The claim rules and the reply form — identical for every question.
+    public static let questionRules: String = """
         Rules:
         - Use only these documents. Never use outside knowledge. Never guess or infer what they do not state.
         - Answer in claims. Each claim has "text" (one short sentence), "quote" (a span copied EXACTLY, character for character, from ONE document) and "passage" (that document's number N).
@@ -151,11 +166,10 @@ public nonisolated struct CaseReader: Sendable {
         - "answer": a short answer composed only of the claims.
         - "conclusion": your own conclusion in one or two sentences, in your words, answering the question directly (for example "No — paid once; the second debit settles a different invoice", or "Not established — the documents give no net figure"). It must follow from your claims; every date, amount and number in it must be in a claim's quote or in a result of the app's exact tools (sum, compare, compare_dates, resolve_date). It is shown first, labelled as the AI's conclusion, and only when your claims check out.
         - A relative date in a document ("yesterday", "today", "Friday", "last week") is resolved with the resolve_date tool against that document's own date (shown in its [Document N] line); never compute it yourself.
-        - "answers_question": the question your reply answers, copied word for word from "Question:" above. The app compares it with the question asked; a reply for any other question is not shown as the answer.
+        - "answers_question": the question your reply answers, copied word for word from "Question:" in the task. The app compares it with the question asked; a reply for any other question is not shown as the answer.
         - If the documents do not state the answer, reply {"status": "not_stated", "answers_question": "...", "claims": [...], "answer": ""} where "claims" are the nearest statements the documents DO make about what was asked (same claim rules; for example the hearing that was scheduled, the figure that is given, the person who is named), or [] when there are none. They are shown as context under "the documents don't say", never as the answer. Do not infer the answer from them.
         Reply with JSON only: {"status": "answered", "answers_question": "...", "conclusion": "...", "claims": [{"text": "...", "quote": "...", "passage": 1, "about": "..."}], "answer": "..."}
         """
-    }
 
     // MARK: - Deciding what is shown
 

@@ -106,25 +106,16 @@ extension CaseReader {
     /// documents the app's own search found most related (a hint, never a limit).
     public static func partSuffix(_ question: String, related: [Int], toolsAllowed: Bool, toolResults: String?, agent: Bool = false,
                                   notes: [String] = []) -> String {
-        var s = questionSuffix(question)
-        if !related.isEmpty {
-            s += "\nThe app's own search found these documents most related to the question: " + related.prefix(12).map { "Document \($0)" }.joined(separator: ", ") + ". Read every document all the same."
-        }
-        // Accuracy F2 (FAIR3 root cause, 2026-11-25): question-specific exact work from the app (each named party's money in,
-        // out and kept for a trace / net / kept question) — in the task only, so the cached prefix never changes.
-        if !notes.isEmpty {
-            s += "\n\n" + taskNotesLead + "\n" + notes.joined(separator: "\n")
-        }
-        // AI split AI-44 (owner 2026-11-23): the agent's tools — read, exact arithmetic and quote-checked records.
+        // Context check (owner 2026-12-04): everything the same for every question — the claim rules, the reply form and the
+        // tool guide — comes first, up to `standingRulesEnd`, and is sent as its own cached block; the question, the related
+        // documents, the notes and the tool results follow it. The text is unchanged, only its order.
+        var stable = questionRules
         if agent {
-            if toolsAllowed { s += "\n\n" + CaseAgent.guide(write: true) }
-            else if toolResults != nil { s += "\n\nNo more tool steps are available: answer now with what you have." }
-            if let toolResults, !toolResults.isEmpty { s += "\n\nTool results so far (from the app; quote only from the documents):\n" + toolResults }
-            return s
-        }
-        // Unified path SEARCH-17 (owner 2026-11-22, round 2) — not tested yet: the "shelf" tool is offered too.
-        if toolsAllowed {
-            s += """
+            // AI split AI-44 (owner 2026-11-23): the agent's tools — read, exact arithmetic and quote-checked records.
+            if toolsAllowed { stable += "\n\n" + CaseAgent.guide(write: true) }
+        } else if toolsAllowed {
+            // Unified path SEARCH-17 (owner 2026-11-22, round 2) — not tested yet: the "shelf" tool is offered too.
+            stable += """
 
             Ledger tools: if you need what the app recorded beyond the briefing, instead of answering reply ONLY \
             {"status": "need_tools", "requests": [{"tool": "...", "arg": "..."}]} with at most 4 requests. Tools: \
@@ -134,6 +125,20 @@ extension CaseReader {
             acts; arg = the words; reference only, never evidence: never cite it as a document number). Results come \
             back tagged with document numbers; shelf results are labelled "From your reference shelf".
             """
+        }
+        var s = stable + "\n" + standingRulesEnd + "\n" + questionTask(question)
+        if !related.isEmpty {
+            s += "\nThe app's own search found these documents most related to the question: " + related.prefix(12).map { "Document \($0)" }.joined(separator: ", ") + ". Read every document all the same."
+        }
+        // Accuracy F2 (FAIR3 root cause, 2026-11-25): question-specific exact work from the app (each named party's money in,
+        // out and kept for a trace / net / kept question) — in the task only, so the cached prefix never changes.
+        if !notes.isEmpty {
+            s += "\n\n" + taskNotesLead + "\n" + notes.joined(separator: "\n")
+        }
+        if agent {
+            if !toolsAllowed && toolResults != nil { s += "\n\nNo more tool steps are available: answer now with what you have." }
+            if let toolResults, !toolResults.isEmpty { s += "\n\nTool results so far (from the app; quote only from the documents):\n" + toolResults }
+            return s
         }
         if let toolResults, !toolResults.isEmpty {
             s += "\n\nLedger tool results (from the app; quote only from the documents):\n" + toolResults
