@@ -16,7 +16,7 @@ import ExtensionFoundation
 final class NetworkService: NSObject, KalsmritikoshNetworkProtocol, @unchecked Sendable {
     /// A2 — the publisher's AI Included relay, once deployed. Keep identical to `AIIncludedRelay.host`
     /// (ci/guards/relay-host-match.sh checks the two).
-    static let relayHost = ""
+    static let relayHost = "kals-ai-relay.kalsmritikosh-ai-relay.workers.dev"
     /// Release decisions 2026-11-04: the own key answers with Anthropic only; recordings go to Gemini
     /// through the relay, never from the Mac. Keep identical to `OnlineProviderKind.allowedHosts`.
     static let allowedHosts: Set<String> = Set(["api.anthropic.com", relayHost].filter { !$0.isEmpty })

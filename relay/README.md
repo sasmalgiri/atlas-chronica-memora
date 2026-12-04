@@ -110,7 +110,7 @@ own cap. Settlement runs under `waitUntil`, so it finishes even if the app disco
      budget alert at `GEMINI_BUDGET_USD`).
    - `npx wrangler secret put APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` — App Store
      Connect ▸ Users and Access ▸ Integrations ▸ **In-App Purchase** key (paste the whole .p8 file).
-5. The global cap: `GLOBAL_CAP_USD` in `wrangler.toml` `[vars]` only (default `20` for App Review). To raise it,
+5. The global cap: `GLOBAL_CAP_USD` in `wrangler.toml` `[vars]` only (100 at deployment, 2026-12-04; it must stay at least about 70, or no AI plan is sellable — plans are sold only while the largest included read, US$60, still fits under the 90 % stop). To raise it,
    edit it and `npm run deploy` — before releasing the app to the public. Do not also create a secret with the
    same name (Cloudflare does not allow a var and a secret with one name).
 6. `npm run deploy` — note the printed address (`https://kals-ai-relay.<you>.workers.dev`) and give

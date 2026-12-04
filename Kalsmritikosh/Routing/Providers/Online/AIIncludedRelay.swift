@@ -20,7 +20,7 @@ import CryptoKit
 public nonisolated enum AIIncludedRelay {
     /// The relay's host, set once the publisher has deployed it (relay/README.md). Empty = AI Included
     /// is not offered in this build. Keep identical to `KalsmritikoshNetworkHelper.relayHost`.
-    public static let host = ""
+    public static let host = "kals-ai-relay.kalsmritikosh-ai-relay.workers.dev"
     public static var isConfigured: Bool { !activeHost.isEmpty }
 
     /// The host requests go to. DEBUG builds have a UI-walk launch option that pretends a relay is configured so a walk
