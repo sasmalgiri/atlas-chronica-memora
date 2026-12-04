@@ -290,9 +290,19 @@ public nonisolated enum CaseAIUnderstanding {
         guard let a, let b else { return false }
         let ca = Set(VerifiedAnswerComposer.identifiers(in: a).map { $0.token.uppercased() })
         let cb = Set(VerifiedAnswerComposer.identifiers(in: b).map { $0.token.uppercased() })
-        if !ca.isEmpty, !cb.isEmpty { return !ca.isDisjoint(with: cb) }
+        if !ca.isEmpty, !cb.isEmpty {
+            if !ca.isDisjoint(with: cb) { return true }
+            // Live run (2026-12-04, hard-harbor): the bank's "CN-01" and the ledger's "BMC-CN-01" are one credit note — a code
+            // is the same as another written with a prefix ("<prefix>-<code>"), when the shorter code has a digit.
+            return ca.contains { x in cb.contains { y in prefixed(x, y) || prefixed(y, x) } }
+        }
         let na = CaseMoneyLedger.norm(a), nb = CaseMoneyLedger.norm(b)
         return !na.isEmpty && na == nb
+    }
+
+    /// `long` is `short` with a prefix: "BMC-CN-01" ends with "-CN-01". The short code must hold a digit and four characters.
+    static func prefixed(_ long: String, _ short: String) -> Bool {
+        short.count >= 4 && short.contains(where: \.isNumber) && long.count > short.count && long.hasSuffix("-" + short)
     }
 
     /// Accuracy D3 — the time of day a money record carries ("11:42" in its date or quote), or nil.
@@ -464,11 +474,23 @@ public nonisolated enum CaseAIUnderstanding {
             guard let x = a.day, let y = b.day else { return false }
             return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false
         }
+        // Live run (2026-12-04, hard-vantage q1 / hard-harbor q1): a ledger names its OWN account as the payee ("VQ-ESCROW client
+        // account", "6420 Consulting fees") where the banks name the counterparty — one payment then counted twice. Two records
+        // of different documents with the same payer, amount and currency, the same reference code, at most `settlementDays`
+        // apart, are one movement whatever each calls the receiving account.
+        func codedSame(_ a: Entry, _ b: Entry) -> Bool {
+            guard a.value == b.value, a.payer != nil, a.payer == b.payer, hasCode(a.ref), hasCode(b.ref), sameReference(a.ref, b.ref)
+            else { return false }
+            if let x = a.currency, let y = b.currency, x != y { return false }
+            guard a.record.document != nil, a.record.document != b.record.document, let x = a.day, let y = b.day else { return false }
+            return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false
+        }
         func joinsByCode(_ anchors: [Entry], _ e: Entry) -> Bool {
             guard hasCode(e.ref), e.day != nil,
-                  anchors.contains(where: { hasCode($0.ref) && sameReference($0.ref, e.ref) && duplicate($0, e) && $0.record.document != e.record.document })
+                  anchors.contains(where: { hasCode($0.ref) && sameReference($0.ref, e.ref)
+                                            && (duplicate($0, e) || codedSame($0, e)) && $0.record.document != e.record.document })
             else { return false }
-            return anchors.allSatisfy { duplicate($0, e) && $0.record.document != e.record.document || couldBeSame($0, e) }
+            return anchors.allSatisfy { duplicate($0, e) && $0.record.document != e.record.document || couldBeSame($0, e) || codedSame($0, e) }
         }
         var clusters: [[Entry]] = []
         for e in entries {
@@ -485,9 +507,9 @@ public nonisolated enum CaseAIUnderstanding {
             let ax = x.filter { $0.day != nil }, ay = y.filter { $0.day != nil }
             guard !ax.isEmpty, !ay.isEmpty, Set(x.compactMap(\.record.document)).isDisjoint(with: y.compactMap(\.record.document)) else { return false }
             let linked = ax.contains { a in ay.contains { b in
-                duplicate(a, b) && ((hasCode(a.ref) && hasCode(b.ref) && sameReference(a.ref, b.ref)) || (a.day.flatMap { d in b.day.map { DateOrder.sameDay(d, $0) } } ?? false))
+                codedSame(a, b) || duplicate(a, b) && ((hasCode(a.ref) && hasCode(b.ref) && sameReference(a.ref, b.ref)) || (a.day.flatMap { d in b.day.map { DateOrder.sameDay(d, $0) } } ?? false))
             } }
-            return linked && ax.allSatisfy { a in ay.allSatisfy { b in duplicate(a, b) || couldBeSame(a, b) } }
+            return linked && ax.allSatisfy { a in ay.allSatisfy { b in duplicate(a, b) || couldBeSame(a, b) || codedSame(a, b) } }
         }
         var mergedAny = true
         while mergedAny {

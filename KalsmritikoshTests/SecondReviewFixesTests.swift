@@ -49,6 +49,29 @@ struct SecondReviewFixesTests {
         #expect(AIPageReadingPlan.attaching(byPage, to: "Own") == "Own\n\n" + AIPageReadingPlan.heading(page: 1) + "\nInvoice 7741")
     }
 
+    @Test("Live run: a ledger naming its own account as payee is the same coded payment — vantage €500,000 and harbor $60,000 once")
+    func ledgerAccountAsPayee() throws {
+        let ing = UUID(), bank = UUID(), ledger = UUID(), ardmore = UUID()
+        let vantage = [
+            Self.rec("550000.00", "ARDMORE PROJECT SERVICES LTD", "TIDEWELL HOLDINGS BV", "2026-09-08", quote: "TIDEWELL 550000.00", doc: ardmore),
+            Self.rec("€ 500.000,00", "TIDEWELL HOLDINGS B.V.", "HANLEY & MOORE SOLICITORS CLIENT", "01-10-2026", ref: "VQ-TOP-01", quote: "01-10-2026 € 500.000,00 Kenmerk: VQ-TOP-01", doc: ing),
+            Self.rec("500,000.00", "TIDEWELL HOLDINGS BV", "HANLEY & MOORE SOLICITORS CLIENT ACCOUNT", "02/10/2026", ref: "VQ-TOP-01", quote: "02/10/2026 SEPA credit transfer IN TIDEWELL HOLDINGS BV 500,000.00 Ref VQ-TOP-01", doc: bank),
+            Self.rec("500000.00", "Tidewell Holdings BV", "VQ-ESCROW client account", "2026-10-02", ref: "VQ-TOP-01 deposit top-up from purchaser", quote: "VQ-ESCROW,2026-10-02,Receipt,Tidewell Holdings BV,VQ-TOP-01 deposit top-up from purchaser,500000.00", doc: ledger)]
+        let tidewell = try #require(CaseAIUnderstanding.partyFlows(vantage).first { $0.names.contains("TIDEWELL HOLDINGS BV") || $0.names.contains("Tidewell Holdings BV") })
+        #expect(tidewell.outTotals.values.reduce(0, +) == 500_000, "\(tidewell.outTotals)")
+        let b = UUID(), l = UUID()
+        let harbor = [
+            Self.rec("60,000.00", "BLUEWATER MARINE CONSULTING LLC", "Deepline Dredging Inc.", "2026-03-20", ref: "CN-01", quote: "2026-03-20 CN-01 60000.00", doc: b),
+            Self.rec("60000.00", "Bluewater Marine Consulting LLC", "6420 Consulting fees", "2026-03-20", ref: "BMC-CN-01", quote: "2026-03-20,6420 Consulting fees,BMC-CN-01 credit note,60000.00", doc: l)]
+        let bluewater = try #require(CaseAIUnderstanding.partyFlows(harbor).first { $0.names.contains("Bluewater Marine Consulting LLC") || $0.names.contains("BLUEWATER MARINE CONSULTING LLC") })
+        #expect(bluewater.outTotals.values.reduce(0, +) == 60_000, "\(bluewater.outTotals)")
+        // Two payments of the same amount with DIFFERENT codes stay two, whatever the payee wording.
+        let two = [Self.rec("60,000.00", "Bluewater", "Deepline", "2026-03-20", ref: "CN-01", quote: "CN-01 60000", doc: b),
+                   Self.rec("60000.00", "Bluewater", "6420 Consulting fees", "2026-03-21", ref: "CN-02", quote: "CN-02 60000", doc: l)]
+        #expect(try #require(CaseAIUnderstanding.partyFlows(two).first { $0.names.contains("Bluewater") }).outTotals.values.reduce(0, +) == 120_000)
+        #expect(CaseAIUnderstanding.sameReference("BMC-CN-01", "CN-01") && !CaseAIUnderstanding.sameReference("BMC-CN-01", "CN-02"))
+    }
+
     @Test("Context check: two questions send byte-identical standing rules (cached); only the question part differs")
     func standingRulesCached() {
         func split(_ s: String) -> (String, String) {

@@ -101,7 +101,10 @@ public nonisolated enum CaseAgent {
     /// At most this many tool rounds for one part of the case picture.
     public static let pictureRounds = 6
     /// The reply budget of one picture step (many WRITE requests).
-    public static let pictureReplyTokens = 8_000
+    /// Live run (owner 2026-12-04): with 8,000 (+ the 8,000 thinking allowance = 16,000) Opus 5 spent the whole budget thinking
+    /// on a hard case and returned NOTHING, or was cut off mid-JSON — paid for and unusable. 16,000 (+ 8,000 = 24,000, the
+    /// relay's output ceiling) leaves room; only the tokens actually used are charged.
+    public static let pictureReplyTokens = 16_000
     /// At most this many requests answered per round.
     public static let maxRequestsPerRound = 40
 
