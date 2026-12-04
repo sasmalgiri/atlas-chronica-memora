@@ -62,6 +62,15 @@ accepted) ▸ declare no associated developer accounts ▸ submit. Takes effect 
 
 ## 5. Deploy the relay (Cloudflare) and fund the reviewer's usage
 
+> **DONE 2026-12-04** — relay `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev` (D1 `kals-relay`, APAC);
+> `GLOBAL_CAP_USD = "100"` (it must stay ≥ ~70 or no AI plan is sellable; raise to 300 at public launch);
+> secrets set: `ANTHROPIC_API_KEY` (Claude key "kals-relay", **expires 1 April 2027 — renew before then**: new key →
+> `npx wrangler secret put ANTHROPIC_API_KEY` → delete the old key), `APPLE_ISSUER_ID`, `APPLE_KEY_ID` (WBU3F9GAUX),
+> `APPLE_PRIVATE_KEY` (keep the `.p8` backed up offline — Apple will not let it be downloaded again). `GEMINI_API_KEY`
+> **not set** (recording transcription on an AI plan answers with a clear message until it is). Checked: `/v1/sellable` →
+> `{"sellable":true}`; a question with no subscription → 402 `not-subscribed`. Still owner-side: App Store Server
+> Notifications URL (below), Anthropic auto-reload/limit before public launch.
+
 In Terminal, in the repository's `relay/` folder (Node ≥ 23.6 for the tests):
 
 ```
