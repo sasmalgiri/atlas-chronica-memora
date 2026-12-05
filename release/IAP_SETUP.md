@@ -30,8 +30,8 @@ renewal; switching monthly ↔ yearly within a level follows Apple's crossgrade 
 
 | Level | Product ID | Reference name | Duration | US price | India price | Intro offer |
 |---|---|---|---|---|---|---|
-| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.monthly` | Highest Precision — monthly | 1 month | $249.00 (owner proposal 2026-11-30, as in the `.storekit` file) | no override decided — Apple's computed price | none |
-| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.annual` | Highest Precision — yearly | 1 year | **$2,489.99** (same) | no override decided — Apple's computed price | none |
+| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.monthly` | Highest Precision — monthly | 1 month | $249.00 (owner 2026-11-30, confirmed 2026-12-05) | ₹22,999 | none |
+| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.annual` | Highest Precision — yearly | 1 year | **$2,489.99** (same) | ₹2,29,999 | none |
 | 2 | `ecosanskritiinnovation.Kalsmritikosh.aipro.monthly` | AI Pro — monthly | 1 month | $99.00 (see §6.1) | ₹8,999 | none |
 | 2 | `ecosanskritiinnovation.Kalsmritikosh.aipro.annual` | AI Pro — yearly | 1 year | **$989.99** | ₹89,999 | none |
 | 3 | `ecosanskritiinnovation.Kalsmritikosh.ai.monthly` | AI Included — monthly | 1 month | $39.00 (see §6.1) | ₹3,499 | none |
@@ -40,7 +40,7 @@ renewal; switching monthly ↔ yearly within a level follows Apple's crossgrade 
 | 4 | `ecosanskritiinnovation.Kalsmritikosh.edition.annual` | Workbench — yearly | 1 year | $39.99 | ₹1,999 | **Free, 2 weeks** |
 
 Per subscription: **Subscription Prices** ▸ base country United States, enter the US price; let Apple compute other storefronts,
-then **override India** with the ₹ price in the table (every subscription that has one). Apple's storefront prices are what the customer
+then **override India** with the ₹ price in the table (all eight subscriptions; Highest Precision ₹22,999 / ₹2,29,999 follows AI Pro's ratio, owner 2026-12-05). Apple's storefront prices are what the customer
 pays **including GST** in India (Apple collects and remits the tax; your proceeds are net of it and of the commission). **Never
 substitute a different price silently** — if a price point does not exist, stop and decide (§6).
 

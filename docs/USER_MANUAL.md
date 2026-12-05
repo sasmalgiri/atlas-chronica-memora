@@ -715,108 +715,110 @@ Every case-map control added for the smart map, with its purpose and its consequ
 62. “Confirm sent” — Records that the hand-over reached the recipient, and how you know. The request shows as sent; it is never handed over again.
 63. “Confirm not sent” — Records that the hand-over did not go, and how you know. It may be handed over again.
 64. “Add to a revised brief…” — Writes a new version of the case brief with what this accepted result adds to the position. The earlier version stays as it was; the new one is marked for review if the result changes.
-65. “Run the assistant” — Asks the case's AI assistant for the kind of help chosen, over the documents it may read. It asks once for permission to send them; privileged and restricted documents are never sent; what comes back is a proposal for you to accept, reject or defer.
-66. “Add to archive” — Adds a checked photo, recording or video: the original unchanged, and the text you kept beside it. Your corrections are saved as a separate file that says it is a correction; the original is never edited.
-67. “Discard” — Drops an item waiting in Capture. Nothing is added to the archive.
-68. “Start this method” — Starts the method as a draft run in this case. The run is not complete until its steps are recorded and reviewed; the review then shows it to continue.
-69. “Same payment…” — Records that two look-alike money records are one payment, with your reason from the documents. The figures count them once; the decision is kept with your name and the time, and a later decision can change it.
-70. “Two payments…” — Records that two look-alike money records are two separate payments, with your reason. The figures count both; the decision is kept with your name and the time, and a later decision can change it.
-71. “Record the new kind” — Records the kind you chose for the amount, with your reason. A classified record is replaced by a revision of the new kind; the original stays, out of every figure.
-72. “Source document (optional)” — Ties the amount to the case document it comes from, with the page or place in it if you type one. The amount's provenance names that document; without one it is shown as your own entry.
-73. “Give a role…” — Gives a person a role in this case (owner, investigator, reviewer, contributor or viewer). The case becomes a team case and every change is checked against the roles recorded.
-74. “Remove role…” — Removes a person's role, with the reason. It takes effect at once; what they recorded keeps their name.
-75. “Find paths” — Finds how two items of the map connect, following only the link types you choose. It reads the map only; nothing is recorded until you save the pattern.
-76. “Save pattern” — Keeps the pattern under a name in this case. It is saved as a live pattern; running it again reads the case as it is then.
-77. “Add to history set…” — Adds another case to this case's history set, with a purpose and a scope. Nothing is copied: its records are read again each time under today's access.
-78. “Export structured exchange (JSON)…” — Writes this case's questions, people, dated events, their sources and your links as a documented JSON file. It goes through the export checks and is recorded; every item keeps a stable identifier.
-79. “Import structured exchange (JSON)…” — Reads a structured exchange file into this case. New records are added with their origin; records already imported are matched, not duplicated; the receipt lists everything not imported.
-80. “Attach a supplied summary…” — Attaches a summary a person supplied for a document the app could not read. It is shown as supplied, with who supplied it — never as the document's own words.
-81. “New case…” — Starts a case: type the question it is to answer (optional) or a title; the intake details are folded and optional. The case is created with that question as its purpose; on Professional Jobs it also opens for that profession. Add documents and people when you are ready.
-82. “Add documents…” — Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why.
-83. “Mark privileged…” — Marks this document privileged in the protection register, with your name and the reason. From then on a report, package or export that cites it is refused when it is released; the mark is kept with its history.
-84. “Report as PDF or Word…” — Offers the case file report as a PDF or a Word document. Nothing is written until you choose a format and a place.
-85. “Case file report as PDF…” — Writes the case file report as a PDF, with each citation as document and page. It is checked for protected names when it is written, read back and recorded in the case log; a refusal writes nothing.
-86. “Case file report as Word…” — Writes the case file report as a Word document (.docx), with each citation as document and page. It is checked for protected names when it is written, read back and recorded in the case log; it holds no macros or links.
-87. “Show all jobs” — Lists every job: every phase at once, and the jobs this profession's list leaves out (such as CAPA or Data Lab). It changes only what is listed; no job, result or case changes.
-88. “Add as an open question” — Carries a reviewed result row into the case as an open question. It keeps the row's origin and review state; carrying the same row twice is refused.
-89. “Add to money records” — Carries a result row's amount into the case's money records. It enters as unclassified, in no figure, until you classify it; carrying the same row twice is refused.
-90. “Look for conflicts with AI…” — Shows what would be sent to your AI, what is withheld and why, and the cost estimate, before anything runs. Nothing is sent until you choose “Run the look”. Every quote the AI gives is checked word for word against its document; what it finds stays a proposal until you confirm it.
-91. “Run the look” — Sends this case's allowed documents to your AI, once, and runs the rules as well. Checked findings join the contradiction list labelled “Found by AI (verified quotes)”; a pair the rules found too becomes one item. A failure or refusal stores nothing from the AI.
-92. “Kind” — Shows only the conflicts of one kind (date, amount, missing record, a kind the AI named, and others). It changes only what is listed.
-93. “Need more evidence” — Records that this conflict cannot be settled on what is in the case yet, with your note. It stays open and is kept with your name and the time; neither document changes.
-94. “Open at this place” — Opens the document at the quoted words of this side. Nothing changes; the passage is read again from the case's documents.
-95. “Replay the Smart Map Guide” — Walks the whole case-map journey in the sample case, one step at a time. It runs only in the sample case; nothing touches your own cases.
-96. “Add person or role” — Records a person of the case with one role they hold here, in the context you give. If the documents already link them to someone in the case, the role is added to that person instead of a second row; a role never implies wrongdoing.
-97. “Add profile line” — Adds one line to the person's profile with where it comes from: a document, someone who supplied it, or your own note. The line always shows its origin; a supplied or unsourced line is never shown as checked.
-98. “Add question and answer” — Adds a question and its answer to an interview not yet confirmed. After the person confirms the statement, answers change only by a recorded correction.
-99. “Add to the team” — Adds a person to the case team with a team role. Once a team is recorded, a person whose membership has ended can no longer act in the case.
-100. “Admit material” — Admits material that arrived after closure into the reopened case, with your reason. It is refused while the case is still closed; the decision is kept with your name.
-101. “Ask to reopen” — Records that this late material calls for the case to be reopened, with your reason. The case stays closed until a person reopens it in Case sections.
-102. “Check finished work against newer evidence” — Looks for finished actions whose evidence has a newer version or a new result since they were finished. Each is proposed once with why; nothing is reopened until you decide.
-103. “Check for gaps” — Looks for missing statements, movements no statement covers and statements not reconciled. Each gap is proposed once, however many times its statement appears; nothing is created until you decide.
-104. “Compare with this case” — Lists what this case and the other have alike and what differs, with the limits of the comparison. It records nothing; a likeness is not a common cause and a same name is not the same person.
-105. “Confirm as a revision” — Records that this document is a revised version of the earlier one, with what shows it. Both documents stay in the case with their own receipts; nothing is merged, and the decision can be withdrawn.
-106. “Correct this answer…” — Opens a correction of an answer in a confirmed statement. The confirmed answer is kept; the correction is recorded beside it with its reason.
-107. “Create follow-up action” — Creates an action with the exact question to settle and the result needed, linked to both accounts. Its outcome may be inconclusive; the contradiction's own decision stays separate.
-108. “Create the action” — Creates the action this gap proposes, with its account, period and deliverable. The gap is marked as taken up and is not proposed again.
-109. “Declare capability” — Records a capability a person declares, with its basis. It is used only to list who could take work; the app infers no expertise.
-110. “Decline material” — Declines material that arrived after closure, with your reason. It is not added; the material and your reason are kept.
-111. “Dismiss gap” — Dismisses a proposed money gap with your reason. It is not proposed again; the reason is kept.
-112. “Dismiss reopening” — Dismisses a proposal to reopen finished work, with your reason. The work stays finished; the same unchanged issue is not proposed again.
-113. “End membership…” — Ends a person's membership of the case team, with the reason and who takes over their open work. It is refused while open work has nobody to take it; what they recorded keeps their name.
-114. “End role…” — Ends one role of a person in this case, with the reason. The role stays in the profile's history, marked ended.
-115. “List who could take it” — Lists everyone who could take a piece of work, with the declared facts for and against each. The list is alphabetical and never ranked; nothing is assigned.
-116. “Pin as known at that day” — References the other case's question as it was recorded on that day. Later changes are not shown as known then; if nothing was recorded by then, it says so.
-117. “Record absence” — Records a period when a person is not available. They are shown as not eligible for new work in that period.
-118. “Record as an explained difference” — Records that the two accounts differ for a reason you state, not because one is wrong. The decision is kept with both documents' versions; a change to either reopens it.
-119. “Record closure position” — Records the position at this closure: the disposition, who authorised it, the work waived and what stays unresolved. It is fixed once recorded; reopening the case does not erase it.
-120. “Record follow-up outcome” — Records what the follow-up action's result showed, including inconclusive. The contradiction's own decision is separate and unchanged.
-121. “Record late material” — Records material that arrived while the case is closed. It waits in this list; nothing is added to the closed case.
-122. “Record observation” — Records a place the person was observed, with the time, precision, source and uncertainty. It is always shown as a past observation, never as where the person is now.
-123. “Record rate” — Records an exchange rate with its source, day and method. The original-currency figures stay the record; a converted figure is shown beside them.
-124. “Record relationship” — Records who holds, signs for, owns or controls an account, over which period and from which source. A relationship does not say who authorised a payment.
-125. “Record review finding” — Records the review's own finding about a referenced record of the other case. It is written in this review case only; the other case is never changed.
-126. “Record the correction” — Records the corrected answer beside the confirmed one, with your reason. The confirmed answer is kept unchanged.
-127. “Reference this question” — References a question of the other case for the purpose you state. It is read again each time it is shown, within the scope the history set allows.
-128. “Reopen the work” — Reopens the finished action with your reason. Its earlier result and history are kept.
-129. “Replace with a new action” — Replaces the finished action with a new one, with your reason. The earlier action is marked as replaced and kept.
-130. “Run conflict check” — Compares the person's name and declared relationships with the people in this case. A match is recorded as a conflict for a person to decide; the check decides nothing alone.
-131. “Start a review of this case” — Makes this case a review of the other case, for the purpose you state. Its findings are written here only; the other case is never changed.
-132. “Use this time” — Chooses this asserted time as your interpretation, with your reason. Every other asserted time stays recorded as it was.
-133. “What was known then” — Shows what the other case had recorded on the day you give, with its revisions until then. Absent history is said; later evidence is not shown as known earlier.
-134. “Withdraw capability” — Withdraws a declared capability. It is kept in the history and no longer used to list who could take work.
-135. “Withdraw line…” — Withdraws a line of the profile with your reason. It is kept in the history and no longer shown in the profile.
-136. “Withdraw relationship” — Withdraws an account relationship with your reason. It is kept in the history and no longer used.
-137. “Work history” — Shows everything the person did in this case: assignments, work, results, reviews and team periods. Each entry opens its record on the map when it can; otherwise it says why.
-138. “Start from a template” — Fills the action from one of eight editable templates (contradiction check, missing records, interview, identity check, examination, reconciliation, changed evidence, output). Every field stays editable; a template's target is a proposed date, never a legal deadline.
-139. “Propose a version from the case's records” — Writes a proposed version of this brief from the case's records by fixed rules, with no AI. It is labelled as generated and stays a proposal until you accept it; it never changes an accepted version or covers your own newer draft.
-140. “Check with the matching rules” — Compares the two person rows under the current versioned rule and lists every reason for and against. It records the assessment only; nothing is merged and no decision is made.
-141. “Look for this identifier” — Adds an identifier this case looks for in other cases, matched as an exact whole word, or a pattern with # for a digit. Each match states its basis; a same name is never treated as the same person.
-142. “Set the date” — Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline.
-143. “Apply to the selected tasks” — Applies one change to every selected task: reassign, defer, cancel, set the priority, or route by the rules. Each task reports its own result; one that cannot change does not stop the others, and a deliberate assignment is kept by the rules.
-144. “Compare version” — Shows what changed between the version of the brief a reader was given and the latest one, part by part. Lines added and lines no longer there are listed; nothing is recorded.
-145. “Ask the AI to review the methods” — Asks the case's AI to review the professional methods for this question and propose checks that would tell the explanations apart. It runs under the case's AI permission and limits; only quotes found word for word in the documents sent are kept, other checks are labelled ungrounded, and the result is shown as the AI's beside the offline review.
-146. “Check this claim in the documents” — Turns the question into editable searches of the case's documents, one for what supports it and one for what would contradict it. The method review closes and the claim check opens; nothing is decided, and the search's receipt is kept with the item.
-147. “Record who supplied it” — Records who supplied this document, the author it claims or when it was captured, as a person states it. It is kept apart from who entered the document and when it arrived; it is a statement, never a verification, and a later one is added beside it.
-148. “Record as given” — Records that this version of the brief was given to the reader you name. Later, what changed since that reader's version can be shown from it; the version itself is unchanged.
-149. “Include and link” — Includes a document that arrived and waits in the case's intake, then links it to this request as received. The inclusion is recorded as your decision and the link is checked against the case's scope; it never marks the request fulfilled.
-150. “Create a team folder…” — Makes a new shared folder inside a folder you choose, for this case to work through, with you as its first member. Nothing is shared until you give people access to that folder; a contribution folder holds only requests and what comes back, never the case.
-151. “Join a team folder…” — Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there.
-152. “Contribute to a team folder…” — Opens a shared folder someone asked you to contribute to, without any case. You see only the requests addressed to you or to anyone, and the receipts for what you submitted.
-153. “Read the team folder now” — Reads the shared folder: what came back for your requests, shared work from the others, and anything of yours still waiting to be written. New submissions wait for your decision (or are included under a named team policy); if the folder can't be reached, nothing in the case changes.
-154. “Unlink this folder” — Stops this case working through the shared folder. Everything the case recorded stays; the folder and what others wrote there are unchanged.
-155. “Share files with it…” — Chooses files to give the person you ask, such as the invoice a statement should match. They are copied into the folder with the request and checked after copying.
-156. “Publish request” — Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read.
-157. “Withdraw request…” — Withdraws a request, with the reason you typed. The person asked no longer sees it; anything they already submitted stays and still waits for your decision.
-158. “Include in the case” — Takes a submission into the case: each file is checked against what was submitted, read in, and recorded through the case's intake with who supplied it. A file the case already received is not read again; the person who submitted it gets a receipt saying what became of each file.
-159. “Decline…” — Declines a submission, with the reason you typed. Nothing is read into the case; the person who submitted it gets a receipt saying it was declined.
-160. “Share assignment” — Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose.
-161. “Keep mine” — Settles two changes made at once to the same work by keeping yours. Your version is shared as the next one; both earlier versions stay in the record.
-162. “Take theirs” — Settles two changes made at once to the same work by taking the other person's. Their version is shared as the next one; both earlier versions stay in the record.
-163. “Open the shared folder…” — Opens the folder you were asked to contribute to, under the name the person asking knows you by. Your name is added to the folder's members; you see only what is asked of you.
-164. “Show in Finder” — Shows a file shared with a request in the Finder. Nothing is changed or recorded.
-165. “Submit files…” — Copies the files you choose into the shared folder as your answer to this request. They are announced only once every file is copied and checked; the receipt from the person asking appears here when their case has read the folder.
-166. “Finish the cut-off copy” — Finishes a submission whose copy stopped part-way (the folder went away or a file was not available). Files already copied intact are kept; the rest are copied, then the submission is announced once.
+65. “Run the assistant” — Asks the case's AI assistant for the kind of help chosen, over the documents it may read. First it shows the case text it would send besides the documents (open allegations, tasks, evidence requests); it asks once for permission to send the documents; privileged and restricted documents are never sent; what comes back is a proposal for you to accept, reject or defer.
+66. “Send and run” — Sends the case text shown above, with the documents you allowed, and runs the assistant. What comes back is a proposal for you to accept, reject or defer; nothing in the case changes by itself.
+67. “Cancel” — Stops before the assistant's run. Nothing is sent.
+68. “Add to archive” — Adds a checked photo, recording or video: the original unchanged, and the text you kept beside it. Your corrections are saved as a separate file that says it is a correction; the original is never edited.
+69. “Discard” — Drops an item waiting in Capture. Nothing is added to the archive.
+70. “Start this method” — Starts the method as a draft run in this case. The run is not complete until its steps are recorded and reviewed; the review then shows it to continue.
+71. “Same payment…” — Records that two look-alike money records are one payment, with your reason from the documents. The figures count them once; the decision is kept with your name and the time, and a later decision can change it.
+72. “Two payments…” — Records that two look-alike money records are two separate payments, with your reason. The figures count both; the decision is kept with your name and the time, and a later decision can change it.
+73. “Record the new kind” — Records the kind you chose for the amount, with your reason. A classified record is replaced by a revision of the new kind; the original stays, out of every figure.
+74. “Source document (optional)” — Ties the amount to the case document it comes from, with the page or place in it if you type one. The amount's provenance names that document; without one it is shown as your own entry.
+75. “Give a role…” — Gives a person a role in this case (owner, investigator, reviewer, contributor or viewer). The case becomes a team case and every change is checked against the roles recorded.
+76. “Remove role…” — Removes a person's role, with the reason. It takes effect at once; what they recorded keeps their name.
+77. “Find paths” — Finds how two items of the map connect, following only the link types you choose. It reads the map only; nothing is recorded until you save the pattern.
+78. “Save pattern” — Keeps the pattern under a name in this case. It is saved as a live pattern; running it again reads the case as it is then.
+79. “Add to history set…” — Adds another case to this case's history set, with a purpose and a scope. Nothing is copied: its records are read again each time under today's access.
+80. “Export structured exchange (JSON)…” — Writes this case's questions, people, dated events, their sources and your links as a documented JSON file. It goes through the export checks and is recorded; every item keeps a stable identifier.
+81. “Import structured exchange (JSON)…” — Reads a structured exchange file into this case. New records are added with their origin; records already imported are matched, not duplicated; the receipt lists everything not imported.
+82. “Attach a supplied summary…” — Attaches a summary a person supplied for a document the app could not read. It is shown as supplied, with who supplied it — never as the document's own words.
+83. “New case…” — Starts a case: type the question it is to answer (optional) or a title; the intake details are folded and optional. The case is created with that question as its purpose; on Professional Jobs it also opens for that profession. Add documents and people when you are ready.
+84. “Add documents…” — Adds files from this Mac straight into this case in one step. Each file is read into the library, joins the case's workspace and is included in the case with an intake record and a batch receipt; a file the app could not read is added as not read, with why.
+85. “Mark privileged…” — Marks this document privileged in the protection register, with your name and the reason. From then on a report, package or export that cites it is refused when it is released; the mark is kept with its history.
+86. “Report as PDF or Word…” — Offers the case file report as a PDF or a Word document. Nothing is written until you choose a format and a place.
+87. “Case file report as PDF…” — Writes the case file report as a PDF, with each citation as document and page. It is checked for protected names when it is written, read back and recorded in the case log; a refusal writes nothing.
+88. “Case file report as Word…” — Writes the case file report as a Word document (.docx), with each citation as document and page. It is checked for protected names when it is written, read back and recorded in the case log; it holds no macros or links.
+89. “Show all jobs” — Lists every job: every phase at once, and the jobs this profession's list leaves out (such as CAPA or Data Lab). It changes only what is listed; no job, result or case changes.
+90. “Add as an open question” — Carries a reviewed result row into the case as an open question. It keeps the row's origin and review state; carrying the same row twice is refused.
+91. “Add to money records” — Carries a result row's amount into the case's money records. It enters as unclassified, in no figure, until you classify it; carrying the same row twice is refused.
+92. “Look for conflicts with AI…” — Shows what would be sent to your AI, what is withheld and why, and the cost estimate, before anything runs. Nothing is sent until you choose “Run the look”. Every quote the AI gives is checked word for word against its document; what it finds stays a proposal until you confirm it.
+93. “Run the look” — Sends this case's allowed documents to your AI, once, and runs the rules as well. Checked findings join the contradiction list labelled “Found by AI (verified quotes)”; a pair the rules found too becomes one item. A failure or refusal stores nothing from the AI.
+94. “Kind” — Shows only the conflicts of one kind (date, amount, missing record, a kind the AI named, and others). It changes only what is listed.
+95. “Need more evidence” — Records that this conflict cannot be settled on what is in the case yet, with your note. It stays open and is kept with your name and the time; neither document changes.
+96. “Open at this place” — Opens the document at the quoted words of this side. Nothing changes; the passage is read again from the case's documents.
+97. “Replay the Smart Map Guide” — Walks the whole case-map journey in the sample case, one step at a time. It runs only in the sample case; nothing touches your own cases.
+98. “Add person or role” — Records a person of the case with one role they hold here, in the context you give. If the documents already link them to someone in the case, the role is added to that person instead of a second row; a role never implies wrongdoing.
+99. “Add profile line” — Adds one line to the person's profile with where it comes from: a document, someone who supplied it, or your own note. The line always shows its origin; a supplied or unsourced line is never shown as checked.
+100. “Add question and answer” — Adds a question and its answer to an interview not yet confirmed. After the person confirms the statement, answers change only by a recorded correction.
+101. “Add to the team” — Adds a person to the case team with a team role. Once a team is recorded, a person whose membership has ended can no longer act in the case.
+102. “Admit material” — Admits material that arrived after closure into the reopened case, with your reason. It is refused while the case is still closed; the decision is kept with your name.
+103. “Ask to reopen” — Records that this late material calls for the case to be reopened, with your reason. The case stays closed until a person reopens it in Case sections.
+104. “Check finished work against newer evidence” — Looks for finished actions whose evidence has a newer version or a new result since they were finished. Each is proposed once with why; nothing is reopened until you decide.
+105. “Check for gaps” — Looks for missing statements, movements no statement covers and statements not reconciled. Each gap is proposed once, however many times its statement appears; nothing is created until you decide.
+106. “Compare with this case” — Lists what this case and the other have alike and what differs, with the limits of the comparison. It records nothing; a likeness is not a common cause and a same name is not the same person.
+107. “Confirm as a revision” — Records that this document is a revised version of the earlier one, with what shows it. Both documents stay in the case with their own receipts; nothing is merged, and the decision can be withdrawn.
+108. “Correct this answer…” — Opens a correction of an answer in a confirmed statement. The confirmed answer is kept; the correction is recorded beside it with its reason.
+109. “Create follow-up action” — Creates an action with the exact question to settle and the result needed, linked to both accounts. Its outcome may be inconclusive; the contradiction's own decision stays separate.
+110. “Create the action” — Creates the action this gap proposes, with its account, period and deliverable. The gap is marked as taken up and is not proposed again.
+111. “Declare capability” — Records a capability a person declares, with its basis. It is used only to list who could take work; the app infers no expertise.
+112. “Decline material” — Declines material that arrived after closure, with your reason. It is not added; the material and your reason are kept.
+113. “Dismiss gap” — Dismisses a proposed money gap with your reason. It is not proposed again; the reason is kept.
+114. “Dismiss reopening” — Dismisses a proposal to reopen finished work, with your reason. The work stays finished; the same unchanged issue is not proposed again.
+115. “End membership…” — Ends a person's membership of the case team, with the reason and who takes over their open work. It is refused while open work has nobody to take it; what they recorded keeps their name.
+116. “End role…” — Ends one role of a person in this case, with the reason. The role stays in the profile's history, marked ended.
+117. “List who could take it” — Lists everyone who could take a piece of work, with the declared facts for and against each. The list is alphabetical and never ranked; nothing is assigned.
+118. “Pin as known at that day” — References the other case's question as it was recorded on that day. Later changes are not shown as known then; if nothing was recorded by then, it says so.
+119. “Record absence” — Records a period when a person is not available. They are shown as not eligible for new work in that period.
+120. “Record as an explained difference” — Records that the two accounts differ for a reason you state, not because one is wrong. The decision is kept with both documents' versions; a change to either reopens it.
+121. “Record closure position” — Records the position at this closure: the disposition, who authorised it, the work waived and what stays unresolved. It is fixed once recorded; reopening the case does not erase it.
+122. “Record follow-up outcome” — Records what the follow-up action's result showed, including inconclusive. The contradiction's own decision is separate and unchanged.
+123. “Record late material” — Records material that arrived while the case is closed. It waits in this list; nothing is added to the closed case.
+124. “Record observation” — Records a place the person was observed, with the time, precision, source and uncertainty. It is always shown as a past observation, never as where the person is now.
+125. “Record rate” — Records an exchange rate with its source, day and method. The original-currency figures stay the record; a converted figure is shown beside them.
+126. “Record relationship” — Records who holds, signs for, owns or controls an account, over which period and from which source. A relationship does not say who authorised a payment.
+127. “Record review finding” — Records the review's own finding about a referenced record of the other case. It is written in this review case only; the other case is never changed.
+128. “Record the correction” — Records the corrected answer beside the confirmed one, with your reason. The confirmed answer is kept unchanged.
+129. “Reference this question” — References a question of the other case for the purpose you state. It is read again each time it is shown, within the scope the history set allows.
+130. “Reopen the work” — Reopens the finished action with your reason. Its earlier result and history are kept.
+131. “Replace with a new action” — Replaces the finished action with a new one, with your reason. The earlier action is marked as replaced and kept.
+132. “Run conflict check” — Compares the person's name and declared relationships with the people in this case. A match is recorded as a conflict for a person to decide; the check decides nothing alone.
+133. “Start a review of this case” — Makes this case a review of the other case, for the purpose you state. Its findings are written here only; the other case is never changed.
+134. “Use this time” — Chooses this asserted time as your interpretation, with your reason. Every other asserted time stays recorded as it was.
+135. “What was known then” — Shows what the other case had recorded on the day you give, with its revisions until then. Absent history is said; later evidence is not shown as known earlier.
+136. “Withdraw capability” — Withdraws a declared capability. It is kept in the history and no longer used to list who could take work.
+137. “Withdraw line…” — Withdraws a line of the profile with your reason. It is kept in the history and no longer shown in the profile.
+138. “Withdraw relationship” — Withdraws an account relationship with your reason. It is kept in the history and no longer used.
+139. “Work history” — Shows everything the person did in this case: assignments, work, results, reviews and team periods. Each entry opens its record on the map when it can; otherwise it says why.
+140. “Start from a template” — Fills the action from one of eight editable templates (contradiction check, missing records, interview, identity check, examination, reconciliation, changed evidence, output). Every field stays editable; a template's target is a proposed date, never a legal deadline.
+141. “Propose a version from the case's records” — Writes a proposed version of this brief from the case's records by fixed rules, with no AI. It is labelled as generated and stays a proposal until you accept it; it never changes an accepted version or covers your own newer draft.
+142. “Check with the matching rules” — Compares the two person rows under the current versioned rule and lists every reason for and against. It records the assessment only; nothing is merged and no decision is made.
+143. “Look for this identifier” — Adds an identifier this case looks for in other cases, matched as an exact whole word, or a pattern with # for a digit. Each match states its basis; a same name is never treated as the same person.
+144. “Set the date” — Sets a date on the task with what it is: your target, a confirmed external deadline with what sets it, or a reminder, in this Mac's time zone. The basis is shown beside the date; a target is never presented as a legal deadline.
+145. “Apply to the selected tasks” — Applies one change to every selected task: reassign, defer, cancel, set the priority, or route by the rules. Each task reports its own result; one that cannot change does not stop the others, and a deliberate assignment is kept by the rules.
+146. “Compare version” — Shows what changed between the version of the brief a reader was given and the latest one, part by part. Lines added and lines no longer there are listed; nothing is recorded.
+147. “Ask the AI to review the methods” — Asks the case's AI to review the professional methods for this question and propose checks that would tell the explanations apart. It runs under the case's AI permission and limits; only quotes found word for word in the documents sent are kept, other checks are labelled ungrounded, and the result is shown as the AI's beside the offline review.
+148. “Check this claim in the documents” — Turns the question into editable searches of the case's documents, one for what supports it and one for what would contradict it. The method review closes and the claim check opens; nothing is decided, and the search's receipt is kept with the item.
+149. “Record who supplied it” — Records who supplied this document, the author it claims or when it was captured, as a person states it. It is kept apart from who entered the document and when it arrived; it is a statement, never a verification, and a later one is added beside it.
+150. “Record as given” — Records that this version of the brief was given to the reader you name. Later, what changed since that reader's version can be shown from it; the version itself is unchanged.
+151. “Include and link” — Includes a document that arrived and waits in the case's intake, then links it to this request as received. The inclusion is recorded as your decision and the link is checked against the case's scope; it never marks the request fulfilled.
+152. “Create a team folder…” — Makes a new shared folder inside a folder you choose, for this case to work through, with you as its first member. Nothing is shared until you give people access to that folder; a contribution folder holds only requests and what comes back, never the case.
+153. “Join a team folder…” — Links this case to a shared folder someone else made, as this Mac. Your name is added to the folder's members; this Mac signs what it writes there.
+154. “Contribute to a team folder…” — Opens a shared folder someone asked you to contribute to, without any case. You see only the requests addressed to you or to anyone, and the receipts for what you submitted.
+155. “Read the team folder now” — Reads the shared folder: what came back for your requests, shared work from the others, and anything of yours still waiting to be written. New submissions wait for your decision (or are included under a named team policy); if the folder can't be reached, nothing in the case changes.
+156. “Unlink this folder” — Stops this case working through the shared folder. Everything the case recorded stays; the folder and what others wrote there are unchanged.
+157. “Share files with it…” — Chooses files to give the person you ask, such as the invoice a statement should match. They are copied into the folder with the request and checked after copying.
+158. “Publish request” — Writes the request to the shared folder: what is wanted, for whom, by when, and the files shared with it. Until it is in the folder the request says it is only on this Mac; if the folder is away it is written on the next read.
+159. “Withdraw request…” — Withdraws a request, with the reason you typed. The person asked no longer sees it; anything they already submitted stays and still waits for your decision.
+160. “Include in the case” — Takes a submission into the case: each file is checked against what was submitted, read in, and recorded through the case's intake with who supplied it. A file the case already received is not read again; the person who submitted it gets a receipt saying what became of each file.
+161. “Decline…” — Declines a submission, with the reason you typed. Nothing is read into the case; the person who submitted it gets a receipt saying it was declined.
+162. “Share assignment” — Shares a piece of work and who does it with everyone in the team folder. It says it is only on this Mac until it is in the folder; a later change by anyone is a new version, and two changes made at once are both kept for you to choose.
+163. “Keep mine” — Settles two changes made at once to the same work by keeping yours. Your version is shared as the next one; both earlier versions stay in the record.
+164. “Take theirs” — Settles two changes made at once to the same work by taking the other person's. Their version is shared as the next one; both earlier versions stay in the record.
+165. “Open the shared folder…” — Opens the folder you were asked to contribute to, under the name the person asking knows you by. Your name is added to the folder's members; you see only what is asked of you.
+166. “Show in Finder” — Shows a file shared with a request in the Finder. Nothing is changed or recorded.
+167. “Submit files…” — Copies the files you choose into the shared folder as your answer to this request. They are announced only once every file is copied and checked; the receipt from the person asking appears here when their case has read the folder.
+168. “Finish the cut-off copy” — Finishes a submission whose copy stopped part-way (the folder went away or a file was not available). Files already copied intact are kept; the rest are copied, then the submission is announced once.
 
 Screen: **Cases**.
 
@@ -1643,7 +1645,7 @@ In Private mode the AI runs on this Mac and is used to read, extract and phrase.
 
 ### Plans, the free trial, renewal and cancelling
 
-Four plans, each monthly or yearly, all with the nine personas (the professions listed under “By profession”): Workbench (Online AI with your own Anthropic key), AI Included (2,000 AI credits a month), AI Pro (6,000 a month; 5,400 a month on the yearly plan) and Highest Precision (15,000 a month; 13,500 a month on the yearly plan; every answer read a second time and every page read as an image). Prices are shown by the App Store for your country; the app never shows a made-up price.
+Four plans, each monthly or yearly, all with the nine personas (the professions listed under “By profession”): Workbench (Online AI with your own Anthropic key), AI Included (2,000 AI credits a month), AI Pro (6,000 a month; 5,400 a month on the yearly plan) and Highest Precision (15,000 a month; 13,500 a month on the yearly plan; every answer read a second time and every page of PDFs and pictures read as an image). Prices are shown by the App Store for your country; the app never shows a made-up price.
 
 1. Workbench has a 14-day free introductory trial when Apple finds your account eligible (one per account); the AI plans have none. The subscription screen shows the price that follows the trial and when it will be charged.
 2. The subscription renews automatically unless cancelled at least a day before the period ends. Cancel in your Apple Account (Help ▸ Manage subscription, or the “Manage subscription” link on the subscription screen); Apple’s instructions are linked there.

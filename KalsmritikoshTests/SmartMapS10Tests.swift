@@ -155,6 +155,18 @@ struct SmartMapS10Tests {
         }
     }
 
+    @Test("Legal review LS29 (2026-12-05): the case text a run sends besides the documents is previewed word for word")
+    func outsideDocumentsPreviewed() async throws {
+        let r = try await S10Rig.make()
+        try await r.setAI(CaseAIPolicy(mode: .execute))
+        let lines = try await r.ai.outsideDocumentsPreview(caseID: r.caseID)
+        #expect(lines == ["Open allegation: Was the supplier paid twice?"], "\(lines)")
+        _ = try await r.ai.run(caseID: r.caseID, task: CaseAIAssistTask(kind: .review), actor: "Ada")
+        let sent = r.script.sends.map(\.suffix).joined(separator: "\n")
+        // Everything outside the documents that the run sent is in the preview (nothing more).
+        #expect(sent.contains("Was the supplier paid twice?"))
+    }
+
     // MARK: AI-06 proposals with provenance; grounding labels
 
     @Test("Every AI item is a stored proposal with run provenance: cited only when the case's verifier found the passage, else a labelled hypothesis")

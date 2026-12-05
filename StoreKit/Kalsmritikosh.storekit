@@ -197,7 +197,7 @@
           "internalID" : "7A1F3B60",
           "localizations" : [
             {
-              "description" : "Everything in AI Pro, every answer read a second time by a separate AI reading and every page read as an image; 15,000 AI credits a month. Renews unless cancelled.",
+              "description" : "Everything in AI Pro, every answer read a second time by a separate AI reading and every page of PDFs and pictures read as an image; 15,000 AI credits a month. Renews unless cancelled.",
               "displayName" : "Highest Precision monthly",
               "locale" : "en_US"
             }
@@ -218,7 +218,7 @@
           "internalID" : "7A1F3B61",
           "localizations" : [
             {
-              "description" : "Everything in AI Pro, every answer read a second time by a separate AI reading and every page read as an image; 13,500 AI credits a month. Renews unless cancelled.",
+              "description" : "Everything in AI Pro, every answer read a second time by a separate AI reading and every page of PDFs and pictures read as an image; 13,500 AI credits a month. Renews unless cancelled.",
               "displayName" : "Highest Precision yearly",
               "locale" : "en_US"
             }

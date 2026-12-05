@@ -37,7 +37,7 @@
 </div></nav>
 <div class="wrap">
   <h1 data-claims-exempt="heading">Privacy Policy</h1>
-  <div class="date" data-claims-exempt="narrative">Last updated: 2 December 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
+  <div class="date" data-claims-exempt="narrative">Last updated: 5 December 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
 
   <div class="box" data-claim="privacy.never-leaves privacy.nothing-collected"><strong>The short version.</strong> Investigations Made Easy is a private, on-device application.
   <strong>In Private mode — the default — your documents, the knowledge built from them, your questions, and the answers never leave your Mac.</strong>
@@ -90,11 +90,18 @@
   permission covers sending, for each question, the passages of those documents most related to it. <strong>Not now</strong> sends nothing;
   the app then answers from your documents on your Mac. Inside a case you allowed, your questions are sent without a further prompt
   (each is still masked if you turned masking on, and recorded); anything outside the documents you allowed is shown to you first.
-  The same permission covers two further reads of those documents, which run in the background after an answer: images of the pages
-  your Mac could not read well (scanned, photographed or unclear pages — on Highest Precision, every page), so that Claude can read
-  the page itself; and an independent second reading of the question by Claude, with a deciding read where the two readings differ
-  (for answers the app marks as needing a check — on Highest Precision, every answer). Both go to Anthropic exactly as the documents
-  do and are recorded; page images cannot be masked. What Claude reads from a page image is kept in your encrypted database on your Mac.
+  For example, before the case map assistant runs, it shows you word for word the case text it would send besides the documents
+  (the case's open allegations, task titles and evidence requests), and sends nothing until you choose <strong>Send and run</strong>.
+  The same permission covers these further reads of the same documents, which run in the background after an answer, without asking
+  you again: the <strong>second AI check</strong> — a separate AI reading of the question by Claude, with an AI decision where the two
+  readings differ (for answers the app marks as needing a check — on Highest Precision, every answer); the <strong>case picture</strong>
+  and <strong>suggestions</strong>, where Claude records the case's facts, people, events and open questions and suggests leads, questions and gaps for the case briefing;
+  and <strong>AI page reading</strong> — images of pages of PDFs and pictures your Mac could not read well (scanned, photographed or
+  unclear pages — on Highest Precision, every page), so that Claude can read the page itself. The case map assistant and “Look for
+  conflicts with AI…” send their reads through Anthropic's batch service, which answers later at a lower price. If you withdraw the permission or the case's documents change,
+  these background reads send nothing and do not ask. They go to Anthropic exactly as the documents do and are recorded; page images
+  cannot be masked. What Claude reads from a page image, and what the second check and the case picture find, is kept in your
+  encrypted database on your Mac.
   A recording you choose to transcribe is sent to Google (Gemini) through our relay on an AI plan, after you confirm that send.</p>
   <p data-claim="privacy.online-record-reading"><strong>What is never sent:</strong> material marked privileged is never sent, nor the identities of
   protected sources, nor the documents of any other case, nor anything in Private mode. Online mode's other parts each have their own
@@ -125,8 +132,11 @@
   no name, email or Apple ID. To prove the plan is yours, the app sends the subscription's signed transaction from the App Store (Apple's signed record of the purchase:
   the transaction numbers, the app, the plan, its purchase and expiry dates and the App Store environment; Apple's record also includes the
   storefront country, the price and currency, and an app account token if one was set at purchase). The relay checks Apple's signature,
-  keeps the checked result in memory for at most 5 minutes, writes no log of it, and stores nothing from it beyond the transaction number. It keeps only counts and credits: the credits you used this month and each day, the credit packs you
-  bought and what is left of them, and how much the service spent.
+  keeps the checked result in memory for at most 5 minutes, writes no log of it, and stores nothing from it beyond the transaction number and a status note: your plan, the start and end of
+  its current period and whether it is yearly, deleted after a day. It keeps only counts and credits: the credits you used this month and each day, the credit packs you
+  bought and what is left of them, and how much the service spent. While a request is being answered it also keeps a reservation
+  of its credits (the counts and, for a batch read, the batch number), deleted when the request is settled, which is when its answer
+  arrives; one left unsettled is cleared by a daily job (a batch read nobody collected, after about two days).
   <strong>Pay as you go</strong> (credit packs bought without an AI plan) works the same way without a subscription: the app makes one
   random number on your Mac (the AI account token), keeps it in your Mac's Keychain and asks Apple to put it in each credit pack it buys
   for you; to add, check or use those credits it sends that pack's signed transaction (as above, with that random number in it). Under that
@@ -149,6 +159,10 @@
   (CourtListener) searches send the name you search to that service. A web capture fetches the https page you enter, from your
   network. Recording transcription sends the recording through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini. Each of these is shown to you
   before it is sent (the list downloads carry nothing of yours) and recorded on your Mac.</p>
+  <p data-claims-exempt="narrative"><strong>Trusted timestamps (off by default).</strong> If you turn them on in Settings ▸ Privacy and
+  give the address of a time-stamping server you choose, the app sends that server only a SHA-256 fingerprint (of the app's audit
+  record, or of a signed receipt of an answer or export) and a random number — never a document, a question, an answer or a file
+  name. The server returns a signed timestamp, which is kept in your encrypted database.</p>
 
   <h2 data-claims-exempt="heading">Subscription, trial and purchase</h2>
   <p data-claim="privacy.purchase-by-apple">The subscription (Workbench, AI Included, AI Pro or Highest Precision), Workbench's free introductory trial, credit packs, renewals, refunds and restores are handled by Apple through the App Store.
@@ -165,6 +179,9 @@
   files you added inside the app into a folder you choose, encrypted with your passphrase. That folder's own service (for
   example iCloud Drive or Dropbox) moves the files between your devices; the app itself makes no connection, and the
   passphrase is never stored.</p>
+  <p data-claims-exempt="narrative"><strong>Team shared folder (optional).</strong> If you link a case to a team folder, the app writes
+  case material (the case name, members' display names, shared work, requests and submitted files) into a folder you choose. The app
+  signs it but does not encrypt it: the folder's own access controls decide who can read it.</p>
 
   <h2 data-claims-exempt="heading">Safari clipper</h2>
   <p data-claim="privacy.clipper-no-fetch">The Safari clipper downloads nothing: it hands the page your browser already shows, or your
@@ -195,7 +212,7 @@
   counts it keeps. Those counts — the AI subscription's App Store transaction number (pay as you go: the random AI account token
   instead), the credits used each month and each day, credit packs bought and their remaining credits, and the service's monthly spend — are kept to provide the service you subscribed to
   (performance of a contract): monthly counts for 13 months, daily counts for 40 days, and a credit pack for as long as it has credits
-  left (packs never expire — a pack with credits left is never deleted, pay-as-you-go packs included) and then 25 months after purchase; then they are deleted. The relay runs on
+  left (packs never expire — a pack with credits left is never deleted, pay-as-you-go packs included) and then 25 months after purchase; then they are deleted. The plan status note is kept for a day and a reservation until its request is settled (above). The relay runs on
   Cloudflare; the App Store is Apple's; AI plan requests are processed by Anthropic and Google as described above. Some of
   these providers are in the United States, so data may be processed outside your country. You may ask what the relay holds
   about your subscription number, and to have it corrected or deleted (deleting it ends the AI plan's service for that subscription and removes any remaining pack credits), by

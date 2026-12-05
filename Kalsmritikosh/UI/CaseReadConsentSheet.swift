@@ -107,7 +107,7 @@ extension CaseReadConsentSheet {
     /// pages the Mac read poorly (every page on Highest Precision) are sent as page images.
     static func checksNote(full: Bool) -> String {
         full
-            ? "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
+            ? "On Highest Precision every answer is read a second time in a separate AI reading (and, where the two differ, an AI decides), and every page of these documents that are PDFs or pictures is also sent as a page image so the AI can read it directly. These run in the background; their status is shown under the answer and in the activity list."
             : "Some answers (for example where figures are compared or the first reading found nothing) are read a second time in a separate AI reading, and pages the Mac could not read well are sent as page images so the AI can read them directly. These run in the background; their status is shown under the answer and in the activity list."
     }
 }

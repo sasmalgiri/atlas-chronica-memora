@@ -217,7 +217,7 @@ public nonisolated enum LegalNotice {
     Online AI with your own Anthropic key, billed by Anthropic), AI Included (2,000 AI credits a month), AI Pro \
     (6,000 AI credits a month, 5,400 a month on the yearly plan, and larger whole-case reads) and Highest Precision \
     (15,000 AI credits a month, 13,500 a month on the yearly plan; every answer read a second time by a separate AI \
-    reading and every page read as an image); where Online AI is not offered only Workbench is sold. One credit is US$0.01 of the AI provider's \
+    reading and every page of PDFs and pictures read as an image); where Online AI is not offered only Workbench is sold. One credit is US$0.01 of the AI provider's \
     cost; each request is charged what it actually cost. Credit packs (500 or 2,000 credits) never \
     expire: bought with an AI plan they are spent after the month's credits; they can also be bought \
     without any subscription (pay as you go), and then pay only for Online AI — adding documents, \

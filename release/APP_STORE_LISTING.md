@@ -66,7 +66,7 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 > • Workbench $4.99/month or $39.99/year — every feature on your Mac, no AI of ours; optional Online AI with your own Anthropic key, billed by Anthropic. Eligible new subscribers can try every Workbench feature free for 14 days (no AI credits), then the Workbench price.
 > • AI Included $39/month or $389.99/year — Workbench plus 2,000 AI credits a month.
 > • AI Pro $99/month (6,000 AI credits a month) or $989.99/year (5,400 a month) — Workbench plus larger whole-case reads.
-> • Highest Precision $249/month (15,000 AI credits a month) or $2,489.99/year (13,500 a month) — everything in AI Pro; every answer read a second time by a separate AI reading and every page read as an image. More checks lower the chance of a mistake; they do not make an answer certain.
+> • Highest Precision $249/month (15,000 AI credits a month) or $2,489.99/year (13,500 a month) — everything in AI Pro; every answer read a second time by a separate AI reading and every page of PDFs and pictures read as an image. More checks lower the chance of a mistake; they do not make an answer certain.
 > • Pay as you go: AI credit packs of 500 ($9.99) or 2,000 ($34.99) with no subscription. Pack credits never expire. They pay for Online AI questions; adding documents, editing and jobs need Workbench.
 > • 1 credit = US$0.01 of AI cost; each request is charged what it actually cost. A case's first read costs about 1–2 credits per 1,000 words; a question within an hour of the last usually 5–30. No trial on the AI plans or the packs. Where Online AI is not offered, only Workbench is sold.
 >
@@ -144,11 +144,12 @@ Optional: Settings ▸ Online with the credit meter; "What was sent" log.
 >    answers" and AI reading of case documents, and records the terms acceptance — no other setting is needed. (If you
 >    chose "Not now": Ask shows search results that name the missing step, with a "Turn on AI…" button; or Settings ▸
 >    Online ▸ "Turn on AI…".) Settings ▸ Online ▸ "Check credits" shows 2,000 credits.
->    Requests go to the publisher's relay (Cloudflare Worker, <RELAY HOST>), which verifies the subscription with the App
+>    Requests go to the publisher's relay (Cloudflare Worker, kals-ai-relay.kalsmritikosh-ai-relay.workers.dev), which verifies the subscription with the App
 >    Store Server API (Sandbox transactions are accepted), reserves the request's worst-case cost in credits, forwards to
 >    Anthropic (Claude Opus 5.5) — or, for recordings, Google Gemini — under the publisher's own key, and charges the actual
 >    cost. The relay stores counts and credits only, never content. Your review usage runs on the publisher's key under a
->    hard monthly safety cap (US$20 at launch); if it were reached, the app says the service is paused until the 1st.
+>    hard monthly safety cap set in the relay (US$100 during review); plans stop being sold before it is reached, and if it
+>    were reached, the app says the service is paused until the 1st.
 >
 > 4. THE PERMISSION SHEET (Guideline 5.1.2(i)): open a case (the sample case or a new case with a few documents) and Ask
 >    a question. The first AI use in that case shows "Let the AI read this case?": exactly which documents go to Anthropic,
@@ -167,13 +168,15 @@ Optional: Settings ▸ Online with the credit meter; "What was sent" log.
 >    We do not provide a key for this path.
 >
 > Network access is confined to the bundled, sandboxed extension KalsmritikoshNetworkHelper: HTTPS POST only to
-> api.anthropic.com (own key) and the relay (AI plans), and HTTPS GET only to five public-record sources (data-api.ecb.europa.eu,
-> sanctionslistservice.ofac.treas.gov, scsanctions.un.org, api.gleif.org, www.courtlistener.com) or a page the user asks to
-> capture. Online AI is switched off for App Store accounts in CN, HK, MO, RU, BY, VE, AF, MM, YE, IR, KP, SY, CU, and only
+> api.anthropic.com (own key) and the relay (AI plans), with GET to those two only for the status and results of a batched
+> read; HTTPS GET only to five public-record sources (data-api.ecb.europa.eu, sanctionslistservice.ofac.treas.gov,
+> scsanctions.un.org, api.gleif.org, www.courtlistener.com) or a page the user asks to capture; and, only if the user turns
+> on trusted timestamps (off by default, Settings ▸ Privacy), a POST of at most 256 bytes — a SHA-256 hash and a random
+> number — to the time-stamping server the user names. Online AI is switched off for App Store accounts in CN, HK, MO, RU, BY, VE, AF, MM, YE, IR, KP, SY, CU, and only
 > Workbench is sold there (no AI plan, no credit pack, no own-key setup).
 > Minimum macOS 15.6. Contact: Shrabani Sasmal, sasmalgiri@gmail.com.
 
-_Before pasting: replace `<RELAY HOST>` with the deployed host (OWNER_LAUNCH_CHECKLIST step 6). If the relay is not deployed,
+_The relay host above is the one deployed on 2026-12-04 (`relay/README.md` step 6). If the relay is not running at submission,
 do NOT attach the AI plans or packs to the submission and delete steps 3–5 (Guideline 2.1: IAPs must be testable)._
 
 ## Do-NOT-claim checklist (verified against this copy, 2026-11-04)

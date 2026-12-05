@@ -967,6 +967,14 @@ public actor CaseAIAssistService {
         try await database.withSavepoint("ai_bel_\(UUID().uuidString.prefix(8))") { db in try CaseMapRepository.belongs(db, node, caseID: caseID) }
     }
 
+    /// Legal review LS29 (2026-12-05) — what a run sends besides the case's allowed documents, word for word, so the person
+    /// sees it before anything is sent ("anything outside the documents you allowed is shown to you first", privacy policy).
+    /// The same text and limits as the run's prompt (`taskText`).
+    public func outsideDocumentsPreview(caseID: UUID) async throws -> [String] {
+        let context = try await caseContext(caseID: caseID)
+        return context.openQuestions.map { "Open allegation: " + $0.text } + context.work.prefix(100).map { "Case work: " + $0 }
+    }
+
     private func caseContext(caseID: UUID) async throws -> Context {
         let qs = try await database.query("SELECT id, text FROM case_allegations WHERE case_id = ? AND disposition = 'pending' ORDER BY sequence;", [.uuid(caseID)])
             .compactMap { r -> (id: UUID, text: String)? in guard let id = r.uuid(0), let t = r.string(1) else { return nil }; return (id, t) }

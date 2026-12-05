@@ -285,6 +285,8 @@ struct CaseAssistantTool: View {
     @State private var taskKind: CaseAITaskKind = .review
     @State private var running = false
     @State private var runReport: String?
+    /// Legal review LS29 (2026-12-05): the case text a run sends besides the documents, shown before the run.
+    @State private var outsidePreview: [String]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -301,13 +303,35 @@ struct CaseAssistantTool: View {
                     Text("Summaries").tag(CaseAITaskKind.summary)
                 }
                 .frame(maxWidth: 340)
-                Button("Run the assistant") { Task { await runAssistant() } }
+                Button("Run the assistant") { Task { await reviewBeforeRun() } }
                     .disabled(reason: policy.mode == .off ? "The assistant is off for this case." : (running ? "A run is in progress." : nil),
                               remedy: "Choose a mode other than Off and set it.")
                     .caseMapControlHelp("Run the assistant")
                 if running { ProgressView().controlSize(.small) }
             }
             if let runReport { Text(runReport).font(.caption).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.ai.runReport") }
+            if let lines = outsidePreview {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Besides the documents you allowed, this run sends the AI the case text below.").font(.callout.bold())
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                                Text(line).font(.caption).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 160)
+                    HStack {
+                        Button("Send and run") { outsidePreview = nil; Task { await runAssistant() } }.caseMapControlHelp("Send and run")
+                        Button("Cancel") { outsidePreview = nil; runReport = "Not run; nothing was sent." }.caseMapControlHelp("Cancel")
+                    }
+                    .controlSize(.small)
+                }
+                .padding(8)
+                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6))
+                .accessibilityIdentifier("case.ai.outsidePreview")
+            }
             Text("Proposals waiting for you").font(.headline)
             let open = proposals.filter { $0.state == .proposed || $0.state == .deferred }
             if open.isEmpty, state == .ready {
@@ -348,6 +372,18 @@ struct CaseAssistantTool: View {
         guard let auto = appState.caseAutomation else { return }
         do { _ = try await auto.setAIPolicy(caseID: caseID, policy, actor: actor); await load() }
         catch { KalsmritikoshLog.ui.error("Assistant mode not set: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "changing the case's policy") }
+    }
+
+    /// Shows what the run sends besides the documents first; with nothing besides the documents it runs at once.
+    private func reviewBeforeRun() async {
+        guard let ai = appState.caseAIAssist else { return }
+        do {
+            let lines = try await ai.outsideDocumentsPreview(caseID: caseID)
+            if lines.isEmpty { await runAssistant() } else { outsidePreview = lines }
+        } catch {
+            KalsmritikoshLog.ui.error("Assistant preview failed: \(error.localizedDescription, privacy: .public)")
+            runReport = "The run could not start: \(error.localizedDescription)"
+        }
     }
 
     private func runAssistant() async {

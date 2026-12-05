@@ -123,12 +123,17 @@ own cap. Settlement runs under `waitUntil`, so it finishes even if the app disco
 ## Retention and requests
 A daily job (cron in `wrangler.toml`) deletes monthly counts older than 13 months, day counts after
 40 days, credit packs that are used up (or refunded) 25 months after purchase — **a pack with credits
-left is never deleted** — and Apple's status answers after a day. If a subscriber asks for their
+left is never deleted** — and Apple's status answers (`status_cache`: the plan tier, the period's start and end, yearly or
+not) after a day. If a subscriber asks for their
 record to be deleted (they give their App Store order number; find the original transaction id in
-App Store Connect): `npx wrangler d1 execute kals-relay --remote --command "DELETE FROM allowance WHERE sub='<id>'; DELETE FROM daily WHERE sub='<id>'; DELETE FROM topups WHERE sub='<id>'; DELETE FROM status_cache WHERE sub='<id>'"`
-(this also deletes their remaining pack credits — say so first). A **pay-as-you-go** buyer gives the order number of
+App Store Connect): `npx wrangler d1 execute kals-relay --remote --command "DELETE FROM allowance WHERE sub='<id>'; DELETE FROM daily WHERE sub='<id>'; DELETE FROM topups WHERE sub='<id>'; DELETE FROM status_cache WHERE sub='<id>'; DELETE FROM batch_holds WHERE sub='<id>'"`
+(this also deletes their remaining pack credits and any open reservation — say so first). A **pay-as-you-go** buyer gives the order number of
 one of their packs: `SELECT sub FROM topups WHERE transaction_id='<pack transaction id>'` gives the account
-(`token:<uuid>`); then `DELETE FROM daily WHERE sub='<account>'; DELETE FROM topups WHERE sub='<account>'`.
+(`token:<uuid>`); then `DELETE FROM daily WHERE sub='<account>'; DELETE FROM topups WHERE sub='<account>'; DELETE FROM batch_holds WHERE sub='<account>'`.
+`batch_holds` keeps, per open reservation, the account, the batch id (or `live:<provider>:<uuid>` for a request being
+answered), the period, day and month counted, the worst case reserved and where its credits came from — no content; a row
+is deleted when its request is settled, and the daily job clears one left unsettled (a live hold after an hour, a batch
+nobody fetched after two days).
 
 ## Tests
 `npm test` (Node ≥ 23.6, no dependencies, no network). Signed transactions are made with a TEST-ONLY
