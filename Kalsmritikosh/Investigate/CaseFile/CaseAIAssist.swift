@@ -971,6 +971,7 @@ public actor CaseAIAssistService {
     /// sees it before anything is sent ("anything outside the documents you allowed is shown to you first", privacy policy).
     /// The same text and limits as the run's prompt (`taskText`).
     public func outsideDocumentsPreview(caseID: UUID) async throws -> [String] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         let context = try await caseContext(caseID: caseID)
         return context.openQuestions.map { "Open allegation: " + $0.text } + context.work.prefix(100).map { "Case work: " + $0 }
     }
