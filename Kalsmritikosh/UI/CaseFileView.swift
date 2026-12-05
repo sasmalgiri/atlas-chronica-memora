@@ -1928,7 +1928,7 @@ struct CaseChronologyTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CaseSection(title: "Add an entry", subtitle: "Chronology entries are events you establish; they are marked as yours beside the dates the app finds in the documents — see both on the case map with Show as ▸ Timeline. Notes are your dated working journal.") {
+            CaseSection(title: "Add an entry", subtitle: "Chronology entries are events you establish. The dates the app found in the case documents are listed below — add any of them with one click; it cites its document. Notes are your dated working journal.") {
                 Picker("", selection: $kind) {
                     Text("Chronology event").tag(CaseJournalKind.chronology)
                     Text("Journal note").tag(CaseJournalKind.note)
@@ -1960,6 +1960,7 @@ struct CaseChronologyTab: View {
                 }
             }
             list("Chronology (investigator entries)", s.journal.filter { $0.kind == .chronology })
+            foundInDocuments
             // Unified path TIME-11 (owner 2026-11-22) — not tested yet.
             undatedOrderSection(s.journal.filter { $0.kind == .chronology && $0.eventDate == nil })
                 .sheet(item: $attesting) { request in
@@ -2016,6 +2017,53 @@ struct CaseChronologyTab: View {
     nonisolated static func orderNotes(_ entries: [CaseJournalEntry]) -> [String] {
         guard entries.contains(where: { $0.kind == .chronology }) else { return [] }
         return CaseChronologyOrder.arrange(entries.compactMap { e in e.timeValue.map { CaseChronologyItem(id: e.id.uuidString, title: String(e.text.prefix(60)), time: $0) } }).notes
+    }
+
+    /// Make-it-easy A1 (owner 2026-12-06): the dates the app found in the case documents, beside the investigator's own
+    /// chronology — each added with one click, citing its document (the quote is verified as for any passage).
+    @ViewBuilder private var foundInDocuments: some View {
+        let added = Set(s.journal.filter { $0.kind == .chronology }.compactMap(\.quote))
+        let events = Self.documentDates(model.named?.events ?? [], alreadyAdded: added)
+        if !events.isEmpty {
+            CaseSection(title: "Dates found in the case documents (\(events.count))",
+                        subtitle: "Read by the app from the documents, not yet in your chronology. Check each against its document before relying on it.") {
+                ForEach(Array(events.prefix(60).enumerated()), id: \.offset) { _, e in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(Self.eventDate(e)).font(.callout.monospacedDigit()).frame(width: 130, alignment: .leading)
+                        Text(e.title).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if let ref = e.refs.first, let quote = ref.quote, !quote.isEmpty {
+                            Button("Add to chronology") { addFound(e, ref: ref, quote: quote) }
+                                .buttonStyle(.borderless).controlSize(.small)
+                                .help("Adds this date and event to the case chronology, citing its document.")
+                        }
+                    }
+                }
+                if events.count > 60 {
+                    Text("\(events.count - 60) more — search the case for a date to add it from its passage.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("case.chronology.foundInDocuments")
+        }
+    }
+
+    /// The document dates not yet added (matched by their quoted words), in date order.
+    static func documentDates(_ events: [StudioCaseEvent], alreadyAdded: Set<String>) -> [StudioCaseEvent] {
+        events.filter { e in !(e.refs.first?.quote.map { alreadyAdded.contains($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? false) }
+            .sorted { $0.date < $1.date }
+    }
+
+    static func eventDate(_ e: StudioCaseEvent) -> String {
+        let day = ExportDateStyle.day(e.date)
+        return e.isUncertain ? "about " + day : day
+    }
+
+    private func addFound(_ e: StudioCaseEvent, ref: StudioEvidenceRef, quote: String) {
+        let caseID = model.caseID, actor = model.actor
+        model.run(appState) { svc in
+            _ = try await PassageChronology.add(caseID: caseID, objectID: ref.objectID, sourceVersionID: ref.sourceVersionID, quote: quote,
+                                                text: e.title, eventDate: e.date, datePrecision: e.precision, caseFiles: svc, actor: actor)
+        }
     }
 
     private func list(_ title: String, _ entries: [CaseJournalEntry]) -> some View {

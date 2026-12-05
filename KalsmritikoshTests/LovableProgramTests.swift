@@ -62,4 +62,17 @@ struct LovableProgramTests {
             }
         }
     }
+
+    @Test("A1: dates found in the documents are offered in the chronology, in date order, minus those already added (matched by quote)")
+    @MainActor func documentDatesOffered() {
+        let v = UUID()
+        func ev(_ day: Double, _ t: String, _ q: String?) -> StudioCaseEvent {
+            StudioCaseEvent(date: Date(timeIntervalSince1970: day * 86_400), title: t, refs: [StudioEvidenceRef(sourceVersionID: v, quote: q)])
+        }
+        let events = [ev(20, "Second payment", "paid again on 21 Jan"), ev(10, "Invoice 77 issued", "Invoice 77 dated 11 Jan"), ev(15, "First payment", "paid on 16 Jan")]
+        let shown = CaseChronologyTab.documentDates(events, alreadyAdded: ["paid on 16 Jan"])
+        #expect(shown.map(\.title) == ["Invoice 77 issued", "Second payment"])
+        let uncertain = StudioCaseEvent(date: Date(timeIntervalSince1970: 0), title: "x", refs: [], precision: .month)
+        #expect(CaseChronologyTab.eventDate(uncertain).hasPrefix("about "))
+    }
 }

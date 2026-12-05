@@ -1,0 +1,57 @@
+# Make the investigation easy — gap plan (owner 2026-12-06)
+
+Owner: "improve this program so that it should be lovable by users … check the gaps that exist, switch on or switch off
+or combine or simplify it so that it is loved by users and truly makes the investigation easy." Part of
+`docs/LOVABLE_PROGRAM.md` (L1–L9).
+
+Source: two read-only audits of 2026-12-06 — a full feature inventory (keep / combine / more / off / retire) and a
+real fraud case walked job by job ("Was Dalmia Traders paid twice, and who approved it?").
+
+**The finding in one line:** the app already finds most of what an investigator needs — amounts, dates, people,
+duplicates — but it does not put them where the investigator works (Money, Chronology, People, the report), and it
+shows the same idea in too many places.
+
+## Track A — connect what the app already finds to where the investigator works (first)
+
+| # | Gap | What exists | Change |
+|---|---|---|---|
+| A1 | Dates found in the documents never reach the case chronology (and its subtitle claimed they did) | `StudioCaseFacts.events` loaded for every case (StudioDraft.swift); AI events (CaseAIUnderstanding) | Show them in the Chronology as a labelled "found in the documents" list, each with "Add to chronology"; the subtitle says only what is true |
+| A2 | Amounts in invoices, statements and emails never reach the Money tool | FundsTrace transfers on the map; AI money records; the money insert | "Bring in amounts found in the documents (N)" — added unclassified, labelled by who read them |
+| A3 | No "paid twice" check — the case question itself | `FAMoney.possibleDuplicates`, invoice numbers already extracted | "Same invoice or same amount paid more than once" list in Money |
+| A4 | People the AI finds cannot be added to the case | `applyAIPeopleRoles`; "Named in the case documents ▸ Add as…" | "Add as…" on AI-found people; one People list with suggestions inside it |
+| A5 | AI-found dated events are read-only | `addJournal` path | "Add to chronology" on each |
+| A6 | Who approved it | people roles; AI money records | an "approver" role and the approval quote on a payment |
+| A7 | The report leaves out money and the documents' dates; map mode cannot export it | money report; case report | money and dated-events sections in the report; "Case file report…" in the map's Export menu |
+| A8 | The case's "Add documents…" takes no folder, no drag-drop, never asks about AI | Sources' drop handling; ImportAIConsent | folders + drop on the case; ask the AI question once |
+| A9 | WhatsApp exports probably missed (`_chat.txt`, Android lines) | ChatExportLoader | accept both names and line shapes |
+| A10 | Marking evidence means retyping the quote | AnnotationBar, allegation link with quote check | select text in the viewer → Highlight / Tag / Link to allegation |
+| A11 | PDF bank statements cannot be imported | statement parser runs on text | import from a case document's stored text |
+| A12 | Misleading help (MSG "not read"), quote chips without page | — | fix the text; page on the chip |
+
+## Track B — simplify the surface (combine, hide, switch off; nothing deleted)
+
+| # | Move |
+|---|---|
+| B1 | One case layout, decided by evidence from A1–A7 (sections by default with the map as a view, or the map with the sections' content) |
+| B2 | One "case type" chosen at New case… replaces four persona concepts (Home persona cards, sidebar caption, onboarding kinds, presets) |
+| B3 | Professional Jobs, Work Center, Logs & Trackers reached from the case, not as separate screens |
+| B4 | One timeline (Timeline, History, Case Story → the case Chronology) |
+| B5 | Profession studios (HR, SIU, Expert) become report templates in the case's Report; genealogy, PRISMA, binder, dispute studios off by default |
+| B6 | One AI review place (AI assistant + AI suggestions + Study deeper → Review AI findings) |
+| B7 | Briefings, Work products, Scope check → Report |
+| B8 | Fund Flow → case Money (whole-library view under More) |
+| B9 | People: Dossier/Explore/Connections under More; "People and roles" renamed "Access" |
+| B10 | Settings: engine internals and "classic" switches to Advanced; Background maintenance + Ingest options + Retention → "Documents & storage" |
+| B11 | Archive internals (Knowledge, Trends, Freshness, Query), Constitution, Compliance Board, Convert, Workspaces: off by default |
+| B12 | One "Needs attention" list (Review, Insights, What Changed, Findings, Assertions) |
+| B13 | One Documents list in Evidence (Sources + Library + Completeness) |
+
+Rules: nothing a person made is lost; every hidden screen stays reachable from More tools or Settings; every move runs the
+suites that pin it.
+
+## Status
+
+| # | Status |
+|---|---|
+| A1 | done — the Chronology lists the dates found in the documents with one-click "Add to chronology" (quote verified, duplicates refused); the false subtitle corrected |
+| A2 | next |
