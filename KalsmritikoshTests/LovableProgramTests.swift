@@ -43,4 +43,23 @@ struct LovableProgramTests {
         let intro = try Self.source("Kalsmritikosh/UI/OnboardingView.swift")
         #expect(!intro.contains("Text(\"What kalsmritikosh"), "one product name on the first screens")
     }
+
+    @Test("L2: a case's tools list five everyday tools first; every other tool stays one click away under More tools")
+    func everydayToolsFirst() {
+        #expect(CaseMapTool.everyday == [.money, .casePeople, .aiReview, .briefings, .closing])
+        #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.allCases), "nothing removed")
+        #expect(Set(CaseMapTool.everyday).isDisjoint(with: CaseMapTool.more))
+    }
+
+    @Test("L2: the first screens speak plainly (no 'evidence-gated', 'grounded' or 'ingested' on Home and Ask)")
+    func plainWordsOnTheCorePath() throws {
+        for path in ["Kalsmritikosh/UI/HomeView.swift", "Kalsmritikosh/UI/AskView.swift"] {
+            let text = try Self.source(path)
+            for line in text.split(separator: "\n") where line.contains("Text(\"") || line.contains(".help(\"") || line.contains("Label(") {
+                for word in ["evidence-gated", "Grounded", "ingested"] {
+                    #expect(!line.contains(word), "\(path): \(line.trimmingCharacters(in: .whitespaces))")
+                }
+            }
+        }
+    }
 }

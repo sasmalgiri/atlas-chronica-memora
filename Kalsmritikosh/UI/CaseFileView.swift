@@ -1928,7 +1928,7 @@ struct CaseChronologyTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CaseSection(title: "Add an entry", subtitle: "Chronology entries are events you establish (marked as investigator entries beside the automatic timeline). Notes are your dated working journal.") {
+            CaseSection(title: "Add an entry", subtitle: "Chronology entries are events you establish; they are marked as yours beside the dates the app finds in the documents — see both on the case map with Show as ▸ Timeline. Notes are your dated working journal.") {
                 Picker("", selection: $kind) {
                     Text("Chronology event").tag(CaseJournalKind.chronology)
                     Text("Journal note").tag(CaseJournalKind.note)

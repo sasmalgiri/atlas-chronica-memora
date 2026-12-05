@@ -96,7 +96,7 @@ public struct HomeView: View {
                 Text("Questions from your archive")
                     .font(.subheadline.weight(.semibold))
             }
-            Text("Grounded in what your documents actually contain — tap to ask.")
+            Text("Answers come only from what your documents say — tap to ask.")
                 .font(.caption2).foregroundStyle(.secondary)
             ForEach(suggestions) { s in
                 Button {
@@ -171,7 +171,7 @@ public struct HomeView: View {
                     Text("Investigations Made Easy")
                         .font(Theme.display(26, .bold))
                         .foregroundStyle(Theme.brandGradient())
-                    Text("Your documents, worked by the professional's own SOP — cited, evidence-gated, to the real deliverable.")
+                    Text("Ask your documents, see who paid whom and when, and export a report where every statement shows its source.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

@@ -285,7 +285,7 @@ public struct AskView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Ask")
                     .font(Theme.display(24, .bold))
-                Text("Grounded in your archive — every answer cites its evidence")
+                Text("Answers come only from your documents — every statement shows its source")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(LegalNotice.askEntry)
@@ -355,13 +355,13 @@ public struct AskView: View {
                 Text("What do you want to know?")
                     .font(Theme.display(30, .bold))
                     .multilineTextAlignment(.center)
-                Text("Investigations Made Easy reconstructs answers only from your ingested files — every claim carries its evidence.")
+                Text("Investigations Made Easy answers only from the documents you added — every statement shows the quote it comes from.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 440)
                 // GUI walk 2026-11-18: the chip said "Private · on-device" in Online mode too; it follows the mode.
-                Label(ConnectivityMode.current == .online ? "Online · AI only for cases you allow · evidence-gated" : "Private · on-device · evidence-gated",
+                Label(ConnectivityMode.current == .online ? "Online · AI only for cases you allow · every statement checked against its quote" : "Private · on this Mac · every statement checked against its quote",
                       systemImage: ConnectivityMode.current == .online ? "cloud" : "lock.shield")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
@@ -402,7 +402,7 @@ public struct AskView: View {
             .buttonStyle(.borderless)
             .foregroundStyle(.secondary)
             .accessibilityLabel("Attach files")
-            .help("Attach files — they're ingested into your archive and become searchable, citable evidence for this and every future question.")
+            .help("Attach files — they are added to your documents and can be searched and quoted in this and every later question.")
             .disabled(appState.ingest == nil)
             .guidance(GuidanceTip("Attach files",
                                   what: "Ingests files into your archive so they become searchable, citable evidence for this and every future question. Nothing is uploaded.",
@@ -506,7 +506,7 @@ public struct AskView: View {
                                 .imageScale(.small) }
                         .buttonStyle(.borderless)
                         .help(att.state == .ready
-                              ? "Dismiss chip — the file stays ingested in your archive."
+                              ? "Remove from this question — the file stays in your documents."
                               : "Dismiss chip.")
                     }
                     .padding(.horizontal, 10)
@@ -537,7 +537,7 @@ public struct AskView: View {
         // Only offer the formats the app can actually read end to end.
         panel.allowedContentTypes = SourceType.attachableContentTypes
         panel.prompt = "Attach"
-        panel.message = "Attach a supported document, spreadsheet, email, image, audio or video — it's ingested into your private archive and becomes citable evidence."
+        panel.message = "Attach a document, spreadsheet, email, image, recording or video — it is added to your private documents and can be quoted."
         guard PurchaseCenter.shared.allowPaidAction("attach documents", importing: true) else { return }   // N4
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
@@ -981,7 +981,7 @@ public struct AskView: View {
             var drafts: [ReceiptDraft] = [
                 ReceiptDraft(
                     claim: question.isEmpty ? "Answer" : "Answer to: \(question)",
-                    source: "Investigations Made Easy (on-device, evidence-gated)",
+                    source: "Investigations Made Easy (on this Mac; every statement checked against its quote)",
                     passage: answer.answerText ?? answer.body
                 )
             ]

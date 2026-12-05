@@ -27,6 +27,10 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     // ALCOA ALC-13 (owner 2026-11-24): what the app recorded for this case, per principle, exportable.
     case integrityReport
     var id: String { rawValue }
+    /// Love programme L2 (owner 2026-12-06): the tools most cases need, listed first; the rest stay one click away under
+    /// "More tools" (nothing is removed).
+    static let everyday: [CaseMapTool] = [.money, .casePeople, .aiReview, .briefings, .closing]
+    static var more: [CaseMapTool] { allCases.filter { !everyday.contains($0) } }
     var title: String {
         switch self {
         case .automation: return "Automation"
@@ -122,6 +126,12 @@ struct CaseMapToolsPanel: View {
     let close: () -> Void
     /// Shows a record on the map (the workspace closes the panel and reveals it); nil: no map behind the panel.
     var open: ((CaseMapNodeID) -> Void)? = nil
+    @State private var showMore = false
+
+    private func toolRow(_ t: CaseMapTool) -> some View {
+        Label(t.title, systemImage: t.symbol).tag(t)
+            .accessibilityLabel("Tool: \(t.title)")
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -136,9 +146,14 @@ struct CaseMapToolsPanel: View {
             // A fixed-size sheet: the list keeps its width and the detail takes the rest (no split-view proposal involved).
             GeometryReader { geo in
                 HStack(spacing: 0) {
-                    List(CaseMapTool.allCases, selection: Binding(get: { Optional(tool) }, set: { if let t = $0 { tool = t } })) { t in
-                        Label(t.title, systemImage: t.symbol).tag(t)
-                            .accessibilityLabel("Tool: \(t.title)")
+                    List(selection: Binding(get: { Optional(tool) }, set: { if let t = $0 { tool = t } })) {
+                        Section("Everyday") {
+                            ForEach(CaseMapTool.everyday) { t in toolRow(t) }
+                        }
+                        Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday.contains(tool) },
+                                                                  set: { showMore = $0 })) {
+                            ForEach(CaseMapTool.more) { t in toolRow(t) }
+                        }
                     }
                     .frame(width: 210)
                     .accessibilityIdentifier("case.tools.list")
