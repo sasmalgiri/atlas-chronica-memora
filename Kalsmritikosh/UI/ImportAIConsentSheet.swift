@@ -28,6 +28,9 @@ struct ImportAIConsentSheet: View {
             }
             Text(request.estimate).font(.caption).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("importAI.estimate")
+            Text("Files are not yet marked privileged when they are imported; choose Import without AI if they include privileged material.")
+                .font(.caption).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("importAI.privilegeWarning")
             Text("You are asked once for this import. Names and contact details are masked when masking is on; protected source identities never leave this Mac. Everything sent is recorded in Settings › Online.")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {

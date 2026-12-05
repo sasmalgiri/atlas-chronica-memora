@@ -122,6 +122,11 @@ struct UnifiedPathRound2Tests {
             await ImportAIPermission.underLastDecision { ImportAIPermission.allowsAIHere }
         }
         #expect(!inside, "inside a declined import no AI")
+        // LS37: the post-import checks reach the whole archive, so they run outside an allowed import's permission.
+        let checks = await ImportAIPermission.$scope.withValue(.init(allowed: true)) {
+            await ImportAIPermission.outsideImport { ImportAIPermission.allowsAIHere }
+        }
+        #expect(!checks, "work beyond the import's own documents never runs under its permission")
 
         // Estimate by kind: text whole, markup half, packaged office a quarter, an image a fixed amount, audio nothing.
         try Data(repeating: 0x61, count: 10_000).write(to: dir.appendingPathComponent("a.txt"))

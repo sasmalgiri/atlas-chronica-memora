@@ -30,6 +30,12 @@ extension AppState {
 
     /// Run the checks for everything added since they last ran (first run: the last hour).
     public func runPostIngestChecksSinceLast() async {
+        // Legal review LS37 (2026-12-05): the checks reach the whole archive (pinned questions, the people register,
+        // automation rules), so an import's "Use AI" never covers them — they run outside its permission.
+        await ImportAIPermission.outsideImport { await postIngestChecksSinceLast() }
+    }
+
+    private func postIngestChecksSinceLast() async {
         await refreshRetrievalCaches()
         let last = UserDefaults.standard.object(forKey: Self.lastCheckKey) as? Double
         let since = last.map { Date(timeIntervalSince1970: $0) } ?? Date().addingTimeInterval(-3600)
@@ -45,6 +51,10 @@ extension AppState {
 
     /// Run after a batch completes. `since` = when the batch started.
     public func runPostIngestChecks(since: Date) async {
+        await ImportAIPermission.outsideImport { await postIngestChecks(since: since) }   // LS37
+    }
+
+    private func postIngestChecks(since: Date) async {
         guard let database, let alerts = alertsRepository else { return }
         if ProductModuleFlags.isEnabled(.proactiveAlerts) {
             await alertWatchlistHits(since: since, database: database, alerts: alerts)

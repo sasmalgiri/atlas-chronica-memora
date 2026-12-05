@@ -98,4 +98,10 @@ public nonisolated enum ImportAIPermission {
     public static func underLastDecision<T>(_ operation: () async throws -> T) async rethrows -> T {
         try await operation()
     }
+
+    /// Legal review LS37 (2026-12-05) — work that reaches beyond an import's own documents (the post-import checks re-ask
+    /// pinned questions over the whole archive) runs outside any import's permission, even when called from inside one.
+    public static func outsideImport<T>(_ operation: () async throws -> T) async rethrows -> T {
+        try await $scope.withValue(Grant(allowed: false)) { try await operation() }
+    }
 }

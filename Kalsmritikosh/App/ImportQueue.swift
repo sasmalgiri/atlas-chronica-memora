@@ -75,13 +75,28 @@ public final class ImportQueue {
     }
 
     private func drain(_ state: AppState) async {
-        guard let ingest = state.ingest else { return }
         // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Once per queued import: AI or not.
-        if ImportAIPermission.scope == nil {
-            let grant = await ImportAIConsent.decide(for: items.filter { $0.state == .pending }.map(\.url))
-            await ImportAIPermission.$scope.withValue(grant) { await drain(state) }
-            return
+        // Legal review LN26 (2026-12-05): a round covers only the files pending when its choice was made; files added
+        // during a round get their own choice in the next round.
+        while state.ingest != nil {
+            let batch = items.filter { $0.state == .pending }
+            guard !batch.isEmpty else { return }
+            let ids = Set(batch.map(\.id))
+            if let grant = ImportAIPermission.scope {
+                await drainRound(state, ids: ids, grant: grant)
+            } else {
+                let grant = await ImportAIConsent.decide(for: batch.map(\.url))
+                await drainRound(state, ids: ids, grant: grant)
+            }
         }
+    }
+
+    private func drainRound(_ state: AppState, ids: Set<UUID>, grant: ImportAIPermission.Grant) async {
+        await ImportAIPermission.$scope.withValue(grant) { await drainItems(state, ids: ids) }
+    }
+
+    private func drainItems(_ state: AppState, ids: Set<UUID>) async {
+        guard let ingest = state.ingest else { return }
         let activity = state.beginProcess("Importing…", total: items.count)
         defer { state.finishProcess(activity); state.noteIngestFile(current: nil) }
         var outcomes: [AppState.ImportOutcome] = []
@@ -96,7 +111,7 @@ public final class ImportQueue {
                     var mine: [AppState.ImportOutcome] = []
                     while true {
                         await self.waitWhilePaused()
-                        guard let i = self.items.firstIndex(where: { $0.state == .pending }) else { break }
+                        guard let i = self.items.firstIndex(where: { $0.state == .pending && ids.contains($0.id) }) else { break }
                         self.items[i].state = .running
                         let url = self.items[i].url
                         state.noteIngestFile(current: url.lastPathComponent)
