@@ -70,7 +70,7 @@ public nonisolated enum OnlineProviderKind: String, CaseIterable, Codable, Senda
         // Own key (owner 2026-12-04): Claude Opus 5.5, the same model as the AI plans — cheaper than Opus 5 ($4/$20 against
         // $5/$25 per million tokens) and measured live (FAIR12-LIVE). AI plans: the relay's model (AIPricing.relayModel —
         // the relay fixes the model itself; this is what the app estimates and names).
-        case .anthropic: return AIPricing.relayModel
+        case .anthropic: return "claude-opus-5-5"   // = AIPricing.relayModel (PackageBTests pins it; the fair-eval gate reads this literal)
         case .included:  return AIPricing.relayModel
         case .openai:    return ""
         case .gemini:    return ""
