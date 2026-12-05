@@ -415,8 +415,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
 
     /// Accuracy E21 — the claim sets its document against another value ("a conflict with", "differs from", "whereas",
     /// "compared with", "against", "unlike", "earlier/later than", "a genuine difference from").
+    /// Live run (2026-12-05, hard-harbor): a dated relation to another record ("nine days before the bank entry of
+    /// 2026-03-13", "a week after the invoice of 3 March"), a match ("matching the bank records of the return",
+    /// "consistent with", "corresponds to") and "bears on" set the claim against another document too.
     static func comparesDocuments(_ text: String) -> Bool {
-        text.range(of: #"(?i)\b(conflict(?:s|ing)?\s+with|contradict\w*|differ(?:s|ing)?\s+from|differen(?:t|ce)\s+from|in\s+contrast|whereas|compared\s+(?:with|to)|as\s+against|against\s+the|unlike|(?:earlier|later|more|less|higher|lower)\s+than|inconsistent\s+with|does\s+not\s+match|not\s+match(?:ing)?)\b"#,
+        text.range(of: #"(?i)\b(conflict(?:s|ing)?\s+with|contradict\w*|differ(?:s|ing)?\s+from|differen(?:t|ce)\s+from|in\s+contrast|whereas|compared\s+(?:with|to)|as\s+against|against\s+the|unlike|(?:earlier|later|more|less|higher|lower)\s+than|inconsistent\s+with|does\s+not\s+match|not\s+match(?:ing)?|(?:\w+\s+)?(?:days?|weeks?|months?|years?)\s+(?:before|after|earlier\s+than|later\s+than)|(?:before|after)\s+the\s+\w+(?:\s+\w+)?\s+(?:of|on|dated)|match(?:es|ing)\s+the|consistent\s+with|correspond(?:s|ing)?\s+to|bears?\s+on)\b"#,
                    options: .regularExpression) != nil
     }
 
@@ -1443,6 +1446,15 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
                     }
                 }
                 v.numbers.insert(n * (unit.flatMap { numberWordUnits[$0] } ?? 1))
+            }
+        }
+        // Live run (2026-12-05, intl5-barclays): "seven-and-a-half year ban" is 7.5 — a quote that writes it backs the claim's
+        // "7.5" (the hyphen kept the word reader above from reading "seven" at all). Quotes only: a claim's own words stay prose.
+        if role != .claim, let re = try? NSRegularExpression(pattern: #"(?<![\p{L}\d-])("# + words + #"|\d+)[\s-]+and[\s-]+a[\s-]+half(?![\p{L}])"#) {
+            let source = raw.lowercased(), ns = source as NSString   // the original text: its digits are not blanked
+            for m in re.matches(in: source, range: NSRange(location: 0, length: ns.length)) {
+                let w = ns.substring(with: m.range(at: 1))
+                if let n = numberWords[w] ?? Double(w) { v.numbers.insert(n + 0.5) }
             }
         }
         let head = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

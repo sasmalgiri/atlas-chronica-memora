@@ -149,7 +149,7 @@ struct AgentEvalStrictnessTests {
         #expect(CaseReader.droppedClaims(reply: "not json", documents: docs).isEmpty)
     }
 
-    @Test("3: on the case path the second look is told the dropped statement; its re-quoted claim goes through the same verifier")
+    @Test("3: on the case path the second look is told the dropped statement; its re-quoted claim goes through the same verifier", .secondLookAlways)
     func secondLookOnCasePath() async throws {
         let question = "When was John Smith sentenced, and to how long?"
         let first = UnifiedPathCaseTests.json(["status": "answered", "answer": "x", "answers_question": question, "claims": [

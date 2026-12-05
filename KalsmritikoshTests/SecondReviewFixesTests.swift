@@ -98,6 +98,32 @@ struct SecondReviewFixesTests {
         #expect(SecondLookPolicy.$override.withValue(.risky) { SecondLookPolicy.current } == .risky)
     }
 
+    @Test("Checker: 'seven-and-a-half' in a quote backs 7.5; a dated comparison to another verified record is kept")
+    func checkerLiveRunDrops() {
+        typealias V = VerifiedAnswerComposer
+        // Number words joined by hyphens: the quote's "seven-and-a-half year ban" is 7.5; "one and a half" is 1.5.
+        #expect(V.values(in: "his seven-and-a-half year ban comes into effect").numbers.contains(7.5))
+        #expect(V.values(in: "for one and a half years").numbers.contains(1.5))
+        #expect(V.values(in: "a 2-and-a-half day hearing").numbers.contains(2.5))
+        #expect(!V.values(in: "seven years and a half-day hearing").numbers.contains(7.5))
+        // A dated relation to another document's VERIFIED record (hard-harbor q3): kept, the other quote shown.
+        let ledger = "Posting date 2026-03-04 Bluewater Marine Consulting LLC consulting fee BMC-0311 180000.00"
+        let bank = "13 Mar 2026 WIRE OUT BLUEWATER MARINE CONSULTING LLC BMC-0311 180,000.00"
+        let passages = [V.Passage(objectID: UUID(), text: "General ledger\n" + ledger + "\n"), V.Passage(objectID: UUID(), text: "Bank statement\n" + bank + "\n")]
+        let reply = #"""
+        {"status":"answered","claims":[
+          {"text":"The bank statement records the 180,000.00 wire to Bluewater on 13 Mar 2026.","quote":"13 Mar 2026 WIRE OUT BLUEWATER MARINE CONSULTING LLC BMC-0311 180,000.00","passage":2},
+          {"text":"The ledger posts the 180000.00 fee BMC-0311 on 2026-03-04, nine days before the bank entry of 2026-03-13.","quote":"Posting date 2026-03-04 Bluewater Marine Consulting LLC consulting fee BMC-0311 180000.00","passage":1}]}
+        """#
+        let v = V.verify(V.parse(reply)!, passages: passages, question: "When was the fee paid?", person: nil)
+        #expect(v.dropped.isEmpty, "\(v.dropped)")
+        // Negatives: without the verified bank record, or with no comparison word, the other date is still not backed.
+        let alone = #"{"status":"answered","claims":[{"text":"The ledger posts the 180000.00 fee BMC-0311 on 2026-03-04, nine days before the bank entry of 2026-03-13.","quote":"Posting date 2026-03-04 Bluewater Marine Consulting LLC consulting fee BMC-0311 180000.00","passage":1}]}"#
+        #expect(V.verify(V.parse(alone)!, passages: passages, question: "When?", person: nil).dropped == ["the date not in the quote"])
+        let plain = #"{"status":"answered","claims":[{"text":"The bank statement records the 180,000.00 wire to Bluewater on 13 Mar 2026.","quote":"13 Mar 2026 WIRE OUT BLUEWATER MARINE CONSULTING LLC BMC-0311 180,000.00","passage":2},{"text":"The ledger posts the 180000.00 fee BMC-0311 on 2026-03-13.","quote":"Posting date 2026-03-04 Bluewater Marine Consulting LLC consulting fee BMC-0311 180000.00","passage":1}]}"#
+        #expect(V.verify(V.parse(plain)!, passages: passages, question: "When?", person: nil).dropped == ["the date not in the quote"])
+    }
+
     @Test("Context check: two questions send byte-identical standing rules (cached); only the question part differs")
     func standingRulesCached() {
         func split(_ s: String) -> (String, String) {
