@@ -104,13 +104,17 @@ public nonisolated enum AnswerCheck {
             self.notStated = notStated; self.conclusionWithheld = conclusionWithheld; self.droppedStatements = droppedStatements
             self.conflicts = conflicts; self.secondLookCorrected = secondLookCorrected
         }
-        /// Read from the answer as shown.
-        public init(shown: VerifiedAnswer, notStated: Bool) {
+        /// Read from the answer as shown. `ownConflicts`: whether the conflicts belong to THIS answer (its own statements
+        /// disagree, or the AI recorded a conflict while answering) — nil = any conflict the answer shows.
+        /// Cost (owner 2026-12-04, FAIR12-LIVE): the answer also shows the case picture's conflicts about every document it
+        /// cites; counting those fired the check on 63 of 106 live answers whatever the question. Only the answer's own
+        /// conflicts make it risky.
+        public init(shown: VerifiedAnswer, notStated: Bool, ownConflicts: Bool? = nil) {
             let b = shown.body
             self.init(notStated: notStated,
                       conclusionWithheld: b.contains("(The AI's conclusion is not shown"),
                       droppedStatements: b.range(of: #"\d+ statements? the AI proposed did not check out"#, options: .regularExpression) != nil,
-                      conflicts: !shown.contradictions.isEmpty,
+                      conflicts: ownConflicts ?? !shown.contradictions.isEmpty,
                       secondLookCorrected: b.contains("Corrections from the second look"))
         }
     }

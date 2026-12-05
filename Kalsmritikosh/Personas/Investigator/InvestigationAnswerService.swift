@@ -292,6 +292,7 @@ public actor InvestigationAnswerService {
         // Deep-dive fix (2026-12-02): the second check compares two READINGS — only when the first reading answered or found
         // no statement (never search results after a failed, refused or cancelled reading).
         var firstAnswered = false
+        var firstOwnConflicts: Bool?
         do {
             let clearance = prepared.clearance, ttl = plan.questionTTL
             let (merged, look) = try await reader.readCase(parts: prepared.parts, question: question, related: related, context: path) { prefix, suffix in
@@ -310,6 +311,10 @@ public actor InvestigationAnswerService {
                 if let warning = CaseReader.relevanceWarning(look: look) { shown = CaseReader.warning(shown, warning) }
                 // AI split AI-49 — the conflicts the AI recorded (quote checked) about the documents this answer cites, and
                 // those it recorded while answering, are the answer's conflicts (the Quality strip counts only these).
+                // Cost (owner 2026-12-04): the second check's conflict risk is the answer's OWN conflicts — before the case
+                // picture's conflicts about the cited documents are added below for the Quality strip.
+                firstOwnConflicts = !shown.contradictions.isEmpty
+                    || (agent?.recorded.contains { $0.kind == .conflict } ?? false)
                 if let agent {
                     let cited = Set(shown.citations.map(\.objectID))
                     let conflicts = await agent.allRecords().filter { r in
@@ -361,7 +366,7 @@ public actor InvestigationAnswerService {
         // It is one of the case's after-answer jobs (cancelled with the case or when the ledger closes) and reports its steps.
         if acceptsWork(caseID), agent != nil, firstAnswered, let answerID = final.ledgerAnswerID, !final.refused,
            let reason = AnswerCheck.reason(level: PrecisionChecks.level, question: question,
-                                           first: AnswerCheck.FirstAnswer(shown: final, notStated: firstNotStated)) {
+                                           first: AnswerCheck.FirstAnswer(shown: final, notStated: firstNotStated, ownConflicts: firstOwnConflicts)) {
             let level = PrecisionChecks.level
             let firstReading: AnswerCheck.Reading = firstNotStated ? .notStated : .answered(written)
             let checkPlan = plan, checkPrepared = prepared, checkRelated = related, notes = moneyLines, arithmeticLines = moneyArithmetic

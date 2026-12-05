@@ -21,7 +21,7 @@ struct PackageBTests {
     @Test("B1: AI plans use Opus 5.5 for estimates; reservations stay at the dearest fallback (Opus 5); the own key stays Opus 5")
     func relayModelMirror() {
         #expect(AIPricing.relayModel == "claude-opus-5-5" && OnlineProviderKind.included.defaultModel == "claude-opus-5-5")
-        #expect(OnlineProviderKind.anthropic.defaultModel == "claude-opus-5")
+        #expect(OnlineProviderKind.anthropic.defaultModel == "claude-opus-5-5", "own key: Opus 5.5 since 2026-12-04 (cheaper than Opus 5)")
         #expect(OnlineProviderKind.included.displayName.contains("Opus 5.5"))
         // Cheaper actual cost: the same usage costs 20 % less on Opus 5.5, 60 % less for cache reads.
         let u: [String: Any] = ["input_tokens": 1_000_000, "output_tokens": 1_000_000, "cache_read_input_tokens": 1_000_000]

@@ -72,6 +72,20 @@ struct SecondReviewFixesTests {
         #expect(CaseAIUnderstanding.sameReference("BMC-CN-01", "CN-01") && !CaseAIUnderstanding.sameReference("BMC-CN-01", "CN-02"))
     }
 
+    @Test("Cost: the second check's conflict risk is the answer's own conflict, not a picture conflict about a cited document")
+    func checkTriggerOwnConflicts() {
+        let picture = VerifiedAnswer.Contradiction(description: "Two dates for the hearing (found by AI, quote checked)", claimA: "a", claimB: "b")
+        let shown = VerifiedAnswer(body: "The lease was signed on 3 March.", answerText: "x", citations: [], confidence: Confidence(0.7),
+                                   contradictions: [picture])
+        let unrelated = AnswerCheck.FirstAnswer(shown: shown, notStated: false, ownConflicts: false)
+        #expect(AnswerCheck.reason(level: .standard, question: "Who signed the lease?", first: unrelated) == nil)
+        let own = AnswerCheck.FirstAnswer(shown: shown, notStated: false, ownConflicts: true)
+        #expect(AnswerCheck.reason(level: .standard, question: "Who signed the lease?", first: own) == "the answer carries a conflict")
+        // Without the flag (callers that do not know) the shown conflicts count, as before; Highest Precision checks everything.
+        #expect(AnswerCheck.reason(level: .standard, question: "Who signed the lease?", first: AnswerCheck.FirstAnswer(shown: shown, notStated: false)) != nil)
+        #expect(AnswerCheck.reason(level: .full, question: "Who signed the lease?", first: unrelated) != nil)
+    }
+
     @Test("Context check: two questions send byte-identical standing rules (cached); only the question part differs")
     func standingRulesCached() {
         func split(_ s: String) -> (String, String) {

@@ -67,9 +67,10 @@ public nonisolated enum OnlineProviderKind: String, CaseIterable, Codable, Senda
     /// Prefilled model name; the user can change it in Settings.
     public var defaultModel: String {
         switch self {
-        // Own key: Claude Opus 5 (unchanged). AI plans: the relay's model (AIPricing.relayModel, Opus 5.5 —
+        // Own key (owner 2026-12-04): Claude Opus 5.5, the same model as the AI plans — cheaper than Opus 5 ($4/$20 against
+        // $5/$25 per million tokens) and measured live (FAIR12-LIVE). AI plans: the relay's model (AIPricing.relayModel —
         // the relay fixes the model itself; this is what the app estimates and names).
-        case .anthropic: return "claude-opus-5"
+        case .anthropic: return AIPricing.relayModel
         case .included:  return AIPricing.relayModel
         case .openai:    return ""
         case .gemini:    return ""

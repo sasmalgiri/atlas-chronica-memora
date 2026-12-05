@@ -74,7 +74,9 @@ public nonisolated enum OnlineSettings {
         get {
             if !kind.usesOwnKey { return kind.defaultModel }   // AI Included: the relay's model, not a choice
             let stored = UserDefaults.standard.string(forKey: modelKey) ?? ""
-            return stored.isEmpty ? kind.defaultModel : stored
+            // Owner 2026-12-04: a stored Opus 5 (the own-key default until then) moves to the current default, Opus 5.5 —
+            // cheaper and measured; any other stored choice is kept.
+            return stored.isEmpty || stored == "claude-opus-5" ? kind.defaultModel : stored
         }
         set { UserDefaults.standard.set(newValue, forKey: modelKey) }
     }
