@@ -24,6 +24,8 @@ public final class ImportQueue {
         public let url: URL
         public var state: State = .pending
         public var error: String?
+        /// Legal review LS38 (2026-12-05): the AI choice made for the import this file came with (nil = not asked yet).
+        public var grant: ImportAIPermission.Grant?
         public var name: String { url.lastPathComponent }
     }
 
@@ -37,11 +39,15 @@ public final class ImportQueue {
     public init() {}
 
     func enqueue(_ urls: [URL], state: AppState) {
-        items.append(contentsOf: urls.map { Item(url: $0) })
+        // Legal review LS38: each file keeps the choice of the import it came with; the worker itself carries none.
+        let grant = ImportAIPermission.scope
+        items.append(contentsOf: urls.map { var i = Item(url: $0); i.grant = grant; return i })
         guard worker == nil else { return }
-        worker = Task { [weak self] in
-            await self?.drain(state)
-            self?.worker = nil
+        worker = ImportAIPermission.$scope.withValue(nil) {
+            Task { [weak self] in
+                await self?.drain(state)
+                self?.worker = nil
+            }
         }
     }
 
@@ -78,14 +84,17 @@ public final class ImportQueue {
         // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Once per queued import: AI or not.
         // Legal review LN26 (2026-12-05): a round covers only the files pending when its choice was made; files added
         // during a round get their own choice in the next round.
+        // LS38: a round runs only the files of ONE choice (the first pending file's), under that choice.
         while state.ingest != nil {
-            let batch = items.filter { $0.state == .pending }
-            guard !batch.isEmpty else { return }
-            let ids = Set(batch.map(\.id))
-            if let grant = ImportAIPermission.scope {
+            guard let first = items.first(where: { $0.state == .pending }) else { return }
+            if let grant = first.grant {
+                let ids = Set(items.filter { $0.state == .pending && $0.grant == grant }.map(\.id))
                 await drainRound(state, ids: ids, grant: grant)
             } else {
+                let batch = items.filter { $0.state == .pending && $0.grant == nil }
+                let ids = Set(batch.map(\.id))
                 let grant = await ImportAIConsent.decide(for: batch.map(\.url))
+                for i in items.indices where ids.contains(items[i].id) { items[i].grant = grant }
                 await drainRound(state, ids: ids, grant: grant)
             }
         }

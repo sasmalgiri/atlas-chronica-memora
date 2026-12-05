@@ -16,7 +16,7 @@ struct ImportAIConsentSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Use AI while importing?", systemImage: "sparkles").font(.title3.bold())
-            Text("With AI, the text of the documents in this import is sent to \(request.provider) so it can label passages, write a first summary card, distil what the documents say and read recordings. Without AI, the documents are imported with the app's own rules only; you can still ask questions with AI later.")
+            Text("With AI, the text of the documents in this import is sent to \(request.provider) so it can label passages and write a first summary card for each document. Without AI, the documents are imported with the app's own rules only; you can still ask questions with AI later.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text(AISetupText.destination(OnlineSettings.kind)).font(.caption.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)

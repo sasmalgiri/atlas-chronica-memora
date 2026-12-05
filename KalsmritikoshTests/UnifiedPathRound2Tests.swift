@@ -95,6 +95,17 @@ struct UnifiedPathRound2Tests {
         #expect(!CapabilityRegistry.cloudEligible(providerPrivacy: .cloud, spec: .embedding(purpose: "x"), cloudAllowed: true, importGranted: true))
     }
 
+    @Test("Legal review LS38 (2026-12-05): each queued file keeps its own import's AI choice; a later import declined stays without AI")
+    @MainActor
+    func queuedFilesKeepTheirChoice() async throws {
+        let queue = ImportQueue()
+        let state = AppState(bookmarks: BookmarkStore(ephemeral: true))
+        let allowed = ImportAIPermission.Grant(allowed: true), declined = ImportAIPermission.Grant(allowed: false)
+        ImportAIPermission.$scope.withValue(allowed) { queue.enqueue([URL(fileURLWithPath: "/tmp/a.txt")], state: state) }
+        ImportAIPermission.$scope.withValue(declined) { queue.enqueue([URL(fileURLWithPath: "/tmp/b.txt")], state: state) }
+        #expect(queue.items.map(\.grant) == [allowed, declined], "the second import's 'without AI' is not replaced by the first's choice")
+    }
+
     @Test("AI-36: the import permission is asked once, not asked when AI is not set up, covers its own import only (LS35); the cost estimate counts the text the files hold")
     @MainActor
     func importPermission() async throws {
