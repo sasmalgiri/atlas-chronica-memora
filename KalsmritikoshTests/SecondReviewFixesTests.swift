@@ -162,4 +162,50 @@ struct SecondReviewFixesTests {
         let apart = try #require(CaseAIUnderstanding.partyFlows(plain).first { $0.names.contains("Tidewell Holdings BV") })
         #expect(apart.outTotals["EUR"] == 1_000_000, "\(apart.outTotals)")
     }
+
+    @Test("Review 2026-12-05: only the comparison clause takes another document's value; a stated day gap must be the dates' gap")
+    func comparisonClauseOnly() {
+        typealias V = VerifiedAnswerComposer
+        let passages = [V.Passage(objectID: UUID(), text: "Bank\n04/03/2026 Transfer Lakeside Ltd £48,000\n"),
+                        V.Passage(objectID: UUID(), text: "Purchase order\nPO-9 total £52,000\n")]
+        let po = #"{"text":"Purchase order PO-9 totals £52,000.","quote":"PO-9 total £52,000","passage":2}"#
+        func dropped(_ claim: String) -> [String] {
+            V.verify(V.parse(#"{"status":"answered","claims":["# + po + "," + claim + "]}")!, passages: passages, question: "What was paid?", person: nil).dropped
+        }
+        let bank = #""quote":"04/03/2026 Transfer Lakeside Ltd £48,000","passage":1"#
+        // The other document's £52,000 is not the bank's payment, whatever the comparison words around it.
+        #expect(dropped(#"{"text":"Lakeside was paid £52,000 on 04/03/2026, consistent with the purchase order.","# + bank + "}") == ["the number 52000 not in the quote"])
+        #expect(dropped(#"{"text":"Two years after the merger, Lakeside was paid £52,000 on 04/03/2026.","# + bank + "}") == ["the number 52000 not in the quote"])
+        // The other document's value inside the comparison clause is still taken (and shown).
+        #expect(dropped(#"{"text":"Lakeside was paid £48,000 on 04/03/2026, against the purchase order total of £52,000.","# + bank + "}").isEmpty)
+        // hard-harbor: nine days is right; two days between the same dates is not.
+        let ledger = "Posting date 2026-03-04 Bluewater Marine Consulting LLC consulting fee BMC-0311 180000.00"
+        let wire = "13 Mar 2026 WIRE OUT BLUEWATER MARINE CONSULTING LLC BMC-0311 180,000.00"
+        let harbor = [V.Passage(objectID: UUID(), text: "General ledger\n" + ledger + "\n"), V.Passage(objectID: UUID(), text: "Bank statement\n" + wire + "\n")]
+        func gap(_ words: String) -> [String] {
+            let reply = #"{"status":"answered","claims":[{"text":"The bank statement records the 180,000.00 wire to Bluewater on 13 Mar 2026.","quote":""# + wire + #"","passage":2},{"text":"The ledger posts the 180000.00 fee BMC-0311 on 2026-03-04, "# + words + #" the bank entry of 2026-03-13.","quote":""# + ledger + #"","passage":1}]}"#
+            return V.verify(V.parse(reply)!, passages: harbor, question: "When was the fee paid?", person: nil).dropped
+        }
+        #expect(gap("nine days before").isEmpty)
+        #expect(gap("two days before") == ["the stated gap between the dates is not theirs"])
+        #expect(gap("a week before") == ["the stated gap between the dates is not theirs"])
+        // "N and a half": not after a decimal point; a scale word keeps its scale.
+        #expect(!V.values(in: "clause 4.7 and a half").numbers.contains(7.5))
+        let million = V.values(in: "a fee of one and a half million pounds").numbers
+        #expect(million.contains(1_500_000) && !million.contains(1.5), "\(million)")
+    }
+
+    @Test("Review 2026-12-05: equal payments to two named payees under one batch code stay two; a credit-note prefix is not the code")
+    func batchCodeTwoPayees() throws {
+        let x = UUID(), y = UUID()
+        let r = [Self.rec("10,000.00", "Acme Plc", "Priya Raman", "2026-04-01", ref: "DIV-Q1-26", quote: "DIV-Q1-26 10,000.00", doc: x),
+                 Self.rec("10000.00", "Acme Plc", "Tomas Weller", "2026-04-01", ref: "DIV-Q1-26", quote: "DIV-Q1-26 10000.00", doc: y)]
+        let acme = try #require(CaseAIUnderstanding.partyFlows(r).first { $0.names.contains("Acme Plc") })
+        #expect(acme.outTotals.values.reduce(0, +) == 20_000, "\(acme.outTotals)")
+        #expect(!CaseAIUnderstanding.sameReference("CN-INV-0042", "INV-0042"))
+        #expect(!CaseAIUnderstanding.sameReference("REV-TX-1001", "TX-1001"))
+        #expect(CaseAIUnderstanding.sameReference("BMC-CN-01", "CN-01"))
+        #expect(CaseAIUnderstanding.bookAccount("6420 Consulting fees") && CaseAIUnderstanding.bookAccount("VQ-ESCROW client account"))
+        #expect(!CaseAIUnderstanding.bookAccount("Priya Raman"))
+    }
 }

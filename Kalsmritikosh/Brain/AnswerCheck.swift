@@ -13,7 +13,7 @@
 //  When it runs (PrecisionChecks.level):
 //  • full (Highest Precision): every answer.
 //  • standard: only a RISKY answer — the AI found no statement, its conclusion was withheld, statements were dropped, the
-//    answer carries a conflict, the question compares or adds figures, or the second look corrected it.
+//    answer's own statements conflict (owner 2026-12-04; not a picture conflict about a cited document), the question compares or adds figures, or the second look corrected it.
 //
 
 import Foundation

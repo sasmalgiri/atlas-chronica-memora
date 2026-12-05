@@ -66,6 +66,7 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 > • Workbench $4.99/month or $39.99/year — every feature on your Mac, no AI of ours; optional Online AI with your own Anthropic key, billed by Anthropic. Eligible new subscribers can try every Workbench feature free for 14 days (no AI credits), then the Workbench price.
 > • AI Included $39/month or $389.99/year — Workbench plus 2,000 AI credits a month.
 > • AI Pro $99/month (6,000 AI credits a month) or $989.99/year (5,400 a month) — Workbench plus larger whole-case reads.
+> • Highest Precision $249/month (15,000 AI credits a month) or $2,489.99/year (13,500 a month) — everything in AI Pro; every answer read a second time by a separate AI reading and every page read as an image. More checks lower the chance of a mistake; they do not make an answer certain.
 > • Pay as you go: AI credit packs of 500 ($9.99) or 2,000 ($34.99) with no subscription. Pack credits never expire. They pay for Online AI questions; adding documents, editing and jobs need Workbench.
 > • 1 credit = US$0.01 of AI cost; each request is charged what it actually cost. A case's first read costs about 1–2 credits per 1,000 words; a question within an hour of the last usually 5–30. No trial on the AI plans or the packs. Where Online AI is not offered, only Workbench is sold.
 >

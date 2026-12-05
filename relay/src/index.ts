@@ -262,8 +262,16 @@ async function metered(a: Account, provider: Provider, worstMicro: Micro, ceilin
   // runtime ends before it settles (a long reply after the app disconnected) is not left charged: the daily job gives
   // such a hold back after LIVE_HOLD_MS (settleStaleBatches). Exactly one of the two settles it (claimBatch).
   const holdId = `live:${provider}:${crypto.randomUUID()}`;
-  await d.store.holdBatch({ batchId: holdId, sub: a.sub, period: a.period.key, day: a.day, month, worstMicro, reserved,
-                            fromAllowance: held.fromAllowance, fromTopUps: held.fromTopUps, model: provider, createdAt: d.now().getTime() });
+  try {
+    await d.store.holdBatch({ batchId: holdId, sub: a.sub, period: a.period.key, day: a.day, month, worstMicro, reserved,
+                              fromAllowance: held.fromAllowance, fromTopUps: held.fromTopUps, model: provider, createdAt: d.now().getTime() });
+  } catch {
+    // Review 2026-12-05: the hold could not be written (a D1 error) — nothing is sent and the reservation is given back
+    // here, as no row exists for the daily job to find.
+    await d.store.adjustSpend(month, provider, -worstMicro);
+    await d.store.releaseCredits(a.sub, a.period.key, a.day, held.fromAllowance, held.fromTopUps);
+    return refuse(REFUSALS.providerUnavailable());
+  }
   let out: { status: number; text: string; cost: Micro | null; requested?: string; served?: string };
   try { out = await call(); } catch {
     // The provider did not answer (the request may have reached it): every reserved credit is given back.
@@ -487,7 +495,10 @@ export async function settleStaleBatches(env: Env, d: Deps): Promise<void> {
     // Second review (2026-12-02): a live request the Worker never settled — its credits go back to the subscriber
     // (a request that did not finish costs nothing); the month's spend keeps the worst case, as the cost is unknown.
     if (h.batchId.startsWith("live:")) {
-      if (await d.store.claimBatch(h.batchId)) await d.store.releaseCredits(h.sub, h.period, h.day, h.fromAllowance, h.fromTopUps);
+      // Review 2026-12-05: one hold's D1 error does not stop the rest of the job.
+      try {
+        if (await d.store.claimBatch(h.batchId)) await d.store.releaseCredits(h.sub, h.period, h.day, h.fromAllowance, h.fromTopUps);
+      } catch { /* not claimed: tried again tomorrow; claimed but not released: stays held (rare D1 error) */ }
       continue;
     }
     if (h.createdAt >= now - STALE_BATCH_MS) continue;
@@ -643,8 +654,8 @@ export const HEALTH = new HealthCounters();
 export default {
   async scheduled(_event: unknown, env: Env): Promise<void> {
     const deps: Deps = { store: new D1Store(env.DB), fetcher: (u, i) => fetch(u, i), now: () => new Date() };
-    await purgeOld(deps);
-    await settleStaleBatches(env, deps);   // AI-24
+    // Review 2026-12-05: holds are settled first, so a failed purge never leaves a subscriber's credits held.
+    try { await settleStaleBatches(env, deps); } finally { await purgeOld(deps); }   // AI-24
   },
   async fetch(req: Request, env: Env, ctx?: Ctx): Promise<Response> {
     const deps: Deps = { store: new D1Store(env.DB), fetcher: (u, i) => fetch(u, i), now: () => new Date() };

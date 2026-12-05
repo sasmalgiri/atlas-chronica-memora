@@ -191,12 +191,14 @@ public nonisolated enum LegalNotice {
     /// Version of these notices — bump on any material change, keep the date.
     public static let termsVersion = "1.14 (2026-12-02)"
 
-    /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, three levels; credit packs.
+    /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, four levels (Highest Precision 2026-11-30); credit packs.
     public static let subscriptionStatement = """
-    All nine personas, sold through the Mac App Store as one auto-renewable subscription at three \
+    All nine personas, sold through the Mac App Store as one auto-renewable subscription at four \
     levels, each monthly or yearly at the price shown for your storefront: Workbench (no AI of ours; \
-    Online AI with your own Anthropic key, billed by Anthropic), AI Included (2,000 AI credits a month) and AI Pro \
-    (6,000 AI credits a month, 5,400 a month on the yearly plan, and larger whole-case reads); where Online AI is not offered only Workbench is sold. One credit is US$0.01 of the AI provider's \
+    Online AI with your own Anthropic key, billed by Anthropic), AI Included (2,000 AI credits a month), AI Pro \
+    (6,000 AI credits a month, 5,400 a month on the yearly plan, and larger whole-case reads) and Highest Precision \
+    (15,000 AI credits a month, 13,500 a month on the yearly plan; every answer read a second time by a separate AI \
+    reading and every page read as an image); where Online AI is not offered only Workbench is sold. One credit is US$0.01 of the AI provider's \
     cost; each request is charged what it actually cost. Credit packs (500 or 2,000 credits) never \
     expire: bought with an AI plan they are spent after the month's credits; they can also be bought \
     without any subscription (pay as you go), and then pay only for Online AI — adding documents, \

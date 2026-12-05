@@ -162,6 +162,17 @@ test("a provider failure refunds everything — credits and the cap", async () =
   assert.deepEqual([b.allowanceUsed, b.dailyUsed], [0, 0]);
 });
 
+test("review 2026-12-05: a hold that cannot be written gives the reservation back and sends nothing", async () => {
+  const w = world(); const s = await setup(w);
+  s.store.holdBatch = async () => { throw new Error("D1 unavailable"); };
+  const res = await handle(ask(question), s.env, s.deps);
+  assert.equal(res.status, 502);
+  assert.equal(w.providerBodies.length, 0);
+  assert.equal(await s.store.spent(monthKey(NOW), "anthropic"), 0);
+  const b = await s.store.balance(SUB, period(w), dayKey(NOW));
+  assert.deepEqual([b.allowanceUsed, b.dailyUsed], [0, 0]);
+});
+
 test("the allowance first, then credit packs oldest first; refused with a clear code when the worst case does not fit", async () => {
   const token = await accountToken(SUB);
   const w = world({ packs: { "9001": { productId: PRODUCTS.credits500, purchaseDate: NOW.getTime() - 3 * DAY, appAccountToken: token },

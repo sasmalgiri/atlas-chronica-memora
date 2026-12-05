@@ -21,6 +21,7 @@
 
 import Foundation
 import OSLog
+import os
 
 /// The immutable scope context for one investigation, resolved from the case's authorized bindings.
 /// (INV-01-C4 will extend this with a deterministic scope fingerprint for staleness/audit.)
@@ -161,7 +162,9 @@ public actor InvestigationAnswerService {
         // LN1 — every send made while answering this question (the interpreter's and rewriter's
         // question-only sends included) is recorded with the case's marker, so erasing the case erases it.
         return try await CaseSendScope.$caseID.withValue(caseID) {
-            try await answerInCase(caseID: caseID, question: question, access: access)
+            try await Self.$erasuresAtStart.withValue(erasures[caseID, default: 0]) {
+                try await answerInCase(caseID: caseID, question: question, access: access)
+            }
         }
     }
 
@@ -355,10 +358,12 @@ public actor InvestigationAnswerService {
         let unreadPicture = CasePictureFailures.shared.documents(caseID: caseID).intersection(prepared.documents.map(\.objectID))
         if !unreadPicture.isEmpty { stops.append(CaseAgent.pictureFailedNote(unreadPicture.count)) }
         if !stops.isEmpty, !written.refused { written = CaseReader.stoppedEarly(written, stops) }
-        // Second review (2026-12-02): a case erased while this question was being read keeps no answer and starts no work.
-        guard !erasing.contains(caseID) else { throw CaseErasureError.caseNotFound }
+        // Second review (2026-12-02): a case erased while this question was being read keeps no answer and starts no work —
+        // also when the erase already FINISHED during the read (review 2026-12-05: the erasure count moved since the start).
+        guard !erasedSinceStart(caseID) else { throw CaseErasureError.caseNotFound }
         let final = await brain.commitReading(question: question, verified: written, originScopeID: caseID)
         await recordAsk(caseID: caseID, question: question, context: context, committedAnswerID: final.ledgerAnswerID)
+        guard !erasedSinceStart(caseID) else { throw CaseErasureError.caseNotFound }
         // Unified path AI-26 (owner 2026-11-22) — not tested yet. The independent second reading
         // runs after the AI-read case answer (AI is on on this path); a differing value marks it
         // "Needs review" in the Answer Journal.
@@ -427,6 +432,12 @@ public actor InvestigationAnswerService {
     /// Second review (2026-12-02) — the cases being erased: they answer nothing and start no after-answer work until the
     /// erase has finished (`erasureFinished`).
     private var erasing: Set<UUID> = []
+    /// Review 2026-12-05 — how many erasures of each case have started (never reset), and the count when this question began.
+    private var erasures: [UUID: Int] = [:]
+    @TaskLocal private static var erasuresAtStart = 0
+    private func erasedSinceStart(_ caseID: UUID) -> Bool {
+        erasing.contains(caseID) || erasures[caseID, default: 0] != Self.erasuresAtStart
+    }
     /// Whether a question in this case may start after-answer work now.
     private func acceptsWork(_ caseID: UUID) -> Bool { !closed && !erasing.contains(caseID) }
 
@@ -563,15 +574,17 @@ public actor InvestigationAnswerService {
     /// is cancelled and writes nothing (each write checks cancellation), and the timeout is logged.
     public func cancelBackgroundWorkAndWait(caseID: UUID, stopWait: Duration = .seconds(30)) async {
         erasing.insert(caseID)
+        erasures[caseID, default: 0] += 1
         let jobs = backgroundWork[caseID].map { Array($0.values) } ?? []
         cancelBackgroundWork(caseID: caseID)
         guard !jobs.isEmpty else { return }
-        let stopped = await withTaskGroup(of: Bool.self) { group in
-            group.addTask { for job in jobs { await job.value }; return true }
-            group.addTask { try? await Task.sleep(for: stopWait); return false }
-            let first = await group.next() ?? false
-            group.cancelAll()
-            return first
+        // Review 2026-12-05: a task group waits for ALL its children (and waiting on a job's value ignores cancellation), so
+        // the bound is a race resumed once — by the jobs ending or by the wait running out, whichever comes first.
+        let stopped: Bool = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            let pending = OSAllocatedUnfairLock<CheckedContinuation<Bool, Never>?>(initialState: done)
+            @Sendable func finish(_ value: Bool) { pending.withLock { c in c?.resume(returning: value); c = nil } }
+            Task { for job in jobs { await job.value }; finish(true) }
+            Task { try? await Task.sleep(for: stopWait); finish(false) }
         }
         if !stopped {
             KalsmritikoshLog.brain.error("case erasure: \(jobs.count, privacy: .public) background job(s) still stopping after the wait; the erase goes on")

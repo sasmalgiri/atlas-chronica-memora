@@ -4,8 +4,8 @@
 //
 //  Owner decision 2026-11-30 — how much extra AI checking an answer gets, by plan.
 //
-//  • standard (every AI plan, and your own key): the independent second AI reading and the AI decision run only on
-//    RISKY answers (a conflict, a sum or comparison, "the documents don't say", a withheld conclusion, dropped
+//  • standard (every AI plan, and your own key): the second AI reading and the AI decision run only on
+//    RISKY answers (a conflict in the answer's own statements — owner 2026-12-04 —, a sum or comparison, "the documents don't say", a withheld conclusion, dropped
 //    statements); pages are read by the AI as images only where the Mac read them poorly (scans, garbled or empty text).
 //  • full (the Highest Precision plan): the second reading and the decision run on EVERY answer, and every page of every
 //    document is read by the AI as an image.

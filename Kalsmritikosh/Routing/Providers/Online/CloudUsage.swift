@@ -62,10 +62,12 @@ public nonisolated enum CloudUsageMeter {
 
 /// The estimate shown on a case's AI-reading permission sheet, for the first read of the case.
 public nonisolated enum CaseReadCostEstimate {
-    /// Anthropic list prices for the own-key reader (claude-opus-5, the own-key default), dollars per million tokens.
+    /// Anthropic list prices, dollars per million tokens, for an "at most" estimate on the own key: its default model
+    /// (claude-opus-5-5, $4 / $20) may be answered by a server-side fallback model (claude-opus-5, $5 / $25), so the dearer
+    /// rates are shown (`AIPricing.fallbackModels`).
     static let inputPerMillion = 5.0
     static let outputPerMillion = 25.0
-    /// Cache writes: 1.25× (5-minute) or 2× (1-hour) input; reads 0.1×.
+    /// Cache writes: 1.25× (5-minute) or 2× (1-hour) input; reads 0.1× (the fallback model's; Opus 5.5 reads at 0.05×).
     static func writeMultiplier(oneHour: Bool) -> Double { oneHour ? 2.0 : 1.25 }
     static let readMultiplier = 0.1
 

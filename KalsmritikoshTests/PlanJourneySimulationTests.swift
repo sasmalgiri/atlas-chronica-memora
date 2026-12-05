@@ -471,7 +471,8 @@ struct PlanJourneySimulationTests {
 
     // MARK: - 1. Workbench
 
-    @Test("Workbench: 14-day trial → no relay credits → own Anthropic key: consent once per case, whole-case read, verified; own-key dollars tallied")
+    @Test("Workbench: 14-day trial → no relay credits → own Anthropic key: consent once per case, whole-case read, verified; own-key dollars tallied",
+          .secondLookAlways)   // the journey keeps the second look's calls (owner 2026-12-05: by plan; pinned in SecondReviewFixesTests)
     func workbenchJourney() async throws {
         let s = try Self.session()
         defer { s.clearTransactions() }
@@ -523,7 +524,11 @@ struct PlanJourneySimulationTests {
         // prefix, so two questions are four requests; every call after the first reads the case from the cache.
         #expect(j.consents.items.count == 1 && requests.all.count == 4)
         let usages = j.consents.usages
-        #expect(usages.count == 4 && usages[0].cacheWriteTokens > 0 && usages.dropFirst().allSatisfy { $0.cacheReadTokens == usages[0].cacheWriteTokens })
+        // Context check (246ff05e): a question's cached prefix is the case AND the standing rules, a second look's is its own
+        // (no standing rules) — each is written once, and the second question and its look read theirs from the cache.
+        #expect(usages.count == 4 && usages[0].cacheWriteTokens > 0 && usages[2].cacheReadTokens == usages[0].cacheWriteTokens
+                && usages[3].cacheReadTokens == usages[1].cacheWriteTokens && usages[2].cacheWriteTokens == 0 && usages[3].cacheWriteTokens == 0,
+                "\(usages.map { ($0.cacheWriteTokens, $0.cacheReadTokens) })")
         #expect(usages.allSatisfy { $0.provider == "anthropic" })
 
         // The own-key tally (the hook's own call, at a fixed past month): what Anthropic's usage costs.
@@ -559,7 +564,8 @@ struct PlanJourneySimulationTests {
 
     // MARK: - 2. AI Included
 
-    @Test("AI Included: purchase → 2,000 credits → consent pinned to the documents → metered case reads (rounded up, from the receipt) → allowance used → credit pack → refusal codes, nothing truncated")
+    @Test("AI Included: purchase → 2,000 credits → consent pinned to the documents → metered case reads (rounded up, from the receipt) → allowance used → credit pack → refusal codes, nothing truncated",
+          .secondLookAlways)
     func aiIncludedJourney() async throws {
         let s = try Self.session()
         defer { s.clearTransactions() }

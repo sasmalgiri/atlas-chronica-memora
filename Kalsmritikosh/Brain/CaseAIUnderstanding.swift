@@ -301,8 +301,21 @@ public nonisolated enum CaseAIUnderstanding {
     }
 
     /// `long` is `short` with a prefix: "BMC-CN-01" ends with "-CN-01". The short code must hold a digit and four characters.
+    /// A prefix that makes a derived document (a credit note, reversal or refund: "CN-INV-0042", "REV-TX-1001") is never the
+    /// same code as the original.
     static func prefixed(_ long: String, _ short: String) -> Bool {
-        short.count >= 4 && short.contains(where: \.isNumber) && long.count > short.count && long.hasSuffix("-" + short)
+        guard short.count >= 4, short.contains(where: \.isNumber), long.count > short.count, long.hasSuffix("-" + short) else { return false }
+        let marker = long.dropLast(short.count + 1).split(separator: "-").last.map { $0.uppercased() } ?? ""
+        return !["CN", "CR", "CRN", "DN", "R", "RV", "REV", "RF", "RFD", "REF", "RET"].contains(marker)
+    }
+
+    /// Review 2026-12-05 — a payee name that is a book account rather than a counterparty: an account number or an
+    /// accounting word ("6420 Consulting fees", "VQ-ESCROW client account", "Suspense").
+    static func bookAccount(_ name: String?) -> Bool {
+        guard let name else { return false }
+        if name.contains(where: \.isNumber) { return true }
+        return name.range(of: #"(?i)\b(accounts?|a/c|fees?|expenses?|escrow|suspense|clearing|control|ledger|receivables?|payables?)\b"#,
+                          options: .regularExpression) != nil
     }
 
     /// Accuracy D3 — the time of day a money record carries ("11:42" in its date or quote), or nil.
@@ -481,6 +494,9 @@ public nonisolated enum CaseAIUnderstanding {
         func codedSame(_ a: Entry, _ b: Entry) -> Bool {
             guard a.value == b.value, a.payer != nil, a.payer == b.payer, hasCode(a.ref), hasCode(b.ref), sameReference(a.ref, b.ref)
             else { return false }
+            // Review 2026-12-05: two DIFFERENT named payees stay two payments (a batch payout to two investors under one code)
+            // unless one of them is a book account ("6420 Consulting fees", "VQ-ESCROW client account").
+            if let p = a.payee, let q = b.payee, p != q, !Self.bookAccount(a.record.to), !Self.bookAccount(b.record.to) { return false }
             if let x = a.currency, let y = b.currency, x != y { return false }
             guard a.record.document != nil, a.record.document != b.record.document, let x = a.day, let y = b.day else { return false }
             return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false

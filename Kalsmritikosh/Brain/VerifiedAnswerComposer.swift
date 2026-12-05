@@ -362,7 +362,15 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         let otherDocuments = others.filter { o in
             !(o.passage == n || (o.passage >= 1 && o.passage <= passages.count && passages[o.passage - 1].objectID == passages[n - 1].objectID))
         }.map(\.quote)
-        let comparing = comparesDocuments(checkedText) && anchored(checkedText, in: quote)
+        var comparing = comparesDocuments(checkedText) && anchored(checkedText, in: quote)
+        if comparing, let sides = comparisonSides(checkedText) {
+            // Only the comparison clause may take its values from another document; the rest is this document's statement.
+            func ownBacked(_ part: String) -> Bool {
+                valueSupport(claim: part, quote: quote, passage: passage, documentDates: own, siblings: sameDocument, monthYears: monthYears).missing == nil
+            }
+            comparing = ownBacked(sides.rest) || (sides.symmetric && !values(in: sides.clause, role: .claim).isEmpty && ownBacked(sides.clause))
+            if comparing, statedGapWrong(checkedText) { return CheckResult(why: "the stated gap between the dates is not theirs") }
+        }
         let support = valueSupport(claim: checkedText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument,
                                    monthYears: monthYears, otherDocuments: comparing ? otherDocuments : [])
         if let missing = support.missing { return CheckResult(why: "\(missing) not in the quote") }
@@ -418,9 +426,57 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// Live run (2026-12-05, hard-harbor): a dated relation to another record ("nine days before the bank entry of
     /// 2026-03-13", "a week after the invoice of 3 March"), a match ("matching the bank records of the return",
     /// "consistent with", "corresponds to") and "bears on" set the claim against another document too.
-    static func comparesDocuments(_ text: String) -> Bool {
-        text.range(of: #"(?i)\b(conflict(?:s|ing)?\s+with|contradict\w*|differ(?:s|ing)?\s+from|differen(?:t|ce)\s+from|in\s+contrast|whereas|compared\s+(?:with|to)|as\s+against|against\s+the|unlike|(?:earlier|later|more|less|higher|lower)\s+than|inconsistent\s+with|does\s+not\s+match|not\s+match(?:ing)?|(?:\w+\s+)?(?:days?|weeks?|months?|years?)\s+(?:before|after|earlier\s+than|later\s+than)|(?:before|after)\s+the\s+\w+(?:\s+\w+)?\s+(?:of|on|dated)|match(?:es|ing)\s+the|consistent\s+with|correspond(?:s|ing)?\s+to|bears?\s+on)\b"#,
-                   options: .regularExpression) != nil
+    static func comparesDocuments(_ text: String) -> Bool { comparisonSides(text) != nil }
+
+    /// Two sides set against each other — either may be the claim's own document.
+    static let symmetricComparison = #"(?i)\b(conflict(?:s|ing)?\s+with|contradict\w*|differ(?:s|ing)?\s+from|differen(?:t|ce)\s+from|in\s+contrast|whereas|compared\s+(?:with|to)|as\s+against|against\s+the|unlike|(?:earlier|later|more|less|higher|lower)\s+than|inconsistent\s+with|does\s+not\s+match|not\s+match(?:ing)?)\b"#
+    /// The claim's own record related to another one ("nine days before the bank entry of …", "matching the bank records") —
+    /// only the related record is the other document's.
+    static let directedComparison = #"(?i)\b((?:\w+\s+)?(?:days?|weeks?|months?|years?)\s+(?:before|after|earlier\s+than|later\s+than)|(?:before|after)\s+the\s+\w+(?:\s+\w+)?\s+(?:of|on|dated)|match(?:es|ing)\s+the|consistent\s+with|correspond(?:s|ing)?\s+to|bears?\s+on)\b"#
+
+    /// Review 2026-12-05 — the comparison clause (from the first comparison words to the next comma, semicolon or full stop
+    /// followed by a space or the end) and the rest of the claim. Only the clause may take values from another document: in
+    /// "Lakeside was paid £52,000 on 4 March, consistent with the purchase order" the £52,000 is the claim's own statement.
+    static func comparisonSides(_ text: String) -> (clause: String, rest: String, symmetric: Bool)? {
+        let ns = text as NSString, all = NSRange(location: 0, length: ns.length)
+        let found = [(symmetricComparison, true), (directedComparison, false)].compactMap { pattern, symmetric -> (NSRange, Bool)? in
+            guard let re = try? NSRegularExpression(pattern: pattern), let m = re.firstMatch(in: text, range: all) else { return nil }
+            return (m.range, symmetric)
+        }.min { $0.0.location < $1.0.location }
+        guard let (start, symmetric) = found else { return nil }
+        var end = ns.length
+        if let stop = try? NSRegularExpression(pattern: #"[,;](?=\s)|\.(?=\s|$)"#),
+           let m = stop.firstMatch(in: text, range: NSRange(location: NSMaxRange(start), length: ns.length - NSMaxRange(start))) {
+            end = m.range.location
+        }
+        let clause = NSRange(location: start.location, length: end - start.location)
+        let rest = ns.substring(to: clause.location) + " " + ns.substring(from: NSMaxRange(clause))
+        return (ns.substring(with: clause), rest, symmetric)
+    }
+
+    /// Review 2026-12-05 — "nine days before", "a week after": the gap a claim states must be the gap between its two dates
+    /// (either reading of a swappable date; a date without a year takes the other's). Several dates with a stated gap cannot
+    /// be told apart: the gap is not taken as checked.
+    static func statedGapWrong(_ text: String) -> Bool {
+        let words = numberWords.keys.sorted { $0.count > $1.count }.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        guard let re = try? NSRegularExpression(pattern: #"(?i)\b(an?|"# + words + #"|\d{1,3})[\s-]+(day|week)s?\s+(?:before|after|earlier|later)\b"#),
+              let m = re.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) else { return false }
+        let ns = text as NSString, w = ns.substring(with: m.range(at: 1)).lowercased()
+        guard let count = (w == "a" || w == "an") ? 1 : (numberWords[w] ?? Double(w)) else { return true }
+        let gap = Int(count) * (ns.substring(with: m.range(at: 2)).lowercased() == "week" ? 7 : 1)
+        let dated = values(in: text, role: .claim).dates.filter { $0.day != nil }
+        guard dated.count >= 2 else { return false }
+        guard dated.count == 2 else { return true }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let a = dated[0], b = dated[1], year = a.year ?? b.year ?? 2001
+        for ra in a.readings { for rb in b.readings {
+            guard let da = calendar.date(from: DateComponents(year: a.year ?? year, month: ra.month, day: ra.day)),
+                  let db = calendar.date(from: DateComponents(year: b.year ?? year, month: rb.month, day: rb.day)),
+                  let days = calendar.dateComponents([.day], from: da, to: db).day else { continue }
+            if abs(days) == gap { return false }
+        } }
+        return true
     }
 
     /// Accuracy E21 — at least one date or amount of the claim is in its own quote (the claim is anchored in its own document).
@@ -1450,11 +1506,14 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         }
         // Live run (2026-12-05, intl5-barclays): "seven-and-a-half year ban" is 7.5 — a quote that writes it backs the claim's
         // "7.5" (the hyphen kept the word reader above from reading "seven" at all). Quotes only: a claim's own words stay prose.
-        if role != .claim, let re = try? NSRegularExpression(pattern: #"(?<![\p{L}\d-])("# + words + #"|\d+)[\s-]+and[\s-]+a[\s-]+half(?![\p{L}])"#) {
+        // Not after a decimal point or comma ("clause 4.7 and a half" is not 7.5); a scale word keeps its scale ("one and a
+        // half million" is 1,500,000, never a bare 1.5).
+        if role != .claim, let re = try? NSRegularExpression(pattern: #"(?<![\p{L}\d.,-])("# + words + #"|\d+)[\s-]+and[\s-]+a[\s-]+half(?:[\s-]+(hundred|thousand|million|billion))?(?![\p{L}])"#) {
             let source = raw.lowercased(), ns = source as NSString   // the original text: its digits are not blanked
             for m in re.matches(in: source, range: NSRange(location: 0, length: ns.length)) {
                 let w = ns.substring(with: m.range(at: 1))
-                if let n = numberWords[w] ?? Double(w) { v.numbers.insert(n + 0.5) }
+                let scale = m.range(at: 2).location == NSNotFound ? 1 : (numberWordScales[ns.substring(with: m.range(at: 2))] ?? 1)
+                if let n = numberWords[w] ?? Double(w) { v.numbers.insert((n + 0.5) * scale) }
             }
         }
         let head = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

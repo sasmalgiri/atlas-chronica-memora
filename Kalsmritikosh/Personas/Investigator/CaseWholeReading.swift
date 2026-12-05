@@ -301,6 +301,8 @@ public nonisolated struct CaseWholeReading: Sendable {
 
     static func storing(_ repo: CaseAIRecordRepository, caseID: UUID) -> @Sendable ([CaseAIRecord]) async -> Bool {
         { records in
+            // Review 2026-12-05: work cancelled (the case is being erased, or AI was stopped for it) stores nothing.
+            guard !Task.isCancelled else { return false }
             do { try await repo.record(caseID: caseID, records); return true } catch {
                 KalsmritikoshLog.storage.error("AI records not stored: \(String(describing: error), privacy: .public)")
                 return false

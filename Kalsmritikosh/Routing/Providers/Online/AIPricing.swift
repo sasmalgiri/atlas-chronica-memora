@@ -61,15 +61,15 @@ public nonisolated enum AIPricing {
         public let batch: Double
     }
     /// Package B (2026-11-06): the relay answers with Claude Opus 5.5 ($4 / $20 per MTok, cache reads
-    /// $0.20 = 0.05×, writes 1.25× / 2×). Claude Opus 5 (the own-key default) and Opus 4.8 stay: Anthropic's
+    /// $0.20 = 0.05×, writes 1.25× / 2×). Claude Opus 5 and Opus 4.8 stay: Anthropic's
     /// server-side fallback may answer a declined relay request with one of them, at their own rates.
     public static let rates: [String: Rates] = [
         "claude-opus-5-5": Rates(inputPerMTok: 4, outputPerMTok: 20, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.05, batch: 0.5),
         "claude-opus-5": Rates(inputPerMTok: 5, outputPerMTok: 25, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.1, batch: 0.5),
         "claude-opus-4-8": Rates(inputPerMTok: 5, outputPerMTok: 25, cacheWrite5m: 1.25, cacheWrite1h: 2, cacheRead: 0.1, batch: 0.5),
     ]
-    /// The model AI Included and AI Pro use (the relay's DEFAULT_ANTHROPIC_MODEL). The own-key default
-    /// stays Claude Opus 5 (OnlineProviderKind.defaultModel) — the owner's change was for the relay only.
+    /// The model the AI plans use (the relay's DEFAULT_ANTHROPIC_MODEL). The own-key default is the same model since
+    /// 2026-12-04 (OnlineProviderKind.defaultModel, owner: "why Opus 5, not Opus 5.5, which is less pricey").
     static let relayModel = "claude-opus-5-5"
     /// Mirror of FALLBACK_MODELS: what Anthropic's server-side fallback may answer a relay request with.
     static let fallbackModels = ["claude-opus-5", "claude-opus-4-8"]

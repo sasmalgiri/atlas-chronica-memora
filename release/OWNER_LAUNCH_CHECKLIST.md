@@ -84,8 +84,8 @@ npx wrangler secret put GEMINI_API_KEY     # aistudio.google.com ▸ API key in 
 npx wrangler secret put APPLE_ISSUER_ID
 npx wrangler secret put APPLE_KEY_ID
 npx wrangler secret put APPLE_PRIVATE_KEY  # paste the whole .p8
-npm run deploy                             # note the address: https://kals-ai-relay.<you>.workers.dev
-curl https://kals-ai-relay.<you>.workers.dev/v1/sellable   # expect {"sellable":true}
+npm run deploy                             # note the address: https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev
+curl https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/sellable   # expect {"sellable":true}
 ```
 
 - **Anthropic money:** console.anthropic.com ▸ **Billing** ▸ buy **US$20** of credit; turn **auto-reload off**; ▸ **Limits** ▸
@@ -97,11 +97,11 @@ curl https://kals-ai-relay.<you>.workers.dev/v1/sellable   # expect {"sellable":
   `wrangler.toml`). If you do not want to fund Gemini, leave `GEMINI_API_KEY` unset: transcription on an AI plan then fails with
   a clear message (decision: say so in the review notes).
 - **Server Notifications:** App Store Connect ▸ the app ▸ App Information ▸ App Store Server Notifications ▸ Production and
-  Sandbox URL `https://kals-ai-relay.<you>.workers.dev/v1/apple-notifications`, **Version 2**.
+  Sandbox URL `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/apple-notifications`, **Version 2**.
 
 ## 6. Put the relay host into the app
 
-The host (without `https://`, e.g. `kals-ai-relay.<you>.workers.dev`) is written in **two** places, which must match:
+The host (without `https://`, e.g. `kals-ai-relay.kalsmritikosh-ai-relay.workers.dev`) is written in **two** places, which must match:
 
 - `Kalsmritikosh/Routing/Providers/Online/AIIncludedRelay.swift` — `public static let host = ""`
 - `KalsmritikoshNetworkHelper/KalsmritikoshNetworkHelper.swift` — `static let relayHost = ""`
@@ -177,7 +177,7 @@ App Store Connect ▸ the app ▸ macOS App ▸ version **1.0**:
   them. Raise the Anthropic console spend limit to at least the cap and add credit. How: edit `GLOBAL_CAP_USD` in
   `relay/wrangler.toml` `[vars]`, then `cd relay && npm run deploy` — takes effect immediately.
 - **Then release** the version (manual release).
-- **Watch `/v1/sellable`** — `curl https://<relay host>/v1/sellable` (or the app's plan screen) — at least weekly and after
+- **Watch `/v1/sellable`** — `curl https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/sellable` (or the app's plan screen) — at least weekly and after
   each cap change: `false` means 90 % of the cap is spent, AI plans
   are no longer offered to new buyers and new AI requests are refused until the 1st (UTC) or until you raise the cap.
 - Check console.anthropic.com ▸ Usage weekly against Apple's proceeds.

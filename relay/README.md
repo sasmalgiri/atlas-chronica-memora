@@ -110,14 +110,14 @@ own cap. Settlement runs under `waitUntil`, so it finishes even if the app disco
      budget alert at `GEMINI_BUDGET_USD`).
    - `npx wrangler secret put APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` — App Store
      Connect ▸ Users and Access ▸ Integrations ▸ **In-App Purchase** key (paste the whole .p8 file).
-5. The global cap: `GLOBAL_CAP_USD` in `wrangler.toml` `[vars]` only (100 at deployment, 2026-12-04; it must stay at least about 70, or no AI plan is sellable — plans are sold only while the largest included read, US$60, still fits under the 90 % stop). To raise it,
+5. The global cap: `GLOBAL_CAP_USD` in `wrangler.toml` `[vars]` only (100 at deployment, 2026-12-04; it must stay at least about 70, or no AI plan is sellable — plans are sold only while the month's spend plus the largest included read, US$60, fits under the 90 % stop: at 100, sales stop after about US$30 of the month's spend, so raise it before the public release). To raise it,
    edit it and `npm run deploy` — before releasing the app to the public. Do not also create a secret with the
    same name (Cloudflare does not allow a var and a secret with one name).
-6. `npm run deploy` — note the printed address (`https://kals-ai-relay.<you>.workers.dev`) and give
-   it to the agent; the app is built with it.
+6. `npm run deploy` — the printed address (deployed 2026-12-04: `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev`)
+   is the one the app is built with (`AIIncludedRelay.host`).
 7. Optional: `PAYG_DAILY_CREDITS` in `wrangler.toml` `[vars]` (pay-as-you-go credits per UTC day; default 1,500).
 8. App Store Connect ▸ the app ▸ App Information ▸ **App Store Server Notifications** (Version 2),
-   production and sandbox URL: `https://kals-ai-relay.<you>.workers.dev/v1/apple-notifications`
+   production and sandbox URL: `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/apple-notifications`
    (refunded credit packs are then removed promptly).
 
 ## Retention and requests

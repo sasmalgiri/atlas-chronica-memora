@@ -21,27 +21,30 @@ renewal; switching monthly ↔ yearly within a level follows Apple's crossgrade 
 
 | Level | Plan | Products |
 |---|---|---|
-| 1 (top) | AI Pro | `…aipro.monthly`, `…aipro.annual` |
-| 2 | AI Included | `…ai.monthly`, `…ai.annual` |
-| 3 | Workbench | `…edition.monthly`, `…edition.annual` |
+| 1 (top) | Highest Precision | `…precision.monthly`, `…precision.annual` |
+| 2 | AI Pro | `…aipro.monthly`, `…aipro.annual` |
+| 3 | AI Included | `…ai.monthly`, `…ai.annual` |
+| 4 | Workbench | `…edition.monthly`, `…edition.annual` |
 
-## 2. The six auto-renewable subscriptions (all in the one group)
+## 2. The eight auto-renewable subscriptions (all in the one group)
 
 | Level | Product ID | Reference name | Duration | US price | India price | Intro offer |
 |---|---|---|---|---|---|---|
-| 1 | `ecosanskritiinnovation.Kalsmritikosh.aipro.monthly` | AI Pro — monthly | 1 month | $99.00 (see §6.1) | ₹8,999 | none |
-| 1 | `ecosanskritiinnovation.Kalsmritikosh.aipro.annual` | AI Pro — yearly | 1 year | **$989.99** | ₹89,999 | none |
-| 2 | `ecosanskritiinnovation.Kalsmritikosh.ai.monthly` | AI Included — monthly | 1 month | $39.00 (see §6.1) | ₹3,499 | none |
-| 2 | `ecosanskritiinnovation.Kalsmritikosh.ai.annual` | AI Included — yearly | 1 year | **$389.99** | ₹34,999 | none |
-| 3 | `ecosanskritiinnovation.Kalsmritikosh.edition.monthly` | Workbench — monthly | 1 month | $4.99 | ₹249 | **Free, 2 weeks** |
-| 3 | `ecosanskritiinnovation.Kalsmritikosh.edition.annual` | Workbench — yearly | 1 year | $39.99 | ₹1,999 | **Free, 2 weeks** |
+| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.monthly` | Highest Precision — monthly | 1 month | $249.00 (owner proposal 2026-11-30, as in the `.storekit` file) | no override decided — Apple's computed price | none |
+| 1 | `ecosanskritiinnovation.Kalsmritikosh.precision.annual` | Highest Precision — yearly | 1 year | **$2,489.99** (same) | no override decided — Apple's computed price | none |
+| 2 | `ecosanskritiinnovation.Kalsmritikosh.aipro.monthly` | AI Pro — monthly | 1 month | $99.00 (see §6.1) | ₹8,999 | none |
+| 2 | `ecosanskritiinnovation.Kalsmritikosh.aipro.annual` | AI Pro — yearly | 1 year | **$989.99** | ₹89,999 | none |
+| 3 | `ecosanskritiinnovation.Kalsmritikosh.ai.monthly` | AI Included — monthly | 1 month | $39.00 (see §6.1) | ₹3,499 | none |
+| 3 | `ecosanskritiinnovation.Kalsmritikosh.ai.annual` | AI Included — yearly | 1 year | **$389.99** | ₹34,999 | none |
+| 4 | `ecosanskritiinnovation.Kalsmritikosh.edition.monthly` | Workbench — monthly | 1 month | $4.99 | ₹249 | **Free, 2 weeks** |
+| 4 | `ecosanskritiinnovation.Kalsmritikosh.edition.annual` | Workbench — yearly | 1 year | $39.99 | ₹1,999 | **Free, 2 weeks** |
 
 Per subscription: **Subscription Prices** ▸ base country United States, enter the US price; let Apple compute other storefronts,
-then **override India** with the ₹ price in the table (all six subscriptions). Apple's storefront prices are what the customer
+then **override India** with the ₹ price in the table (every subscription that has one). Apple's storefront prices are what the customer
 pays **including GST** in India (Apple collects and remits the tax; your proceeds are net of it and of the commission). **Never
 substitute a different price silently** — if a price point does not exist, stop and decide (§6).
 
-**Availability of the four AI subscriptions (AI Included and AI Pro, monthly and yearly):** each subscription ▸ **Availability**
+**Availability of the six AI subscriptions (AI Included, AI Pro and Highest Precision, monthly and yearly):** each subscription ▸ **Availability**
 ▸ remove these **13 storefronts**, where Online AI is blocked (`Kalsmritikosh/App/Store/AIRegion.swift`, `relay/src/policy.ts`
 AI_BLOCKED_STOREFRONTS): **China mainland (CHN), Hong Kong (HKG), Macao (MAC), Russia (RUS), Belarus (BLR), Venezuela (VEN),
 Afghanistan (AFG), Myanmar (MMR), Yemen (YEM), Iran (IRN), North Korea (PRK), Syria (SYR), Cuba (CUB)** (several are not App
@@ -50,12 +53,14 @@ is. The app already hides the AI plans, the credit packs and the own-key option 
 
 **Introductory offer (Workbench monthly and yearly only):** Subscription ▸ Introductory Offers ▸ **+** ▸ all countries ▸ start
 today, no end date ▸ type **Free** ▸ duration **2 weeks** (= 14 days). Eligibility is Apple's (new to the group). Do **not** create
-an introductory offer on AI Included or AI Pro.
+an introductory offer on AI Included, AI Pro or Highest Precision.
 
 **Localization — English (U.S.)** (display name ≤ 30 characters, description ≤ 45):
 
 | Product | Display name | Description |
 |---|---|---|
+| precision.monthly | `Highest Precision monthly` | `AI Pro, 15,000 credits, answers read twice` |
+| precision.annual | `Highest Precision yearly` | `AI Pro, 13,500 credits, answers read twice` |
 | aipro.monthly | `AI Pro monthly` | `Workbench plus 6,000 AI credits and big reads` |
 | aipro.annual | `AI Pro yearly` | `Workbench plus 5,400 AI credits and big reads` |
 | ai.monthly | `AI Included monthly` | `Workbench plus 2,000 AI credits each month` |
@@ -71,7 +76,7 @@ production and sandbox. **Family Sharing:** Off for every product (credits are p
 offers: none.
 
 **Review information per subscription:** screenshot = the paywall showing that plan (capture 2880×1800 from the app: Plans
-screen, `release/APP_STORE_LISTING.md` screenshot 7 — one image may be reused for all six); review notes: "Shown on the Plans
+screen, `release/APP_STORE_LISTING.md` screenshot 7 — one image may be reused for all eight); review notes: "Shown on the Plans
 screen at first launch and in Settings ▸ Online ▸ See plans. AI plans: see the app's review notes, steps 3–5."
 
 ## 3. The two consumables (credit packs)
@@ -106,7 +111,7 @@ from the review notes (Guideline 2.1).
 
 App Store Connect ▸ Apps ▸ the app ▸ **App Information** ▸ App Store Server Notifications:
 
-- Production Server URL: `https://<relay host>/v1/apple-notifications` — Version 2
+- Production Server URL: `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/apple-notifications` — Version 2
 - Sandbox Server URL: the same URL — Version 2
 
 The relay uses them to remove a refunded or revoked pack's remaining credits promptly (it also re-checks with Apple).
