@@ -314,3 +314,53 @@ struct EaseFixesBTests {
         #expect(!onboardingText.contains("sources tab") && !onboardingText.contains("explore tab") && !onboardingText.contains("map preview"))
     }
 }
+
+// MARK: - Love programme L3 (owner 2026-12-06): the report a professional signs
+
+@Suite("Love programme — L3 the report as hero")
+struct LovableReportTests {
+    @Test("L3: summary of findings first, conflicting evidence with both sides, the declaration with signature lines, the internal file last")
+    func reportSections() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let (out, temp) = try EB.outputs(rig.f)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let pkg = try await out.prepare(caseID: rig.f.caseID, kind: .caseFileReport, route: .file, actor: "Ada", render: EB.render)
+        let body = CaseCitationText.visibleBody(pkg.text)
+        let order = ["## Summary of findings", "## Allegations and findings", "## Conflicting evidence", "## Unresolved questions and limitations",
+                     "## Investigator's declaration", "# Appendix A — Internal case file"]
+        let positions = order.map { body.range(of: $0)?.lowerBound }
+        #expect(!positions.contains(nil), "\(zip(order, positions).filter { $0.1 == nil }.map(\.0))")
+        #expect(positions.compactMap { $0 } == positions.compactMap { $0 }.sorted(), "sections in order")
+        #expect(body.contains("1 supporting and 1 contrary documentary passages"), "\(body.prefix(900))")
+        let conflict = body.components(separatedBy: "## Conflicting evidence").last ?? ""
+        #expect(conflict.contains("“The invoice total was 500 dollars.”") && conflict.contains("“The invoice total was 650 dollars.”"))
+        #expect(body.contains("Name: Ada") && body.contains("Signature: ____") && body.contains("Date: ____"))
+        #expect(!EB.hasUUID(body))
+    }
+
+    @Test("L3: PDF has the title at the head of later pages and “Page N of M” on every page; Letter or A4; Word has a header and page-number footer and nothing else active")
+    func pagesAndPaper() throws {
+        let long = "# Supplier payments\n\n" + (1...160).map { "- Finding line \($0) with enough words to wrap across the page width of the report." }.joined(separator: "\n")
+        let pdf = try #require(CaseReportDocumentRenderer.pdf(long, paper: .a4))
+        let doc = try #require(PDFDocument(data: pdf))
+        #expect(doc.pageCount >= 2)
+        let n = doc.pageCount
+        for i in 0..<n { #expect(doc.page(at: i)?.string?.contains("Page \(i + 1) of \(n)") == true, "page \(i + 1)") }
+        #expect(doc.page(at: 1)?.string?.contains("Supplier payments") == true, "the running title")
+        let box = try #require(doc.page(at: 0)?.bounds(for: .mediaBox))
+        #expect(abs(box.width - 595.28) < 1 && abs(box.height - 841.89) < 1, "A4")
+        let letterPDF = try #require(CaseReportDocumentRenderer.pdf(long, paper: .letter))
+        let letter = try #require(PDFDocument(data: letterPDF)?.page(at: 0)?.bounds(for: .mediaBox))
+        #expect(letter.width == 612 && letter.height == 792)
+        #expect(CaseReportPaper.forRegion("IN") == .a4 && CaseReportPaper.forRegion("US") == .letter && CaseReportPaper.forRegion(nil) == .a4)
+        #expect(CaseReportDocumentRenderer.activeContent(pdf, format: .pdf).isEmpty)
+
+        let docx = CaseReportDocumentRenderer.docx(long, paper: .a4)
+        let zip = ZIPReader(data: docx)
+        let footer = String(decoding: try zip.read("word/footer1.xml"), as: UTF8.self)
+        let header = String(decoding: try zip.read("word/header1.xml"), as: UTF8.self)
+        #expect(footer.contains("w:instr=\" PAGE \"") && footer.contains("w:instr=\" NUMPAGES \"") && header.contains("Supplier payments"))
+        #expect(String(decoding: try zip.read("word/document.xml"), as: UTF8.self).contains("w:w=\"11906\" w:h=\"16838\""), "A4 in Word")
+        #expect(CaseReportDocumentRenderer.activeContent(docx, format: .docx).isEmpty, "page numbers are the only fields")
+    }
+}

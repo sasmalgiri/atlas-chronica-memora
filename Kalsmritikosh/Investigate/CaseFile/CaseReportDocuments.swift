@@ -9,12 +9,12 @@
 //  the identifiers' appendix.
 //
 //  Built-in frameworks only, no dependency:
-//  • PDF — Core Text laid out on US Letter pages with a page number, through a Core Graphics PDF context. No links, no
+//  • PDF — Core Text laid out on Letter or A4 pages with a running title and Page N of M, through a Core Graphics PDF context. No links, no
 //    annotations, no forms, no script: the page holds text only.
 //  • Word — Office Open XML (.docx) written with the app's ZipWriter: [Content_Types].xml, the package relationships,
 //    word/document.xml and its (empty) relationships, plus docProps/core.xml. Chosen over .rtf because .docx is what courts,
 //    HR teams and insurers ask for, and the app already writes valid OOXML (Data Lab). No macros (a plain .document
-//    content type, never .macroEnabled), no external relationships, no fields, no embedded objects.
+//    content type, never .macroEnabled), no external relationships, no fields except the footer's page numbers, no embedded objects.
 //
 //  The read-back (`pdfText`, `docxText`, `activeContent`) is what the output door uses to reconcile a written file with
 //  its manifest before it is recorded as an export.
@@ -31,6 +31,20 @@ public nonisolated enum CaseReportDocumentFormat: String, Sendable, CaseIterable
     case pdf, docx
     public var fileExtension: String { rawValue }
     public var label: String { self == .pdf ? "PDF" : "Word" }
+}
+
+/// Love programme L3 (owner 2026-12-06) — the paper a report is laid out on: Letter where it is the norm (the United
+/// States, Canada and a few others), A4 everywhere else (India included).
+public nonisolated enum CaseReportPaper: String, Sendable, CaseIterable {
+    case letter, a4
+    /// Points (1/72 inch).
+    public var size: CGSize { self == .letter ? CGSize(width: 612, height: 792) : CGSize(width: 595.28, height: 841.89) }
+    /// Twentieths of a point (Word).
+    var twips: (w: Int, h: Int) { self == .letter ? (12240, 15840) : (11906, 16838) }
+    public static func forRegion(_ code: String?) -> CaseReportPaper {
+        ["US", "CA", "MX", "PH", "CL", "CO", "VE", "GT", "CR", "PA", "PR", "SV", "DO", "NI"].contains(code ?? "") ? .letter : .a4
+    }
+    public static var current: CaseReportPaper { forRegion(Locale.current.region?.identifier) }
 }
 
 public nonisolated enum CaseReportDocumentRenderer {
@@ -145,31 +159,47 @@ public nonisolated enum CaseReportDocumentRenderer {
         return out
     }
 
-    /// The report as a PDF: US Letter, 54-point margins, a page number at the foot of each page. nil when nothing could be
-    /// drawn.
-    public static func pdf(_ text: String) -> Data? {
+    /// The report as a PDF: Letter or A4 (`CaseReportPaper.current`), 54-point margins; from the second page the report's
+    /// title at the head of the page; "Page N of M" at the foot of every page (love programme L3). nil when nothing could
+    /// be drawn.
+    public static func pdf(_ text: String, paper: CaseReportPaper = .current) -> Data? {
         let body = attributed(text)
         guard body.length > 0 else { return nil }
-        var media = CGRect(x: 0, y: 0, width: 612, height: 792)
+        var media = CGRect(origin: .zero, size: paper.size)
         let out = NSMutableData()
         // ALCOA ALC-20 — an archival PDF: fonts embedded, sRGB output intent, XMP metadata (PDF/A-2b not claimed).
         guard let ctx = ArchivalPDF.context(into: out, mediaBox: &media, title: title(text), author: InvestigatorProfile.name) else { return nil }
         let fs = CTFramesetterCreateWithAttributedString(body)
-        let path = CGPath(rect: CGRect(x: 54, y: 72, width: 504, height: 666), transform: nil)
-        var start = 0, page = 0
-        while start < body.length && page < 5_000 {
-            page += 1
-            ctx.beginPDFPage(nil)
+        let path = CGPath(rect: CGRect(x: 54, y: 72, width: media.width - 108, height: media.height - 126), transform: nil)
+        // First pass: where each page starts, so the foot can say "of M".
+        var ranges: [CFRange] = []
+        var start = 0
+        while start < body.length && ranges.count < 5_000 {
             let frame = CTFramesetterCreateFrame(fs, CFRange(location: start, length: 0), path, nil)
-            CTFrameDraw(frame, ctx)
-            let footer = NSAttributedString(string: "Page \(page)", attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font(8.5, bold: false, italic: false)])
-            let line = CTLineCreateWithAttributedString(footer)
-            ctx.textPosition = CGPoint(x: 54, y: 40)
-            CTLineDraw(line, ctx)
-            ctx.endPDFPage()
             let shown = CTFrameGetVisibleStringRange(frame)
             if shown.length <= 0 { break }
+            ranges.append(CFRange(location: start, length: shown.length))
             start += shown.length
+        }
+        let fontKey = NSAttributedString.Key(kCTFontAttributeName as String)
+        let colorKey = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
+        let grey = CGColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1)
+        func small(_ s: String) -> CTLine {
+            CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [fontKey: font(8.5, bold: false, italic: false), colorKey: grey]))
+        }
+        let head = String(title(text).prefix(90))
+        for (i, range) in ranges.enumerated() {
+            ctx.beginPDFPage(nil)
+            CTFrameDraw(CTFramesetterCreateFrame(fs, range, path, nil), ctx)
+            if i > 0 {
+                ctx.textPosition = CGPoint(x: 54, y: media.height - 36)
+                CTLineDraw(small(head), ctx)
+            }
+            let foot = small("Page \(i + 1) of \(ranges.count)")
+            let width = CTLineGetTypographicBounds(foot, nil, nil, nil)
+            ctx.textPosition = CGPoint(x: media.width - 54 - CGFloat(width), y: 40)
+            CTLineDraw(foot, ctx)
+            ctx.endPDFPage()
         }
         ctx.closePDF()
         return out as Data
@@ -211,7 +241,7 @@ public nonisolated enum CaseReportDocumentRenderer {
     }
 
     /// The report as a Word document (.docx, Office Open XML, no macros).
-    public static func docx(_ text: String) -> Data {
+    public static func docx(_ text: String, paper: CaseReportPaper = .current) -> Data {
         var body = ""
         for b in blocks(text) {
             switch b {
@@ -223,17 +253,23 @@ public nonisolated enum CaseReportDocumentRenderer {
             }
         }
         let w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-        let document = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:document xmlns:w=\"\(w)\"><w:body>\(body)<w:sectPr><w:pgSz w:w=\"12240\" w:h=\"15840\"/><w:pgMar w:top=\"1080\" w:right=\"1080\" w:bottom=\"1080\" w:left=\"1080\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>"
-        let types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/></Types>"
+        let document = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:document xmlns:w=\"\(w)\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><w:body>\(body)<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdH\"/><w:footerReference w:type=\"default\" r:id=\"rIdF\"/><w:pgSz w:w=\"\(paper.twips.w)\" w:h=\"\(paper.twips.h)\"/><w:pgMar w:top=\"1080\" w:right=\"1080\" w:bottom=\"1080\" w:left=\"1080\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>"
+        let types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/word/header1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"/><Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/></Types>"
         let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/></Relationships>"
-        let docRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>"
+        let docRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdH\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/header\" Target=\"header1.xml\"/><Relationship Id=\"rIdF\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>"
         let core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>\(xml(title(text)))</dc:title><dc:creator>Investigations Made Easy</dc:creator></cp:coreProperties>"
+        // Love programme L3: the title at the head of each page, "Page N of M" at its foot (the only fields: PAGE, NUMPAGES).
+        let small = "<w:rPr><w:color w:val=\"666666\"/><w:sz w:val=\"17\"/></w:rPr>"
+        let header = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:hdr xmlns:w=\"\(w)\"><w:p><w:r>\(small)<w:t xml:space=\"preserve\">\(xml(String(title(text).prefix(90))))</w:t></w:r></w:p></w:hdr>"
+        let footer = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:ftr xmlns:w=\"\(w)\"><w:p><w:pPr><w:jc w:val=\"right\"/></w:pPr><w:r>\(small)<w:t xml:space=\"preserve\">Page </w:t></w:r><w:fldSimple w:instr=\" PAGE \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple><w:r>\(small)<w:t xml:space=\"preserve\"> of </w:t></w:r><w:fldSimple w:instr=\" NUMPAGES \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>"
         return ZipWriter().archive([
             .init(path: "[Content_Types].xml", data: Data(types.utf8)),
             .init(path: "_rels/.rels", data: Data(rels.utf8)),
             .init(path: "docProps/core.xml", data: Data(core.utf8)),
             .init(path: "word/document.xml", data: Data(document.utf8)),
-            .init(path: "word/_rels/document.xml.rels", data: Data(docRels.utf8))
+            .init(path: "word/_rels/document.xml.rels", data: Data(docRels.utf8)),
+            .init(path: "word/header1.xml", data: Data(header.utf8)),
+            .init(path: "word/footer1.xml", data: Data(footer.utf8))
         ])
     }
 
@@ -275,6 +311,13 @@ public nonisolated enum CaseReportDocumentRenderer {
                 if s.contains("TargetMode=\"External\"") { found.append("an external link in \(name)") }
                 if s.lowercased().contains("macroenabled") { found.append("a macro-enabled content type") }
                 if name == "word/document.xml", s.contains("<w:fldSimple") || s.contains("<w:instrText") { found.append("a field") }
+            }
+            // Love programme L3: a header or footer may hold only the page-number fields (PAGE, NUMPAGES).
+            for name in names where name.hasPrefix("word/header") || name.hasPrefix("word/footer") {
+                guard let part = try? zip.read(name), let s = String(data: part, encoding: .utf8) else { continue }
+                if s.contains("<w:instrText") { found.append("a field in \(name)") }
+                let instr = s.components(separatedBy: "w:instr=\"").dropFirst().map { $0.prefix { $0 != "\"" }.trimmingCharacters(in: .whitespaces) }
+                if instr.contains(where: { $0 != "PAGE" && $0 != "NUMPAGES" }) { found.append("a field in \(name)") }
             }
             return found
         case .pdf:

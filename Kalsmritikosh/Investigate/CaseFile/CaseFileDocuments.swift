@@ -312,6 +312,7 @@ public nonisolated enum CaseFileDocuments {
         o += p.team.isEmpty ? "" : " · Team: \(p.team.joined(separator: ", "))"
         o += p.reviewer.map { " · Reviewer: \($0)" } ?? ""
         o += "\nOpened \(d(c.createdAt))" + (CaseTemplate.template(id: p.kind).map { " · \($0.title)" } ?? "") + "\n\n"
+        o += summaryOfFindings(s)
 
         o += "## Intake\n"
         let i = p.intake
@@ -420,6 +421,7 @@ public nonisolated enum CaseFileDocuments {
             }
             o += "\n## Material excluded from this report\n" + lines.joined(separator: "\n") + "\n"
         }
+        o += conflictingEvidence(s, references: &refs)
         let unresolved = s.allegations.filter { $0.disposition == .pending }
         o += "\n## Unresolved questions and limitations\n"
         o += unresolved.isEmpty ? "- Every allegation has a recorded disposition.\n" : unresolved.map { "- \($0.label) \($0.text) — unresolved" }.joined(separator: "\n") + "\n"
@@ -452,6 +454,9 @@ public nonisolated enum CaseFileDocuments {
         if !current.isEmpty {
             o += "\n## Exhibits\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") }.joined(separator: "\n") + "\n"
         }
+        // Love programme L3 (2026-12-06): the investigator's declaration closes the report; the working file follows it.
+        o += declaration(by: by, at: at)
+        o += "\n# Appendix A — Internal case file\n_For the investigator's file: preservation, tasks, conflict checks, redactions, retention and the case log. Leave it out when the report goes to a client._\n"
         if !s.holds.isEmpty {
             o += "\n## Preservation notices\n" + s.holds.map { "- \($0.custodian): issued \(d($0.issuedAt))" + ($0.acknowledgedAt.map { ", acknowledged \(d($0))" } ?? ", not yet acknowledged") + ($0.releasedAt.map { ", released \(d($0))" } ?? "") }.joined(separator: "\n") + "\n"
         }
@@ -465,6 +470,54 @@ public nonisolated enum CaseFileDocuments {
         if let r = p.retentionPolicy { o += "\n## Retention\n- \(r)" + (p.retainUntil.map { " · review on \(d($0))" } ?? "") + "\n" }
         o += "\n## Case log\n\(s.actions.count) recorded action(s); first \(t(s.actions.first?.at)), last \(t(s.actions.last?.at)).\n"
         return o + footer(by, at) + refs.appendix
+    }
+
+    // MARK: Love programme L3 (owner 2026-12-06) — the report a professional signs
+
+    /// One line per allegation: its disposition and how many documentary passages support or contradict it, then what is
+    /// still open. Counts only — the findings themselves, with their quotes, follow.
+    static func summaryOfFindings(_ s: CaseFileSnapshot) -> String {
+        var o = "## Summary of findings\n"
+        guard !s.allegations.isEmpty else { return o + "No allegations recorded yet; the material reviewed is set out below.\n\n" }
+        for a in s.allegations {
+            let ev = s.grid.filter { $0.allegationID == a.id && $0.isDocumentary }
+            let pro = ev.filter { $0.stance == .supports }.count, con = ev.filter { $0.stance == .contradicts }.count
+            let basis = pro + con == 0 ? "no documentary passage linked"
+                : "\(pro) supporting and \(con) contrary documentary passage\(pro + con == 1 ? "" : "s")"
+            o += "- **\(a.label). \(a.disposition == .pending ? "Unresolved" : a.disposition.label)** — \(a.text) (\(basis))\n"
+        }
+        let open = s.allegations.filter { $0.disposition == .pending }.count
+        o += open == 0 ? "\nEvery allegation has a recorded disposition.\n\n" : "\n\(open) allegation\(open == 1 ? " is" : "s are") still unresolved.\n\n"
+        return o
+    }
+
+    /// Every allegation with documentary passages on both sides: both sides, each with its source — never averaged away.
+    static func conflictingEvidence(_ s: CaseFileSnapshot, references refs: inout CaseReportReferences) -> String {
+        var blocks: [String] = []
+        for a in s.allegations {
+            let ev = s.grid.filter { $0.allegationID == a.id && $0.isDocumentary }
+            let pro = ev.filter { $0.stance == .supports }, con = ev.filter { $0.stance == .contradicts }
+            guard !pro.isEmpty, !con.isEmpty else { continue }
+            func line(_ e: AllegationEvidence) -> String {
+                let cite = refs.cite(evidenceRef: e.evidenceRef, block: e.blockID ?? e.passage?.blockID, object: e.objectID)
+                return "  - " + (e.quote.map { "“\($0)”" } ?? (e.label ?? cite)) + " [\(cite)]"
+            }
+            blocks.append("- \(a.label). \(a.text)\n  Supports:\n" + pro.map(line).joined(separator: "\n")
+                          + "\n  Contradicts:\n" + con.map(line).joined(separator: "\n"))
+        }
+        guard !blocks.isEmpty else { return "" }
+        return "\n## Conflicting evidence\n_Where the documents disagree, both sides are shown with their sources; the report does not choose between them unless a finding above says why._\n"
+            + blocks.joined(separator: "\n") + "\n"
+    }
+
+    /// The investigator's declaration and signature block.
+    static func declaration(by: String, at: Date) -> String {
+        "\n## Investigator's declaration\n"
+            + "I prepared this report from the material listed in it. The findings rest on the documentary passages cited; "
+            + "where the documents disagree or are silent, the report says so. To the best of my knowledge the report is true "
+            + "and complete as to the matters it covers, and I have stated its limitations.\n\n"
+            + "Name: \(by)\n\nSignature: ______________________________\n\nDate: ______________________________\n\n"
+            + "_Prepared with Investigations Made Easy on \(t(at)); the conclusions are the investigator's._\n"
     }
 
     /// Package B (P1-D) — each evidence request with its recorded status, what arrived (by document name since Ease
