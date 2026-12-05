@@ -111,7 +111,7 @@ struct CaseWholeReadingTests {
 
     // Updated for unified path AI-21 (owner 2026-11-22): the question call is followed by ONE second look over the same
     // cached prefix ("which briefing items does the answer not explain, and which contradict it?").
-    @Test("Whole case fits: one question call — the case as a cached prefix, the question after it — then one second look; the verified claim ships")
+    @Test("Whole case fits: one question call — the case as a cached prefix, the question after it — then one second look; the verified claim ships", .secondLookAlways)
     func wholeCaseOneCall() async throws {
         let docs = Self.docs()
         let f = try await Self.fixture(docs)
@@ -149,7 +149,7 @@ struct CaseWholeReadingTests {
         #expect(a.intentKind == VerifiedAnswerComposer.unconfirmedKind)
     }
 
-    @Test("The cached prefix is byte-identical across two questions, and the request body shares it up to the question")
+    @Test("The cached prefix is byte-identical across two questions, and the request body shares it up to the question", .secondLookAlways)
     func prefixStable() async throws {
         let f = try await Self.fixture(Self.docs())
         _ = try await f.service.answer(caseID: f.caseID, question: "When was John Smith sentenced?", access: .testUnrestricted())
@@ -207,7 +207,7 @@ struct CaseWholeReadingTests {
 
     // MARK: - Permission
 
-    @Test("Permission: asked once, re-asked after a document is added; Not now sends nothing")
+    @Test("Permission: asked once, re-asked after a document is added; Not now sends nothing", .secondLookAlways)
     func consentOncePerDocumentSet() async throws {
         var docs = Self.docs()
         docs.append(Doc(version: UUID(), object: UUID(), name: "c-new.txt", text: "John Smith appealed on May 2, 2021."))

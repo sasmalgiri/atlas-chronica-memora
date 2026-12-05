@@ -82,3 +82,19 @@ Misses (blind):
 
 Not product defects: ```json fences around replies (the harness's strict check flags them; the app reads the JSON between
 the first "{" and the last "}").
+
+## Addendum 2026-12-05 — the second look by plan (owner decision)
+
+Owner: "second look only on risky answers, only if the user is Pro; for the rest no second look". Measured on the same live
+replies with the second look switched off (two independent scorer agents, `build/agent-eval-fair11/score-nolook/`):
+
+| | Correct | Partly | Confident-wrong | Strict misses (answer still C) |
+|---|---|---|---|---|
+| With the second look (same replies, after the money fix) | 102 / 106 | 3 | 1 | 7 |
+| **Without the second look** | **104 / 106 (98.1 %)** | 1 | 1 | 13 |
+
+The difference in correct answers is inside scorer variation (two debatable questions judged differently) — correctness is
+unchanged; the second look adds DETAIL (a date or full name the key lists: 13 strict misses without it against 7 with it).
+Shipped as `SecondLookPolicy`: Highest Precision every answer, AI Pro risky answers only (dropped statements, differing
+statements, or a figure question), AI Included / pay as you go / own key none. Saves the second look's ≈ $0.05 a question
+(≈ 37 % of a question's cost) on the plans without it.

@@ -31,3 +31,36 @@ public nonisolated enum PrecisionChecks {
     /// A task-local level (tests, and the eval harness measuring both levels on the same cases).
     @TaskLocal public static var override: Level?
 }
+
+/// Owner decision 2026-12-05 ("second look only on risky answers, only if the user is Pro; for the rest no second look") —
+/// whether the second look (the AI re-reading its own verified answer for what it missed) runs, by plan:
+/// • always: Highest Precision (the plan that buys every check);
+/// • risky: AI Pro — only when the checker dropped statements, the answer's own statements differ, or the question compares
+///   or adds figures;
+/// • none: AI Included, pay as you go, and the person's own key.
+public nonisolated enum SecondLookPolicy: String, Sendable, Equatable {
+    case none, risky, always
+
+    /// The policy for this Mac now (the verified plan, AI reached through the plan).
+    public static var current: SecondLookPolicy {
+        if let o = override { return o }
+        guard OnlineSettings.kind == .included, let tier = AICreditMeter.verifiedTier else { return .none }
+        return policy(for: tier)
+    }
+
+    static func policy(for tier: PlanTier) -> SecondLookPolicy {
+        switch tier {
+        case .precision: return .always
+        case .aiPro: return .risky
+        case .aiIncluded, .workbench: return .none
+        }
+    }
+
+    /// A risky first answer for the second look: statements dropped by the checker, differing statements, or a figure question.
+    static func isRisky(question: String, dropped: Int, differences: Int) -> Bool {
+        dropped > 0 || differences > 0 || question.range(of: AnswerCheck.comparesFigures, options: .regularExpression) != nil
+    }
+
+    /// A task-local policy (tests, and the eval harness measuring a plan).
+    @TaskLocal public static var override: SecondLookPolicy?
+}

@@ -138,7 +138,7 @@ struct AgentEvalFixesTests {
         #expect(look.hasPrefix(UnifiedPathCaseTests.secondLookTask) && look.contains(#""addresses_question""#) && look.contains(#""why""#))
     }
 
-    @Test("Fix 2: on the case path, a second look saying 'no' leads the answer with 'The AI says this may not answer your question'")
+    @Test("Fix 2: on the case path, a second look saying 'no' leads the answer with 'The AI says this may not answer your question'", .secondLookAlways)
     func relevanceOnCasePath() async throws {
         let f = try await UnifiedPathCaseTests.fixture(UnifiedPathCaseTests.docs(), reply: { send in
             if send.suffix.hasPrefix(UnifiedPathCaseTests.secondLookTask) {

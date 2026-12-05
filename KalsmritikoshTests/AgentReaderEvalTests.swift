@@ -150,6 +150,11 @@ enum AgentEval {
     static var precisionLevel: PrecisionChecks.Level {
         ProcessInfo.processInfo.environment["AGENT_EVAL_PRECISION"] == "full" ? .full : .standard
     }
+    /// Owner decision 2026-12-05 — the second look's policy for this run: AGENT_EVAL_LOOK=none|risky|always (default always,
+    /// as in every fair run before; set it to measure a plan: none = AI Included, risky = AI Pro).
+    static var lookPolicy: SecondLookPolicy {
+        SecondLookPolicy(rawValue: ProcessInfo.processInfo.environment["AGENT_EVAL_LOOK"] ?? "") ?? .always
+    }
     /// The second AI check as the person sees it under the answer (its line, and the decided answer when there is one).
     static func describeCheck(_ c: AnswerCheck.Status) -> String {
         var out = "--- SECOND AI CHECK (level \(c.level.rawValue); \(c.reason)) ---\n\(c.line)\n"
@@ -1488,7 +1493,9 @@ struct AgentReaderEvalTests {
             exchange.set(q.id, text: q.text)
             let ta = Date()
             let final = try await PrecisionChecks.$override.withValue(AgentEval.precisionLevel) {
-                try await answers.answer(caseID: record.id, question: q.text, access: access).verified
+                try await SecondLookPolicy.$override.withValue(AgentEval.lookPolicy) {
+                    try await answers.answer(caseID: record.id, question: q.text, access: access).verified
+                }
             }
             // Owner decision 2026-11-30 — the second AI check runs after the answer; the harness waits for it (the app does not).
             await answers.waitForBackgroundWork(caseID: record.id)

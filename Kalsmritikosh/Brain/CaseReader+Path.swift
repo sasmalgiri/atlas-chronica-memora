@@ -426,6 +426,8 @@ extension CaseReader {
         public var checklist: (@Sendable (String, String) -> [String])?
         /// Difference classifier (FAIR6) — the merged reply → its verified statements that differ, with their kind. nil = none.
         public var differences: (@Sendable (String) -> [String])?
+        /// Owner 2026-12-05 — the plan's second-look policy (SecondLookPolicy): nil = always (older callers, tests).
+        public var lookPolicy: SecondLookPolicy?
         public init(tools: (@Sendable ([ToolRequest]) async -> String)? = nil, concurrency: Int = 2, toolRounds: Int = 2, secondLook: Bool = true,
                     caseID: UUID? = nil, agent: CaseAgentTools? = nil, tokenCeiling: Int? = nil,
                     verifiedAnswer: (@Sendable (String) -> String?)? = nil) {
@@ -537,9 +539,18 @@ extension CaseReader {
         } else {
             answer = parsed.answer ?? (parsed.claims ?? []).compactMap(\.text).joined(separator: " ")
         }
-        let lookTask = Self.secondLookSuffix(question, answer: answer, dropped: context.droppedClaims?(merged) ?? [],
+        let dropped = context.droppedClaims?(merged) ?? [], differences = context.differences?(merged) ?? []
+        // Owner 2026-12-05: the second look by plan — none (Included, pay as you go, own key), only risky answers (AI Pro),
+        // every answer (Highest Precision).
+        switch context.lookPolicy ?? .always {
+        case .none: return (merged, nil)
+        case .risky:
+            guard SecondLookPolicy.isRisky(question: question, dropped: dropped.count, differences: differences.count) else { return (merged, nil) }
+        case .always: break
+        }
+        let lookTask = Self.secondLookSuffix(question, answer: answer, dropped: dropped,
                                              checklist: context.checklist?(merged, answer) ?? [],
-                                             differences: context.differences?(merged) ?? [])
+                                             differences: differences)
         let looks = try await AdaptiveConcurrency.map(Array(parts.indices), cap: context.concurrency, start: start) { i in
             try await Self.keptOrRead(store: store, caseID: caseID, prefix: parts[i], task: lookTask, part: i) {
                 try await send(parts[i], lookTask)

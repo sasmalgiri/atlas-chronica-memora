@@ -266,6 +266,8 @@ public actor InvestigationAnswerService {
         let pictureRecords = await agent?.allRecords().filter { $0.origin == "picture" } ?? []
         let moneyLines = CaseAIUnderstanding.questionMoneyLines(question, records: pictureRecords, number: number)
         path.taskNotes = moneyLines
+        // Owner 2026-12-05 — the second look by plan (SecondLookPolicy).
+        path.lookPolicy = SecondLookPolicy.current
         // Shown as arithmetic bullets, so the task's own "- " list marker is dropped (the figures are unchanged).
         let moneyArithmetic = moneyLines.map { $0.hasPrefix("- ") ? String($0.dropFirst(2)) : $0 }
         path.verifiedAnswer = { merged in

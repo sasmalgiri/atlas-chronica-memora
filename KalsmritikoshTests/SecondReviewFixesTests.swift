@@ -86,6 +86,18 @@ struct SecondReviewFixesTests {
         #expect(AnswerCheck.reason(level: .full, question: "Who signed the lease?", first: unrelated) != nil)
     }
 
+    @Test("Second look by plan: Highest Precision every answer, AI Pro risky answers only, the rest none")
+    func secondLookByPlan() {
+        #expect(SecondLookPolicy.policy(for: .precision) == .always)
+        #expect(SecondLookPolicy.policy(for: .aiPro) == .risky)
+        #expect(SecondLookPolicy.policy(for: .aiIncluded) == .none && SecondLookPolicy.policy(for: .workbench) == .none)
+        #expect(SecondLookPolicy.isRisky(question: "What was the total paid?", dropped: 0, differences: 0))
+        #expect(SecondLookPolicy.isRisky(question: "Who signed the lease?", dropped: 1, differences: 0))
+        #expect(SecondLookPolicy.isRisky(question: "Who signed the lease?", dropped: 0, differences: 2))
+        #expect(!SecondLookPolicy.isRisky(question: "Who signed the lease?", dropped: 0, differences: 0))
+        #expect(SecondLookPolicy.$override.withValue(.risky) { SecondLookPolicy.current } == .risky)
+    }
+
     @Test("Context check: two questions send byte-identical standing rules (cached); only the question part differs")
     func standingRulesCached() {
         func split(_ s: String) -> (String, String) {

@@ -115,7 +115,7 @@ struct UnifiedPathCaseTests {
 
     // MARK: - AI-17 / PERF-18 — one path, parts
 
-    @Test("AI-17: a small and a large case take the same steps — every read carries the briefing, the question and a second look; only the part count differs")
+    @Test("AI-17: a small and a large case take the same steps — every read carries the briefing, the question and a second look; only the part count differs", .secondLookAlways)
     func onePathForEverySize() async throws {
         // Updated for AI-43 (owner 2026-11-23): rule entity kinds are not passed as facts — the name is a labelled hint.
         let briefingLine = "- John Smith [D1]"
@@ -357,7 +357,7 @@ struct UnifiedPathCaseTests {
 
     // MARK: - AI-21 — second look
 
-    @Test("AI-21: the second look's verified claims are shown as 'Also worth checking'; an unverifiable one is not")
+    @Test("AI-21: the second look's verified claims are shown as 'Also worth checking'; an unverifiable one is not", .secondLookAlways)
     func secondLookShown() async throws {
         let f = try await Self.fixture(Self.docs(), reply: { send in
             guard send.suffix.hasPrefix(Self.secondLookTask) else { return CaseWholeReadingTests.answered() }

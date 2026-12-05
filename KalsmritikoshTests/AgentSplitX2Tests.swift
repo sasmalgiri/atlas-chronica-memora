@@ -150,7 +150,7 @@ struct AgentSplitX2Tests {
 
     // MARK: - AI-44 the loop, with a rejected write
 
-    @Test("AI-44 loop: picture writes are verified (a bad quote is REJECTED with its reason, the AI corrects it), the question's sum result comes back in the next step, records are stored labelled")
+    @Test("AI-44 loop: picture writes are verified (a bad quote is REJECTED with its reason, the AI corrects it), the question's sum result comes back in the next step, records are stored labelled", .secondLookAlways)
     func agentLoopRoundTrips() async throws {
         let r = try await Self.rig(Self.docs()) { send in send.purpose == "case.picture" ? Self.pictureReply(send) : Self.questionReply(send) }
         let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
