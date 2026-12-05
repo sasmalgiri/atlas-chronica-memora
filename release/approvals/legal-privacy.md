@@ -1,39 +1,36 @@
 # Gate `legal-privacy` — AGENT review record (not counsel)
 
-Decision: APPROVED
+Decision: APPROVED WITH ITEMS
 By: AGENT (Claude) — agent review per owner decision 2026-11-01
 Role: AGENT legal/privacy reviewer
-Date: 2026-11-13
-Commit: 0fb6a57b5e137658d0537fc594dd87ca8569ad15
+Date: 2026-12-05
+Commit: 992afe17cab83edc0bc9a60126615e3afc6e5c19
 
-This is an agent review, not a lawyer's opinion. It is a read-only review of the code and the release package; I did not build, run tests or use the GUI.
+This is an agent review, not a lawyer's opinion. It is a read-only review of the code and documents (git and file reads); the reviewer did not build, run tests, use the GUI or contact the live relay.
 
-Summary: this confirmation review covers 4af12048..0fb6a57b: LS25, D1, smart-map M1 and slices S1–S18, schema v176 → v190. No blocker.
-- Network: no new network API, entitlement, helper host or provider. The relay credential is now the StoreKit signed transaction (JWS). The relay checks it, keeps it only in memory for at most 5 minutes, and stores only the original transaction number as before. AI plans: Claude Opus 5.5. Own key: Anthropic only.
-- AI permission: still once per case. It is now also bound to the model and to a digest of the own key, so changing either asks again.
-- AI assistant (S10): proposals only, always labelled. Privileged and restricted documents are withheld, and the model is told only their count. Its send path is not reachable from the UI in this build.
-- Vault encryption: the IN-02 texts (`privacy.html`, THREAT_MODEL T2, DATA_FLOW L1, `STORAGE_KEY_INVENTORY`, Settings, Help) match `EvidenceVault`. Only new copies are sealed; the stores that rely on FileVault are named; nothing claims that everything is encrypted.
-- Erasure: LS25 is fixed in code. Erasure is wider: origin-only tables, tasks, sync side tables, this Mac's own sync batches, Spotlight, and full erase stopping sync. An erasure gap from an unescaped `'%_fts%'` is fixed.
-- Diagnostics: cleaned before they are saved or offered. File names are now logged as private.
-- Test-only paths: `TestHost` is constant `false` in Release.
-- App Privacy label and `PrivacyInfo.xcprivacy`: still accurate.
+Summary: confirmation review of 0fb6a57b..992afe17 — the 381 commits up to 86d3c600 plus the fix commits 0024686d, e914d961, d46c67d0 and 992afe17. No blocker remains.
+- Network: the helper allows POST to `api.anthropic.com` and `kals-ai-relay.kalsmritikosh-ai-relay.workers.dev`; GET to those two hosts for batch status and results only; a timestamp POST of at most 256 bytes; the five public-record hosts; captures from the host the person named. All are listed in DATA_FLOW §1, THREAT_MODEL T4 and the review notes. No entitlement or `PrivacyInfo.xcprivacy` changed.
+- AI permissions: once per case (background work never asks and stops when the permission is withdrawn or lapses); once per question outside a case; once per import, in memory, covering that import's own work only.
+- Erasure: a case erasure cancels the case's background AI work and waits up to 30 s; `ai_page_readings`, `answer_checks` and `case_ai_records` rows go with the case.
+- Relay: stores no content; `batch_holds` and `status_cache` are disclosed.
+- Texts: terms 1.14; `privacy.html` dated 5 December 2026; the App Privacy label is still accurate; no placeholders in the public pages or the listing.
+- Names: a keyword check of the UI strings found no real person or firm.
 
-New items, none blocking:
-- LS26 (should-fix, before upload): with managed copies now on by default (existing installs included), "Stop and forget everything from this folder" (`AppState.swift:4739-4749` → `FilesRepository.deleteAllUnderRoot`) leaves a sealed vault copy of every file, which only a full erase removes. Fix: remove the root's unshared vault copies and their opened copies through the recorded case-erasure file step, with count-back and a test; or rename the button and state the retention in Settings, ST-03 and DATA_FLOW L1.
-- LS27 (should-fix, wording, before upload):
-  - (a) `privacy.html:59`: the opened copy stays "until the app next starts", not only "while you view it".
-  - (b) `privacy.html:188`, DATA_FLOW L15 and THREAT_MODEL §6a: the stored AI permission also holds the model and a short one-way digest of the own key.
-  - (c) `privacy.html:117` and DATA_FLOW N6: say the signed transaction also carries the storefront country, price, currency and the account token (confirm the device-verification fields against a real sandbox JWS).
-  - (d) Update the "Last updated" date (`privacy.html:40`).
-- LS28 (should-fix, latent; required before the AI assistant's run is wired to the UI): the assistant also sends the case's open allegations, task titles, evidence-request descriptions, the investigator's note and tool results without a preview. Preview them, or disclose them on the per-case permission sheet, in `privacy.html` and in a DATA_FLOW N-row.
-- LN13: DATA_FLOW L14 and THREAT_MODEL T12 still say file names are logged as public, which S16 changed (says more than is true).
-- LN14: record in THREAT_MODEL T15 that tests again wrote into the owner's folders (S18), and the guard that now stops it.
-- LN15: the managed-copies default changes on update without a notice (local only).
-- LN16: other devices' sync batches are not reached by erasure (disclosed in general terms).
-- LN17: the case tables added in S1–S18 are covered by the inventory test, not checked one by one.
-- LS25: closed in code; confirm its `CaseErasureTests` case passes in CI.
-- LN4, LN6, LN8, LN9, LN10, LN11 and LN12, and the owner steps LS6 and LS10, carry over.
+Items found and fixed during this review (2026-12-05):
+- LS29 (blocker) — the case map assistant sent open allegations, task titles and evidence requests without a preview. Fixed in 0024686d: the case text is shown word for word before "Send and run" (`CaseAIAssistService.outsideDocumentsPreview`; test `SmartMapS10Tests.outsideDocumentsPreviewed`); LN25: it is re-read at send time (e914d961).
+- LS35 (blocker) — an import's "Use AI" was kept across launches and covered later background upkeep on any document. Fixed in e914d961: in memory, that import's task tree only.
+- LS37 (blocker) — the post-import checks (pinned questions over the whole archive) ran inside an allowed import. Fixed in d46c67d0 (`ImportAIPermission.outsideImport`).
+- LS38 (blocker) — the import queue reused the first import's choice for later imports. Fixed in 992afe17: each queued file keeps its own import's choice (test `UnifiedPathRound2Tests.queuedFilesKeepTheirChoice`).
+- LS30, LS31, LS32, LS34, LS36, LN18, LN19, LN20, LN22, LN23, LN24, LN26, LN27, LN28 — fixed (DATA_FLOW v12, THREAT_MODEL v6, `privacy.html`, listing, relay README, the import sheet).
 
-If the uploaded commit is not 0fb6a57b, re-point this record after a confirmation review.
+Open items (conditions of this approval):
+- LS33 (owner, before upload): the relay has no `GEMINI_API_KEY`, yet the terms, privacy policy and listing offer transcription on AI plans. Set the key, or say that transcription is not offered yet.
+- LN21 (counsel): how long Anthropic keeps Message Batches results was not verified against the "within 30 days" wording.
+- LN29 (note, not traced to a send): a folder re-read under "Use AI" may re-ingest a changed file whose earlier version was marked privileged; the import route has no privilege check. Confirm whether the mark carries over; if not, check marks on that route or say so on the sheet.
+- The new tests and LS25's `CaseErasureTests` case must pass in CI.
 
-Review: [docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md](../../docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md)
+Earlier items: LS26 fixed in code (tests not checked); LS27 fixed (fields of a real sandbox JWS not checked); LS28 became LS29, fixed; LN13, LN14 fixed; LS25 CI not checked. Carried over: LN15, LN16, LN17, LN4, LN6, LN8, LN9, LN10, LN11, LN12, and the owner steps LS6 and LS10.
+
+If the uploaded commit is not 992afe17, re-point this record after a confirmation review.
+
+Review: [docs/agent-reviews/candidate-review-992afe17-legal-privacy.md](../../docs/agent-reviews/candidate-review-992afe17-legal-privacy.md). Earlier record: [docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md](../../docs/agent-reviews/candidate-review-0fb6a57b-legal-privacy.md).

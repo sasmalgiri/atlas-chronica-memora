@@ -5,9 +5,35 @@ Unsigned digests identify compiled code and are supporting evidence only; the su
 build, whose identifiers the *owner* records in `release/approvals/distribution-archive.md`. Release status is the output of
 `bash scripts/release-check.sh` — currently **BLOCKED**.
 
-## Current candidate (2026-12-01, legal hygiene on top of: AI agent split + ALCOA++ + precision tiers + second AI check + fair11 fixes, schema v224) — agent-frozen, simulation and unit tested only
+## Current candidate (2026-12-05, relay live + cost cuts + pre-freeze check-up + legal/privacy review fixes, schema v224) — agent-frozen, simulation and unit tested only
 
-Candidate: ea0cc7fa9480727422738525d1835360aee4ce4d
+Candidate: 992afe17cab83edc0bc9a60126615e3afc6e5c19
+
+992afe17 = ea0cc7fa + the work of 2026-12-02 → 12-05 (owner requests), product code and its tests:
+- **Legal position** (52984693): terms 1.14 (2 December 2026: your responsibilities, severability, Highest Precision), privacy policy, the report disclaimer, "a separate AI reading" wording.
+- **Second debug pass** (52e5d809): background AI work never asks (BackgroundAIWork); cancellable send dialogs; erasure cancels a case's background AI work; page-reading permission re-checked per document.
+- **Relay deployed** (f0acc29f, adf60a6d, 6f16550a): `kals-ai-relay.kalsmritikosh-ai-relay.workers.dev` (Cloudflare, D1 `kals-relay`), live holds settled by the request or the daily job, per-script request sizing, `GLOBAL_CAP_USD` 100 during review (300 at the public release). Redeployed 2026-12-05 with the 86d3c600 hold fixes (version 0004f73b), `/v1/sellable` true.
+- **Context and cost** (246ff05e, 92e05a44, 431aa564, 43f96616, 4c425a14): the standing rules cached as their own block; the own Anthropic key defaults to **Claude Opus 5.5** (as the AI plans); the second AI check triggers only on the answer's own conflicts; the second look by plan (`SecondLookPolicy`: Highest Precision every answer, AI Pro risky answers, the rest none). First LIVE fair evaluation FAIR12-LIVE (`docs/evidence/agent-eval-2026-11-23/FAIR12-LIVE.md`): Opus 5.5 blind 96–98 % correct, 1 confident-wrong in 106; Sonnet 5.5 91.5 %, Haiku 5.5 81.1 % (below the owner's 98 % bar, plans stay on Opus 5.5); about $0.08 a question on AI Included after the cuts.
+- **Checker fixes** (75babd5f) and the **pre-freeze check-up** (86d3c600, four independent reviews): a comparison claim takes another document's value only inside its comparison clause; a stated day gap must match its dates; equal payments to two named payees under one batch code stay two; credit-note prefixes are not the code; the erasure wait is really bounded and an answer for a case erased during its read is refused; relay hold-write failures release the reservation.
+- **Legal/privacy review fixes** (0024686d, e914d961, d46c67d0, 992afe17): the case map assistant previews the case text it sends; an import's AI permission covers that import only (in memory; post-import checks and later imports outside it); DATA_FLOW v12, THREAT_MODEL v6, privacy policy (5 December 2026), listing and IAP setup with Highest Precision (US$249 / US$2,489.99; India ₹22,999 / ₹2,29,999).
+
+Frozen by the agent (Claude) so the gates can be checked against one commit. It is the code to build and upload only if the
+owner accepts it. Commits after it that change only docs, evidence or approvals do not change the candidate (§5).
+
+| Field | Value |
+|---|---|
+| Branch | `investigations-next`, PR #169 |
+| Local changes not in the candidate | Xcode user metadata (`xcschememanagement.plist`), Xcode-extracted entries in `InfoPlist.xcstrings` (app and share extension) and `Localizable.xcstrings`, and the git-ignored relay deploy cache (`relay/.wrangler/`). These are not product code |
+| App version | `MARKETING_VERSION` 1.0, `CURRENT_PROJECT_VERSION` 1 |
+| Schema | **v224** (`SchemaMigrations.latestVersion`; `MigrationMatrixTests` pin; `scripts/release-check-schema-pin.sh`) |
+| Platforms / toolchain | macOS 15.6 or later; Xcode 27, Swift 6 language mode |
+| Models | AI plans and the own Anthropic key: Claude Opus 5.5 (`claude-opus-5-5`; server-side fallbacks Opus 5 / Opus 4.8 at their own rates) |
+| Verification on this commit (agent, this Mac, Xcode MCP `RunSomeTests`, Debug test host, no network) | `PurchaseStoreKitTests` + `CaseReadBudgetTests` 26/26 with all six plan journeys (`release/approvals/simulation-journeys.md`); relay `npm test` 50/50. Over 86d3c600..992afe17 (same day): the suites touching each changed type — the checker and money suites (Accuracy D1–G4, E20–E23, VerifiedAnswerComposer, ALCOA groups, DeepDive batches) 267/267 after the test-wording fix; the AI-path, plan, help and case-map suites 342/346 then the four fixed (HelpRegistry manual regenerated; two journeys on the explicit second look; one StoreKit timing flake passed alone); SmartMap S10/S15/S18, Help, Purchase and budget suites 182/183 then the manual regenerated; the import-permission, post-import and queue suites 96/96 (2 opt-in performance tests skipped) and 5/5. `bash scripts/release-check.sh`: 0 FAIL. Architecture guards clean |
+| Not done on this commit | hosted CI (after the push); interactive GUI walks (acceptance case, consent and plans, output routes); unsigned and signed digests; everything owner-only (App Store Server Notifications URL, the Highest Precision products in App Store Connect, LS33 the transcription key, publishing terms and privacy pages, counsel LN21, TestFlight, the distribution archive) |
+
+## Previous candidate (2026-12-01, legal hygiene on top of: AI agent split + ALCOA++ + precision tiers + second AI check + fair11 fixes, schema v224) — agent-frozen, simulation and unit tested only (history)
+
+Candidate line at the time: ea0cc7fa9480727422738525d1835360aee4ce4d
 
 ea0cc7fa = 024fc302 (frozen earlier the same day) + legal hygiene (owner 2026-12-01): the History suggestion and the entity search hint named a real law firm and are now generic; test data with real people's addresses and real company names replaced by fictional ones. Journeys re-run on ea0cc7fa (`release/approvals/simulation-journeys.md`).
 
