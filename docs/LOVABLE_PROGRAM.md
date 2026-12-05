@@ -37,9 +37,9 @@ review of 2026-12-05 (`release/approvals/legal-privacy.md`), FAIR12-LIVE (`docs/
 
 | # | Status | Evidence |
 |---|---|---|
-| L1 | not met (paywall before value; onboarding folder step blocked by the plan) | audit 2026-12-06 |
-| L2 | not met (18 case tools always listed; AI takes ~5 steps; three timelines) | audit 2026-12-06 |
-| L3 | not met (no summary, declaration, cover, header/footer, tables, preview) | audit 2026-12-06 |
+| L1 | in progress — done: no paywall wall (strip + plan sheet at the first paid step), introduction no longer blocks on a folder and says what really happens, one "Start an investigation" → New case…, a real Settings ▸ Online, one product name (2df149c2). Left: a UI-test walk of the path; GUI walk with screenshots | LovableProgramTests |
+| L2 | in progress — done: five everyday case tools first, 13 under More tools; timeline named where it is; plain words on Home and Ask (d625c280). Left: ask inside the case; money suggested from the documents; surface counts in tests | LovableProgramTests |
+| L3 | in progress — done: summary of findings, conflicting evidence, declaration + signature block, internal file as Appendix A, PDF/Word header and Page N of M, A4/Letter (250b32b7). Left: cover page and case number, methodology + sources reviewed + AI involvement, real tables, preview before saving, a rendered page inspected | LovableReportTests |
 | L4 | partly (FAIR12-LIVE 96–98 %, 1 confident-wrong in 106) | FAIR12-LIVE.md |
 | L5 | not started (owner) | — |
 | L6 | partly (LS33, LN21, LN29 open) | legal-privacy.md |
