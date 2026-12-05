@@ -98,3 +98,26 @@ unchanged; the second look adds DETAIL (a date or full name the key lists: 13 st
 Shipped as `SecondLookPolicy`: Highest Precision every answer, AI Pro risky answers only (dropped statements, differing
 statements, or a figure question), AI Included / pay as you go / own key none. Saves the second look's ≈ $0.05 a question
 (≈ 37 % of a question's cost) on the plans without it.
+
+## Addendum 2026-12-05 — cheaper models (owner: "check Haiku and Sonnet; at least 98 % correct for a lower-price option")
+
+Same 16 cases / 106 questions, same harness and settings, the live model for every request, scored blind by two scorer
+agents per model (`build/agent-eval-fair11-{haiku55,sonnet55}/score/`). Prices from platform.claude.com/docs/en/about-claude/pricing
+(2026-12-05), per million tokens: Opus 5.5 $4 in / $20 out; Sonnet 5.5 $2 / $10; Haiku 5.5 $0.10 / $0.50 (prompts ≤ 100k tokens).
+
+| Model | Correct (C + honest NS) | Partly | Confident-wrong | Lost replies (refused) | Run cost |
+|---|---|---|---|---|---|
+| Opus 5.5 | 102–104 / 106 (96–98 %) | 1–3 | 1 | 0 | ≈ $33 (incl. 2 Opus 5 cases) |
+| Sonnet 5.5 (effort high) | 97 / 106 (91.5 %) | 7 | 1 | 1 | $9.64 |
+| Haiku 5.5 (effort medium*) | 86 / 106 (81.1 %) | 9 | 4 | 7 | $0.93 |
+
+\* Haiku at effort high used the whole 24,000-token ceiling on 6 of 16 picture steps (empty or cut-off replies); medium
+finished them. Haiku also returned malformed JSON (a stray "]") or cut-off replies on 7 questions.
+
+**Verdict: neither cheaper model meets the owner's 98 % bar** (Sonnet −5 to −6 points, Haiku −15 to −17 and four times the
+confident-wrong answers). The AI plans stay on Opus 5.5. Not changed.
+
+Found along the way (all models, open): the checker drops some true statements — "the date not in the quote" when a claim
+cites two dates, a figure printed "£1,042220", "seven-and-a-half" against "7.5" — and a money line "kept GBP 13,900,000 …
+money out none recorded" (intl5-barclays q1) that contradicts the shown outflow. Each is a strict miss or a withheld
+conclusion, not a wrong answer; fixing them helps Opus too.
