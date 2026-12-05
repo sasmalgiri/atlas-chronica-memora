@@ -173,6 +173,16 @@ public struct SettingsView: View {
                 }
                 #endif
                 settingsGroup("Answering & modes", "slider.horizontal.3", anchor: .answeringModes) { systemModeSection }
+                // Love programme L1 (2026-12-06): "Settings ▸ Online" is a real group (the help and the app's own hints
+                // name it): the Private / Online choice, the AI plan or own key, and the usage.
+                settingsGroup("Online", "network", anchor: .online) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        connectivitySection
+                        if ProductModuleFlags.isEnabled(.onlineAnswers) || ConnectivityMode.stored == .online {
+                            OnlineSettingsSection()
+                        }
+                    }
+                }
                 settingsGroup("Modules", "switch.2", anchor: .modules) { modulesSection }
                 settingsGroup("Privacy", "hand.raised", anchor: .privacy) { privacySection }
                 settingsGroup("Background maintenance", "moon.zzz", anchor: .backgroundMaintenance) { maintenanceSection }
@@ -1596,10 +1606,6 @@ public struct SettingsView: View {
                 }
             }
             Divider()
-            connectivitySection
-            if ProductModuleFlags.isEnabled(.onlineAnswers) || ConnectivityMode.stored == .online {
-                OnlineSettingsSection()
-            }
             productModulesSection
         }
     }
@@ -1788,6 +1794,7 @@ public struct SettingsView: View {
         switch a {
         case .localModelSetup:       return "Local model setup"
         case .answeringModes:        return "Answering & modes"
+        case .online:                return "Online"
         case .modules:               return "Modules"
         case .privacy:               return "Privacy"
         case .backgroundMaintenance: return "Background maintenance"

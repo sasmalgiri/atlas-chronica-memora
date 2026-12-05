@@ -92,12 +92,11 @@ struct PurchaseGate: ViewModifier {
             strip(icon: "creditcard", text: "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).",
                   action: "See plans") { store.paywallRequested = "add documents, edit and run jobs" }
         case .notStarted, .unknown:
-            if store.gateDismissedThisLaunch {
-                strip(icon: "lock.open", text: store.entitlement == .unknown
-                      ? "The App Store has not answered yet. Reading, Help, the sample case and backup work; adding documents, running jobs and asking wait for a plan."
-                      : "No subscription yet. Reading, Help, the sample case and backup work; subscribe to add documents, run jobs and ask.",
-                      action: "See plans") { store.gateDismissedThisLaunch = false }
-            }
+            // Love programme L1: the gentle strip, never a blocked window; "See plans" opens the plans as a sheet.
+            strip(icon: "sparkles", text: store.entitlement == .unknown
+                  ? "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan."
+                  : "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.",
+                  action: "See plans") { store.paywallRequested = "work on your own documents" }
         default:
             EmptyView()
         }

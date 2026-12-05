@@ -95,9 +95,9 @@ struct PurchaseStoreKitTests {
         #expect(monthly.actionTitle == "Start 14-day free trial")
         #expect(annual.disclosure.hasPrefix("14 days free, then $39.99 per year. Renews automatically at $39.99 per year unless cancelled at least a day before"))
         #expect(c.annualSavingPercent == 33)
-        // Never bought anything: the store answered, so the screen leads and paid actions wait.
+        // Never bought anything: the window stays (love programme L1); paid actions open the plans with their reason.
         #expect(c.entitlement == .notStarted)
-        #expect(c.entitlement.leadsWithSubscriptionScreen)
+        #expect(!c.entitlement.leadsWithSubscriptionScreen)
         #expect(!c.allowPaidAction("add documents"))
         #expect(c.paywallRequested == "add documents")
     }

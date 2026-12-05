@@ -33,6 +33,8 @@ public enum PaletteActionID: String, CaseIterable, Sendable {
 public enum SettingsAnchor: String, CaseIterable, Sendable {
     case localModelSetup
     case answeringModes
+    /// Love programme L1 — Private / Online, the AI plan or own key, usage.
+    case online
     case modules
     case privacy
     case backgroundMaintenance
@@ -128,6 +130,9 @@ public enum PaletteCatalog {
             PaletteEntry(id: "set.helpFeedback", title: "Help & feedback",
                          subtitle: "Settings — report a problem, send an idea", icon: "envelope",
                          keywords: ["support", "contact", "bug", "problem"], target: .settingsAnchor(.helpFeedback)),
+            PaletteEntry(id: "set.online", title: "Online — AI plan or own key, Private or Online",
+                         subtitle: "Settings — turn Online on, choose an AI plan or save your Anthropic key, see what was sent", icon: "network",
+                         keywords: ["online", "ai", "key", "anthropic", "claude", "private", "connection", "credits"], target: .settingsAnchor(.online)),
             PaletteEntry(id: "set.subscription", title: "Subscription — plan, trial, restore, manage",
                          subtitle: "Settings — the verified plan and dates; Restore purchases; manage or cancel through your Apple Account", icon: "creditcard",
                          keywords: ["subscription", "subscribe", "trial", "price", "billing", "cancel", "restore", "purchase", "renew"], target: .settingsAnchor(.subscription)),

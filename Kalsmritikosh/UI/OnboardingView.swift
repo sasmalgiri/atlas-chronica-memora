@@ -122,9 +122,9 @@ public struct OnboardingView: View {
     /// counts so the user can verify what's actually been indexed.
     private var scopeStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("What kalsmritikosh can see")
+            Text("What the app can see")
                 .font(.headline)
-            Text("From every folder you add, kalsmritikosh reads:")
+            Text("From every folder you add, the app reads:")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 6) {
@@ -422,7 +422,7 @@ public struct OnboardingView: View {
                 .scaledFont(36, relativeTo: .largeTitle)
                 .foregroundStyle(.green)
             Text("You're ready.").font(.title3.bold())
-            Text("Your folder is being read (Evidence ▸ Sources shows “Ready” when done). Next: Cases ▸ “New case…” names your first case and its question, “Add documents…” on the case brings files straight into it, “Run” on Professional Jobs starts a job, and Ask answers questions with citations you can open. Review what you keep, choose what the report carries, then export it from the case file as Markdown, PDF or Word.")
+            Text(Self.doneText(folders: appState.bookmarks.roots.count, canRead: PurchaseCenter.shared.entitlement.allowsPaidUse))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -431,6 +431,15 @@ public struct OnboardingView: View {
             Button { SurfaceOpener.openHelp(HelpRegistry.getStarted.id); dismiss() } label: { Label("Open the Get started guide", systemImage: "book") }
                 .controlSize(.small)
         }
+    }
+
+    /// Love programme L1 (2026-12-06): the last page says what is really happening — a folder is read only when a plan
+    /// allows it; with no folder the person starts from the sample case or a new case.
+    static func doneText(folders: Int, canRead: Bool) -> String {
+        let next = "Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word."
+        if folders == 0 { return "You can try the sample case at any time from Help ▸ Replay the Tutorial (Sample Case). " + next }
+        if canRead { return "Your folder is being read (Evidence ▸ Sources shows “Ready” when done). " + next }
+        return "Your folder is saved. Reading it starts when you choose a plan — Workbench starts with a 14-day free trial. " + next
     }
 
     private var footer: some View {
@@ -455,7 +464,7 @@ public struct OnboardingView: View {
                 }
             }
             .keyboardShortcut(.defaultAction)
-            .disabled(step == .folder && appState.bookmarks.roots.isEmpty)
+            // Love programme L1: a folder is optional here (the sample case and "New case…" need none).
         }
         .padding()
     }

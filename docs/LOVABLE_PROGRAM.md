@@ -1,0 +1,47 @@
+# The "love it" programme — Investigations Made Easy (owner decision 2026-12-06)
+
+Owner, 2026-12-06: "I am not in a hurry to publish it. I want to make it loved by you … I will publish it after it
+complies with all of your conditions to love it."
+
+The agent's verdict on candidate 992afe17 was "passable — yes; love — not yet". This file turns "love" into conditions
+that can be checked. Publishing waits until every condition is met or the owner waives one in writing. No new features
+outside this programme.
+
+Facts behind it: two read-only audits of 2026-12-06 (first 15 minutes and core flow; the case report), the legal/privacy
+review of 2026-12-05 (`release/approvals/legal-privacy.md`), FAIR12-LIVE (`docs/evidence/agent-eval-2026-11-23/`).
+
+## The conditions
+
+| # | Condition | How it is checked |
+|---|---|---|
+| L1 | **The first 15 minutes work.** A new investigator sees value before paying: introduction → sample case or own documents → first cited answer → report, with no dead end, no unexplained word, and the plan sheet only when they first add their own documents. | A UI test walks the path on the real app; a recorded GUI walk with screenshots; every label on the path read for jargon. |
+| L2 | **Simple by default.** One "Start a case" entry; inside a case the five core steps — add documents, ask, timeline, money, report — are visible first; every other tool is one click away under "More", not removed. AI is turned on from one sheet reachable from Ask. | Surface counts (case tools shown, sidebar rows) asserted in tests; the AI sheet path tested. |
+| L3 | **The report is the hero.** A report a professional can sign and send as it stands: cover (title, case number, client, date, version, draft/approved), summary of findings, scope and methodology (sources reviewed, AI involvement), findings with exhibits and quotes, chronology and money as real tables, conflicting evidence, limitations, investigator's declaration with signature block; header and "Page N of M" on every page; A4 or Letter; preview before saving. | Read-back tests of the PDF and Word files (sections, page count, header/footer on each page, tables); a rendered page inspected. |
+| L4 | **Trust on real-shaped data.** No confident-wrong answer on a fresh held-out set; ≥ 98 % correct; the known checker and money items fixed (harbor uncurrencied split, page re-send loop, E21 two-date drops). | A fresh live fair run (budget needs the owner's approval) scored blind; unit tests for each fix. |
+| L5 | **Real investigators have used it.** 3–5 investigators use a TestFlight build on their own cases; every wrong answer and every point where they got stuck is recorded and fixed or answered. | The owner recruits; the agent prepares the pilot kit (guide, in-app "this answer is wrong" report kept on the Mac and exportable by the person, a short questionnaire) and works the findings. |
+| L6 | **No known privacy or money defect.** Every open legal/privacy item closed (LS33 transcription, LN21 batch retention, LN29 privilege on re-read); relay money edge cases closed. | The legal/privacy record reads APPROVED; relay tests. |
+| L7 | **It holds up at size.** A 5,000-document case imports and answers within stated times on a base Mac, without hangs. | A measured run recorded in `docs/evidence/`. |
+| L8 | **It feels finished.** Accessibility (VoiceOver labels, keyboard), every empty state names one next step, plain language everywhere, one product name, consistent persona counts. | GUI walk checklist; the existing help/jargon tests extended. |
+
+## Order of work
+
+1. L1 + L2 first-run fixes (paywall after value, one start button, AI sheet from Ask, case tools filtered, ask inside the case, one timeline).
+2. L3 the report.
+3. L6 open items (transcription decision, LN29, page re-send).
+4. L4 checker and money items, then the live fair run (owner budget).
+5. L8 polish pass, L7 scale run.
+6. L5 pilot (owner recruits), then fix what the pilot finds.
+7. Re-freeze, full CI, legal/privacy confirmation, owner decides to publish.
+
+## Status
+
+| # | Status | Evidence |
+|---|---|---|
+| L1 | not met (paywall before value; onboarding folder step blocked by the plan) | audit 2026-12-06 |
+| L2 | not met (18 case tools always listed; AI takes ~5 steps; three timelines) | audit 2026-12-06 |
+| L3 | not met (no summary, declaration, cover, header/footer, tables, preview) | audit 2026-12-06 |
+| L4 | partly (FAIR12-LIVE 96–98 %, 1 confident-wrong in 106) | FAIR12-LIVE.md |
+| L5 | not started (owner) | — |
+| L6 | partly (LS33, LN21, LN29 open) | legal-privacy.md |
+| L7 | not measured on the current candidate | — |
+| L8 | not checked | — |

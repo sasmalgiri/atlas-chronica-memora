@@ -180,13 +180,15 @@ public struct HomeView: View {
             // main surface — start a matter, or go back to one — before anything else.
             HStack(spacing: 10) {
                 Button {
-                    onNavigate(.work)
+                    // Love programme L1 (2026-12-06): one way to start — the same "New case…" sheet as Cases and the menu.
+                    AppDefaults.store.set(true, forKey: FirstCaseEntry.pendingKey)
+                    onNavigate(.cases)
                 } label: {
                     Label("Start an investigation", systemImage: "play.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.brand)
-                .help("Open Professional Jobs: name the matter, choose its workspace, bring the documents into the case and run the first job.")
+                .help("Opens “New case…”: type the question the case is to answer (or a title), then add its documents.")
                 .accessibilityIdentifier("home.startInvestigation")
 
                 Button {

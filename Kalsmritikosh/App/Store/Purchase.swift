@@ -220,14 +220,10 @@ nonisolated enum Entitlement: Equatable, Sendable {
         }
     }
 
-    /// The whole-window subscription screen leads: nothing was ever bought, or the store has not
-    /// answered and nothing verified is cached. Everyone else keeps the window.
-    var leadsWithSubscriptionScreen: Bool {
-        switch self {
-        case .notStarted, .unknown: return true
-        default: return false
-        }
-    }
+    /// Whether the whole-window subscription screen leads. Love programme L1 (owner 2026-12-06): never — a new person
+    /// sees the introduction, the sample case and Help first (value before paying); the plans open as a sheet, with the
+    /// reason, the first time they try a paid step (`allowPaidAction` → `paywallRequested`), and from the status strip.
+    var leadsWithSubscriptionScreen: Bool { false }
 
     /// Reading, exporting, backing up, recovering, Help and privacy controls are never gated.
     var allowsReadAccess: Bool { true }
