@@ -21,6 +21,7 @@ review of 2026-12-05 (`release/approvals/legal-privacy.md`), FAIR12-LIVE (`docs/
 | L5 | **Real investigators have used it.** 3–5 investigators use a TestFlight build on their own cases; every wrong answer and every point where they got stuck is recorded and fixed or answered. | The owner recruits; the agent prepares the pilot kit (guide, in-app "this answer is wrong" report kept on the Mac and exportable by the person, a short questionnaire) and works the findings. |
 | L6 | **No known privacy or money defect.** Every open legal/privacy item closed (LS33 transcription, LN21 batch retention, LN29 privilege on re-read); relay money edge cases closed. | The legal/privacy record reads APPROVED; relay tests. |
 | L7 | **It holds up at size.** A 5,000-document case imports and answers within stated times on a base Mac, without hangs. | A measured run recorded in `docs/evidence/`. |
+| L9 | **Recordings are transcribed well on the Mac, without Google.** Interviews, voicemails and recorded calls become timecoded text on this Mac (nothing sent); the investigator names the speakers. Google transcription on the AI plans is not offered until its key is set (owner 2026-12-06: skip for now). If Apple's current recogniser is not good enough on real recordings, move to Apple's newer on-device engine (macOS 26) before considering Google. | A measured run on real-shaped recordings (interview, phone call, noisy room): word accuracy and time per minute recorded in `docs/evidence/`; the app's texts promise only what runs. |
 | L8 | **It feels finished.** Accessibility (VoiceOver labels, keyboard), every empty state names one next step, plain language everywhere, one product name, consistent persona counts. | GUI walk checklist; the existing help/jargon tests extended. |
 
 ## Order of work
@@ -45,3 +46,4 @@ review of 2026-12-05 (`release/approvals/legal-privacy.md`), FAIR12-LIVE (`docs/
 | L6 | partly (LS33, LN21, LN29 open) | legal-privacy.md |
 | L7 | not measured on the current candidate | — |
 | L8 | not checked | — |
+| L9 | not measured; the on-device transcriber exists (Ingestion/ASR/SpeechTranscriber.swift, Apple Speech, on-device only, no speaker labels) | — |
