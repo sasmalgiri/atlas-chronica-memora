@@ -91,18 +91,30 @@
   the app then answers from your documents on your Mac. Inside a case you allowed, your questions are sent without a further prompt
   (each is still masked if you turned masking on, and recorded); anything outside the documents you allowed is shown to you first.
   For example, before the case map assistant runs, it shows you word for word the case text it would send besides the documents
-  (the case's open allegations, task titles and evidence requests), and sends nothing until you choose <strong>Send and run</strong>.
+  (the case's open allegations, task titles and evidence requests), and sends nothing until you choose <strong>Send and run</strong>;
+  if that text changed meanwhile, the new text is shown and nothing is sent.
   The same permission covers these further reads of the same documents, which run in the background after an answer, without asking
   you again: the <strong>second AI check</strong> — a separate AI reading of the question by Claude, with an AI decision where the two
   readings differ (for answers the app marks as needing a check — on Highest Precision, every answer); the <strong>case picture</strong>
   and <strong>suggestions</strong>, where Claude records the case's facts, people, events and open questions and suggests leads, questions and gaps for the case briefing;
   and <strong>AI page reading</strong> — images of pages of PDFs and pictures your Mac could not read well (scanned, photographed or
-  unclear pages — on Highest Precision, every page), so that Claude can read the page itself. The case map assistant and “Look for
-  conflicts with AI…” send their reads through Anthropic's batch service, which answers later at a lower price. If you withdraw the permission or the case's documents change,
+  unclear pages — on Highest Precision, every page), so that Claude can read the page itself. The case picture, “Ask the AI to review the
+  methods” and “Look for conflicts with AI…” send their reads through Anthropic's batch service, which answers later at a lower price. If you withdraw the permission or the case's documents change,
   these background reads send nothing and do not ask. They go to Anthropic exactly as the documents do and are recorded; page images
   cannot be masked. What Claude reads from a page image, and what the second check and the case picture find, is kept in your
   encrypted database on your Mac.
   A recording you choose to transcribe is sent to Google (Gemini) through our relay on an AI plan, after you confirm that send.</p>
+  <p data-claims-exempt="narrative"><strong>AI during an import (optional).</strong> When Online AI is set up, adding documents first
+  asks whether AI may be used for that import. If you choose <strong>Use AI for this import</strong>, the text of the documents in that
+  import is sent to Anthropic (directly with your own key, or through our relay on an AI plan) to label passages, write a first summary
+  card and distil what they say, without a preview for each send; masking, protected identities, limits and the record of what was
+  sent still apply. A recording is still shown to you before it is sent. Newly imported files are not yet marked privileged, so do
+  not allow AI for an import that holds privileged material. The permission covers that import only and ends with it; it is not kept
+  after the app quits, and later background upkeep runs without AI. <strong>Import without AI</strong> sends nothing.</p>
+  <p data-claims-exempt="narrative"><strong>Questions outside a case.</strong> When you ask a question outside a case, the app asks once
+  for that question whether the AI may search your archive and read the documents it finds, up to the number shown; privileged and
+  restricted documents are never sent. If you allow it, the AI's reading steps for that question run without asking again, and the
+  permission ends when the answer is done (at most 30 minutes).</p>
   <p data-claim="privacy.online-record-reading"><strong>What is never sent:</strong> material marked privileged is never sent, nor the identities of
   protected sources, nor the documents of any other case, nor anything in Private mode. Online mode's other parts each have their own
   switch. <strong>Understanding a question's wording</strong> sends only your question and the names of the fields your documents hold —

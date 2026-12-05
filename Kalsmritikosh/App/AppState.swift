@@ -3530,7 +3530,7 @@ public final class AppState {
                 // dispatchers that the focus-suspension bug stalled.
                 Task.detached(priority: .utility) { [weak self] in
                     // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Detached work loses the task-local
-                    // import decision; it runs under the person's last (kept) import choice.
+                    // import decision; since legal review LS35 it runs without AI (an earlier import's choice never covers it).
                     await ImportAIPermission.underLastDecision {
                         // PERF-17 — shards a quit or crash left unmerged are merged first.
                         await self?.resumeInterruptedShardMerges()
@@ -3546,7 +3546,7 @@ public final class AppState {
                     let launchMillis = Self.nowMillis()
                     let launch = Date(timeIntervalSince1970: launchMillis / 1000)
                     Task.detached(priority: .utility) { [weak self] in
-                        // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Under the last import choice.
+                        // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Without AI since legal review LS35 (a resumed import asks nothing).
                         let n = await ImportAIPermission.underLastDecision { await ingest.resumeIncompleteIngests(startedBefore: launch) }
                         if n > 0 {
                             KalsmritikoshLog.app.info("AppState: resumed \(n, privacy: .public) interrupted ingest(s)")
@@ -4640,7 +4640,7 @@ public final class AppState {
             Task.detached(priority: .utility) { [weak self] in
                 guard let self else { return }
                 await self.withIngestActivity(file: matchURL.lastPathComponent) {
-                    // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Under the last import choice.
+                    // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Without AI since legal review LS35 (a resumed import asks nothing).
                     _ = try? await ImportAIPermission.underLastDecision { try await ingest.ingest(fileAt: matchURL) }
                 }
             }

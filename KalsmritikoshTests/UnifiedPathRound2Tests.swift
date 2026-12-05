@@ -95,7 +95,7 @@ struct UnifiedPathRound2Tests {
         #expect(!CapabilityRegistry.cloudEligible(providerPrivacy: .cloud, spec: .embedding(purpose: "x"), cloudAllowed: true, importGranted: true))
     }
 
-    @Test("AI-36: the import permission is asked once, not asked when AI is not set up, kept across launches; the cost estimate counts the text the files hold")
+    @Test("AI-36: the import permission is asked once, not asked when AI is not set up, covers its own import only (LS35); the cost estimate counts the text the files hold")
     @MainActor
     func importPermission() async throws {
         let saved = UserDefaults.standard.dictionary(forKey: ImportAIPermission.defaultsKey)
@@ -106,16 +106,22 @@ struct UnifiedPathRound2Tests {
         defer { try? FileManager.default.removeItem(at: dir) }
         let g = await OneAI.TestOverride.$setUp.withValue(false) { await ImportAIConsent.decide(for: [dir]) }
         #expect(!g.allowed && ImportAIConsent.shared.pending == nil, "not set up: nothing asked, the import runs without AI")
-        let d = UserDefaults.standard.dictionary(forKey: ImportAIPermission.defaultsKey)
-        #expect(d?["allowed"] as? Bool == false, "the decision is kept for the background work after a relaunch")
+        // Legal review LS35 (2026-12-05): the decision is not kept across launches, and an earlier import's "Use AI" never
+        // covers work outside that import.
+        UserDefaults.standard.set(["allowed": true, "at": 0.0], forKey: ImportAIPermission.defaultsKey)
         ImportAIPermission.record(.init(allowed: true))
+        #expect(UserDefaults.standard.dictionary(forKey: ImportAIPermission.defaultsKey) == nil, "an old kept decision is removed")
         #expect(ImportAIPermission.lastDecision?.allowed == true)
-        let lastAllowed = await ImportAIPermission.underLastDecision { ImportAIPermission.allowsAIHere }
-        #expect(lastAllowed, "background levers run under the last decision")
+        let outside = await ImportAIPermission.underLastDecision { ImportAIPermission.allowsAIHere }
+        #expect(!outside, "background levers outside an import run without AI")
+        let insideAllowed = await ImportAIPermission.$scope.withValue(.init(allowed: true)) {
+            await ImportAIPermission.underLastDecision { ImportAIPermission.allowsAIHere }
+        }
+        #expect(insideAllowed, "inside an allowed import its own decision applies")
         let inside = await ImportAIPermission.$scope.withValue(.init(allowed: false)) {
             await ImportAIPermission.underLastDecision { ImportAIPermission.allowsAIHere }
         }
-        #expect(!inside, "an import's own decision wins over the last one")
+        #expect(!inside, "inside a declined import no AI")
 
         // Estimate by kind: text whole, markup half, packaged office a quarter, an image a fixed amount, audio nothing.
         try Data(repeating: 0x61, count: 10_000).write(to: dir.appendingPathComponent("a.txt"))

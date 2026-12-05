@@ -76,31 +76,26 @@ public nonisolated enum ImportAIPermission {
     @TaskLocal public static var scope: Grant?
 
     private static let last = OSAllocatedUnfairLock<Grant?>(initialState: nil)
-    /// Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Where the last decision is kept across launches.
+    /// Where an earlier build kept the last decision across launches; removed on the next decision (legal review LS35).
     static let defaultsKey = "oneAI.lastImportDecision"
 
-    /// The most recent import's decision. Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet: kept across
-    /// launches (UserDefaults: allowed + when), so background work after a relaunch follows the person's last choice.
-    public static var lastDecision: Grant? {
-        if let g = last.withLock({ $0 }) { return g }
-        guard let d = UserDefaults.standard.dictionary(forKey: defaultsKey), let allowed = d["allowed"] as? Bool else { return nil }
-        let g = Grant(allowed: allowed, decidedAt: Date(timeIntervalSince1970: d["at"] as? Double ?? 0))
-        last.withLock { $0 = g }
-        return g
-    }
+    /// The most recent import's decision, this session only (for display and logs). Legal review LS35 (2026-12-05): it
+    /// is no longer kept across launches and no longer covers work outside its import — an import's permission covers
+    /// that import's own task tree (`scope`), nothing else.
+    public static var lastDecision: Grant? { last.withLock { $0 } }
     public static func record(_ grant: Grant) {
         last.withLock { $0 = grant }
-        UserDefaults.standard.set(["allowed": grant.allowed, "at": grant.decidedAt.timeIntervalSince1970], forKey: defaultsKey)
+        UserDefaults.standard.removeObject(forKey: defaultsKey)
     }
 
     /// Whether import-time AI may run in this task tree now.
     public static var allowsAIHere: Bool { scope?.allowed == true }
 
-    /// Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Background import levers (memory
-    /// distillation, enrichment drain, background upkeep) run under the most recent import's decision; with
-    /// no import decided this session they run without AI.
+    /// Background import levers (memory distillation, enrichment drain, background upkeep, resumed imports, changed watched
+    /// files). Legal review LS35 (2026-12-05): inside an import they run under that import's decision; outside one they run
+    /// WITHOUT AI — an earlier import's "Use AI" never covers other documents (the import route has no per-document
+    /// clearance, so a document marked privileged later could otherwise be sent).
     public static func underLastDecision<T>(_ operation: () async throws -> T) async rethrows -> T {
-        if scope != nil { return try await operation() }
-        return try await $scope.withValue(lastDecision) { try await operation() }
+        try await operation()
     }
 }

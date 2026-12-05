@@ -323,7 +323,7 @@ struct CaseAssistantTool: View {
                     }
                     .frame(maxHeight: 160)
                     HStack {
-                        Button("Send and run") { outsidePreview = nil; Task { await runAssistant() } }.caseMapControlHelp("Send and run")
+                        Button("Send and run") { Task { await sendShown(lines) } }.caseMapControlHelp("Send and run")
                         Button("Cancel") { outsidePreview = nil; runReport = "Not run; nothing was sent." }.caseMapControlHelp("Cancel")
                     }
                     .controlSize(.small)
@@ -380,6 +380,20 @@ struct CaseAssistantTool: View {
         do {
             let lines = try await ai.outsideDocumentsPreview(caseID: caseID)
             if lines.isEmpty { await runAssistant() } else { outsidePreview = lines }
+        } catch {
+            KalsmritikoshLog.ui.error("Assistant preview failed: \(error.localizedDescription, privacy: .public)")
+            runReport = "The run could not start: \(error.localizedDescription)"
+        }
+    }
+
+    /// Runs only if the case text is still what was shown; anything added meanwhile is shown first (legal review LN25).
+    private func sendShown(_ shown: [String]) async {
+        guard let ai = appState.caseAIAssist else { return }
+        do {
+            let now = try await ai.outsideDocumentsPreview(caseID: caseID)
+            guard now == shown else { outsidePreview = now; runReport = "The case text changed; check it again before sending."; return }
+            outsidePreview = nil
+            await runAssistant()
         } catch {
             KalsmritikoshLog.ui.error("Assistant preview failed: \(error.localizedDescription, privacy: .public)")
             runReport = "The run could not start: \(error.localizedDescription)"

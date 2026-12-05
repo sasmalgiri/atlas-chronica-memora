@@ -61,7 +61,7 @@ public final class ImportAIConsent {
 
     /// Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. Ask once for an import of `urls`
     /// (files or folders). Not set up, or the import levers are off: the import runs without AI and nothing
-    /// is asked. Returns the decision, already recorded for the background work that follows.
+    /// is asked. Returns the decision; it covers this import's own work only (legal review LS35).
     public static func decide(for urls: [URL]) async -> ImportAIPermission.Grant {
         guard OneAI.isSetUp, ReleaseCapabilityProfile.current().ingestGenerativeLLMEnabled else {
             let g = ImportAIPermission.Grant(allowed: false)
