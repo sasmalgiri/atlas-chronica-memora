@@ -76,3 +76,48 @@ public struct AnswerCheckRecord: Sendable, Hashable {
     public let decidedBody: String?
     public let createdAt: Date
 }
+
+// MARK: - "This answer is wrong" (v226, owner decision 2026-12-07 — love programme L5)
+
+/// A person's report that an answer is wrong, kept beside the answer on this Mac.
+public struct AnswerFeedback: Sendable, Hashable {
+    public let answerID: UUID
+    public let question: String
+    public let answer: String
+    public let whatIsWrong: String
+    public let shouldSay: String?
+    public let reporter: String
+    public let createdAt: Date
+}
+
+extension AnswerLedgerRepository {
+    public func recordFeedback(answerID: UUID, question: String, answer: String, whatIsWrong: String, shouldSay: String?,
+                               reporter: String, at when: Date = Date()) async throws {
+        let wrong = whatIsWrong.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wrong.isEmpty else { throw CaseFileError.blank("What is wrong") }
+        let should = shouldSay?.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await database.exec("""
+        INSERT INTO answer_feedback (id, answer_id, question, answer, what_is_wrong, should_say, reporter, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """, [.uuid(UUID()), .uuid(answerID), .text(question), .text(answer), .text(wrong),
+              (should?.isEmpty == false) ? .text(should ?? "") : .null, .text(reporter), .real(when.timeIntervalSince1970)])
+    }
+
+    /// Every report, oldest first.
+    public func feedback() async throws -> [AnswerFeedback] {
+        try await database.query("""
+        SELECT answer_id, question, answer, what_is_wrong, should_say, reporter, created_at FROM answer_feedback ORDER BY created_at ASC;
+        """, []).compactMap { r in
+            guard let id = r.uuid(0), let q = r.string(1), let a = r.string(2), let w = r.string(3), let who = r.string(5) else { return nil }
+            return AnswerFeedback(answerID: id, question: q, answer: a, whatIsWrong: w, shouldSay: r.string(4), reporter: who,
+                                  createdAt: Date(timeIntervalSince1970: r.double(6) ?? 0))
+        }
+    }
+
+    /// The reports as a CSV the person can share (formula-like cells written as text).
+    public nonisolated static func feedbackCSV(_ items: [AnswerFeedback]) -> String {
+        let rows = [["Reported", "By", "Question", "Answer", "What is wrong", "What the documents say"]]
+            + items.map { [ExportDateStyle.stamp($0.createdAt), $0.reporter, $0.question, $0.answer, $0.whatIsWrong, $0.shouldSay ?? ""] }
+        return CaseFileDocuments.csv(rows)
+    }
+}

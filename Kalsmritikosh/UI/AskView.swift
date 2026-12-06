@@ -49,6 +49,8 @@ public struct AskView: View {
     /// (the independent second reading runs after the answer; its flag is polled for a few minutes).
     /// Owner decision 2026-11-30 — each turn's committed answer, for its live second-AI-check line.
     @State private var checkAnswerByTurn: [UUID: UUID] = [:]
+    /// Love programme L5 — the answer being reported as wrong (nil: sheet closed).
+    @State private var reportingWrong: AnswerWrongReport?
     @State private var reviewFlagsByTurn: [UUID: [AnswerReviewFlag]] = [:]
     /// Unified path SEARCH-17 (owner 2026-11-22) — not tested yet: the reference-shelf lane (UI state only,
     /// like the GK block — never persisted, never evidence) and the shelf sheet.
@@ -111,6 +113,9 @@ public struct AskView: View {
                                 .id(turn.id)
                                 .transition(.popIn)
                         }
+                    }
+                    .sheet(item: $reportingWrong) { report in
+                        AnswerWrongSheet(report: report) { reportingWrong = nil }
                     }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -749,6 +754,16 @@ public struct AskView: View {
                     // Owner decision 2026-11-30 — the second AI check, live while it runs in the background, then what it found.
                     if let answerID = checkAnswerByTurn[turn.id], let check = AnswerCheckCenter.shared.status(answerID: answerID) {
                         AnswerCheckLine(status: check)
+                    }
+                    // Love programme L5 (owner 2026-12-07): "This answer is wrong" — kept on this Mac, exportable by the person.
+                    if let answerID = checkAnswerByTurn[turn.id] ?? turn.answerLedgerID {
+                        Button {
+                            reportingWrong = AnswerWrongReport(answerID: answerID, question: questionBefore(turn), answer: turn.body)
+                        } label: { Label("This answer is wrong…", systemImage: "hand.thumbsdown") }
+                        .buttonStyle(.borderless).controlSize(.small)
+                        .help("Tell us what is wrong with this answer. It is kept on this Mac; you can export your reports from Settings ▸ Help & feedback.")
+                        .padding(.horizontal, 10)
+                        .accessibilityIdentifier("ask.answerWrong")
                     }
                     // Unified path AI-26 (owner 2026-11-22, round 2) — not tested yet. Needs review, live in Ask.
                     if let flags = reviewFlagsByTurn[turn.id], !flags.isEmpty {
@@ -1804,6 +1819,72 @@ extension AppState {
         } catch {
             KalsmritikoshLog.ui.error("Case question failed: \(error.localizedDescription, privacy: .public)")
             return AskCaseScope.failure(error.localizedDescription)
+        }
+    }
+}
+
+// MARK: - "This answer is wrong" (love programme L5, owner 2026-12-07)
+
+struct AnswerWrongReport: Identifiable {
+    let answerID: UUID
+    let question: String
+    let answer: String
+    var id: UUID { answerID }
+}
+
+extension AskView {
+    /// The question asked just before an answer (its user turn).
+    func questionBefore(_ turn: ConversationTurn) -> String {
+        guard let i = turns.firstIndex(where: { $0.id == turn.id }) else { return "" }
+        return turns[..<i].last(where: { $0.role == .user })?.body ?? ""
+    }
+}
+
+/// What is wrong with an answer, in the person's words; recorded beside the answer in the encrypted ledger, never sent.
+struct AnswerWrongSheet: View {
+    @Environment(AppState.self) private var appState
+    let report: AnswerWrongReport
+    let done: () -> Void
+    @State private var wrong = ""
+    @State private var shouldSay = ""
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("This answer is wrong").font(.headline)
+            Text("Your report is kept beside the answer on this Mac and is never sent. Export your reports from Settings ▸ Help & feedback to share them.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Question: \(report.question)").font(.caption).lineLimit(3)
+            TextField("What is wrong (a wrong figure, date, name, a missed document…)", text: $wrong, axis: .vertical)
+                .lineLimit(3...6)
+            TextField("What the documents actually say (optional)", text: $shouldSay, axis: .vertical)
+                .lineLimit(2...5)
+            if let error { Text(error).font(.caption).foregroundStyle(.red) }
+            HStack {
+                Spacer()
+                Button("Cancel", action: done).keyboardShortcut(.cancelAction)
+                Button("Save report") { save() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(wrong.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("ask.answerWrong.save")
+            }
+        }
+        .padding(16)
+        .frame(width: 520)
+    }
+
+    private func save() {
+        guard let ledger = appState.answerLedger else { error = "The ledger isn't ready yet; nothing was saved."; return }
+        let r = report, w = wrong, s = shouldSay
+        Task {
+            do {
+                try await ledger.recordFeedback(answerID: r.answerID, question: r.question, answer: r.answer, whatIsWrong: w,
+                                                shouldSay: s, reporter: InvestigatorProfile.name)
+                done()
+            } catch {
+                KalsmritikoshLog.ui.error("Answer report not saved: \(String(describing: error), privacy: .public)")
+                self.error = "Not saved: \(error.localizedDescription)"
+            }
         }
     }
 }

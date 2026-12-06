@@ -2327,6 +2327,24 @@ public struct SettingsView: View {
     /// the USER'S OWN mail app (mailto:). Kalsmritikosh itself sends nothing and
     /// collects nothing; the user sees and can edit every character before
     /// deciding to send. Keeps "Data Not Collected" truthful.
+    private func exportAnswerReports() {
+        guard let ledger = appState.answerLedger else { return }
+        Task {
+            let items: [AnswerFeedback]
+            do { items = try await ledger.feedback() } catch {
+                KalsmritikoshLog.ui.error("Answer reports unreadable: \(String(describing: error), privacy: .public)")
+                return
+            }
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = "Answer reports.csv"
+            panel.canCreateDirectories = true
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            do { try Data(AnswerLedgerRepository.feedbackCSV(items).utf8).write(to: url, options: .atomic) } catch {
+                KalsmritikoshLog.ui.error("Answer reports not written: \(String(describing: error), privacy: .private)")
+            }
+        }
+    }
+
     private var feedbackSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -2349,6 +2367,10 @@ public struct SettingsView: View {
             .guidance(GuidanceTip("Report a problem",
                                   what: "Opens a pre-filled draft in your own Mail app addressed to support. The app makes no network call and attaches none of your documents — only the visible text you choose to send."))
             DiagnosticsSendButton()
+            // Love programme L5 (owner 2026-12-07): the answers you reported as wrong, exported by you.
+            Button { exportAnswerReports() } label: { Label("Export my “This answer is wrong” reports…", systemImage: "square.and.arrow.up") }
+                .help("Saves every answer you reported as wrong — question, answer, what is wrong, what the documents say — as a CSV file you choose. Read it before you share it: it contains your case's words.")
+                .accessibilityIdentifier("settings.exportAnswerReports")
             Text("Or email \(FeedbackMail.supportAddress) directly. Never include privileged or confidential case material in a report.")
                 .font(.caption2).foregroundStyle(.tertiary)
                 .textSelection(.enabled)

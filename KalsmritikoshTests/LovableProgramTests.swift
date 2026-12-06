@@ -277,4 +277,26 @@ struct LovableProgramTests {
         #expect(view.contains("AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))"))
         #expect(view.contains("Button(\"Open in Search\") { askingHere = false; SurfaceOpener.open(.ask) }"))
     }
+
+    @Test("L5: 'This answer is wrong' is kept beside the answer (fixed, removed with it), needs what is wrong, and exports as a safe CSV")
+    func answerWrongReports() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
+        let ledger = AnswerLedgerRepository(database: db)
+        let answerID = UUID()
+        try await db.exec("INSERT INTO answers (id, question, answer_state, body, created_at) VALUES (?, 'How much was paid?', 'verified', 'USD 1,000', 1);", [.uuid(answerID)])
+        await #expect(throws: (any Error).self) {
+            try await ledger.recordFeedback(answerID: answerID, question: "How much was paid?", answer: "USD 1,000", whatIsWrong: "  ", shouldSay: nil, reporter: "Ada")
+        }
+        try await ledger.recordFeedback(answerID: answerID, question: "How much was paid?", answer: "USD 1,000", whatIsWrong: "It was paid twice",
+                                        shouldSay: "=USD 2,000 in two payments", reporter: "Ada", at: Date(timeIntervalSince1970: 100))
+        let items = try await ledger.feedback()
+        #expect(items.count == 1 && items.first?.whatIsWrong == "It was paid twice" && items.first?.reporter == "Ada")
+        let csv = AnswerLedgerRepository.feedbackCSV(items)
+        #expect(csv.hasPrefix("\"Reported\",\"By\",\"Question\"") && csv.contains("It was paid twice") && !csv.contains("\"=USD"), "a formula-like cell is written as text")
+        await #expect(throws: (any Error).self) { try await db.exec("UPDATE answer_feedback SET what_is_wrong = 'x';", []) }
+        try await db.exec("DELETE FROM answers WHERE id = ?;", [.uuid(answerID)])
+        #expect(try await ledger.feedback().isEmpty, "removed with its answer")
+        let ask = try Self.source("Kalsmritikosh/UI/AskView.swift")
+        #expect(ask.contains("Label(\"This answer is wrong…\"") && ask.contains("recordFeedback("))
+    }
 }

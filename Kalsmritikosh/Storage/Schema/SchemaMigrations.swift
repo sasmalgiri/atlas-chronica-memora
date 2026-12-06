@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 225   // Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 226   // Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -858,7 +858,8 @@ public enum SchemaMigrations {
         (222, v222),  // ALCOA ALC-21 (owner 2026-11-24): key rotations (sealed 'keyRotation') + retired audit-chain keys.
         (223, v223),  // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
         (224, v224),  // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
-        (225, v225)   // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
+        (225, v225),  // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
+        (226, v226)   // Owner 2026-12-07: answer_feedback — "This answer is wrong", kept on this Mac, exportable by the person.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12585,6 +12586,27 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v226 — owner decision 2026-12-07 (love programme L5): "This answer is wrong"
+    //
+    // `answer_feedback`: a person's report that a shipped answer is wrong — what is wrong, and (optionally) what the documents
+    // actually say — kept beside the answer in the encrypted ledger, never sent; the person exports them (Settings ▸ Help &
+    // feedback) to share with the publisher. Fixed once written; removed with its answer (case erasure, full erase).
+    private static let v226: String = """
+    CREATE TABLE IF NOT EXISTS answer_feedback (
+        id            TEXT PRIMARY KEY NOT NULL,
+        answer_id     TEXT NOT NULL REFERENCES answers(id) ON DELETE CASCADE,
+        question      TEXT NOT NULL,
+        answer        TEXT NOT NULL,
+        what_is_wrong TEXT NOT NULL,
+        should_say    TEXT,
+        reporter      TEXT NOT NULL,
+        created_at    REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_answer_feedback_answer ON answer_feedback(answer_id, created_at);
+    CREATE TRIGGER IF NOT EXISTS answer_feedback_no_update BEFORE UPDATE ON answer_feedback
+    BEGIN SELECT RAISE(ABORT, 'answer_feedback: a report is fixed once recorded'); END;
     """
 
     // MARK: - v225 — owner decision 2026-12-06: "Auto-fill this case"
