@@ -269,4 +269,12 @@ struct LovableProgramTests {
         #expect(CaseMoneyStatementParser.rows(crowded).isEmpty)
         #expect(!CaseMoneyStatementParser.problems(crowded).isEmpty)
     }
+
+    @Test("L2: “Ask about this case” asks over the case (the case-scoped Ask in a panel), with the full screen one click away")
+    func askInsideTheCase() throws {
+        let view = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(view.contains("Button { askingHere = true } label: { Label(\"Ask about this case\""))
+        #expect(view.contains("AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))"))
+        #expect(view.contains("Button(\"Open in Search\") { askingHere = false; SurfaceOpener.open(.ask) }"))
+    }
 }

@@ -471,6 +471,8 @@ public struct CaseFileView: View {
     @State private var returnPassage: OpenedSource?
     /// M5 — the "Search case evidence" panel (this case's documents only).
     @State private var searchingEvidence = false
+    /// L2 (owner 2026-12-06): the case's question asked over the case, without leaving it.
+    @State private var askingHere = false
     /// Living case map — the reversible "Case maps" switch (on by default since 2026-11-15; a person's OFF is kept).
     @AppStorage(CaseMapPreview.key, store: AppDefaults.store) private var mapPreview = CaseMapPreview.defaultOn
     let onBack: () -> Void
@@ -519,11 +521,11 @@ public struct CaseFileView: View {
                     .buttonStyle(.borderless)
                     .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
                     .accessibilityIdentifier("case.search.open")
-                // Navigation merge (scope §3): Ask lives in the case's context — Search ▸ Ask a question,
-                // scoped to this case (the open case is the active one).
-                Button { SurfaceOpener.open(.ask) } label: { Label("Ask about this case", systemImage: "bubble.left.and.text.bubble.right") }
+                // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
+                // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
+                Button { askingHere = true } label: { Label("Ask about this case", systemImage: "bubble.left.and.text.bubble.right") }
                     .buttonStyle(.borderless)
-                    .help("Opens Search ▸ Ask a question on this case: answers come only from this case's documents.")
+                    .help("Asks a question about this case without leaving it: answers come only from this case's documents, each with its source.")
                     .accessibilityIdentifier("case.ask.open")
                 Toggle("Case maps", isOn: $mapPreview)
                     .toggleStyle(.switch).controlSize(.small)
@@ -625,6 +627,23 @@ public struct CaseFileView: View {
             MarkPrivilegedSheet(request: request, defaultName: model.actor,
                                 onConfirm: { name, reason in model.markPrivileged(appState, request, name: name, reason: reason) },
                                 onCancel: { model.markingPrivileged = nil })
+        }
+        .sheet(isPresented: $askingHere) {
+            if let s = model.snapshot {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Ask about “\(s.caseHeader.title)”").font(.headline)
+                        Spacer()
+                        Button("Open in Search") { askingHere = false; SurfaceOpener.open(.ask) }
+                            .help("Opens Search ▸ Ask a question on this case, on the full screen.")
+                        Button("Done") { askingHere = false }.keyboardShortcut(.cancelAction)
+                    }
+                    .padding(12)
+                    Divider()
+                    AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))
+                }
+                .frame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
+            }
         }
         // L3: the report is previewed before it is saved.
         .sheet(item: Binding(get: { model.reportPreview }, set: { model.reportPreview = $0 })) { preview in
