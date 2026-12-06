@@ -13,7 +13,7 @@ import os
 
 /// What an auto-fill run added, by kind.
 public nonisolated enum CaseAutoFillKind: String, Sendable, CaseIterable {
-    case chronology, person, money, exhibit, task
+    case chronology, person, money, exhibit, task, issueLink
     public var label: String {
         switch self {
         case .chronology: return "chronology entry"
@@ -21,6 +21,7 @@ public nonisolated enum CaseAutoFillKind: String, Sendable, CaseIterable {
         case .money: return "money record"
         case .exhibit: return "exhibit"
         case .task: return "task"
+        case .issueLink: return "evidence link to an issue"
         }
     }
 }

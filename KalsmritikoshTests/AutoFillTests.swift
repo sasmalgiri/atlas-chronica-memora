@@ -217,4 +217,25 @@ struct WorkProfileTests {
         guard case .failure = tools.verify(invented) else { Issue.record("a quote not in the document must be refused"); return }
         #expect(CaseAgent.guide(write: true).contains("record_missing"))
     }
+
+    @Test("Issue links: the AI names records by number only; unknown records, unknown issues, other stances and repeats are dropped; the task lists issues and checked quotes")
+    func issueLinksParsed() {
+        let doc = UUID()
+        let r1 = CaseAIRecord(kind: .event, text: "Second payment of USD 1,000", dateText: "9 March 2026", quote: "paid Northside Roofing Ltd USD 1,000 again", document: doc, origin: "picture")
+        let r2 = CaseAIRecord(kind: .fact, text: "The finance team noticed it", quote: "the finance team noticed the second payment", document: doc, origin: "picture")
+        let issues = [(label: "A1", text: "The supplier was paid twice"), (label: "A2", text: "The approver ignored the policy")]
+        let task = InvestigationAnswerService.issueTask(issues: issues, records: [r1, r2])
+        #expect(task.contains("- A1: The supplier was paid twice") && task.contains("- R2: The finance team noticed it — \u{201C}the finance team noticed the second payment\u{201D}"))
+        let reply = """
+        Here you go: {"links": [{"record": "R1", "issue": "A1", "stance": "supports"},
+          {"record": "R1", "issue": "A1", "stance": "supports"},
+          {"record": "R2", "issue": "A1", "stance": "Contradicts"},
+          {"record": "R3", "issue": "A1", "stance": "supports"},
+          {"record": "R1", "issue": "A9", "stance": "supports"},
+          {"record": "R2", "issue": "A2", "stance": "neutral"}]}
+        """
+        let links = InvestigationAnswerService.issueLinks(reply, issues: issues.map(\.label), records: [r1, r2])
+        #expect(links == [.init(recordID: r1.id, issue: "A1", supports: true), .init(recordID: r2.id, issue: "A1", supports: false)])
+        #expect(InvestigationAnswerService.issueLinks("no JSON at all", issues: ["A1"], records: [r1]).isEmpty)
+    }
 }

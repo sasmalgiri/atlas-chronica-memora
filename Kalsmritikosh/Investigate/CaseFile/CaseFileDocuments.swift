@@ -365,6 +365,7 @@ public nonisolated enum CaseFileDocuments {
                     if let q = e.quote { line += " — “\(q)”" }
                     if let n = e.note { line += " — \(n)" }
                     line += " [\(cite)]"
+                    if s.autoFilledPending.contains(e.id) { line += " · " + CaseAutoFillMark.pending }
                     line += Self.originNote(e.origin, review: e.reviewState, digest: e.originDigest,
                                             superseded: s.isSuperseded(e.origin) ? longSuperseded : nil, references: &refs)
                     lines.append(line)

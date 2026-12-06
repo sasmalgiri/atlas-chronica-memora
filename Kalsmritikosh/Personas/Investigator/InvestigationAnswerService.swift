@@ -181,7 +181,7 @@ public actor InvestigationAnswerService {
     // MARK: - Auto-fill (owner 2026-12-06): the case picture read on request
 
     /// What "Auto-fill this case" got from the AI's reading of the case.
-    public enum PictureOutcome: Sendable, Equatable {
+    public enum PictureOutcome: Error, Sendable, Equatable {
         case read(records: Int)          // the picture is current (records written this time; 0 = already up to date)
         case noAI(String)                // no reader, nothing sendable, or the person did not allow it — the reason in words
     }
@@ -202,6 +202,74 @@ public actor InvestigationAnswerService {
             return .noAI("the AI has not been allowed to read this case")
         }
         return .read(records: await plan.ensurePicture(reader, prepared, caseID: caseID))
+    }
+
+    /// One link the AI proposed between a checked record and an investigator's issue.
+    public struct IssueLink: Sendable, Equatable {
+        public let recordID: UUID
+        public let issue: String
+        public let supports: Bool
+    }
+
+    /// Auto-fill (owner 2026-12-06): the AI reads the investigator's issues beside the case's already-checked records and says
+    /// which record supports or contradicts which issue. It names records only by number — it cannot add a quote — so every
+    /// link rests on a record whose quote was already checked against its document. Under the case's permission; the case's
+    /// cached documents are the prefix (as a question's), so it costs about one question.
+    public func linkIssues(caseID: UUID, issues: [(label: String, text: String)], records: [CaseAIRecord]) async -> Result<[IssueLink], PictureOutcome> {
+        guard !issues.isEmpty, !records.isEmpty else { return .success([]) }
+        guard let plan = caseReading else { return .failure(.noAI("the AI case reading is not available")) }
+        guard let reader = await plan.reader() else { return .failure(.noAI(await plan.offlineReason() ?? "no AI reader is available")) }
+        let context: InvestigationScopeContext
+        do { context = try await scopeContext(caseID: caseID) } catch {
+            KalsmritikoshLog.brain.error("auto-fill issues: case scope unreadable: \(String(describing: error), privacy: .public)")
+            return .failure(.noAI("the case's documents could not be read"))
+        }
+        let (first, _) = await plan.prepare(caseID: caseID, versions: context.scope.authorizedSourceVersionIDs, binding: cloudScope(caseID: caseID))
+        guard let prepared = first else { return .failure(.noAI("no document of this case may be sent to the AI")) }
+        guard await plan.permitted(caseID: caseID, prepared: prepared, question: "Link the case's issues") else {
+            return .failure(.noAI("the AI has not been allowed to read this case"))
+        }
+        let task = Self.issueTask(issues: issues, records: records)
+        do {
+            let reply = try await reader.send(CaseReadSend(caseID: caseID, prefix: prepared.prefix, suffix: task, replyTokens: 4_000,
+                                                           ttl: .oneHour, effort: .medium, purpose: "case.issues", clearance: prepared.clearance))
+            return .success(Self.issueLinks(reply.text, issues: issues.map(\.label), records: records))
+        } catch {
+            KalsmritikoshLog.brain.error("auto-fill issues: the AI request failed: \(OnlineFailure.scrubbed(String(describing: error)), privacy: .private)")
+            return .failure(.noAI("the AI request did not come back"))
+        }
+    }
+
+    /// The task: the issues, the numbered records with their checked quotes, and the reply format.
+    nonisolated static func issueTask(issues: [(label: String, text: String)], records: [CaseAIRecord]) -> String {
+        var s = "Task: link the investigator's issues to the case's records. Each record below was already checked against its document.\nIssues:\n"
+        for i in issues { s += "- \(i.label): \(i.text)\n" }
+        s += "Records:\n"
+        for (n, r) in records.enumerated() { s += "- R\(n + 1): \(r.text) — \u{201C}\(String((r.quote ?? "").prefix(300)))\u{201D}\n" }
+        s += """
+        For each record whose quote itself directly supports or contradicts an issue, reply ONLY with JSON: \
+        {"links": [{"record": "R1", "issue": "\(issues.first?.label ?? "A1")", "stance": "supports"}]} (stance: supports or contradicts). \
+        Link only what the quote shows; leave out anything you are unsure of; an empty list is a good answer.
+        """
+        return s
+    }
+
+    /// The links in a reply: only known records, known issues and the two stances; each pair once.
+    nonisolated static func issueLinks(_ text: String, issues: [String], records: [CaseAIRecord]) -> [IssueLink] {
+        guard let open = text.firstIndex(of: "{"), let close = text.lastIndex(of: "}"),
+              let data = String(text[open...close]).data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let links = obj["links"] as? [[String: Any]] else { return [] }
+        var out: [IssueLink] = [], seen = Set<String>()
+        for l in links {
+            guard let rs = l["record"] as? String, rs.hasPrefix("R"), let n = Int(rs.dropFirst()), n >= 1, n <= records.count,
+                  let issue = l["issue"] as? String, issues.contains(issue),
+                  let stance = (l["stance"] as? String)?.lowercased(), stance == "supports" || stance == "contradicts" else { continue }
+            let key = "\(n)|\(issue)"
+            guard seen.insert(key).inserted else { continue }
+            out.append(IssueLink(recordID: records[n - 1].id, issue: issue, supports: stance == "supports"))
+        }
+        return out
     }
 
     // MARK: - Plan A: the whole-case reader (owner, 2026-11-04)

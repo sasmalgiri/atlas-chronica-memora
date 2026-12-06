@@ -31,6 +31,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
     public var tasks = 0
     public var conflicts = 0
     public var privilegeChecks = 0
+    public var issueLinks = 0
     public var skipped: [String] = []
     public var aiNote: String?
 
@@ -45,6 +46,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
         if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
         var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
         if privilegeChecks > 0 { s += " \(privilegeChecks) document\(privilegeChecks == 1 ? " reads" : "s read") like privileged material: a review task each, nothing marked or sent." }
+        if issueLinks > 0 { s += " \(issueLinks) passage\(issueLinks == 1 ? "" : "s") linked to your issues (supporting or contrary), not reviewed." }
         if conflicts > 0 { s += " \(conflicts) possible contradiction\(conflicts == 1 ? "" : "s") wait for your decision in Contradictions." }
         if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
         if roles > 0 { s += " \(roles) role\(roles == 1 ? "" : "s") from the documents added to people." }
@@ -273,6 +275,42 @@ extension AppState {
             KalsmritikoshLog.app.error("Auto-fill privilege step failed: \(String(describing: error), privacy: .public)")
         }
 
+        // 6c. The AI links the checked records to the investigator's issues (allegations): each link a passage on the issue's
+        // grid, supporting or contrary, marked not reviewed. Only when the case has issues and the AI may read it.
+        if let answers = investigationAnswers, OneAI.isSetUp {
+            do {
+                let allegations = try await files.file.allegations(caseID: caseID)
+                let usable = records.filter { ($0.kind == .fact || $0.kind == .event) && $0.quote?.isEmpty == false && $0.document != nil }
+                if !allegations.isEmpty, !usable.isEmpty {
+                    let issues = allegations.map { (label: $0.label, text: $0.text) }
+                    if case .success(let links) = await answers.linkIssues(caseID: caseID, issues: issues, records: Array(usable.prefix(Self.autoFillLimit))) {
+                        for link in links {
+                            guard let a = allegations.first(where: { $0.label == link.issue }), let r = usable.first(where: { $0.id == link.recordID }),
+                                  let object = r.document, let quote = r.quote,
+                                  let version = try await files.file.sourceVersionToCite(objectID: object, caseID: caseID) else { continue }
+                            do {
+                                let (id, check) = try await files.linkEvidence(caseID: caseID, allegationID: a.id, evidenceRef: version.uuidString, label: r.text,
+                                                                               stance: link.supports ? .supports : .contradicts,
+                                                                               note: CaseAutoFillMark.pending + " (linked by the AI's reading)",
+                                                                               passage: StudioEvidenceRef(sourceVersionID: version, objectID: object, quote: quote),
+                                                                               origin: "autofill:\(r.id.uuidString)", actor: who)
+                                guard check.support.isDocumentary else {
+                                    try? await files.file.retractAllegationEvidence(caseID: caseID, id: id, actor: who)   // a quote that no longer verifies is not kept
+                                    continue
+                                }
+                                receipt.issueLinks += 1
+                                await log(.issueLink, id, "\(a.label): \(r.text)")
+                            } catch {
+                                continue   // already linked to that issue, or the issue is closed
+                            }
+                        }
+                    }
+                }
+            } catch {
+                KalsmritikoshLog.app.error("Auto-fill issue step failed: \(String(describing: error), privacy: .public)")
+            }
+        }
+
         // 7. The case's contradiction check (AF3): what it raises waits in Contradictions for the person's decision.
         if let desk = investigationContradictionGap {
             do { receipt.conflicts = try await desk.findContradictions(caseID: caseID).ruleFindings.count } catch {
@@ -316,6 +354,7 @@ extension AppState {
                     case .exhibit:
                         if exhibits.contains(where: { $0.id == item.recordID }) { try await files.file.withdrawExhibit(caseID: caseID, id: item.recordID, actor: actor) }
                     case .task: try await files.setTaskStatus(caseID: caseID, taskID: item.recordID, to: .cancelled, actor: actor)
+                    case .issueLink: try await files.file.retractAllegationEvidence(caseID: caseID, id: item.recordID, actor: actor)
                     }
                     withdrawn += 1
                 } catch {
