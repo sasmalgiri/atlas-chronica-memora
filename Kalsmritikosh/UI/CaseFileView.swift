@@ -2718,6 +2718,17 @@ struct CaseAutoFillPanel: View {
                     }
                 }
             }
+            // Owner 2026-12-06: the persona's usual outputs, one click each (the same exports as the case's menus).
+            if let persona = WorkProfile.persona(forCase: model.caseID), let s = model.snapshot {
+                HStack(spacing: 8) {
+                    Text("Your outputs:").font(.caption.weight(.semibold))
+                    ForEach(persona.outputs, id: \.self) { o in
+                        Button(o.label(for: persona)) { export(o, persona: persona, s) }
+                            .controlSize(.small)
+                            .accessibilityIdentifier("case.output.\(o.rawValue)")
+                    }
+                }
+            }
             if let run = model.autoFillRuns.first(where: { !$0.isUndone }) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Last auto-fill \(ExportDateStyle.stamp(run.startedAt)) by \(run.actor): \(run.summary ?? "running")")
@@ -2730,5 +2741,23 @@ struct CaseAutoFillPanel: View {
         }
         .accessibilityIdentifier("case.autoFill.panel")
         .task(id: model.caseID) { onNewDocuments = AppState.autoFillsOnNewDocuments(caseID: model.caseID) }
+    }
+
+    private func export(_ o: WorkOutput, persona: WorkPersona, _ s: CaseFileSnapshot) {
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
+        switch o {
+        case .caseReport:
+            model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName) - \(s.caseHeader.title)") {
+                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
+            }
+        case .exhibitList:
+            model.exportDocument(appState, kind: .exhibitList, name: "Exhibits - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.exhibitListCSV($0) }
+        case .custodyReport:
+            model.exportDocument(appState, kind: .custodyReport, name: "Custody - \(s.caseHeader.title)", ext: "md") { CaseFileDocuments.custodyReport($0, by: actor) }
+        case .caseLog:
+            model.exportDocument(appState, kind: .caseLog, name: "Case log - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.actionLogCSV($0) }
+        case .privilegeLog:
+            SurfaceOpener.open(.privilegeStudio)
+        }
     }
 }

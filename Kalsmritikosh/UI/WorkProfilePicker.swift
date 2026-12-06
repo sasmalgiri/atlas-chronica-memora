@@ -38,7 +38,7 @@ struct WorkProfilePicker: View {
             .labelsHidden()
             .accessibilityIdentifier("workProfile.subject")
             if let p = persona {
-                Text("Your \(p.caseWord)s start with \(CaseTemplate.template(id: subject)?.title.lowercased() ?? "an empty plan")'s plan and tasks. You usually hand over: \(p.outputs.joined(separator: ", ")).")
+                Text("Your \(p.caseWord)s start with \(CaseTemplate.template(id: subject)?.title.lowercased() ?? "an empty plan")'s plan and tasks. Your outputs, one click in each \(p.caseWord): \(p.outputs.map { $0.label(for: p) }.joined(separator: ", ")).")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }

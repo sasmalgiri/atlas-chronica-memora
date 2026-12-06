@@ -30,6 +30,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
     public var exhibits = 0
     public var tasks = 0
     public var conflicts = 0
+    public var privilegeChecks = 0
     public var skipped: [String] = []
     public var aiNote: String?
 
@@ -43,6 +44,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
         if exhibits > 0 { parts.append("\(exhibits) exhibit\(exhibits == 1 ? "" : "s")") }
         if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
         var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
+        if privilegeChecks > 0 { s += " \(privilegeChecks) document\(privilegeChecks == 1 ? " reads" : "s read") like privileged material: a review task each, nothing marked or sent." }
         if conflicts > 0 { s += " \(conflicts) possible contradiction\(conflicts == 1 ? "" : "s") wait for your decision in Contradictions." }
         if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
         if roles > 0 { s += " \(roles) role\(roles == 1 ? "" : "s") from the documents added to people." }
@@ -243,6 +245,31 @@ extension AppState {
             receipt.skipped.append("tasks (\(error.localizedDescription))")
         }
 
+        // 6b. Documents that read like privileged material (AF3): a review task each — never a privilege mark, never sent.
+        do {
+            if let record = try await InvestigationCaseRepository(database: db).fetch(caseID: caseID) {
+                let have = Set(try await files.caseTasks(caseID: caseID).map { $0.task.title.lowercased() })
+                for d in try await files.file.moneyCaseDocuments(caseID: caseID).prefix(Self.autoFillLimit) {
+                    let title = "Check for privilege: \(d.name)"
+                    guard !have.contains(title.lowercased()) else { continue }
+                    let text = try await files.file.moneyDocumentText(caseID: caseID, document: d.id)
+                    guard let phrase = Self.privilegeWording(in: text) else { continue }
+                    do {
+                        let id = try await files.addTask(caseID: caseID, workspaceID: record.caseHeader.workspaceID, title: title,
+                                                         detail: CaseAutoFillMark.pending + " — the document says “\(phrase)”. Decide whether it is privileged (Mark privileged…); nothing has been marked or sent.",
+                                                         type: .review, assignee: nil, due: nil, actor: who)
+                        receipt.tasks += 1
+                        receipt.privilegeChecks += 1
+                        await log(.task, id, title)
+                    } catch {
+                        receipt.skipped.append("a privilege check (\(error.localizedDescription))")
+                    }
+                }
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill privilege step failed: \(String(describing: error), privacy: .public)")
+        }
+
         // 7. The case's contradiction check (AF3): what it raises waits in Contradictions for the person's decision.
         if let desk = investigationContradictionGap {
             do { receipt.conflicts = try await desk.findContradictions(caseID: caseID).ruleFindings.count } catch {
@@ -255,6 +282,16 @@ extension AppState {
             KalsmritikoshLog.app.error("Auto-fill run not closed: \(String(describing: error), privacy: .public)")
         }
         return .success(receipt)
+    }
+
+    /// Wording that marks a document as legal advice or privileged (common-law and civil-law usage, in English): the phrase
+    /// found, or nil. A hint for review only.
+    nonisolated static func privilegeWording(in text: String) -> String? {
+        let phrases = ["attorney-client", "attorney client", "solicitor-client", "solicitor client", "legally privileged", "legal professional privilege",
+                       "privileged and confidential", "privileged & confidential", "without prejudice", "attorney work product", "work product",
+                       "litigation privilege", "legal advice", "advice of counsel", "prepared at the request of counsel"]
+        let lower = text.lowercased()
+        return phrases.first { lower.contains($0) }
     }
 
     /// "Undo this auto-fill": every record the run added is withdrawn through its own retract/withdraw (with the reason),

@@ -671,6 +671,7 @@ public nonisolated enum HelpRegistry {
                 "Open Settings ▸ Your work (or the introduction's first step, or the persona label at the top of the sidebar).",
                 "Pick the persona closest to your work — investigator, lawyer, journalist, researcher, insurance investigator, forensic accountant, compliance or HR, genealogist, or someone sorting out their own matter. It picks its usual subject; choose another under “What it is about” if your cases are different.",
                 "A new case then starts with that subject's plan, tasks with due dates and starter issues (you can choose another subject in New case…), and works under your persona: its everyday tools are listed first in Case tools, and “Auto-fill this case” does that persona's own steps too (a lawyer's case documents get exhibit numbers).",
+                "At the top of a case's “Found in the documents” tool, “Your outputs” gives your persona's usual exports one click each — the case report under your name for it (Matter report, Claim file report, Story verification file…), the exhibit list, the custody report, the case log or the privilege log.",
                 "Change it any time; cases already opened keep the persona they were opened under. Answers and evidence are the same for every persona."
             ],
             notes: ["Your earlier choice of focus or profession is kept: the app reads it the first time and carries it over."],
@@ -685,6 +686,7 @@ public nonisolated enum HelpRegistry {
                 "With AI set up, the AI first reads the case's documents (asked once per case, with the documents, provider and estimate shown; it uses AI credits). Without AI, what the app's own rules found is used and the notice says so.",
                 "The events found go into the chronology (each quote checked against its document), the people found into People (role “Other”, with the roles the documents give them), the amounts found into Money (with the AI's kinds where it found them), and the AI's suggested next steps and questions for people into Tasks. Anything already in the case is not added twice.",
                 "It also runs the case's contradiction check; what it raises waits in Contradictions for your decision. In a lawyer's matter (Settings ▸ Your work) each case document also gets an exhibit number with its SHA-256.",
+                "A document whose text reads like privileged material (“attorney-client”, “legal advice”, “without prejudice”, “work product”…) gets a task “Check for privilege: …” for you to decide; nothing is marked privileged and nothing is sent.",
                 "Each added item is marked “Auto-filled · quote checked · not reviewed” in the case and in every report, until you accept it: “Accept all”, or “Accept” beside one item.",
                 "“Undo this auto-fill” withdraws everything the last run added that you have not accepted; each item stays in the case history with the reason.",
                 "“Auto-fill after every new document” runs it by itself whenever documents are added to the case. It is off by default because each AI run uses credits."

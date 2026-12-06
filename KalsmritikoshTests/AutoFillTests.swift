@@ -122,7 +122,7 @@ struct AutoFillTests {
             Issue.record("AppState did not boot"); await state.shutdown(); return
         }
         let doc = temp.appendingPathComponent("engagement-letter.txt")
-        try "Engagement letter dated 2 February 2026 between Harbour Supplies Ltd and Wells & Co.".write(to: doc, atomically: true, encoding: .utf8)
+        try "PRIVILEGED AND CONFIDENTIAL. Engagement letter dated 2 February 2026 between Harbour Supplies Ltd and Wells & Co.".write(to: doc, atomically: true, encoding: .utf8)
         let file = try await ingest.ingest(fileAt: doc).fileRecord.id
         let now = Date(), ws = UUID()
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
@@ -137,7 +137,9 @@ struct AutoFillTests {
             AppDefaults.store.set(map, forKey: "kalsmritikosh.matterPersona")
         }
         let r = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
-        #expect(r.exhibits == 1, "\(r.summary)")
+        #expect(r.exhibits == 1 && r.privilegeChecks == 1, "\(r.summary)")
+        let check = try #require(try await files.caseTasks(caseID: c.id).first { $0.task.title == "Check for privilege: engagement-letter.txt" })
+        #expect(check.task.type == .review && check.task.detail?.contains("nothing has been marked or sent") == true)
         let exhibits = try await files.file.exhibits(caseID: c.id)
         #expect(exhibits.count == 1 && exhibits.first?.description == "engagement-letter.txt" && exhibits.first?.sha256?.count == 64)
         let snapshot = try #require(try await files.snapshot(caseID: c.id, custody: []))
@@ -187,6 +189,10 @@ struct WorkProfileTests {
             #expect(Set(tools + CaseMapTool.more(for: p)) == Set(CaseMapTool.allCases) && Set(tools).isDisjoint(with: CaseMapTool.more(for: p)))
         }
         #expect(CaseMapTool.everyday(for: .lawyer).contains(.history) && CaseMapTool.everyday(for: .forensicAccountant).contains(.money))
+        for p in WorkPersona.allCases { #expect(p.outputs.first == .caseReport && p.outputs.allSatisfy { !$0.label(for: p).isEmpty }) }
+        #expect(WorkPersona.lawyer.outputs.contains(.privilegeLog) && WorkPersona.lawyer.reportName == "Matter report")
+        #expect(AppState.privilegeWording(in: "This memo is Attorney-Client privileged") == "attorney-client")
+        #expect(AppState.privilegeWording(in: "Invoice 77, paid on 4 March") == nil)
         #expect(WorkProfile.offered(contentCreator: false).count == 9 && WorkProfile.offered(contentCreator: true).count == 10)
         // The first case opens under the chosen persona's profession for the chosen subject.
         let k = InvestigationKindChoice.choice(subject: "financial", persona: .lawyer)
