@@ -338,12 +338,18 @@ final class CaseFileModel {
     func addDocuments(_ app: AppState) {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
-        panel.canChooseDirectories = false
+        panel.canChooseDirectories = true   // R6: a folder adds every file inside it
         panel.allowsMultipleSelection = true
-        panel.message = "Choose the documents to add to this case."
+        panel.message = "Choose the documents or folders to add to this case."
         panel.prompt = "Add to case"
         guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }   // cancelled: nothing read, nothing recorded
-        let urls = panel.urls, caseID = caseID, actor = actor
+        addDocuments(app, urls: panel.urls)
+    }
+
+    /// R6 — the same add for files and folders dropped on the case.
+    func addDocuments(_ app: AppState, urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        let caseID = caseID, actor = actor
         busy = true
         Task {
             defer { busy = false }
@@ -596,6 +602,13 @@ public struct CaseFileView: View {
             MarkPrivilegedSheet(request: request, defaultName: model.actor,
                                 onConfirm: { name, reason in model.markPrivileged(appState, request, name: name, reason: reason) },
                                 onCancel: { model.markingPrivileged = nil })
+        }
+        // R6 (owner 2026-12-06): files and folders dropped on the case are added to it, as "Add documents…" adds them.
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            model.addDocuments(appState, urls: files)
+            return true
         }
     }
 

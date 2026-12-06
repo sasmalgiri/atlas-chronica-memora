@@ -109,4 +109,51 @@ struct LovableProgramTests {
         #expect(repeats.allSatisfy { $0.days == ["2026-02-01", "2026-02-19"] && $0.records.count == 2 })
         #expect(!repeats.contains { $0.basis.contains("Lumber") })
     }
+
+    // MARK: Readers (owner 2026-12-06: "put all readers on … whatever the user puts goes through them")
+
+    @Test("R1: Messages and browser-history copies are read by default; this Mac's own live store never is")
+    @MainActor func readersOnLiveStoresSkipped() {
+        let saved = (AppDefaults.store.object(forKey: "kalsmritikosh.feature.imessageLoader.enabled"), AppDefaults.store.object(forKey: "kalsmritikosh.feature.browserHistory.enabled"))
+        defer {
+            AppDefaults.store.set(saved.0, forKey: "kalsmritikosh.feature.imessageLoader.enabled")
+            AppDefaults.store.set(saved.1, forKey: "kalsmritikosh.feature.browserHistory.enabled")
+        }
+        AppDefaults.store.removeObject(forKey: "kalsmritikosh.feature.browserHistory.enabled")
+        #expect(FeatureFlags.shared.browserHistoryLoaderEnabled, "on when never switched")
+        let home = "/Users/ada"
+        #expect(LiveSystemData.isOwnLiveStore(URL(fileURLWithPath: home + "/Library/Messages/chat.db"), home: home))
+        #expect(LiveSystemData.isOwnLiveStore(URL(fileURLWithPath: home + "/Library/Application Support/Google/Chrome/Default/History"), home: home))
+        #expect(!LiveSystemData.isOwnLiveStore(URL(fileURLWithPath: home + "/Cases/Laptop image/Library/Messages/chat.db"), home: home), "a copy from a device is read")
+    }
+
+    @Test("R2/R3: WhatsApp _chat.txt and Android lines are conversations; .m4v, .gif and .bmp reach their readers")
+    func whatsappAndNewTypes() throws {
+        #expect(SourceType.detect(from: URL(fileURLWithPath: "/x/_chat.txt")) == .chatExport)
+        #expect(SourceType.detect(from: URL(fileURLWithPath: "/x/WhatsApp Chat - Ravi.txt")) == .chatExport)
+        #expect(SourceType.detect(from: URL(fileURLWithPath: "/x/clip.m4v")) == .mp4)
+        #expect(SourceType.detect(from: URL(fileURLWithPath: "/x/scan.gif")) == .png && SourceType.detect(from: URL(fileURLWithPath: "/x/scan.bmp")) == .png)
+        let android = """
+        12/03/25, 09:12 - Messages and calls are end-to-end encrypted. Tap to learn more.
+        12/03/25, 09:13 - Ravi: Did the payment go?
+        12/03/25, 09:15 - Meera: Yes, sent ₹40,000 this morning
+        13/03/25, 18:02 - Ravi: Thanks
+        """
+        let export = TextChatExportMapper().map(data: Data(android.utf8), filename: "WhatsApp Chat with Ravi.txt")
+        let said = export.records.filter { $0.authorHandle != nil }
+        #expect(said.map(\.authorHandle) == ["Ravi", "Meera", "Ravi"], "\(export.records.map(\.body)) \(export.warnings)")
+        #expect(said.allSatisfy { $0.timestamp != nil }, "13/03 decides day-first")
+        #expect(export.records.contains { $0.authorHandle == nil && $0.body.contains("end-to-end") }, "the notice is the platform's, not a person's")
+    }
+
+    @Test("R6: a chosen folder adds every file inside it (hidden files skipped), in a stable order")
+    func foldersExpand() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("r6-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["b.txt", "sub/a.pdf", ".hidden"] { try Data("x".utf8).write(to: dir.appendingPathComponent(name)) }
+        let single = dir.appendingPathComponent("b.txt")
+        let files = AppState.expandingFolders([dir, single]).map(\.lastPathComponent)
+        #expect(files == ["b.txt", "a.pdf", "b.txt"], "\(files)")
+    }
 }

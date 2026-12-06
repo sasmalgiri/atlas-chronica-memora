@@ -63,8 +63,11 @@ public struct CaseDocumentAdder: Sendable {
         self.database = database; self.cases = cases; self.intake = intake; self.coordinator = coordinator; self.runs = runs
     }
 
+    /// How many files are read at once (the parse stage's width, at most 4).
+    static var readWidth: Int { max(1, min(4, ProcessInfo.processInfo.activeProcessorCount / 2)) }
+
     /// Take `urls` into the case `caseID` in one step (see the file header for the order of the contracts).
-    public func add(caseID: UUID, urls: [URL], actor: String, at date: Date, ingest: Ingest) async throws -> CaseDocumentsAddReceipt {
+    public func add(caseID: UUID, urls: [URL], actor: String, at date: Date, ingest: @escaping Ingest) async throws -> CaseDocumentsAddReceipt {
         guard let record = try await cases.fetch(caseID: caseID) else { throw InvestigationCaseError.caseNotFound(caseID) }
         var receipt = CaseDocumentsAddReceipt()
         let millis = date.timeIntervalSince1970 * 1000
@@ -77,13 +80,17 @@ public struct CaseDocumentAdder: Sendable {
             KalsmritikoshLog.ingestion.error("Add documents: the batch receipt could not be started: \(error.localizedDescription, privacy: .public)")
         }
         // 1–2. Read each file; record its outcome on the batch.
+        // P1 (owner 2026-12-06, "IDM and torrent"): the files are read several at a time under the adaptive limiter (the
+        // pipeline's own work; ledger writes stay one at a time through the database actor); a failed file does not stop
+        // the others, and the batch is recorded in the chosen order.
         var fileIDs = Set<UUID>()
         var names: [UUID: String] = [:]
-        for url in urls {
+        if let run = receipt.runID { for url in urls { await setState(run, url.standardizedFileURL.path, .running, nil, millis) } }
+        let read = await AdaptiveConcurrency.mapResults(urls, cap: Self.readWidth, start: min(2, Self.readWidth)) { try await ingest($0) }
+        for (url, result) in zip(urls, read) {
             let path = url.standardizedFileURL.path, name = url.lastPathComponent
-            if let run = receipt.runID { await setState(run, path, .running, nil, millis) }
             do {
-                let r = try await ingest(url)
+                let r = try result.get()
                 fileIDs.insert(r.fileID)
                 names[r.fileID] = name
                 if let run = receipt.runID {

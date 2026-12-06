@@ -140,7 +140,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
                 || path.contains("/microsoft/edge/") || path.contains("/arc/user data/")) {
             return .chromeHistory
         }
-        if name.hasPrefix("whatsapp chat ") || name.hasPrefix("_chat ")
+        // R2 (2026-12-06): the file inside a WhatsApp export is "_chat.txt"; Android names it "WhatsApp Chat - Name.txt".
+        if name.hasPrefix("whatsapp chat") || name.hasPrefix("_chat ") || name == "_chat.txt"
             || name.contains("signal-") || name.contains("slack-export") {
             return .chatExport
         }
@@ -293,6 +294,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "heic": return .heic
         case "tiff", "tif": return .tiff
         case "webp": return .webp
+        // R3 (2026-12-06): Image I/O reads GIF and BMP as it reads PNG; the file keeps its own name and extension.
+        case "gif", "bmp": return .png
         case "mp3": return .mp3
         case "wav": return .wav
         case "m4a": return .m4a
@@ -301,7 +304,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "caf": return .caf
         case "flac": return .flac
         case "3gp", "3gpp": return .threegp
-        case "mp4": return .mp4
+        case "mp4", "m4v": return .mp4   // R3: .m4v is the MPEG-4 container AVFoundation reads
         case "mov": return .mov
         case "zip": return .zip
         // E-6 — a Cellebrite UFDR is a plain ZIP (report.xml + extracted media), so
@@ -491,11 +494,11 @@ public extension SourceType {
         // Email (incl. Outlook .msg / .pst)
         "mbox", "eml", "emlx", "msg", "pst",
         // Images
-        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp",
+        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp", "gif", "bmp",
         // Audio
         "mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp",
         // Video
-        "mp4", "mov",
+        "mp4", "m4v", "mov",
         // Archives (incl. a Cellebrite .ufdr report, which is a ZIP)
         "zip", "ufdr",
         // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. RAR and 7z through the system libarchive.

@@ -364,8 +364,10 @@ public final class FeatureFlags {
     /// when a user-selected folder contains a copy of it). Default
     /// OFF for App Store builds. When the user enables this they're
     /// asked to manually export chat.db to a watched folder first.
+    /// Make it easy R1 (owner 2026-12-06: "put all readers on"): ON by default — a copy of a Messages database added to the
+    /// app is read as conversations; this Mac's own live store is never read (LiveSystemData). Off only when switched off.
     public var iMessageLoaderEnabled: Bool {
-        get { AppDefaults.store.bool(forKey: Self.kIMessage) }
+        get { AppDefaults.store.object(forKey: Self.kIMessage) == nil ? true : AppDefaults.store.bool(forKey: Self.kIMessage) }
         set { AppDefaults.store.set(newValue, forKey: Self.kIMessage) }
     }
 
@@ -373,8 +375,9 @@ public final class FeatureFlags {
     /// iMessage: OFF by default, opt-in via Settings, requires the
     /// user to have placed a copy of History.db / History in a
     /// watched folder.
+    /// Make it easy R1: ON by default for copies added to the app; this Mac's own live history is never read.
     public var browserHistoryLoaderEnabled: Bool {
-        get { AppDefaults.store.bool(forKey: Self.kBrowserHistory) }
+        get { AppDefaults.store.object(forKey: Self.kBrowserHistory) == nil ? true : AppDefaults.store.bool(forKey: Self.kBrowserHistory) }
         set { AppDefaults.store.set(newValue, forKey: Self.kBrowserHistory) }
     }
 

@@ -51,7 +51,9 @@
   <h2 data-claims-exempt="heading">What the app processes, and where</h2>
   <ul>
     <li data-claim="privacy.no-copy"><strong>Your files.</strong> You select folders/files. The app reads them <strong>in place</strong> on your Mac to
-      build a local index (a single on-device database). Files are not copied to us or anyone else.</li>
+      build a local index (a single on-device database). Files are not copied to us or anyone else. A copy of a Messages database
+      or of a browser's history that you add (for example from a device being examined) is read as conversations and visits; this
+      Mac's own live Messages and browser data are never read, even when they sit inside a folder you add.</li>
     <li data-claim="privacy.local-only"><strong>Derived data</strong> (text excerpts, entities, dates, relationships, embeddings, summaries, answers) is
       stored in the app's encrypted local database inside your user Library container. The search-index cache of embeddings
       beside it is encrypted too, with a key derived from the database key. A few working files stay beside it without the

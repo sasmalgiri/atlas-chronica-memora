@@ -22,6 +22,12 @@ extension AppState {
         guard PurchaseCenter.shared.allowPaidAction("add documents", importing: true) else {
             return .failure(.init(reason: PaidUse.refusal("add documents", importing: true)?.reason ?? "Adding documents needs a subscription."))
         }
+        // R6 (owner 2026-12-06): folders are welcome — each one's files (hidden files and packages' insides skipped) are
+        // added; the chosen items keep their access open for the whole add.
+        let scoped = urls.map { ($0, $0.startAccessingSecurityScopedResource()) }
+        defer { for (u, s) in scoped where s { u.stopAccessingSecurityScopedResource() } }
+        let urls = Self.expandingFolders(urls)
+        guard !urls.isEmpty else { return .failure(.init(reason: "The chosen folders hold no files; nothing was added.")) }
         let activity = beginProcess("Adding \(urls.count) file(s) to the case…", total: urls.count)
         defer { finishProcess(activity) }
         let adder = CaseDocumentAdder(database: db, cases: cases, intake: intake, coordinator: coordinator, runs: ingestRuns ?? IngestRunRepository(database: db))
@@ -39,6 +45,23 @@ extension AppState {
             KalsmritikoshLog.app.error("Add documents to the case failed: \(error.localizedDescription, privacy: .public)")
             return .failure(.init(reason: "The documents could not be added to the case: \(error.localizedDescription)"))
         }
+    }
+
+    /// The files to read: each chosen file, and every regular file inside each chosen folder (recursively; hidden files and
+    /// the insides of packages skipped), in a stable order.
+    nonisolated static func expandingFolders(_ urls: [URL]) -> [URL] {
+        var out: [URL] = []
+        for url in urls {
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            if !isDir.boolValue { out.append(url); continue }
+            guard let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey],
+                                                         options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { continue }
+            var found: [URL] = []
+            for case let f as URL in e where (try? f.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true { found.append(f) }
+            out += found.sorted { $0.path < $1.path }
+        }
+        return out
     }
 
     /// "Mark privileged…" — the document's exact version is marked privileged in the protection register with the reason

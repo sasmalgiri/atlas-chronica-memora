@@ -120,6 +120,13 @@ public nonisolated struct ChatExportLoader: Ingestor {
     // MARK: - Regex shapes
 
     /// WhatsApp: `[3/14/25, 9:12:34 AM] Alice: body`
+    /// Make it easy R2 (owner 2026-12-06) — WhatsApp exported from an Android phone: no brackets, a dash before the sender
+    /// ("12/03/25, 09:12 - Alice: hello"; some locales write the date with dots).
+    nonisolated static let whatsappAndroidRegex: NSRegularExpression = {
+        let pattern = #"^(\d{1,2}[/.]\d{1,2}[/.]\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?\s?[Mm]\.?)?)\s+-\s+([^:]+?):\s*(.*)$"#
+        return (try? NSRegularExpression(pattern: pattern)) ?? NSRegularExpression()
+    }()
+
     nonisolated static let whatsappRegex: NSRegularExpression = {
         let pattern = #"^\[(\d{1,2}/\d{1,2}/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp][Mm])?)\]\s*([^:]+?):\s*(.*)$"#
         // Patterns are compile-time literals; the fallback never triggers but
