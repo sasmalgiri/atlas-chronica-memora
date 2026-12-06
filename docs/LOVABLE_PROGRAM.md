@@ -39,11 +39,11 @@ review of 2026-12-05 (`release/approvals/legal-privacy.md`), FAIR12-LIVE (`docs/
 | # | Status | Evidence |
 |---|---|---|
 | L1 | in progress — done: no paywall wall (strip + plan sheet at the first paid step), introduction no longer blocks on a folder and says what really happens, one "Start an investigation" → New case…, a real Settings ▸ Online, one product name (2df149c2). Left: a UI-test walk of the path; GUI walk with screenshots | LovableProgramTests |
-| L2 | in progress — done: five everyday case tools first, 13 under More tools; timeline named where it is; plain words on Home and Ask (d625c280). Left: ask inside the case; money suggested from the documents; surface counts in tests | LovableProgramTests |
-| L3 | in progress — done: summary of findings, conflicting evidence, declaration + signature block, internal file as Appendix A, PDF/Word header and Page N of M, A4/Letter (250b32b7). Left: cover page and case number, methodology + sources reviewed + AI involvement, real tables, preview before saving, a rendered page inspected | LovableReportTests |
-| L4 | partly (FAIR12-LIVE 96–98 %, 1 confident-wrong in 106) | FAIR12-LIVE.md |
+| L2 | in progress — done: five everyday case tools first, 13 under More tools; timeline named where it is; plain words on Home and Ask (d625c280). Then: "Found in the documents" first on the map (7a7f24b3), money from the documents (3fc266b9), ask inside the case — the case-scoped Ask over the case (43d84a66). Left: surface counts in tests | LovableProgramTests |
+| L3 | in progress — done: summary of findings, conflicting evidence, declaration + signature block, internal file as Appendix A, PDF/Word header and Page N of M, A4/Letter (250b32b7). Then (8cee9646, 3df23ca4): case reference and preparer on the cover, "How this report was prepared" (period, documents read, sources reviewed, what was carried from analysis), real Word tables and aligned PDF columns (wide tables as labelled rows, nothing cut), preview before saving; a rendered page inspected. Done | LovableProgramTests, EaseFixesBTests |
+| L4 | partly (FAIR12-LIVE 96–98 %, 1 confident-wrong in 106). The harbor split, the page re-send cost and E21 are in eval-tuned checker code: not changed without a same-replies re-run, and the fresh live run needs the owner's budget approval (≈ US$40) | FAIR12-LIVE.md |
 | L5 | not started (owner) | — |
-| L6 | partly (LS33, LN21, LN29 open) | legal-privacy.md |
+| L6 | partly — LN29 done (7a7f24b3: a privileged mark carries to later versions of a document); LS33, LN21 (counsel) open | legal-privacy.md |
 | L7 | not measured on the current candidate | — |
 | L8 | not checked | — |
 | L9 | not measured; the on-device transcriber exists (Ingestion/ASR/SpeechTranscriber.swift, Apple Speech, on-device only, no speaker labels) | — |

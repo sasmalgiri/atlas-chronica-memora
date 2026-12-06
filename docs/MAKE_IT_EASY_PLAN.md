@@ -86,4 +86,9 @@ suites that pin it.
 | B-More | done — More tools lists the investigation tools; 23 specialist or duplicate screens under "Show all tools" (nothing removed, all in ⌘K) |
 | B10 | done — the two compatibility switches folded under "Older behaviour" |
 | B2/B3/B4/B6/B7/B8/B9/B12/B13 | the duplicates are hidden from More tools (B-More); full merges into single screens are left for after the pilot, so they follow real users |
+| B1 (owner 2026-12-06) | the map is the default; "Found in the documents" is the first everyday case tool on the map: dates, AI events and AI people, each one click into the case (7a7f24b3) |
+| A8 | done (0616593f) — Add documents asks the import's AI question once (none when AI is not set up) |
+| A11 | done (9422f5fc) — Money ▸ "From a case document…" imports a statement already in the case (PDF, scan, Word) from the text read; space-set columns read by position; page titles and footers are not rows; a day line that does not fit is named |
+| Transcription | gated on the relay (3027ad40): offered only when the relay reports it; the relay change waits for a deploy (owner's Allow) |
+| Track C | target, scheme, isolation and four walks committed (b0d274a4); the run waits for the owner to allow UI automation |
 
