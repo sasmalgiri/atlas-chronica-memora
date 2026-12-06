@@ -383,5 +383,9 @@ struct LovableReportTests {
         #expect(body.contains("## Money") && body.contains("## Dates the documents state"), "\(body.suffix(1200))")
         #expect(body.contains("Invoice A issued") && body.contains("invoice-a.txt"))
         #expect(!EB.hasUUID(body))
+        // L3: the cover names the case reference and who prepared it; the method section says what was reviewed.
+        #expect(body.contains("Case reference: \(CaseFileDocuments.caseReference(f.caseID)) · Report prepared by Ada"))
+        #expect(body.contains("## How this report was prepared") && body.contains("the app's check"))
+        #expect(body.contains("Sources reviewed: ") && body.contains("invoice-a.txt"), "\(body.prefix(1500))")
     }
 }

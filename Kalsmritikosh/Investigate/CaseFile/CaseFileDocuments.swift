@@ -311,8 +311,10 @@ public nonisolated enum CaseFileDocuments {
         o += p.owner.map { " · Owner: \($0)" } ?? ""
         o += p.team.isEmpty ? "" : " · Team: \(p.team.joined(separator: ", "))"
         o += p.reviewer.map { " · Reviewer: \($0)" } ?? ""
-        o += "\nOpened \(d(c.createdAt))" + (CaseTemplate.template(id: p.kind).map { " · \($0.title)" } ?? "") + "\n\n"
+        o += "\nOpened \(d(c.createdAt))" + (CaseTemplate.template(id: p.kind).map { " · \($0.title)" } ?? "") + "\n"
+        o += "Case reference: \(caseReference(c.id)) · Report prepared by \(by) on \(d(at))\n\n"
         o += summaryOfFindings(s)
+        o += preparation(s, coverage: coverage)
 
         o += "## Intake\n"
         let i = p.intake
@@ -491,6 +493,37 @@ public nonisolated enum CaseFileDocuments {
         }
         let open = s.allegations.filter { $0.disposition == .pending }.count
         o += open == 0 ? "\nEvery allegation has a recorded disposition.\n\n" : "\n\(open) allegation\(open == 1 ? " is" : "s are") still unresolved.\n\n"
+        return o
+    }
+
+    /// The case's short reference: the first eight characters of its own identifier, so it is the same in every report.
+    public static func caseReference(_ id: UUID) -> String { String(id.uuidString.prefix(8)) }
+
+    /// How the report was prepared: the period, the documents reviewed (and what could not be read), the method recorded,
+    /// and how much of the report was carried from the app's analysis results rather than entered by the investigator.
+    static func preparation(_ s: CaseFileSnapshot, coverage: CaseCoverageReadout?) -> String {
+        let c = s.caseHeader
+        var o = "## How this report was prepared\n"
+        if c.timeWindowStart != nil || c.timeWindowEnd != nil {
+            o += "- Period examined: \(c.timeWindowStart.map(d) ?? "the earliest material") to \(c.timeWindowEnd.map(d) ?? "the latest material")\n"
+        }
+        if let coverage {
+            o += "- Documents in the case: \(coverage.total) — \(coverage.read) read in full, \(coverage.partlyRead.count) partly read, \(coverage.notRead.count) not read (listed under “What the app could read”)\n"
+        } else if !s.custody.isEmpty {
+            o += "- Documents in the case: \(s.custody.count)\n"
+        }
+        let names = s.custody.compactMap { s.citationPlaces.versionNames[$0.sourceVersionID] }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        if !names.isEmpty {
+            o += "- Sources reviewed: " + names.prefix(40).joined(separator: "; ") + (names.count > 40 ? "; and \(names.count - 40) more (see the exhibit list)" : "") + "\n"
+        }
+        if let m = s.profile.plan.method { o += "- Method: \(m)\n" }
+        let carried = s.grid.filter { $0.origin?.hasPrefix("job:") == true }.count
+            + s.journal.filter { $0.origin?.hasPrefix("job:") == true }.count
+            + s.reportItems.filter { $0.included && $0.origin?.hasPrefix("job:") == true }.count
+        o += carried == 0
+            ? "- Every entry in this report was made by the investigator from the case's documents.\n"
+            : "- \(carried) entr\(carried == 1 ? "y was" : "ies were") carried from the app's analysis results; each is marked “from …” with its review state. The findings and dispositions are the investigator's.\n"
+        o += "- The label beside each quotation is the app's check, made when this report was written, that the quoted words are in the cited source.\n\n"
         return o
     }
 

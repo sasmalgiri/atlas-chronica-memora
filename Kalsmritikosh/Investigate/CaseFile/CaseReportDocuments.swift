@@ -57,6 +57,22 @@ public nonisolated enum CaseReportDocumentRenderer {
         case quote(String)
         case paragraph(String)
         case rule
+        /// A Markdown table (love programme L3): the first row is the header; the separator row is dropped.
+        case table([[String]])
+    }
+
+    /// The cells of a Markdown table row ("| a | b |" → ["a", "b"]).
+    static func cells(_ row: String) -> [String] {
+        var t = row.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("|") { t.removeFirst() }
+        if t.hasSuffix("|") { t.removeLast() }
+        return t.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// A table's separator row ("|---|:--:|").
+    static func isSeparator(_ row: String) -> Bool {
+        let t = row.trimmingCharacters(in: .whitespaces)
+        return t.hasPrefix("|") && t.contains("-") && t.allSatisfy { "|-: ".contains($0) }
     }
 
     /// The report's Markdown as blocks: headings, bullets (by indent), quoted lines, paragraphs and rules.
@@ -70,6 +86,12 @@ public nonisolated enum CaseReportDocumentRenderer {
             if trimmed.hasPrefix("#") {
                 let level = trimmed.prefix { $0 == "#" }.count
                 out.append(.heading(min(level, 3), trimmed.dropFirst(level).trimmingCharacters(in: .whitespaces)))
+                continue
+            }
+            if trimmed.hasPrefix("|") {
+                if isSeparator(trimmed) { continue }
+                if case .table(var rows)? = out.last { rows.append(cells(trimmed)); out[out.count - 1] = .table(rows) }
+                else { out.append(.table([cells(trimmed)])) }
                 continue
             }
             if trimmed.hasPrefix("> ") { out.append(.quote(String(trimmed.dropFirst(2)))); continue }
@@ -101,6 +123,7 @@ public nonisolated enum CaseReportDocumentRenderer {
         case .heading(_, let t), .quote(let t), .paragraph(let t): return runs(t).map(\.text).joined()
         case .bullet(_, let t): return "• " + runs(t).map(\.text).joined()
         case .rule: return "—"
+        case .table(let rows): return rows.map { $0.joined(separator: "  ") }.joined(separator: "\n")
         }
     }
 
@@ -118,8 +141,9 @@ public nonisolated enum CaseReportDocumentRenderer {
         return CTFontCreateCopyWithSymbolicTraits(base, size, nil, .traitItalic, .traitItalic) ?? base
     }
 
-    static func paragraphStyle(indent: CGFloat, spacingAfter: CGFloat) -> CTParagraphStyle {
-        var first = indent, head = indent, after = spacingAfter
+    static func paragraphStyle(indent: CGFloat, spacingAfter: CGFloat, hanging: CGFloat = 0) -> CTParagraphStyle {
+        // `hanging`: a bullet's wrapped lines start under its text, not under the bullet.
+        var first = indent, head = indent + hanging, after = spacingAfter
         return withUnsafePointer(to: &first) { f in
             withUnsafePointer(to: &head) { h in
                 withUnsafePointer(to: &after) { a in
@@ -139,8 +163,9 @@ public nonisolated enum CaseReportDocumentRenderer {
         let colorKey = NSAttributedString.Key(kCTForegroundColorAttributeName as String)
         let styleKey = NSAttributedString.Key(kCTParagraphStyleAttributeName as String)
         let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1), grey = CGColor(red: 0.3, green: 0.3, blue: 0.3, alpha: 1)
-        func add(_ s: String, size: CGFloat, bold: Bool = false, italic: Bool = false, indent: CGFloat = 0, after: CGFloat = 4, color: CGColor? = nil) {
-            let style = paragraphStyle(indent: indent, spacingAfter: after)
+        func add(_ s: String, size: CGFloat, bold: Bool = false, italic: Bool = false, indent: CGFloat = 0, after: CGFloat = 4, color: CGColor? = nil,
+                 hanging: CGFloat = 0) {
+            let style = paragraphStyle(indent: indent, spacingAfter: after, hanging: hanging)
             for r in runs(s) {
                 out.append(NSAttributedString(string: r.text, attributes: [fontKey: font(size, bold: bold || r.bold, italic: italic || r.italic),
                                                                            colorKey: color ?? black, styleKey: style]))
@@ -150,13 +175,59 @@ public nonisolated enum CaseReportDocumentRenderer {
         for b in blocks(text) {
             switch b {
             case .heading(let level, let t): add(t, size: level == 1 ? 18 : (level == 2 ? 14 : 12), bold: true, after: 6)
-            case .bullet(let level, let t): add("• " + t, size: 10.5, indent: CGFloat(12 + level * 14))
+            case .bullet(let level, let t): add("• " + t, size: 10.5, indent: CGFloat(12 + level * 14), hanging: 8)
             case .quote(let t): add(t, size: 10.5, bold: true, after: 6, color: grey)
             case .paragraph(let t): add(t, size: 10.5)
             case .rule: add("—", size: 10.5, color: grey)
+            case .table(let rows): addTable(rows, to: out, width: tableWidth)
             }
         }
         return out
+    }
+
+    /// The width a PDF table may use: the text column (page width less the two 54-point margins), A4 being the narrower.
+    static let tableWidth: CGFloat = CaseReportPaper.a4.size.width - 108
+
+    /// A table in the PDF. When every cell fits its column, the rows are drawn as aligned columns (header bold); when a
+    /// cell would not fit, each row becomes one line of "Header: value" pairs — nothing is ever cut short.
+    static func addTable(_ rows: [[String]], to out: NSMutableAttributedString, width: CGFloat) {
+        guard let header = rows.first else { return }
+        let fontKey = NSAttributedString.Key(kCTFontAttributeName as String)
+        let styleKey = NSAttributedString.Key(kCTParagraphStyleAttributeName as String)
+        let size: CGFloat = 9.5, gap: CGFloat = 10
+        func measure(_ s: String, bold: Bool) -> CGFloat {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [fontKey: font(size, bold: bold, italic: false)]))
+            return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        }
+        let columns = rows.map(\.count).max() ?? 0
+        var widths = [CGFloat](repeating: 0, count: columns)
+        for (r, row) in rows.enumerated() { for (c, cell) in row.enumerated() { widths[c] = max(widths[c], measure(cell, bold: r == 0)) } }
+        let needed = widths.reduce(0, +) + gap * CGFloat(max(columns - 1, 0))
+        if needed <= width {
+            var stops: [CTTextTab] = [], x: CGFloat = 0
+            for w in widths.dropLast() { x += w + gap; stops.append(CTTextTabCreate(.left, Double(x), nil)) }
+            var spacing: CGFloat = 2
+            var array = stops as CFArray
+            let style: CTParagraphStyle = withUnsafePointer(to: &array) { a in
+                withUnsafePointer(to: &spacing) { sp in
+                    let settings = [CTParagraphStyleSetting(spec: .tabStops, valueSize: MemoryLayout<CFArray>.size, value: a),
+                                    CTParagraphStyleSetting(spec: .paragraphSpacing, valueSize: MemoryLayout<CGFloat>.size, value: sp)]
+                    return CTParagraphStyleCreate(settings, settings.count)
+                }
+            }
+            for (r, row) in rows.enumerated() {
+                out.append(NSAttributedString(string: row.joined(separator: "\t") + "\n",
+                                              attributes: [fontKey: font(size, bold: r == 0, italic: false), styleKey: style]))
+            }
+        } else {
+            let style = paragraphStyle(indent: 12, spacingAfter: 3, hanging: 8)
+            for row in rows.dropFirst() {
+                let pairs = row.enumerated().map { c, v in (c < header.count ? header[c] + ": " : "") + v }
+                out.append(NSAttributedString(string: "• " + pairs.joined(separator: " · ") + "\n",
+                                              attributes: [fontKey: font(size, bold: false, italic: false), styleKey: style]))
+            }
+        }
+        out.append(NSAttributedString(string: "\n", attributes: [fontKey: font(4, bold: false, italic: false)]))
     }
 
     /// The report as a PDF: Letter or A4 (`CaseReportPaper.current`), 54-point margins; from the second page the report's
@@ -240,6 +311,24 @@ public nonisolated enum CaseReportDocumentRenderer {
         return p + "</w:p>"
     }
 
+    /// A real Word table: single borders, the header row bold and repeated at the top of each page.
+    static func tableXML(_ rows: [[String]]) -> String {
+        let columns = rows.map(\.count).max() ?? 0
+        guard columns > 0 else { return "" }
+        let border = "w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"999999\""
+        var t = "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders><w:top \(border)/><w:left \(border)/><w:bottom \(border)/><w:right \(border)/><w:insideH \(border)/><w:insideV \(border)/></w:tblBorders><w:tblCellMar><w:left w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"80\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>"
+        t += String(repeating: "<w:gridCol/>", count: columns) + "</w:tblGrid>"
+        for (r, row) in rows.enumerated() {
+            t += "<w:tr>" + (r == 0 ? "<w:trPr><w:tblHeader/></w:trPr>" : "")
+            for c in 0..<columns {
+                t += "<w:tc>" + paragraphXML(c < row.count ? row[c] : "", size: 19, bold: r == 0, afterTwips: 0) + "</w:tc>"
+            }
+            t += "</w:tr>"
+        }
+        // Word needs a paragraph between a table and what follows.
+        return t + "</w:tbl>" + paragraphXML("", size: 8, afterTwips: 0)
+    }
+
     /// The report as a Word document (.docx, Office Open XML, no macros).
     public static func docx(_ text: String, paper: CaseReportPaper = .current) -> Data {
         var body = ""
@@ -250,6 +339,7 @@ public nonisolated enum CaseReportDocumentRenderer {
             case .quote(let t): body += paragraphXML(t, size: 21, bold: true, afterTwips: 120, color: "4D4D4D")
             case .paragraph(let t): body += paragraphXML(t, size: 21)
             case .rule: body += paragraphXML("—", size: 21, color: "4D4D4D")
+            case .table(let rows): body += tableXML(rows)
             }
         }
         let w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
