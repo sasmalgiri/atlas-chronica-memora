@@ -300,7 +300,7 @@ public nonisolated enum CaseFileDocuments {
     // MARK: The whole case file
 
     public static func caseFileReport(_ s: CaseFileSnapshot, named: StudioCaseFacts? = nil, coverage: CaseCoverageReadout? = nil,
-                                      requests: [EvidenceRequestFile] = [], by: String, at: Date = Date()) -> String {
+                                      requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date()) -> String {
         let p = s.profile, c = s.caseHeader
         // Ease fixes B — every citation names its document and place; the identifiers go to the appendix at the end.
         var refs = CaseReportReferences(places: s.citationPlaces)
@@ -435,6 +435,9 @@ public nonisolated enum CaseFileDocuments {
         if let coverage { o += coverage.reportSection } else { o += "\n## What the app could read\n- Not available when this report was written; check the case overview.\n" }
         if !requests.isEmpty { o += evidenceRequestsSection(requests, allegations: s.allegations, places: s.citationPlaces) }
 
+        // A7 (owner 2026-12-06): the case's money and the dates its documents state, in the report.
+        if let money, !money.records.isEmpty { o += "\n" + CaseMoneyReport.markdown(money) + "\n" }
+        if let named { o += documentDates(named, references: &refs) }
         if let named { o += namedInDocuments(named) }
         if !s.people.isEmpty {
             o += "\n## People\n" + s.people.map { "- \($0.name) — \($0.role.label)" }.joined(separator: "\n") + "\n"
@@ -508,6 +511,20 @@ public nonisolated enum CaseFileDocuments {
         guard !blocks.isEmpty else { return "" }
         return "\n## Conflicting evidence\n_Where the documents disagree, both sides are shown with their sources; the report does not choose between them unless a finding above says why._\n"
             + blocks.joined(separator: "\n") + "\n"
+    }
+
+    /// A7 — the dates the case documents state (found by the app's rules, not reviewed), each with its source; at most 100.
+    static func documentDates(_ facts: StudioCaseFacts, references refs: inout CaseReportReferences) -> String {
+        let events = facts.events.sorted { $0.date < $1.date }
+        guard !events.isEmpty else { return "" }
+        var o = "\n## Dates the documents state\n_Found by the app in the case documents, not reviewed; the chronology above holds the investigator's own entries._\n"
+        for e in events.prefix(100) {
+            guard let ref = e.refs.first, let version = ref.sourceVersionID else { continue }
+            let cite = refs.cite(evidenceRef: version.uuidString, block: ref.blockID, object: ref.objectID)
+            o += "- " + (e.isUncertain ? "about " : "") + ExportDateStyle.day(e.date) + ": " + e.title + " [\(cite)]\n"
+        }
+        if events.count > 100 { o += "- … and \(events.count - 100) more in the case file.\n" }
+        return o
     }
 
     /// The investigator's declaration and signature block.

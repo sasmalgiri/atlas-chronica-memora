@@ -363,4 +363,25 @@ struct LovableReportTests {
         #expect(String(decoding: try zip.read("word/document.xml"), as: UTF8.self).contains("w:w=\"11906\" w:h=\"16838\""), "A4 in Word")
         #expect(CaseReportDocumentRenderer.activeContent(docx, format: .docx).isEmpty, "page numbers are the only fields")
     }
+
+    @Test("A7: the report carries the case's money and the dates the documents state (labelled not reviewed, each cited)")
+    func reportMoneyAndDates() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let f = rig.f
+        var i = CaseMoneyRecordInput(kind: .payment, amountText: "USD 500"); i.date = "2026-03-04"; i.payeeName = "Northside Roofing"
+        _ = try await f.file.recordMoney(caseID: f.caseID, i, actor: "Ada")
+        let money = try await f.file.moneyLedger(caseID: f.caseID)
+        let facts = StudioCaseFacts(caseTitle: "x", parties: [], dates: [], amounts: [], identifiers: [], documents: [],
+                                    events: [StudioCaseEvent(date: Date(timeIntervalSince1970: 1_772_582_400), title: "Invoice A issued",
+                                                             refs: [StudioEvidenceRef(sourceVersionID: rig.a.version, objectID: rig.a.object, quote: "The invoice total was 500 dollars.")])],
+                                    allFacts: [])
+        let (out, temp) = try EB.outputs(f)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let pkg = try await out.prepare(caseID: f.caseID, kind: .caseFileReport, route: .file, actor: "Ada",
+                                        render: { CaseFileDocuments.caseFileReport($0, named: facts, money: money, by: "Ada") })
+        let body = CaseCitationText.visibleBody(pkg.text)
+        #expect(body.contains("## Money") && body.contains("## Dates the documents state"), "\(body.suffix(1200))")
+        #expect(body.contains("Invoice A issued") && body.contains("invoice-a.txt"))
+        #expect(!EB.hasUUID(body))
+    }
 }

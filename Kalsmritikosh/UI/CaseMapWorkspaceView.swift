@@ -598,6 +598,10 @@ struct CaseMapWorkspaceView: View {
                 .disabled(reason: map.canUndo ? nil : "Nothing to undo.")
                 .keyboardShortcut("z", modifiers: [.command, .control])
             Menu("Export") {
+                // A7 (owner 2026-12-06): the signed case report from the map too (it was only in the sections view).
+                Button("Case file report as PDF…") { exportCaseReport(.pdf) }
+                Button("Case file report as Word…") { exportCaseReport(.docx) }
+                Divider()
                 Button("Export map as PDF (with its relationship table)…") { export(.pdf) }
                 Button("Export map as PNG and the table as CSV…") { export(.png) }
                 Button("Export the relationship table (CSV)…") { export(.csv) }
@@ -633,6 +637,13 @@ struct CaseMapWorkspaceView: View {
             .menuStyle(.borderlessButton).fixedSize()
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
+    }
+
+    private func exportCaseReport(_ format: CaseReportDocumentFormat) {
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
+        model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
+        }
     }
 
     private var arrangeTitle: String {

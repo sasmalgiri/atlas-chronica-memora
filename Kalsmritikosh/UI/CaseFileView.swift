@@ -28,6 +28,8 @@ final class CaseFileModel {
     var hostArtifacts: [HostArtifactRepository.Row] = []
     /// What the case documents name and the amounts they state (each with its sentence).
     var named: StudioCaseFacts?
+    /// A7 (owner 2026-12-06): the case's money, for the report.
+    var money: CaseMoneyLedger?
     var error: String?
     /// §4 — what happened to the last release (exported and recorded, refused, pending record…).
     var outputNotice: String?
@@ -164,6 +166,9 @@ final class CaseFileModel {
             }
             if named == nil, let title = snapshot?.caseHeader.title {   // read once: it scans every case document
                 named = await app.studioCaseFacts(StudioCaseChoice(id: caseID, workspaceID: workspaceID, title: title), includePrivileged: false)
+            }
+            do { money = try await svc.file.moneyLedger(caseID: caseID) } catch {
+                KalsmritikoshLog.app.error("Case money unreadable for the report: \(String(describing: error), privacy: .public)")
             }
             await loadDeconfliction(app, refresh: false)
             await refreshGlance(app)
@@ -2292,9 +2297,9 @@ struct CaseLogTab: View {
                 HStack {
                     InfoPopoverButton(topic: "task-review-approve-export")   // §6.8 — approvals and exports
                     Button("Case file report…") {
-                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests
+                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
                         model.exportDocument(appState, kind: .caseFileReport, name: "Case file - \(s.caseHeader.title)", ext: "md") {
-                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, by: actor)
+                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
                         }
                     }
                     // Ease fixes B — the same report as PDF or Word.
@@ -2356,9 +2361,9 @@ struct CaseLogTab: View {
 
     /// Ease fixes B — the case file report drawn as PDF or Word.
     private func exportReport(_ format: CaseReportDocumentFormat) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
         model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
-            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, by: actor)
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
         }
     }
 }
