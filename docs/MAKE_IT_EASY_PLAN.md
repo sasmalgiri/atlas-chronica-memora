@@ -65,4 +65,14 @@ suites that pin it.
 | # | Status |
 |---|---|
 | A1 | done — the Chronology lists the dates found in the documents with one-click "Add to chronology" (quote verified, duplicates refused); the false subtitle corrected |
-| A2 | next |
+| A2 | done (3fc266b9) — "Bring in amounts found in the documents…" in Money: AI-found and rule-found amounts, offered once, unclassified, with document, quote and finder |
+| A3 | done (3fc266b9) — "Amounts that repeat": same kind and amount, same payee or reference, different days |
+| R1 | done (9c29c037) — Messages and browser-history readers on by default for copies; this Mac's own live stores never read |
+| R2 | done (9c29c037) — WhatsApp `_chat.txt`, "WhatsApp Chat - Name", Android lines and notices |
+| R3 | done (9c29c037) — .m4v → video reader; .gif/.bmp → picture reader. .mkv/.avi/.webm stay kept-not-read (AVFoundation cannot read them) |
+| R5 | done (9c29c037) — Convert uses the same format readers as the pipeline |
+| R6/P1 | done (9c29c037) — the case's Add documents takes folders and drops, reads several files at once |
+| P2 | done (573bb9fa) — long recordings in overlapping pieces, retried alone, budget by length |
+| P3 | done (c9dd7f53) — chunk and event batches in one savepoint |
+| Open | Speech and OCR are English-only by the owner's earlier decision (English-only v1) — owner to confirm or widen |
+| Next | P4 PST in parallel, P6 ZIP members extracted in parallel, P5 one hash per file in shard import; then A4–A12, Track B, Track C (automated UI check), Track D (release check-up) |
