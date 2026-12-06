@@ -12,6 +12,7 @@
 
 import AVFoundation
 import Foundation
+import Speech
 import Testing
 @testable import Kalsmritikosh
 
@@ -92,6 +93,29 @@ struct TranscriptionQualityTests {
         }
     }
 
+    /// Apple's newer on-device recogniser (SpeechAnalyzer with the SpeechTranscriber module, macOS 26) on the same file.
+    @available(macOS 26, *)
+    static func analyzerTranscribe(_ url: URL) async throws -> String {
+        guard let locale = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")) else {
+            throw ASRError("SpeechAnalyzer has no English model on this Mac")
+        }
+        let module = Speech.SpeechTranscriber(locale: locale, preset: .transcription)
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) { try await request.downloadAndInstall() }
+        let file = try AVAudioFile(forReading: url)
+        let analyzer = SpeechAnalyzer(modules: [module])
+        let collector = Task { () -> String in
+            var out: [String] = []
+            for try await r in module.results { out.append(String(r.text.characters)) }
+            return out.joined(separator: " ")
+        }
+        if let last = try await analyzer.analyzeSequence(from: file) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+        return try await collector.value
+    }
+
     @Test(.enabled(if: TranscriptionQuality.requested && ProcessInfo.processInfo.environment["KALS_HOSTED_CI"] == nil),
           .timeLimit(.minutes(60)))
     func measureOnDevice() async throws {
@@ -105,7 +129,7 @@ struct TranscriptionQualityTests {
         }
         let transcriber = PiecedTranscriber(base: SpeechTranscriber())
         let reference = Self.words(Self.script)
-        var total = 0.0
+        var total = 0.0, analyzerTotal = 0.0
         for v in voices {
             let url = temp.appendingPathComponent("interview-\(v.language).caf")
             try await Self.speak(Self.script, voice: v, to: url)
@@ -115,6 +139,15 @@ struct TranscriptionQualityTests {
             total += wer
             print("L9 voice=\(v.language) (\(v.name)) seconds=\(Int(seconds)) wer=\(String(format: "%.1f%%", wer * 100))")
             print("L9 text \(v.language): \(text.prefix(400))")
+            if #available(macOS 26, *) { do {
+                let newer = try await Self.analyzerTranscribe(url)
+                let w2 = Self.wordErrorRate(reference: reference, hypothesis: Self.words(newer))
+                analyzerTotal += w2
+                print("L9 analyzer voice=\(v.language) wer=\(String(format: "%.1f%%", w2 * 100))")
+                print("L9 analyzer text \(v.language): \(newer.prefix(400))")
+            } catch {
+                print("L9 analyzer voice=\(v.language) unavailable: \(error)")
+            } }
         }
         // A long recording (over 7 minutes): the pieced path — overlapping 5-minute pieces, each word kept once.
         if let v = voices.first {
@@ -128,6 +161,7 @@ struct TranscriptionQualityTests {
             let wer = Self.wordErrorRate(reference: Self.words(long), hypothesis: Self.words(text))
             print("L9 long voice=\(v.language) seconds=\(Int(seconds)) pieces=\(PiecedTranscriber.pieces(duration: seconds).count) wer=\(String(format: "%.1f%%", wer * 100)) took=\(took.components.seconds) s")
         }
+        if !voices.isEmpty { print("L9 analyzer mean wer=\(String(format: "%.1f%%", analyzerTotal / Double(voices.count) * 100))") }
         if !voices.isEmpty { print("L9 mean wer=\(String(format: "%.1f%%", total / Double(voices.count) * 100)) voices=\(voices.count)") }
         #expect(!voices.isEmpty, "the Mac has English voices to speak the script")
     }

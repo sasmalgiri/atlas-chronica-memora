@@ -9,8 +9,10 @@
 //
 
 import Foundation
+import os
 #if canImport(Speech)
 import Speech
+import AVFoundation
 #endif
 
 /// Format-specialist abstraction for audio transcription. The current
@@ -119,6 +121,14 @@ public actor SpeechTranscriber: AudioTranscribing {
 
     public func transcribe(audioAt url: URL) async throws -> String {
         #if canImport(Speech)
+        // L9 (measured 2026-12-07, docs/evidence/TRANSCRIPTION_L9.md): on macOS 26 Apple's newer on-device recogniser
+        // (SpeechAnalyzer) reads recordings better — mean word error 23.5 % against 31.4 % on the same four voices — so it is
+        // used first; the older recogniser below stays for earlier macOS and when the newer one cannot run.
+        if #available(macOS 26, *) {
+            do { return try await Self.analyzerSegments(url).map(\.text).joined(separator: " ") } catch {
+                KalsmritikoshLog.ingestion.error("Newer speech recogniser unavailable, using the older one: \(String(describing: error), privacy: .private)")
+            }
+        }
         // 1. Permission — REQUIRED before any recognition. Without the
         //    Info.plist usage string this call would trap, so the key must
         //    be present (see NSSpeechRecognitionUsageDescription).
@@ -155,6 +165,11 @@ public actor SpeechTranscriber: AudioTranscribing {
     /// or ~18 words) so each line carries a real start/end for jump-to-time.
     public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
         #if canImport(Speech)
+        if #available(macOS 26, *) {
+            do { return try await Self.analyzerSegments(url) } catch {
+                KalsmritikoshLog.ingestion.error("Newer speech recogniser unavailable, using the older one: \(String(describing: error), privacy: .private)")
+            }
+        }
         try await Self.ensureAuthorized()
         let recognizer = Self.recognizer()
         guard let recognizer, recognizer.isAvailable else {
@@ -213,6 +228,42 @@ public actor SpeechTranscriber: AudioTranscribing {
         }
         flush()
         return lines
+    }
+
+    /// L9 — the recording read by Apple's newer on-device recogniser (SpeechAnalyzer with its transcriber module): one
+    /// timecoded line per result, with the recogniser's own confidence. The language is the one the older recogniser would
+    /// use (the Mac's preferred language when it is supported on the device, else English). Its language model is part of
+    /// macOS and is installed by macOS if missing; the recording itself never leaves this Mac.
+    @available(macOS 26, *)
+    static func analyzerSegments(_ url: URL) async throws -> [ASRSegment] {
+        let wanted = recognizer()?.locale ?? Locale(identifier: "en-US")
+        guard let locale = await Speech.SpeechTranscriber.supportedLocale(equivalentTo: wanted) else {
+            throw ASRError(languageAssetsMissingMessage)
+        }
+        let module = Speech.SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
+                                              attributeOptions: [.transcriptionConfidence])
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
+            try await request.downloadAndInstall()
+        }
+        let file = try AVAudioFile(forReading: url)
+        let analyzer = SpeechAnalyzer(modules: [module])
+        let collector = Task { () -> [ASRSegment] in
+            var lines: [ASRSegment] = []
+            for try await r in module.results {
+                let text = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { continue }
+                let confidences = r.text.runs.compactMap { $0.transcriptionConfidence }
+                let confidence = confidences.isEmpty ? 0 : confidences.reduce(0, +) / Double(confidences.count)
+                lines.append(ASRSegment(start: r.range.start.seconds, end: r.range.end.seconds, text: text, confidence: confidence))
+            }
+            return lines
+        }
+        if let last = try await analyzer.analyzeSequence(from: file) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+        return try await collector.value
     }
 
     /// Request Speech authorization once; throw a clear error if unavailable.

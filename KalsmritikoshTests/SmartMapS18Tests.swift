@@ -460,6 +460,7 @@ struct SmartMapS18Tests {
             "App/DemoArchive.swift": "bundled demo documents copied for the sample",
             "App/AcceptanceCaseFixture.swift": "bundled acceptance documents for the sample",
             "App/ScaleRunRecorder.swift": "a Settings button only; no test starts it",
+            "App/UITestIsolation.swift": "DEBUG only: a backup of the app's preferences, made only at a --ui-test launch (the UI-test runner), never by the unit-test host",
             "EvalKit/NarrativeEvalReportStore.swift": "developer evaluation reports",
             "Routing/ModelDownloader.swift": "model files",
             "Routing/Providers/CloudEndpointRegistry.swift": "endpoint list", "Routing/Providers/GGUFRegistry.swift": "model registry",

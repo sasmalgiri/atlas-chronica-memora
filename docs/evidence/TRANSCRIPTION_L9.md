@@ -30,10 +30,27 @@ thousand dollars" as "$1000", "twenty twenty six" as "20 2 6". Read as an invest
   of four; "Northside Roofing" was lost once ("Rupin").
 - **Long recordings:** the pieced path loses nothing — the 8 m 47 s recording scores the same as the short ones.
 
+## The newer recogniser, measured and adopted (same day)
+
+The same recordings through Apple's newer on-device recogniser (SpeechAnalyzer with its transcriber module, macOS 26):
+
+| Recording | Older recogniser | Newer recogniser (as the app now uses it) |
+|---|---|---|
+| en-US (Samantha) | 29.9 % | 22.7 % |
+| en-GB (Daniel) | 35.1 % | 24.7 % |
+| en-IN (Rishi) | 26.8 % | 16.5 % |
+| en-AU (Karen) | 34.0 % | 25.8 % |
+| en-US long, 8 m 47 s, two pieces | 30.7 % in 39 s | **23.4 % in 6 s** |
+| **Mean of the four voices** | **31.4 %** | **22.4 %** |
+
+It writes dates and numbers the way documents do ("the 4th of March 2026", "77", "$1000") and heard "Daniel Okafor" correctly
+with the US voice; uncommon surnames are still its weak point ("Asha Rao" → "Asharal"/"Asharow" with three voices).
+**The app now uses it first on macOS 26** (`SpeechTranscriber.analyzerSegments`, one timecoded line per result with the
+recogniser's own confidence); the older recogniser stays for earlier macOS and whenever the newer one cannot run.
+
 ## Verdict and next step
 
-Good enough for dates, amounts and what was said; **not good enough for names**, which matter most in an investigation. The
-app already says a transcript is the Mac's reading, shows it with timecodes and lets the investigator correct it and name the
-speakers. Next step (L9's own condition): try Apple's newer on-device recogniser (SpeechAnalyzer, macOS 26) on the same
-recordings and switch if it does better on names. Synthetic voices are clean audio; real phone and room recordings will
-score worse — a pilot (L5) recording set is the real test.
+With the newer recogniser: good for dates, amounts, numbers and what was said; names are better but still the weak point.
+The app says a transcript is the Mac's reading, shows it with timecodes and lets the investigator correct it and name the
+speakers. Synthetic voices are clean audio; real phone and room recordings will score worse — the pilot's (L5) recordings are
+the real test.
