@@ -665,6 +665,21 @@ public nonisolated enum HelpRegistry {
                        "solo", "parent", "rollup", "exception", "reopen", "automation", "policy", "manual", "suggestions", "execute", "outbox", "budget",
                        "retry", "cancel", "recipient", "disclosure", "undo", "compensation"]),
         HelpTopic(
+            id: "task-case-auto-fill", kind: .task, title: "Auto-fill a case: everything found in its documents, in one step",
+            summary: "“Auto-fill this case” puts what the app and the AI found in the case's documents where it belongs — the chronology, People and Money — so nothing has to be added one click at a time. Every item it adds is marked until you accept it, and a run can be undone.",
+            steps: [
+                "Open the case and press “Auto-fill this case” (in the case's header, or at the top of the map's first tool, “Found in the documents”).",
+                "With AI set up, the AI first reads the case's documents (asked once per case, with the documents, provider and estimate shown; it uses AI credits). Without AI, what the app's own rules found is used and the notice says so.",
+                "The events found go into the chronology (each quote checked against its document), the people found into People (role “Other”, with the roles the documents give them), the amounts found into Money (with the AI's kinds where it found them). Anything already in the case is not added twice.",
+                "Each added item is marked “Auto-filled · quote checked · not reviewed” in the case and in every report, until you accept it: “Accept all”, or “Accept” beside one item.",
+                "“Undo this auto-fill” withdraws everything the last run added that you have not accepted; each item stays in the case history with the reason.",
+                "“Auto-fill after every new document” runs it by itself whenever documents are added to the case. It is off by default because each AI run uses credits."
+            ],
+            notes: ["Auto-fill never decides a finding, an allegation's outcome, a request's fulfilment or an approval, never sends privileged material, and never deletes anything."],
+            controls: ["Auto-fill this case", "Auto-fill after every new document", "Accept all", "Undo this auto-fill"],
+            destination: .cases,
+            keywords: ["auto", "auto-fill", "autofill", "automatic", "auto flow", "fill", "one step", "accept all", "undo", "chronology", "people", "money"]),
+        HelpTopic(
             id: "concept-case-ai-assistant", kind: .concept, title: "The case's AI assistant: proposals, modes and limits",
             summary: "What the optional AI assistant of a case may do, what it may never do, and how every item it returns stays a proposal you decide — with the whole case still workable by hand.",
             steps: [

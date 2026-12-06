@@ -48,11 +48,14 @@ public nonisolated enum PassageChronology {
     /// The stable origin key of a passage in a case: (case, source version, block) — or, when the
     /// quote was not pinned to one block, a digest of the normalised quote in place of the block.
     public static func origin(caseID: UUID, sourceVersionID: UUID, blockID: UUID?, quote: String) -> String {
+        let digest = SHA256.hash(data: Data(StudioEvidenceResolver.norm(quote).utf8)).map { String(format: "%02x", $0) }.joined()
+        // Auto-fill (owner 2026-12-06) found it: keyed by the passage alone, two different events quoted from ONE paragraph
+        // were one entry — the second was refused as "already in the chronology". The passage and the quoted words now key it
+        // together; the same words from the same passage are still refused twice.
         let anchor: String
         if let blockID {
-            anchor = "block:\(blockID.uuidString)"
+            anchor = "block:\(blockID.uuidString):quote:\(digest.prefix(32))"
         } else {
-            let digest = SHA256.hash(data: Data(StudioEvidenceResolver.norm(quote).utf8)).map { String(format: "%02x", $0) }.joined()
             anchor = "quote:\(digest.prefix(32))"
         }
         return "passage:\(caseID.uuidString):\(sourceVersionID.uuidString):\(anchor)"

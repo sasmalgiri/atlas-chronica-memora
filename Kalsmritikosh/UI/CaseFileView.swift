@@ -140,6 +140,7 @@ final class CaseFileModel {
 
     func load(_ app: AppState) async {
         guard let svc = app.caseFiles else { error = "The ledger isn't ready yet."; return }
+        await loadAutoFill(app)
         do {
             // A custody read that fails is not an empty custody record (implementation brief §6): the
             // case still opens, but the custody report refuses and every report says it is incomplete.
@@ -380,8 +381,75 @@ final class CaseFileModel {
             case .success(let receipt):
                 outputNotice = receipt.summary
                 error = nil
+                // Owner 2026-12-06: the case's "Auto-fill after every new document" switch.
+                if AppState.autoFillsOnNewDocuments(caseID: caseID) {
+                    switch await app.autoFillCase(caseID: caseID, actor: actor, trigger: "newDocuments") {
+                    case .success(let filled): outputNotice = receipt.summary + " " + filled.summary
+                    case .failure(let why): error = why.reason
+                    }
+                }
             case .failure(let why):
                 error = why.reason
+            }
+            await load(app)
+        }
+    }
+
+    // MARK: Auto-fill (owner 2026-12-06)
+
+    /// The case's auto-fill runs and the items still marked "not reviewed" (read on load).
+    var autoFillRuns: [CaseAutoFillRun] = []
+    var autoFillItems: [CaseAutoFillItem] = []
+
+    func loadAutoFill(_ app: AppState) async {
+        guard let db = app.database else { return }
+        let repo = CaseAutoFillRepository(database: db)
+        do {
+            autoFillRuns = try await repo.runs(caseID: caseID)
+            autoFillItems = try await repo.items(caseID: caseID)
+        } catch {
+            KalsmritikoshLog.ui.error("Auto-fill runs unreadable: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// "Auto-fill this case": everything found in the case's documents goes where it belongs, each item marked.
+    func autoFill(_ app: AppState) {
+        let caseID = caseID, actor = actor
+        busy = true
+        Task {
+            defer { busy = false }
+            switch await app.autoFillCase(caseID: caseID, actor: actor) {
+            case .success(let receipt): outputNotice = receipt.summary; error = nil
+            case .failure(let why): error = why.reason
+            }
+            await load(app)
+        }
+    }
+
+    func undoAutoFill(_ app: AppState, run: CaseAutoFillRun) {
+        let caseID = caseID, actor = actor
+        busy = true
+        Task {
+            defer { busy = false }
+            switch await app.undoAutoFill(caseID: caseID, runID: run.id, actor: actor) {
+            case .success(let n): outputNotice = "Auto-fill undone: \(n) record\(n == 1 ? "" : "s") withdrawn (each kept in the case history with the reason); accepted items stay."; error = nil
+            case .failure(let why): error = why.reason
+            }
+            await load(app)
+        }
+    }
+
+    /// Accept auto-filled items: they lose the "not reviewed" mark (set once; the person who accepted is recorded).
+    func acceptAutoFill(_ app: AppState, items: [CaseAutoFillItem]) {
+        guard let db = app.database, !items.isEmpty else { return }
+        let caseID = caseID, actor = actor
+        Task {
+            do {
+                try await CaseAutoFillRepository(database: db).accept(caseID: caseID, itemIDs: items.map(\.id), by: actor)
+                outputNotice = "Accepted \(items.count) auto-filled item\(items.count == 1 ? "" : "s")."
+            } catch {
+                KalsmritikoshLog.ui.error("Auto-fill accept failed: \(String(describing: error), privacy: .public)")
+                self.error = error.localizedDescription
             }
             await load(app)
         }
@@ -517,6 +585,12 @@ public struct CaseFileView: View {
                     .disabled(model.busy)
                     .caseMapControlHelp("Add documents…")
                     .accessibilityIdentifier("case.addDocuments")
+                // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
+                Button { model.autoFill(appState) } label: { Label("Auto-fill this case", systemImage: "wand.and.stars") }
+                    .buttonStyle(.borderless)
+                    .disabled(model.busy)
+                    .caseMapControlHelp("Auto-fill this case")
+                    .accessibilityIdentifier("case.autoFill")
                 Button { searchingEvidence = true } label: { Label("Search case evidence", systemImage: "doc.text.magnifyingglass") }
                     .buttonStyle(.borderless)
                     .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
@@ -2596,4 +2670,65 @@ struct CaseReportPDFPreview: NSViewRepresentable {
         return view
     }
     func updateNSView(_ view: PDFView, context: Context) {}   // one sheet shows one prepared report
+}
+
+/// Owner 2026-12-06 — the case's auto-fill: the button, the "after every new document" switch, what is still marked
+/// "not reviewed" (accept all, or by kind), and each run with "Undo this auto-fill".
+struct CaseAutoFillPanel: View {
+    @Environment(AppState.self) private var appState
+    let model: CaseFileModel
+    @State private var onNewDocuments = false
+
+    var body: some View {
+        let pending = model.autoFillItems.filter { !$0.isAccepted }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button { model.autoFill(appState) } label: { Label("Auto-fill this case", systemImage: "wand.and.stars") }
+                    .disabled(model.busy)
+                    .caseMapControlHelp("Auto-fill this case")
+                Toggle("Auto-fill after every new document", isOn: $onNewDocuments)
+                    .toggleStyle(.switch).controlSize(.small)
+                    .caseMapControlHelp("Auto-fill after every new document")
+                    .onChange(of: onNewDocuments) { _, on in AppState.setAutoFillOnNewDocuments(on, caseID: model.caseID) }
+            }
+            Text("Puts the events, dates, people and amounts found in this case's documents into the chronology, People and Money in one step. Each item is marked “\(CaseAutoFillMark.pending)” until you accept it; findings and decisions stay yours. With AI, the AI reads the case first (asked once per case; it uses AI credits).")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if pending.isEmpty {
+                CaseToolStateView(state: .empty(what: model.autoFillRuns.isEmpty ? "Nothing has been auto-filled yet." : "Every auto-filled item is accepted.",
+                                                next: "Press “Auto-fill this case” after adding documents."))
+            } else {
+                HStack {
+                    Text("Not reviewed yet: \(pending.count)").font(.headline)
+                    Spacer()
+                    Button("Accept all") { model.acceptAutoFill(appState, items: pending) }
+                        .caseMapControlHelp("Accept all")
+                }
+                ForEach(CaseAutoFillKind.allCases, id: \.self) { kind in
+                    let items = pending.filter { $0.kind == kind }
+                    if !items.isEmpty {
+                        DisclosureGroup("\(items.count) \(kind.label)\(items.count == 1 ? "" : "s")") {
+                            ForEach(items.prefix(100)) { item in
+                                HStack {
+                                    Text(item.label).font(.callout).lineLimit(2)
+                                    Spacer()
+                                    Button("Accept") { model.acceptAutoFill(appState, items: [item]) }.buttonStyle(.borderless).controlSize(.small)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if let run = model.autoFillRuns.first(where: { !$0.isUndone }) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Last auto-fill \(ExportDateStyle.stamp(run.startedAt)) by \(run.actor): \(run.summary ?? "running")")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Undo this auto-fill") { model.undoAutoFill(appState, run: run) }
+                        .caseMapControlHelp("Undo this auto-fill")
+                }
+            }
+        }
+        .accessibilityIdentifier("case.autoFill.panel")
+        .task(id: model.caseID) { onNewDocuments = AppState.autoFillsOnNewDocuments(caseID: model.caseID) }
+    }
 }

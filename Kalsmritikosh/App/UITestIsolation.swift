@@ -39,7 +39,7 @@ enum UITestIsolation {
                     let data = try PropertyListSerialization.data(fromPropertyList: current, format: .binary, options: 0)
                     try data.write(to: backupURL, options: .atomic)
                 } catch {
-                    KalsmritikoshLog.app.error("UI test: preferences not backed up, run refused to clear them: \(error.localizedDescription, privacy: .public)")
+                    KalsmritikoshLog.app.error("UI test: preferences not backed up, run refused to clear them: \(String(describing: error), privacy: .private)")
                     return
                 }
             }
@@ -53,7 +53,7 @@ enum UITestIsolation {
                 try fm.removeItem(at: backupURL)
                 KalsmritikoshLog.app.info("UI test: the preferences saved before a UI test run were put back")
             } catch {
-                KalsmritikoshLog.app.error("UI test: preferences backup not restored: \(error.localizedDescription, privacy: .public)")
+                KalsmritikoshLog.app.error("UI test: preferences backup not restored: \(String(describing: error), privacy: .private)")
             }
         }
     }

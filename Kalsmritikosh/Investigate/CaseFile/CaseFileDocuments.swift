@@ -54,6 +54,8 @@ public nonisolated struct CaseFileSnapshot: Sendable {
     /// Ease fixes B — the cited documents' names and places, read by the output door before the report is rendered, so
     /// each citation reads "document, p. 4". Empty: citations name no document and say the page is not recorded.
     public var citationPlaces = CaseCitationPlaces()
+    /// Owner 2026-12-06 — the records "Auto-fill this case" added that no person has accepted yet (printed as not reviewed).
+    public var autoFilledPending: Set<UUID> = []
 
     /// Every cited version, record and passage of the snapshot (what the output door reads places for).
     public var citedIDs: (versions: Set<UUID>, objects: Set<UUID>, blocks: Set<UUID>) {
@@ -115,7 +117,7 @@ extension CaseFileService {
                 if latestByJob[job] ?? nil != resultID { superseded.insert(origin) }
             }
         }
-        return CaseFileSnapshot(
+        var snapshot = CaseFileSnapshot(
             caseHeader: header, profile: try await file.profile(caseID: caseID), allegations: try await file.allegations(caseID: caseID),
             grid: grid, tasks: try await caseTasks(caseID: caseID),
             journal: journal, people: try await file.people(caseID: caseID),
@@ -125,6 +127,8 @@ extension CaseFileService {
             batches: forMap ? [] : try await file.reviewBatches(caseID: caseID), conflicts: forMap ? [] : try await file.conflictChecks(caseID: caseID),
             actions: forMap ? [] : try await file.actions(caseID: caseID), custody: custody, addenda: try await file.addenda(caseID: caseID),
             reportItems: items, supersededOrigins: superseded, attestations: try await file.attestations(caseID: caseID))
+        snapshot.autoFilledPending = try await CaseAutoFillRepository(database: file.database).pendingRecords(caseID: caseID)
+        return snapshot
     }
 }
 
@@ -383,6 +387,7 @@ public nonisolated enum CaseFileDocuments {
                 if e.evidenceRef != nil || !e.citations.isEmpty { line += " (\(e.support.label))" }
                 // N3 — a person's verification, kept apart from the machine check above.
                 line += " · \(s.factMark(for: e).reportLabel)"
+                if s.autoFilledPending.contains(e.id) { line += " · " + CaseAutoFillMark.pending }
                 if let ref = e.evidenceRef { line += " [\(Self.mainCitation(ref, citations: e.citations, references: &refs))]" }
                 line += Self.furtherCitations(e.citations, references: &refs)
                 line += Self.originNote(e.origin, review: e.reviewState, digest: nil,
@@ -442,7 +447,7 @@ public nonisolated enum CaseFileDocuments {
         if let named { o += documentDates(named, references: &refs) }
         if let named { o += namedInDocuments(named) }
         if !s.people.isEmpty {
-            o += "\n## People\n" + s.people.map { "- \($0.name) — \($0.role.label)" }.joined(separator: "\n") + "\n"
+            o += "\n## People\n" + s.people.map { "- \($0.name) — \($0.role.label)" + (s.autoFilledPending.contains($0.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
         }
         if !s.interviews.isEmpty {
             o += "\n## Interviews\n"
@@ -523,6 +528,9 @@ public nonisolated enum CaseFileDocuments {
         o += carried == 0
             ? "- Every entry in this report was made by the investigator from the case's documents.\n"
             : "- \(carried) entr\(carried == 1 ? "y was" : "ies were") carried from the app's analysis results; each is marked “from …” with its review state. The findings and dispositions are the investigator's.\n"
+        if !s.autoFilledPending.isEmpty {
+            o += "- \(s.autoFilledPending.count) record\(s.autoFilledPending.count == 1 ? " was" : "s were") added by “Auto-fill this case” and not yet reviewed; each is marked “\(CaseAutoFillMark.pending)”.\n"
+        }
         o += "- The label beside each quotation is the app's check, made when this report was written, that the quoted words are in the cited source.\n\n"
         return o
     }

@@ -1357,6 +1357,8 @@ struct CaseFoundInDocumentsTool: View {
         let dates = CaseChronologyTab.documentDates(model.named?.events ?? [], alreadyAdded: added)
         let have = Set((model.snapshot?.people ?? []).map { $0.name.lowercased() })
         VStack(alignment: .leading, spacing: 12) {
+            CaseAutoFillPanel(model: model)
+            Divider()
             if model.named == nil {
                 CaseToolStateView(state: .empty(what: "The case's documents are still being read for dates and names.", next: "Open the case's sections once; this list fills in."))
             } else if dates.isEmpty {

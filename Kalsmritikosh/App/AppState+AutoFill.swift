@@ -1,0 +1,235 @@
+//
+//  AppState+AutoFill.swift
+//  Kalsmritikosh
+//
+//  Owner 2026-12-06: "with the help of ai let user have a button to auto flow data … everything after ingestions or an update
+//  by user it should auto flow to the specific, no manual labour". "Auto-fill this case" does in one press what the case's
+//  screens offer one click at a time:
+//    1. the AI reads the case (the case picture; once-per-case permission, asked here if not yet given);
+//    2. the events the AI found go into the chronology (each quote verified against its document, as for any passage);
+//       without an AI reading, the dates the app's rules found go in instead;
+//    3. the people the AI found go into People (role "Other"; the AI's role words attached by the existing role step —
+//       auto-fill never names anyone a subject);
+//    4. the amounts found (AI and rules) go into Money, unclassified, then the AI's money kinds are applied;
+//  Every record added is logged (v225) and shown "Auto-filled · quote checked · not reviewed" until a person accepts it;
+//  "Undo this auto-fill" withdraws exactly what one run added, through each record's own retract/withdraw. Findings,
+//  dispositions, request fulfilment, approvals and privileged material are never touched.
+//
+
+import Foundation
+import os
+
+/// What one auto-fill run did, in words for the case's notice.
+public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
+    public var runID: UUID?
+    public var chronology = 0
+    public var people = 0
+    public var money = 0
+    public var classified = 0
+    public var roles = 0
+    public var exhibits = 0
+    public var tasks = 0
+    public var skipped: [String] = []
+    public var aiNote: String?
+
+    public var added: Int { chronology + people + money + exhibits + tasks }
+
+    public var summary: String {
+        var parts: [String] = []
+        if chronology > 0 { parts.append("\(chronology) chronology entr\(chronology == 1 ? "y" : "ies")") }
+        if people > 0 { parts.append("\(people) \(people == 1 ? "person" : "people")") }
+        if money > 0 { parts.append("\(money) money record\(money == 1 ? "" : "s")") }
+        if exhibits > 0 { parts.append("\(exhibits) exhibit\(exhibits == 1 ? "" : "s")") }
+        if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
+        var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
+        if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
+        if roles > 0 { s += " \(roles) role\(roles == 1 ? "" : "s") from the documents added to people." }
+        if let aiNote { s += " " + aiNote }
+        if !skipped.isEmpty { s += " Not added: " + skipped.prefix(3).joined(separator: "; ") + (skipped.count > 3 ? " …" : "") + "." }
+        return s
+    }
+}
+
+extension AppState {
+    /// The most of each kind one run adds (a long case adds the rest on the next run).
+    nonisolated static let autoFillLimit = 200
+
+    /// The per-case switch "Auto-fill after every new document" (off by default: each AI run uses credits).
+    nonisolated static let autoFillOnNewDocumentsKey = "kalsmritikosh.autofill.onNewDocuments"
+
+    nonisolated static func autoFillsOnNewDocuments(caseID: UUID, defaults: UserDefaults = .standard) -> Bool {
+        (defaults.stringArray(forKey: autoFillOnNewDocumentsKey) ?? []).contains(caseID.uuidString)
+    }
+
+    nonisolated static func setAutoFillOnNewDocuments(_ on: Bool, caseID: UUID, defaults: UserDefaults = .standard) {
+        var ids = Set(defaults.stringArray(forKey: autoFillOnNewDocumentsKey) ?? [])
+        if on { ids.insert(caseID.uuidString) } else { ids.remove(caseID.uuidString) }
+        defaults.set(ids.sorted(), forKey: autoFillOnNewDocumentsKey)
+    }
+
+    /// Run "Auto-fill this case". `trigger` is "button" or "newDocuments".
+    func autoFillCase(caseID: UUID, actor: String, trigger: String = "button") async -> Result<CaseAutoFillReceipt, CaseDocumentsAddFailure> {
+        guard let db = database, let files = caseFiles else { return .failure(.init(reason: "The ledger isn't ready yet; nothing was added.")) }
+        guard PurchaseCenter.shared.allowPaidAction("auto-fill the case") else {
+            return .failure(.init(reason: PaidUse.refusal("auto-fill the case")?.reason ?? "Auto-fill needs a subscription."))
+        }
+        let repo = CaseAutoFillRepository(database: db)
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? InvestigatorProfile.name : actor
+        let activity = beginProcess("Auto-filling the case…", total: 4)
+        defer { finishProcess(activity) }
+        var receipt = CaseAutoFillReceipt()
+        let runID: UUID
+        do { runID = try await repo.startRun(caseID: caseID, trigger: trigger, actor: who) } catch {
+            KalsmritikoshLog.app.error("Auto-fill not started: \(String(describing: error), privacy: .public)")
+            return .failure(.init(reason: "Auto-fill could not start: \(error.localizedDescription)"))
+        }
+        receipt.runID = runID
+        func log(_ kind: CaseAutoFillKind, _ id: UUID, _ label: String) async {
+            do { try await repo.recordItem(runID: runID, caseID: caseID, kind: kind, recordID: id, label: label) } catch {
+                KalsmritikoshLog.app.error("Auto-fill item not logged: \(String(describing: error), privacy: .public)")
+            }
+        }
+
+        // 1. The AI reads the case (only under the case's permission).
+        if let answers = investigationAnswers, OneAI.isSetUp {
+            switch await answers.readCasePicture(caseID: caseID) {
+            case .read: break
+            case .noAI(let why): receipt.aiNote = "No new AI reading this time (\(why)): only what the AI found earlier, if anything, was used. Without an AI reading the app finds little by itself."
+            }
+        } else {
+            receipt.aiNote = "AI is not set up, so only what an earlier AI reading found, if anything, was used. Without AI the app finds little by itself; set up AI in Settings ▸ Online."
+        }
+        updateProcess(activity, done: 1)
+        let records = await caseAIRecords(caseID: caseID)
+
+        // 2. Chronology: the AI's events; without them, the dates the rules found.
+        do {
+            let journal = try await files.file.journal(caseID: caseID, kind: .chronology)
+            var added = Set(journal.compactMap { $0.quote?.trimmingCharacters(in: .whitespacesAndNewlines) })
+            let events = CaseAIUnderstanding.timeline(records).filter { e in
+                guard e.document != nil, let q = e.quote?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty else { return false }
+                return !added.contains(q)
+            }
+            if !events.isEmpty {
+                for e in events.prefix(Self.autoFillLimit) {
+                    guard let quote = e.quote, let object = e.document else { continue }
+                    do {
+                        let r = try await PassageChronology.add(caseID: caseID, objectID: object, quote: quote, text: e.text,
+                                                                eventDate: e.dateText.flatMap(PassageChronology.suggestedDate(in:)),
+                                                                dateText: e.dateText, caseFiles: files, actor: who)
+                        added.insert(quote.trimmingCharacters(in: .whitespacesAndNewlines))
+                        receipt.chronology += 1
+                        await log(.chronology, r.entryID, e.text)
+                    } catch PassageChronologyError.alreadyInChronology {
+                        continue
+                    } catch {
+                        receipt.skipped.append("an event (\(error.localizedDescription))")
+                    }
+                }
+            } else if let record = try await InvestigationCaseRepository(database: db).fetch(caseID: caseID),
+                      let facts = await studioCaseFacts(StudioCaseChoice(id: caseID, workspaceID: record.caseHeader.workspaceID, title: record.caseHeader.title),
+                                                        includePrivileged: false) {
+                for e in CaseChronologyTab.documentDates(facts.events, alreadyAdded: added).prefix(Self.autoFillLimit) {
+                    guard let ref = e.refs.first, let quote = ref.quote, !quote.isEmpty else { continue }
+                    do {
+                        let r = try await PassageChronology.add(caseID: caseID, objectID: ref.objectID, sourceVersionID: ref.sourceVersionID,
+                                                                quote: quote, text: e.title, eventDate: e.date, datePrecision: e.precision,
+                                                                caseFiles: files, actor: who)
+                        receipt.chronology += 1
+                        await log(.chronology, r.entryID, e.title)
+                    } catch PassageChronologyError.alreadyInChronology {
+                        continue
+                    } catch {
+                        receipt.skipped.append("a date (\(error.localizedDescription))")
+                    }
+                }
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill chronology step failed: \(String(describing: error), privacy: .public)")
+            receipt.skipped.append("the chronology (\(error.localizedDescription))")
+        }
+        updateProcess(activity, done: 2)
+
+        // 3. People the AI found (role "Other"; the AI's own role words become roles below).
+        do {
+            let have = Set(try await files.file.people(caseID: caseID).map { $0.name.lowercased() })
+            let tool = CaseDeconfliction(database: db)
+            let ctx = try? await tool.prepare(caseID: caseID)
+            for p in CaseAIUnderstanding.people(records).filter({ !have.contains($0.name.lowercased()) }).prefix(Self.autoFillLimit) {
+                let notes = CaseAutoFillMark.pending + (p.roles.isEmpty ? "." : ": " + p.roles.joined(separator: "; "))
+                let entity: UUID?
+                if let ctx { entity = try? await tool.autoLinkEntity(ctx, name: p.name, contact: nil) } else { entity = nil }
+                do {
+                    let id = try await files.file.addPerson(caseID: caseID, name: p.name, role: .other, entityID: entity, contact: nil, notes: notes, actor: who)
+                    receipt.people += 1
+                    await log(.person, id, p.name)
+                } catch {
+                    receipt.skipped.append("\(p.name) (\(error.localizedDescription))")
+                }
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill people step failed: \(String(describing: error), privacy: .public)")
+            receipt.skipped.append("people (\(error.localizedDescription))")
+        }
+        receipt.roles = await applyAIPeopleRoles(caseID: caseID)
+        updateProcess(activity, done: 3)
+
+        // 4. Amounts found (AI and rules), unclassified; then the AI's kinds.
+        do {
+            let existing = try await files.file.moneyLedger(caseID: caseID).records
+            for f in await caseFoundAmounts(caseID: caseID, existing: existing).prefix(Self.autoFillLimit) {
+                do {
+                    let id = try await files.file.recordMoney(caseID: caseID, f.input, actor: who)
+                    receipt.money += 1
+                    await log(.money, id, f.amountText)
+                } catch {
+                    receipt.skipped.append("\(f.amountText) (\(error.localizedDescription))")
+                }
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill money step failed: \(String(describing: error), privacy: .public)")
+            receipt.skipped.append("money (\(error.localizedDescription))")
+        }
+        receipt.classified = await applyAIMoneyClassifications(caseID: caseID)
+        updateProcess(activity, done: 4)
+
+        do { try await repo.finishRun(runID, summary: receipt.summary) } catch {
+            KalsmritikoshLog.app.error("Auto-fill run not closed: \(String(describing: error), privacy: .public)")
+        }
+        return .success(receipt)
+    }
+
+    /// "Undo this auto-fill": every record the run added is withdrawn through its own retract/withdraw (with the reason),
+    /// then the run is marked undone. A record a person has since accepted is kept.
+    func undoAutoFill(caseID: UUID, runID: UUID, actor: String) async -> Result<Int, CaseDocumentsAddFailure> {
+        guard let db = database, let files = caseFiles else { return .failure(.init(reason: "The ledger isn't ready yet; nothing was undone.")) }
+        let repo = CaseAutoFillRepository(database: db)
+        let reason = "Auto-fill run undone"
+        var withdrawn = 0, kept = 0
+        do {
+            let exhibits = try await files.file.exhibits(caseID: caseID)
+            for item in try await repo.items(runID: runID) {
+                if item.isAccepted { kept += 1; continue }
+                do {
+                    switch item.kind {
+                    case .chronology: try await files.file.retractJournal(caseID: caseID, id: item.recordID, actor: actor)
+                    case .person: try await files.file.retractPerson(caseID: caseID, id: item.recordID, actor: actor)
+                    case .money: try await files.file.withdrawMoney(caseID: caseID, id: item.recordID, reason: reason, actor: actor)
+                    case .exhibit:
+                        if exhibits.contains(where: { $0.id == item.recordID }) { try await files.file.withdrawExhibit(caseID: caseID, id: item.recordID, actor: actor) }
+                    case .task: break   // tasks are withdrawn in the task engine by their own close (not added by this version)
+                    }
+                    withdrawn += 1
+                } catch {
+                    KalsmritikoshLog.app.error("Auto-fill undo: \(item.kind.rawValue, privacy: .public) not withdrawn: \(String(describing: error), privacy: .public)")
+                }
+            }
+            try await repo.markUndone(caseID: caseID, runID: runID, by: actor)
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill undo failed: \(String(describing: error), privacy: .public)")
+            return .failure(.init(reason: "The auto-fill could not be undone: \(error.localizedDescription)"))
+        }
+        if kept > 0 { KalsmritikoshLog.app.info("Auto-fill undo kept \(kept, privacy: .public) accepted item(s)") }
+        return .success(withdrawn)
+    }
+}

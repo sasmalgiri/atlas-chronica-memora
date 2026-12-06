@@ -233,6 +233,10 @@ public nonisolated enum CaseDataInventory {
         // them; a person erasure deletes the records naming the person (CaseErasure.scrubAICaches).
         e("case_ai_records", "Derived and operational records", "CaseAIRecordRepository", .caseID, "in the case briefing as the AI case picture (found by AI, quote checked)"),
         e("case_ai_picture_documents", "Derived and operational records", "CaseAIRecordRepository", .caseID, "not shown: which documents the case picture has read"),
+        // v225 (owner 2026-12-06) — "Auto-fill this case": each run and every record it added (marked until accepted;
+        // undone through the records' own withdraw). Both carry case_id: the generic pass of a case erasure deletes them.
+        e("case_autofill_runs", "Derived and operational records", "CaseAutoFillRepository", .caseID, "Case ▸ Auto-fill this case: each run, what it added, and its undo"),
+        e("case_autofill_items", "Historical/review references", "CaseAutoFillRepository", .caseID, "beside each auto-filled record: “Auto-filled · quote checked · not reviewed” until accepted"),
         e("case_ai_record_decisions", "Historical/review references", "CaseAIRecordRepository", .caseID, "Case tools ▸ Review AI findings: accept / reject / correct with approver and reason"),
         // Work and participants
         e("case_task_links", "Work and participants", "CaseFileRepository", .caseID, "task"),

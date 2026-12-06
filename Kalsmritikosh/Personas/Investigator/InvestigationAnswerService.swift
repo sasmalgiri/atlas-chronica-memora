@@ -178,6 +178,32 @@ public actor InvestigationAnswerService {
         return try await planAAnswer(caseReading, brain: brain, caseID: caseID, question: question, access: access, context: context)
     }
 
+    // MARK: - Auto-fill (owner 2026-12-06): the case picture read on request
+
+    /// What "Auto-fill this case" got from the AI's reading of the case.
+    public enum PictureOutcome: Sendable, Equatable {
+        case read(records: Int)          // the picture is current (records written this time; 0 = already up to date)
+        case noAI(String)                // no reader, nothing sendable, or the person did not allow it — the reason in words
+    }
+
+    /// The AI reads the case's documents and records what it finds (each record quote-checked), exactly as before the first
+    /// question in a case — under the same once-per-case permission (asked here if not yet given). Nothing is sent without it.
+    public func readCasePicture(caseID: UUID) async -> PictureOutcome {
+        guard let plan = caseReading else { return .noAI("the AI case reading is not available") }
+        guard let reader = await plan.reader() else { return .noAI(await plan.offlineReason() ?? "no AI reader is available") }
+        let context: InvestigationScopeContext
+        do { context = try await scopeContext(caseID: caseID) } catch {
+            KalsmritikoshLog.brain.error("auto-fill: case scope unreadable: \(String(describing: error), privacy: .public)")
+            return .noAI("the case's documents could not be read")
+        }
+        let (first, _) = await plan.prepare(caseID: caseID, versions: context.scope.authorizedSourceVersionIDs, binding: cloudScope(caseID: caseID))
+        guard let prepared = first else { return .noAI("no document of this case may be sent to the AI") }
+        guard await plan.permitted(caseID: caseID, prepared: prepared, question: "Auto-fill this case") else {
+            return .noAI("the AI has not been allowed to read this case")
+        }
+        return .read(records: await plan.ensurePicture(reader, prepared, caseID: caseID))
+    }
+
     // MARK: - Plan A: the whole-case reader (owner, 2026-11-04)
 
     /// Which path answered a case question (the bench and the tests read it).

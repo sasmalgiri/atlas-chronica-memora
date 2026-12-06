@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 224   // Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 225   // Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -857,7 +857,8 @@ public enum SchemaMigrations {
         (221, v221),  // ALCOA ALC-20 (owner 2026-11-24): the retention register (per table class; changes kept; legal hold overrides).
         (222, v222),  // ALCOA ALC-21 (owner 2026-11-24): key rotations (sealed 'keyRotation') + retired audit-chain keys.
         (223, v223),  // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
-        (224, v224)   // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
+        (224, v224),  // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
+        (225, v225)   // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12584,6 +12585,55 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v225 — owner decision 2026-12-06: "Auto-fill this case"
+    //
+    // `case_autofill_runs`: one row per auto-fill of a case (the button, or the case's "after every new document" switch):
+    // who started it, when it finished, what it added (a summary), and — set once — when and by whom it was undone.
+    // `case_autofill_items`: every record a run added (a chronology entry, a person, a money record, an exhibit…), so the
+    // case and its reports can mark it "Auto-filled · quote checked · not reviewed" until a person accepts it (set once),
+    // and "Undo this auto-fill" withdraws exactly those records through their own withdraw/retract. Rows are never deleted
+    // except with their case (case erasure) or a full erase. No CHECKs, so a backup round-trip restores any row unchanged.
+    private static let v225: String = """
+    CREATE TABLE IF NOT EXISTS case_autofill_runs (
+        id           TEXT PRIMARY KEY NOT NULL,
+        case_id      TEXT NOT NULL,
+        trigger      TEXT NOT NULL,
+        actor        TEXT NOT NULL,
+        started_at   REAL NOT NULL,
+        finished_at  REAL,
+        summary      TEXT,
+        undone_at    REAL,
+        undone_by    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_autofill_runs_case ON case_autofill_runs(case_id, started_at);
+    CREATE TABLE IF NOT EXISTS case_autofill_items (
+        id           TEXT PRIMARY KEY NOT NULL,
+        run_id       TEXT NOT NULL,
+        case_id      TEXT NOT NULL,
+        kind         TEXT NOT NULL,
+        record_id    TEXT NOT NULL,
+        label        TEXT NOT NULL,
+        created_at   REAL NOT NULL,
+        accepted_at  REAL,
+        accepted_by  TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_autofill_items_run ON case_autofill_items(run_id);
+    CREATE INDEX IF NOT EXISTS idx_case_autofill_items_record ON case_autofill_items(case_id, record_id);
+    CREATE TRIGGER IF NOT EXISTS case_autofill_runs_case_v225 BEFORE INSERT ON case_autofill_runs
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_autofill_runs: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_autofill_runs_fixed_v225 BEFORE UPDATE ON case_autofill_runs
+    WHEN NEW.id IS NOT OLD.id OR NEW.case_id IS NOT OLD.case_id OR NEW.trigger IS NOT OLD.trigger OR NEW.actor IS NOT OLD.actor
+      OR NEW.started_at IS NOT OLD.started_at OR (OLD.finished_at IS NOT NULL AND NEW.finished_at IS NOT OLD.finished_at)
+      OR (OLD.undone_at IS NOT NULL AND (NEW.undone_at IS NOT OLD.undone_at OR NEW.undone_by IS NOT OLD.undone_by))
+    BEGIN SELECT RAISE(ABORT, 'case_autofill_runs: a run is fixed once finished; an undo is set once'); END;
+    CREATE TRIGGER IF NOT EXISTS case_autofill_items_fixed_v225 BEFORE UPDATE ON case_autofill_items
+    WHEN NEW.id IS NOT OLD.id OR NEW.run_id IS NOT OLD.run_id OR NEW.case_id IS NOT OLD.case_id OR NEW.kind IS NOT OLD.kind
+      OR NEW.record_id IS NOT OLD.record_id OR NEW.label IS NOT OLD.label OR NEW.created_at IS NOT OLD.created_at
+      OR (OLD.accepted_at IS NOT NULL AND (NEW.accepted_at IS NOT OLD.accepted_at OR NEW.accepted_by IS NOT OLD.accepted_by))
+    BEGIN SELECT RAISE(ABORT, 'case_autofill_items: an item is fixed; its acceptance is set once'); END;
     """
 
     // MARK: - v224 — owner decision 2026-11-30: the AI's reading of page images
