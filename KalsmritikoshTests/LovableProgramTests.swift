@@ -156,4 +156,20 @@ struct LovableProgramTests {
         let files = AppState.expandingFolders([dir, single]).map(\.lastPathComponent)
         #expect(files == ["b.txt", "a.pdf", "b.txt"], "\(files)")
     }
+
+    @Test("P2: a long recording is cut into overlapping 5-minute pieces; each word is kept once on the recording's clock; a failed piece is a stated gap")
+    func longRecordingPieces() {
+        #expect(PiecedTranscriber.pieces(duration: 300).count == 1, "short recordings go whole")
+        let hour = PiecedTranscriber.pieces(duration: 3_600)
+        #expect(hour.count == 12 && hour[0].keepFrom == 0 && hour.last?.keepTo == 3_600)
+        #expect(hour[1].start == 297 && hour[1].keepFrom == 300 && hour[1].end == 603, "3 seconds of overlap each side")
+        #expect(zip(hour, hour.dropFirst()).allSatisfy { $0.keepTo == $1.keepFrom }, "kept ranges tile the recording")
+        let pieces = PiecedTranscriber.pieces(duration: 900)
+        // A sentence at 299–301 s lies in the overlap: read by pieces 1 and 2, kept once (its middle is 300 → piece 2).
+        let first = [ASRSegment(start: 10, end: 12, text: "Opening", confidence: 0.9), ASRSegment(start: 299, end: 301, text: "Across the cut", confidence: 0.9)]
+        let second = [ASRSegment(start: 2, end: 4, text: "Across the cut", confidence: 0.9), ASRSegment(start: 100, end: 102, text: "Middle", confidence: 0.9)]
+        let merged = PiecedTranscriber.merge([(pieces[0], first), (pieces[1], second), (pieces[2], nil)])
+        #expect(merged.map(\.text) == ["Opening", "Across the cut", "Middle", "[not transcribed 10:00–15:00]"], "\(merged.map(\.text))")
+        #expect(merged[2].start == 397, "the second piece's clock is shifted back to the recording's")
+    }
 }

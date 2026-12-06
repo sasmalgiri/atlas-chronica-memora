@@ -2073,7 +2073,7 @@ public final class AppState {
                 mediaTranscriptionEnabled: KnowledgeModuleFlags.isEnabled(.mediaTranscription),
                 // Unified path IN-23 (owner 2026-11-22) — not tested yet: on-device speech, then (Online mode,
                 // an AI plan, the provider's preview and consent) the recording through the Online provider.
-                transcriber: OnlineFallbackTranscriber(primary: SpeechTranscriber(),
+                transcriber: OnlineFallbackTranscriber(primary: PiecedTranscriber(base: SpeechTranscriber()),   // P2: long recordings in pieces
                                                        online: Self.onlineTranscription(online)))
             let ingest = IngestCoordinator(
                 universalRegistry: universalParserRegistry,
@@ -5805,8 +5805,9 @@ public final class AppState {
                     // 180s (generous for a big PDF's OCR). A true hang still exceeds
                     // these and the loop moves on.
                     let ext = fileURL.pathExtension.lowercased()
-                    let isContainer = ["mbox", "pst", "nsf", "zip", "mbx"].contains(ext)
-                    let budget: Double = isContainer ? 3600 : 180
+                    let isContainer = ["mbox", "pst", "nsf", "zip", "mbx", "rar", "7z"].contains(ext)
+                    // P2 (2026-12-06): a recording's budget grows with its length (an hour-long interview is not cut off).
+                    let budget: Double = isContainer ? 3600 : await PiecedTranscriber.ingestBudget(for: fileURL, fallback: 180)
                     let result = try await Self.withFileTimeout(budget) { try await ingest.ingest(fileAt: fileURL) }
                     if let counter { await counter.increment() }
                     if let run { try? await runs?.setFileState(run: run, path: fileURL.path, state: .done, atMillis: Self.nowMillis()) }
