@@ -178,4 +178,15 @@ struct LovableProgramTests {
         let langs = VisionOCR.defaultLanguages
         #expect(langs.first == "en-US" && Set(langs).count == langs.count, "\(langs)")
     }
+
+    @Test("Track B: More tools lists the investigation tools; specialist and duplicate screens appear on 'Show all tools' and stay in the palette")
+    @MainActor func moreToolsSimplified() {
+        let all = Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items)
+        let listed = MoreToolsView.listed(all, showAll: false)
+        #expect(!listed.contains(.story) && !listed.contains(.sopBoard) && !listed.contains(.gnStudio))
+        #expect(listed.contains(.timeline) && listed.contains(.fundFlow) && listed.contains(.hrStudio) && listed.contains(.siuStudio))
+        #expect(MoreToolsView.listed(all, showAll: true) == all, "nothing removed")
+        let palette = Set(PaletteCatalog.entries().map(\.id))
+        for d in MoreToolsView.specialist { #expect(palette.contains("go.\(d.rawValue)"), "\(d.rawValue) still in the palette") }
+    }
 }

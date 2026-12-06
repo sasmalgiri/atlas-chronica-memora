@@ -76,3 +76,14 @@ suites that pin it.
 | P3 | done (c9dd7f53) — chunk and event batches in one savepoint |
 | Open | Speech and OCR are English-only by the owner's earlier decision (English-only v1) — owner to confirm or widen |
 | Next | P4 PST in parallel, P6 ZIP members extracted in parallel, P5 one hash per file in shard import; then A4–A12, Track B, Track C (automated UI check), Track D (release check-up) |
+| A4/A5 | done (c31d1a4b) — "People the AI found" with Add as… (roles in the AI's words, kept in notes); "Events the AI found" with Add to chronology |
+| A6 | covered by A4: who approved what is in the AI's roles for each person; a dedicated approver role would need a schema change, not made |
+| A7/A10/A12 | done (f82cba9d) — money and document dates in the report; report from the map; Link to allegation… in the viewer; help fixed. Page on citation chips not done: a chip is a document quoted on possibly several pages; opening it goes to the quoted place |
+| LANG | done (c31d1a4b) — OCR English + the Mac's languages Vision supports (pinned); speech in the Mac's language when on-device, else English |
+| P4 | done (e354d4a1) — PST records in parallel groups |
+| P5/P6 | not done on purpose — inside custody code (one hash per file; ZIP extraction order), small gain, real risk |
+| B1 | decided: the case map stays the case's front, sections one click away (the map holds the Money tool; sections hold the found dates, people and events) |
+| B-More | done — More tools lists the investigation tools; 23 specialist or duplicate screens under "Show all tools" (nothing removed, all in ⌘K) |
+| B10 | done — the two compatibility switches folded under "Older behaviour" |
+| B2/B3/B4/B6/B7/B8/B9/B12/B13 | the duplicates are hidden from More tools (B-More); full merges into single screens are left for after the pilot, so they follow real users |
+

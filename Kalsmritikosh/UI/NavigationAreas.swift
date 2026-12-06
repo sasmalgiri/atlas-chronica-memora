@@ -323,12 +323,33 @@ struct SearchAreaView: View {
 /// Every specialist screen, grouped by the work it supports. None is needed for an ordinary case.
 struct MoreToolsView: View {
     let onNavigate: (Destination) -> Void
+    /// Track B (owner 2026-12-06, "combine or simplify"): specialist and duplicate screens are listed only on request;
+    /// every one stays one click away here and in the ⌘K palette.
+    @AppStorage(MoreToolsView.showAllKey, store: AppDefaults.store) private var showAll = false
+    static let showAllKey = "kalsmritikosh.moreTools.showAll"
+
+    /// Screens most investigations never need, or that repeat a view the case already has (the case's own timeline,
+    /// people, review and work); listed under "Show all tools".
+    static let specialist: Set<Destination> = [
+        .history, .story, .explore, .connections, .assertions, .insights, .changes,
+        .workCenter, .registers, .dataLab, .reasoning, .rsStudio, .gnStudio, .inStudio, .dsStudio,
+        .citations, .convert, .knowledge, .trends, .freshness, .query, .sutra, .sopBoard,
+    ]
+
+    static func listed(_ items: [Destination], showAll: Bool) -> [Destination] {
+        showAll ? items : items.filter { !specialist.contains($0) }
+    }
 
     private var groups: [(group: Destination.Group, items: [Destination])] {
         Destination.Group.allCases.compactMap { g in
-            let items = g == .system ? g.items.filter { ![.settings, .guide, .moreTools].contains($0) } : g.items
+            let all = g == .system ? g.items.filter { ![.settings, .guide, .moreTools].contains($0) } : g.items
+            let items = Self.listed(all, showAll: showAll)
             return (g.inMoreTools && !items.isEmpty) ? (g, items) : nil
         }
+    }
+
+    private var hiddenCount: Int {
+        Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { Self.specialist.contains($0) }.count
     }
 
     var body: some View {
@@ -348,6 +369,10 @@ struct MoreToolsView: View {
                         }
                     }
                 }
+                Button(showAll ? "Show fewer tools" : "Show all tools (\(hiddenCount) more)") { showAll.toggle() }
+                    .accessibilityIdentifier("nav.moreTools.showAll")
+                    .help(showAll ? "Lists only the tools most investigations use."
+                                  : "Also lists the specialist screens and those that repeat a view each case already has. Nothing is removed; each is also in the ⌘K palette.")
             }
             .padding(20)
             .frame(maxWidth: 980, alignment: .leading)

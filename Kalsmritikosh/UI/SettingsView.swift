@@ -1456,6 +1456,8 @@ public struct SettingsView: View {
 
             Divider().padding(.vertical, 4)
 
+            // Track B (owner 2026-12-06): compatibility switches folded away; they work as before when opened.
+            DisclosureGroup("Older behaviour (for compatibility)") {
             Toggle(isOn: $preferClassicSurfaces) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Prefer classic surfaces").font(.callout.weight(.medium))
@@ -1475,6 +1477,8 @@ public struct SettingsView: View {
                 }
             }
             .toggleStyle(.switch)
+            }
+            .font(.callout)
 
             Toggle(isOn: $customProtocolStudio) {
                 VStack(alignment: .leading, spacing: 2) {
