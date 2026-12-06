@@ -221,6 +221,7 @@ extension AppState {
                 let have = Set(try await files.caseTasks(caseID: caseID).map { $0.task.title.lowercased() })
                 let wanted: [(String, ProfessionalTaskType)] = records.compactMap { r in
                     switch r.kind {
+                    case .task where r.text.hasPrefix(CaseAIRecord.missingPrefix): return (r.text, .evidenceRequest)
                     case .task: return (r.text, .action)
                     case .question: return ("Ask: " + r.text, .followUp)
                     default: return nil
@@ -231,7 +232,9 @@ extension AppState {
                     seen.insert(title.lowercased())
                     do {
                         let id = try await files.addTask(caseID: caseID, workspaceID: record.caseHeader.workspaceID, title: String(title.prefix(300)),
-                                                         detail: CaseAutoFillMark.pending + " (suggested by the AI's reading of the case).",
+                                                         detail: CaseAutoFillMark.pending + (type == .evidenceRequest
+                                                             ? " — an evidence request to make: a case document refers to it and the case does not hold it."
+                                                             : " (suggested by the AI's reading of the case)."),
                                                          type: type, assignee: nil, due: nil, actor: who)
                         receipt.tasks += 1
                         await log(.task, id, title)

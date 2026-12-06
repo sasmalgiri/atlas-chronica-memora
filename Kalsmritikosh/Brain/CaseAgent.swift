@@ -35,6 +35,8 @@ public nonisolated struct CaseAIRecord: Sendable, Equatable, Identifiable {
     /// AI split AI-48 — a money record is a fact with this entity type: `role` the AI's classification (payment, receipt …),
     /// `relation` the amount as written, `from` / `to` the parties, `dateText` the date. The app sums it (CaseAIUnderstanding).
     public static let moneyType = "money"
+    /// A task record naming a document the case should obtain ("record_missing"): auto-fill drafts an evidence request.
+    public static let missingPrefix = "Obtain: "
 
     public var id: UUID
     public var kind: Kind
@@ -966,7 +968,8 @@ public nonisolated enum CaseAgent {
             "quote": "...", "document": N} · {"tool": "record_conflict", "a": {"quote": "...", "document": N}, \
             "b": {"quote": "...", "document": M}, "why": "..."} · {"tool": "record_hypothesis", "text": "...", \
             "for": ["quote", ...], "against": ["quote", ...]} · {"tool": "record_task", "text": "..."} · \
-            {"tool": "ask_person", "question": "..."}.
+            {"tool": "ask_person", "question": "..."} · {"tool": "record_missing", "what": "the document the case should have", \
+            "quote": "the words of a case document that refer to it", "document": N} (a document mentioned but not in the case).
             """
         }
         return s
@@ -1552,6 +1555,18 @@ public nonisolated final class CaseAgentTools: @unchecked Sendable {
             return .success(CaseAIRecord(kind: .hypothesis, text: text, quote: pro[0], document: first.map { documents[$0 - 1].objectID },
                                          supporting: pro.map(VerifiedAnswerComposer.cleanQuote), against: con.map(VerifiedAnswerComposer.cleanQuote),
                                          origin: origin, documentFingerprint: first.map(fp)))
+        // Auto-fill (owner 2026-12-06): a document the case's own documents refer to but the case does not hold — an evidence
+        // request to draft. Grounded like every write: the referring words are quoted exactly from a case document.
+        case "record_missing":
+            guard let what = call.string("what") ?? call.string("text"), !what.isEmpty, what.count <= 300 else {
+                return fail("no \"what\" (at most 300 characters)")
+            }
+            switch checkQuote(text: what, quote: quote, document: doc) {
+            case .failure(let r): return .failure(r)
+            case .success(let (n, q)):
+                return .success(CaseAIRecord(kind: .task, text: CaseAIRecord.missingPrefix + what, quote: q, document: documents[n - 1].objectID,
+                                             origin: origin, documentFingerprint: fp(n)))
+            }
         case "record_task", "ask_person":
             guard let text = call.string("text") ?? call.string("question"), text.count <= 600 else { return fail("no text (at most 600 characters)") }
             return .success(CaseAIRecord(kind: call.tool == "ask_person" ? .question : .task, text: text, origin: origin))

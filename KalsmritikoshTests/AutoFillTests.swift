@@ -57,12 +57,16 @@ struct AutoFillTests {
                          dateText: "2026-03-09", from: "Harbour Supplies Ltd", to: "Northside Roofing Ltd", relation: "USD 1,000",
                          quote: "On 9 March 2026 Harbour Supplies Ltd paid Northside Roofing Ltd USD 1,000 again for invoice INV-77.", document: object, origin: "picture"),
             CaseAIRecord(kind: .task, text: "Get the bank's record of both INV-77 payments", origin: "picture"),
-            CaseAIRecord(kind: .question, text: "Who approved the second payment on 9 March?", origin: "picture")])
+            CaseAIRecord(kind: .question, text: "Who approved the second payment on 9 March?", origin: "picture"),
+            CaseAIRecord(kind: .task, text: CaseAIRecord.missingPrefix + "the finance team's note of 12 March 2026",
+                         quote: "On 12 March 2026 the finance team noticed the second payment.", document: object, origin: "picture")])
         // One press.
         let first = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
-        #expect(first.chronology == 2 && first.people == 1 && first.money == 1 && first.tasks == 2, "\(first.summary)")
+        #expect(first.chronology == 2 && first.people == 1 && first.money == 1 && first.tasks == 3, "\(first.summary)")
         let tasks = try await files.caseTasks(caseID: c.id).map(\.task.title)
         #expect(tasks.contains("Get the bank's record of both INV-77 payments") && tasks.contains("Ask: Who approved the second payment on 9 March?"))
+        let request = try #require(try await files.caseTasks(caseID: c.id).first { $0.task.title.hasPrefix(CaseAIRecord.missingPrefix) })
+        #expect(request.task.type == .evidenceRequest)
         #expect(first.aiNote?.contains("AI is not set up") == true, "the notice says no new AI reading was made: \(first.summary)")
         let repo = CaseAutoFillRepository(database: db)
         let items = try await repo.items(caseID: c.id)
@@ -197,5 +201,20 @@ struct WorkProfileTests {
         // The first case opens under the chosen persona's profession for the chosen subject.
         let k = InvestigationKindChoice.choice(subject: "financial", persona: .lawyer)
         #expect(k?.applicationID == LawyerPersonaPackage.applicationID && k?.id == "financial" && k?.guidePersona == "legal")
+    }
+
+    @Test("record_missing: a document the case's documents refer to is a checked write (quote copied exactly, its date in the quote); auto-fill makes it an evidence-request task")
+    func missingDocumentIsChecked() throws {
+        let doc = CaseReader.Document(objectID: UUID(), fileName: "email.txt",
+                                      text: "Please send the March 2026 bank statement for account 4471 before the hearing.")
+        let tools = CaseAgentTools(documents: [doc], origin: "picture")
+        let good = CaseAgent.Call(tool: "record_missing", fields: ["what": .string("the March 2026 bank statement for account 4471"),
+                                                                    "quote": .string("send the March 2026 bank statement for account 4471"), "document": .number(1)])
+        let r = try tools.verify(good).get()
+        #expect(r.kind == .task && r.text == CaseAIRecord.missingPrefix + "the March 2026 bank statement for account 4471" && r.document == doc.objectID)
+        let invented = CaseAgent.Call(tool: "record_missing", fields: ["what": .string("the April 2026 payroll file"),
+                                                                        "quote": .string("send the April 2026 payroll file"), "document": .number(1)])
+        guard case .failure = tools.verify(invented) else { Issue.record("a quote not in the document must be refused"); return }
+        #expect(CaseAgent.guide(write: true).contains("record_missing"))
     }
 }
