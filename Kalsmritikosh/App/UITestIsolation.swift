@@ -2,15 +2,14 @@
 //  UITestIsolation.swift
 //  Kalsmritikosh
 //
-//  Track C (owner 2026-12-06: "a thorough automated UI check") — DEBUG ONLY. The UI tests launch the real app with
-//  `--ui-test --acceptance-case`: the acceptance fixture gives a disposable ledger and folder (never the owner's), and
-//  this file keeps the owner's PREFERENCES safe. At a `--ui-test` launch the app's preference domain is saved to a
-//  backup file and cleared, so each run starts as a first launch; at the next launch WITHOUT `--ui-test` the backup is
-//  put back and removed. A test that is killed mid-run therefore never leaves the owner's settings changed for long.
-//  Not compiled into Release builds.
+//  Track C (owner 2026-12-06: "a thorough automated UI check") — DEBUG ONLY; see the comment inside `#if DEBUG` below.
 //
 
 #if DEBUG
+// The UI tests launch the real app with `--ui-test --acceptance-case`: the acceptance fixture gives a disposable ledger and
+// folder (never the owner's), and this file keeps the owner's PREFERENCES safe. At a `--ui-test` launch the app's preference
+// domain is saved to a backup file and cleared, so each run starts as a first launch; at the next launch WITHOUT `--ui-test`
+// the backup is put back and removed. A test killed mid-run therefore never leaves the owner's settings changed for long.
 import Foundation
 import os
 
