@@ -26,6 +26,9 @@ struct KalsmritikoshApp: App {
     /// under the acceptance-case fixture. The fixture's launch argument is not read in Release
     /// (App Store completion §5).
     private static var ephemeralFolderStoreRequested: Bool {
+        #if DEBUG
+        UITestIsolation.prepare()   // Track C — before any preference is read (saves or restores the owner's preferences)
+        #endif
         if SampleArchiveMode.isActive { return true }
         #if DEBUG
         return AcceptanceCaseGUIFixture.isRequested
