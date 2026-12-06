@@ -28,6 +28,12 @@ extension AppState {
         defer { for (u, s) in scoped where s { u.stopAccessingSecurityScopedResource() } }
         let urls = Self.expandingFolders(urls)
         guard !urls.isEmpty else { return .failure(.init(reason: "The chosen folders hold no files; nothing was added.")) }
+        // A8 (owner 2026-12-06): the import's AI question is asked once here too, as for any import (no question when AI is
+        // not set up). The answer covers this add only, including its parallel readers (a task-local grant).
+        if ImportAIPermission.scope == nil {
+            let grant = await ImportAIConsent.decide(for: urls)
+            return await ImportAIPermission.$scope.withValue(grant) { await addDocumentsToCase(caseID: caseID, urls: urls, actor: actor) }
+        }
         let activity = beginProcess("Adding \(urls.count) file(s) to the case…", total: urls.count)
         defer { finishProcess(activity) }
         let adder = CaseDocumentAdder(database: db, cases: cases, intake: intake, coordinator: coordinator, runs: ingestRuns ?? IngestRunRepository(database: db))
