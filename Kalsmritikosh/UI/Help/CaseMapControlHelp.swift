@@ -100,6 +100,8 @@ nonisolated enum CaseMapControlHelp {
         // Ease fixes A (AI off) — statement import, explicit kinds and their revision, the source of a hand entry.
         Entry(control: "Import bank statement…", purpose: "Reads a bank statement file (CSV or tab-separated) and shows every row before anything is recorded.",
               consequence: "Nothing is written until you choose “Import all rows”; then you choose the account and period and see each refused row with why."),
+        Entry(control: "From a case document…", purpose: "Imports a bank statement that is already a document of the case (a PDF, a scan, a Word file) from the text the app read in it.",
+              consequence: "The same preview as a file: nothing is written until “Import all rows”, and the statement is tied to that document."),
         Entry(control: "Import all rows", purpose: "Records the statement and every previewed row, each with the kind shown beside it.",
               consequence: "All or nothing: if any row is refused, nothing is recorded. A receipt says how many rows were imported and refused, and why."),
         Entry(control: "Change kind…", purpose: "Changes what an amount is (payment, receipt, refund, transfer …).",

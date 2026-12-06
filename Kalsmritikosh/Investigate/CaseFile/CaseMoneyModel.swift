@@ -1022,21 +1022,97 @@ public nonisolated enum CaseMoneyStatementParser {
         return [r.description, r.dateText].contains { $0.range(of: pattern, options: .regularExpression) != nil }
     }
 
-    public static func rows(_ text: String) -> [CaseMoneyStatementRow] {
-        var header: [String]? = nil
-        var out: [CaseMoneyStatementRow] = []
-        var n = 0
-        for raw in lines(text) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            guard !line.isEmpty, let cells = cells(line) else { continue }
-            let lower = cells.map { $0.lowercased() }
-            if header == nil {
-                if lower.contains(where: { $0.contains("date") }) && lower.contains(where: { ["debit", "credit", "withdrawal", "deposit", "withdrawals", "deposits"].contains($0) }) {
-                    header = lower
+    static func isHeader(_ lower: [String]) -> Bool {
+        lower.contains(where: { $0.contains("date") }) && lower.contains(where: { ["debit", "credit", "withdrawal", "deposit", "withdrawals", "deposits"].contains($0) })
+    }
+
+    /// A11 (owner 2026-12-06) — one column of a line whose columns are set apart by runs of spaces (text read from a PDF or a
+    /// scan): its text and where it starts and ends on the line.
+    struct SpacedCell { let text: String; let start: Int; let end: Int }
+
+    /// The space-set columns of a line: two or more spaces part them; a single space stays inside a cell.
+    static func spacedCells(_ raw: String) -> [SpacedCell] {
+        var out: [SpacedCell] = []
+        let chars = Array(raw.replacingOccurrences(of: "\t", with: "    "))
+        var i = 0
+        while i < chars.count {
+            while i < chars.count, chars[i] == " " { i += 1 }
+            guard i < chars.count else { break }
+            let start = i
+            var end = i
+            while i < chars.count {
+                if chars[i] == " " {
+                    var j = i; while j < chars.count, chars[j] == " " { j += 1 }
+                    if j - i >= 2 || j == chars.count { break }
+                    i = j; continue
                 }
+                i += 1; end = i
+            }
+            out.append(SpacedCell(text: String(chars[start..<end]), start: start, end: end))
+        }
+        return out
+    }
+
+    /// A line's cells placed under the header's columns by position, as a reader reads a printed statement: a cell that
+    /// starts under a heading (left-aligned) or ends under it (right-aligned) belongs to it; otherwise the nearest heading.
+    /// A column with nothing under it is empty (the unused debit or credit). nil when two cells fall under one heading.
+    static func aligned(_ cells: [SpacedCell], under header: [SpacedCell]) -> [String]? {
+        var out = [String](repeating: "", count: header.count)
+        var used = Set<Int>()
+        for c in cells {
+            let left = header.firstIndex { c.start >= $0.start - 2 && c.start <= $0.end }
+            let right = header.firstIndex { c.end >= $0.start && c.end <= $0.end + 2 }
+            let centre = Double(c.start + c.end) / 2
+            let nearest = header.indices.min { abs(Double(header[$0].start + header[$0].end) / 2 - centre) < abs(Double(header[$1].start + header[$1].end) / 2 - centre) }
+            guard let col = left ?? right ?? nearest, !used.contains(col) else { return nil }
+            used.insert(col); out[col] = c.text
+        }
+        return out
+    }
+
+    /// A space-set line that is a statement entry: it starts with a day ("2026-03-04", "04/03/2026", "4 Mar 2026").
+    static func startsWithDay(_ s: String) -> Bool {
+        s.range(of: #"^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|^\d{1,2}[ -][A-Za-z]{3,9}[ -]\d{2,4}"#, options: .regularExpression) != nil
+    }
+
+    /// The statement's table: its header (lower-cased) and each data line's cells (nil: a line that does not fit the
+    /// header's columns). Delimited text (pipes, tabs, commas) as before; when no delimited header is found, text whose
+    /// columns are set apart by spaces, where only lines that start with a day are entries (a page's title, footer or
+    /// running heading is not).
+    static func table(_ text: String) -> (header: [String]?, rows: [(line: Int, cells: [String]?)]) {
+        let all = lines(text)
+        var header: [String]? = nil
+        var rows: [(line: Int, cells: [String]?)] = []
+        for (i, raw) in all.enumerated() {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty, let cells = cells(line) else { continue }   // a line with no columns (a title or a footer) is not a row
+            let lower = cells.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            if header == nil { if isHeader(lower) { header = lower }; continue }
+            if cells.allSatisfy({ $0.trimmingCharacters(in: .whitespaces).allSatisfy { "-: ".contains($0) } }) { continue }
+            rows.append((i + 1, cells))
+        }
+        if header != nil { return (header, rows) }
+        var spacedHeader: [SpacedCell]? = nil
+        rows = []
+        for (i, raw) in all.enumerated() {
+            let cells = spacedCells(raw)
+            guard cells.count >= 3 else { continue }
+            if spacedHeader == nil {
+                if isHeader(cells.map { $0.text.lowercased() }) { spacedHeader = cells }
                 continue
             }
-            guard let h = header, cells.count == h.count, !cells.allSatisfy({ $0.allSatisfy { "-: ".contains($0) } }) else { continue }
+            guard let h = spacedHeader, startsWithDay(cells[0].text) else { continue }
+            rows.append((i + 1, aligned(cells, under: h)))
+        }
+        return (spacedHeader?.map { $0.text.lowercased() }, rows)
+    }
+
+    public static func rows(_ text: String) -> [CaseMoneyStatementRow] {
+        let t = table(text)
+        var out: [CaseMoneyStatementRow] = []
+        var n = 0
+        for (_, row) in t.rows {
+            guard let h = t.header, let cells = row, cells.count == h.count else { continue }
             func col(_ names: [String]) -> String? {
                 guard let i = h.firstIndex(where: { c in names.contains { c.contains($0) } }) else { return nil }
                 let v = cells[i]; return v.isEmpty ? nil : v
@@ -1054,22 +1130,9 @@ public nonisolated enum CaseMoneyStatementParser {
     /// S12 (ADAPT-08) — why a statement text cannot be imported whole: no header naming a date and a debit/credit column,
     /// or data lines (by line number) whose number of columns differs from the header. Empty: every line is accounted for.
     public static func problems(_ text: String) -> [String] {
-        var header: [String]? = nil
-        var bad: [Int] = []
-        for (i, raw) in lines(text).enumerated() {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            guard !line.isEmpty else { continue }
-            guard let cells = cells(line) else { continue }   // a line with no columns (a title or a footer) is not a row
-            let lower = cells.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            if header == nil {
-                if lower.contains(where: { $0.contains("date") }) && lower.contains(where: { ["debit", "credit", "withdrawal", "deposit", "withdrawals", "deposits"].contains($0) }) {
-                    header = lower
-                }
-                continue
-            }
-            if cells.allSatisfy({ $0.trimmingCharacters(in: .whitespaces).allSatisfy { "-: ".contains($0) } }) { continue }
-            if cells.count != header?.count { bad.append(i + 1) }
-        }
+        let t = table(text)
+        let header = t.header
+        let bad = t.rows.filter { $0.cells?.count != header?.count }.map(\.line)
         if header == nil { return ["no header row names a date column and a debit or credit column."] }
         return bad.isEmpty ? [] : ["line(s) \(bad.map(String.init).joined(separator: ", ")) do not have the header's \(header?.count ?? 0) columns."]
     }
@@ -1561,6 +1624,18 @@ extension CaseFileRepository {
         let h = sha256.lowercased()
         guard !h.isEmpty else { return nil }
         return try await moneyCaseDocuments(caseID: caseID).first { $0.contentHash == h }
+    }
+
+    /// A11 (owner 2026-12-06) — the text the app read from one case document (its current passages, in order), so a
+    /// statement that came in as a PDF or a scan is imported from what was read, tied to that document. Only a document of
+    /// the case; empty when nothing was read.
+    public func moneyDocumentText(caseID: UUID, document: UUID) async throws -> String {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        guard try await moneyCaseDocuments(caseID: caseID).contains(where: { $0.id == document }) else { return "" }
+        let rows = try await database.query("""
+            SELECT raw_text FROM evidence_blocks WHERE source_version_id = ? AND superseded_by_run IS NULL ORDER BY ordinal ASC;
+            """, [.uuid(document)])
+        return rows.compactMap { $0.string(0) }.joined(separator: "\n")
     }
 
     /// Import a statement file in ONE savepoint: the account (when new), the statement for its period and currency, and

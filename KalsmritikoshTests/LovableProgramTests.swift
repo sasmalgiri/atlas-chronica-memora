@@ -244,4 +244,29 @@ struct LovableProgramTests {
         let wideText = try #require(CaseReportDocumentRenderer.pdfText(widePDF)).replacingOccurrences(of: "\n", with: " ")
         #expect(wideText.contains("Reference: INV-77"))
     }
+
+    @Test("A11: a statement read from a PDF (columns set apart by spaces) is read by position — the blank debit or credit stays blank; a page's title and footer are not rows; a day line that does not fit is named")
+    func statementFromReadText() {
+        let text = """
+        Harbour Bank — Statement of account                         Page 1 of 1
+        Date          Description                     Reference      Debit        Credit
+        2026-03-04    Payment to Northside Roofing    INV-77         1,000.00
+        2026-03-06    Refund from Northside                                        250.00
+        2026-03-09    Payment to Northside Roofing    INV-77         1,000.00
+        Closing figures are shown on the next page    Thank you for banking with us
+        """
+        let rows = CaseMoneyStatementParser.rows(text)
+        #expect(rows.count == 3)
+        #expect(rows.first?.date == "2026-03-04" && rows.first?.debit == "1,000.00" && rows.first?.credit == nil)
+        #expect(rows.first?.description == "Payment to Northside Roofing" && rows.first?.reference == "INV-77")
+        #expect(rows[1].debit == nil && rows[1].credit == "250.00" && rows[1].reference == nil)
+        #expect(CaseMoneyStatementParser.problems(text).isEmpty)
+        // Delimited files read exactly as before (a comma inside an amount is not a column there).
+        let csv = "Date,Description,Debit,Credit\n2026-03-04,Payment,\"1,000.00\",\n"
+        #expect(CaseMoneyStatementParser.rows(csv).first?.debit == "1,000.00")
+        // A day line with two cells under one heading is not guessed: it is named.
+        let crowded = "Date      Description      Debit      Credit\n2026-03-04  A  B  C  D  E\n"
+        #expect(CaseMoneyStatementParser.rows(crowded).isEmpty)
+        #expect(!CaseMoneyStatementParser.problems(crowded).isEmpty)
+    }
 }

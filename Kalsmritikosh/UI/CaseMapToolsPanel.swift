@@ -509,7 +509,14 @@ struct CaseMoneyTool: View {
             HStack {
                 Button("Import bank statement…") { choosingFile = true }
                     .caseMapControlHelp("Import bank statement…")
-                Text("A CSV or tab-separated file whose header names a date column and debit/credit columns.")
+                // A11 (owner 2026-12-06): a statement already in the case (PDF, scan, Word) is imported from the text read.
+                Menu("From a case document…") {
+                    ForEach(documents) { d in Button(d.name) { Task { await prepareImport(from: d) } } }
+                }
+                .fixedSize()
+                .caseMapControlHelp("From a case document…")
+                .disabled(reason: documents.isEmpty ? "The case has no documents yet." : nil, remedy: "Add documents to the case first.")
+                Text("A CSV or tab-separated file, or a statement already in the case, whose header names a date column and debit/credit columns.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             CaseToolStateView(state: state)
@@ -763,6 +770,22 @@ struct CaseMoneyTool: View {
     static func sourceName(_ name: String, locator: String) -> String {
         let l = locator.trimmingCharacters(in: .whitespaces)
         return l.isEmpty ? name : "\(name), \(l)"
+    }
+
+    /// A11 — a statement in the case: its read text goes through the same preview, tied to the document itself.
+    private func prepareImport(from document: CaseMoneyDocument) async {
+        guard let file = appState.caseFiles?.file else { return }
+        guard PurchaseCenter.shared.allowPaidAction("import a statement", importing: true) else { return }
+        do {
+            let text = try await file.moneyDocumentText(caseID: caseID, document: document.id)
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                notice = "Nothing was imported: no text was read from “\(document.name)”."; return
+            }
+            pendingImport = CaseStatementImportDraft(fileName: document.name, text: text, sha256: document.contentHash, document: document)
+        } catch {
+            KalsmritikoshLog.ui.error("Statement document not read: \(error.localizedDescription, privacy: .public)")
+            state = .from(error, doing: "importing a statement")
+        }
     }
 
     private func prepareImport(_ url: URL) async {
