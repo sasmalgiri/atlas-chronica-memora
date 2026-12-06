@@ -29,6 +29,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
     public var roles = 0
     public var exhibits = 0
     public var tasks = 0
+    public var conflicts = 0
     public var skipped: [String] = []
     public var aiNote: String?
 
@@ -42,6 +43,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
         if exhibits > 0 { parts.append("\(exhibits) exhibit\(exhibits == 1 ? "" : "s")") }
         if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
         var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
+        if conflicts > 0 { s += " \(conflicts) possible contradiction\(conflicts == 1 ? "" : "s") wait for your decision in Contradictions." }
         if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
         if roles > 0 { s += " \(roles) role\(roles == 1 ? "" : "s") from the documents added to people." }
         if let aiNote { s += " " + aiNote }
@@ -211,6 +213,42 @@ extension AppState {
                 receipt.skipped.append("exhibit numbers (\(error.localizedDescription))")
             }
         }
+        // 6. The AI's suggested next steps and questions for people (AF3): each a task of the case, never done for you.
+        do {
+            if let record = try await InvestigationCaseRepository(database: db).fetch(caseID: caseID) {
+                let have = Set(try await files.caseTasks(caseID: caseID).map { $0.task.title.lowercased() })
+                let wanted: [(String, ProfessionalTaskType)] = records.compactMap { r in
+                    switch r.kind {
+                    case .task: return (r.text, .action)
+                    case .question: return ("Ask: " + r.text, .followUp)
+                    default: return nil
+                    }
+                }
+                var seen = have
+                for (title, type) in wanted.prefix(Self.autoFillLimit) where !seen.contains(title.lowercased()) {
+                    seen.insert(title.lowercased())
+                    do {
+                        let id = try await files.addTask(caseID: caseID, workspaceID: record.caseHeader.workspaceID, title: String(title.prefix(300)),
+                                                         detail: CaseAutoFillMark.pending + " (suggested by the AI's reading of the case).",
+                                                         type: type, assignee: nil, due: nil, actor: who)
+                        receipt.tasks += 1
+                        await log(.task, id, title)
+                    } catch {
+                        receipt.skipped.append("a task (\(error.localizedDescription))")
+                    }
+                }
+            }
+        } catch {
+            KalsmritikoshLog.app.error("Auto-fill task step failed: \(String(describing: error), privacy: .public)")
+            receipt.skipped.append("tasks (\(error.localizedDescription))")
+        }
+
+        // 7. The case's contradiction check (AF3): what it raises waits in Contradictions for the person's decision.
+        if let desk = investigationContradictionGap {
+            do { receipt.conflicts = try await desk.findContradictions(caseID: caseID).ruleFindings.count } catch {
+                KalsmritikoshLog.app.error("Auto-fill contradiction check failed: \(String(describing: error), privacy: .public)")
+            }
+        }
         updateProcess(activity, done: 4)
 
         do { try await repo.finishRun(runID, summary: receipt.summary) } catch {
@@ -237,7 +275,7 @@ extension AppState {
                     case .money: try await files.file.withdrawMoney(caseID: caseID, id: item.recordID, reason: reason, actor: actor)
                     case .exhibit:
                         if exhibits.contains(where: { $0.id == item.recordID }) { try await files.file.withdrawExhibit(caseID: caseID, id: item.recordID, actor: actor) }
-                    case .task: break   // tasks are withdrawn in the task engine by their own close (not added by this version)
+                    case .task: try await files.setTaskStatus(caseID: caseID, taskID: item.recordID, to: .cancelled, actor: actor)
                     }
                     withdrawn += 1
                 } catch {

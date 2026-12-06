@@ -471,7 +471,7 @@ public nonisolated enum CaseFileDocuments {
             o += "\n## Preservation notices\n" + s.holds.map { "- \($0.custodian): issued \(d($0.issuedAt))" + ($0.acknowledgedAt.map { ", acknowledged \(d($0))" } ?? ", not yet acknowledged") + ($0.releasedAt.map { ", released \(d($0))" } ?? "") }.joined(separator: "\n") + "\n"
         }
         if !s.tasks.isEmpty {
-            o += "\n## Tasks\n" + s.tasks.map { "- [\($0.task.status == .completed ? "x" : " ")] \($0.task.title)" + ($0.deadline.map { " — due \(d($0.value.date))" } ?? "") + ($0.task.owner.map { " — \($0)" } ?? "") }.joined(separator: "\n") + "\n"
+            o += "\n## Tasks\n" + s.tasks.map { "- [\($0.task.status == .completed ? "x" : " ")] \($0.task.title)" + ($0.deadline.map { " — due \(d($0.value.date))" } ?? "") + ($0.task.owner.map { " — \($0)" } ?? "") + (s.autoFilledPending.contains($0.task.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
         }
         if !s.conflicts.isEmpty {
             o += "\n## Conflict-of-interest checks\n" + s.conflicts.map { "- \($0.investigator): \($0.result.rawValue)" + ($0.matched.map { " (matched \($0))" } ?? "") + ($0.note.map { " — \($0)" } ?? "") + " · \(d($0.checkedAt))" }.joined(separator: "\n") + "\n"

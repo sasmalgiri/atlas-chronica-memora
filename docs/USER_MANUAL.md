@@ -468,10 +468,11 @@ Screen: **Cases**.
 
 1. Open the case and press “Auto-fill this case” (in the case's header, or at the top of the map's first tool, “Found in the documents”).
 2. With AI set up, the AI first reads the case's documents (asked once per case, with the documents, provider and estimate shown; it uses AI credits). Without AI, what the app's own rules found is used and the notice says so.
-3. The events found go into the chronology (each quote checked against its document), the people found into People (role “Other”, with the roles the documents give them), the amounts found into Money (with the AI's kinds where it found them). Anything already in the case is not added twice.
-4. Each added item is marked “Auto-filled · quote checked · not reviewed” in the case and in every report, until you accept it: “Accept all”, or “Accept” beside one item.
-5. “Undo this auto-fill” withdraws everything the last run added that you have not accepted; each item stays in the case history with the reason.
-6. “Auto-fill after every new document” runs it by itself whenever documents are added to the case. It is off by default because each AI run uses credits.
+3. The events found go into the chronology (each quote checked against its document), the people found into People (role “Other”, with the roles the documents give them), the amounts found into Money (with the AI's kinds where it found them), and the AI's suggested next steps and questions for people into Tasks. Anything already in the case is not added twice.
+4. It also runs the case's contradiction check; what it raises waits in Contradictions for your decision. In a lawyer's matter (Settings ▸ Your work) each case document also gets an exhibit number with its SHA-256.
+5. Each added item is marked “Auto-filled · quote checked · not reviewed” in the case and in every report, until you accept it: “Accept all”, or “Accept” beside one item.
+6. “Undo this auto-fill” withdraws everything the last run added that you have not accepted; each item stays in the case history with the reason.
+7. “Auto-fill after every new document” runs it by itself whenever documents are added to the case. It is off by default because each AI run uses credits.
 
 Auto-fill never decides a finding, an allegation's outcome, a request's fulfilment or an approval, never sends privileged material, and never deletes anything.
 

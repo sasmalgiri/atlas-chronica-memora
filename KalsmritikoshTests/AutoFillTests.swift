@@ -55,10 +55,14 @@ struct AutoFillTests {
                          quote: "Northside Roofing Ltd USD 1,000", document: object, origin: "picture"),
             CaseAIRecord(kind: .fact, text: "Harbour Supplies paid Northside Roofing USD 1,000", entityType: CaseAIRecord.moneyType, role: "payment",
                          dateText: "2026-03-09", from: "Harbour Supplies Ltd", to: "Northside Roofing Ltd", relation: "USD 1,000",
-                         quote: "On 9 March 2026 Harbour Supplies Ltd paid Northside Roofing Ltd USD 1,000 again for invoice INV-77.", document: object, origin: "picture")])
+                         quote: "On 9 March 2026 Harbour Supplies Ltd paid Northside Roofing Ltd USD 1,000 again for invoice INV-77.", document: object, origin: "picture"),
+            CaseAIRecord(kind: .task, text: "Get the bank's record of both INV-77 payments", origin: "picture"),
+            CaseAIRecord(kind: .question, text: "Who approved the second payment on 9 March?", origin: "picture")])
         // One press.
         let first = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
-        #expect(first.chronology == 2 && first.people == 1 && first.money == 1, "\(first.summary)")
+        #expect(first.chronology == 2 && first.people == 1 && first.money == 1 && first.tasks == 2, "\(first.summary)")
+        let tasks = try await files.caseTasks(caseID: c.id).map(\.task.title)
+        #expect(tasks.contains("Get the bank's record of both INV-77 payments") && tasks.contains("Ask: Who approved the second payment on 9 March?"))
         #expect(first.aiNote?.contains("AI is not set up") == true, "the notice says no new AI reading was made: \(first.summary)")
         let repo = CaseAutoFillRepository(database: db)
         let items = try await repo.items(caseID: c.id)
@@ -88,7 +92,8 @@ struct AutoFillTests {
         let after = try await files.file.journal(caseID: c.id, kind: .chronology)
         let people = try await files.file.people(caseID: c.id)
         let money = try await files.file.moneyLedger(caseID: c.id).records.filter(\.isActive)
-        let left = Set(after.map(\.id) + people.map(\.id) + money.map(\.id))
+        let openTasks = try await files.caseTasks(caseID: c.id).filter { $0.task.status != .cancelled }
+        let left = Set(after.map(\.id) + people.map(\.id) + money.map(\.id) + openTasks.map(\.task.id))
         #expect(left == [kept.recordID], "only the accepted item stays after the undo: \(after.count) entries, \(people.count) people, \(money.count) money")
         await state.shutdown()
     }
