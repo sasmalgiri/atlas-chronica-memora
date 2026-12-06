@@ -26,10 +26,12 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     case aiReview
     // ALCOA ALC-13 (owner 2026-11-24): what the app recorded for this case, per principle, exportable.
     case integrityReport
+    // Make it easy (owner 2026-12-06): the map is the case's front, so what was found in the documents is a tool.
+    case found
     var id: String { rawValue }
     /// Love programme L2 (owner 2026-12-06): the tools most cases need, listed first; the rest stay one click away under
     /// "More tools" (nothing is removed).
-    static let everyday: [CaseMapTool] = [.money, .casePeople, .aiReview, .briefings, .closing]
+    static let everyday: [CaseMapTool] = [.found, .money, .casePeople, .aiReview, .briefings, .closing]
     static var more: [CaseMapTool] { allCases.filter { !everyday.contains($0) } }
     var title: String {
         switch self {
@@ -51,6 +53,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .scopeCheck: return "Scope check"
         case .aiReview: return "Review AI findings"
         case .integrityReport: return "Data integrity report"
+        case .found: return "Found in the documents"
         }
     }
     var symbol: String {
@@ -73,6 +76,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .scopeCheck: return "scope"
         case .aiReview: return "checkmark.rectangle.stack"
         case .integrityReport: return "checkmark.seal"
+        case .found: return "doc.text.magnifyingglass"
         }
     }
     /// What the tool is for, shown as text at the top of the section (HELP-04: critical instructions without hovering).
@@ -96,6 +100,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .aiReview: return "Every finding the AI recorded in this case, with the run, the model asked for and the model that answered. Accept, reject or correct each one; a rejection or correction keeps your reason. Reports can use only accepted findings (final) or all of them (draft)."
         case .integrityReport: return "What the app recorded for this case under each of the twelve principles (ALCOA++ with Secure and Reliable): the audit-chain check, custody and a re-hash of each kept original, AI runs and your decisions, revisions, the access log, time zones, what was not read and why, holds, backups and retention. Built on those principles — it is not a statement of compliance."
         case .enrichment: return "Check the case's people against the sanctions lists already saved on this Mac. Nothing is sent; a list never saved is said, and a name match is a lead to review, never a finding. Registry and court searches are in Online tools."
+        case .found: return "The dates, events and people the app and the AI found in this case's documents, not yet in the case. Add any with one click; each keeps its document and quote. Nothing is added by itself."
         }
     }
     /// The Help topic that explains it in full.
@@ -113,6 +118,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .enrichment: return "task-online-tools"
         case .aiSuggestions, .scopeCheck, .aiReview: return "concept-case-ai-assistant"
         case .integrityReport: return "concept-data-integrity"
+        case .found: return "concept-case-ai-assistant"
         }
     }
 }
@@ -196,6 +202,7 @@ struct CaseMapToolsPanel: View {
         case .scopeCheck: CaseScopeCheckTool(caseID: model.caseID)
         case .aiReview: CaseAIReviewTool(caseID: model.caseID, actor: model.actor)
         case .integrityReport: CaseIntegrityReportTool(caseID: model.caseID, actor: model.actor)
+        case .found: CaseFoundInDocumentsTool(model: model)
         }
     }
 }
@@ -1311,5 +1318,53 @@ struct CaseFoundAmountsSheet: View {
         .padding(16)
         .frame(width: 620, height: 520)
         .accessibilityIdentifier("case.money.foundSheet")
+    }
+}
+
+/// Make it easy (owner 2026-12-06: "let the map be the default") — everything the app and the AI found in the case's
+/// documents, in one place reachable from the map's Case tools: dates, events, people (each one click into the case);
+/// amounts are brought in from the Money tool.
+struct CaseFoundInDocumentsTool: View {
+    @Environment(AppState.self) private var appState
+    let model: CaseFileModel
+
+    var body: some View {
+        let journal = model.snapshot?.journal ?? []
+        let added = Set(journal.filter { $0.kind == .chronology }.compactMap(\.quote))
+        let dates = CaseChronologyTab.documentDates(model.named?.events ?? [], alreadyAdded: added)
+        let have = Set((model.snapshot?.people ?? []).map { $0.name.lowercased() })
+        VStack(alignment: .leading, spacing: 12) {
+            if model.named == nil {
+                CaseToolStateView(state: .empty(what: "The case's documents are still being read for dates and names.", next: "Open the case's sections once; this list fills in."))
+            } else if dates.isEmpty {
+                CaseToolStateView(state: .empty(what: "No new dates were found in the case's documents.", next: "Add documents to the case, or ask the AI below to look for events and people."))
+            }
+            if !dates.isEmpty {
+                Text("Dates found in the documents (\(dates.count))").font(.headline)
+                ForEach(Array(dates.prefix(40).enumerated()), id: \.offset) { _, e in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(CaseChronologyTab.eventDate(e)).font(.callout.monospacedDigit()).frame(width: 120, alignment: .leading)
+                        Text(e.title).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if let ref = e.refs.first, let quote = ref.quote, !quote.isEmpty {
+                            Button("Add to chronology") { add(e, ref: ref, quote: quote) }.buttonStyle(.borderless).controlSize(.small)
+                        }
+                    }
+                }
+            }
+            CaseAIEventSuggestions(model: model, added: added)
+            CaseAIPeopleSuggestions(model: model, have: have.union((model.named?.named ?? []).map { $0.value.lowercased() }))
+            Text("Amounts found in the documents are brought in from Money ▸ “Bring in amounts found in the documents…”.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("case.tools.found")
+    }
+
+    private func add(_ e: StudioCaseEvent, ref: StudioEvidenceRef, quote: String) {
+        let caseID = model.caseID, actor = model.actor
+        model.run(appState) { svc in
+            _ = try await PassageChronology.add(caseID: caseID, objectID: ref.objectID, sourceVersionID: ref.sourceVersionID, quote: quote,
+                                                text: e.title, eventDate: e.date, datePrecision: e.precision, caseFiles: svc, actor: actor)
+        }
     }
 }

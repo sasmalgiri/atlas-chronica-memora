@@ -46,7 +46,7 @@ struct LovableProgramTests {
 
     @Test("L2: a case's tools list five everyday tools first; every other tool stays one click away under More tools")
     func everydayToolsFirst() {
-        #expect(CaseMapTool.everyday == [.money, .casePeople, .aiReview, .briefings, .closing])
+        #expect(CaseMapTool.everyday == [.found, .money, .casePeople, .aiReview, .briefings, .closing])
         #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.allCases), "nothing removed")
         #expect(Set(CaseMapTool.everyday).isDisjoint(with: CaseMapTool.more))
     }
@@ -188,5 +188,40 @@ struct LovableProgramTests {
         #expect(MoreToolsView.listed(all, showAll: true) == all, "nothing removed")
         let palette = Set(PaletteCatalog.entries().map(\.id))
         for d in MoreToolsView.specialist { #expect(palette.contains("go.\(d.rawValue)"), "\(d.rawValue) still in the palette") }
+    }
+
+    @Test("LN29: a privileged mark on one version of a document applies to its later versions; another document is untouched; withdrawing it clears both")
+    func privilegeCarriesAcrossVersions() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ln29-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = try Database(url: dir.appendingPathComponent("db.sqlite"))
+        try await SchemaMigrations.migrate(db)
+        let logical = UUID(), v1 = UUID(), v2 = UUID(), other = UUID()
+        func version(_ id: UUID, logical: UUID, current: Bool) async throws {
+            try await db.exec("INSERT INTO files (id, url, source_type, availability) VALUES (?,?,?,?);",
+                              [.uuid(id), .text("file:///x/\(id.uuidString)"), .text("txt"), .text("available")])
+            try await db.exec("""
+                INSERT INTO source_versions (id, logical_source_id, content_hash, valid_from, is_current, created_at,
+                    filename, detected_type, detection_basis, size_bytes, custody_mode, preservation_status, intake_recorded_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+                """, [.uuid(id), .uuid(logical), .text(String(repeating: "a", count: 64)), .real(100), .integer(current ? 1 : 0), .real(100),
+                      .text("memo.txt"), .text("txt"), .text("magicBytes"), .integer(1), .text("referenced"), .text("referenceRecorded"), .real(100)])
+        }
+        try await version(v1, logical: logical, current: false)
+        try await version(v2, logical: logical, current: true)
+        try await version(other, logical: other, current: true)
+        let repo = SensitiveScopeRepository(database: db)
+        let mark = try await SensitiveScopeMutationService(repository: repo).markPrivileged(sourceVersionID: v1, reason: "Counsel's advice", actor: "Ada", at: Date())
+        func privileged(_ id: UUID) async throws -> Bool {
+            if case .resolved(let l) = try await repo.effectiveLabel(for: SensitiveScopeTarget(kind: .sourceVersion, id: id)) { return l.privileged }
+            return false
+        }
+        let p1 = try await privileged(v1), p2 = try await privileged(v2), po = try await privileged(other)
+        #expect(p1 && p2, "the changed file read again keeps its privilege")
+        #expect(!po)
+        try await SensitiveScopeMutationService(repository: repo).revoke(assignmentID: mark.id, revokedBy: "Ada", reason: "Not privileged after all", at: Date())
+        let after = try await privileged(v2)
+        #expect(!after)
     }
 }
