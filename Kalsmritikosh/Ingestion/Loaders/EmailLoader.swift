@@ -140,9 +140,19 @@ public struct EmailLoader: StreamingIngestor {
         switch type {
         case .pst:
             // W0-1 — one autorelease pool per record (see streamMbox: the loop is one job).
-            for msg in try pstMessageIterator(at: url) {
-                let ko = autoreleasepool { buildKO(fromPSTMessage: msg, source: url) }
-                if let ko, let batch = batcher.add(ko) { try await emit(batch) }
+            // P4 (owner 2026-12-06, torrent): the PST reader stays single-threaded — messages are pulled from it in
+            // groups of 64 — and each group's records are built in parallel (as mbox does), then emitted in order.
+            let width = max(1, await PipelineStages.currentWidth(.parse))
+            let iterator = try pstMessageIterator(at: url)
+            while true {
+                var group: [PSTReader.PSTMessage] = []
+                while group.count < 64, let msg = iterator.next() { group.append(msg) }
+                if group.isEmpty { break }
+                let builder = self
+                let built = Self.parallelMap(count: group.count, width: width) { i -> KnowledgeObject? in
+                    autoreleasepool { builder.buildKO(fromPSTMessage: group[i], source: url) }
+                }
+                for ko in built { if let ko, let batch = batcher.add(ko) { try await emit(batch) } }
             }
             if let rest = batcher.drain() { try await emit(rest) }
             return
