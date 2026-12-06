@@ -15,6 +15,7 @@
 //
 
 import Foundation
+import os
 import CryptoKit
 
 public nonisolated enum AIIncludedRelay {
@@ -161,14 +162,23 @@ public nonisolated enum AIIncludedRelay {
         return root
     }
 
+    /// Make it easy (owner 2026-12-06): whether the relay offers recording transcription (its Google key is set). Read from
+    /// every status and sellable answer; false until the relay says so, so the app never offers what would fail.
+    private static let transcription = OSAllocatedUnfairLock(initialState: false)
+    public static var transcriptionOffered: Bool { transcription.withLock { $0 } }
+    static func noteTranscription(_ root: [String: Any]) { transcription.withLock { $0 = root["transcription"] as? Bool ?? false } }
+
     static func parseStatus(_ response: OutboundHTTPResponse) throws -> Status {
         let root = try object(response)
+        noteTranscription(root)
         guard let r = receipt(from: root["kals"] as? [String: Any]) else { throw RelayError.unreadable }
         return Status(receipt: r, paused: root["paused"] as? Bool ?? false)
     }
 
     static func parseSellable(_ response: OutboundHTTPResponse) throws -> Bool {
-        guard let sellable = try object(response)["sellable"] as? Bool else { throw RelayError.unreadable }
+        let root = try object(response)
+        noteTranscription(root)
+        guard let sellable = root["sellable"] as? Bool else { throw RelayError.unreadable }
         return sellable
     }
 

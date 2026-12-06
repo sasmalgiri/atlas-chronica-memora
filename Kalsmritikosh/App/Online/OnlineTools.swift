@@ -139,7 +139,7 @@ extension AppState {
     nonisolated static func onlineTranscription(_ provider: OnlineCloudProvider) -> @Sendable (URL) async throws -> String? {
         { url in
             let snapshot = OnlineSnapshot.current()
-            guard snapshot.cloudAllowed, snapshot.kind == .included, await provider.isAvailable(),
+            guard snapshot.cloudAllowed, snapshot.kind == .included, AIIncludedRelay.transcriptionOffered, await provider.isAvailable(),
                   let type = OnlineToolDocuments.audioTypes[url.pathExtension.lowercased()] else { return nil }
             let data = try Data(contentsOf: url, options: .mappedIfSafe)
             guard data.count <= OnlineToolDocuments.maxRecordingBytes else {

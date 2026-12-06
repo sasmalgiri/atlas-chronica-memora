@@ -566,7 +566,7 @@ async function payAsYouGo(req: Request, url: URL, tx: SignedTransaction, env: En
   if (!own || own.revoked || own.sub !== sub) return refuse(REFUSALS.noPackAccount());
   if (url.pathname === "/v1/status") {
     const spentA = await d.store.spent(monthKey(d.now()), "anthropic");
-    return json({ active: true, paused: spentA >= stopAt(env, "anthropic"), sellable: sellable(spentA, caps(env).anthropic),
+    return json({ active: true, paused: spentA >= stopAt(env, "anthropic"), sellable: sellable(spentA, caps(env).anthropic), transcription: Boolean(env.GEMINI_API_KEY),
                   kals: await receipt(a, env, d) });
   }
   if (req.method !== "POST") return refuse(REFUSALS.badRequest("method"));
@@ -602,7 +602,7 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   // GET or POST: the app's network helper sends POST only.
   if (url.pathname === "/v1/status") {
     const spentA = await d.store.spent(monthKey(now), "anthropic");
-    return json({ active: true, paused: spentA >= stopAt(env, "anthropic"), sellable: sellable(spentA, caps(env).anthropic),
+    return json({ active: true, paused: spentA >= stopAt(env, "anthropic"), sellable: sellable(spentA, caps(env).anthropic), transcription: Boolean(env.GEMINI_API_KEY),
                   kals: await receipt(a, env, d) });
   }
   if (req.method !== "POST") return refuse(REFUSALS.badRequest("method"));
@@ -617,7 +617,7 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
 /** Whether new buyers may be offered AI plans this month (no subscription needed to ask). */
 export async function publicSellable(env: Env, d: Deps): Promise<Response> {
   const spentA = await d.store.spent(monthKey(d.now()), "anthropic");
-  return json({ sellable: sellable(spentA, caps(env).anthropic) });
+  return json({ sellable: sellable(spentA, caps(env).anthropic), transcription: Boolean(env.GEMINI_API_KEY) });
 }
 
 /** App Store Server Notifications V2 (set this URL in App Store Connect). The notification is only a

@@ -187,7 +187,14 @@ struct OnlineToolsView: View {
 
     private var transcribeTool: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Make it easy (owner 2026-12-06): offered only when the relay says its transcription service is set up.
+            if !AIIncludedRelay.transcriptionOffered {
+                Text("Online transcription is not offered yet. Recordings added to the app are transcribed on this Mac (Apple Speech); nothing is sent.")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("online.transcribe.notOffered")
+            }
             Button("Choose a recording…") { pickRecording = true }
+                .disabled(!AIIncludedRelay.transcriptionOffered)
             Text("Up to 18 MB (m4a, mp3, wav, aac, aiff, flac, ogg, mp4, mov). Sent — shown to you first — through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini; the transcript, with speaker labels and timecodes, is added as a marked document. Speaker labels are guesses, not identifications.")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
