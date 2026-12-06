@@ -46,6 +46,17 @@ shows the same idea in too many places.
 | B12 | One "Needs attention" list (Review, Insights, What Changed, Findings, Assertions) |
 | B13 | One Documents list in Evidence (Sources + Library + Completeness) |
 
+Rules (owner 2026-12-06): **every change works for any case of any type or subject** — fraud, HR, insurance, a
+journalist's story, a family history, a contract dispute. Nothing keys on a case type: money tools appear when the
+documents hold money, dates when they hold dates, people when they name people; words stay neutral ("amounts", "payments
+that repeat", "people named"), never one profession's jargon. Tests use cases of several kinds.
+
+After Track A and B (owner 2026-12-06): **Track C — a thorough automated UI check** (XCUITest on the real app, the work
+planned for the next version, done in this one): first launch, sample case, new case, add documents, ask, chronology,
+money, people, report export, settings, plans — every screen opened, every primary control pressed, no dead end, no
+crash, screenshots kept. **Track D — a thorough release check-up**: full CI green, release gates, legal/privacy
+confirmation on the final commit, docs and listing match the app.
+
 Rules: nothing a person made is lost; every hidden screen stays reachable from More tools or Settings; every move runs the
 suites that pin it.
 
