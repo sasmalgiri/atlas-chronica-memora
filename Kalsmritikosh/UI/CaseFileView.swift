@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import PDFKit
 import os
 
 @MainActor @Observable
@@ -313,26 +314,43 @@ final class CaseFileModel {
     /// Ease fixes B — the case file report as PDF or Word, through the same door: the destination first; then the case is
     /// frozen, revalidated and protected (`prepareReportDocument`), drawn, checked again for protected names at write
     /// (`writeRechecked`), written atomically, read back as that format and recorded. A cancelled panel records nothing.
+    /// L3 (owner 2026-12-06) — the report is prepared and shown first ("Preview before saving"); the person saves it
+    /// from the preview. Preparing records nothing; the write re-checks everything again at release.
     func exportReportDocument(_ app: AppState, format: CaseReportDocumentFormat, name: String,
                               render: @escaping @Sendable (CaseFileSnapshot) -> String) {
         guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(format.fileExtension)"
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
         let caseID = caseID, actor = actor
         busy = true
         Task {
             defer { busy = false }
             do {
                 let pkg = try await outputs.prepareReportDocument(caseID: caseID, format: format, actor: actor, render: render)
-                let receipt = await outputs.writeRechecked(pkg, to: url)
-                outputNotice = receipt.summary + (coverage.map { " Coverage at export: \($0.summaryLine)." } ?? "")
-                error = receipt.status == .written && receipt.recorded ? nil : receipt.summary
+                reportPreview = CaseReportPreview(package: pkg, format: format, name: name)
             } catch {
-                outputNotice = nil
                 report(error)
             }
+        }
+    }
+
+    /// The report being previewed (nil: none).
+    var reportPreview: CaseReportPreview?
+
+    /// Save the previewed report: choose where, then the same re-checked write as before.
+    func saveReportPreview(_ app: AppState) {
+        guard let preview = reportPreview else { return }
+        guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(preview.name.replacingOccurrences(of: "/", with: "-")).\(preview.format.fileExtension)"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }   // still previewing; nothing recorded
+        reportPreview = nil
+        let pkg = preview.package
+        busy = true
+        Task {
+            defer { busy = false }
+            let receipt = await outputs.writeRechecked(pkg, to: url)
+            outputNotice = receipt.summary + (coverage.map { " Coverage at export: \($0.summaryLine)." } ?? "")
+            error = receipt.status == .written && receipt.recorded ? nil : receipt.summary
             await load(app)
         }
     }
@@ -607,6 +625,10 @@ public struct CaseFileView: View {
             MarkPrivilegedSheet(request: request, defaultName: model.actor,
                                 onConfirm: { name, reason in model.markPrivileged(appState, request, name: name, reason: reason) },
                                 onCancel: { model.markingPrivileged = nil })
+        }
+        // L3: the report is previewed before it is saved.
+        .sheet(item: Binding(get: { model.reportPreview }, set: { model.reportPreview = $0 })) { preview in
+            CaseReportPreviewSheet(preview: preview, onSave: { model.saveReportPreview(appState) }, onCancel: { model.reportPreview = nil })
         }
         // R6 (owner 2026-12-06): files and folders dropped on the case are added to it, as "Add documents…" adds them.
         .dropDestination(for: URL.self) { urls, _ in
@@ -2498,4 +2520,61 @@ struct CaseAIEventSuggestions: View {
                                                 dateText: e.dateText, caseFiles: svc, actor: actor)
         }
     }
+}
+
+/// L3 (owner 2026-12-06) — a prepared case report waiting to be looked at before it is saved.
+struct CaseReportPreview: Identifiable {
+    let package: CaseOutputPackage
+    let format: CaseReportDocumentFormat
+    let name: String
+    var id: UUID { package.id }
+}
+
+/// The report as it will be saved: the PDF's own pages, or the Word document's text. Nothing is written or recorded until
+/// "Save…"; the save re-checks the case at that moment.
+struct CaseReportPreviewSheet: View {
+    let preview: CaseReportPreview
+    let onSave: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Preview: \(preview.name).\(preview.format.fileExtension)").font(.headline)
+            Text("This is the report exactly as it will be saved. Nothing is saved or recorded until you choose Save…; the case is checked again at that moment.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Group {
+                if preview.format == .pdf {
+                    CaseReportPDFPreview(data: preview.package.data)
+                } else {
+                    ScrollView {
+                        Text(CaseReportDocumentRenderer.docxText(preview.package.data) ?? preview.package.text)
+                            .font(.callout).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    }
+                    .background(.background)
+                }
+            }
+            .frame(minWidth: 620, minHeight: 560)
+            .accessibilityLabel("Report preview")
+            HStack {
+                Spacer()
+                Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+                Button("Save…", action: onSave).keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("caseFile.reportPreview.save")
+            }
+        }
+        .padding(16)
+    }
+}
+
+/// The PDF's pages, scrolled, as PDFKit draws them.
+struct CaseReportPDFPreview: NSViewRepresentable {
+    let data: Data
+    func makeNSView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.document = PDFDocument(data: data)
+        return view
+    }
+    func updateNSView(_ view: PDFView, context: Context) {}   // one sheet shows one prepared report
 }
