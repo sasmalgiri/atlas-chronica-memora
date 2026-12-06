@@ -462,7 +462,7 @@ public nonisolated enum CaseFileDocuments {
         }
         let current = s.exhibits.filter { $0.withdrawnAt == nil }
         if !current.isEmpty {
-            o += "\n## Exhibits\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") }.joined(separator: "\n") + "\n"
+            o += "\n## Exhibits\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") + (s.autoFilledPending.contains($0.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
         }
         // Love programme L3 (2026-12-06): the investigator's declaration closes the report; the working file follows it.
         o += declaration(by: by, at: at)

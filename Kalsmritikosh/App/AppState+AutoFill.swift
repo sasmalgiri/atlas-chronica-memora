@@ -191,6 +191,26 @@ extension AppState {
             receipt.skipped.append("money (\(error.localizedDescription))")
         }
         receipt.classified = await applyAIMoneyClassifications(caseID: caseID)
+
+        // 5. The persona's own step (owner 2026-12-06): a lawyer's case documents get exhibit numbers, each with its SHA-256.
+        if WorkProfile.persona(forCase: caseID)?.autoFillNumbersExhibits == true {
+            do {
+                let held = try await files.file.exhibits(caseID: caseID, includeWithdrawn: true)
+                let numbered = Set(held.filter { $0.withdrawnAt == nil }.compactMap { $0.sourceRef?.uppercased() })
+                for d in try await files.file.moneyCaseDocuments(caseID: caseID) where !numbered.contains(d.id.uuidString.uppercased()) {
+                    let number = try await files.file.addExhibit(caseID: caseID, number: nil, description: d.name, sourceRef: d.id.uuidString,
+                                                                 sha256: d.contentHash.isEmpty ? nil : d.contentHash, collectedBy: nil, collectedAt: nil,
+                                                                 collectedWhere: nil, actor: who)
+                    if let e = try await files.file.exhibits(caseID: caseID).first(where: { $0.number == number }) {
+                        receipt.exhibits += 1
+                        await log(.exhibit, e.id, "\(number) \(d.name)")
+                    }
+                }
+            } catch {
+                KalsmritikoshLog.app.error("Auto-fill exhibit step failed: \(String(describing: error), privacy: .public)")
+                receipt.skipped.append("exhibit numbers (\(error.localizedDescription))")
+            }
+        }
         updateProcess(activity, done: 4)
 
         do { try await repo.finishRun(runID, summary: receipt.summary) } catch {

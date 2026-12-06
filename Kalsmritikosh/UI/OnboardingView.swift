@@ -29,7 +29,8 @@ public struct OnboardingView: View {
     @AppStorage("kalsmritikosh.fromDevonthink") private var fromDevonthink = false
     @AppStorage("kalsmritikosh.standalone") private var standalone = false
     /// D1 — what the person is investigating, and the name of their first case.
-    @State private var investigationKindID: String = ""
+    @State private var investigationKindID: String = WorkProfile.subject() ?? ""
+    @State private var workPersona: WorkPersona? = WorkProfile.persona()
     @State private var firstCaseTitle: String = ""
 
     enum Step: Int { case welcome, persona, hardware, folder, scope, done }
@@ -181,44 +182,23 @@ public struct OnboardingView: View {
     /// answers themselves never depend on it.
     private var personaStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("What are you investigating?").font(.headline)
-            Text("Pick the closest — it opens the right tools and, if you name it, your first case. You can change it any time; answers and evidence are the same for everyone. The judgement stays yours: the app documents the investigation, it does not decide it.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // Owner 2026-12-06: the one persona and subject chooser (WorkProfile) — the same one as Settings ▸ Your work.
             ScrollView {
-                VStack(spacing: 8) {
-                    ForEach(InvestigationKindChoice.all) { k in
-                        Button {
-                            investigationKindID = k.id
-                            personaID = k.guidePersona
-                            ModulePreset.apply(persona: k.guidePersona)   // switches ON this role's tools; never off
-                        } label: {
-                            HStack(spacing: 10) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(k.title).font(.callout.weight(.semibold))
-                                    Text(k.detail).font(.caption).foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer(minLength: 0)
-                                if k.id == investigationKindID {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
-                                }
-                            }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(k.id == investigationKindID ? Color.accentColor.opacity(0.5) : Color.primary.opacity(0.08), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(k.title). \(k.detail)")
-                        .accessibilityAddTraits(k.id == investigationKindID ? .isSelected : [])
+                WorkProfilePicker(persona: Binding(get: { workPersona }, set: { p in
+                    workPersona = p
+                    if let p {
+                        WorkProfile.choose(persona: p, subject: investigationKindID.isEmpty ? p.defaultSubject : investigationKindID)
+                        personaID = p.sidebarFocus
+                        ModulePreset.apply(persona: p.sidebarFocus)   // switches ON this role's tools; never off
                     }
-                }
+                }), subject: Binding(get: { investigationKindID }, set: { id in
+                    investigationKindID = id
+                    if let p = workPersona { WorkProfile.choose(persona: p, subject: id) }
+                }), compact: true)
+                Text("The judgement stays yours: the app documents the investigation, it does not decide it. Answers and evidence are the same for everyone.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxHeight: 260)
+            .frame(maxHeight: 300)
             if !investigationKindID.isEmpty {
                 TextField("Name your first case (optional) — e.g. \u{201C}Acme expense complaint\u{201D}", text: $firstCaseTitle)
                     .textFieldStyle(.roundedBorder)
@@ -453,7 +433,7 @@ public struct OnboardingView: View {
             Button(step == .done ? "Finish" : "Continue") {
                 if step == .done {
                     // D1 — open the first case for the persona chosen, when the person named it.
-                    if let kind = InvestigationKindChoice.all.first(where: { $0.id == investigationKindID }),
+                    if let kind = InvestigationKindChoice.choice(subject: investigationKindID, persona: workPersona),
                        !firstCaseTitle.trimmingCharacters(in: .whitespaces).isEmpty {
                         let title = firstCaseTitle
                         Task { await appState.createStarterCase(title: title, kind: kind) }

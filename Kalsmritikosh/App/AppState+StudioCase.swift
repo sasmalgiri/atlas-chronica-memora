@@ -117,6 +117,17 @@ public struct InvestigationKindChoice: Identifiable, Hashable, Sendable {
     ]
 }
 
+extension InvestigationKindChoice {
+    /// Owner 2026-12-06 — the first case for the chosen subject, opened under the chosen persona's profession (the subject's
+    /// usual profession when no persona is chosen).
+    public static func choice(subject: String, persona: WorkPersona?) -> InvestigationKindChoice? {
+        guard let base = all.first(where: { $0.id == subject }) else { return nil }
+        guard let persona else { return base }
+        return InvestigationKindChoice(id: base.id, title: base.title, detail: base.detail, guidePersona: persona.sidebarFocus,
+                                       applicationID: persona.applicationID)
+    }
+}
+
 extension AppState {
     /// The key the persona jobs screen reads to open with the persona onboarding chose.
     public static let investigationPersonaKey = "kalsmritikosh.investigationPersona"
@@ -142,6 +153,7 @@ extension AppState {
                 workspaceID: ws.id, title: trimmed, actor: InvestigatorProfile.name, at: Date()))
             UserDefaults.standard.set(kind.applicationID.rawValue, forKey: Self.investigationPersonaKey)
             // The case file: owner, the investigation-type template (plan, tasks, starter allegations), triage.
+            if let caseID = out.producedID { await MainActor.run { PersonaJobsModel.rememberPersona(kind.applicationID, for: caseID) } }
             if let caseID = out.producedID, let files = caseFiles {
                 let actor = InvestigatorProfile.name
                 if let template = CaseTemplate.template(id: kind.id) {

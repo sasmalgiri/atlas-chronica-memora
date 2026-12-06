@@ -719,11 +719,10 @@ public struct RootView: View {
             OnboardingView()
                 .environment(appState)
         }
+        // Owner 2026-12-06: one persona chooser and one subject chooser (WorkProfile) replace the five-way focus pick; the
+        // focus setting the sidebar reads is written by the choice.
         .sheet(isPresented: $showPersonaPicker) {
-            PersonaPickerView(current: personaID) { picked in
-                personaID = picked
-                showPersonaPicker = false
-            }
+            WorkProfileSheet { showPersonaPicker = false }
         }
         .task {
             if !onboardingShown && appState.bookmarks.roots.isEmpty && !SampleArchiveMode.isActive {
@@ -1804,65 +1803,6 @@ private struct CommandPaletteView: View {
 }
 
 // MARK: - Persona picker (first-run "choose your focus")
-
-/// First-run / change-focus sheet. Picking a persona tailors the sidebar's
-/// "For you" section to that role's key screens (reuses GuideContent.personas —
-/// one shared engine, per-persona lens; not five separate apps).
-private struct PersonaPickerView: View {
-    let current: String
-    let onPick: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("What do you want to do?")
-                    .font(Theme.display(22, .bold))
-                    .foregroundStyle(Theme.brandGradient())
-                Text("Pick the focus that fits your work. It tailors the sidebar to the screens you'll use most — you can change it any time, and everything else stays one click away.")
-                    .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ScrollView {
-                VStack(spacing: 10) {
-                    ForEach(GuideContent.personas) { p in
-                        Button {
-                            onPick(p.id)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Text(p.emoji).scaledFont(26)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(p.title).font(.headline)
-                                    Text(p.tagline).font(.caption).foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer(minLength: 0)
-                                if p.id == current {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.brand)
-                                }
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(p.id == current ? Theme.brand.opacity(0.4) : Color.primary.opacity(0.08), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            HStack {
-                Spacer()
-                Button("Skip for now") { dismiss() }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(24)
-        .frame(width: 520, height: 560)
-    }
-}
 
 /// §1.1 — the persistent strip shown while the app runs on the sample ledger.
 struct SampleArchiveBanner: View {

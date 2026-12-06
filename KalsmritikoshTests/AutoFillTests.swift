@@ -103,4 +103,88 @@ struct AutoFillTests {
         AppState.setAutoFillOnNewDocuments(false, caseID: a, defaults: d)
         #expect(!AppState.autoFillsOnNewDocuments(caseID: a, defaults: d))
     }
+
+    @Test("A lawyer's matter: auto-fill also numbers each case document as an exhibit with its SHA-256, marked not reviewed; undo withdraws them", .timeLimit(.minutes(10)))
+    func lawyerNumbersExhibits() async throws {
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("autofill-law-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let state = await AppState(bookmarks: BookmarkStore(ephemeral: true))
+        await state.boot(databaseURL: temp.appendingPathComponent("law.sqlite"))
+        guard case .ready = await state.phase, let ingest = await state.ingest, let db = await state.database,
+              let sources = await state.workspaceSourceCoordinator, let cases = await state.investigationCases,
+              let intake = await state.investigationWorkspaceIntake, let files = await state.caseFiles else {
+            Issue.record("AppState did not boot"); await state.shutdown(); return
+        }
+        let doc = temp.appendingPathComponent("engagement-letter.txt")
+        try "Engagement letter dated 2 February 2026 between Harbour Supplies Ltd and Wells & Co.".write(to: doc, atomically: true, encoding: .utf8)
+        let file = try await ingest.ingest(fileAt: doc).fileRecord.id
+        let now = Date(), ws = UUID()
+        try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
+                          [.uuid(ws), .text("Matter"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
+        try await sources.addSources([file], to: ws, at: now)
+        let c = try await cases.createCase(workspaceID: ws, title: "Harbour v Wells", actor: "Ada", at: now)
+        _ = try await intake.includeWorkspaceSources(caseID: c.id, actor: "Ada", at: now)
+        await MainActor.run { PersonaJobsModel.rememberPersona(WorkPersona.lawyer.applicationID, for: c.id) }
+        defer {
+            var map = AppDefaults.store.dictionary(forKey: "kalsmritikosh.matterPersona") as? [String: String] ?? [:]
+            map[c.id.uuidString] = nil
+            AppDefaults.store.set(map, forKey: "kalsmritikosh.matterPersona")
+        }
+        let r = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
+        #expect(r.exhibits == 1, "\(r.summary)")
+        let exhibits = try await files.file.exhibits(caseID: c.id)
+        #expect(exhibits.count == 1 && exhibits.first?.description == "engagement-letter.txt" && exhibits.first?.sha256?.count == 64)
+        let snapshot = try #require(try await files.snapshot(caseID: c.id, custody: []))
+        #expect(CaseFileDocuments.caseFileReport(snapshot, by: "Ada").contains("EX-001: engagement-letter.txt"))
+        #expect(try await state.autoFillCase(caseID: c.id, actor: "Ada").get().exhibits == 0, "a numbered document is not numbered twice")
+        _ = try await state.undoAutoFill(caseID: c.id, runID: try #require(r.runID), actor: "Ada").get()
+        #expect(try await files.file.exhibits(caseID: c.id).isEmpty)
+        await state.shutdown()
+    }
+}
+
+@Suite("Your work: one persona and one subject")
+struct WorkProfileTests {
+    private func defaults() -> UserDefaults { UserDefaults(suiteName: "workprofile-\(UUID().uuidString)") ?? .standard }
+
+    @Test("An earlier choice is kept: the profession, else the sidebar focus, becomes the persona; nothing chosen is nil")
+    func olderSettingsMapAcross() {
+        let d = defaults()
+        #expect(WorkProfile.persona(d) == nil && WorkProfile.subject(d) == nil)
+        d.set("legal", forKey: "kalsmritikosh.persona")
+        #expect(WorkProfile.persona(d) == .lawyer && WorkProfile.subject(d) == "litigation")
+        d.set(SIUPersonaPackage.applicationID.rawValue, forKey: "kalsmritikosh.investigationPersona")
+        #expect(WorkProfile.persona(d) == .siu, "the profession wins over the broader focus")
+    }
+
+    @Test("Choosing writes the persona and subject and the older settings every screen reads")
+    func chooseWritesEverything() {
+        let d = defaults()
+        WorkProfile.choose(persona: .forensicAccountant, subject: "financial", d)
+        #expect(WorkProfile.persona(d) == .forensicAccountant && WorkProfile.subject(d) == "financial")
+        #expect(d.string(forKey: "kalsmritikosh.persona") == "investigation")
+        #expect(d.string(forKey: "kalsmritikosh.investigationPersona") == ForensicAccountantPersonaPackage.applicationID.rawValue)
+        #expect(d.string(forKey: "kalsmritikosh.jobs.lastPersona") == ForensicAccountantPersonaPackage.applicationID.rawValue)
+        WorkProfile.choose(persona: .journalist, subject: "no-such-subject", d)
+        #expect(WorkProfile.subject(d) == "story", "an unknown subject falls back to the persona's usual one")
+    }
+
+    @Test("Every persona has its profession, words, outputs, a real default subject and its own everyday tools; nothing is removed")
+    func everyPersonaHasAPath() {
+        #expect(CaseTemplate.all.count == 11)
+        for p in WorkPersona.allCases {
+            #expect(WorkPersona(applicationID: p.applicationID) == p)
+            #expect(CaseTemplate.template(id: p.defaultSubject) != nil, "\(p)")
+            #expect(!p.caseWord.isEmpty && !p.outputs.isEmpty && p.everyday.count > 30)
+            let tools = CaseMapTool.everyday(for: p)
+            #expect(tools.first == .found, "auto-fill is first for every persona")
+            #expect(Set(tools + CaseMapTool.more(for: p)) == Set(CaseMapTool.allCases) && Set(tools).isDisjoint(with: CaseMapTool.more(for: p)))
+        }
+        #expect(CaseMapTool.everyday(for: .lawyer).contains(.history) && CaseMapTool.everyday(for: .forensicAccountant).contains(.money))
+        #expect(WorkProfile.offered(contentCreator: false).count == 9 && WorkProfile.offered(contentCreator: true).count == 10)
+        // The first case opens under the chosen persona's profession for the chosen subject.
+        let k = InvestigationKindChoice.choice(subject: "financial", persona: .lawyer)
+        #expect(k?.applicationID == LawyerPersonaPackage.applicationID && k?.id == "financial" && k?.guidePersona == "legal")
+    }
 }

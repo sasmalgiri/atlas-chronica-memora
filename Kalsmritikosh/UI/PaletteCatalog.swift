@@ -46,6 +46,8 @@ public enum SettingsAnchor: String, CaseIterable, Sendable {
     case subscription
     /// ALCOA ALC-20 — the retention register (per class of record; legal hold overrides).
     case retention
+    /// Owner 2026-12-06 — the persona and subject (WorkProfile).
+    case yourWork
 }
 
 public extension Notification.Name {
@@ -130,6 +132,9 @@ public enum PaletteCatalog {
             PaletteEntry(id: "set.helpFeedback", title: "Help & feedback",
                          subtitle: "Settings — report a problem, send an idea", icon: "envelope",
                          keywords: ["support", "contact", "bug", "problem"], target: .settingsAnchor(.helpFeedback)),
+            PaletteEntry(id: "set.yourWork", title: "Your work — persona and subject",
+                         subtitle: "Settings — your profession and what your cases are usually about: tools first, your words, how a new case starts", icon: "person.crop.rectangle",
+                         keywords: ["persona", "profession", "role", "subject", "lawyer", "journalist", "investigator", "researcher", "focus", "my work"], target: .settingsAnchor(.yourWork)),
             PaletteEntry(id: "set.online", title: "Online — AI plan or own key, Private or Online",
                          subtitle: "Settings — turn Online on, choose an AI plan or save your Anthropic key, see what was sent", icon: "network",
                          keywords: ["online", "ai", "key", "anthropic", "claude", "private", "connection", "credits"], target: .settingsAnchor(.online)),

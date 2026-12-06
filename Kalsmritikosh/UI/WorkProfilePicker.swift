@@ -1,0 +1,106 @@
+//
+//  WorkProfilePicker.swift
+//  Kalsmritikosh
+//
+//  Owner 2026-12-06 — the one persona chooser and the one subject chooser (WorkProfile), used in the introduction, the first
+//  launch, and Settings ▸ Your work. Choosing a persona picks its usual subject; either can be changed. The choice tailors
+//  which tools come first and what a new case starts with; answers and evidence are the same for everyone.
+//
+
+import SwiftUI
+
+struct WorkProfilePicker: View {
+    @Binding var persona: WorkPersona?
+    @Binding var subject: String
+    var compact = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Your work").font(.headline)
+            Text("Pick the closest. It puts the tools you use every day first, uses your words, and sets up each new case the way you work. You can change it any time in Settings ▸ Your work.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: compact ? 220 : 260), spacing: 8)], alignment: .leading, spacing: 8) {
+                ForEach(WorkProfile.offered(contentCreator: ProductModuleFlags.isEnabled(.contentCreatorPersona))) { p in
+                    Button {
+                        persona = p
+                        subject = p.defaultSubject
+                    } label: {
+                        card(title: p.title, detail: p.everyday, chosen: persona == p)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("workProfile.persona.\(p.rawValue)")
+                }
+            }
+            Text("What it is about").font(.headline).padding(.top, 4)
+            Picker("What it is about", selection: $subject) {
+                ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+            }
+            .labelsHidden()
+            .accessibilityIdentifier("workProfile.subject")
+            if let p = persona {
+                Text("Your \(p.caseWord)s start with \(CaseTemplate.template(id: subject)?.title.lowercased() ?? "an empty plan")'s plan and tasks. You usually hand over: \(p.outputs.joined(separator: ", ")).")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func card(title: String, detail: String, chosen: Bool) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.callout.weight(.semibold))
+                Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            if chosen { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .stroke(chosen ? Color.accentColor.opacity(0.5) : Color.primary.opacity(0.08), lineWidth: 1))
+    }
+}
+
+/// The first-launch sheet and Settings ▸ Your work: the picker with a Save.
+struct WorkProfileSheet: View {
+    let onDone: () -> Void
+    @State private var persona: WorkPersona? = WorkProfile.persona()
+    @State private var subject: String = WorkProfile.subject() ?? "internal"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ScrollView { WorkProfilePicker(persona: $persona, subject: $subject).padding(.trailing, 6) }
+            HStack {
+                Spacer()
+                Button("Later") { onDone() }.keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    if let persona { WorkProfile.choose(persona: persona, subject: subject); ModulePreset.apply(persona: persona.sidebarFocus) }
+                    onDone()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(persona == nil)
+                .accessibilityIdentifier("workProfile.save")
+            }
+        }
+        .padding(18)
+        .frame(minWidth: 620, idealWidth: 700, minHeight: 520)
+    }
+}
+
+/// Settings ▸ Your work: the same chooser, saved as it changes.
+struct YourWorkSection: View {
+    @State private var persona: WorkPersona? = WorkProfile.persona()
+    @State private var subject: String = WorkProfile.subject() ?? "internal"
+
+    var body: some View {
+        WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
+            .onChange(of: persona) { _, p in save(p) }
+            .onChange(of: subject) { _, _ in save(persona) }
+    }
+
+    private func save(_ p: WorkPersona?) {
+        guard let p else { return }
+        WorkProfile.choose(persona: p, subject: subject)
+        ModulePreset.apply(persona: p.sidebarFocus)   // switches ON this role's tools; never off
+    }
+}

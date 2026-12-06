@@ -264,7 +264,8 @@ struct NewCaseSheet: View {
     @State private var title = ""
     @State private var workspaces: [Workspace] = []
     @State private var workspaceID: UUID?
-    @State private var templateID = ""
+    /// Owner 2026-12-06: a new case starts with the person's subject (WorkProfile); any other can be chosen.
+    @State private var templateID = WorkProfile.subject() ?? ""
     @State private var bringDocuments = true
     @State private var team = false
     @State private var intake = CaseIntake(receivedAt: Date(), channel: .email)
@@ -300,7 +301,7 @@ struct NewCaseSheet: View {
                     }
                     if profession == nil, workspaceID != nil { Toggle("Bring the workspace's documents into the case", isOn: $bringDocuments) }
                     if profession == nil {
-                        Picker("Kind of investigation (optional)", selection: $templateID) {
+                        Picker("What it is about (optional)", selection: $templateID) {
                             Text("None — start empty").tag("")
                             ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
                         }
@@ -396,6 +397,8 @@ struct NewCaseSheet: View {
                 try await svc.applyTemplate(t, caseID: c.id, workspaceID: wsID, actor: actor, at: now)
             }
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage
+            // The case works under the person's persona (its tools first, its words, its auto-fill steps).
+            if let persona = WorkProfile.persona() { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
             await CaseReminders.schedule(svc: svc, caseID: c.id, caseTitle: c.title)
             if team { CaseMapWorkspaceMemoryHint.openTools(.people, caseID: c.id) }
             done(c.id)

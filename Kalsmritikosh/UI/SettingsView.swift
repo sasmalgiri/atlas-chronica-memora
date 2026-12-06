@@ -172,6 +172,8 @@ public struct SettingsView: View {
                     settingsGroup("Local model setup", "cpu", anchor: .localModelSetup) { ollamaSetupSection(setup) }
                 }
                 #endif
+                // Owner 2026-12-06: the persona and subject (one chooser for both; the older focus settings follow it).
+                settingsGroup("Your work", "person.crop.rectangle", anchor: .yourWork) { YourWorkSection() }
                 settingsGroup("Answering & modes", "slider.horizontal.3", anchor: .answeringModes) { systemModeSection }
                 // Love programme L1 (2026-12-06): "Settings ▸ Online" is a real group (the help and the app's own hints
                 // name it): the Private / Online choice, the AI plan or own key, and the usage.
@@ -1799,6 +1801,7 @@ public struct SettingsView: View {
         case .localModelSetup:       return "Local model setup"
         case .answeringModes:        return "Answering & modes"
         case .online:                return "Online"
+        case .yourWork:              return "Your work"
         case .modules:               return "Modules"
         case .privacy:               return "Privacy"
         case .backgroundMaintenance: return "Background maintenance"

@@ -33,6 +33,22 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     /// "More tools" (nothing is removed).
     static let everyday: [CaseMapTool] = [.found, .money, .casePeople, .aiReview, .briefings, .closing]
     static var more: [CaseMapTool] { allCases.filter { !everyday.contains($0) } }
+
+    /// Owner 2026-12-06 — each persona's own everyday tools, in the order they use them ("Found in the documents" first for
+    /// all: it holds Auto-fill). Every other tool stays under More tools; nothing is removed.
+    static func everyday(for persona: WorkPersona?) -> [CaseMapTool] {
+        switch persona {
+        case .lawyer?: return [.found, .casePeople, .aiReview, .history, .briefings, .closing]
+        case .journalist?: return [.found, .casePeople, .aiReview, .enrichment, .briefings, .history]
+        case .researcher?, .contentCreator?: return [.found, .aiReview, .patterns, .history, .briefings, .studyDeeper]
+        case .siu?: return [.found, .money, .casePeople, .aiReview, .enrichment, .closing]
+        case .forensicAccountant?: return [.found, .money, .patterns, .aiReview, .briefings, .closing]
+        case .compliance?: return [.found, .casePeople, .people, .aiReview, .briefings, .closing]
+        case .genealogist?: return [.found, .casePeople, .patterns, .history, .aiReview, .briefings]
+        case .investigator?, .individual?, nil: return everyday
+        }
+    }
+    static func more(for persona: WorkPersona?) -> [CaseMapTool] { allCases.filter { !everyday(for: persona).contains($0) } }
     var title: String {
         switch self {
         case .automation: return "Automation"
@@ -153,12 +169,14 @@ struct CaseMapToolsPanel: View {
             GeometryReader { geo in
                 HStack(spacing: 0) {
                     List(selection: Binding(get: { Optional(tool) }, set: { if let t = $0 { tool = t } })) {
-                        Section("Everyday") {
-                            ForEach(CaseMapTool.everyday) { t in toolRow(t) }
+                        // Owner 2026-12-06: the everyday tools of the persona this case works under.
+                        let persona = WorkProfile.persona(forCase: model.caseID)
+                        Section(persona.map { "Your everyday \($0.caseWord) tools" } ?? "Everyday") {
+                            ForEach(CaseMapTool.everyday(for: persona)) { t in toolRow(t) }
                         }
-                        Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday.contains(tool) },
+                        Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday(for: persona).contains(tool) },
                                                                   set: { showMore = $0 })) {
-                            ForEach(CaseMapTool.more) { t in toolRow(t) }
+                            ForEach(CaseMapTool.more(for: persona)) { t in toolRow(t) }
                         }
                     }
                     .frame(width: 210)

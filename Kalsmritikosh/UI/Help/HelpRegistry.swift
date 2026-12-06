@@ -665,6 +665,19 @@ public nonisolated enum HelpRegistry {
                        "solo", "parent", "rollup", "exception", "reopen", "automation", "policy", "manual", "suggestions", "execute", "outbox", "budget",
                        "retry", "cancel", "recipient", "disclosure", "undo", "compensation"]),
         HelpTopic(
+            id: "task-your-work", kind: .task, title: "Your work: choose your persona and what your cases are about",
+            summary: "One choice of persona (your profession) and one of subject (what a case is about) sets the app to the way you work: your own word for a case, your everyday tools first, your usual outputs, and how each new case starts.",
+            steps: [
+                "Open Settings ▸ Your work (or the introduction's first step, or the persona label at the top of the sidebar).",
+                "Pick the persona closest to your work — investigator, lawyer, journalist, researcher, insurance investigator, forensic accountant, compliance or HR, genealogist, or someone sorting out their own matter. It picks its usual subject; choose another under “What it is about” if your cases are different.",
+                "A new case then starts with that subject's plan, tasks with due dates and starter issues (you can choose another subject in New case…), and works under your persona: its everyday tools are listed first in Case tools, and “Auto-fill this case” does that persona's own steps too (a lawyer's case documents get exhibit numbers).",
+                "Change it any time; cases already opened keep the persona they were opened under. Answers and evidence are the same for every persona."
+            ],
+            notes: ["Your earlier choice of focus or profession is kept: the app reads it the first time and carries it over."],
+            controls: ["Your work", "What it is about"],
+            destination: .cases,
+            keywords: ["persona", "profession", "role", "subject", "lawyer", "journalist", "investigator", "researcher", "accountant", "genealogist", "compliance", "your work", "focus"]),
+        HelpTopic(
             id: "task-case-auto-fill", kind: .task, title: "Auto-fill a case: everything found in its documents, in one step",
             summary: "“Auto-fill this case” puts what the app and the AI found in the case's documents where it belongs — the chronology, People and Money — so nothing has to be added one click at a time. Every item it adds is marked until you accept it, and a run can be undone.",
             steps: [
