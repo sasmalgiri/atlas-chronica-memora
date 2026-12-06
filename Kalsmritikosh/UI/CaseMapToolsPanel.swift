@@ -480,9 +480,19 @@ struct CaseMoneyTool: View {
     /// Case plan 2026-11-16 (MONEY-13): a look-alike pair the person is deciding (one payment or two), with the choice.
     @State private var deciding: CaseMoneyIdentityChoice?
     @State private var notice: String?
+    /// Make it easy A2: the amounts found in the case documents, offered to bring in (nil = sheet closed).
+    @State private var found: [CaseFoundAmount]?
+    @State private var finding = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // Make it easy A2 (owner 2026-12-06): what the app already read in the documents comes in with one step.
+            HStack {
+                Button("Bring in amounts found in the documents…") { Task { await findAmounts() } }
+                    .caseMapControlHelp("Bring in amounts found in the documents…")
+                    .disabled(reason: finding ? "Looking through the case documents…" : nil, remedy: "Wait a moment.")
+                if finding { ProgressView().controlSize(.small) }
+            }
             Text("Record one amount").font(.headline)
             entryForm
             Button("Record money…") { Task { await record() } }
@@ -506,6 +516,12 @@ struct CaseMoneyTool: View {
             CaseStatementImportSheet(caseID: caseID, actor: actor, draft: draft, accounts: ledger?.accounts.filter(\.isActive) ?? []) { receipt in
                 pendingImport = nil
                 if let receipt { notice = receipt.summary; Task { await load() } }
+            }
+        }
+        .sheet(isPresented: Binding(get: { found != nil }, set: { if !$0 { found = nil } })) {
+            CaseFoundAmountsSheet(found: found ?? []) { chosen in
+                found = nil
+                if !chosen.isEmpty { Task { await bringIn(chosen) } }
             }
         }
         .sheet(item: $deciding) { choice in
@@ -566,6 +582,53 @@ struct CaseMoneyTool: View {
         k == .unclassified ? "Not yet classified (counts in no figure)" : k.label
     }
 
+    /// Make it easy A3: the same amount to the same payee, or under the same reference, on different days — for any case.
+    @ViewBuilder private func repeats(_ l: CaseMoneyLedger) -> some View {
+        let groups = CaseFoundAmounts.repeats(l.records)
+        if !groups.isEmpty {
+            Text("Amounts that repeat (\(groups.count))").font(.headline)
+            Text("The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            ForEach(groups) { g in
+                DisclosureGroup {
+                    ForEach(g.records, id: \.self) { id in
+                        if let r = l.record(id) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
+                                Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                        }
+                    }
+                } label: {
+                    Text("\(g.amountText) — \(g.records.count) times, \(g.basis)" + (g.days.isEmpty ? "" : " (\(g.days.joined(separator: ", ")))"))
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityIdentifier("case.money.repeat")
+            }
+        }
+    }
+
+    private func findAmounts() async {
+        guard let l = ledger else { return }
+        finding = true; defer { finding = false }
+        let offered = await appState.caseFoundAmounts(caseID: caseID, existing: l.records)
+        if offered.isEmpty { notice = "No new amounts were found in the case documents (amounts already recorded are not offered again)." }
+        else { found = offered }
+    }
+
+    private func bringIn(_ chosen: [CaseFoundAmount]) async {
+        guard let file = appState.caseFiles?.file else { return }
+        guard PurchaseCenter.shared.allowPaidAction("record money") else { return }
+        var added = 0, refused: [String] = []
+        for f in chosen {
+            do { _ = try await file.recordMoney(caseID: caseID, f.input, actor: actor); added += 1 }
+            catch { refused.append("\(f.amountText): \(error.localizedDescription)") }
+        }
+        notice = "Brought in \(added) amount\(added == 1 ? "" : "s"), unclassified — choose each one's kind to count it in the figures."
+            + (refused.isEmpty ? "" : " Not brought in: " + refused.prefix(3).joined(separator: "; ") + (refused.count > 3 ? " …" : ""))
+        await load()
+    }
+
     @ViewBuilder private func figures(_ l: CaseMoneyLedger) -> some View {
         let outcomes = l.outcomes()
         Text("Figures by currency").font(.headline)
@@ -595,6 +658,7 @@ struct CaseMoneyTool: View {
             }
         }
         undecidedPairs(l)
+        repeats(l)
         // Ease fixes A — what the figures leave out, counted, with the action that fixes it.
         let notCounted = l.unclassified.count
         if notCounted > 0 {
@@ -1210,5 +1274,42 @@ struct CaseMoneyIdentitySheet: View {
             KalsmritikoshLog.ui.error("Money identity decision failed: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription
         }
+    }
+}
+
+/// Make it easy A2 — the amounts found in the case documents, each with where it came from and who found it; all chosen to
+/// start with, any can be left out.
+struct CaseFoundAmountsSheet: View {
+    let found: [CaseFoundAmount]
+    let done: ([CaseFoundAmount]) -> Void
+    @State private var left: Set<String> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Amounts found in the case documents").font(.title3.weight(.semibold))
+            Text("Each comes in unclassified (it counts in no figure until you choose its kind), with its document and quote. Untick any you do not want.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            List(found) { f in
+                Toggle(isOn: Binding(get: { !left.contains(f.id) }, set: { on in if on { left.remove(f.id) } else { left.insert(f.id) } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text([f.amountText, f.dateText, f.payer.map { "from " + $0 }, f.payee.map { "to " + $0 }, f.reference.map { "ref " + $0 }]
+                                .compactMap { $0 }.joined(separator: " · ")).font(.callout)
+                        if let q = f.quote { Text("“\(q.prefix(180))”").font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                        Text([f.sourceName, f.finder.label].compactMap { $0 }.joined(separator: " — ")).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .frame(minHeight: 260)
+            HStack {
+                Button("Cancel") { done([]) }.keyboardShortcut(.cancelAction).caseMapControlHelp("Cancel")
+                Spacer()
+                let chosen = found.filter { !left.contains($0.id) }
+                Button("Bring in \(chosen.count)") { done(chosen) }.keyboardShortcut(.defaultAction)
+                    .disabled(chosen.isEmpty).caseMapControlHelp("Bring in")
+            }
+        }
+        .padding(16)
+        .frame(width: 620, height: 520)
+        .accessibilityIdentifier("case.money.foundSheet")
     }
 }

@@ -75,4 +75,38 @@ struct LovableProgramTests {
         let uncertain = StudioCaseEvent(date: Date(timeIntervalSince1970: 0), title: "x", refs: [], precision: .month)
         #expect(CaseChronologyTab.eventDate(uncertain).hasPrefix("about "))
     }
+
+    @Test("A2: amounts found by the AI and by the rules are offered once, never one already recorded — for cases of any kind")
+    func foundAmountsOffered() {
+        let doc = UUID(), version = UUID()
+        // A family-history case and an insurance claim: the same finder, nothing about the case's kind.
+        let ai = CaseFoundAmounts.fromAI([SecondReviewFixesTests.rec("£250", "Mary Hale", "St Anne's Parish", "3 May 1891", ref: "Burial fee",
+                                                                     quote: "paid £250 for the burial", doc: doc)],
+                                         versionOf: [doc: version], names: [doc: "parish-register.pdf"])
+        #expect(ai.count == 1 && ai[0].payer == "Mary Hale" && ai[0].date == "1891-05-03" && ai[0].sourceVersionID == version && ai[0].finder == .ai)
+        let rules = CaseFoundAmounts.fromRules([StudioCaseValue(value: "£250", label: "amount", refs: [StudioEvidenceRef(sourceVersionID: version, quote: "paid £250 for the burial")]),
+                                                StudioCaseValue(value: "$4,800", label: "amount", refs: [StudioEvidenceRef(sourceVersionID: UUID(), quote: "claim settled at $4,800")])])
+        let offered = CaseFoundAmounts.offered(ai: ai, rules: rules, existing: [])
+        #expect(offered.map(\.amountText) == ["£250", "$4,800"], "the rules' £250 from the same passage is not offered twice: \(offered.map(\.amountText))")
+        let input = offered[0].input
+        #expect(input.kind == .unclassified && input.quote == "paid £250 for the burial" && input.description?.contains("found by AI") == true)
+    }
+
+    @Test("A3: the same amount to the same payee, or under one reference, on different days is flagged; one payment in two documents on one day is not")
+    func amountsThatRepeat() async throws {
+        let f = try await CaseFileTests.fixture(title: "Contractor dispute")
+        func add(_ amount: String, payee: String?, ref: String?, day: String) async throws {
+            var i = CaseMoneyRecordInput(kind: .payment, amountText: amount); i.date = day; i.payeeName = payee; i.reference = ref
+            _ = try await f.file.recordMoney(caseID: f.caseID, i, actor: "Ada")
+        }
+        try await add("USD 1,200", payee: "Northside Roofing", ref: "INV-77", day: "2026-02-01")
+        try await add("USD 1,200", payee: "Northside Roofing", ref: "INV-77", day: "2026-02-19")   // the same invoice again
+        try await add("USD 300", payee: "Lumber Co", ref: nil, day: "2026-02-03")
+        try await add("USD 300", payee: "Lumber Co", ref: nil, day: "2026-02-03")                    // the same day: not a repeat
+        let ledger = try await f.file.moneyLedger(caseID: f.caseID)
+        let repeats = CaseFoundAmounts.repeats(ledger.records)
+        #expect(repeats.count == 2, "by reference and by payee: \(repeats.map(\.basis))")
+        #expect(repeats.allSatisfy { $0.days == ["2026-02-01", "2026-02-19"] && $0.records.count == 2 })
+        #expect(!repeats.contains { $0.basis.contains("Lumber") })
+    }
 }
