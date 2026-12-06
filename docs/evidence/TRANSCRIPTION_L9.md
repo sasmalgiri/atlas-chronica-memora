@@ -48,6 +48,32 @@ with the US voice; uncommon surnames are still its weak point ("Asha Rao" → "A
 **The app now uses it first on macOS 26** (`SpeechTranscriber.analyzerSegments`, one timecoded line per result with the
 recogniser's own confidence); the older recogniser stays for earlier macOS and whenever the newer one cannot run.
 
+## The real error rate, and teaching it the case's names (owner question, same day)
+
+The raw WER counts "4th" against "fourth", "$1000" against "one thousand dollars" and "77" against "seven seven" as errors.
+Scored against the interview **as documents write it** ("the 4th of March 2026", "$1000", "77"; apostrophes, UK/US spelling
+and thousands separators normalised — `normalizedWords`), the app's transcriber is:
+
+| Voice | Raw WER | **Real (fair) WER** | Names right (of Asha Rao, Daniel Okafor, Northside Roofing, Harbour Supplies) |
+|---|---|---|---|
+| en-US | 22.7 % | **6.5 %** | 3 / 4 |
+| en-GB | 24.7 % | **8.7 %** | 2 / 4 |
+| en-IN | 16.5 % | **2.2 %** | 2 / 4 |
+| en-AU | 25.8 % | **9.8 %** | 2 / 4 |
+| Mean | 22.4 % | **6.8 %** | |
+
+What remains is almost all **names**. The app now gives the recogniser the names the ledger already knows (the cases' people
+first, then the most-mentioned people and organisations — `SpeechVocabulary`, on this Mac only). Measured:
+
+- With the transcriber the app uses, the name list **changed nothing** (identical transcripts) — Apple documents name lists
+  for its *dictation* recogniser.
+- Apple's dictation recogniser **does** use them: **all four names right in every voice** (from 2–3 of 4) — but it is worse on
+  everything else (fair WER 11–17 %: it drops words and punctuation and writes "4 March" for "the 4th of March").
+
+So the app keeps the more accurate transcriber (6.8 %), with the name list wired in for when Apple honours it there. Combining
+the two (the transcriber's text, the dictation recogniser's names) is the next experiment — it needs care not to change words
+that were heard right.
+
 ## Verdict and next step
 
 With the newer recogniser: good for dates, amounts, numbers and what was said; names are better but still the weak point.

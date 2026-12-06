@@ -85,6 +85,23 @@ public extension AudioTranscribing {
     nonisolated var segmentsAreAuthoritative: Bool { false }
 }
 
+/// L9 (owner 2026-12-07) — the names the on-device recogniser should expect in this archive (the cases' people, the most
+/// mentioned people and organisations), installed once by the app; at most 100 short names, never sent anywhere.
+public nonisolated enum SpeechVocabulary {
+    private static let source = OSAllocatedUnfairLock<(@Sendable () async -> [String])?>(initialState: nil)
+    private static let fixed = OSAllocatedUnfairLock<[String]?>(initialState: nil)
+
+    public static func install(_ provider: @escaping @Sendable () async -> [String]) { source.withLock { $0 = provider } }
+    /// For a measurement: these names instead of the ledger's (nil: back to the ledger's).
+    public static func use(_ names: [String]?) { fixed.withLock { $0 = names } }
+
+    static func names() async -> [String] {
+        if let f = fixed.withLock({ $0 }) { return Array(f.prefix(100)) }
+        guard let p = source.withLock({ $0 }) else { return [] }
+        return Array(await p().prefix(100))
+    }
+}
+
 public struct ASRError: LocalizedError, Sendable {
     public let message: String
     public init(_ message: String) { self.message = message }
@@ -247,6 +264,13 @@ public actor SpeechTranscriber: AudioTranscribing {
         }
         let file = try AVAudioFile(forReading: url)
         let analyzer = SpeechAnalyzer(modules: [module])
+        // L9 — the names this archive already knows, so "Okafor" is not heard as "oka for".
+        let names = await SpeechVocabulary.names()
+        if !names.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = names
+            try await analyzer.setContext(context)
+        }
         let collector = Task { () -> [ASRSegment] in
             var lines: [ASRSegment] = []
             for try await r in module.results {

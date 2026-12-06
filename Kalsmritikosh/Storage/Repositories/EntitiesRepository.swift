@@ -1033,4 +1033,32 @@ public struct EntityMentionRow: Sendable, Hashable {
     public let surface: String
     public let confidence: Confidence
     public let createdAt: Date
+
+}
+
+extension EntitiesRepository {
+    /// L9 (owner 2026-12-07) — the names speech recognition should expect: the people the cases name first, then the people
+    /// and organisations the documents mention most. Read on this Mac only, for the on-device recogniser.
+    public func speechVocabulary(limit: Int = 100) async throws -> [String] {
+        var out: [String] = []
+        var seen = Set<String>()
+        func add(_ name: String?) {
+            guard let n = name?.trimmingCharacters(in: .whitespacesAndNewlines), n.count >= 2, n.count <= 40,
+                  n.split(separator: " ").count <= 4, seen.insert(n.lowercased()).inserted else { return }
+            out.append(n)
+        }
+        let people = try await database.query("""
+            SELECT name FROM case_people WHERE removed_at IS NULL GROUP BY lower(name) ORDER BY MAX(created_at) DESC LIMIT ?;
+            """, [.integer(Int64(limit))])
+        for r in people { add(r.string(0)) }
+        if out.count < limit {
+            let common = try await database.query("""
+                SELECT e.value, COUNT(m.id) AS hits FROM entities e JOIN entity_mentions m ON m.entity_id = e.id
+                WHERE e.kind IN ('person','organization','vendor','client') AND e.review_status IS NULL
+                GROUP BY lower(e.value) ORDER BY hits DESC LIMIT ?;
+                """, [.integer(Int64(limit * 2))])
+            for r in common where out.count < limit { add(r.string(0)) }
+        }
+        return Array(out.prefix(limit))
+    }
 }

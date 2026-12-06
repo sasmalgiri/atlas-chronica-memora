@@ -32,6 +32,39 @@ struct TranscriptionQualityTests {
     Asha Rao says she did not know the invoice had already been paid.
     """
 
+    /// The same interview as documents write it — the fair reference for a transcript ("4th of March 2026", "$1000", "77").
+    static let writtenScript = """
+    This is the interview of Asha Rao on the 4th of March 2026. Asha Rao is the accounts payable manager at Harbour Supplies. \
+    She says the invoice from Northside Roofing for $1000 was paid on the 4th of March and again on the 9th of March. The 2nd \
+    payment used the same invoice number, 77. Daniel Okafor approved both payments. The finance team noticed the 2nd payment on \
+    the 12th of March and asked the bank to recall it. Asha Rao says she did not know the invoice had already been paid.
+    """
+
+    /// The names the case knows (what the app gives the recogniser from the ledger).
+    static let caseNames = ["Asha Rao", "Daniel Okafor", "Okafor", "Northside Roofing", "Harbour Supplies"]
+
+    /// Words for a fair comparison: apostrophes dropped ("account's" = "accounts"), ordinal endings dropped ("4th" = "4"),
+    /// UK and US spellings joined (harbour = harbor), thousands separators dropped ("1,000" = "1000").
+    static func normalizedWords(_ s: String) -> [String] {
+        let joined = s.replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "\u{2019}", with: "")
+            .replacingOccurrences(of: #"(\d),(\d{3})"#, with: "$1$2", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d) (\d{3})\b"#, with: "$1$2", options: .regularExpression)
+        return words(joined).map { w in
+            var w = w
+            if let r = w.range(of: #"^(\d+)(st|nd|rd|th)$"#, options: .regularExpression), r.lowerBound == w.startIndex {
+                w = String(w.prefix { $0.isNumber })
+            }
+            return w == "harbour" ? "harbor" : w
+        }
+    }
+
+    /// How many of the case's names come back exactly as written.
+    static func namesHeard(_ text: String) -> Int {
+        ["Asha Rao", "Daniel Okafor", "Northside Roofing", "Harbour Supplies"].filter {
+            text.lowercased().replacingOccurrences(of: "harbor", with: "harbour").contains($0.lowercased())
+        }.count
+    }
+
     /// Words, lower-cased, without punctuation (numbers kept as written).
     static func words(_ s: String) -> [String] {
         s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
@@ -56,6 +89,9 @@ struct TranscriptionQualityTests {
         #expect(Self.wordErrorRate(reference: ["a", "b", "c", "d"], hypothesis: ["a", "x", "c", "d"]) == 0.25)
         #expect(Self.wordErrorRate(reference: ["a", "b"], hypothesis: ["a", "b"]) == 0)
         #expect(Self.wordErrorRate(reference: ["a", "b"], hypothesis: []) == 1)
+        // The fair scorer: the same thing written two ways is the same words; a different name is still an error.
+        #expect(Self.normalizedWords("the 4th of March, $1,000 at Harbor, the account's payable") == Self.normalizedWords("the 4 of march 1000 at harbour the accounts payable"))
+        #expect(Self.normalizedWords("Daniel Okafor") != Self.normalizedWords("Daniel oka for"))
     }
 
     /// Speak `text` with `voice` into one audio file, sentence by sentence (the synthesizer ends a buffer stream at a sentence).
@@ -116,6 +152,33 @@ struct TranscriptionQualityTests {
         return try await collector.value
     }
 
+    /// Experiment: Apple's dictation recogniser (DictationTranscriber), with or without the case's names as contextual strings.
+    @available(macOS 26, *)
+    static func dictation(_ url: URL, names: [String]) async throws -> String {
+        guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US")) else {
+            throw ASRError("no dictation model")
+        }
+        let module = DictationTranscriber(locale: locale, preset: .longDictation)
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) { try await request.downloadAndInstall() }
+        let analyzer = SpeechAnalyzer(modules: [module])
+        if !names.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = names
+            try await analyzer.setContext(context)
+        }
+        let collector = Task { () -> String in
+            var out: [String] = []
+            for try await r in module.results where r.isFinal { out.append(String(r.text.characters)) }
+            return out.joined(separator: " ")
+        }
+        if let last = try await analyzer.analyzeSequence(from: try AVAudioFile(forReading: url)) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+        return try await collector.value
+    }
+
     @Test(.enabled(if: TranscriptionQuality.requested && ProcessInfo.processInfo.environment["KALS_HOSTED_CI"] == nil),
           .timeLimit(.minutes(60)))
     func measureOnDevice() async throws {
@@ -129,25 +192,37 @@ struct TranscriptionQualityTests {
         }
         let transcriber = PiecedTranscriber(base: SpeechTranscriber())
         let reference = Self.words(Self.script)
-        var total = 0.0, analyzerTotal = 0.0
+        var total = 0.0
+        let fair = Self.normalizedWords(Self.writtenScript)
+        var plainFair = 0.0, namedFair = 0.0
         for v in voices {
             let url = temp.appendingPathComponent("interview-\(v.language).caf")
             try await Self.speak(Self.script, voice: v, to: url)
             let seconds = await PiecedTranscriber.duration(url) ?? 0
-            let text = try await transcriber.transcribe(audioAt: url)
-            let wer = Self.wordErrorRate(reference: reference, hypothesis: Self.words(text))
-            total += wer
-            print("L9 voice=\(v.language) (\(v.name)) seconds=\(Int(seconds)) wer=\(String(format: "%.1f%%", wer * 100))")
-            print("L9 text \(v.language): \(text.prefix(400))")
-            if #available(macOS 26, *) { do {
-                let newer = try await Self.analyzerTranscribe(url)
-                let w2 = Self.wordErrorRate(reference: reference, hypothesis: Self.words(newer))
-                analyzerTotal += w2
-                print("L9 analyzer voice=\(v.language) wer=\(String(format: "%.1f%%", w2 * 100))")
-                print("L9 analyzer text \(v.language): \(newer.prefix(400))")
-            } catch {
-                print("L9 analyzer voice=\(v.language) unavailable: \(error)")
-            } }
+            SpeechVocabulary.use([])
+            let plain = try await transcriber.transcribe(audioAt: url)
+            SpeechVocabulary.use(Self.caseNames)
+            let named = try await transcriber.transcribe(audioAt: url)
+            SpeechVocabulary.use(nil)
+            let raw = Self.wordErrorRate(reference: reference, hypothesis: Self.words(plain))
+            let f1 = Self.wordErrorRate(reference: fair, hypothesis: Self.normalizedWords(plain))
+            let f2 = Self.wordErrorRate(reference: fair, hypothesis: Self.normalizedWords(named))
+            total += raw; plainFair += f1; namedFair += f2
+            print("L9 voice=\(v.language) (\(v.name)) seconds=\(Int(seconds)) raw=\(String(format: "%.1f%%", raw * 100)) fair=\(String(format: "%.1f%%", f1 * 100)) fairWithNames=\(String(format: "%.1f%%", f2 * 100)) namesHeard=\(Self.namesHeard(plain))/4→\(Self.namesHeard(named))/4")
+            print("L9 text \(v.language): \(plain)")
+            print("L9 named \(v.language): \(named)")
+            if #available(macOS 26, *) {
+                do {
+                    let d0 = try await Self.dictation(url, names: [])
+                    let d1 = try await Self.dictation(url, names: Self.caseNames)
+                    print("L9 dictation voice=\(v.language) fair=\(String(format: "%.1f%%", Self.wordErrorRate(reference: fair, hypothesis: Self.normalizedWords(d0)) * 100)) fairWithNames=\(String(format: "%.1f%%", Self.wordErrorRate(reference: fair, hypothesis: Self.normalizedWords(d1)) * 100)) namesHeard=\(Self.namesHeard(d0))/4→\(Self.namesHeard(d1))/4")
+                    print("L9 dictation named \(v.language): \(d1.prefix(300))")
+                } catch { print("L9 dictation voice=\(v.language) unavailable: \(error)") }
+            }
+        }
+        if !voices.isEmpty {
+            let n = Double(voices.count)
+            print("L9 mean fair=\(String(format: "%.1f%%", plainFair / n * 100)) fairWithNames=\(String(format: "%.1f%%", namedFair / n * 100))")
         }
         // A long recording (over 7 minutes): the pieced path — overlapping 5-minute pieces, each word kept once.
         if let v = voices.first {
@@ -161,7 +236,6 @@ struct TranscriptionQualityTests {
             let wer = Self.wordErrorRate(reference: Self.words(long), hypothesis: Self.words(text))
             print("L9 long voice=\(v.language) seconds=\(Int(seconds)) pieces=\(PiecedTranscriber.pieces(duration: seconds).count) wer=\(String(format: "%.1f%%", wer * 100)) took=\(took.components.seconds) s")
         }
-        if !voices.isEmpty { print("L9 analyzer mean wer=\(String(format: "%.1f%%", analyzerTotal / Double(voices.count) * 100))") }
         if !voices.isEmpty { print("L9 mean wer=\(String(format: "%.1f%%", total / Double(voices.count) * 100)) voices=\(voices.count)") }
         #expect(!voices.isEmpty, "the Mac has English voices to speak the script")
     }

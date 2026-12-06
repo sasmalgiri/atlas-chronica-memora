@@ -1318,6 +1318,13 @@ public final class AppState {
             let objects = KnowledgeObjectRepository(database: db)
             let chunks = ChunksRepository(database: db)
             let entities = EntitiesRepository(database: db)
+            // L9 (owner 2026-12-07) — on-device speech recognition expects the names this ledger knows.
+            SpeechVocabulary.install {
+                do { return try await entities.speechVocabulary() } catch {
+                    KalsmritikoshLog.ingestion.error("Speech vocabulary unreadable: \(String(describing: error), privacy: .public)")
+                    return []
+                }
+            }
             let events = EventsRepository(database: db)
             let summariesRepo = SummariesRepository(database: db)
             let relationships = RelationshipsRepository(database: db)
