@@ -1434,6 +1434,9 @@ struct CasePeopleTab: View {
                     }
                 }
             }
+            // Make it easy A4 (owner 2026-12-06): the people the AI found, added in the role the person decides.
+            CaseAIPeopleSuggestions(model: model, have: Set(s.people.map { $0.name.lowercased() })
+                                    .union((model.named?.named ?? []).map { $0.value.lowercased() }))
             CaseSection(title: "Contact log", subtitle: "Every attempt to reach a person, with when and how.") {
                 HStack {
                     Picker("Person", selection: $contactPerson) {
@@ -1974,6 +1977,7 @@ struct CaseChronologyTab: View {
             }
             list("Chronology (investigator entries)", s.journal.filter { $0.kind == .chronology })
             foundInDocuments
+            CaseAIEventSuggestions(model: model, added: Set(s.journal.filter { $0.kind == .chronology }.compactMap(\.quote)))
             // Unified path TIME-11 (owner 2026-11-22) — not tested yet.
             undatedOrderSection(s.journal.filter { $0.kind == .chronology && $0.eventDate == nil })
                 .sheet(item: $attesting) { request in
@@ -2402,5 +2406,91 @@ struct MarkPrivilegedSheet: View {
         .padding(20)
         .frame(width: 520)
         .onAppear { name = defaultName }
+    }
+}
+
+// MARK: - Make it easy A4/A5 (owner 2026-12-06): what the AI found, one click into the case
+
+/// The people the AI found in the case's documents and not yet in the case (or in the list named by the app's rules),
+/// each with the roles the AI recorded and "Add as…".
+struct CaseAIPeopleSuggestions: View {
+    @Environment(AppState.self) private var appState
+    let model: CaseFileModel
+    let have: Set<String>
+    @State private var parties: [CaseAIUnderstanding.Party] = []
+
+    var body: some View {
+        let open = parties.filter { !have.contains($0.name.lowercased()) }
+        Group {
+            if !open.isEmpty {
+                CaseSection(title: "People the AI found (\(open.count))",
+                            subtitle: "Found by AI · quote checked. Add the ones who matter, in the role you decide; nothing is added by itself.") {
+                    ForEach(open.prefix(40)) { p in
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.name)
+                                if !p.roles.isEmpty { Text(p.roles.joined(separator: "; ")).font(.caption).foregroundStyle(.secondary) }
+                            }
+                            Spacer()
+                            Menu("Add as…") {
+                                ForEach(CasePersonRole.allCases) { r in
+                                    Button(r.label) { add(p, role: r) }
+                                }
+                            }.fixedSize()
+                        }
+                    }
+                }
+                .accessibilityIdentifier("case.people.aiFound")
+            }
+        }
+        .task(id: model.caseID) { parties = CaseAIUnderstanding.people(await appState.caseAIRecords(caseID: model.caseID)) }
+    }
+
+    private func add(_ p: CaseAIUnderstanding.Party, role: CasePersonRole) {
+        let name = p.name, notes = p.roles.isEmpty ? "Found by AI (quote checked)." : "Found by AI (quote checked): " + p.roles.joined(separator: "; ")
+        model.run(appState) { svc in
+            let entity = await model.entityToLink(appState, name: name, contact: nil)   // N1 — one exact match only
+            _ = try await svc.file.addPerson(caseID: model.caseID, name: name, role: role, entityID: entity, contact: nil, notes: notes, actor: model.actor)
+        }
+    }
+}
+
+/// The dated events the AI found in the case's documents, each with "Add to chronology" (its quote verified as for any passage).
+struct CaseAIEventSuggestions: View {
+    @Environment(AppState.self) private var appState
+    let model: CaseFileModel
+    let added: Set<String>
+    @State private var events: [CaseAIRecord] = []
+
+    var body: some View {
+        let open = events.filter { e in e.document != nil && !(e.quote.map { added.contains($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? true) }
+        Group {
+            if !open.isEmpty {
+                CaseSection(title: "Events the AI found (\(open.count))",
+                            subtitle: "Found by AI · quote checked, not yet in your chronology. Add any with one click; it cites its document.") {
+                    ForEach(open.prefix(60)) { e in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(e.dateText ?? "Undated").font(.callout.monospacedDigit()).frame(width: 130, alignment: .leading)
+                            Text(e.text).font(.callout).fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                            Button("Add to chronology") { add(e) }.buttonStyle(.borderless).controlSize(.small)
+                                .help("Adds this event to the case chronology, citing its document.")
+                        }
+                    }
+                }
+                .accessibilityIdentifier("case.chronology.aiFound")
+            }
+        }
+        .task(id: model.caseID) { events = CaseAIUnderstanding.timeline(await appState.caseAIRecords(caseID: model.caseID)) }
+    }
+
+    private func add(_ e: CaseAIRecord) {
+        guard let quote = e.quote, let object = e.document else { return }
+        let caseID = model.caseID, actor = model.actor
+        let day = e.dateText.flatMap(PassageChronology.suggestedDate(in:))
+        model.run(appState) { svc in
+            _ = try await PassageChronology.add(caseID: caseID, objectID: object, quote: quote, text: e.text, eventDate: day,
+                                                dateText: e.dateText, caseFiles: svc, actor: actor)
+        }
     }
 }

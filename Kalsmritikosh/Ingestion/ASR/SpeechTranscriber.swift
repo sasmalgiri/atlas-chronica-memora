@@ -106,6 +106,17 @@ public actor SpeechTranscriber: AudioTranscribing {
 
     public init() {}
 
+    #if canImport(Speech)
+    /// LANG (owner 2026-12-06): the first language this Mac is set to use that can be transcribed ON this Mac; English
+    /// otherwise (recognition never leaves the Mac).
+    static func recognizer() -> SFSpeechRecognizer? {
+        for pref in Locale.preferredLanguages {
+            if let r = SFSpeechRecognizer(locale: Locale(identifier: pref)), r.supportsOnDeviceRecognition { return r }
+        }
+        return SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    }
+    #endif
+
     public func transcribe(audioAt url: URL) async throws -> String {
         #if canImport(Speech)
         // 1. Permission — REQUIRED before any recognition. Without the
@@ -113,7 +124,7 @@ public actor SpeechTranscriber: AudioTranscribing {
         //    be present (see NSSpeechRecognitionUsageDescription).
         try await Self.ensureAuthorized()
 
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+        let recognizer = Self.recognizer()
         guard let recognizer, recognizer.isAvailable else {
             throw ASRError(Self.recognizerUnavailableMessage)
         }
@@ -145,7 +156,7 @@ public actor SpeechTranscriber: AudioTranscribing {
     public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
         #if canImport(Speech)
         try await Self.ensureAuthorized()
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+        let recognizer = Self.recognizer()
         guard let recognizer, recognizer.isAvailable else {
             throw ASRError(Self.recognizerUnavailableMessage)
         }

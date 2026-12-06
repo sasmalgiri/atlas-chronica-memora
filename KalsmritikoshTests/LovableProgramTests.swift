@@ -172,4 +172,10 @@ struct LovableProgramTests {
         #expect(merged.map(\.text) == ["Opening", "Across the cut", "Middle", "[not transcribed 10:00–15:00]"], "\(merged.map(\.text))")
         #expect(merged[2].start == 397, "the second piece's clock is shifted back to the recording's")
     }
+
+    @Test("LANG: text recognition reads English first, then the Mac's own languages that Vision supports — never a guess")
+    func ocrLanguages() {
+        let langs = VisionOCR.defaultLanguages
+        #expect(langs.first == "en-US" && Set(langs).count == langs.count, "\(langs)")
+    }
 }

@@ -57,7 +57,7 @@ Every file ends in one recorded state: read, kept but not read, or failed with a
 1. Open Evidence ▸ Sources. The indicator reads “Ready” when the folder is fully processed; a line “could not be read — see Needs attention” counts the failures.
 2. Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT, RAR and 7z are kept but not read; DOC, XLS, MSG and PST are read), a scan with too little text for OCR, or a recording that could not be transcribed.
 3. Scans: OCR quality follows scan quality. Tools ▸ Documents ▸ Improved text recognition lists weak scans and can save a searchable copy.
-4. Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.
+4. Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.
 5. Fix the file (open it in its own app and re-save, remove the password, re-scan) and press “Ingest All”, or leave it: a failed file stays listed as failed so the gap is visible in the case.
 
 Screen: **Sources**.
@@ -1276,7 +1276,7 @@ Screen: **Review**.
 
 ### Transcripts — recordings as text
 
-Transcripts made on this Mac (Apple Speech, English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript.
+Transcripts made on this Mac (Apple Speech, in this Mac's language where it can, otherwise English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript.
 
 Screen: **Transcripts**.
 

@@ -169,7 +169,7 @@ public nonisolated enum HelpRegistry {
                 "Open Evidence ▸ Sources. The indicator reads “Ready” when the folder is fully processed; a line “could not be read — see Needs attention” counts the failures.",
                 "Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT, RAR and 7z are kept but not read; DOC, XLS, MSG and PST are read), a scan with too little text for OCR, or a recording that could not be transcribed.",
                 "Scans: OCR quality follows scan quality. Tools ▸ Documents ▸ Improved text recognition lists weak scans and can save a searchable copy.",
-                "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.",
+                "Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.",
                 "Fix the file (open it in its own app and re-save, remove the password, re-scan) and press “Ingest All”, or leave it: a failed file stays listed as failed so the gap is visible in the case."
             ],
             controls: ["Ready", "Ingest All", "Transcribe audio & video"], destination: .sources,
@@ -1069,7 +1069,7 @@ public nonisolated enum HelpRegistry {
             (.hypotheses, "Competing Hypotheses — weigh explanations",
              "An Analysis of Competing Hypotheses matrix: evidence rows against hypotheses, each cell consistent, inconsistent or not assessed. Ranks by fewest inconsistencies, says when there is no preference, and cites each cell’s evidence."),
             (.review, "Review — what waits for your decision", "Results, links and documents that need a human decision before they count."),
-            (.transcripts, "Transcripts — recordings as text", "Transcripts made on this Mac (Apple Speech, English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."),
+            (.transcripts, "Transcripts — recordings as text", "Transcripts made on this Mac (Apple Speech, in this Mac's language where it can, otherwise English): quotable, searchable, and marked as a speech model’s reading, not a certified transcript."),
             (.changes, "What Changed — differences between versions", "What a later version of a document, result or account added, removed or changed."),
             (.settings, "Settings — modes, privacy, data and subscription", "System mode, Private/Online, the optional tools (Modules, listed by the task each supports), ingest options, Your data (backup, recovery key, erasure), Help & feedback, legal notices and the subscription."),
             (.evidence, "Evidence — add and review documents",

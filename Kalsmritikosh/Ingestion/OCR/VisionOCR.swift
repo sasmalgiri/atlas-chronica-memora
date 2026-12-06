@@ -56,7 +56,21 @@ public actor VisionOCR: OCREngine {
     /// (Vision biases toward these spellings). Empty by default.
     private let customWords: [String]
 
-    public init(recognitionLanguages: [String] = ["en-US"], customWords: [String] = []) {
+    /// LANG (owner 2026-12-06: "yes" to other languages): English first, then each language this Mac is set to use
+    /// (System Settings ▸ Language & Region) that Vision can read — e.g. Hindi. Languages are still pinned (never
+    /// guessed), so a Latin scan does not drift into Cyrillic.
+    public nonisolated static var defaultLanguages: [String] {
+        let supported = Set((try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? ["en-US"])
+        var out = ["en-US"]
+        for pref in Locale.preferredLanguages {
+            let base = pref.split(separator: "-").first.map(String.init) ?? pref
+            if let match = supported.first(where: { $0 == pref }) ?? supported.sorted().first(where: { $0.hasPrefix(base + "-") || $0 == base }),
+               !out.contains(match) { out.append(match) }
+        }
+        return out
+    }
+
+    public init(recognitionLanguages: [String] = VisionOCR.defaultLanguages, customWords: [String] = []) {
         self.recognitionLanguages = recognitionLanguages
         self.customWords = customWords
     }
