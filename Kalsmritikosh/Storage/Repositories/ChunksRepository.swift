@@ -21,8 +21,11 @@ public actor ChunksRepository {
     /// (`chunk_blocks`). A chunk with no lineage entry records its own
     /// `evidenceBlockID`, so single-block chunks are covered too.
     public func insertBatch(_ chunks: [Chunk], lineage: [Chunk.ID: [UUID]], blocks: [EvidenceBlock] = []) async throws {
-        for statement in Self.insertStatements(chunks, lineage: lineage, blocks: blocks) {
-            try await database.exec(statement.sql, statement.binds)
+        // P3 (owner 2026-12-06): one savepoint for the whole batch — one commit instead of one per row, all or nothing.
+        let statements = Self.insertStatements(chunks, lineage: lineage, blocks: blocks)
+        guard !statements.isEmpty else { return }
+        try await database.withSavepoint("chunks_batch") { db in
+            for statement in statements { try db.exec(statement.sql, statement.binds) }
         }
     }
 

@@ -14,8 +14,11 @@ public actor EventsRepository {
     }
 
     public func insertBatch(_ events: [Event]) async throws {
-        for statement in try Self.insertStatements(for: events) {
-            try await database.exec(statement.sql, statement.binds)
+        // P3: one savepoint for the batch, all or nothing.
+        let statements = try Self.insertStatements(for: events)
+        guard !statements.isEmpty else { return }
+        try await database.withSavepoint("events_batch") { db in
+            for statement in statements { try db.exec(statement.sql, statement.binds) }
         }
     }
 
