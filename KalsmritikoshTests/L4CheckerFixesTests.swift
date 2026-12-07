@@ -10,14 +10,15 @@
 //  • E21: a date the question names is taken as the question's reference only when the claim states its own date on that
 //    side of it (else "after 30 September" passed with no date in the quote); "more than £1.6 million" and "no later than"
 //    are bounds, not comparisons with another document; "before the 9 July payment" relates the claim's own date to another
-//    record's, its order checked.
+//    record's, its order checked;
+//  • page re-send loop: a page sent twice in one launch without coming back marked is not sent again until relaunch.
 //
 
 import Foundation
 import Testing
 @testable import Kalsmritikosh
 
-@Suite("L4 — harbor ledger payer, E21 question dates, bounds and dated relations")
+@Suite("L4 — harbor ledger payer, E21 question dates, bounds and dated relations, page re-send cap")
 struct L4CheckerFixesTests {
     typealias C = VerifiedAnswerComposer
 
@@ -123,4 +124,14 @@ struct L4CheckerFixesTests {
         #expect(v.dropped == ["the date not in the quote"], "\(v.dropped)")
     }
 
+    @Test("Page re-send loop: a page sent twice in a launch without coming back marked is left out until relaunch")
+    func pageResendCap() {
+        let version = UUID(), other = UUID()
+        #expect(AIPageReadingPlan.exhausted(version: version, pages: [1, 2, 3]).isEmpty)
+        AIPageReadingPlan.noteSent(version: version, pages: [1, 2])
+        #expect(AIPageReadingPlan.exhausted(version: version, pages: [1, 2, 3]).isEmpty)
+        AIPageReadingPlan.noteSent(version: version, pages: [2])
+        #expect(AIPageReadingPlan.exhausted(version: version, pages: [1, 2, 3]) == [2])
+        #expect(AIPageReadingPlan.exhausted(version: other, pages: [2]).isEmpty)
+    }
 }

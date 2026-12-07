@@ -42,7 +42,10 @@ extension AppState {
                 let ext = (report.filename as NSString).pathExtension.lowercased()
                 guard Self.pageImageExtensions.contains(ext) else { continue }
                 let done = Set((try? await repo.latest(sourceVersionID: version))?.keys.map { $0 } ?? [])
-                let pages = AIPageReadingPlan.pages(report: report, level: level, alreadyRead: done)
+                // L4: a page sent twice in this launch without coming back marked is not sent again until relaunch.
+                let all = AIPageReadingPlan.pages(report: report, level: level, alreadyRead: done)
+                let pages = AIPageReadingPlan.pages(report: report, level: level,
+                                                    alreadyRead: done.union(AIPageReadingPlan.exhausted(version: version, pages: all)))
                 if !pages.isEmpty { jobs.append((object, version, pages)) }
             }
         }
@@ -77,9 +80,11 @@ extension AppState {
             }
             let fileName = resolved.identityURL.lastPathComponent
             // The torrent way: the batches run in parallel under the AIMD limiter; a failed batch is retried on the next
-            // pass (its pages are not in the ledger), the others are kept.
+            // pass (its pages are not in the ledger), the others are kept — at most `AIPageReadingPlan.maxSendsPerLaunch` sends
+            // of a page per launch (L4).
             let results = await CaseReadPermittedSet.$current.withValue(permitted) {
                 await AdaptiveConcurrency.mapResults(batches, cap: min(4, AdaptiveConcurrency.aiCap())) { batch in
+                    AIPageReadingPlan.noteSent(version: job.version, pages: batch.map(\.page))
                     let reply = try await provider.readPageImages(batch.map(\.image), fileName: fileName, clearance: clearance)
                     let byPage = AIPageReadingPlan.split(reply, pages: batch.map(\.page))
                     for item in batch {

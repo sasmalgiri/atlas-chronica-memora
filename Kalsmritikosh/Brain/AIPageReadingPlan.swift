@@ -11,6 +11,7 @@
 //
 
 import Foundation
+import os
 
 public nonisolated enum AIPageReadingPlan {
     /// The most pages of one document read as images in one go (a longer document continues on the next pass).
@@ -29,6 +30,25 @@ public nonisolated enum AIPageReadingPlan {
             candidates = report.pages.filter { $0.state != .read }.map(\.page)
         }
         return Array(candidates.filter { $0 >= 1 && !alreadyRead.contains($0) }.sorted().prefix(maxPagesPerDocument))
+    }
+
+    // MARK: - L4: the page re-send loop
+
+    /// L4 (2026-12-07) — the most times one page is sent in one launch of the app without coming back marked. A page the
+    /// reply leaves unmarked (or a request that fails) is not stored and was sent again after EVERY answer of the case, paid
+    /// each time; after this many sends it waits until the app is next opened.
+    public static let maxSendsPerLaunch = 2
+    private static let sends = OSAllocatedUnfairLock<[String: Int]>(initialState: [:])
+    private static func key(_ version: UUID, _ page: Int) -> String { "\(version.uuidString)#\(page)" }
+
+    /// Count one send of these pages of a document version.
+    public static func noteSent(version: UUID, pages: [Int]) {
+        sends.withLock { s in for p in pages { s[key(version, p), default: 0] += 1 } }
+    }
+
+    /// The pages of a document version sent `maxSendsPerLaunch` times in this launch (left out of the plan until relaunch).
+    public static func exhausted(version: UUID, pages: [Int]) -> Set<Int> {
+        sends.withLock { s in Set(pages.filter { (s[key(version, $0)] ?? 0) >= maxSendsPerLaunch }) }
     }
 
     /// The reply split into pages by its "=== page N ===" lines; a reply for one page without a marker is that page.
