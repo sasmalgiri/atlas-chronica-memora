@@ -26,6 +26,9 @@ public struct CasesView: View {
     @State private var search = AppDefaults.store.string(forKey: CasesView.searchKey) ?? ""
     @State private var selection: CaseloadRow.ID?
     @State private var resumed = false
+    /// Persona walk 2026-12-07: the list speaks the person's own words (redrawn when Settings ▸ Your work changes).
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    private var words: ShellWords { _ = personaRaw; return .current() }
 
     static let lastOpenKey = "kalsmritikosh.cases.lastOpen"
     static let searchKey = "kalsmritikosh.cases.search"
@@ -88,8 +91,8 @@ public struct CasesView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Cases").font(.title2.bold())
-                    Text("Every investigation from intake to closure — what needs you next is at the top.")
+                    Text(words.casesTitle).font(.title2.bold())
+                    Text(words.casesLead)
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -110,7 +113,7 @@ public struct CasesView: View {
                     .caseMapControlHelp("Contribute to a team folder…")
                     .sheet(isPresented: $contributing) { TeamContributeSheet(close: { contributing = false }) }
                     .accessibilityIdentifier("cases.contribute")
-                Button { showNew = true } label: { Label("New case…", systemImage: "plus") }
+                Button { showNew = true } label: { Label(words.newLabel, systemImage: "plus") }
                     .buttonStyle(.borderedProminent)
                     .caseMapControlHelp("New case…")
                     .accessibilityIdentifier("cases.newCase")
@@ -122,12 +125,12 @@ public struct CasesView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if visible.isEmpty {
                 ContentUnavailableView {
-                    Label(rows.isEmpty ? "No cases yet" : "No matching cases", systemImage: "folder.badge.plus")
+                    Label(rows.isEmpty ? "Nothing here yet" : "Nothing matches the filter", systemImage: "folder.badge.plus")
                 } description: {
-                    Text(rows.isEmpty ? "Start a case: record how the matter came in, pick the kind of investigation, and the plan and tasks are set up for you." : "Change the filter or show closed cases.")
+                    Text(rows.isEmpty ? "\(words.startLabel): type the question it is to answer, and the plan and tasks are set up for you." : "Change the filter or show closed ones.")
                 } actions: {
                     if rows.isEmpty {
-                        Button("New case…") { showNew = true }.buttonStyle(.borderedProminent)
+                        Button(words.newLabel) { showNew = true }.buttonStyle(.borderedProminent)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -179,11 +182,15 @@ public struct CasesView: View {
         let active = rows.filter { $0.stage.isActive }
         let overdue = active.reduce(0) { $0 + $1.overdueTasks }
         let retention = rows.filter { ($0.retainUntil ?? .distantFuture) <= Date() }.count
+        let holds = active.reduce(0) { $0 + $1.outstandingHolds }
         return HStack(spacing: 18) {
             metric("\(active.count)", "active")
-            metric("\(active.filter { $0.stage == .intake || $0.stage == .triage }.count)", "awaiting triage")
+            // Intake, triage and legal holds are part of the day only for work that takes in reports.
+            if words.takesInReports {
+                metric("\(active.filter { $0.stage == .intake || $0.stage == .triage }.count)", "awaiting triage")
+            }
             metric("\(overdue)", "overdue tasks", overdue > 0 ? .red : .primary)
-            metric("\(active.reduce(0) { $0 + $1.outstandingHolds })", "holds not acknowledged")
+            if words.takesInReports || holds > 0 { metric("\(holds)", "holds not acknowledged") }
             if retention > 0 { metric("\(retention)", "due for retention review", .orange) }
             Spacer()
         }
@@ -265,7 +272,7 @@ struct NewCaseSheet: View {
     @State private var workspaces: [Workspace] = []
     @State private var workspaceID: UUID?
     /// Owner 2026-12-06: a new case starts with the person's subject (WorkProfile); any other can be chosen.
-    @State private var templateID = WorkProfile.subject() ?? ""
+    @State private var templateID = WorkProfile.subject(AppDefaults.store) ?? ""
     @State private var bringDocuments = true
     @State private var team = false
     @State private var intake = CaseIntake(receivedAt: Date(), channel: .email)
@@ -287,9 +294,9 @@ struct NewCaseSheet: View {
     }
 
     /// Owner 2026-12-07 — the person's own word for a case, and examples from their world.
-    private var word: String { WorkProfile.persona()?.caseWord ?? "case" }
+    private var word: String { WorkProfile.persona(AppDefaults.store)?.caseWord ?? "case" }
     private var examples: (question: String, title: String) {
-        switch WorkProfile.persona() {
+        switch WorkProfile.persona(AppDefaults.store) {
         case .lawyer?: return ("e.g. Did the contractor breach the delivery terms?", "e.g. Harbour v Wells")
         case .journalist?, .contentCreator?: return ("e.g. Is the mayor's claim about the budget true?", "e.g. Budget claim check")
         case .siu?: return ("e.g. Was the reported theft staged?", "e.g. Claim 4471 — vehicle theft")
@@ -331,21 +338,22 @@ struct NewCaseSheet: View {
                 }
                 if profession == nil {
                     // Someone sorting out their own matter has no "intake": who reported it, a channel, anonymity.
-                    if let labels = WorkProfile.persona()?.referenceLabels, !labels.isEmpty {
+                    if let labels = WorkProfile.persona(AppDefaults.store)?.referenceLabels, !labels.isEmpty {
                         Section("References") {
                             ForEach(labels, id: \.self) { label in
                                 TextField(label + " (optional)", text: Binding(get: { references[label] ?? "" }, set: { references[label] = $0 }))
                             }
                         }
                     }
-                    if WorkProfile.persona() != .individual {
+                    // A genealogist, researcher, journalist or someone with their own matter takes in no reports.
+                    if ShellWords.current().takesInReports {
                         Section {
                             DisclosureGroup("How it came in and what was reported (optional)", isExpanded: $showIntake) { intakeFields }
                         }
                     }
                     if let t = CaseTemplate.template(id: templateID) {
                         Section("Set up for you") {
-                            Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter \(PersonaLanguage.for(WorkProfile.persona()).issue) wording. Nothing is decided for you.")
+                            Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter \(PersonaLanguage.for(WorkProfile.persona(AppDefaults.store)).issue) wording. Nothing is decided for you.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }
@@ -418,7 +426,7 @@ struct NewCaseSheet: View {
             }
             var profile = try await svc.file.profile(caseID: c.id)
             var filed = intake
-            filed.references = (WorkProfile.persona()?.referenceLabels ?? []).compactMap { label in
+            filed.references = (WorkProfile.persona(AppDefaults.store)?.referenceLabels ?? []).compactMap { label in
                 let v = (references[label] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 return v.isEmpty ? nil : CaseReference(label: label, value: v)
             }
@@ -430,7 +438,7 @@ struct NewCaseSheet: View {
             }
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage
             // The case works under the person's persona (its tools first, its words, its auto-fill steps).
-            if let persona = WorkProfile.persona() { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
+            if let persona = WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
             await CaseReminders.schedule(svc: svc, caseID: c.id, caseTitle: c.title)
             if team { CaseMapWorkspaceMemoryHint.openTools(.people, caseID: c.id) }
             done(c.id)

@@ -107,7 +107,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case .cases:        return "Cases"
         case .evidence:     return "Evidence"
         case .outputs:      return "Outputs"
-        case .moreTools:    return "More tools"
+        case .moreTools:    return "Everything else"
         case .sources:      return "Sources"
         case .convert:      return "Convert"
         case .completeness: return "Reading quality"
@@ -922,8 +922,10 @@ public struct RootView: View {
                         .padding(.top, 12)
                         .padding(.bottom, 2)
                     ForEach(Destination.primaries) { dest in
+                        // Persona walk 2026-12-07: a lawyer's list is "Matters", a genealogist's "Research cases".
                         SidebarRow(dest: dest, isSelected: areaSelected(dest),
-                                   namespace: sidebarNS) {
+                                   namespace: sidebarNS,
+                                   labelOverride: dest == .cases ? ShellWords.current().casesTitle : nil) {
                             navigate(to: dest)
                         }
                     }
@@ -984,20 +986,26 @@ public struct RootView: View {
     @ViewBuilder
     private var personaSection: some View {
         if let p = currentPersona {
-            HStack {
-                // Persona titles are phrased "For Lawyers" — strip the prefix
-                // and the plural so the label reads "PERSONA · LAWYER".
-                Text("YOUR WORK · \((WorkProfile.persona()?.title ?? Self.personaRole(p.title)).uppercased())")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .tracking(0.5)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Button("Change") { showPersonaPicker = true }
-                    .font(.caption2)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Theme.brand)
-                    .help("Click to change your work (Settings ▸ Your work)")
+            // Persona walk 2026-12-07: "YOUR WORK · LAWYER OR LI…" was cut off by Change. The caption and Change
+            // share the first line; the profession, in the chooser's words, has its own line and may wrap.
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text("YOUR WORK")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .tracking(0.5)
+                    Spacer(minLength: 0)
+                    Button("Change") { showPersonaPicker = true }
+                        .font(.caption2)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.brand)
+                        .help("Click to change your work (Settings ▸ Your work)")
+                }
+                // Persona titles are phrased "For Lawyers" — strip the prefix and the plural when none is chosen.
+                Text(WorkProfile.persona(AppDefaults.store)?.title ?? Self.personaRole(p.title))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -1238,7 +1246,8 @@ public struct RootView: View {
     @ViewBuilder
     private var onboardingTip: some View {
         #if canImport(TipKit)
-        if #available(macOS 15.0, *), let tip = Onboarding.group.currentTip {
+        // The test host draws this window off-screen: the tips' store is the person's own, so it is left alone there.
+        if #available(macOS 15.0, *), !TestHost.isActive, let tip = Onboarding.group.currentTip {
             TipView(tip)
                 .tipBackground(.regularMaterial)
                 .padding(.horizontal, 8)

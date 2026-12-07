@@ -22,7 +22,7 @@ public nonisolated enum NavHome: String, CaseIterable, Sendable {
         case .evidence: return "Evidence"
         case .search: return "Search"
         case .outputs: return "Outputs"
-        case .moreTools: return "More tools"
+        case .moreTools: return "Everything else"
         case .settings: return "Settings"
         case .help: return "Help"
         }
@@ -172,7 +172,7 @@ extension Destination {
         case .outputs(let s?): return "Outputs ▸ \(s.title)"
         case .search(let m): return "Search ▸ \(m.title)"
         default:
-            return home == .moreTools && self != .moreTools ? "More tools ▸ \(title)" : home.title
+            return home == .moreTools && self != .moreTools ? "Everything else ▸ \(title)" : home.title
         }
     }
 }

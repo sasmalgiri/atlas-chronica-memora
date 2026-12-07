@@ -29,8 +29,8 @@ public struct OnboardingView: View {
     @AppStorage("kalsmritikosh.fromDevonthink") private var fromDevonthink = false
     @AppStorage("kalsmritikosh.standalone") private var standalone = false
     /// D1 — what the person is investigating, and the name of their first case.
-    @State private var investigationKindID: String = WorkProfile.subject() ?? ""
-    @State private var workPersona: WorkPersona? = WorkProfile.persona()
+    @State private var investigationKindID: String = WorkProfile.subject(AppDefaults.store) ?? ""
+    @State private var workPersona: WorkPersona? = WorkProfile.persona(AppDefaults.store)
     @State private var firstCaseTitle: String = ""
 
     enum Step: Int { case welcome, persona, hardware, folder, scope, done }
@@ -150,7 +150,7 @@ public struct OnboardingView: View {
                 scopeCount("Events", scopeCounts.events)
                 scopeCount("Memory", scopeCounts.memoryObjects)
             }
-            Text("Open Evidence ▸ Sources anytime to see how each file was read, or More tools ▸ Explore to browse what has been extracted.")
+            Text("Open Evidence ▸ Sources anytime to see how each file was read, or Everything else ▸ Explore to browse what has been extracted.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -79,7 +79,7 @@ public nonisolated enum PersonaJobCatalogComposer {
     /// Keyed by persona, then job id, with the reason the list gives. Defined once here, next to the catalog it filters.
     public static let otherProfessionJobs: [ApplicationDefinitionID: [String: String]] = [
         InvestigatorPersonaPackage.applicationID: [
-            "inv.data-lab": "data preparation work (Data Lab); also in More tools",
+            "inv.data-lab": "data preparation work (Data Lab); also in Everything else",
             "inv.causal-analysis": "quality-management root-cause work",
             "inv.capa-register": "quality-management corrective-action work (CAPA)",
             "inv.effectiveness-review": "quality-management follow-up of corrective actions (CAPA)"

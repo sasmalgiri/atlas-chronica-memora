@@ -144,12 +144,14 @@ struct KalsmritikoshApp: App {
             }
             // Unified path MAP-14 (owner 2026-11-22, round 2) — not tested yet. Menu commands for the five screens, routed
             // through the palette's go.* entries (one behaviour table, D-10) to the screen that hosts each.
-            CommandMenu("Screens") {
-                Button("Evidence Bar Chart (Answer Journal)") { postPaletteEntry("go.\(Destination.answers.rawValue)") }
-                Button("Claim Canvas (Answer Journal)") { postPaletteEntry("go.\(Destination.answers.rawValue)") }
-                Button("Graph Explorer (Connections)") { postPaletteEntry("go.\(Destination.connections.rawValue)") }
-                Button("Report Editor (Handoff & Review)") { postPaletteEntry("go.\(Destination.handoff.rawValue)") }
-                Button("Table Workbench (DataLab)") { postPaletteEntry("go.\(Destination.dataLab.rawValue)") }
+            // Persona walk 2026-12-07: named in everyday words (were "Evidence Bar Chart (Answer Journal)", "Claim Canvas",
+            // "Graph Explorer", "Report Editor", "Table Workbench (DataLab)"); the two Answer Journal entries opened the
+            // same screen and are one item.
+            CommandMenu("Go") {
+                Button("Past Answers and Their Evidence") { postPaletteEntry("go.\(Destination.answers.rawValue)") }
+                Button("People and Connections") { postPaletteEntry("go.\(Destination.connections.rawValue)") }
+                Button("Report and Sign-Off") { postPaletteEntry("go.\(Destination.handoff.rawValue)") }
+                Button("Tables and Figures") { postPaletteEntry("go.\(Destination.dataLab.rawValue)") }
             }
             CommandGroup(after: .appSettings) {
                 // Navigation only: opens Settings anchored at "Your data".

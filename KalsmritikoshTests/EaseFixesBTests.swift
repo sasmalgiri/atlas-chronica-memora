@@ -300,7 +300,8 @@ struct EaseFixesBTests {
         func src(_ p: String) throws -> String { try String(contentsOf: root.appendingPathComponent(p), encoding: .utf8) }
         let cases = try src("Kalsmritikosh/UI/CasesView.swift"), jobs = try src("Kalsmritikosh/UI/PersonaJobsView.swift")
         let app = try src("Kalsmritikosh/KalsmritikoshApp.swift"), onboarding = try src("Kalsmritikosh/UI/OnboardingView.swift")
-        #expect(cases.contains("Label(\"New case…\"") && jobs.contains("Label(\"New case…\"") && app.contains("Button(\"New case…\")") && onboarding.contains("Label(\"New case…\""))
+        // Persona walk 2026-12-07: the list's button is in the person's word ("New matter…"; ShellWords.newLabel).
+        #expect(cases.contains("Label(words.newLabel") && ShellWords.for(nil).newLabel == "New case…" && jobs.contains("Label(\"New case…\"") && app.contains("Button(\"New case…\")") && onboarding.contains("Label(\"New case…\""))
         #expect(jobs.contains("NewCaseSheet(profession:") && cases.contains("The question (optional)"))
         guard let en = FileManager.default.enumerator(at: root.appendingPathComponent("Kalsmritikosh/UI"), includingPropertiesForKeys: nil) else { Issue.record("no UI"); return }
         for case let url as URL in en where url.pathExtension == "swift" {

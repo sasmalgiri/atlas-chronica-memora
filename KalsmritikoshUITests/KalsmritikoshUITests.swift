@@ -73,9 +73,9 @@ final class KalsmritikoshUITests: XCTestCase {
             XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 5))
             shot(app, "area \(name)")
         }
-        // More tools: the short list, then Show all tools.
-        let more = app.buttons["More tools"].firstMatch
-        if more.waitForExistence(timeout: 5) { more.click() } else { app.staticTexts["More tools"].firstMatch.click() }
+        // Everything else: the short list, then Show all tools.
+        let more = app.buttons["Everything else"].firstMatch
+        if more.waitForExistence(timeout: 5) { more.click() } else { app.staticTexts["Everything else"].firstMatch.click() }
         XCTAssertTrue(app.descendants(matching: .any)["nav.moreTools"].waitForExistence(timeout: 10))
         shot(app, "more tools (short)")
         let showAll = app.buttons["nav.moreTools.showAll"]

@@ -357,7 +357,7 @@ struct MoreToolsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("More tools").font(.title2.bold())
+                    Text("Everything else").font(.title2.bold())
                     Text("Every specialist screen. None is needed for an ordinary case: start and resume in Cases, add and review documents in Evidence, search or ask in Search, find saved work in Outputs. Each screen here is also in the ⌘K palette.")
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }

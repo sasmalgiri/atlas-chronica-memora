@@ -292,7 +292,7 @@ struct NavigationMergeTests {
         #expect(Set(Destination.quickShortcuts.map(\.dest)).count == 9)
         #expect(Destination.ask.shortcutHint == "⌘5" && Destination.cases.shortcutHint == "⌘1")
         let help = HelpRegistry.topic("task-find-your-way")?.searchText ?? ""
-        for word in ["cases (⌘1)", "evidence (⌘2)", "search (⌘3)", "outputs (⌘4)", "⌘5", "more tools (⌘6)", "⌘7", "⌘8", "⌘9", "before this change"] {
+        for word in ["cases (⌘1)", "evidence (⌘2)", "search (⌘3)", "outputs (⌘4)", "⌘5", "everything else (⌘6)", "⌘7", "⌘8", "⌘9", "before this change"] {
             #expect(help.contains(word), "help does not document \(word)")
         }
     }

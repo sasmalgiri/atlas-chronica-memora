@@ -21,6 +21,9 @@ public struct HomeView: View {
     private let columns = [GridItem(.adaptive(minimum: 300), spacing: 16)]
     /// Chosen persona (shared with the sidebar). Empty → show the chooser.
     @AppStorage("kalsmritikosh.persona") private var personaID: String = ""
+    /// Persona walk 2026-12-07: the two ways into the work in the person's own words ("Start a matter").
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var workPersonaRaw = ""
+    private var words: ShellWords { _ = workPersonaRaw; return .current() }
     /// Filters the persona's work cards.
     @State private var workSearch: String = ""
     /// Data-grounded suggestions derived from the user's own ledger.
@@ -184,20 +187,20 @@ public struct HomeView: View {
                     AppDefaults.store.set(true, forKey: FirstCaseEntry.pendingKey)
                     onNavigate(.cases)
                 } label: {
-                    Label("Start an investigation", systemImage: "play.fill")
+                    Label(words.startLabel, systemImage: "play.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.brand)
-                .help("Opens “New case…”: type the question the case is to answer (or a title), then add its documents.")
+                .help("Opens “\(words.newLabel)”: type the question the \(words.caseWord) is to answer (or a title), then add its documents.")
                 .accessibilityIdentifier("home.startInvestigation")
 
                 Button {
                     onNavigate(.cases)
                 } label: {
-                    Label("Resume a case", systemImage: "folder.badge.person.crop")
+                    Label(words.resumeLabel, systemImage: "folder.badge.person.crop")
                 }
                 .buttonStyle(.bordered)
-                .help("Open Cases with the cases you can return to — each opens where you left it.")
+                .help("Open \(words.casesTitle) with the ones you can return to — each opens where you left it.")
                 .accessibilityIdentifier("home.resumeCase")
 
                 Button {

@@ -64,8 +64,8 @@ struct WorkProfilePicker: View {
 /// The first-launch sheet and Settings ▸ Your work: the picker with a Save.
 struct WorkProfileSheet: View {
     let onDone: () -> Void
-    @State private var persona: WorkPersona? = WorkProfile.persona()
-    @State private var subject: String = WorkProfile.subject() ?? "internal"
+    @State private var persona: WorkPersona? = WorkProfile.persona(AppDefaults.store)
+    @State private var subject: String = WorkProfile.subject(AppDefaults.store) ?? "internal"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -74,7 +74,7 @@ struct WorkProfileSheet: View {
                 Spacer()
                 Button("Later") { onDone() }.keyboardShortcut(.cancelAction)
                 Button("Save") {
-                    if let persona { WorkProfile.choose(persona: persona, subject: subject); ModulePreset.apply(persona: persona.sidebarFocus) }
+                    if let persona { WorkProfile.choose(persona: persona, subject: subject, AppDefaults.store); ModulePreset.apply(persona: persona.sidebarFocus) }
                     onDone()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -89,8 +89,8 @@ struct WorkProfileSheet: View {
 
 /// Settings ▸ Your work: the same chooser, saved as it changes.
 struct YourWorkSection: View {
-    @State private var persona: WorkPersona? = WorkProfile.persona()
-    @State private var subject: String = WorkProfile.subject() ?? "internal"
+    @State private var persona: WorkPersona? = WorkProfile.persona(AppDefaults.store)
+    @State private var subject: String = WorkProfile.subject(AppDefaults.store) ?? "internal"
 
     var body: some View {
         WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
@@ -100,7 +100,7 @@ struct YourWorkSection: View {
 
     private func save(_ p: WorkPersona?) {
         guard let p else { return }
-        WorkProfile.choose(persona: p, subject: subject)
+        WorkProfile.choose(persona: p, subject: subject, AppDefaults.store)
         ModulePreset.apply(persona: p.sidebarFocus)   // switches ON this role's tools; never off
     }
 }

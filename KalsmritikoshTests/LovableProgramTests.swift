@@ -597,6 +597,8 @@ extension LovableProgramTests {
         let home = try Self.source("Kalsmritikosh/UI/HomeView.swift")
         #expect(home.contains("YourWorkSection()") && !home.contains("ForEach(GuideContent.personas)"))
         // The sidebar names the chosen profession in the chooser's words.
-        #expect(try Self.source("Kalsmritikosh/UI/RootView.swift").contains("Text(\"YOUR WORK · \\((WorkProfile.persona()?.title"))
+        // Persona walk 2026-12-07: the caption and the profession are on two lines, so a long title is not cut off.
+        let root = try Self.source("Kalsmritikosh/UI/RootView.swift")
+        #expect(root.contains("Text(\"YOUR WORK\")") && root.contains("Text(WorkProfile.persona(AppDefaults.store)?.title"))
     }
 }

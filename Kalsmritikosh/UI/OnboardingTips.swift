@@ -31,14 +31,14 @@ struct AskTip: Tip {
 @available(macOS 15.0, *)
 struct ConvertTip: Tip {
     var title: Text { Text("Convert files") }
-    var message: Text? { Text("More tools ▸ Convert turns any file into text, PDF, Word, Excel and more — one-shot, without adding it to your knowledge base.") }
+    var message: Text? { Text("Everything else ▸ Convert turns any file into text, PDF, Word, Excel and more — one-shot, without adding it to your knowledge base.") }
     var image: Image? { Image(systemName: "arrow.right.doc.on.clipboard") }
 }
 
 @available(macOS 15.0, *)
 struct InsightsTip: Tip {
     var title: Text { Text("Find the gaps") }
-    var message: Text? { Text("More tools ▸ Insights surfaces missing documents and conflicting facts across your archive — rule-based, no AI involved.") }
+    var message: Text? { Text("Everything else ▸ Insights surfaces missing documents and conflicting facts across your archive — rule-based, no AI involved.") }
     var image: Image? { Image(systemName: "lightbulb.max") }
 }
 

@@ -140,7 +140,7 @@ final class CaseContradictionReviewModel {
         selectedID = list[max(0, min(list.count - 1, i + step))].id
     }
 
-    /// One review key (⌥⌘↓ ⌥⌘↑ ⌥⌘Y ⌥⌘N ⌥⌘L), from the Case Review menu. The menu carries the keys so
+    /// One review key (⌥⌘↓ ⌥⌘↑ ⌥⌘Y ⌥⌘N ⌥⌘L), from the Contradictions menu. The menu carries the keys so
     /// they work while the note field is being typed in (UI walk 2026-11-06: a button's key inside the
     /// page did not fire with the note field focused). A decision goes through `decide`, so a missing
     /// reason is said, never skipped; the note typed so far is kept with it.
@@ -399,7 +399,7 @@ struct CaseContradictionsSection: View {
                 }
             }
         }
-        // Keyboard review: the Case Review menu's keys act on this section while it is on screen, also
+        // Keyboard review: the Contradictions menu's keys act on this section while it is on screen, also
         // while the note field has focus (a menu key equivalent is not taken by the text field).
         .focusedSceneValue(\.caseReview, CaseReviewCommandTarget { key in Task { await perform(key) } })
         .task(id: caseID) { await reload() }
@@ -713,7 +713,7 @@ struct CaseContradictionsSection: View {
 
 // MARK: - Keyboard review from the menu bar
 
-/// The contradiction review keys — one table for the Case Review menu, its titles and the help text.
+/// The contradiction review keys — one table for the Contradictions menu, its titles and the help text.
 enum CaseReviewKey: String, CaseIterable, Identifiable {
     case next, previous, confirm, dismiss, deferIt
     var id: String { rawValue }
@@ -763,13 +763,13 @@ extension FocusedValues {
     }
 }
 
-/// The Case Review menu: the review keys as menu key equivalents, so they work whichever control in the
+/// The Contradictions menu (was "Case Review"; persona walk 2026-12-07 — it only acts on a case's contradictions): the review keys as menu key equivalents, so they work whichever control in the
 /// window has focus — the note field included. Disabled when no case contradiction list is on screen.
 struct CaseReviewCommands: Commands {
     @FocusedValue(\.caseReview) private var review
 
     var body: some Commands {
-        CommandMenu("Case Review") {
+        CommandMenu("Contradictions") {
             ForEach(CaseReviewKey.allCases) { key in
                 Button(key.title) { review?.perform(key) }
                     .keyboardShortcut(key.key, modifiers: CaseReviewKey.modifiers)
