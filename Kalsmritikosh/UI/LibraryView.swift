@@ -54,13 +54,14 @@ public struct LibraryView: View {
             Image(systemName: "books.vertical.fill")
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Library")
+                Text("Subjects")
                     .font(Theme.display(28, .bold))
-                Text("Topics discovered across your archive — tap one to reconstruct the story of that subject.")
+                Text(EvidenceWords.current().subjectsLead)
                     .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Text("\(topics.count) topics")
+            Text("\(topics.count) subject\(topics.count == 1 ? "" : "s")")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
@@ -78,7 +79,7 @@ public struct LibraryView: View {
         if loading {
             VStack(spacing: 8) {
                 ProgressView()
-                Text("Loading topics…").font(.caption).foregroundStyle(.secondary)
+                Text("Loading subjects…").font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let err = lastError {
@@ -94,8 +95,8 @@ public struct LibraryView: View {
                     .scaledFont(36, relativeTo: .largeTitle)
                     .foregroundStyle(.tint)
                 Text(emptyReason?.emptyButCorrect == true
-                     ? "No topics — and nothing is wrong."
-                     : "No topics yet.")
+                     ? "No subjects — and nothing is wrong."
+                     : "No subjects yet.")
                     .font(.title3.weight(.medium))
                 // The REASON, from the dependency chain, rather than one guess
                 // that happens to be right for a single cause.
@@ -133,7 +134,7 @@ public struct LibraryView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Label("See the big picture", systemImage: "square.grid.3x1.below.line.grid.1x2")
                                 .font(.headline)
-                            Text("The broad threads running through your archive — each one groups several of the topics below.")
+                            Text("The broad threads running through everything you added — each one groups several of the subjects below.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             ForEach(bigPicture) { node in
@@ -172,7 +173,7 @@ public struct LibraryView: View {
                     Text(topic.title)
                         .font(.title3.weight(.semibold))
                     Spacer()
-                    Text("\(topic.memberCount) members")
+                    Text("\(topic.memberCount) people and things")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                     Image(systemName: "chevron.right")
@@ -212,7 +213,7 @@ public struct LibraryView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(topic.title).font(.title3.weight(.semibold))
-                        Text("\(topic.memberCount) members").font(.caption).foregroundStyle(.secondary)
+                        Text("\(topic.memberCount) people and things").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if streaming { ProgressView().controlSize(.small) }
@@ -288,7 +289,7 @@ public struct LibraryView: View {
         lastError = nil
         defer { loading = false }
         guard let retriever = appState.topicRetriever else {
-            lastError = "Topic retriever not ready yet."
+            lastError = "Subjects are not ready yet — they appear once your documents have been read. Reading progress shows how far it has got."
             return
         }
         topics = await retriever.listTopics(limit: 200)

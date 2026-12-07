@@ -92,7 +92,8 @@ struct CaseContextBar: View {
 
 // MARK: - Evidence
 
-/// Evidence: intake and review — Sources, Library, Completeness and Processing, with the import queue.
+/// Evidence: intake and review — Sources, Subjects, Reading quality and Reading progress, with the import queue. The
+/// engine dashboard opens from Reading progress ▸ "Technical details…" (persona walk 2026-12-07).
 struct EvidenceAreaView: View {
     @Environment(AppState.self) private var appState
     /// The section an old destination opens (nil: the section last used).
@@ -134,7 +135,7 @@ struct EvidenceAreaView: View {
                 case .sources: SourcesView()
                 case .library: LibraryView()
                 case .completeness: CompletenessView()
-                case .live: LiveDashboardView()
+                case .live: ReadingProgressView(onNavigate: onNavigate)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -60,6 +60,9 @@ public struct SourcesView: View {
                 readinessStrip(r)
             }
             ScrollView {
+                caseWorkRow
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
                 rootsSection
                     .padding(.horizontal)
                 Divider().padding(.vertical, 12)
@@ -145,8 +148,25 @@ public struct SourcesView: View {
             }
             Button("Cancel", role: .cancel) { rootPendingRemoval = nil }
         } message: {
-            Text("\(rootPendingRemovalCount) file(s) from this folder are in the knowledge base. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.")
+            Text("\(rootPendingRemovalCount) file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.")
         }
+    }
+
+    /// Persona walk 2026-12-07: the persona's words for what they add, read from Your work.
+    private var words: EvidenceWords { EvidenceWords.current() }
+
+    /// Where the per-case work on these documents lives (exhibit numbers, privilege, custody, statements by account…).
+    private var caseWorkRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "folder.badge.person.crop").foregroundStyle(Theme.brand)
+            Text(words.caseWork).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Open Cases") { SurfaceOpener.open(.cases) }.controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.brand.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityIdentifier("sources.caseWork")
     }
 
     private var rootRemovalTitle: String {
@@ -158,10 +178,14 @@ public struct SourcesView: View {
 
     private var header: some View {
         HStack {
-            VStack(alignment: .leading) {
-                Text("Sources")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(words.sourcesHeading)
                     .font(Theme.display(28, .bold))
-                Text("\(fileCount) file(s) read")
+                Text(words.sourcesLead)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(words.count(fileCount)) read")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 // P3.2 — a background refresh is bringing older records up to
@@ -175,8 +199,8 @@ public struct SourcesView: View {
                 }
             }
             InfoPopoverButton(
-                title: "Sources = your knowledge base",
-                message: "Add folders here. Investigations Made Easy watches them and reads every supported file, so you can search it and ask about it.",
+                title: "Sources — where your documents come from",
+                message: "Add folders here. Investigations Made Easy watches them and reads every supported file where it is, so you can search it and ask about it.",
                 systemImage: "folder.badge.plus",
                 bullets: [
                     "New files dropped into a watched folder are read automatically",
@@ -218,7 +242,7 @@ public struct SourcesView: View {
                 .font(.headline)
             if appState.bookmarks.roots.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Add a folder to start building your knowledge base.")
+                    Text("Add the folder that holds your \(words.items). Files are read where they are; nothing is moved or copied.")
                         .foregroundStyle(.secondary)
                     // Minimum-touch: the primary action lives right in the
                     // empty state, so the user doesn't have to find the
@@ -412,8 +436,8 @@ public struct SourcesView: View {
     private func durableReadinessStrip(_ d: SourceReadinessSummary) -> some View {
         HStack(spacing: 16) {
             durableCount("Searchable", d.searchable, "magnifyingglass", .blue)
-            durableCount("Evidence-ready", d.evidenceReady, "checkmark.seal", .green)
-            durableCount("Analytical", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
+            durableCount("Ready to cite", d.evidenceReady, "checkmark.seal", .green)
+            durableCount("Analysed", d.analyticallyReady, "chart.bar.doc.horizontal", .purple)
             if d.needsAttention + d.deferred > 0 {
                 durableCount("Needs attention", d.needsAttention + d.deferred, "exclamationmark.triangle", .orange)
             }
@@ -437,7 +461,7 @@ public struct SourcesView: View {
     private func readinessStrip(_ r: AppState.IngestProgress) -> some View {
         HStack(spacing: 16) {
             readinessDimension(
-                title: "Parsed", done: r.filesDone, total: r.filesTotal,
+                title: "Read", done: r.filesDone, total: r.filesTotal,
                 busy: r.parsing, symbol: "doc.text.magnifyingglass")
             if r.filesFailed > 0 {
                 Label("\(r.filesFailed) could not be read — see Needs attention", systemImage: "exclamationmark.triangle")
@@ -445,7 +469,7 @@ public struct SourcesView: View {
                     .accessibilityIdentifier("sources.live.failed")
             }
             readinessDimension(
-                title: "Embedded", done: r.embedDone, total: r.embedTotal,
+                title: "Ready for questions", done: r.embedDone, total: r.embedTotal,
                 busy: r.embedding, symbol: "sparkles")
             if r.idle {
                 Label("Ready", systemImage: "checkmark.seal.fill")
@@ -531,14 +555,14 @@ public struct SourcesView: View {
                 case .failed, .excluded:          return .secondary
                 }
             }()
-            Text(life.label)
+            Text(Self.plainLabel(life))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(lc)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(lc.opacity(0.12), in: Capsule())
                 .help(life.disclosesOmission
-                      ? "Results may omit this source until it is fully indexed."
-                      : "How this file was read into the knowledge base")
+                      ? "Results may leave this file out until it is fully read. (\(life.label))"
+                      : "How this file was read (\(life.label))")
         } else {
         let color: Color = {
             switch status {
@@ -548,12 +572,37 @@ public struct SourcesView: View {
             case .unsupported:                      return .secondary
             }
         }()
-        Text(status.label)
+        Text(Self.plainLabel(status))
             .font(.caption2.weight(.medium))
             .foregroundStyle(color)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.12), in: Capsule())
-            .help("How this file was read into the knowledge base")
+            .help("How this file was read (\(status.label))")
+        }
+    }
+
+    /// Persona walk 2026-12-07: the status in everyday words; the reader's own term stays in the tooltip.
+    static func plainLabel(_ s: FileIndexStatus) -> String {
+        switch s {
+        case .indexed: return "Read"
+        case .limitedScan: return "Partly read (scan)"
+        case .transcribed: return "Transcribed"
+        case .notTranscribed: return "Not transcribed yet"
+        case .expanded: return "Opened"
+        case .notExpanded: return "Not opened yet"
+        case .unsupported: return "Kept, not read"
+        }
+    }
+
+    static func plainLabel(_ s: SourceLifecycleState) -> String {
+        switch s {
+        case .queued: return "Waiting to be read"
+        case .processing: return "Being read"
+        case .searchable: return "Read"
+        case .partial: return "Partly read"
+        case .needsPassword: return "Needs password"
+        case .failed: return "Couldn't read"
+        case .excluded: return "Left out"
         }
     }
 

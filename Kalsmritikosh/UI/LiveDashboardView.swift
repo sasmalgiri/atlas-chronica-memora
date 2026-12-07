@@ -7,6 +7,9 @@
 //  swim-lane, file-area coverage, in-flight ingest, background
 //  services, performance counters, and a small entity-graph viz.
 //
+//  Persona walk 2026-12-07: this is the technical view. Evidence ▸ Reading progress (ReadingProgressView) is the everyday
+//  tab and opens this one from its "Technical details…" button; nothing here was removed.
+//
 //  Renders from `appState.liveMetrics` which is an @Observable
 //  polling ~every 2 seconds. No additional polling here — the view
 //  redraws when SwiftUI tracks a change in `current`.
@@ -117,11 +120,11 @@ public struct LiveDashboardView: View {
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text("Live")
+                    Text("Technical details")
                         .font(.title2.weight(.semibold))
                     InfoPopoverButton(
-                        title: "Live dashboard",
-                        message: "A real-time window into document reading and the engine while you work — updates as files are processed and questions are answered.",
+                        title: "Technical details",
+                        message: "The reading engine's own counters while you work — for support, or if something looks wrong. Evidence ▸ Reading progress says the same in everyday words: what was read, what is still being read and what could not be read.",
                         systemImage: "waveform.path.ecg",
                         bullets: [
                             "Pipeline stages + throughput (files/sec)",
@@ -130,7 +133,7 @@ public struct LiveDashboardView: View {
                         ]
                     )
                 }
-                Text("Real-time view of document reading and the engine — stages, throughput, reading depth, gaps and service health.")
+                Text("The reading engine in real time — stages, throughput, reading depth, gaps, service health and the internal checks.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

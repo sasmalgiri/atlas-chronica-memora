@@ -33,15 +33,18 @@ public nonisolated enum NavHome: String, CaseIterable, Sendable {
 }
 
 /// The sections of the Evidence area. Each is an existing screen; the old destinations open their section.
+/// Persona walk 2026-12-07: the titles are everyday words — the topics list is "Subjects", the per-file reading report is
+/// "Reading quality", and "Reading progress" replaces the engine dashboard as a tab (the dashboard opens from its
+/// "Technical details…" button). The raw values are unchanged, so saved navigation still resolves.
 public nonisolated enum EvidenceSection: String, CaseIterable, Identifiable, Sendable {
     case sources, library, completeness, live
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .sources: return "Sources"
-        case .library: return "Library"
-        case .completeness: return "Completeness"
-        case .live: return "Processing"
+        case .library: return "Subjects"
+        case .completeness: return "Reading quality"
+        case .live: return "Reading progress"
         }
     }
 }
@@ -162,7 +165,7 @@ extension Destination {
         }
     }
 
-    /// The breadcrumb shown for a screen opened from its area ("Evidence ▸ Library", "More tools ▸ Timeline").
+    /// The breadcrumb shown for a screen opened from its area ("Evidence ▸ Subjects", "More tools ▸ Timeline").
     var breadcrumb: String {
         switch surface {
         case .evidence(let s?): return "Evidence ▸ \(s.title)"

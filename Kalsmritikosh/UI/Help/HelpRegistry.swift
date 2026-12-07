@@ -147,10 +147,10 @@ public nonisolated enum HelpRegistry {
             summary: "Four areas hold an ordinary case from intake to report; Settings and Help sit under them, and every specialist screen is in More tools and the ⌘K palette. Nothing was taken away — a screen you used before opens in its new place.",
             steps: [
                 "Cases (⌘1): start a case with “New case”, or open one to resume it. A case open here is the active case for Evidence, Search and Outputs. Projects that group several cases, and the caseload triage, are under “Projects”.",
-                "Evidence (⌘2): add and review documents — Sources, Library, Completeness and Processing, with the import queue. The line at the top says whether a case is open and how many of its documents are in scope or excluded; excluded documents stay excluded.",
+                "Evidence (⌘2): add and review documents — Sources, Subjects, Reading quality and Reading progress, with the import queue. The line at the top says whether a case is open and how many of its documents are in scope or excluded; excluded documents stay excluded.",
                 "Search (⌘3): “Find words” or “Ask a question”. With a case open both look only in that case (“This case”); choose “Whole library” to look everywhere. Nothing widens by itself. ⌘5 opens “Ask a question” directly.",
                 "Outputs (⌘4): saved answers, saved questions, the Notebook and work products, and “Export timeline, people or documents…”. A case's own report is in its file ▸ Log & exports.",
-                "More tools (⌘6): timelines, dossiers, connections, findings, comparisons, Professional Jobs, Work Center, the registers and studios, audit and receipts, and archive analysis. ⌘7 opens the Timeline, ⌘8 Processing, ⌘9 Settings."
+                "More tools (⌘6): timelines, dossiers, connections, findings, comparisons, Professional Jobs, Work Center, the registers and studios, audit and receipts, and archive analysis. ⌘7 opens the Timeline, ⌘8 Reading progress, ⌘9 Settings."
             ],
             notes: [
                 "Screens you knew by their old names keep them in the ⌘K palette (for example “Sources”, “Library”, “Answers”, “Ask”), and a saved Back/Forward history or a link opens the same screen inside its area.",
@@ -1106,7 +1106,7 @@ public nonisolated enum HelpRegistry {
             (.changes, "What Changed — differences between versions", "What a later version of a document, result or account added, removed or changed."),
             (.settings, "Settings — modes, privacy, data and subscription", "System mode, Private/Online, the optional tools (Modules, listed by the task each supports), document reading, Your data (backup, recovery key, erasure), Help & feedback, legal notices and the subscription."),
             (.evidence, "Evidence — add and review documents",
-             "Sources (add folders and files; what was read, partly read or not read, each with its reason), Library (every document), Completeness (how much is processed) and Processing (what runs now), with the import queue. The line at the top says whether a case is open: with one, it counts the case's documents in scope and those excluded, which stay excluded. The lists are the whole library; “Open this case's evidence” opens the case's own Evidence section."),
+             "Sources (add folders and files; what was read, partly read or not read, each with its reason), Subjects (what recurs across your documents; choose one to read its story), Reading quality (how well each document was read) and Reading progress (what was read, what is still being read and what could not be read; “Technical details…” opens the reading engine's own counters), with the import queue. The line at the top says whether a case is open: with one, it counts the case's documents in scope and those excluded, which stay excluded. The lists are the whole library; “Open this case's evidence” opens the case's own Evidence section."),
             (.outputs, "Outputs — saved work and exports",
              "Saved answers (replayable, with their evidence), saved questions, the Notebook and work products (Handoff & Review), and “Export timeline, people or documents…” for CSV, Word and PDF with a receipt. A case's report and its exports are in its file ▸ Log & exports — “Open this case's report and exports” goes there."),
             (.moreTools, "More tools — every specialist screen",
@@ -1318,7 +1318,7 @@ public nonisolated enum HelpRegistry {
         HelpTopic(id: "trouble-slow", kind: .troubleshooting, title: "Importing or answering is slow",
                   summary: "First indexing of a large archive, OCR of scans and transcription of recordings take the longest; answers are faster once indexing has finished.",
                   steps: [
-                    "Sources shows what is still being read. Live shows the background pipeline.",
+                    "Evidence ▸ Reading progress shows what is still being read; its “Technical details…” shows the reading engine at work.",
                     "Settings ▸ Answering & modes ▸ File-type reading guide estimates time per 100 MB for each file type and system mode.",
                     "Switch off “Transcribe audio & video” (Settings ▸ Modules) for a faster import; recordings are then kept and can be transcribed later in Transcripts.",
                     "Background maintenance (on by default; Settings ▸ Background maintenance turns it off or makes it ask first) tidies summaries while the Mac is idle and stops the moment you return."

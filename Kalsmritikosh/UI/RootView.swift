@@ -111,7 +111,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case .sources:      return "Sources"
         case .convert:      return "Convert"
         case .completeness: return "Completeness"
-        case .live:         return "Live"
+        case .live:         return "Reading progress"
         case .redaction:    return "Redaction"
         case .guide:        return "Guide"
         case .sutra:        return "Constitution"
@@ -188,7 +188,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
     }
 
     /// ⌘1…⌘9 quick-jumps. Navigation merge (2026-11-07): ⌘1–⌘4 are the four areas (Cases, Evidence,
-    /// Search, Outputs); ⌘5 asks a question (Search ▸ Ask), ⌘6 More tools, ⌘7 Timeline, ⌘8 Processing,
+    /// Search, Outputs); ⌘5 asks a question (Search ▸ Ask), ⌘6 More tools, ⌘7 Timeline, ⌘8 Reading progress,
     /// ⌘9 Settings. Before: ⌘1 Ask, ⌘2 Search, ⌘3 Timeline, ⌘4 Insights, ⌘5 Knowledge, ⌘6 Sources,
     /// ⌘7 Convert, ⌘8 Live, ⌘9 Settings (Insights, Knowledge and Convert are in More tools and ⌘K).
     static let quickShortcuts: [(key: KeyEquivalent, dest: Destination)] = [
@@ -201,7 +201,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
     var shortcutLabel: String {
         switch self {
         case .ask: return "Ask a question (Search)"
-        case .live: return "Processing (Evidence)"
+        case .live: return "Reading progress (Evidence)"
         default: return title
         }
     }
@@ -274,7 +274,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case .sources:      return "Folders being watched and read"
         case .convert:      return "Turn files between formats, back and forth"
         case .completeness: return "How fully your archive has been processed"
-        case .live:         return "Live pipeline and background activity"
+        case .live:         return "What was read, what is still being read and what could not be read; the engine's technical details one click away"
         case .redaction:    return "Remove text from a PDF for real — flattened and verified, not just a black box"
         case .guide:        return "What every screen does, and how facts are graded"
         case .sutra:        return "The constitution the app runs on — every phase, the tooling it earns, its obligations, human decisions, and prohibited conclusions"
@@ -1169,7 +1169,7 @@ public struct RootView: View {
                     Button("Stop") { appState.respondToScanContinuePrompt(continueScanning: false) }
                         .controlSize(.small)
                         .buttonStyle(.pressable)
-                        .help("Pauses document reading (resume any time from Evidence ▸ Processing) and cancels the maintenance scan — nothing is left half-written.")
+                        .help("Pauses document reading (resume any time from Evidence ▸ Reading progress) and cancels the maintenance scan — nothing is left half-written.")
                     Button("Continue") { appState.respondToScanContinuePrompt(continueScanning: true) }
                         .controlSize(.small)
                         .buttonStyle(.borderedProminent)
