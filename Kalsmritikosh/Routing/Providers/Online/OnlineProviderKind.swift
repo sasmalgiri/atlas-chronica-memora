@@ -126,7 +126,7 @@ public nonisolated enum OnlineRequestBuilder {
         public var errorDescription: String? {
             switch self {
             case .imagesNotSupported(let p): return "\(p) is not set up to read page images in this release — nothing was sent."
-            case .audioNotSupported(let p): return "\(p) does not transcribe recordings. Transcription is part of the AI plans: choose AI Included, AI Pro or Highest Precision in Settings ▸ Online — nothing was sent."
+            case .audioNotSupported(let p): return "\(p) does not transcribe recordings; recordings are transcribed on this Mac — nothing was sent."
             }
         }
     }
@@ -422,7 +422,7 @@ nonisolated extension OnlineProviderKind {
         case .gemini:
             return "Google Gemini API: only a PAID (billing-enabled) project. On the unpaid tier Google may use what you send to improve its products, including human review, and asks that sensitive or confidential information not be sent — case documents must not go to an unpaid key. Age, region and permitted-use conditions apply."
         case .included:
-            return "AI Included sends the request through the publisher's relay under the publisher's account: questions, passages and page images to Anthropic's commercial API (Claude Opus 5.5; if Anthropic declines a request, another Claude model may answer it), and recordings to Google's paid Gemini API for transcription. The relay keeps only counts and credits (credits used and left, the service's total spend) — never a question, passage, image, recording or answer. The providers' commercial terms apply: Anthropic deletes inputs and outputs within 30 days by default, with exceptions for usage-policy enforcement and legal requirements; Google's paid Gemini API keeps prompts and replies for a limited period only to detect abuse and misuse; neither provider uses them for training."
+            return "AI Included sends the request through the publisher's relay under the publisher's account: questions, passages and page images to Anthropic's commercial API (Claude Opus 5.5; if Anthropic declines a request, another Claude model may answer it). Recordings are not sent: they are transcribed on this Mac. The relay keeps only counts and credits (credits used and left, the service's total spend) — never a question, passage, image, recording or answer. Anthropic's commercial terms apply: it deletes inputs and outputs within 30 days by default, with exceptions for usage-policy enforcement and legal requirements, and does not use them for training."
         case .openai:
             return "OpenAI: its API data-use and retention terms have not been reviewed for case material in this release, so no document text is sent to it. Questions alone may still be sent."
         }
@@ -433,7 +433,7 @@ nonisolated extension OnlineProviderKind {
         switch self {
         case .anthropic: return "My Anthropic account is on the commercial API terms, and I may send this case material to it"
         case .gemini:    return "My Gemini key belongs to a paid (billing-enabled) project, and I may send this case material to it"
-        case .included:  return "I may send this case material to Anthropic's and Google's commercial APIs through AI Included"
+        case .included:  return "I may send this case material to Anthropic's commercial API through AI Included"
         case .openai:    return ""
         }
     }

@@ -67,7 +67,8 @@ accepted) ▸ declare no associated developer accounts ▸ submit. Takes effect 
 > secrets set: `ANTHROPIC_API_KEY` (Claude key "kals-relay", **expires 1 April 2027 — renew before then**: new key →
 > `npx wrangler secret put ANTHROPIC_API_KEY` → delete the old key), `APPLE_ISSUER_ID`, `APPLE_KEY_ID` (WBU3F9GAUX),
 > `APPLE_PRIVATE_KEY` (keep the `.p8` backed up offline — Apple will not let it be downloaded again). `GEMINI_API_KEY`
-> **not set** (recording transcription on an AI plan answers with a clear message until it is). Checked: `/v1/sellable` →
+> **not set** — owner decision 2026-12-07: recordings are transcribed on the Mac only; online transcription is not offered (the app
+> hides it and the terms, privacy policy and listing say so) until the owner decides otherwise. Checked: `/v1/sellable` →
 > `{"sellable":true}`; a question with no subscription → 402 `not-subscribed`. Still owner-side: App Store Server
 > Notifications URL (below), Anthropic auto-reload/limit before public launch.
 
@@ -93,9 +94,10 @@ curl https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/sellable   # ex
   last backstop. `GLOBAL_CAP_USD` is set in **one place only**: `[vars]` in `relay/wrangler.toml` (`"20"` for App Review). Do
   **not** also create a secret with that name (Cloudflare refuses a var and a secret with the same name); change it by editing
   `wrangler.toml` and running `npm run deploy`.
-- **Gemini (transcription):** a billing-enabled Google Cloud project with a **US$5 budget alert** (`GEMINI_BUDGET_USD = 5` in
-  `wrangler.toml`). If you do not want to fund Gemini, leave `GEMINI_API_KEY` unset: transcription on an AI plan then fails with
-  a clear message (decision: say so in the review notes).
+- **Gemini (transcription): not used** — owner decision 2026-12-07: leave `GEMINI_API_KEY` unset; recordings are transcribed on
+  the Mac only and the app does not offer online transcription. Turning it on later needs a new app build and updated terms,
+  privacy policy, privacy label and listing (then: a billing-enabled Google Cloud project with a US$5 budget alert,
+  `GEMINI_BUDGET_USD = 5` in `wrangler.toml`).
 - **Server Notifications:** App Store Connect ▸ the app ▸ App Information ▸ App Store Server Notifications ▸ Production and
   Sandbox URL `https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/apple-notifications`, **Version 2**.
 
@@ -172,8 +174,7 @@ App Store Connect ▸ the app ▸ macOS App ▸ version **1.0**:
   is only for App Review traffic. **Before releasing the version to the public, set it to about US$25 × the number of AI
   subscribers you expect** this month (e.g. 40 expected subscribers → 1000), and raise it as subscribers grow — otherwise one
   subscriber can pause every AI plan until the 1st while fees are still charged. At US$20 a single AI Included subscriber (2,000 credits = US$20 of
-  Claude cost) could use the whole service's month; US$25 per subscriber covers an AI Included allowance plus some packs and
-  transcription — if many subscribers are on AI Pro (6,000 credits = US$60 monthly, 5,400 = US$54 yearly), size the cap up for
+  Claude cost) could use the whole service's month; US$25 per subscriber covers an AI Included allowance plus some packs — if many subscribers are on AI Pro (6,000 credits = US$60 monthly, 5,400 = US$54 yearly), size the cap up for
   them. Raise the Anthropic console spend limit to at least the cap and add credit. How: edit `GLOBAL_CAP_USD` in
   `relay/wrangler.toml` `[vars]`, then `cd relay && npm run deploy` — takes effect immediately.
 - **Then release** the version (manual release).

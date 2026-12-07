@@ -881,7 +881,7 @@ public nonisolated enum HelpRegistry {
             ],
             destination: .work, keywords: ["confidential", "source", "protect", "anonymous", "whistleblower", "redact", "identity", "journalist", "vault"]),
         HelpTopic(
-            id: "task-online-tools", kind: .task, title: "Online tools: exchange rates, sanctions, registries, courts, web capture, transcription",
+            id: "task-online-tools", kind: .task, title: "Online tools: exchange rates, sanctions, registries, courts, web capture",
             summary: "Public-record lookups and captures in Online mode, each shown to you before it is sent and recorded; results are leads, not findings.",
             steps: [
                 "Sources ▸ “Online tools…” (Online mode only).",
@@ -889,7 +889,7 @@ public nonisolated enum HelpRegistry {
                 "Sanctions lists: the complete OFAC and UN lists are downloaded and searched on this Mac — the name you check is not sent. A match on a name is a possible match until identifiers agree.",
                 "Company registry (GLEIF) and court records (CourtListener): the name you search is sent to that service.",
                 "Capture a web page: the page as the site returned it, with a record of address, time, status and SHA-256, added to your archive.",
-                "Transcribe a recording: speaker labels and timecodes through an AI plan's credits (AI Included, AI Pro or Highest Precision; Google Gemini through the publisher's service); the transcript is marked as AI output."
+                "Recordings are not sent: they are transcribed on this Mac by Apple's on-device speech recognition when you add them (Settings ▸ Modules ▸ “Transcribe audio & video”). Online transcription is not offered."
             ],
             controls: ["Online tools…"],
             destination: .sources, keywords: ["fx", "currency", "ofac", "un", "sanctions", "lei", "company", "court", "capture", "web", "transcribe", "audio", "speakers"]),

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Privacy Policy — Investigations Made Easy</title>
-<meta name="description" data-claim="privacy.never-leaves" content="Investigations Made Easy privacy policy: on-device by default, no analytics, no accounts; Online mode, the AI plans (AI Included, AI Pro, Highest Precision) and what goes to Anthropic and Google with your permission once per case are disclosed here." />
+<meta name="description" data-claim="privacy.never-leaves" content="Investigations Made Easy privacy policy: on-device by default, no analytics, no accounts; Online mode, the AI plans (AI Included, AI Pro, Highest Precision) and what goes to Anthropic with your permission once per case are disclosed here; recordings are transcribed on your Mac." />
 <style>
   :root{--bg:#0b0d12;--ink:#eef1f7;--muted:#9aa4b8;--line:rgba(255,255,255,.09);
     --grad:linear-gradient(120deg,#6d7cff,#22c1a6)}
@@ -37,15 +37,15 @@
 </div></nav>
 <div class="wrap">
   <h1 data-claims-exempt="heading">Privacy Policy</h1>
-  <div class="date" data-claims-exempt="narrative">Last updated: 5 December 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
+  <div class="date" data-claims-exempt="narrative">Last updated: 7 December 2026 · Publisher: Shrabani Sasmal · Contact: sasmalgiri@gmail.com</div>
 
   <div class="box" data-claim="privacy.never-leaves privacy.nothing-collected"><strong>The short version.</strong> Investigations Made Easy is a private, on-device application.
   <strong>In Private mode — the default — your documents, the knowledge built from them, your questions, and the answers never leave your Mac.</strong>
   We run no servers that keep your content, in any mode. We do not have accounts, tracking, ads, analytics, or telemetry.
   If you turn on Online mode and use AI — with an AI plan (AI Included, AI Pro or Highest Precision) or your own Anthropic key — what you approve goes from your Mac
-  to a third-party AI: for a case you allow, that case's documents and your questions about it go to Anthropic (Claude); a recording
-  you choose to transcribe goes to Google (Gemini). On an AI plan it passes through our relay, which passes it on and keeps only
-  counts; with your own key it goes directly. The AI provider keeps it under its own terms (below). You give that permission once
+  to a third-party AI: for a case you allow, that case's documents and your questions about it go to Anthropic (Claude). On an AI plan they pass
+  through our relay, which passes them on and keeps only counts; with your own key they go directly. Recordings are transcribed
+  on your Mac by Apple's on-device speech recognition and are not sent to anyone. The AI provider keeps it under its own terms (below). You give that permission once
   per case, and nothing is sent without it.</div>
 
   <h2 data-claims-exempt="heading">What the app processes, and where</h2>
@@ -105,12 +105,13 @@
   these background reads send nothing and do not ask. They go to Anthropic exactly as the documents do and are recorded; page images
   cannot be masked. What Claude reads from a page image, and what the second check and the case picture find, is kept in your
   encrypted database on your Mac.
-  Where the app offers online transcription, a recording you choose to transcribe is sent to Google (Gemini) through our relay on an AI plan, after you confirm that send; until then (and always without an AI plan) recordings are transcribed on your Mac only.</p>
+  Recordings are transcribed on your Mac by Apple's on-device speech recognition; this version of the app does not offer online
+  transcription, and recordings are not sent to any AI provider.</p>
   <p data-claims-exempt="narrative"><strong>AI during an import (optional).</strong> When Online AI is set up, adding documents first
   asks whether AI may be used for that import. If you choose <strong>Use AI for this import</strong>, the text of the documents in that
   import is sent to Anthropic (directly with your own key, or through our relay on an AI plan) to label passages and write a first summary
   card for each, without a preview for each send; masking, protected identities, limits and the record of what was
-  sent still apply. A recording is still shown to you before it is sent. Newly imported files are not yet marked privileged, so do
+  sent still apply. Recordings are not sent; they are transcribed on your Mac. Newly imported files are not yet marked privileged, so do
   not allow AI for an import that holds privileged material. The permission covers that import only and ends with it; it is not kept
   after the app quits, and later background upkeep runs without AI. <strong>Import without AI</strong> sends nothing.</p>
   <p data-claims-exempt="narrative"><strong>Questions outside a case.</strong> When you ask a question outside a case, the app asks once
@@ -126,9 +127,7 @@
   <p data-claim="privacy.provider-terms">Document text goes only to Claude on Anthropic's commercial API — with your own key after you
   confirm your account is on those terms, or through an AI plan; with your own key no other AI provider is used in this release.
   The provider keeps what it receives under its own terms: Anthropic's commercial API deletes inputs and outputs within 30 days by
-  default, with stated exceptions, and does not use them for training; on an AI plan, recordings go to Google's paid Gemini API under
-  our account, which keeps prompts and replies for a limited period only to detect abuse and misuse and does not use them for
-  training. The app shows these terms when you turn AI on, on the case permission sheet, and with every previewed send.</p>
+  default, with stated exceptions, and does not use them for training. The app shows these terms when you turn AI on, on the case permission sheet, and with every previewed send.</p>
   <p data-claim="privacy.consent-before-send">Before any AI send, the app first shows you exactly what would be sent — inside a case, the case's
   documents, once, as above (after that, your questions in that case are sent without a further prompt, and you can withdraw the
   permission for that case in its case file; switching between your own key and an AI plan asks again); elsewhere, a send carrying
@@ -141,8 +140,7 @@
 
   <h2 data-claims-exempt="heading">AI Included, AI Pro, Highest Precision and pay as you go</h2>
   <p data-claim="privacy.ai-included-relay">With an AI Included, AI Pro or Highest Precision plan, approved requests go from your Mac to our relay, which checks with Apple that your
-  AI plan is active and passes the request on to Anthropic's commercial API (or, for transcribing a recording, to
-  Google's paid Gemini API) under our account. The relay identifies you only by the App Store transaction number of the subscription —
+  AI plan is active and passes the request on to Anthropic's commercial API under our account. The relay identifies you only by the App Store transaction number of the subscription —
   no name, email or Apple ID. To prove the plan is yours, the app sends the subscription's signed transaction from the App Store (Apple's signed record of the purchase:
   the transaction numbers, the app, the plan, its purchase and expiry dates and the App Store environment; Apple's record also includes the
   storefront country, the price and currency, and an app account token if one was set at purchase). The relay checks Apple's signature,
@@ -156,9 +154,8 @@
   for you; to add, check or use those credits it sends that pack's signed transaction (as above, with that random number in it). Under that
   random number the relay keeps the packs' transaction numbers, product and purchase date, the credits left in each, whether a pack was
   refunded, and the credits used each day — no name, email or Apple ID. On another Mac the app reads the random number back from your
-  App Store purchases. It never stores or logs a question, a passage, a recording or an answer. Anthropic and Google keep what they
-  receive under their commercial terms (Anthropic deletes inputs and outputs within 30 days by default, with stated exceptions; Google's paid Gemini API keeps
-  prompts and replies for a limited period only to detect abuse and misuse; neither uses them for training). Every AI plan send needs your permission exactly as with your own key — shown first with its estimated cost, or, inside a case you allowed, covered by that permission — and is recorded on your Mac.</p>
+  App Store purchases. It never stores or logs a question, a passage, a recording or an answer. Anthropic keeps what it
+  receives under its commercial terms (it deletes inputs and outputs within 30 days by default, with stated exceptions, and does not use them for training). Every AI plan send needs your permission exactly as with your own key — shown first with its estimated cost, or, inside a case you allowed, covered by that permission — and is recorded on your Mac.</p>
   <p data-claim="privacy.ai-by-country">Where generative AI services may not be offered — mainland China, Hong Kong, Macao, Russia, Belarus, Venezuela, Afghanistan, Myanmar, Yemen, Iran, North Korea, Syria and Cuba in this release — the app
   switches Online AI off for App Store accounts of that country: the AI plans and credit packs are not sold there (only Workbench is),
   and your own key cannot be used either. The country is the one Apple sells in for your Apple account; the
@@ -171,7 +168,7 @@
   European Central Bank (the currency and date are sent). Sanctions checks download the complete public OFAC and UN lists and
   search them on your Mac — <strong>the name you check is not sent</strong>. Company-registry (GLEIF) and court-record
   (CourtListener) searches send the name you search to that service. A web capture fetches the https page you enter, from your
-  network. Recording transcription sends the recording through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini. Each of these is shown to you
+  network. Online tools do not transcribe recordings in this version; recordings are transcribed on your Mac. Each of these is shown to you
   before it is sent (the list downloads carry nothing of yours) and recorded on your Mac.</p>
   <p data-claims-exempt="narrative"><strong>Trusted timestamps (off by default).</strong> If you turn them on in Settings ▸ Privacy and
   give the address of a time-stamping server you choose, the app sends that server only a SHA-256 fingerprint (of the app's audit
@@ -227,14 +224,14 @@
   instead), the credits used each month and each day, credit packs bought and their remaining credits, and the service's monthly spend — are kept to provide the service you subscribed to
   (performance of a contract): monthly counts for 13 months, daily counts for 40 days, and a credit pack for as long as it has credits
   left (packs never expire — a pack with credits left is never deleted, pay-as-you-go packs included) and then 25 months after purchase; then they are deleted. The plan status note is kept for a day and a reservation until its request is settled (above). The relay runs on
-  Cloudflare; the App Store is Apple's; AI plan requests are processed by Anthropic and Google as described above. Some of
+  Cloudflare; the App Store is Apple's; AI plan requests are processed by Anthropic as described above. Some of
   these providers are in the United States, so data may be processed outside your country. You may ask what the relay holds
   about your subscription number, and to have it corrected or deleted (deleting it ends the AI plan's service for that subscription and removes any remaining pack credits), by
   writing to the contact below with your App Store order number (pay as you go: the order number of one of your credit packs). Everything else stays on your Mac, where you control and can
   delete it (Settings ▸ Your data); the record of what was sent is kept in the app's database on your Mac, and each case's AI permission
   in the app's settings on your Mac (a fingerprint of the case's document versions, a count, the destination, the AI model and, with your own key, a short one-way fingerprint of that key that cannot be turned back into the key — never the documents' content or the key itself). Erasing a case
   removes its AI permission and the text it sent from the record of what was sent (each entry keeps only when, where, the size and a
-  fingerprint); "Stop AI for this case" in the case file withdraws the permission alone. What Anthropic or Google already received is kept and deleted under their terms (Anthropic's commercial API deletes
+  fingerprint); "Stop AI for this case" in the case file withdraws the permission alone. What Anthropic already received is kept and deleted under its terms (Anthropic's commercial API deletes
   inputs and outputs within 30 days by default, with stated exceptions); we cannot recall it from them.</p>
   <p data-claims-exempt="narrative">Your files may contain personal data about other people. You choose which files you add, which a
   case may send to AI and what you ask, so for that data you decide why and how it is processed and are responsible for having a

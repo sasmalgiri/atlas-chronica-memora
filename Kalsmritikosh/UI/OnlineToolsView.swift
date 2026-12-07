@@ -48,7 +48,8 @@ struct OnlineToolsView: View {
                 Label("These tools need Online mode (Settings ▸ Modules). Nothing is sent while the app is Private.", systemImage: "lock.fill")
                     .font(.callout).foregroundStyle(.orange)
             }
-            Picker("Tool", selection: $tool) { ForEach(Tool.allCases) { Text($0.rawValue).tag($0) } }
+            // LS33 (owner 2026-12-07): the transcription tool is listed only when online transcription is offered.
+            Picker("Tool", selection: $tool) { ForEach(Tool.allCases.filter { $0 != .transcribe || AIIncludedRelay.transcriptionOffered }) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.menu).labelsHidden()
                 .onChange(of: tool) { _, _ in message = nil }
             Group {
@@ -189,14 +190,14 @@ struct OnlineToolsView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Make it easy (owner 2026-12-06): offered only when the relay says its transcription service is set up.
             if !AIIncludedRelay.transcriptionOffered {
-                Text("Online transcription is not offered yet. Recordings added to the app are transcribed on this Mac (Apple Speech); nothing is sent.")
+                Text(OnlineToolDocuments.transcriptionNotOffered)
                     .font(.caption).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("online.transcribe.notOffered")
             }
             Button("Choose a recording…") { pickRecording = true }
                 .disabled(!AIIncludedRelay.transcriptionOffered)
-            Text("Up to 18 MB (m4a, mp3, wav, aac, aiff, flac, ogg, mp4, mov). Sent — shown to you first — through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini; the transcript, with speaker labels and timecodes, is added as a marked document. Speaker labels are guesses, not identifications.")
-                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if AIIncludedRelay.transcriptionOffered { Text("Up to 18 MB (m4a, mp3, wav, aac, aiff, flac, ogg, mp4, mov). Sent — shown to you first — through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini; the transcript, with speaker labels and timecodes, is added as a marked document. Speaker labels are guesses, not identifications.")
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
         }
     }
 }

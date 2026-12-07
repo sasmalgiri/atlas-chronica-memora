@@ -50,6 +50,9 @@ nonisolated enum OnlineToolDocuments {
     static let audioTypes: [String: String] = ["m4a": "audio/mp4", "mp3": "audio/mpeg", "wav": "audio/wav", "aac": "audio/aac",
                                                 "aiff": "audio/aiff", "aif": "audio/aiff", "flac": "audio/flac", "ogg": "audio/ogg",
                                                 "mp4": "video/mp4", "mov": "video/quicktime"]
+    /// LS33 (owner 2026-12-07) — what the app says wherever online transcription would have been offered.
+    static let transcriptionNotOffered = "Online transcription is not offered. Recordings added to the app are transcribed on this Mac by Apple's on-device speech recognition; nothing is sent."
+
     /// AI Included and Gemini accept recordings up to this size inline.
     static let maxRecordingBytes = 18 * 1024 * 1024
 }
@@ -94,6 +97,7 @@ extension AppState {
     /// A11 — transcribe a recording the person chose, with speaker labels and timecodes, and add the
     /// transcript as its own marked document.
     func transcribeRecording(_ url: URL) async -> String {
+        guard AIIncludedRelay.transcriptionOffered else { return OnlineToolDocuments.transcriptionNotOffered }
         guard PurchaseCenter.shared.allowPaidAction("add documents", importing: true) else { return PaidUse.refusal("add documents", importing: true)?.reason ?? "A subscription is needed." }
         guard let ingest else { return "The ledger is not open yet." }
         guard OnlineSettings.cloudAllowed else {

@@ -9,7 +9,8 @@ resolve. The current, authoritative descriptions are:
 
 In short, for the record: in Private mode (the default) nothing leaves the Mac. With Online mode on, the app's sandboxed network
 helper can reach only Anthropic (Claude) — directly with the person's own key, or through the publisher's relay on Cloudflare on
-an AI plan — Google Gemini through the relay for recordings the person chooses to transcribe, and the public lookups the person
+an AI plan — and the public lookups the person
 starts (ECB exchange rates, OFAC and UN sanctions list downloads, GLEIF, CourtListener, a web page they capture, a time-stamping
 server they name). Each send is shown first, allowed by the person (once per case for a case's documents, page images and the
-second AI check), and recorded on the Mac. There is no analytics, telemetry, advertising or account service.
+second AI check), and recorded on the Mac. Recordings are transcribed on the Mac by Apple's on-device speech recognition and are not
+sent (owner decision 2026-12-07: online transcription is not offered). There is no analytics, telemetry, advertising or account service.

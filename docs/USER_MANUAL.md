@@ -566,7 +566,7 @@ Record the person once; their name and aliases are then replaced in every export
 
 Screen: **Professional Jobs**.
 
-### Online tools: exchange rates, sanctions, registries, courts, web capture, transcription
+### Online tools: exchange rates, sanctions, registries, courts, web capture
 
 Public-record lookups and captures in Online mode, each shown to you before it is sent and recorded; results are leads, not findings.
 
@@ -575,7 +575,7 @@ Public-record lookups and captures in Online mode, each shown to you before it i
 3. Sanctions lists: the complete OFAC and UN lists are downloaded and searched on this Mac — the name you check is not sent. A match on a name is a possible match until identifiers agree.
 4. Company registry (GLEIF) and court records (CourtListener): the name you search is sent to that service.
 5. Capture a web page: the page as the site returned it, with a record of address, time, status and SHA-256, added to your archive.
-6. Transcribe a recording: speaker labels and timecodes through an AI plan's credits (AI Included, AI Pro or Highest Precision; Google Gemini through the publisher's service); the transcript is marked as AI output.
+6. Recordings are not sent: they are transcribed on this Mac by Apple's on-device speech recognition when you add them (Settings ▸ Modules ▸ “Transcribe audio & video”). Online transcription is not offered.
 
 Screen: **Sources**.
 

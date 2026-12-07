@@ -12,12 +12,13 @@ legal review `docs/agent-reviews/legal-privacy.md` (S1). This file supersedes th
   access it for longer than needed to service the request in real time. Data that stays on the Mac is not collected.
 - **AI plans (AI Included, AI Pro, Highest Precision):** a case's documents and questions (after the person allows it for that case),
   images of the pages the Mac could not read well (every page on Highest Precision) and the second AI check's readings — both under the
-  same case permission — and recordings for transcription go from the Mac through the publisher's relay to **Anthropic** (Claude) or **Google** (Gemini) under the
-  publisher's accounts. Anthropic and Google are the developer's third-party partners and keep inputs for a period under their
-  commercial terms (Anthropic: up to 30 days by default) → **collected**. The relay forwards no user identifier and stores no
+  same case permission — go from the Mac through the publisher's relay to **Anthropic** (Claude) under the
+  publisher's account. Anthropic is the developer's third-party partner and keeps inputs for a period under its
+  commercial terms (up to 30 days by default) → **collected**. Recordings are not sent: owner decision 2026-12-07, they are
+  transcribed on the Mac only (Apple's on-device speech recognition) and online transcription is not offered. The relay forwards no user identifier and stores no
   content, and the providers see only the publisher's account → **not linked** to the user.
 - **Own key (Workbench or any plan):** content goes from the Mac directly to the person's own Anthropic account (Anthropic is the
-  only own-key provider; OpenAI and Gemini are not offered for answering, and recordings go to Gemini only through the relay). That is
+  only own-key provider; OpenAI and Gemini are not offered, and recordings are not sent anywhere). That is
   not collection by the developer or its partners and need not be declared; it is covered anyway because the same types are
   declared for the AI plans (conservative and harmless).
 - **Third-party AI is not a separate category** in the questionnaire: it is declared through the data types sent (User Content),
@@ -44,8 +45,8 @@ legal review `docs/agent-reviews/legal-privacy.md` (S1). This file supersedes th
 |---|---|---|---|---|---|
 | User Content ▸ Other User Content | **Yes** | No | No | App Functionality | Questions and case documents/passages sent to Anthropic (AI plans: via the relay) after the person allows it |
 | User Content ▸ Emails or Text Messages | **Yes** | No | No | App Functionality | The same, when the case documents are emails or chat messages |
-| User Content ▸ Photos or Videos | **Yes** | No | No | App Functionality | Page images ("Read with AI") and video recordings sent for transcription |
-| User Content ▸ Audio Data | **Yes** | No | No | App Functionality | Recordings sent to Google Gemini for transcription |
+| User Content ▸ Photos or Videos | **Yes** | No | No | App Functionality | Page images ("Read with AI"); recordings are not sent (transcribed on the Mac, owner 2026-12-07) |
+| User Content ▸ Audio Data | **Yes** | No | No | App Functionality | None sent in this version: recordings are transcribed on the Mac and online transcription is not offered (owner 2026-12-07). Kept declared conservatively, like `PrivacyInfo.xcprivacy`; whether to drop this type is the owner's choice |
 | Identifiers ▸ User ID | **Yes** | **Yes** | No | App Functionality | The AI subscription's App Store original transaction number, or (pay as you go) the app's random AI account token — the relay's key for credit counts |
 | Purchases ▸ Purchase History | **Yes** | **Yes** | No | App Functionality | The relay verifies the AI plan with Apple and keeps credit-pack records and balances |
 | Usage Data ▸ Product Interaction | **Yes** | **Yes** | No | App Functionality | Credits used per month and per day |

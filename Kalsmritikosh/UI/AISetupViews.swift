@@ -91,7 +91,7 @@ nonisolated enum AISetupText {
 
     static func destination(_ kind: OnlineProviderKind) -> String {
         kind == .included
-            ? "Where it goes: to Anthropic (Claude Opus 5.5) through the publisher's relay, which keeps only counts and credits, never content; recordings you choose to transcribe go to Google (Gemini). Charged in your plan's credits."
+            ? "Where it goes: to Anthropic (Claude Opus 5.5) through the publisher's relay, which keeps only counts and credits, never content; recordings are transcribed on this Mac and are not sent. Charged in your plan's credits."
             : "Where it goes: directly to Anthropic (Claude) with your own key, billed to your Anthropic account. The publisher receives nothing."
     }
 }

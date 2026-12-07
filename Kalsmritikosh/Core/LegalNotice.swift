@@ -78,17 +78,17 @@ public nonisolated enum LegalNotice {
     inside the app package — nothing to install and nothing to download. The ledger is \
     encrypted on your Mac, with its key in your Keychain. Online mode is off unless you turn \
     it on: then an AI plan (AI Included, AI Pro or Highest Precision) or Claude with your own Anthropic API key may help understand \
-    a question and, if you allow it, read passages, page images or a recording to word an answer \
-    or a transcript — you see exactly what would be sent, and nothing is sent until you agree. \
+    a question and, if you allow it, read passages or page images to word an answer \
+    — you see exactly what would be sent, and nothing is sent until you agree. \
     Inside a case you are asked once: the first time you use AI there, the app lists which of the case's \
     documents would go to Anthropic (Claude) and which would not, and if you allow it for that case, those \
     documents and your questions in that case are sent to Anthropic, without a further prompt, until its documents \
-    change, when you are asked again. Recordings you choose to transcribe go to Google (Gemini) through an AI plan. Privileged material, protected \
+    change, when you are asked again. Recordings are transcribed on this Mac by Apple’s on-device speech recognition and are not sent. Privileged material, protected \
     source identities and other cases' documents are not sent. The app itself has no network permission; \
     only its separate network helper connects, and only in Online mode. \
     With your own key, document text goes only to Anthropic after you confirm its commercial terms apply \
     to your account, and Anthropic keeps what it receives under those terms. With AI Included, AI Pro or Highest Precision, requests pass \
-    through the publisher's relay to Anthropic (Claude) or Google (Gemini, for recordings) under the \
+    through the publisher's relay to Anthropic (Claude) under the \
     publisher's account and are charged in credits at their actual cost; the relay keeps only counts, \
     credits and the subscription's transaction number, never content. Online tools look up public records (exchange rates, registries, court \
     records), search downloaded sanctions lists on this Mac, and capture web pages you choose, \
@@ -189,7 +189,7 @@ public nonisolated enum LegalNotice {
         "Conformance means this run satisfied the app's encoded rules at the stated version — not certification, endorsement, or legal compliance by any governing body."
 
     /// Version of these notices — bump on any material change, keep the date.
-    public static let termsVersion = "1.14 (2026-12-02)"
+    public static let termsVersion = "1.15 (2026-12-07)"
 
     /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, four levels (Highest Precision 2026-11-30); credit packs.
     public static let subscriptionStatement = """

@@ -165,7 +165,11 @@ public nonisolated enum AIIncludedRelay {
     /// Make it easy (owner 2026-12-06): whether the relay offers recording transcription (its Google key is set). Read from
     /// every status and sellable answer; false until the relay says so, so the app never offers what would fail.
     private static let transcription = OSAllocatedUnfairLock(initialState: false)
-    public static var transcriptionOffered: Bool { transcription.withLock { $0 } }
+    /// LS33 (owner 2026-12-07): recordings are transcribed on this Mac only — online transcription is not offered, even
+    /// when the relay reports its transcription service set up, until the owner decides otherwise (then this, the terms,
+    /// the privacy policy, the privacy label and the listing change together). The route itself stays in the code.
+    public static let onlineTranscriptionReleased = false
+    public static var transcriptionOffered: Bool { onlineTranscriptionReleased && transcription.withLock { $0 } }
     static func noteTranscription(_ root: [String: Any]) { transcription.withLock { $0 = root["transcription"] as? Bool ?? false } }
 
     static func parseStatus(_ response: OutboundHTTPResponse) throws -> Status {

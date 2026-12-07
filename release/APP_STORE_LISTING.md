@@ -54,13 +54,13 @@ _Plain text (App Store Connect does not render Markdown). Keep each paragraph on
 >
 > Ask AI about a case — with your permission, once per case. With an AI plan or your own Anthropic key, Claude can read a whole case. The first time, the app lists which documents would go to Anthropic and which would not (privileged material never does), with the estimated cost; you are asked again when they change. Every AI statement is checked against the exact source line it cites before you see it; what cannot be matched is left out. The investigator decides.
 >
-> Private by design. The app itself has no network access, and the knowledge base is encrypted on disk. No account, no sign-in, no analytics. With AI, only the documents of a case you allow go to Anthropic (recordings you transcribe to Google); without AI, nothing leaves your Mac.
+> Private by design. The app itself has no network access, and the knowledge base is encrypted on disk. No account, no sign-in, no analytics. With AI, only the documents of a case you allow go to Anthropic (recordings are transcribed on your Mac); without AI, nothing leaves your Mac.
 >
 > • Built for AI. Without AI the app still takes documents in, searches them and makes cited PDF/Word/CSV reports, but it does not read what they mean — conflicts in sentences, clauses and answers need AI.
 > • Documents, email (including Outlook MSG and PST), chat exports, Cellebrite reports, scans and recordings
 > • Search and ask across everything — answers come with clickable citations
 > • Timelines, contradictions and gaps between documents; follow the money with sources
-> • Optional Online lookups: exchange rates, sanctions, registries, court records, transcription
+> • Optional Online lookups: exchange rates, sanctions, registries, court records
 >
 > Plans (auto-renewing; your storefront's price is shown in the app):
 > • Workbench $4.99/month or $39.99/year — every feature on your Mac, no AI of ours; optional Online AI with your own Anthropic key, billed by Anthropic. Eligible new subscribers can try every Workbench feature free for 14 days (no AI credits), then the Workbench price.
@@ -146,8 +146,8 @@ Optional: Settings ▸ Online with the credit meter; "What was sent" log.
 >    Online ▸ "Turn on AI…".) Settings ▸ Online ▸ "Check credits" shows 2,000 credits.
 >    Requests go to the publisher's relay (Cloudflare Worker, kals-ai-relay.kalsmritikosh-ai-relay.workers.dev), which verifies the subscription with the App
 >    Store Server API (Sandbox transactions are accepted), reserves the request's worst-case cost in credits, forwards to
->    Anthropic (Claude Opus 5.5) — or, for recordings, Google Gemini — under the publisher's own key, and charges the actual
->    cost. The relay stores counts and credits only, never content. Your review usage runs on the publisher's key under a
+>    Anthropic (Claude Opus 5.5) under the publisher's own key, and charges the actual
+>    cost. Recordings are transcribed on the Mac (Apple's on-device speech recognition) and are not sent. The relay stores counts and credits only, never content. Your review usage runs on the publisher's key under a
 >    hard monthly safety cap set in the relay (US$100 during review); plans stop being sold before it is reached, and if it
 >    were reached, the app says the service is paused until the 1st.
 >

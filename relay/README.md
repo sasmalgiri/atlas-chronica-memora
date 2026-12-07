@@ -106,8 +106,9 @@ own cap. Settlement runs under `waitUntil`, so it finishes even if the app disco
 4. Secrets (each command asks for the value):
    - `npx wrangler secret put ANTHROPIC_API_KEY` — from console.anthropic.com. Set a monthly spend limit
      there at or above `GLOBAL_CAP_USD`.
-   - `npx wrangler secret put GEMINI_API_KEY` — from Google AI Studio, a billing-enabled project (set a
-     budget alert at `GEMINI_BUDGET_USD`).
+   - `GEMINI_API_KEY` — **leave unset** (owner decision 2026-12-07, LS33): recordings are transcribed on the Mac only and
+     the app does not offer online transcription, whatever `/v1/sellable` reports. Turning it on later needs an app build
+     with `AIIncludedRelay.onlineTranscriptionReleased` set and updated terms, privacy policy, privacy label and listing.
    - `npx wrangler secret put APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` — App Store
      Connect ▸ Users and Access ▸ Integrations ▸ **In-App Purchase** key (paste the whole .p8 file).
 5. The global cap: `GLOBAL_CAP_USD` in `wrangler.toml` `[vars]` only (100 at deployment, 2026-12-04; it must stay at least about 70, or no AI plan is sellable — plans are sold only while the month's spend plus the largest included read, US$60, fits under the 90 % stop: at 100, sales stop after about US$30 of the month's spend, so raise it before the public release). To raise it,

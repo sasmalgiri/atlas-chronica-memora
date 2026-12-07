@@ -90,7 +90,8 @@ struct CandidateReviewFixesTests {
         #expect(AISetupText.accuracy.contains("has not been measured"))
         #expect(AISetupText.allowButton == "Allow AI to read case documents you permit")
         #expect(OnlineProviderKind.included.documentTerms.contains("counts and credits") && !OnlineProviderKind.included.documentTerms.contains("questions used"))
-        #expect(OnlineProviderKind.included.documentTerms.contains("Gemini API keeps prompts and replies for a limited period"))
+        // LS33 (owner 2026-12-07): recordings are transcribed on this Mac; the AI plans' terms name Anthropic only.
+        #expect(OnlineProviderKind.included.documentTerms.contains("Recordings are not sent") && !OnlineProviderKind.included.documentTerms.contains("Gemini"))
     }
 
     @Test("Offline search results say why no AI answered, in the missing step's words")
