@@ -225,6 +225,22 @@ struct AutoFillTests {
     }
 }
 
+@Suite("The UI tests' disposable acceptance ledger")
+struct AcceptanceLedgerBootTests {
+    @Test("A fresh acceptance-case ledger (the UI tests' launch) boots to ready — the window is not an upgrade error", .timeLimit(.minutes(5)))
+    @MainActor
+    func acceptanceLedgerBoots() async throws {
+        let state = AppState(bookmarks: BookmarkStore(ephemeral: true))
+        await AcceptanceCaseGUIFixture.boot(state)
+        guard case .ready = state.phase else {
+            Issue.record("The acceptance ledger did not boot: \(state.phase)")
+            await state.shutdown()
+            return
+        }
+        await state.shutdown()
+    }
+}
+
 @Suite("Your work: one persona and one subject")
 struct WorkProfileTests {
     private func defaults() -> UserDefaults { UserDefaults(suiteName: "workprofile-\(UUID().uuidString)") ?? .standard }
