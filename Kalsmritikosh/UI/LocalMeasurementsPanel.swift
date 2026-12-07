@@ -25,7 +25,7 @@ struct LocalMeasurementsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Measurements on this Mac").font(.headline)
-            Text("Scores and counts only, over the current ledger; no document text is shown, sent or saved.")
+            Text("Scores and counts only, over the current library; no document text is shown, sent or saved.")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(tools, id: \.id) { t in
                 HStack(alignment: .firstTextBaseline) {

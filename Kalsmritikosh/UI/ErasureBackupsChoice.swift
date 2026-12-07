@@ -50,7 +50,7 @@ struct ErasureBackupsChoice: View {
                 }
                 Button("Keep them", role: .cancel) {}
             } message: {
-                Text("The backup folders this Mac made before the erasure are removed: \(backupsBefore.map(\.name).joined(separator: ", ")). They also hold everything else that was in your ledger then. A folder that is no longer that backup is kept. Copies you moved or made yourself are not known to the app. This cannot be undone.")
+                Text("The backup folders this Mac made before the erasure are removed: \(backupsBefore.map(\.name).joined(separator: ", ")). They also hold everything else that was in your library then. A folder that is no longer that backup is kept. Copies you moved or made yourself are not known to the app. This cannot be undone.")
             }
         }
     }

@@ -53,8 +53,8 @@ nonisolated struct DevonthinkPackage: Sendable {
 
         var summary: String {
             missing.isEmpty
-                ? "All \(total) stored documents are in the ledger."
-                : "\(inLedger) of \(total) stored documents are in the ledger. Not yet read (\(missing.count)): "
+                ? "All \(total) stored documents are in the library."
+                : "\(inLedger) of \(total) stored documents are in the library. Not yet read (\(missing.count)): "
                     + missing.prefix(5).joined(separator: ", ") + (missing.count > 5 ? "…" : "")
         }
     }

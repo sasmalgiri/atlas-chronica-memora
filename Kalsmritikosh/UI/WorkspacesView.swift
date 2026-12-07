@@ -128,7 +128,7 @@ public struct WorkspacesView: View {
                             }
                             Text(src.parentPath).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                             if let d = src.ingestedAt {
-                                Text("\(src.sourceType.rawValue.uppercased()) · ingested \(d.formatted(date: .abbreviated, time: .shortened))")
+                                Text("\(src.sourceType.rawValue.uppercased()) · read \(d.formatted(date: .abbreviated, time: .shortened))")
                                     .font(.caption2).foregroundStyle(.tertiary)
                             } else {
                                 Text(src.sourceType.rawValue.uppercased())
@@ -180,7 +180,7 @@ public struct WorkspacesView: View {
         }
         return VStack(alignment: .leading, spacing: 12) {
             Text("Add sources to \(ws.title)").font(.title2.weight(.semibold))
-            Text("Choose files already ingested into your archive. Adding a source lets this workspace's reports use it. A file the app could not read can be added too: it is listed as not read, with the reason, and is never counted as searched.")
+            Text("Choose files already read into your archive. Adding a source lets this workspace's reports use it. A file the app could not read can be added too: it is listed as not read, with the reason, and is never counted as searched.")
                 .font(.caption).foregroundStyle(.secondary)
             TextField("Search filename or path", text: $candidateSearch)
                 .textFieldStyle(.roundedBorder)
@@ -191,7 +191,7 @@ public struct WorkspacesView: View {
                 VStack(spacing: 6) {
                     Image(systemName: "tray").scaledFont(26, relativeTo: .largeTitle).foregroundStyle(.secondary)
                     Text("No eligible files").font(.callout.weight(.medium))
-                    Text("Every ingested file is already in this workspace, or nothing has been ingested yet. Add files to your archive from the Sources tab first.")
+                    Text("Every file read so far is already in this workspace, or nothing has been read yet. Add files to your archive from the Sources tab first.")
                         .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 160)
@@ -492,7 +492,7 @@ public struct WorkspacesView: View {
     private func tagsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Review tags").font(.headline)
-            Text("Classify sources and findings. Tags are shared across every persona; templates only rename them.")
+            Text("Classify sources and findings. Tags are shared across every profession; templates only rename them.")
                 .font(.caption).foregroundStyle(.secondary)
             if !tags.isEmpty {
                 FlowTags(tags: tags) { tag in
@@ -515,10 +515,10 @@ public struct WorkspacesView: View {
     private func savedViewsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Saved views").font(.headline)
-            Text("Reopenable filter sets — e.g. \"disputed findings\" or \"privilege candidates\". Filters are wired to the review model as F2 lands more targets.")
+            Text("Reopenable filter sets — e.g. \"disputed findings\" or \"privilege candidates\".")
                 .font(.caption).foregroundStyle(.secondary)
             if savedViews.isEmpty {
-                Text("No saved views yet.").font(.caption).foregroundStyle(.tertiary)
+                Text("No saved views yet — name one below and choose “Save view”.").font(.caption).foregroundStyle(.tertiary)
             } else {
                 ForEach(savedViews) { view in
                     HStack {
@@ -553,7 +553,7 @@ public struct WorkspacesView: View {
     private func reportsSection(_ ws: Workspace) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Reports", systemImage: "doc.richtext").font(.headline)
-            Text("Compose a source-cited work product deterministically from the ledger — dated events, contradictions, and gaps. No AI is used; every dated line cites its source, and conflicts and gaps are shown, not hidden.")
+            Text("Compose a source-cited work product deterministically from the library — dated events, contradictions, and gaps. No AI is used; every dated line cites its source, and conflicts and gaps are shown, not hidden.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Picker("Report", selection: $reportTemplate) {

@@ -488,7 +488,7 @@ public final class PersonaJobsModel {
         guard PurchaseCenter.shared.allowPaidAction("start a matter") else { return }   // §11 — a paid action
         await ensureWorkspace()
         guard let intake = intakeJob, let wsID = selectedWorkspace else {
-            lastError = "Choose a workspace and a persona first."; return
+            lastError = "Choose a workspace and a profession first."; return
         }
         let title = matterTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { lastError = "Give the matter a title."; return }
@@ -623,7 +623,7 @@ public struct PersonaJobsView: View {
             } else if appState.personaJobs != nil {
                 ProgressView().task { await setup() }
             } else {
-                ContentUnavailableView("Persona jobs are still starting…",
+                ContentUnavailableView("Jobs are still starting…",
                                        systemImage: "person.crop.rectangle.stack")
             }
         }
@@ -1325,7 +1325,7 @@ private struct JobDocumentationDetail: View {
                         bulletSection("Must NOT conclude", systemImage: "hand.raised", items: doc.prohibitedConclusions, tint: .red)
                     } else {
                         Text(job.detail).font(.callout)
-                        Text("No structured documentation is recorded for this job yet.")
+                        Text("No structured documentation is recorded for this job yet; its description above says what it does.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }

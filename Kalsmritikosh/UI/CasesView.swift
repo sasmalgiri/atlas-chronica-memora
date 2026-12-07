@@ -400,7 +400,7 @@ struct NewCaseSheet: View {
             return
         }
         guard let cases = appState.investigationCases, let svc = appState.caseFiles, let wsRepo = appState.workspaces else {
-            error = "The ledger isn't ready yet."; return
+            error = "The library isn't open yet."; return
         }
         let actor = InvestigatorProfile.name
         let now = Date()

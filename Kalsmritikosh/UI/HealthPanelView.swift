@@ -125,7 +125,7 @@ public struct HealthPanelView: View {
         case .warn: return "Working — some checks still settling."
         case .fail: return "A check failed — see the red items below."
         // Never "all passing": nothing has been measured yet.
-        case .notMeasured: return "Nothing to check yet — ingest an archive first."
+        case .notMeasured: return "Nothing to check yet — add your documents in Sources first."
         }
     }
 

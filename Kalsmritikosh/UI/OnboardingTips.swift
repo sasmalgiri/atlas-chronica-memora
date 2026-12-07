@@ -24,7 +24,7 @@ struct AddSourceTip: Tip {
 @available(macOS 15.0, *)
 struct AskTip: Tip {
     var title: Text { Text("Ask anything") }
-    var message: Text? { Text("Open Search ▸ Ask a question (or “Ask about this case” in a case file) and ask in plain language. With a case open, the question is asked in that case. Every answer is grounded in your files and shows the sources it used.") }
+    var message: Text? { Text("Open Search ▸ Ask a question (or “Ask about this case” in a case file) and ask in plain language. With a case open, the question is asked in that case. Every answer comes from your files and shows the sources it used.") }
     var image: Image? { Image(systemName: "sparkles") }
 }
 

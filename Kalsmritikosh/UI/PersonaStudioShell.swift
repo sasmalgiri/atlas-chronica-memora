@@ -293,7 +293,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                 Text("This history is printed on the exported hardcopy as an appendix.")
                     .font(.caption2).foregroundStyle(.tertiary)
             } else {
-                Text("No recorded events yet.").font(.caption).foregroundStyle(.secondary)
+                Text("No recorded events yet; each change you make is listed here.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(14).frame(minWidth: 320, alignment: .leading)
@@ -345,7 +345,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
     private func fillFromCaseMenu(_ m: Binding<M>) -> some View {
         Menu {
             if caseChoices.isEmpty {
-                Text("No open cases")
+                Text("No open cases — start one in Cases")
             } else {
                 Section("Fill from") {
                     ForEach(caseChoices) { c in

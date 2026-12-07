@@ -53,7 +53,7 @@ public struct DossierView: View {
             Image(systemName: "person.text.rectangle").foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Dossier").font(Theme.display(28, .bold))
-                Text("A focused, evidence-cited history of one subject — resolved to a canonical identity.")
+                Text("A focused, evidence-cited history of one subject — every spelling of its name brought together.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let name = resolvedName {
@@ -121,7 +121,7 @@ public struct DossierView: View {
         VStack(spacing: 12) {
             Image(systemName: "person.text.rectangle").scaledFont(36, relativeTo: .largeTitle).foregroundStyle(.tint)
             Text("Open a dossier.").font(.title3.weight(.medium))
-            Text("Enter a person, project, or organization. Investigations Made Easy resolves it to a canonical identity and reconstructs its evidence-cited history — chapters, coverage and gaps.")
+            Text("Enter a person, project, or organization. Investigations Made Easy brings together every spelling of the name and reconstructs its evidence-cited history — chapters, coverage and gaps.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520)
         }
         .padding(40).frame(maxWidth: .infinity)
@@ -264,7 +264,7 @@ public struct DossierView: View {
         case .ambiguous(let cands):
             candidates = cands
         case .notFound, .none:
-            error = "No canonical subject found for “\(trimmed)”. Try a different name, or add sources first."
+            error = "No subject found for “\(trimmed)”. Try a different name, or add sources first."
         }
     }
 

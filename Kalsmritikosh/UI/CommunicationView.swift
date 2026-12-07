@@ -78,7 +78,7 @@ struct CommunicationView: View {
             }
             .frame(minHeight: 280)
         } else {
-            Text("No email participants found yet.").foregroundStyle(.secondary)
+            Text("No email participants found yet — add a mailbox or email files in Sources.").foregroundStyle(.secondary)
         }
     }
 }
@@ -195,7 +195,7 @@ struct PhoneCommunicationSection: View {
                             case .passage(let passage): opened = passage
                             }
                         } else {
-                            status = "The source of this record is not in the ledger's current reading."
+                            status = "The source of this record is not in the library's current reading."
                         }
                     }
                 }

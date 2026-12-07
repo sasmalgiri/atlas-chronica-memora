@@ -19,10 +19,10 @@ struct AIRunExchangesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("AI replies and tool steps (kept per run)").font(.headline)
-            Text("What each AI run received back and what this Mac's tools answered — kept in the encrypted ledger, erased with the case or the person.")
+            Text("What each AI run received back and what this Mac's tools answered — kept in the encrypted library, erased with the case or the person.")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
-            if exchanges.isEmpty, problem == nil { Text("No AI run has been kept yet.").font(.caption).foregroundStyle(.secondary) }
+            if exchanges.isEmpty, problem == nil { Text("No AI run has been kept yet; each AI reading of a case is listed here.").font(.caption).foregroundStyle(.secondary) }
             ForEach(exchanges.prefix(200)) { e in row(e) }
         }
         .task { await load() }

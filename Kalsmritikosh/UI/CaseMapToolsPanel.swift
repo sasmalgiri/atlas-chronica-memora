@@ -281,7 +281,7 @@ struct CaseAutomationTool: View {
     }
 
     private func load() async {
-        guard let auto = appState.caseAutomation else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then choose Refresh."); return }
+        guard let auto = appState.caseAutomation else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then choose Refresh."); return }
         do {
             let p = try await auto.policy(caseID: caseID)
             mode = p.policy.mode; version = p.version
@@ -783,7 +783,7 @@ struct CaseMoneyTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do {
             ledger = try await file.moneyLedger(caseID: caseID)
             documents = try await file.moneyCaseDocuments(caseID: caseID)
@@ -893,7 +893,7 @@ struct CasePeopleRolesTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do { grants = try await file.accessGrants(caseID: caseID); state = .ready }
         catch { KalsmritikoshLog.ui.error("Roles tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the case's roles") }
     }
@@ -1034,7 +1034,7 @@ struct CaseHistorySetTool: View {
 
     private func load() async {
         guard let svc = appState.caseFiles else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             sources = try await svc.file.historySources(caseID: caseID)
@@ -1088,7 +1088,7 @@ struct CaseBriefingsTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do { briefings = try await file.briefLedger(caseID: caseID).briefings.filter { $0.withdrawnAt == nil }; state = .ready }
         catch { KalsmritikoshLog.ui.error("Briefings tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading briefings") }
     }
@@ -1098,7 +1098,7 @@ struct CaseBriefingsTool: View {
         catch { KalsmritikoshLog.ui.error("Briefing not created: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "creating briefings") }
     }
     private func export(_ b: CaseBriefing) {
-        guard let outputs = appState.caseOutputs, let service else { notice = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let service else { notice = "The library isn't open yet; nothing was exported."; return }
         let caseID = caseID, actor = actor
         Task { notice = await CaseMapExportRoutes.exportBriefing(outputs: outputs, caseID: caseID, briefingID: b.id, title: b.title, actor: actor, service: service) }
     }
@@ -1146,12 +1146,12 @@ struct CaseExchangeTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do { receipts = try await file.exchangeImports(caseID: caseID); state = .ready }
         catch { KalsmritikoshLog.ui.error("Exchange tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading import receipts") }
     }
     private func export() {
-        guard let outputs = appState.caseOutputs, let file = appState.caseFiles?.file else { notice = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let file = appState.caseFiles?.file else { notice = "The library isn't open yet; nothing was exported."; return }
         let caseID = caseID, actor = actor, title = title
         Task { notice = await CaseMapExportRoutes.exportExchange(outputs: outputs, file: file, caseID: caseID, title: title, actor: actor) }
     }
@@ -1340,7 +1340,7 @@ struct CaseMoneyIdentitySheet: View {
     }
 
     private func save() async {
-        guard let file = appState.caseFiles?.file else { error = "The ledger isn't open."; return }
+        guard let file = appState.caseFiles?.file else { error = "The library isn't open."; return }
         do {
             try await file.decideMoneyIdentity(caseID: caseID, recordA: choice.a.id, recordB: choice.b.id, decision: choice.decision,
                                                reason: reason, actor: actor)

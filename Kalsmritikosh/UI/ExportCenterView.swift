@@ -153,7 +153,7 @@ struct ExportCenterView: View {
         working = true; defer { working = false }
         status = nil
         table = await appState.exportTable(subject, query: query)
-        guard let table else { status = "Could not read the ledger."; preflight = nil; return }
+        guard let table else { status = "Could not read the library."; preflight = nil; return }
         preflight = LedgerExportRenderer.preflight(table, format: format)
     }
 

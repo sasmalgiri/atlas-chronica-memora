@@ -165,7 +165,7 @@ struct CaseMapWorkspaceView: View {
 
     /// Read the case again (the view, selection and positions are kept), then what changed.
     func reload() async {
-        guard let service else { map.error = "The ledger isn't ready yet."; return }
+        guard let service else { map.error = "The library isn't open yet."; return }
         guard !lock.locked else { return }
         await map.refresh(service)
         if let feedService { await map.refreshFeed(feedService) }
@@ -194,7 +194,7 @@ struct CaseMapWorkspaceView: View {
                 if map.loading { ProgressView().controlSize(.small) }
                 Button { Task { await reload() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                     .buttonStyle(.borderless)
-                    .help("Read the case again from the ledger. Nothing is sent anywhere.")
+                    .help("Read the case again from the library. Nothing is sent anywhere.")
             }
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "questionmark.circle").foregroundStyle(.secondary).accessibilityHidden(true)
@@ -518,7 +518,7 @@ struct CaseMapWorkspaceView: View {
                 .padding(8)
                 .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
                 if !h.unavailableVersions.isEmpty {
-                    Label("\(h.unavailableVersions.count) source version(s) this state cited are no longer in the ledger: their words are not shown and the current version is not shown in their place.",
+                    Label("\(h.unavailableVersions.count) source version(s) this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.",
                           systemImage: "questionmark.folder").foregroundStyle(.secondary)
                 }
             }
@@ -660,7 +660,7 @@ struct CaseMapWorkspaceView: View {
     private var saveViewSheet: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Save this view").font(.headline)
-            Text("Keeps the view's kinds, filters, hidden items, collapsed groups, folded branches and the frames open now under a name, in this case's encrypted ledger. It copies no case record.")
+            Text("Keeps the view's kinds, filters, hidden items, collapsed groups, folded branches and the frames open now under a name, in this case's encrypted records. It copies no case record.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextField("Name (e.g. Payment authorisation)", text: $newViewName)
             HStack {
@@ -692,13 +692,13 @@ struct CaseMapWorkspaceView: View {
     }
 
     private func export(_ format: CaseMapExportFormat) {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was exported."; return }
         Task { exportStatus = await CaseMapExportRoutes.exportFile(outputs: outputs, request: req, format: format, actor: model.actor) }
     }
 
     /// S11 — the case package (whole case or a branch), or the money report (nil), through CaseOutputService.
     private func exportProduct(_ selection: CasePackageSelection?) {
-        guard let outputs = appState.caseOutputs, let service else { exportStatus = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let service else { exportStatus = "The library isn't open yet; nothing was exported."; return }
         let caseID = model.caseID, actor = model.actor, title = map.projection?.title ?? "Case"
         Task {
             if let selection {
@@ -712,7 +712,7 @@ struct CaseMapWorkspaceView: View {
     /// S11 (OUTPUT-01) — a review case's own record, through the release check.
     private func exportReviewRecord() {
         guard let outputs = appState.caseOutputs, let db = appState.database, let file = appState.caseFiles?.file, let service else {
-            exportStatus = "The ledger isn't ready yet; nothing was exported."; return
+            exportStatus = "The library isn't open yet; nothing was exported."; return
         }
         let review = CaseHistoryReviewService(database: db, file: file, map: service)
         let caseID = model.caseID, actor = model.actor, title = map.projection?.title ?? "Case"
@@ -722,7 +722,7 @@ struct CaseMapWorkspaceView: View {
     /// S11 (OUTPUT-08) — approve the case's conclusion outputs at its current revision (a review decision; refused without
     /// the review role in a team case; labelled self-approved in a solo case).
     private func approveOutputs() {
-        guard let outputs = appState.caseOutputs else { exportStatus = "The ledger isn't ready yet; nothing was approved."; return }
+        guard let outputs = appState.caseOutputs else { exportStatus = "The library isn't open yet; nothing was approved."; return }
         let caseID = model.caseID, actor = model.actor
         Task {
             do {
@@ -736,12 +736,12 @@ struct CaseMapWorkspaceView: View {
     }
 
     private func exportCopy() {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The ledger isn't ready yet; nothing was copied."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was copied."; return }
         Task { exportStatus = await CaseMapExportRoutes.copyTable(outputs: outputs, request: req, actor: model.actor) }
     }
 
     private func exportPrint() {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The ledger isn't ready yet; nothing was printed."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was printed."; return }
         Task { exportStatus = await CaseMapExportRoutes.printTable(outputs: outputs, request: req, actor: model.actor) }
     }
 

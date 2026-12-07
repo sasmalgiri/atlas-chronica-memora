@@ -92,7 +92,7 @@ struct CaseMapBriefPanel: View {
     }
 
     private func reload() async {
-        guard let file else { error = "The ledger isn't ready yet."; return }
+        guard let file else { error = "The library isn't open yet."; return }
         do {
             ledger = try await file.briefLedger(caseID: model.caseID)
             handovers = try await file.briefHandovers(caseID: model.caseID)
@@ -106,7 +106,7 @@ struct CaseMapBriefPanel: View {
     /// Deep dive batch 5 — `onSuccess` clears what was typed, only once the change is recorded (it was cleared as soon as
     /// the save started, so a failed save lost the words).
     private func run(_ done: String, onSuccess: @escaping () -> Void = {}, _ body: @escaping (CaseFileRepository) async throws -> Void) {
-        guard let file else { error = "The ledger isn't ready yet; nothing was recorded."; return }
+        guard let file else { error = "The library isn't open yet; nothing was recorded."; return }
         guard PurchaseCenter.shared.allowPaidAction("edit the case file") else { return }
         Task {
             if let failure = await CaseBriefPanelWrite.perform({ try await body(file) }, onSuccess: onSuccess) {
@@ -131,7 +131,7 @@ struct CaseMapBriefPanel: View {
         if let purpose = brief.purpose {
             section("Purpose") { Text(purpose).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
         } else {
-            section("Purpose") { Text("No question is recorded for this case yet.").font(.callout).foregroundStyle(.secondary) }
+            section("Purpose") { Text("No question is recorded for this case yet — record it in Case sections ▸ Overview (purpose).").font(.callout).foregroundStyle(.secondary) }
         }
         // Case plan 2026-11-16 (BRIEF-10): where the case stands, in one honest line.
         section("Where the case stands") {
@@ -341,7 +341,7 @@ struct CaseMapBriefPanel: View {
     private func proposeGenerated(_ p: CaseMapProjection) {
         let text = CaseMapBrief.compute(p, anchor: map.briefAnchor, changed: map.changedRecords, setAside: ledger.setAside).generatedText
         let a = anchor, actor = model.actor, caseID = model.caseID
-        guard let file else { error = "The ledger isn't ready yet; nothing was recorded."; return }
+        guard let file else { error = "The library isn't open yet; nothing was recorded."; return }
         Task {
             do {
                 let fence = try await file.resultFence(caseID: caseID, anchor: a, policy: CaseMapBrief.drafterName, requestedBy: actor)
@@ -390,7 +390,7 @@ struct CaseMapBriefPanel: View {
         let steps = CaseBriefings.steps(b, in: p) { id in map.savedViews.first { $0.id == id }?.name }
         section(b.title + (b.isFrozen ? " — frozen \(b.frozenAt?.formatted(date: .abbreviated, time: .shortened) ?? "")" : " — live")) {
             if let problem = b.frozenProblem { Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
-            if steps.isEmpty { Text("No steps yet.").font(.caption).foregroundStyle(.secondary) }
+            if steps.isEmpty { Text("No steps yet; the case's next steps appear here as work is planned.").font(.caption).foregroundStyle(.secondary) }
             ForEach(Array(steps.enumerated()), id: \.element.id) { i, step in
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(i + 1).").font(.caption.monospacedDigit())
@@ -445,7 +445,7 @@ struct CaseMapBriefPanel: View {
                 .controlSize(.small)
                 .help("Records the state of every step now. A frozen briefing never changes; its steps still open into the live map.")
                 Button("Export this briefing…") {
-                    guard let outputs = appState.caseOutputs, let service else { error = "The ledger isn't ready yet; nothing was exported."; return }
+                    guard let outputs = appState.caseOutputs, let service else { error = "The library isn't open yet; nothing was exported."; return }
                     let caseID = model.caseID, actor = model.actor, id = b.id, title = b.title
                     Task { notice = await CaseMapExportRoutes.exportBriefing(outputs: outputs, caseID: caseID, briefingID: id, title: title, actor: actor, service: service) }
                 }

@@ -124,7 +124,7 @@ public struct FactStatusView: View {
         if loading {
             VStack(spacing: 12) {
                 ProgressView().controlSize(.small)
-                Text("Classifying the ledger…")
+                Text("Sorting the facts by how well they are supported…")
                     .font(.callout).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -204,7 +204,7 @@ public struct FactStatusView: View {
     private var needsReviewTab: some View {
         let rows = items.filter { $0.status == .contradicted || $0.status == .unverified }
         return Group {
-            Text("Human review is authoritative and preserved as a new ledger entry — it never overwrites history, and never replaces professional legal/forensic judgment.")
+            Text("Human review is authoritative and kept as a new record — it never overwrites history, and never replaces professional legal/forensic judgment.")
                 .font(.caption2).foregroundStyle(.secondary)
                 .padding(.bottom, 4)
             if rows.isEmpty {
@@ -353,7 +353,7 @@ public struct FactStatusView: View {
                 .foregroundStyle(.secondary)
             Text("Nothing to reconstruct yet")
                 .font(.title3.weight(.semibold))
-            Text("Ingest documents and the ledger's events, claims, contradictions and gaps will appear here — each labelled by how well the evidence supports it.")
+            Text("Add documents in Sources and their events, claims, contradictions and gaps will appear here — each labelled by how well the evidence supports it.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -590,7 +590,7 @@ private struct ReviewSheet: View {
                               text: $reason, axis: .vertical)
                 }
                 Section {
-                    Text("Recorded as a new ledger entry — it never overwrites history, and never replaces professional judgment.")
+                    Text("Recorded as a new entry — it never overwrites history, and never replaces professional judgment.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

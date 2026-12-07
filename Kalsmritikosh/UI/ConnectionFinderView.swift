@@ -229,7 +229,7 @@ public struct ConnectionFinderView: View {
                     .buttonStyle(.plain)
                     .help("Open the source document for this link")
                 } else {
-                    Text("evidence in the ledger").font(.caption2).foregroundStyle(.secondary)
+                    Text("evidence in the library").font(.caption2).foregroundStyle(.secondary)
                 }
             }
             Spacer()

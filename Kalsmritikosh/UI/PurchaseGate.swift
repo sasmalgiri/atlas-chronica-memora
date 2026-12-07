@@ -167,7 +167,7 @@ struct PurchaseScreen: View {
             // What never waits for a purchase.
             HStack(spacing: 16) {
                 Button { SampleArchiveMode.enter() } label: { Label("Try a sample case", systemImage: "sparkles") }
-                    .help("Opens the bundled sample in its own separate ledger. Nothing is mixed with your documents; no purchase is needed.")
+                    .help("Opens the bundled sample in its own separate library. Nothing is mixed with your documents; no purchase is needed.")
                 Button { leave(); SurfaceOpener.open(.guide) } label: { Label("Help", systemImage: "questionmark.circle") }
                     .help("Searchable offline help, the Get started guide and the tutorial — no subscription needed.")
                     .accessibilityIdentifier("purchase.help")
@@ -292,8 +292,8 @@ struct PurchaseScreen: View {
         switch store.entitlement {
         case .lapsed, .billingRetry: return "Your work is safe and readable — subscribe to keep editing"
         default: return AIRegion.sellsAIProducts && AIIncludedRelay.isConfigured
-            ? "Investigations Made Easy — all nine personas, three ways to pay"
-            : "Investigations Made Easy — all nine personas"
+            ? "Investigations Made Easy — all nine professions, three ways to pay"
+            : "Investigations Made Easy — all nine professions"
         }
     }
 
@@ -303,11 +303,11 @@ struct PurchaseScreen: View {
             return "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again."
         default:
             if AIRegion.isBlocked {
-                return "Every persona and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access."
+                return "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access."
             }
             return AIIncludedRelay.isConfigured && AIRegion.sellsAIProducts
-                ? "Choose Workbench for every persona and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); pay as you go with AI credit packs and no subscription; or AI Included and AI Pro for monthly AI credits with no AI account of your own. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two."
-                : "Every persona and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access."
+                ? "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); pay as you go with AI credit packs and no subscription; or AI Included and AI Pro for monthly AI credits with no AI account of your own. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two."
+                : "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access."
         }
     }
 

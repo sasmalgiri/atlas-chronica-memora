@@ -53,7 +53,7 @@ struct TrustedTimestampSection: View {
 
     private func stampNow() async {
         TrustedTimestampSettings.set(enabled: enabled, url: url)
-        guard let db = appState.database, let chain = appState.auditChain else { status = "The ledger is not open."; return }
+        guard let db = appState.database, let chain = appState.auditChain else { status = "The library is not open."; return }
         working = true
         defer { working = false }
         do {

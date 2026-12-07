@@ -20,14 +20,14 @@ struct RotateKeysRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Button(running ? "Rotating keys…" : "Rotate keys…") { confirming = true }
                 .disabled(running || appState.database?.key == nil)
-                .help("Make a new ledger key and recovery key, re-seal the kept originals and start a new audit-chain key")
+                .help("Make a new library key and recovery key, re-seal the kept originals and start a new audit-chain key")
             if let result { Text(result).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
         }
         .confirmationDialog("Rotate the keys?", isPresented: $confirming) {
             Button("Rotate keys") { Task { await rotate() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The ledger closes for a moment and opens again under a new key. Your recovery key changes: write down the new one afterwards. Backups made before now still need the recovery key you have today.")
+            Text("The library closes for a moment and opens again under a new key. Your recovery key changes: write down the new one afterwards. Backups made before now still need the recovery key you have today.")
         }
     }
 

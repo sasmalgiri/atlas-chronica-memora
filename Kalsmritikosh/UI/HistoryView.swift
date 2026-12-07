@@ -152,7 +152,7 @@ public struct HistoryView: View {
                 .foregroundStyle(.tint)
             Text("Reconstruct your history.")
                 .font(.title3.weight(.medium))
-            Text("Ask Investigations Made Easy to tell you the story of a project, person, or topic. Each chapter is grounded in the source events that produced it.")
+            Text("Ask Investigations Made Easy to tell you the story of a project, person, or topic. Each chapter cites the source events it comes from.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

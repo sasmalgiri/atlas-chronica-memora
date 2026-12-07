@@ -437,7 +437,7 @@ public struct ReasoningStudioView: View {
                 Button { cat.wrappedValue.causes.append(RCAFishboneCause(text: "")) } label: { Label("Add", systemImage: "plus").labelStyle(.iconOnly) }.buttonStyle(.plain).foregroundStyle(.tint)
             }
             if cat.wrappedValue.causes.isEmpty {
-                Text("No causes here yet.").font(.caption).foregroundStyle(.tertiary)
+                Text("No causes here yet — add one below.").font(.caption).foregroundStyle(.tertiary)
             }
             ForEach(cat.causes) { $cause in
                 VStack(alignment: .leading, spacing: 2) {

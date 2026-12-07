@@ -20,7 +20,7 @@ Ten steps that take a folder of documents to a cited, reviewed, exported report.
 7. Review the result. Press “Open result” on the job card; decide each row (Accepted / Rejected), or “Accept shown” / “Reject shown” where the job allows one decision over the rows shown, add a note, then “Save review”; “Mark completed” closes the review once every row is decided. Unreviewed rows are marked as such wherever they are carried.
 8. Choose what goes in the report. Press “Include in report” on a reviewed row (or “Exclude from report (reason = your note)”). Rows can also go to the case with “Add to case…” or “Add to chronology”.
 9. Export. In the case file’s “Log & exports” section press “Case file report…” (Markdown) or “Report as PDF or Word…” and choose where to save it. Each citation reads as the document's name and its page (or sheet and cell, slide, or time); where no page was recorded it says “page not recorded”, and the identifiers are listed in an appendix at the end. The report is checked once more against the current evidence as it is written, protected identities are kept out, and the export is recorded in the case log with its digest (the notice under the button says so). Reopen the exported file to confirm what the reader will see.
-10. Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the ledger and every original with its SHA-256; the recovery key shown there unlocks the backup on another Mac. Without the key an encrypted backup cannot be opened by anyone, including us.
+10. Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the library and every original with its SHA-256; the recovery key shown there unlocks the backup on another Mac. Without the key an encrypted backup cannot be opened by anyone, including us.
 
 Private mode is the default: the app opens no connection for your documents. Online AI is optional — an AI plan (credits) or your own Anthropic key (billed by Anthropic) — asks once per case before that case's documents go, then sends your questions in that case without a further prompt, and is never switched on by subscribing alone.
 
@@ -58,7 +58,7 @@ Every file ends in one recorded state: read, kept but not read, or failed with a
 2. Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT, RAR and 7z are kept but not read; DOC, XLS, MSG and PST are read), a scan with too little text for OCR, or a recording that could not be transcribed.
 3. Scans: OCR quality follows scan quality. Tools ▸ Documents ▸ Improved text recognition lists weak scans and can save a searchable copy.
 4. Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.
-5. Fix the file (open it in its own app and re-save, remove the password, re-scan) and press “Ingest All”, or leave it: a failed file stays listed as failed so the gap is visible in the case.
+5. Fix the file (open it in its own app and re-save, remove the password, re-scan) and press “Read all folders”, or leave it: a failed file stays listed as failed so the gap is visible in the case.
 
 Screen: **Sources**.
 
@@ -90,7 +90,7 @@ Screen: **Findings**.
 
 Spellings and aliases of one real person or company are combined into one entity; two different people with the same name must stay apart.
 
-1. Knowledge lists canonical people and organisations with their aliases and counts; Dossier shows everything about one of them.
+1. Knowledge lists people and organisations with their aliases and counts; Dossier shows everything about one of them.
 2. Every automatic merge is listed under Knowledge ▸ Merged. If two namesakes were combined, press “Unmerge” — nothing is deleted, the split is recorded.
 3. A merge is a judgement about identity, not a fact in the documents; the audit log records who merged or unmerged and when.
 4. Erasing a person from a case keeps namesakes and evidence shared with other people (see “Erase, holds and what stays”).
@@ -199,7 +199,7 @@ A map of one case: its question, allegations, hypotheses, documents, statements,
 3. Choose “Map” or “List” at any time: the list shows the same items with the same filters, and what you selected stays selected. The list works with the keyboard and VoiceOver.
 4. On the map: drag the background to move around, pinch or use “Zoom in” and “Zoom out”, “Fit all” to see everything shown, “Fit selection” for the selected item and what links to it. Drag an item to move it; “Pin” keeps it where you put it. A collapsed group shows how many items it holds; choose it to open it. Material nothing links to is listed under “Unlinked material”.
 5. When new material arrives, items already on the map stay where they are; new ones appear next to what they link to, or beside the map. “Arrange” tidies the selected item's branch or the whole view — it asks first, leaves pinned items alone, and “Undo” puts everything back.
-6. Opening, moving around or switching views reads this Mac's ledger only: nothing is sent anywhere.
+6. Opening, moving around or switching views reads this Mac's library only: nothing is sent anywhere.
 
 The map shows at most 400 items in the visible area at once and says how many more there are; zoom in or use the list to reach the rest. The footer always counts what is shown, in collapsed groups, filtered out and hidden, against everything in the case. If a part of the case could not be read, the map says “Incomplete” and names it — that is never shown as an empty case.
 
@@ -216,7 +216,7 @@ The strip above the map holds focused views of the same case. You move between t
 1. Choose a view in the strip, or “Previous view” and “Next view” (⌃⌘← and ⌃⌘→). Overview starts with the questions and what is unresolved; Questions adds the supporting and challenging material; People, statements and events; Evidence, documents, reports, points and exhibits; Money, money movements read from the documents (each in its own currency, not verified payments); Chronology, events with their evidence; Work, actions and requests with what they serve and wait for; Findings, report items and decided questions; Changes, items that changed since they were decided or carried.
 2. “Back” (⌃⌘[) returns to the previous view and selection, and “Forward” (⌃⌘]) goes where Back left. The line beside it shows where you are, for example Overview › A1 › Approval email.
 3. “Find on this map” finds items of the whole case by their words, including those in collapsed groups; “Waiting for me” keeps only items not yet reviewed, deferred, reopened or pending. It does not search inside documents — “Search this case” ▸ “Search case evidence” does.
-4. “Save view…” keeps the current view's kinds, filters, hidden items and collapsed groups under a name in the case's encrypted ledger; it appears at the end of the strip. Right-click a saved view to remove it. A view keeps references and settings only; it never copies the case.
+4. “Save view…” keeps the current view's kinds, filters, hidden items and collapsed groups under a name in the case's encrypted records; it appears at the end of the strip. Right-click a saved view to remove it. A view keeps references and settings only; it never copies the case.
 
 Screen: **Cases**.
 
@@ -260,7 +260,7 @@ Screen: **Cases**.
 5. “Briefings” builds a path for a handover or a review: “Create briefing”, then “Add step” (the selected item, the open branch or a saved view) or “Add note”. Each step opens into the map. A live briefing marks steps that changed since they were added; “Freeze this briefing” keeps every step exactly as it is now.
 6. “Since you were here” shows where you were (“Resume”), what is new to you, what is waiting for a review decision, work due and blocked work. Seeing a change is not reviewing it.
 
-Briefs, briefings and set-aside decisions are kept in the case's encrypted ledger, erased with the case and carried in its backup. A frozen briefing is refused if the case changed after the map was read — choose Refresh and freeze again.
+Briefs, briefings and set-aside decisions are kept in the case's encrypted records, erased with the case and carried in its backup. A frozen briefing is refused if the case changed after the map was read — choose Refresh and freeze again.
 
 Screen: **Cases**.
 
@@ -330,11 +330,11 @@ The case map keeps recorded states of a case — once a day when the case change
 3. “Open (read-only)” shows that state on the map and in the list with a banner. Nothing can be changed while it is shown — not positions, pins, links, reviews or views. “Return to current” brings back the case as it is.
 4. “Compare” on one state and then on another lists what was Added, Changed, Withdrawn and what Needs review between them; “Compare with current” compares a state with the case now. Items are matched by their record, not by their title.
 
-Only recorded states can be opened. A recorded state holds what was recorded by then: evidence recorded later is not in it, even when the event it describes is earlier — the item keeps its event date and, separately, when it was recorded. If a source version a state cited is no longer in the ledger, its words are not shown and the current version is not shown in its place.
+Only recorded states can be opened. A recorded state holds what was recorded by then: evidence recorded later is not in it, even when the event it describes is earlier — the item keeps its event date and, separately, when it was recorded. If a source version a state cited is no longer in the library, its words are not shown and the current version is not shown in its place.
 
-A recorded state keeps the names and quoted passages of the documents it cited. If you later remove a document with “Stop and forget”, the state hides its words on screen, but they stay in the recorded state in the case's encrypted ledger — and in backups — until you erase the case, a person it names, or all data.
+A recorded state keeps the names and quoted passages of the documents it cited. If you later remove a document with “Stop and forget”, the state hides its words on screen, but they stay in the recorded state in the case's encrypted records — and in backups — until you erase the case, a person it names, or all data.
 
-Recorded states are kept in the case's encrypted ledger; erasing the case removes them, and erasing a person clears the states that name them (in their content or their milestone name), keeping only a note that a state existed.
+Recorded states are kept in the case's encrypted records; erasing the case removes them, and erasing a person clears the states that name them (in their content or their milestone name), keeping only a note that a state existed.
 
 Screen: **Cases**.
 
@@ -421,7 +421,7 @@ A word-for-word search of one case's documents only — never the rest of the ar
 4. Read “What will be searched” before you run: it is the search exactly as it will run, with its grouping. If the search cannot be read, it is not run; where possible a repaired search is offered — “Use the repaired query” puts it in the text field, and it still runs only when you choose “Search”. It says when the repair searches more broadly.
 5. Results: every matching document, page by page (“Previous page”, “Next page”), in name order. Each shows the passages with the words marked, which rules it met (and which words it lacks, as asked), and whether a match runs across two passages. From a match: “Open source”, “Add to chronology…” or “Select for report” — the passage goes into the case with its citation, checked against the document.
 6. “What was searched” lists the case's documents searched in full, searched in part (and why), not searched (could not be read, no text, beyond a limit of the run) and excluded from the case, and the passages you set aside. No match means no match in what was searched — nothing more.
-7. “Save search…” keeps the search in this case's encrypted ledger as a live search (it runs again on the case's documents as they are then) or as a frozen result (this result as it is). For a live search, “Check for new matches” lists what is new since you last looked, and “Mark as seen” starts counting from now. It never adds a document to the case.
+7. “Save search…” keeps the search in this case's encrypted records as a live search (it runs again on the case's documents as they are then) or as a frozen result (this result as it is). For a live search, “Check for new matches” lists what is new since you last looked, and “Mark as seen” starts counting from now. It never adds a document to the case.
 8. Amounts: amount:>=50000 finds an amount written with a currency (₹, Rs, INR, $, USD, €, £ …) of at least 50,000 in any currency; amount:INR>=50000 only in rupees; amount:1000..5000 a range; currency:USD any amount in dollars. A bare number is not an amount, amounts in words or lakh/crore are not read, and currencies are never converted. In the rules, choose “Amount (with currency)”.
 9. The same search also reads the case's own records — questions, chronology entries and notes, report points with their qualifications, tasks and actions, people, requests, contradictions, hypotheses and money movements — under “Case records”. It lists how many of each were searched and names the kinds of case data it does not read. Clauses about a file (its name, tag or dates) do not apply to a record.
 10. Above the counts, the scope lists the mother case, that no other case is read, what each date clause means and the limits of the run. Each result says what kind of match it is — exact text, a value the reader extracted (a recorded mention is not a verified identity) or a recorded field — where it sits (an attachment of, a member of), and its exact characters in the searched text. Documents with the same text are counted as repeated copies.
@@ -449,15 +449,15 @@ The case check (“Find contradictions”) compares what a document says about p
 
 Screen: **Cases**.
 
-### Your work: choose your persona and what your cases are about
+### Your work: choose your profession and what your cases are about
 
-One choice of persona (your profession) and one of subject (what a case is about) sets the app to the way you work: your own word for a case, your everyday tools first, your usual outputs, and how each new case starts.
+One choice of profession (your work) and one of subject (what a case is about) sets the app to the way you work: your own word for a case, your everyday tools first, your usual outputs, and how each new case starts.
 
-1. Open Settings ▸ Your work (or the introduction's first step, or the persona label at the top of the sidebar).
-2. Pick the persona closest to your work — investigator, lawyer, journalist, researcher, insurance investigator, forensic accountant, compliance or HR, genealogist, or someone sorting out their own matter. It picks its usual subject; choose another under “What it is about” if your cases are different.
-3. A new case then starts with that subject's plan, tasks with due dates and starter issues (you can choose another subject in New case…), and works under your persona: its everyday tools are listed first in Case tools, and “Auto-fill this case” does that persona's own steps too (a lawyer's case documents get exhibit numbers).
-4. At the top of a case's “Found in the documents” tool, “Your outputs” gives your persona's usual exports one click each — the case report under your name for it (Matter report, Claim file report, Story verification file…), the exhibit list, the custody report, the case log or the privilege log.
-5. Change it any time; cases already opened keep the persona they were opened under. Answers and evidence are the same for every persona.
+1. Open Settings ▸ Your work (or the introduction's first step, or the “Your work” label at the top of the sidebar).
+2. Pick the profession closest to your work — investigator, lawyer, journalist, researcher, insurance investigator, forensic accountant, compliance or HR, genealogist, or someone sorting out their own matter. It picks its usual subject; choose another under “What it is about” if your cases are different.
+3. A new case then starts with that subject's plan, tasks with due dates and starter issues (you can choose another subject in New case…), and works under your profession: its everyday tools are listed first in Case tools, and “Auto-fill this case” does that profession's own steps too (a lawyer's case documents get exhibit numbers).
+4. At the top of a case's “Found in the documents” tool, “Your outputs” gives your profession's usual exports one click each — the case report under your name for it (Matter report, Claim file report, Story verification file…), the exhibit list, the custody report, the case log or the privilege log.
+5. Change it any time; cases already opened keep the profession they were opened under. Answers and evidence are the same for every profession.
 
 Your earlier choice of focus or profession is kept: the app reads it the first time and carries it over.
 
@@ -581,14 +581,14 @@ Screen: **Sources**.
 
 ### Encryption, backup, recovery key, erasure and holds
 
-The ledger is encrypted on this Mac; a complete backup carries everything with a recovery key; erasure is complete or refused, and a hold you created blocks it.
+The library is encrypted on this Mac; a complete backup carries everything with a recovery key; erasure is complete or refused, and a hold you created blocks it.
 
-1. The ledger is encrypted (SQLCipher, AES-256) with a key in this Mac’s Keychain. Copies of your original files are kept by default (Settings ▸ Optional ingest ▸ Managed evidence copies) so a citation always opens the exact version it cites; new copies are encrypted with a key derived from the ledger key. Copies kept by older versions of the app, the temporary copy opened for viewing, and your own files rely on FileVault — turn FileVault on.
-2. Settings ▸ Your data ▸ “Complete backup”: the ledger and every original, each with its SHA-256. Keep the recovery key shown there; a backup cannot be opened without it. Restore checks integrity and refuses a backup made by a newer version.
+1. The library is encrypted (SQLCipher, AES-256) with a key in this Mac’s Keychain. Copies of your original files are kept by default (Settings ▸ Document reading ▸ Managed evidence copies) so a citation always opens the exact version it cites; new copies are encrypted with a key derived from the library key. Copies kept by older versions of the app, the temporary copy opened for viewing, and your own files rely on FileVault — turn FileVault on.
+2. Settings ▸ Your data ▸ “Complete backup”: the library and every original, each with its SHA-256. Keep the recovery key shown there; a backup cannot be opened without it. Restore checks integrity and refuses a backup made by a newer version.
 3. Erase a case, a person or everything: the app either completes the erasure and verifies it empty, or refuses and says why. A legal hold, a draft, or a document that another case still needs blocks the erasure until released.
-4. Sources ▸ remove a folder ▸ “Stop and forget everything from this folder” removes the folder's files from the ledger and the app's stored copies of them, with any opened copies, unless another source or a case still uses a copy. The result says how many copies were removed and how many were kept because they are shared; one that could not be removed is retried the next time the app opens.
+4. Sources ▸ remove a folder ▸ “Stop and forget everything from this folder” removes the folder's files from the library and the app's stored copies of them, with any opened copies, unless another source or a case still uses a copy. The result says how many copies were removed and how many were kept because they are shared; one that could not be removed is retried the next time the app opens.
 5. Ask keeps each case's questions with that case: erasing a case also removes the questions asked in it and every answer given there, including answers it could not give and answers quoting documents other cases share. Questions asked across the whole library or in another case are kept.
-6. Backups you made still hold what you erased later — delete or overwrite them yourself. Restoring one does not bring the erasure back undone: the app keeps a small erasure register beside the ledger (identifiers only, never names or content), erases again any case or person that comes back with the backup, and refuses a backup made before you erased everything.
+6. Backups you made still hold what you erased later — delete or overwrite them yourself. Restoring one does not bring the erasure back undone: the app keeps a small erasure register beside the library (identifiers only, never names or content), erases again any case or person that comes back with the backup, and refuses a backup made before you erased everything.
 7. Case reminders never show a task or case title, only that a case task is due; erasing a case removes its reminders, and erasing a person or everything removes any reminder an older version wrote with titles.
 8. Not reached by erasure: your original files outside the app, the backup files themselves, exports, sync folders and Spotlight entries — delete those yourself.
 
@@ -1188,7 +1188,7 @@ Screen: **Cases**.
 
 ### Ask — cited answers from your evidence
 
-Ask lives in Search (“Ask a question”, ⌘5) and in the case file (“Ask about this case”). With a case open, the question is asked in that case only; choose “Whole library” to ask across everything. Type a question in plain language. The answer is built only from your ingested sources: every claim cites its evidence, the badge shows how strongly it is established, and anything your sources don’t cover is listed as a gap instead of being guessed. With “Answer general questions too” on (Settings), questions outside your documents get a separate block marked “Not from your documents” — general knowledge from the on-device AI, no sources, may be wrong, and never part of your evidence or exports.
+Ask lives in Search (“Ask a question”, ⌘5) and in the case file (“Ask about this case”). With a case open, the question is asked in that case only; choose “Whole library” to ask across everything. Type a question in plain language. The answer is built only from your sources: every claim cites its evidence, the badge shows how strongly it is established, and anything your sources don’t cover is listed as a gap instead of being guessed. With “Answer general questions too” on (Settings), questions outside your documents get a separate block marked “Not from your documents” — general knowledge from the on-device AI, no sources, may be wrong, and never part of your evidence or exports.
 
 Screen: **Ask**.
 
@@ -1200,11 +1200,11 @@ Screen: **Findings**.
 
 ### History — the evidence-backed narrative
 
-A readable reconstruction of what happened, composed from the dated events in your ledger, with every claim traceable to its source.
+A readable reconstruction of what happened, composed from the dated events in your library, with every claim traceable to its source.
 
 Screen: **History**.
 
-### Sources — what the ledger knows
+### Sources — what the library knows
 
 Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP archives are opened and read file by file within safety limits; RAR and 7z archives are kept but not opened. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked.
 
@@ -1218,7 +1218,7 @@ Screen: **Timeline**.
 
 ### Search — exact or by meaning
 
-With a case open, Search looks only in that case's documents (“This case”), word for word, and says what it could not search; choose “Whole library” to search everything — nothing widens by itself. In the whole library, keyword mode finds exact terms, names, and numbers. Semantic mode finds passages that mean the same thing even with different words (needs an embedding model).
+With a case open, Search looks only in that case's documents (“This case”), word for word, and says what it could not search; choose “Whole library” to search everything — nothing widens by itself. In the whole library, keyword mode finds exact terms, names, and numbers. Semantic mode finds passages that mean the same thing even with different words (needs the on-device meaning index).
 
 Screen: **Search**.
 
@@ -1236,13 +1236,13 @@ Screen: **Dossier**.
 
 ### Insights — gaps, contradictions and patterns
 
-Auto-surfaced signals the ledger found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look.
+Auto-surfaced signals the library found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look.
 
 Screen: **Insights**.
 
 ### Knowledge — the structured base
 
-Canonical people, organizations, projects, events, and distilled memory, with corpus-wide counts.
+People, organizations, projects, events, and distilled memory, with corpus-wide counts.
 
 Screen: **Knowledge**.
 
@@ -1252,7 +1252,7 @@ Extracted subject-predicate-object claims, each carrying the specific evidence t
 
 Screen: **Assertions**.
 
-### Library — every document you’ve ingested
+### Library — every document you’ve added
 
 Browse the source files, their summaries, and distilled memories.
 
@@ -1326,7 +1326,7 @@ Screen: **What Changed**.
 
 ### Settings — modes, privacy, data and subscription
 
-System mode, Private/Online, the optional tools (Modules, listed by the task each supports), ingest options, Your data (backup, recovery key, erasure), Help & feedback, legal notices and the subscription.
+System mode, Private/Online, the optional tools (Modules, listed by the task each supports), document reading, Your data (backup, recovery key, erasure), Help & feedback, legal notices and the subscription.
 
 Screen: **Settings**.
 
@@ -1534,9 +1534,9 @@ Confirmed facts ranked by how long since they were checked — catch stale ones 
 
 Screen: **Freshness**.
 
-### Query — Ask a precise question of your ledger — pick a subject, add filters, run. No SQL to write; see the SQL if you want
+### Query — Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want
 
-Ask a precise question of your ledger — pick a subject, add filters, run. No SQL to write; see the SQL if you want
+Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want
 
 Screen: **Query**.
 
@@ -1563,7 +1563,7 @@ Screen: **Compliance Board**.
 - **The case's AI assistant: proposals, modes and limits** — What the optional AI assistant of a case may do, what it may never do, and how every item it returns stays a proposal you decide — with the whole case still workable by hand.
 - **Data integrity: what the app records, the integrity report, certified copies, retention and keys** — The app is built on ALCOA++ principles, with Secure and Reliable: it records who did what and when, keeps originals and earlier versions, and lets you export a per-case report of what it recorded. It is not a statement of compliance.
 - **Case products: the package, approvals, closing and archiving** — Everything a case produces for someone else — the read-only case package, the money report, a briefing, a review's record, the findings report — leaves through the same checks, states the case revision it shows, and is a draft unless a reviewer approved exactly that revision.
-- **Backups and restoring: what a complete backup holds** — A complete backup holds the ledger, every original, the evidence vault, output records waiting to be saved and the erasure register, signed with a key from your ledger key. Keys, AI permissions and sign-ins are never in a backup.
+- **Backups and restoring: what a complete backup holds** — A complete backup holds the library, every original, the evidence vault, output records waiting to be saved and the erasure register, signed with a key from your library key. Keys, AI permissions and sign-ins are never in a backup.
 - **Who may do what in a case: roles, access and erasure** — A case worked alone needs no setup: you hold every role. When you give someone a role, the case becomes a team case and every change and every look at it is checked against the roles recorded — by the app's services, not only by hiding buttons.
 - **Observed** — Directly visible in a structured source — an email header, a log entry, a timestamp. Highest trust.
 - **Asserted** — Stated in a document’s text with an explicit date. True that it was said; the statement itself may still be wrong.
@@ -1581,9 +1581,9 @@ Screen: **Compliance Board**.
 - **Modules** — Every feature is a switch in Settings → Modules. Switched-off features disappear; stand-alone tools appear in the sidebar Tools menu while switched on.
 - **Keep each email thread as one document** — Treats a whole email reply-chain as one item instead of one per message — cleaner memory. Needs a re-import to take effect.
 - **Show low-quality names in results** — Also shows the shaky, low-trust items. Off = cleaner answers; on = see everything, including weak guesses.
-- **Ledger** — The app's structured memory — the one database where every fact, date, person, and source lives. The intelligence is here, not in the AI model.
-- **Knowledge Object** — One document (or email) after the app has read and normalized it.
-- **Chunk** — A small slice of a document, so search and the AI can handle it a piece at a time.
+- **Library** — The app's structured memory — the one database where every fact, date, person, and source lives. The intelligence is here, not in the AI model.
+- **Document** — One file (or email) after the app has read it.
+- **Passage** — A small slice of a document, so search and the AI can handle it a piece at a time.
 - **Entity** — A real-world thing the app recognizes: a person, company, place, phone number, or amount. Spellings and aliases are combined into one. Every merge is listed under Knowledge → Merged and can be undone with Unmerge; nothing is deleted.
 - **Event** — A dated thing that happened ("invoice sent on 4 May"), placed on your Timeline.
 - **Relationship** — A link between two entities ("Person A works at Company B"), shown in the connection graph.
@@ -1685,7 +1685,7 @@ In Private mode the AI runs on this Mac and is used to read, extract and phrase.
 
 ### Plans, the free trial, renewal and cancelling
 
-Four plans, each monthly or yearly, all with the nine personas (the professions listed under “By profession”): Workbench (Online AI with your own Anthropic key), AI Included (2,000 AI credits a month), AI Pro (6,000 a month; 5,400 a month on the yearly plan) and Highest Precision (15,000 a month; 13,500 a month on the yearly plan; every answer read a second time and every page of PDFs and pictures read as an image). Prices are shown by the App Store for your country; the app never shows a made-up price.
+Four plans, each monthly or yearly, all with the nine professions (listed under “By profession”): Workbench (Online AI with your own Anthropic key), AI Included (2,000 AI credits a month), AI Pro (6,000 a month; 5,400 a month on the yearly plan) and Highest Precision (15,000 a month; 13,500 a month on the yearly plan; every answer read a second time and every page of PDFs and pictures read as an image). Prices are shown by the App Store for your country; the app never shows a made-up price.
 
 1. Workbench has a 14-day free introductory trial when Apple finds your account eligible (one per account); the AI plans have none. The subscription screen shows the price that follows the trial and when it will be charged.
 2. The subscription renews automatically unless cancelled at least a day before the period ends. Cancel in your Apple Account (Help ▸ Manage subscription, or the “Manage subscription” link on the subscription screen); Apple’s instructions are linked there.
@@ -1701,7 +1701,7 @@ Your subscription follows your Apple account; your archive does not.
 1. On a new Mac, or after reinstalling, press “Restore purchases” (subscription screen or Settings ▸ Subscription). The App Store confirms what your account holds.
 2. Offline, the last verified state is kept until its own verified end (for example the end of the paid period). The app never extends access beyond what was verified and never removes still-valid access because the store could not be reached.
 3. AI credit packs are kept by the AI service, not on the Mac: those bought with an AI plan stay with that plan; pay-as-you-go packs stay with the random AI account number the app set on them. After reinstalling or on another Mac, Restore purchases reads that number back from your App Store purchases and the balance appears again; if none can be found the app says so.
-4. Your documents and the ledger stay on this Mac. Move them with a complete backup and the recovery key (Settings ▸ Your data).
+4. Your documents and the library stay on this Mac. Move them with a complete backup and the recovery key (Settings ▸ Your data).
 
 Screen: **Settings**.
 
@@ -1765,7 +1765,7 @@ A disabled control carries the reason and the remedy as its tooltip and in its a
 First indexing of a large archive, OCR of scans and transcription of recordings take the longest; answers are faster once indexing has finished.
 
 1. Sources shows what is still being read. Live shows the background pipeline.
-2. Settings ▸ Your data ▸ File-type ingest guide estimates time per 100 MB for each file type and system mode.
+2. Settings ▸ Answering & modes ▸ File-type reading guide estimates time per 100 MB for each file type and system mode.
 3. Switch off “Transcribe audio & video” (Settings ▸ Modules) for a faster import; recordings are then kept and can be transcribed later in Transcripts.
 4. Background maintenance (on by default; Settings ▸ Background maintenance turns it off or makes it ask first) tidies summaries while the Mac is idle and stops the moment you return.
 
@@ -1773,9 +1773,9 @@ Screen: **Live**.
 
 ## The sample tutorial
 
-Help ▸ Replay the Tutorial opens the isolated sample case (its own ledger, bundled Project Delta documents) and walks these steps; nothing touches your own archive.
+Help ▸ Replay the Tutorial opens the isolated sample case (its own library, bundled Project Delta documents) and walks these steps; nothing touches your own archive.
 
-1. **You are in the sample case.** The purple banner says this is the sample archive: its own ledger with eight bundled Project Delta documents (a supply contract, Amendment 7, two invoices, four emails). Open Evidence ▸ Sources to see them read. *You should see:* Sources lists the ProjectDelta folder, “8 file(s) ingested”, and the indicator reads “Ready”. Your own documents are not here and were not opened.
+1. **You are in the sample case.** The purple banner says this is the sample archive: its own library with eight bundled Project Delta documents (a supply contract, Amendment 7, two invoices, four emails). Open Evidence ▸ Sources to see them read. *You should see:* Sources lists the ProjectDelta folder, “8 file(s) read”, and the indicator reads “Ready”. Your own documents are not here and were not opened.
 2. **Choose the investigation question.** Open Professional Jobs, choose the “Investigator” card and press “New case…”. Type the question “Why did the first delivery slip, and who approved the change?” and the title “Project Delta slip”, then press “Create case”. *You should see:* “Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done.
 3. **Inspect and authorise the case documents.** Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this Mac straight into a case, open it and press “Add documents…”.) *You should see:* “Documents: 8 in scope”. Only these documents are read for this case’s jobs and questions.
 4. **See the case at a glance and what was read.** Open Cases and open the matter. Its Overview starts with “This case at a glance”: the question, what waits for you, the evidence requests and “What the app could read”. Choose a count or the “Next:” step to go where it is done. *You should see:* “What the app could read” gives the documents read, partly read and not read, each one counted once, every unread one with its reason. The case reopens here, on the tab you leave, after a restart too.

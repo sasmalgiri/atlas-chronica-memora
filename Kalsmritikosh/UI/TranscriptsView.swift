@@ -65,7 +65,7 @@ public struct TranscriptsView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "waveform.slash").scaledFont(28, relativeTo: .largeTitle).foregroundStyle(.secondary)
                     Text("No audio or video sources").font(.callout).foregroundStyle(.secondary)
-                    Text("Ingest an audio/video file, then transcribe it here.")
+                    Text("Add an audio or video file in Sources, then transcribe it here.")
                         .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center)
                 }
                 .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -168,7 +168,7 @@ public struct TranscriptsView: View {
         VStack(spacing: 10) {
             Image(systemName: "waveform.badge.mic").scaledFont(30, relativeTo: .largeTitle).foregroundStyle(.tint)
             Text("Not transcribed yet").font(.callout.weight(.medium))
-            Text("Transcription runs on-device and produces timecoded lines you can search, play, and quote. It does not run during ingest.")
+            Text("Transcription runs on-device and produces timecoded lines you can search, play, and quote. It does not run while documents are being read.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

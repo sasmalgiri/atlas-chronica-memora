@@ -53,8 +53,8 @@ public struct ACHMatrixView: View {
     public var body: some View {
         Group {
             if ledgerMissing {
-                ContentUnavailableView("The ledger isn't open yet", systemImage: "tablecells",
-                                       description: Text("Competing-hypotheses analyses are kept in the ledger. Open or create a library, then come back."))
+                ContentUnavailableView("The library isn't open yet", systemImage: "tablecells",
+                                       description: Text("Competing-hypotheses analyses are kept in the library. Open or create a library, then come back."))
             } else if let binding = activeBinding { studio(binding) } else { listScreen }
         }
         .task(id: appState.achMatrices != nil) { await load() }
@@ -78,7 +78,7 @@ public struct ACHMatrixView: View {
             loaded = true
         } catch {
             KalsmritikoshLog.ui.error("ACH load failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't read the analyses from the ledger: \(error.localizedDescription)"
+            notice = "Couldn't read the analyses from the library: \(error.localizedDescription)"
         }
     }
 
@@ -98,10 +98,10 @@ public struct ACHMatrixView: View {
                 }
             }
             let n = try await repo.importLegacy(decoded, actor: actor)
-            if n > 0 { notice = "Moved \(n) analysis\(n == 1 ? "" : "es") from this Mac's old store into the ledger." }
+            if n > 0 { notice = "Moved \(n) analysis\(n == 1 ? "" : "es") from this Mac's old store into the library." }
         } catch {
             KalsmritikoshLog.ui.error("ACH legacy import failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't move the older on-device analyses into the ledger: \(error.localizedDescription)"
+            notice = "Couldn't move the older on-device analyses into the library: \(error.localizedDescription)"
         }
     }
 
@@ -132,7 +132,7 @@ public struct ACHMatrixView: View {
             try await repo.save(a, caseID: scope, actor: actor)
         } catch {
             KalsmritikoshLog.ui.error("ACH save failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't save to the ledger: \(error.localizedDescription)"
+            notice = "Couldn't save to the library: \(error.localizedDescription)"
         }
     }
 
@@ -191,7 +191,7 @@ public struct ACHMatrixView: View {
                         .help("Filed under a case")
                 }
                 Button(role: .destructive) { delete(a) } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Remove from the list (kept in the ledger's record)")
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Remove from the list (kept in the library's record)")
                 Button("Open") { activeID = a.id }.buttonStyle(.bordered).controlSize(.small)
             }
         }
@@ -690,7 +690,7 @@ public struct ACHMatrixView: View {
     private func release(_ a: ACHAnalysis, route: CaseOutputRoute) {
         #if os(macOS)
         flushSave()
-        guard let outputs = appState.caseOutputs else { notice = "The ledger isn't open yet; nothing was released."; return }
+        guard let outputs = appState.caseOutputs else { notice = "The library isn't open yet; nothing was released."; return }
         var destination: URL?
         if route == .file {
             let panel = NSSavePanel()

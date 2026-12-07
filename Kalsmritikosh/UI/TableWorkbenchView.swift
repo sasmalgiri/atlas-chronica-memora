@@ -81,6 +81,9 @@ public struct TableWorkbenchView: View {
         .background(isSel ? Theme.brand.opacity(0.15) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { selectedCell = (row, col) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { selectedCell = (row, col) }   // L8
     }
 
     @ViewBuilder

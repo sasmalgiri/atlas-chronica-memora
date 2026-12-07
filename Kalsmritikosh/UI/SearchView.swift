@@ -206,7 +206,7 @@ public struct SearchView: View {
             }
             Text("Search your knowledge base")
                 .font(Theme.display(24, .bold))
-            Text("Full-text search runs instantly across every chunk — no waiting for AI enrichment.")
+            Text("Word search runs instantly across every passage — no waiting for the AI.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -279,7 +279,7 @@ public struct SearchView: View {
                 Image(systemName: "doc.text")
                     .imageScale(.small)
                     .foregroundStyle(Theme.brand)
-                Text("KO \(chunk.objectID.uuidString.prefix(8)) · chunk #\(chunk.ordinal)")
+                Text("Document \(chunk.objectID.uuidString.prefix(8)) · passage #\(chunk.ordinal)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)

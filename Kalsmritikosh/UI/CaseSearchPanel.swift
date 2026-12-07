@@ -438,7 +438,7 @@ struct CaseSearchPanel: View {
                 Text("Frozen result — keeps this result as it is").tag(CaseSavedSearch.Kind.receipt)
             }
             .pickerStyle(.radioGroup)
-            Text("Kept in this case's encrypted ledger with the search, its options, the documents searched and when it ran. It is removed with the case.")
+            Text("Kept in this case's encrypted records with the search, its options, the documents searched and when it ran. It is removed with the case.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()

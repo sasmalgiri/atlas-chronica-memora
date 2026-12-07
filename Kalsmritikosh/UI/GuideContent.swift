@@ -79,7 +79,7 @@ enum GuideContent {
             ],
             tips: [
                 "Answers are built only from your documents: if the documents don’t say it, the answer says so. Open the citation — the quotation is checked, but the document itself can be wrong.",
-                "Re-ask saved questions after each new ingest — answers update as evidence grows."
+                "Re-ask saved questions after each new batch of documents — answers update as evidence grows."
             ]
         ),
         GuidePersona(
@@ -113,7 +113,7 @@ enum GuideContent {
             keyScreens: [
                 (.ask, "Ask", "the fastest way to an answer"),
                 (.search, "Search", "keyword and meaning-based lookup"),
-                (.sources, "Sources", "manage what’s ingested")
+                (.sources, "Sources", "manage what’s been read")
             ],
             tips: [
                 "The answer card shows its classification — “Proven by direct evidence” means exactly that.",
@@ -127,28 +127,28 @@ enum GuideContent {
         (.cases, "Cases — every investigation, intake to closure",
          "Your caseload: what needs you next is at the top (overdue tasks, untriaged cases, holds not acknowledged). Open a case for its file: intake and triage, the plan and allegations with the evidence for and against each, tasks with due dates, people and interviews with confirmed statements, exhibits, holds, redactions, your chronology and notes, and a log of everything done. You record each finding; the app keeps the record."),
         (.ask, "Ask — cited answers from your evidence",
-         "Ask lives in Search (“Ask a question”, ⌘5) and in the case file (“Ask about this case”). With a case open, the question is asked in that case only; choose “Whole library” to ask across everything. Type a question in plain language. The answer is built only from your ingested sources: every claim cites its evidence, the badge shows how strongly it is established, and anything your sources don’t cover is listed as a gap instead of being guessed. With \u{201C}Answer general questions too\u{201D} on (Settings), questions outside your documents get a separate block marked \u{201C}Not from your documents\u{201D} \u{2014} general knowledge from the on-device AI, no sources, may be wrong, and never part of your evidence or exports."),
+         "Ask lives in Search (“Ask a question”, ⌘5) and in the case file (“Ask about this case”). With a case open, the question is asked in that case only; choose “Whole library” to ask across everything. Type a question in plain language. The answer is built only from your sources: every claim cites its evidence, the badge shows how strongly it is established, and anything your sources don’t cover is listed as a gap instead of being guessed. With \u{201C}Answer general questions too\u{201D} on (Settings), questions outside your documents get a separate block marked \u{201C}Not from your documents\u{201D} \u{2014} general knowledge from the on-device AI, no sources, may be wrong, and never part of your evidence or exports."),
         (.findings, "Findings — every fact by status",
          "Four tabs: Timeline (events labelled by how they are known, with accept/reject review), Evidence (extracted claims with citations), Contradictions (where sources disagree — both sides kept), and Missing Proof (what the record does not establish)."),
         (.history, "History — the evidence-backed narrative",
-         "A readable reconstruction of what happened, composed from the dated events in your ledger, with every claim traceable to its source."),
-        (.sources, "Sources — what the ledger knows",
+         "A readable reconstruction of what happened, composed from the dated events in your library, with every claim traceable to its source."),
+        (.sources, "Sources — what the library knows",
          "Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP archives are opened and read file by file within safety limits; RAR and 7z archives are kept but not opened. Images and scans are read by OCR, so accuracy depends on the scan. With \u{201C}Transcribe audio & video\u{201D} on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked."),
         (.timeline, "Timeline — your documents as dated events",
          "Every dated fact extracted from your sources, in order. Filter by date range, entity, or event kind. Open an event to see its participants, source document, and causal links."),
         (.search, "Search — exact or by meaning",
-         "With a case open, Search looks only in that case's documents (“This case”), word for word, and says what it could not search; choose “Whole library” to search everything — nothing widens by itself. In the whole library, keyword mode finds exact terms, names, and numbers. Semantic mode finds passages that mean the same thing even with different words (needs an embedding model)."),
+         "With a case open, Search looks only in that case's documents (“This case”), word for word, and says what it could not search; choose “Whole library” to search everything — nothing widens by itself. In the whole library, keyword mode finds exact terms, names, and numbers. Semantic mode finds passages that mean the same thing even with different words (needs the on-device meaning index)."),
         (.explore, "Explore — the connection graph",
          "Pick a person or organization and see who and what it is connected to. Select any node to re-center on it."),
         (.dossier, "Dossier — everything about one entity",
          "Search for a person or organization to get its full profile: timeline of events, relationships, aliases, distilled memory, and when it first and last appears in your sources."),
         (.insights, "Insights — gaps, contradictions and patterns",
-         "Auto-surfaced signals the ledger found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look."),
+         "Auto-surfaced signals the library found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look."),
         (.knowledge, "Knowledge — the structured base",
-         "Canonical people, organizations, projects, events, and distilled memory, with corpus-wide counts."),
+         "People, organizations, projects, events, and distilled memory, with corpus-wide counts."),
         (.assertions, "Assertions — claims with their evidence",
          "Extracted subject-predicate-object claims, each carrying the specific evidence that backs it."),
-        (.library, "Library — every document you’ve ingested",
+        (.library, "Library — every document you’ve added",
          "Browse the source files, their summaries, and distilled memories."),
         (.completeness, "Completeness — how fully your archive is processed",
          "How much of your corpus is parsed, indexed, and searchable, with what remains."),
@@ -197,9 +197,9 @@ enum GuideContent {
     static let termGroups: [(title: String, symbol: String, items: [(term: String, definition: String)])] = [
         ("Buttons & options", "slider.horizontal.3", buttonsAndOptionsItems),
         ("What the app stores", "tray.full", [
-            ("Ledger", "The app's structured memory — the one database where every fact, date, person, and source lives. The intelligence is here, not in the AI model."),
-            ("Knowledge Object", "One document (or email) after the app has read and normalized it."),
-            ("Chunk", "A small slice of a document, so search and the AI can handle it a piece at a time."),
+            ("Library", "The app's structured memory — the one database where every fact, date, person, and source lives. The intelligence is here, not in the AI model."),
+            ("Document", "One file (or email) after the app has read it."),
+            ("Passage", "A small slice of a document, so search and the AI can handle it a piece at a time."),
             ("Entity", "A real-world thing the app recognizes: a person, company, place, phone number, or amount. Spellings and aliases are combined into one. Every merge is listed under Knowledge \u{2192} Merged and can be undone with Unmerge; nothing is deleted."),
             ("Event", "A dated thing that happened (\"invoice sent on 4 May\"), placed on your Timeline."),
             ("Relationship", "A link between two entities (\"Person A works at Company B\"), shown in the connection graph."),
@@ -214,7 +214,7 @@ enum GuideContent {
             ("Evidence gate", "Before showing an answer the app decides: show it, soften it, refuse, or flag a conflict — based on how good the evidence is. It won't overclaim.")
         ]),
         ("Speed vs. depth", "gauge.with.dots.needle.67percent", [
-            ("Ledger mode", "Fastest: rule-based reading and indexing with almost no AI at import. The default — you can search right away."),
+            ("Ledger mode", "Fastest: rule-based reading and indexing with almost no AI at import. The default — you can search right away."),  // jargon-ok: the name of the reading mode
             ("Hot / Warm / Cold", "Reads everything lightly, then spends extra AI effort only on the important (\"hot\") part."),
             ("Full AI", "Runs the AI over every slice of every document. Deepest, but can take hours on big archives."),
             ("Quality costs time", "Deeper analysis takes longer. The app defaults to fast and on-device (Private mode), and lets you opt into more depth."),
@@ -228,7 +228,7 @@ enum GuideContent {
             ("Saved searches / rules", "Tools → Documents → Saved searches. Saved searches stay up to date; with “Automatic rules” on (Settings → Modules), a rule is saved only after a dry run."),
             ("See Also", "Source counts and near-duplicates: how many documents an answer cites and which are copies of one another. A count is not an assessment — review each source."),
             ("Annotations", "Highlights and notes, stored beside the source and never written into it."),
-            ("Item links", "kalsmritikosh:// links open the exact passage."),
+            ("Item links", "kalsmritikosh:// links open the exact passage."),  // jargon-ok: the app's link scheme, as typed
             ("Stamps / Bates", "Tools → Legal review → Production sets: Bates PDFs, load files and the privilege log. Legal holds are always in Tools → Legal holds."),
             ("Sync", "None, by design. Your archive stays on this Mac; move it with a complete backup and its recovery key."),
             ("AI chat", "Ask answers only from your documents, each claim cited; conflicts are shown, never averaged.")

@@ -190,7 +190,7 @@ final class StudioStorage {
     private func repository(_ app: AppState?) -> StudioRecordRepository? {
         if let repositoryOverride { return repositoryOverride }
         guard let db = app?.database else {
-            problem = "The ledger is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening."
+            problem = "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening."
             return nil
         }
         return StudioRecordRepository(database: db)
@@ -214,8 +214,8 @@ final class StudioStorage {
                 let blobKept = (try? await repo.legacyBlob(sourceKey: legacyKey))??.intact == true || blob.isEmpty
                 if intact, result.everyElementAccounted, blobKept { UserDefaults.standard.removeObject(forKey: legacyKey) }
                 var parts: [String] = []
-                if !result.importedIDs.isEmpty { parts.append("\(result.importedIDs.count) draft(s) moved from this Mac's settings into the encrypted case ledger — assign each to its case with Fill from case") }
-                if result.quarantined > 0 { parts.append("\(result.quarantined) saved draft(s) could not be read; they are kept unchanged in the ledger's quarantine so nothing is lost") }
+                if !result.importedIDs.isEmpty { parts.append("\(result.importedIDs.count) draft(s) moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case") }
+                if result.quarantined > 0 { parts.append("\(result.quarantined) saved draft(s) could not be read; they are kept unchanged in the library's quarantine so nothing is lost") }
                 if !intact || !result.everyElementAccounted || !blobKept { parts.append("the move could not be verified, so the old copy was kept") }
                 if !parts.isEmpty { notice = parts.joined(separator: "; ") + "." }
             }
@@ -232,7 +232,7 @@ final class StudioStorage {
                     KalsmritikoshLog.storage.error("Studio record \(r.id.uuidString, privacy: .public) unreadable: \(error.localizedDescription, privacy: .public)")
                 }
             }
-            if unreadable > 0 { problem = "\(unreadable) draft(s) in the ledger could not be read by this version; they are kept, not changed." }
+            if unreadable > 0 { problem = "\(unreadable) draft(s) in the library could not be read by this version; they are kept, not changed." }
             return out
         } catch {
             KalsmritikoshLog.storage.error("Studio load failed: \(error.localizedDescription, privacy: .public)")
@@ -442,7 +442,7 @@ final class StudioStorage {
         let context = await app.studioEvidenceContext(caseID: caseOf[model.id], workspaceID: nil, includePrivileged: privileged)
         let unresolved = await StudioEvidenceResolver.unresolved(values: values, provenance: provenance, context: context)
         if !unresolved.isEmpty { return "Not approved: \(unresolved.count) field(s) cite a source that does not check out." }
-        guard let repo = repository(app) else { return "Not approved: the ledger is not open." }
+        guard let repo = repository(app) else { return "Not approved: the library is not open." }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         do {
             let data = try encoder.encode(model)
@@ -492,7 +492,7 @@ final class StudioStorage {
     /// Review L4 — erase a draft's content (not just remove it). nil on success, else why not. The
     /// caller then drops the draft from its list; nothing more is sent for it.
     func erase(_ id: UUID, reason: String, legalBasis: String?, app: AppState?) async -> String? {
-        guard let repo = repository(app) else { return "The ledger is not open." }
+        guard let repo = repository(app) else { return "The library is not open." }
         await flush()
         do {
             let r = try await repo.erase(recordID: id, reason: reason, legalBasis: legalBasis, actor: actor)
@@ -501,7 +501,7 @@ final class StudioStorage {
             approvedIDs.remove(id)
             var note = "Erased: the draft, \(r.revisionsCleared) earlier version(s) and \(r.exportsCleared) export snapshot(s) no longer hold its content; the erasure itself is recorded."
             if r.legacyOriginalsCleared > 0 {
-                note += " \(r.legacyOriginalsCleared) captured store(s) from before the move into the ledger held a copy and were cleared too."
+                note += " \(r.legacyOriginalsCleared) captured store(s) from before the move into the library held a copy and were cleared too."
             }
             notice = note + " " + StudioErasureResult.outsideTheLedger
             return nil

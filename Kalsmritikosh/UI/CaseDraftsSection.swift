@@ -176,7 +176,7 @@ struct CaseDraftsSection: View {
         }
         if let interviewSummary { Text(interviewSummary).font(.caption).foregroundStyle(.secondary) }
         if let iv = interview {
-            if iv.questions.isEmpty { empty("No question could be grounded in a passage naming \(iv.person).") }
+            if iv.questions.isEmpty { empty("No question could be tied to a passage naming \(iv.person).") }
             ForEach(iv.questions) { q in
                 card(id: q.id, provenance: q.provenance) {
                     Text(q.question).font(.callout.weight(.medium)).textSelection(.enabled)
@@ -295,7 +295,7 @@ struct CaseDraftsSection: View {
 
     /// Run an accepted item's write behind the case file's paid-action gate; the result is shown on the item.
     private func accept(_ id: String, done: String, _ body: @escaping (CaseFileService) async throws -> Void) {
-        guard let svc = appState.caseFiles else { status[id] = "The ledger isn't ready yet; nothing was added."; return }
+        guard let svc = appState.caseFiles else { status[id] = "The library isn't open yet; nothing was added."; return }
         guard PurchaseCenter.shared.allowPaidAction("edit the case file") else {
             status[id] = PaidUse.refusal("edit the case file")?.reason ?? "A subscription is needed to edit the case file."
             return

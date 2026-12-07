@@ -99,7 +99,7 @@ struct StudioOutputsView: View {
                 }
                 .disabled(text.isEmpty)
                 Button("Export…") { export() }.disabled(text.isEmpty)
-                Text("Built from your ledger; no AI wrote this.").font(.caption2).foregroundStyle(.secondary)
+                Text("Built from your library; no AI wrote this.").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
                 Button("Done") { synthesizer.stopSpeaking(at: .immediate); dismiss() }.keyboardShortcut(.defaultAction)
             }

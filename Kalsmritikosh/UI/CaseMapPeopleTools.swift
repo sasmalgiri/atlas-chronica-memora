@@ -247,7 +247,7 @@ struct CasePeopleInCaseTool: View {
     // MARK: actions
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do {
             people = try await file.identityViews(caseID: caseID)
             documents = try await file.moneyCaseDocuments(caseID: caseID)
@@ -456,7 +456,7 @@ struct CaseTeamWorkTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
         do {
             team = try await file.teamMemberships(caseID: caseID)
             capabilities = try await file.capabilities()

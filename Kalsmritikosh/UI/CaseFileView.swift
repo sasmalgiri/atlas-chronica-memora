@@ -139,7 +139,7 @@ final class CaseFileModel {
     }
 
     func load(_ app: AppState) async {
-        guard let svc = app.caseFiles else { error = "The ledger isn't ready yet."; return }
+        guard let svc = app.caseFiles else { error = "The library isn't open yet."; return }
         await loadAutoFill(app)
         do {
             // A custody read that fails is not an empty custody record (implementation brief §6): the
@@ -289,7 +289,7 @@ final class CaseFileModel {
     /// writes and records nothing; a refusal is recorded with its reason.
     func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String,
                         render: @escaping @Sendable (CaseFileSnapshot) -> String) {
-        guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
@@ -319,7 +319,7 @@ final class CaseFileModel {
     /// from the preview. Preparing records nothing; the write re-checks everything again at release.
     func exportReportDocument(_ app: AppState, format: CaseReportDocumentFormat, name: String,
                               render: @escaping @Sendable (CaseFileSnapshot) -> String) {
-        guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
         let caseID = caseID, actor = actor
         busy = true
         Task {
@@ -339,7 +339,7 @@ final class CaseFileModel {
     /// Save the previewed report: choose where, then the same re-checked write as before.
     func saveReportPreview(_ app: AppState) {
         guard let preview = reportPreview else { return }
-        guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(preview.name.replacingOccurrences(of: "/", with: "-")).\(preview.format.fileExtension)"
         panel.canCreateDirectories = true
@@ -475,7 +475,7 @@ final class CaseFileModel {
 
     /// The same door for free text drafted on this screen (a preservation notice).
     func exportText(_ app: AppState, kind: CaseOutputKind, name: String, ext: String, text: String) {
-        guard let outputs = app.caseOutputs else { error = "The ledger isn't ready yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
@@ -1422,7 +1422,7 @@ struct CaseTasksTab: View {
                 }
             }
             CaseSection(title: "Tasks", subtitle: "\(s.tasks.filter { $0.task.status == .completed }.count) of \(s.tasks.count) done") {
-                if s.tasks.isEmpty { Text("No tasks yet.").foregroundStyle(.secondary) }
+                if s.tasks.isEmpty { Text("No tasks yet — add one below.").foregroundStyle(.secondary) }
                 ForEach(s.tasks) { item in row(item) }
             }
             // ACTION-06 / ACTION-07: dates with their basis, and one change to several tasks.

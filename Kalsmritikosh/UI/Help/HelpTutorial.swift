@@ -108,8 +108,8 @@ public nonisolated enum HelpTutorial {
 
     public static let steps: [TutorialStep] = [
         TutorialStep(id: "open-sample", title: "You are in the sample case",
-                     instruction: "The purple banner says this is the sample archive: its own ledger with eight bundled Project Delta documents (a supply contract, Amendment 7, two invoices, four emails). Open Evidence ▸ Sources to see them read.",
-                     expect: "Sources lists the ProjectDelta folder, “8 file(s) ingested”, and the indicator reads “Ready”. Your own documents are not here and were not opened.",
+                     instruction: "The purple banner says this is the sample archive: its own library with eight bundled Project Delta documents (a supply contract, Amendment 7, two invoices, four emails). Open Evidence ▸ Sources to see them read.",
+                     expect: "Sources lists the ProjectDelta folder, “8 file(s) read”, and the indicator reads “Ready”. Your own documents are not here and were not opened.",
                      destination: .sources, controls: ["Ready"]),
         TutorialStep(id: "question", title: "Choose the investigation question",
                      instruction: "Open Professional Jobs, choose the “Investigator” card and press “New case…”. Type the question “Why did the first delivery slip, and who approved the change?” and the title “Project Delta slip”, then press “Create case”.",

@@ -75,7 +75,7 @@ public struct InsightsView: View {
                     .foregroundStyle(Theme.brandGradient())
                 InfoPopoverButton(
                     title: "What Insights finds",
-                    message: "First, conflicts the AI found while reading your cases, each quote checked. Below them, hints the app's rules made from your ledger: likely-missing documents, facts your sources may disagree on, and an event's possible causes. A hint is not checked and is not a finding.",
+                    message: "First, conflicts the AI found while reading your cases, each quote checked. Below them, hints the app's rules made from your library: likely-missing documents, facts your sources may disagree on, and an event's possible causes. A hint is not checked and is not a finding.",
                     systemImage: "lightbulb.max",
                     bullets: [
                         "Gaps: numbered-sequence holes, dangling references, orphaned replies",
@@ -84,7 +84,7 @@ public struct InsightsView: View {
                     ]
                 )
             }
-            Text("What the AI found in your cases, then hints the app's rules made from your ledger (not checked).")
+            Text("What the AI found in your cases, then hints the app's rules made from your library (not checked).")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if let last = appState.ledgerLastMaintainedAt {
@@ -92,7 +92,7 @@ public struct InsightsView: View {
                     Image(systemName: "sparkles")
                         .foregroundStyle(Theme.brand)
                         .imageScale(.small)
-                    Text("Ledger auto-maintained · \(appState.proactiveGapCount) gaps · \(last.formatted(date: .omitted, time: .shortened))")
+                    Text("Library kept up to date · \(appState.proactiveGapCount) gaps · \(last.formatted(date: .omitted, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

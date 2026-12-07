@@ -227,7 +227,7 @@ final class CaseSearchModel {
     }
 
     func search() {
-        guard let service else { error = "The ledger isn't ready yet."; return }
+        guard let service else { error = "The library isn't open yet."; return }
         task?.cancel()
         running = true
         error = nil; notice = nil; changes = nil

@@ -109,7 +109,7 @@ struct AddPassageToChronologySheet: View {
 
     private func add() {
         guard let caseID, let caseFiles = appState.caseFiles else {
-            problem = "The ledger isn't ready yet; nothing was added."
+            problem = "The library isn't open yet; nothing was added."
             return
         }
         // §11 — editing a case is a paid action (the sample case is the free preview), as in the case file.

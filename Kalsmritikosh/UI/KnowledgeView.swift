@@ -168,7 +168,7 @@ private struct KnowledgeListView: View {
             .disabled(eraseReason.trimmingCharacters(in: .whitespaces).isEmpty)
             Button("Cancel", role: .cancel) { erasing = nil }
         } message: {
-            Text("Removes everything the ledger derived about this person — the name record, its spellings, mentions, links and case-subject entries — and keeps only a record that it was erased. Original documents are not edited; you'll be told how many still name them. A legal hold refuses it.")
+            Text("Removes everything the app derived about this person — the name record, its spellings, mentions, links and case-subject entries — and keeps only a record that it was erased. Original documents are not edited; you'll be told how many still name them. A legal hold refuses it.")
         }
         .toolbar {
             if !excluded.isEmpty {

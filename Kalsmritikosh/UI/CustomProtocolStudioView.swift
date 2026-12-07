@@ -275,7 +275,7 @@ public struct CustomProtocolStudioView: View {
             Button {
                 switch model.compileCheck(at: Date()) {
                 case .success(let count):
-                    model.note("✓ Compiles: \(count) typed rule(s); signature, hash and schema gates all pass.")
+                    model.note("✓ Compiles: \(count) typed rule(s); signature, fingerprint and format checks all pass.")
                 case .failure(let error):
                     model.note("✗ Does not compile: \(error)")
                 }

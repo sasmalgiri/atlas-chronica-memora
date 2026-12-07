@@ -121,16 +121,16 @@ public struct LiveDashboardView: View {
                         .font(.title2.weight(.semibold))
                     InfoPopoverButton(
                         title: "Live dashboard",
-                        message: "A real-time window into ingestion and the engine while you work — updates as files are processed and questions are answered.",
+                        message: "A real-time window into document reading and the engine while you work — updates as files are processed and questions are answered.",
                         systemImage: "waveform.path.ecg",
                         bullets: [
                             "Pipeline stages + throughput (files/sec)",
-                            "Enrichment tiers (hot/warm/cold) and detected gaps",
+                            "Reading depth (hot/warm/cold) and detected gaps",
                             "Provider health, cache hit-rate, LLM call counts"  // jargon-ok: developer diagnostics
                         ]
                     )
                 }
-                Text("Real-time view of ingestion and the engine — pipeline stages, throughput, enrichment tiers, gaps and service health.")
+                Text("Real-time view of document reading and the engine — stages, throughput, reading depth, gaps and service health.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -395,7 +395,7 @@ public struct LiveDashboardView: View {
             HStack(spacing: 6) {
                 Image(systemName: "thermometer.medium")
                     .foregroundStyle(Theme.brand)
-                Text("Enrichment tiers (Hot / Warm / Cold)")
+                Text("Reading depth (Hot / Warm / Cold)")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -406,7 +406,7 @@ public struct LiveDashboardView: View {
                 tierTile(EnrichmentTier.cold.displayName, tierCounts[.cold] ?? 0, "snowflake", .secondary)
                 tierTile("Gaps flagged", gapCount, "questionmark.diamond", .pink)
             }
-            Text("Only hot documents get deep AI enrichment in Hot/Warm/Cold mode.")
+            Text("Only hot documents get a deep AI reading in Hot/Warm/Cold mode.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -432,7 +432,7 @@ public struct LiveDashboardView: View {
     @ViewBuilder
     private func pipelineStrip(_ counters: [PipelineMetrics.Stage: Int]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Ingest workflow")
+            Text("Reading workflow")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             HStack(spacing: 0) {
@@ -520,7 +520,7 @@ public struct LiveDashboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             if rootCoverage.isEmpty {
-                Text("No bookmarked roots yet.")
+                Text("No folders added yet — add one in Sources.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
@@ -651,7 +651,7 @@ public struct LiveDashboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             if counts.isEmpty {
-                Text("No files ingested yet.")
+                Text("No files read yet — add a folder in Sources.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
@@ -739,14 +739,14 @@ public struct LiveDashboardView: View {
                 .foregroundStyle(.secondary)
             // 1. Files → KOs (extraction coverage)
             progressRow(
-                label: "Files → KnowledgeObjects",
+                label: "Files → KnowledgeObjects",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: sample.objectCount,
                 denominator: sample.fileCount,
                 tint: .blue
             )
             // 2. Chunks → embeddings
             progressRow(
-                label: "Chunks → Vectors",
+                label: "Chunks → Vectors",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: sample.vectorCount,
                 denominator: sample.chunkCount,
                 tint: .teal
@@ -763,14 +763,14 @@ public struct LiveDashboardView: View {
             //    objectCount, capped at 100% since a single KO may
             //    contribute many entities).
             progressRow(
-                label: "KOs → Entities",
+                label: "KOs → Entities",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: min(sample.entityCount, sample.objectCount),
                 denominator: sample.objectCount,
                 tint: .orange
             )
             // 4. KOs → at least one event.
             progressRow(
-                label: "KOs → Events",
+                label: "KOs → Events",  // jargon-ok: developer diagnostics: pipeline stage names
                 numerator: min(sample.eventCount, sample.objectCount),
                 denominator: sample.objectCount,
                 tint: .pink

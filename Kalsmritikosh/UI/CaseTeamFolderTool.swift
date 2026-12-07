@@ -256,7 +256,7 @@ struct CaseTeamFolderTool: View {
     // MARK: Actions
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the ledger isn't open.", next: "Open the case again."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open.", next: "Open the case again."); return }
         do {
             links = try await file.teamLinks(caseID: caseID)
             requests = try await file.teamRequests(caseID: caseID)
@@ -279,7 +279,7 @@ struct CaseTeamFolderTool: View {
     }
 
     private func run(_ what: String, _ body: (CaseTeamService, Curve25519.Signing.PrivateKey) async throws -> String?) async {
-        guard let team = appState.caseTeam else { notice = "The ledger isn't open."; return }
+        guard let team = appState.caseTeam else { notice = "The library isn't open."; return }
         guard let key else { notice = "This Mac's team key could not be made in the Keychain; team folders can't be used now."; return }
         do {
             notice = try await body(team, key)

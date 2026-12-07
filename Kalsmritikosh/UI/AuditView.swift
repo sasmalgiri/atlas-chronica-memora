@@ -59,7 +59,7 @@ public struct AuditView: View {
             Text("Audit trail")
                 .font(Theme.display(24, .bold))
                 .foregroundStyle(Theme.brandGradient())
-            Text("A complete, append-only record of what happened to your data — every file acquisition and integrity check, and every human decision. Nothing here is editable or deletable; it is the receipt for the ledger.")
+            Text("A complete, append-only record of what happened to your data — every file acquisition and integrity check, and every human decision. Nothing here is editable or deletable; it is the receipt for the library.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -91,7 +91,7 @@ public struct AuditView: View {
             }
             .disabled(verifying)
             .guidance(GuidanceTip("Verify integrity",
-                                  what: "Re-checks the ledger's integrity — content hashes and the custody chain — and reports any breaks.",
+                                  what: "Re-checks the library's integrity — content hashes and the custody chain — and reports any breaks.",
                                   enabledWhen: "Available when a verification isn't already running."),
                       enabled: !verifying)
         }
@@ -122,7 +122,7 @@ public struct AuditView: View {
     private var tamperBanner: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.shield.fill").foregroundStyle(.red)
-            Text("\(mismatchCount) file\(mismatchCount == 1 ? "" : "s") changed on disk since first ingest. The original hash is preserved above — review before relying on the affected sources.")
+            Text("\(mismatchCount) file\(mismatchCount == 1 ? "" : "s") changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -136,7 +136,7 @@ public struct AuditView: View {
         VStack(spacing: 8) {
             Image(systemName: "shield").font(.largeTitle).foregroundStyle(.tertiary)
             Text("No audit events yet").font(.headline)
-            Text("Once you ingest files and review facts, every action is recorded here.")
+            Text("Once you add files and review facts, every action is recorded here.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 40)

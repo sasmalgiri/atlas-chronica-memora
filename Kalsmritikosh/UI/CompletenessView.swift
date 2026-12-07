@@ -93,7 +93,7 @@ public struct CompletenessView: View {
 
     private var summary: String {
         let total = rows.count
-        guard total > 0 else { return "No files ingested yet." }
+        guard total > 0 else { return "No files read yet — add a folder in Sources." }
         let stubs = rows.filter(\.isStub).count
         let lowConfidence = rows.filter { $0.confidence.value < 0.4 }.count
         let ocrUsed = rows.filter { ($0.ocrPagesUsed ?? 0) > 0 }.count

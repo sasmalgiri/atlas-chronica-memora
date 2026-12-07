@@ -214,7 +214,7 @@ public struct DataLabView: View {
                             .font(.caption).lineLimit(1)
                     }
                     .menuStyle(.borderlessButton).fixedSize()
-                    .help("Build a table straight from what you've ingested — one row per event or entity, every value drill-through bound to its source (no re-keying).")
+                    .help("Build a table straight from what you've added — one row per event or entity, every value drill-through bound to its source (no re-keying).")
                 }
                 .fileImporter(isPresented: $showImporter,
                               allowedContentTypes: [.commaSeparatedText, .plainText],
@@ -237,7 +237,7 @@ public struct DataLabView: View {
 
                 sectionLabel(datasets.isEmpty ? "No datasets yet" : "Your datasets")
                 if datasets.isEmpty {
-                    Text("Datasets also appear here when a persona job prepares one (e.g. the Investigator's Source Inventory).")
+                    Text("Datasets also appear here when one of your profession's jobs prepares one (e.g. the Investigator's Source Inventory).")
                         .font(.caption).foregroundStyle(.tertiary)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) {
@@ -607,7 +607,7 @@ public struct DataLabView: View {
                     TextField("Filter documents", text: $bindQuery)
                         .textFieldStyle(.roundedBorder).controlSize(.small)
                     if bindCandidates.isEmpty {
-                        Text("No ingested documents yet.").font(.caption2).foregroundStyle(.secondary)
+                        Text("No documents read yet — add files in Sources first.").font(.caption2).foregroundStyle(.secondary)
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 3) {
@@ -1235,7 +1235,7 @@ public struct DataLabView: View {
                 record = result.record
                 await loadSatellites(result.record.dataset.id)
                 if result.rowsAdded == 0 {
-                    errorMessage = "No matching evidence yet — ingest documents (and process them), then build again."
+                    errorMessage = "No matching evidence yet — add documents in Sources, then build again once they are read."
                 }
             } catch { errorMessage = "Could not build from evidence: \(error)" }
         }
@@ -1757,7 +1757,7 @@ public struct DataLabView: View {
     private func export(_ rec: WorkbenchDatasetRecord, format: ExportFormat) {
         #if os(macOS)
         errorMessage = nil
-        guard let outputs = appState.caseOutputs else { errorMessage = "The ledger isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs else { errorMessage = "The library isn't open yet; nothing was exported."; return }
         let projection = activeProjection()
         let panel = NSSavePanel()
         panel.nameFieldStringValue = rec.dataset.title.replacingOccurrences(of: "/", with: "-")

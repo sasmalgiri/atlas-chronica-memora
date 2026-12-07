@@ -177,7 +177,7 @@ struct CaseMapInspector: View {
     /// GRAPH-07 — the stores the map does not draw, under this record, read a page at a time only when asked.
     private func otherRecords(_ n: CaseMapNode) -> some View {
         section("Other records of this " + (n.id.kind == .caseFile ? "case" : "item")) {
-            Text("Kept in the case but not drawn on the map. Each is read from the ledger when you open it.").font(.caption2).foregroundStyle(.secondary)
+            Text("Kept in the case but not drawn on the map. Each is read from the library when you open it.").font(.caption2).foregroundStyle(.secondary)
             ForEach(CaseMapOmittedStore.stores(for: n.id.kind)) { store in
                 if let page = omitted[store] {
                     Text("\(store.title) (\(page.total))").font(.caption.weight(.medium))
@@ -381,7 +381,7 @@ struct CaseMapInspector: View {
                     ExtractionProvenanceBadgeLoader(objectID: ref.objectID, sourceVersionID: ref.sourceVersionID, blockID: ref.blockID, quote: ref.quote)
                 }
                 if map.isHistorical, ref.objectID == nil, ref.sourceVersionID != nil {
-                    Text("The version this recorded state cited is no longer in the ledger. Its words are not shown, and the current version is not shown in its place.")
+                    Text("The version this recorded state cited is no longer in the library. Its words are not shown, and the current version is not shown in its place.")
                         .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else if ref.objectID != nil {
                     Button("Open source") { openSource(ref) }.buttonStyle(.link).font(.caption)
@@ -531,7 +531,7 @@ struct CaseMapInspector: View {
         let current = n.sources.first
         if let version = current?.sourceVersionID {
             Menu("Link to allegation…") {
-                if s.allegations.isEmpty { Text("No allegations recorded yet") }
+                if s.allegations.isEmpty { Text("No allegations recorded yet — add one in the case file's plan") }
                 ForEach(s.allegations) { a in
                     Menu("\(a.label) — \(a.text)") {
                         Button("Supports") { linkAllegation(a.id, .supports, version, current?.objectID, n.title) }
@@ -640,7 +640,7 @@ struct CaseMapInspector: View {
     /// "Place in frame…": choose the branch (any other record of the case) to place this item in, with a purpose.
     private func placeSheet(_ id: CaseMapNodeID) -> some View {
         CaseMapPlaceSheet(projection: projection, member: id) { frame, purpose in
-            guard let file = appState.caseFiles?.file else { map.error = "The ledger isn't ready yet; nothing was placed."; return }
+            guard let file = appState.caseFiles?.file else { map.error = "The library isn't open yet; nothing was placed."; return }
             let caseID = model.caseID, actor = model.actor
             Task { await perform("Placed in the branch. The item is stored once; it now also appears in that branch.") {
                 _ = try await file.placeInFrame(caseID: caseID, frame: frame, member: id, purpose: purpose, actor: actor)

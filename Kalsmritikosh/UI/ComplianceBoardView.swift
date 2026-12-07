@@ -99,7 +99,7 @@ public struct ComplianceBoardView: View {
     private var protocolPacksSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Protocol packs").font(.title3.weight(.bold))
-            Text("Constitutions update as SIGNED files imported locally (Files, AirDrop, USB, MDM) — the app never fetches anything. A pack activates only when its signature verifies, its hash matches, and its schema compiles. Activating supersedes the previous active version; sealed runs keep their frozen snapshot forever.")
+            Text("Constitutions update as SIGNED files imported locally (Files, AirDrop, USB, MDM) — the app never fetches anything. A pack activates only when its signature verifies, its fingerprint matches, and its rules check out. Activating supersedes the previous active version; sealed runs keep their frozen snapshot forever.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button { showPackImporter = true } label: { Label("Import protocol pack…", systemImage: "square.and.arrow.down") }
@@ -179,7 +179,7 @@ public struct ComplianceBoardView: View {
             let data = try Data(contentsOf: url)
             let (pack, sutra) = try ProtocolPacks.verify(data)
             _ = try await repo.importPack(pack, at: Date())
-            packStatus = "Imported \(sutra.citation) — signature verified, schema compiles. Activate it below to govern new runs."
+            packStatus = "Imported \(sutra.citation) — signature verified, rules check out. Activate it below to govern new runs."
         } catch {
             packStatus = "Import refused: \(error)"
         }

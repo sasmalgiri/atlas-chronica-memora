@@ -49,7 +49,7 @@ extension AppState {
 }
 
 struct ScreeningUnavailable: LocalizedError {
-    var errorDescription: String? { "The ledger isn't ready yet; nothing was screened." }
+    var errorDescription: String? { "The library isn't open yet; nothing was screened." }
 }
 
 /// A CSV or text file being imported: its rows, the chosen column and whether row 1 is a header.

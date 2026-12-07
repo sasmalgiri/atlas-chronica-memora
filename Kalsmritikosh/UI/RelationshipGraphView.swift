@@ -146,6 +146,8 @@ struct RelationshipGraphView: View {
                                     .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named("relationshipGraph"))
                                         .onChanged { v in positions[n.id] = clamp(v.location) })
                                     .onTapGesture { select(n) }
+                                    .accessibilityAddTraits(.isButton)
+                                    .accessibilityAction { select(n) }   // L8: VoiceOver and keyboard select it too
                                     .accessibilityLabel("\(n.name), \(n.weight) links")
                                     .accessibilityHint("Drag to move. Select to see its relationships.")
                                     .position(p)
@@ -242,7 +244,7 @@ struct RelationshipGraphView: View {
             if pairLoading {
                 ProgressView().controlSize(.small)
             } else if pairTimeline.isEmpty {
-                Text("No dated emails or events between these two are in the ledger.")
+                Text("No dated emails or events between these two are in the library.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(pairTimeline) { item in timelineRow(item, pair: pair) }

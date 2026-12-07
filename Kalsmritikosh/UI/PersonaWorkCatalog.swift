@@ -72,7 +72,7 @@ enum PersonaWorkCatalog {
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("What obligations appear in the documents and is there proof they were fulfilled?")),
         .init(id: "legal.sources", title: "Add case documents",
-              subtitle: "Point the app at the folder of case files to ingest.",
+              subtitle: "Point the app at the folder of case files to read.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -104,7 +104,7 @@ enum PersonaWorkCatalog {
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("Who communicated with whom, and when did each exchange happen?")),
         .init(id: "inv.sources", title: "Add sources",
-              subtitle: "Ingest the folder of material to investigate.",
+              subtitle: "Add the folder of material to investigate.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -130,7 +130,7 @@ enum PersonaWorkCatalog {
               subtitle: "Bookmark questions to re-ask as new documents arrive.",
               icon: "bookmark", action: .open(.saved)),
         .init(id: "jour.sources", title: "Add the document dump",
-              subtitle: "Ingest the leak / release / archive.",
+              subtitle: "Add the leak / release / archive.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -139,7 +139,7 @@ enum PersonaWorkCatalog {
               subtitle: "A readable, cited narrative built from the dated events.",
               icon: "book.closed", action: .open(.history)),
         .init(id: "res.library", title: "Browse documents & summaries",
-              subtitle: "Every ingested source with its summary and distilled memory.",
+              subtitle: "Every source read, with its summary and distilled memory.",
               icon: "books.vertical", action: .open(.library)),
         .init(id: "res.dates", title: "Uncertain or approximate dates",
               subtitle: "Date-precision-aware timeline — honest about what's fuzzy.",
@@ -152,7 +152,7 @@ enum PersonaWorkCatalog {
               icon: "bubble.left.and.text.bubble.right",
               action: .ask("Summarize what is known versus what is inferred about this topic.")),
         .init(id: "res.sources", title: "Add the archive",
-              subtitle: "Ingest the collection to study.",
+              subtitle: "Add the collection to study.",
               icon: "folder.badge.plus", action: .open(.sources)),
     ]
 
@@ -164,7 +164,7 @@ enum PersonaWorkCatalog {
               subtitle: "Find exact words or by meaning.",
               icon: "magnifyingglass", action: .open(.search)),
         .init(id: "gen.sources", title: "Add documents",
-              subtitle: "Point the app at a folder to ingest.",
+              subtitle: "Point the app at a folder to read.",
               icon: "folder.badge.plus", action: .open(.sources)),
         .init(id: "gen.timeline", title: "See my timeline",
               subtitle: "Everything dated, in order.",

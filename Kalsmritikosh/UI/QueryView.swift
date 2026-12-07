@@ -85,9 +85,9 @@ public struct QueryView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Query your ledger", systemImage: "line.3.horizontal.decrease.circle")
+            Label("Query your library", systemImage: "line.3.horizontal.decrease.circle")
                 .font(.title2.bold())
-            Text("Ask a precise question of your own data — pick what you're looking at, add a few filters, and run. No formulas, no code. Every result comes straight from your on-device ledger.")
+            Text("Ask a precise question of your own data — pick what you're looking at, add a few filters, and run. No formulas, no code. Every result comes straight from your on-device library.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -266,7 +266,7 @@ public struct QueryView: View {
             .buttonStyle(.borderedProminent)
             .disabled(running)
             .guidance(GuidanceTip("Run",
-                                  what: "Runs your query against the on-device ledger and lists every matching row, up to the row limit. Nothing leaves this Mac, and it only ever reads — never changes your data.",
+                                  what: "Runs your query against the on-device library and lists every matching row, up to the row limit. Nothing leaves this Mac, and it only ever reads — never changes your data.",
                                   enabledWhen: "Available once the current run finishes."),
                       enabled: !running)
         }
@@ -379,7 +379,7 @@ public struct QueryView: View {
     }
 
     private func run() {
-        guard let db = appState.database else { errorMessage = "The ledger isn't ready yet."; return }
+        guard let db = appState.database else { errorMessage = "The library isn't open yet."; return }
         running = true; errorMessage = nil
         let q = LedgerQuery(subjectID: subjectID, filters: filters, columns: [],
                             sortFieldKey: sortFieldKey, sortDescending: sortDescending, limit: limit)

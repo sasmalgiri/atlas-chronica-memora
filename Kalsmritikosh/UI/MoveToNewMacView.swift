@@ -98,7 +98,7 @@ struct MoveToNewMacView: View {
     private var stepBackup: some View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("1. Make a verified backup", "externaldrive.badge.checkmark")
-            Text("Save a copy of your ledger to an external drive or a folder you can reach from the new Mac. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written.")
+            Text("Save a copy of your library to an external drive or a folder you can reach from the new Mac. The copy is a consistent snapshot, and every file is checked against its recorded size and SHA-256 right after it is written.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Text("Your original documents and the evidence vault are not in this backup. Copy the folders that hold your original files to the new Mac too (or keep them on a drive you will connect there).")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -113,7 +113,7 @@ struct MoveToNewMacView: View {
                 if backingUp { ProgressView().controlSize(.small) }
             }
             if appState.database == nil {
-                Text("The ledger is not open yet, so there is nothing to back up.")
+                Text("The library is not open yet, so there is nothing to back up.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let backupStatus {
@@ -186,7 +186,7 @@ struct MoveToNewMacView: View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("2. Have your recovery key", "key.fill")
             if encrypted {
-                Text("Your ledger, and so this backup, is encrypted (AES-256). The key lives in this Mac's Keychain and never leaves it, not even with Migration Assistant. On the new Mac the app asks for the recovery key the first time it opens the ledger. Investigations Made Easy cannot recover it for you.")
+                Text("Your library, and so this backup, is encrypted (AES-256). The key lives in this Mac's Keychain and never leaves it, not even with Migration Assistant. On the new Mac the app asks for the recovery key the first time it opens the library. Investigations Made Easy cannot recover it for you.")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
                 Text("The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -220,7 +220,7 @@ struct MoveToNewMacView: View {
                 Toggle("I have written the recovery key down and stored it somewhere safe (not only on this Mac).", isOn: $keyKept)
                     .font(.callout)
             } else {
-                Text("The ledger is not open yet, so its encryption status and recovery key cannot be shown. Open the app fully, then come back to this step.")
+                Text("The library is not open yet, so its encryption status and recovery key cannot be shown. Open the app fully, then come back to this step.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -231,7 +231,7 @@ struct MoveToNewMacView: View {
     private var stepNewMac: some View {
         VStack(alignment: .leading, spacing: 10) {
             stepTitle("3. On the new Mac", "macbook")
-            Text("Simplest: use Apple's Migration Assistant when you set up the new Mac. It moves the app together with its ledger. The ledger's key is kept for this Mac only and does not move, so the first time you open Investigations Made Easy on the new Mac it asks for the recovery key from step 2 — enter it once and the new Mac keeps it.")
+            Text("Simplest: use Apple's Migration Assistant when you set up the new Mac. It moves the app together with its library. The library's key is kept for this Mac only and does not move, so the first time you open Investigations Made Easy on the new Mac it asks for the recovery key from step 2 — enter it once and the new Mac keeps it.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Text("Starting fresh instead: install Investigations Made Easy from the App Store with the same Apple ID (your purchase carries over), and connect the drive with your backup. Then choose Settings ▸ Data ▸ Restore from a backup…: the app quits, restores the backup when it opens again, and asks for the recovery key from step 2. A backup made with “Back up everything…” brings the original files too, so citations open without re-adding your folders.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
@@ -261,8 +261,8 @@ struct MoveToNewMacView: View {
             }
             Divider()
             Label(encrypted
-                  ? "On this Mac the ledger is open and encrypted (AES-256, key in the Keychain)."
-                  : "On this Mac the ledger is not open yet.",
+                  ? "On this Mac the library is open and encrypted (AES-256, key in the Keychain)."
+                  : "On this Mac the library is not open yet.",
                   systemImage: encrypted ? "lock.shield.fill" : "lock.open")
                 .font(.callout)
             Text("On the new Mac, open this guide again and run the check there: a backup that verifies on both Macs arrived intact.")
@@ -289,7 +289,7 @@ struct MoveToNewMacView: View {
             let (manifest, verdict) = try BackupService().inspect(backupFolder: folder)
             checkPassed = verdict.ok
             checkStatus = verdict.ok
-                ? "Backup OK — schema v\(manifest.schemaVersion). \(verdict.note)"
+                ? "Backup OK — format \(manifest.schemaVersion). \(verdict.note)"
                 : "This backup did not verify: \(Self.describe(verdict))."
         } catch {
             KalsmritikoshLog.ui.error("Move to new Mac: backup check failed: \(error.localizedDescription, privacy: .public)")

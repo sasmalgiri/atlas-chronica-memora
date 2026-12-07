@@ -218,7 +218,7 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home:         return "Start here — pick the lens that fits your work"
         case .ask:          return "Ask in plain language; answers cite their evidence"
-        case .search:       return "Instant full-text search across every chunk"
+        case .search:       return "Instant full-text search across every passage"
         case .work:         return "Pick a professional focus and run its jobs — Investigator, Researcher, Journalist, Individual, Lawyer"
         case .workCenter:   return "Run a guided workflow step by step — gated steps, per-field guidance, and a numbered document for every confirmed step"
         case .registers:    return "Your day-to-day logs — interviews & statements, records requests (FOIA), and a research log. Each entry is editable and keeps its full change history"
@@ -254,24 +254,24 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case .transcripts:  return "Timecoded transcripts — search, play, quote audio & video"
         case .insights:     return "Auto-surfaced gaps, contradictions and patterns"
         case .changes:      return "What's new or resolved since your last review — as documents arrive"
-        case .knowledge:    return "Canonical entities, events and distilled memory"
+        case .knowledge:    return "People, organisations, events and distilled memory"
         case .assertions:   return "Extracted claims with their supporting evidence"
         case .answers:      return "Past answers with their evidence — replayable and auditable"
         case .audit:        return "Chain-of-custody and every human decision — the append-only record"
         case .verifyReceipt: return "Open an exported receipt and re-check its hash chain — genuine or tampered"
-        case .library:      return "Every document you've ingested"
+        case .library:      return "Every document you've added"
         case .saved:        return "Your bookmarked questions"
         case .authenticity: return "Check a file's provenance — fingerprint, capture metadata, editing traces, PDF edit markers"
         case .citations:    return "Build layered Evidence Explained citations — full note, short note, bibliography"
         case .freshness:    return "Confirmed facts ranked by how long since they were checked — catch stale ones before they're reused"
         case .trends:       return "Patterns across everything — activity over time, event types, entity makeup"
-        case .query:        return "Ask a precise question of your ledger — pick a subject, add filters, run. No SQL to write; see the SQL if you want"
+        case .query:        return "Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want"
         case .caseload:     return "Every matter triaged by how much attention it needs"
         case .cases:        return "Every investigation from intake to closure: triage, plan, tasks, people, evidence and findings"
         case .evidence:     return "Add and review documents — sources, library, processing and what could be read — for the open case or the whole library"
         case .outputs:      return "Saved answers, saved questions, notes, work products and exports"
         case .moreTools:    return "Every specialist screen — case analysis views, professional workspaces, records and checks, archive analysis"
-        case .sources:      return "Folders being watched and ingested"
+        case .sources:      return "Folders being watched and read"
         case .convert:      return "Turn files between formats, back and forth"
         case .completeness: return "How fully your archive has been processed"
         case .live:         return "Live pipeline and background activity"
@@ -754,12 +754,14 @@ public struct RootView: View {
                         Button(action: navGoBack) {
                             Image(systemName: "chevron.backward")
                         }
+                        .accessibilityLabel("Back")
                         .disabled(!navHistory.canGoBack)
                         .keyboardShortcut("[", modifiers: .command)
                         .help("Back — previous place you visited  (⌘[)")
                         Button(action: navGoForward) {
                             Image(systemName: "chevron.forward")
                         }
+                        .accessibilityLabel("Forward")
                         .disabled(!navHistory.canGoForward)
                         .keyboardShortcut("]", modifiers: .command)
                         .help("Forward  (⌘])")
@@ -813,7 +815,7 @@ public struct RootView: View {
                 .controlSize(.small)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 6)
-                .help("Ingest files into your private archive so you can ask and cite over them. Supported: \(SourceType.attachableSummary)")
+                .help("Add files to your private archive so you can ask and cite over them. Supported: \(SourceType.attachableSummary)")
                 .fileImporter(isPresented: $showAddFiles,
                               allowedContentTypes: SourceType.attachableContentTypes,
                               allowsMultipleSelection: true) { result in
@@ -903,7 +905,7 @@ public struct RootView: View {
                     .controlSize(.small)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 6)
-                    .help("Halt ingesting, relationship extraction and semantic indexing now. Finished work is kept; a later run resumes the rest.")
+                    .help("Stop reading documents, finding relationships and indexing now. Finished work is kept; a later run resumes the rest.")
                 }
                 onboardingTip
                 personaSection
@@ -985,7 +987,7 @@ public struct RootView: View {
             HStack {
                 // Persona titles are phrased "For Lawyers" — strip the prefix
                 // and the plural so the label reads "PERSONA · LAWYER".
-                Text("PERSONA · \(Self.personaRole(p.title).uppercased())")
+                Text("YOUR WORK · \((WorkProfile.persona()?.title ?? Self.personaRole(p.title)).uppercased())")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .tracking(0.5)
@@ -995,7 +997,7 @@ public struct RootView: View {
                     .font(.caption2)
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.brand)
-                    .help("Click to change your persona")
+                    .help("Click to change your work (Settings ▸ Your work)")
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -1159,7 +1161,7 @@ public struct RootView: View {
                     Text("Background work running")
                         .font(.caption.weight(.semibold))
                 }
-                Text("You're back — scanning/enrichment is still running. Keep going or stop?")
+                Text("You're back — reading your documents is still running. Keep going or stop?")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1167,7 +1169,7 @@ public struct RootView: View {
                     Button("Stop") { appState.respondToScanContinuePrompt(continueScanning: false) }
                         .controlSize(.small)
                         .buttonStyle(.pressable)
-                        .help("Pauses ingest/enrichment (resume any time from the Live panel) and cancels the maintenance scan — nothing is left half-written.")
+                        .help("Pauses document reading (resume any time from Evidence ▸ Processing) and cancels the maintenance scan — nothing is left half-written.")
                     Button("Continue") { appState.respondToScanContinuePrompt(continueScanning: true) }
                         .controlSize(.small)
                         .buttonStyle(.borderedProminent)
@@ -1299,6 +1301,9 @@ public struct RootView: View {
         }
         .buttonStyle(.plain)
         .help("\(dest.title) — \(dest.blurb)\(dest.shortcutHint.map { "  (\($0))" } ?? "")")
+        .accessibilityLabel(dest.title)
+        .accessibilityHint(dest.blurb)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// Always-visible archive search. Enter seeds SearchView and jumps to it.
@@ -1809,7 +1814,7 @@ struct SampleArchiveBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "sparkles")
-            Text("Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate ledger. Your own documents and answers are untouched.")
+            Text("Sample archive \u{2014} you\u{2019}re exploring bundled example documents in a separate library. Your own documents and answers are untouched.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -1839,7 +1844,7 @@ struct RecoveryKeyView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "lock.shield").scaledFont(40, weight: .light).foregroundStyle(.tint)
-            Text("Enter your ledger's recovery key").font(.title2.bold())
+            Text("Enter your library's recovery key").font(.title2.bold())
             Text(message).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 520).fixedSize(horizontal: false, vertical: true)
             TextField("XXXX-XXXX-XXXX-…", text: $text)
@@ -1848,10 +1853,10 @@ struct RecoveryKeyView: View {
                 .frame(maxWidth: 520)
                 .onSubmit(unlock)
             if let note { Text(note).font(.caption).foregroundStyle(.red) }
-            Button(working ? "Opening…" : "Open Ledger", action: unlock)
+            Button(working ? "Opening…" : "Open Library", action: unlock)
                 .keyboardShortcut(.defaultAction)
                 .disabled(working || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Text("The recovery key was shown in Settings ▸ Your data ▸ Encryption on the Mac where the ledger was set up. Without it the ledger cannot be read.")
+            Text("The recovery key was shown in Settings ▸ Your data ▸ Encryption on the Mac where the library was set up. Without it the library cannot be read.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520)
         }
         .padding(40)

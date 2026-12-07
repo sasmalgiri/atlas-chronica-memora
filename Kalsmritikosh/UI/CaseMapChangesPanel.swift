@@ -40,7 +40,7 @@ struct CaseChangeFeedPanel: View {
                 Spacer()
                 if map.feedLoading { ProgressView().controlSize(.small) }
                 Button("Refresh") { Task { if let feedService { await map.refreshFeed(feedService) } } }
-                    .disabled(reason: feedService == nil ? "The ledger isn't ready yet." : nil)
+                    .disabled(reason: feedService == nil ? "The library isn't open yet." : nil)
             }
             Text("Changes to this case since you last chose “Mark as seen”, each with where it comes from. Seeing a change is not reviewing it: nothing is accepted, decided or reversed from here.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -212,7 +212,7 @@ struct CaseHistoryPanel: View {
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Record the current state") { Task { await record(.manual, nil) } }
-                    .help("Keeps the map as it is now — its items, links, review states and layout — in this case's encrypted ledger.")
+                    .help("Keeps the map as it is now — its items, links, review states and layout — in this case's encrypted records.")
                 TextField("Milestone name (e.g. Interviews done)", text: $milestoneName).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                 Button("Name a milestone") { Task { await record(.milestone, milestoneName) } }
                     .disabled(reason: milestoneName.trimmingCharacters(in: .whitespaces).isEmpty ? "Give the milestone a name." : nil)
@@ -221,7 +221,7 @@ struct CaseHistoryPanel: View {
             .disabled(history == nil || map.isHistorical)
             if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if list.isEmpty {
-                Text("No state of this case has been recorded yet.").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text("No state of this case has been recorded yet — “Record state…” keeps one.").font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(days, id: \.self) { day in
@@ -289,7 +289,7 @@ struct CaseHistoryPanel: View {
     }
 
     private func reload() async {
-        guard let history else { status = "The ledger isn't ready yet."; return }
+        guard let history else { status = "The library isn't open yet."; return }
         do {
             baseline = try await history.baseline(caseID: caseID)
             list = try await history.checkpoints(caseID: caseID)

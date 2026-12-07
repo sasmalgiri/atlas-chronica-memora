@@ -41,7 +41,7 @@ public nonisolated enum HelpDocsRenderer {
             if kind == .concept { out += "\n" }
         }
         out += "## The sample tutorial\n\n"
-        out += "Help ▸ Replay the Tutorial opens the isolated sample case (its own ledger, bundled Project Delta documents) and walks these steps; nothing touches your own archive.\n\n"
+        out += "Help ▸ Replay the Tutorial opens the isolated sample case (its own library, bundled Project Delta documents) and walks these steps; nothing touches your own archive.\n\n"
         for (i, s) in HelpTutorial.steps.enumerated() {
             out += "\(i + 1). **\(s.title).** \(s.instruction) *You should see:* \(s.expect)\n"
         }
@@ -164,7 +164,7 @@ public nonisolated enum HelpDocsRenderer {
         ("Record finding", "re-verifies every link before an adverse finding is written", "safety-decisions", "Case file ▸ Allegations"),
         ("Case file report… / Export…", "frozen, re-checked, scrubbed, written, read back, recorded", "task-review-approve-export", "Case file ▸ Export; Job result"),
         ("Erase case… / Delete All My Data…", "fail-closed; holds block; what is not reached", "task-keys-backup-erase", "Case file; Settings ▸ Your data"),
-        ("Complete backup / recovery key", "ledger + originals with SHA-256; key shown once", "task-keys-backup-erase", "Settings ▸ Your data"),
+        ("Complete backup / recovery key", "library + originals with SHA-256; key shown once", "task-keys-backup-erase", "Settings ▸ Your data"),
         ("Subscribe / Restore purchases / Manage subscription", "storefront price and period, trial eligibility, renewal, cancel ≥ a day before", "subscription-plans, subscription-restore-offline", "Subscription screen; Settings ▸ Subscription")
     ]
 }

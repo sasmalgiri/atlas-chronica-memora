@@ -82,7 +82,7 @@ One row per active screen (every sidebar destination), linking its Get started s
 | Record finding | re-verifies every link before an adverse finding is written | safety-decisions | Case file ▸ Allegations |
 | Case file report… / Export… | frozen, re-checked, scrubbed, written, read back, recorded | task-review-approve-export | Case file ▸ Export; Job result |
 | Erase case… / Delete All My Data… | fail-closed; holds block; what is not reached | task-keys-backup-erase | Case file; Settings ▸ Your data |
-| Complete backup / recovery key | ledger + originals with SHA-256; key shown once | task-keys-backup-erase | Settings ▸ Your data |
+| Complete backup / recovery key | library + originals with SHA-256; key shown once | task-keys-backup-erase | Settings ▸ Your data |
 | Subscribe / Restore purchases / Manage subscription | storefront price and period, trial eligibility, renewal, cancel ≥ a day before | subscription-plans, subscription-restore-offline | Subscription screen; Settings ▸ Subscription |
 
 ## Beginner acceptance targets (§6, pilot — not measured yet)

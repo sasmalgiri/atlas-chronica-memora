@@ -111,6 +111,9 @@ public struct TimelineView: View {
                                 }
                                 .contentShape(Rectangle())
                                 .onTapGesture { if let e = byID[p.id] { detailSheetEvent = e } }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { if let e = byID[p.id] { detailSheetEvent = e } }   // L8
                             }
                             if !order.notPlaced.isEmpty {
                                 Text("\(order.notPlaced.count) undated event\(order.notPlaced.count == 1 ? "" : "s") with no order evidence.")
@@ -135,6 +138,9 @@ public struct TimelineView: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture { detailSheetEvent = event }
                                 .help("Open to restore this event")
+                                .accessibilityElement(children: .combine)
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { detailSheetEvent = event }   // L8
                             }
                         }
                     }
@@ -178,7 +184,7 @@ public struct TimelineView: View {
                     Task { await refresh() }
                 }
                 .guidance(GuidanceTip("Refresh timeline",
-                                      what: "Rebuilds the chronology from the latest ledger — dated events across your whole archive, marked proven vs. inferred. Use it after ingesting new files."))
+                                      what: "Rebuilds the chronology from the latest library — dated events across your whole archive, marked proven vs. inferred. Use it after adding new files."))
             }
             HStack {
                 Text("Zoom")
@@ -307,6 +313,9 @@ public struct TimelineView: View {
         .onTapGesture {
             detailSheetEvent = event
         }
+        // L8: the row opens from VoiceOver and the keyboard too (its versions button stays its own control).
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Open event") { detailSheetEvent = event }
     }
 
     /// Phase J.20 — poll the event_versions table once per refresh

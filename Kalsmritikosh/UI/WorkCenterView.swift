@@ -290,7 +290,7 @@ public struct WorkCenterView: View {
             sectionLabel("All jobs")
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search \(WCCatalog.jobWorkflows.count) jobs by name or persona…", text: $catalogSearch)
+                TextField("Search \(WCCatalog.jobWorkflows.count) jobs by name or profession…", text: $catalogSearch)
                     .textFieldStyle(.plain)
                 if !catalogSearch.isEmpty {
                     Button { catalogSearch = "" } label: { Label("Clear", systemImage: "xmark.circle.fill").labelStyle(.iconOnly) }
@@ -301,7 +301,7 @@ public struct WorkCenterView: View {
             .padding(8)
             .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
             if q.isEmpty {
-                Text("Type to search all \(WCCatalog.jobWorkflows.count) job workflows across every persona, then Start one — it gets its own numbered run.")
+                Text("Type to search all \(WCCatalog.jobWorkflows.count) job workflows across every profession, then Start one — it gets its own numbered run.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if matches.isEmpty {
@@ -396,6 +396,10 @@ public struct WorkCenterView: View {
                                 }
                             }
                             .help("Click to see everything recorded on this document")
+                            .accessibilityElement(children: .contain)
+                            .accessibilityAction(named: expandedDocID == doc.id ? "Hide details" : "Show details") {   // L8
+                                expandedDocID = expandedDocID == doc.id ? nil : doc.id
+                            }
                         if expandedDocID == doc.id { documentDetail(doc) }
                     }
                 }

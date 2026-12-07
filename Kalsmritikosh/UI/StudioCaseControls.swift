@@ -36,7 +36,7 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
     var body: some View {
         Menu {
             if choices.isEmpty {
-                Text("No open cases")
+                Text("No open cases — start one in Cases")
             } else {
                 Section("Fill from") {
                     ForEach(choices) { c in Button(c.title) { fill(c) } }
@@ -211,7 +211,7 @@ struct StudioEraseButton: View {
             .popover(isPresented: $asking) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Erase this draft").font(.headline)
-                    Text("Its content, every earlier version and every export snapshot are cleared from the ledger. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. " + StudioErasureResult.outsideTheLedger)
+                    Text("Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. " + StudioErasureResult.outsideTheLedger)
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     TextField("Reason (required) — e.g. the person's request and its date", text: $reason).textFieldStyle(.roundedBorder)
                     TextField("Basis (optional) — e.g. the law or policy relied on", text: $basis).textFieldStyle(.roundedBorder)

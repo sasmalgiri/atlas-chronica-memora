@@ -19,7 +19,7 @@ struct PracticeRestoreRow: View {
             HStack {
                 Button(running ? "Practising…" : "Practise a restore now") { Task { await runNow() } }
                     .disabled(running || appState.database == nil)
-                    .help("Restores your latest backup into a temporary folder, checks it, and removes it. Your ledger is not touched.")
+                    .help("Restores your latest backup into a temporary folder, checks it, and removes it. Your library is not touched.")
                 Text("Runs by itself once a month.").font(.caption2).foregroundStyle(.secondary)
             }
             Text(last?.line ?? "No practice restore has run yet.")

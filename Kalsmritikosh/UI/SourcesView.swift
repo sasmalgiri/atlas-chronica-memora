@@ -161,7 +161,7 @@ public struct SourcesView: View {
             VStack(alignment: .leading) {
                 Text("Sources")
                     .font(Theme.display(28, .bold))
-                Text("\(fileCount) file(s) ingested")
+                Text("\(fileCount) file(s) read")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 // P3.2 — a background refresh is bringing older records up to
@@ -176,11 +176,11 @@ public struct SourcesView: View {
             }
             InfoPopoverButton(
                 title: "Sources = your knowledge base",
-                message: "Add folders here. Investigations Made Easy watches them and ingests every supported file into the searchable, answerable ledger.",
+                message: "Add folders here. Investigations Made Easy watches them and reads every supported file, so you can search it and ask about it.",
                 systemImage: "folder.badge.plus",
                 bullets: [
-                    "New files dropped into a watched folder are ingested automatically",
-                    "“Ingest All” re-scans every folder now",
+                    "New files dropped into a watched folder are read automatically",
+                    "“Read all folders” re-scans every folder now",
                     "This is different from Convert, which is one-shot and saves nothing"
                 ]
             )
@@ -196,7 +196,7 @@ public struct SourcesView: View {
                 if ingesting {
                     ProgressView().controlSize(.small)
                 } else {
-                    Label("Ingest All", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Read all folders", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             .disabled(ingesting || appState.bookmarks.roots.isEmpty)
@@ -261,10 +261,10 @@ public struct SourcesView: View {
 
     private var recentsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Recently Ingested")
+            Text("Recently read")
                 .font(.headline)
             if recents.isEmpty {
-                Text("Run \"Ingest All\" after adding a folder to see KnowledgeObjects here.")
+                Text("Run \"Read all folders\" after adding a folder to see its documents here.")
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
@@ -296,6 +296,10 @@ public struct SourcesView: View {
                                 expandedDocID = expandedDocID == row.id ? nil : row.id
                             }
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint(expandedDocID == row.id ? "Hides the details." : "Shows who is named here and what else to read.")
+                        .accessibilityAction { expandedDocID = expandedDocID == row.id ? nil : row.id }   // L8
                         // COMPETITOR-DNA — who's named here + what else to read.
                         if expandedDocID == row.id {
                             DocumentInsightsPanel(objectID: row.id)

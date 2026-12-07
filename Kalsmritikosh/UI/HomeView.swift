@@ -3,8 +3,8 @@
 //  Kalsmritikosh
 //
 //  The landing surface (mirrors ReCreateHistory's HomeScreen): a hero, an
-//  "add documents" call-to-action, and the 5 persona cards — each a use-case
-//  lens with example questions and the screens that matter most for it.
+//  "add documents" call-to-action, and — until a profession is chosen — the one chooser of the professions
+//  (the same as the introduction and Settings ▸ Your work; L8, 2026-12-07).
 //
 
 import SwiftUI
@@ -31,12 +31,12 @@ public struct HomeView: View {
             VStack(alignment: .leading, spacing: 20) {
                 hero
                 if personaID.isEmpty {
-                    // No focus chosen yet — offer the persona lenses to pick from.
-                    Text("Pick the lens that fits your work.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(GuideContent.personas) { personaCard($0) }
-                    }
+                    // No focus chosen yet. L8 (one count everywhere): the same chooser as the introduction and
+                    // Settings ▸ Your work, with every profession offered — choosing one saves it (WorkProfile.choose
+                    // writes the focus this screen reads), and the workbench follows.
+                    YourWorkSection()
+                        .padding(14)
+                        .cardSurface(cornerRadius: 12)
                 } else {
                     workbench
                 }
@@ -221,7 +221,7 @@ public struct HomeView: View {
                 }
                 .buttonStyle(.borderless)
             }
-            Text("Pick the lens that fits your work — every path answers only from what you ingest.")
+            Text("Answers come only from the documents you add — the same for every profession.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Divider()
@@ -231,8 +231,8 @@ public struct HomeView: View {
             HStack(alignment: .top, spacing: 16) {
                 promise("lock.shield", "Private by default",
                         "In Private mode your documents are read on this Mac and the app opens no connection for them. Online AI is optional — an AI plan or your own Anthropic key — and asks once per case before that case's documents go.")
-                promise("creditcard", "Three plans",
-                        "Workbench (14-day trial), AI Included, AI Pro or Highest Precision, monthly or yearly — all nine personas in each. Cancel any time; your work stays readable and exportable.")
+                promise("creditcard", "Four plans",
+                        "Workbench (14-day trial), AI Included, AI Pro or Highest Precision, monthly or yearly — all nine professions in each. Cancel any time; your work stays readable and exportable.")
                 promise("square.and.arrow.up", "No lock-in",
                         "Export everything — Word, Excel, PDF, CSV — any time. Your data stays yours.")
                 promise("checkmark.seal", "Answers you can check",
@@ -254,90 +254,5 @@ public struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func personaCard(_ p: GuidePersona) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Tap the header to make this your focus (drives the workbench + the
-            // "For you" sidebar). Was display-only before.
-            Button {
-                withAnimation(Theme.springFast) { personaID = p.id }; ModulePreset.apply(persona: p.id)
-            } label: {
-                HStack(spacing: 10) {
-                    Text(p.emoji).scaledFont(26, relativeTo: .largeTitle)
-                    Text(p.title).font(.title3.weight(.semibold))
-                    Spacer(minLength: 0)
-                    Image(systemName: "checkmark.circle")
-                        .foregroundStyle(Theme.brand)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Focus the app on this role")
-            Text(p.tagline)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            // Example questions — click to open Ask.
-            VStack(alignment: .leading, spacing: 6) {
-                Text("TRY ASKING")
-                    .font(.caption2.weight(.heavy)).tracking(0.5)
-                    .foregroundStyle(.tertiary)
-                ForEach(p.examples.prefix(3), id: \.self) { q in
-                    Button {
-                        appState.pendingAskQuestion = q
-                        onNavigate(.ask)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(Theme.brand)
-                            Text(q).font(.caption).foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Divider()
-
-            // Key screens for this persona.
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(p.keyScreens, id: \.label) { screen in
-                    Button {
-                        onNavigate(screen.dest)
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: screen.dest.icon)
-                                .font(.caption).foregroundStyle(Theme.brand)
-                                .frame(width: 18)
-                            Text(screen.label).font(.caption.weight(.medium))
-                            Text("· \(screen.why)").font(.caption2).foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Divider()
-
-            // Primary action — the clear way to pick this persona.
-            Button {
-                withAnimation(Theme.springFast) { personaID = p.id }; ModulePreset.apply(persona: p.id)
-            } label: {
-                Label("Choose this focus", systemImage: "checkmark.seal")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.brand)
-            .controlSize(.small)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(cornerRadius: 14)
     }
 }

@@ -137,7 +137,7 @@ public struct OnboardingView: View {
                 seeRow("Email", "MBOX, EML, EMLX (Apple Mail)", "envelope")
                 seeRow("Images", "PNG, JPG, HEIC, TIFF, WebP (with OCR)", "photo")
                 seeRow("Audio & video", "MP3, WAV, M4A, video — transcribed on this Mac while importing (Apple Speech, English) while “Transcribe audio & video” is on in Settings ▸ Modules (the default); otherwise kept, and transcribable later in Transcripts", "waveform")
-                seeRow("Archives", "ZIP — expanded then ingested", "archivebox")
+                seeRow("Archives", "ZIP — expanded, then read", "archivebox")
             }
             Divider().padding(.vertical, 6)
             Text("What it extracts (privacy-first, on-device):")
@@ -227,7 +227,7 @@ public struct OnboardingView: View {
                     HelpTutorial.replay()
                 } label: { Label("Try a sample case", systemImage: "graduationcap") }
                     .buttonStyle(.borderedProminent)
-                    .help("Opens the bundled sample in its own separate ledger with a step-by-step tutorial. Nothing is mixed with your documents; no purchase is needed. The app relaunches.")
+                    .help("Opens the bundled sample in its own separate library with a step-by-step tutorial. Nothing is mixed with your documents; no purchase is needed. The app relaunches.")
                     .accessibilityIdentifier("onboarding.trySample")
                 // S12 (HELP-01) / Ease fixes B — the one "New case…" sheet in Cases, question first, no wizard.
                 Button {
@@ -366,7 +366,7 @@ public struct OnboardingView: View {
                         .padding(.vertical, 4)
                 }
                 .controlSize(.small)
-                Text("Opens the bundled Project Delta sample (eight emails and contracts) in its own separate ledger with the step-by-step tutorial, so you can see the path from documents to an exported report without adding your data \u{2014} nothing is mixed with your own documents. The app relaunches; \u{201C}Back to my archive\u{201D} returns you.")
+                Text("Opens the bundled Project Delta sample (eight emails and contracts) in its own separate library with the step-by-step tutorial, so you can see the path from documents to an exported report without adding your data \u{2014} nothing is mixed with your own documents. The app relaunches; \u{201C}Back to my archive\u{201D} returns you.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: 520, alignment: .leading)

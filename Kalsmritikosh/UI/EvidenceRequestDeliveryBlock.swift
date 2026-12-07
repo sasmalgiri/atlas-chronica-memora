@@ -75,7 +75,7 @@ struct EvidenceRequestDeliveryBlock: View {
     }
 
     private func prepare() async {
-        guard let auto = appState.caseAutomation else { message = "The ledger isn't open."; return }
+        guard let auto = appState.caseAutomation else { message = "The library isn't open."; return }
         do {
             effect = try await auto.prepareRequestDelivery(caseID: caseID, request: file, channel: channel, text: text(), actor: actor)
             message = nil

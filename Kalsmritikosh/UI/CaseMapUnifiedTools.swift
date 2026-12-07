@@ -39,7 +39,7 @@ struct CaseStudyDeeperTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             people = try await file.identityViews(caseID: caseID)
@@ -99,7 +99,7 @@ struct CaseLocalEnrichmentTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             people = try await file.identityViews(caseID: caseID)
@@ -144,7 +144,7 @@ struct CaseAISuggestionsTool: View {
 
     private func load() async {
         guard let db = appState.database else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             kept = try await CaseBriefingRepository(database: db).latestAISuggestions(caseID: caseID)
@@ -200,7 +200,7 @@ struct CaseScopeCheckTool: View {
 
     private func load() async {
         guard let answers = appState.investigationAnswers else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             rows = try await answers.scopeArtifactStatus(caseID: caseID).sorted { $0.recordedAt > $1.recordedAt }
@@ -293,7 +293,7 @@ struct CaseAIReviewTool: View {
 
     private func load() async {
         guard let db = appState.database else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         let repo = CaseAIRecordRepository(database: db)
         do {

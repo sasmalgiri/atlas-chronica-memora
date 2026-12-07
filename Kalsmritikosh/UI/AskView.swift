@@ -303,7 +303,7 @@ public struct AskView: View {
                 message: "Ask in plain language. The engine retrieves evidence from your files, has domain experts analyse it, then composes an answer that cites its sources.",
                 systemImage: "sparkles",
                 bullets: [
-                    "Every claim is grounded in your documents",
+                    "Every claim comes from your documents",
                     "Sources are listed under each answer",
                     "Tune depth vs. speed in Settings → Answering intelligence"
                 ]
@@ -410,7 +410,7 @@ public struct AskView: View {
             .help("Attach files — they are added to your documents and can be searched and quoted in this and every later question.")
             .disabled(appState.ingest == nil)
             .guidance(GuidanceTip("Attach files",
-                                  what: "Ingests files into your archive so they become searchable, citable evidence for this and every future question. Nothing is uploaded.",
+                                  what: "Adds files to your archive so they become searchable, citable evidence for this and every future question. Nothing is uploaded.",
                                   enabledWhen: "Available once the archive has finished starting up."),
                       enabled: appState.ingest != nil)
             Button {
@@ -1448,7 +1448,7 @@ private struct ConversationHistorySheet: View {
                     Image(systemName: "bubble.left.and.bubble.right")
                         .scaledFont(32, weight: .light, relativeTo: .largeTitle)
                         .foregroundStyle(.secondary)
-                    Text("No past conversations yet.")
+                    Text("No past conversations yet — ask a question and it is kept here.")
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1515,6 +1515,9 @@ private struct ConversationHistorySheet: View {
         )
         .contentShape(Rectangle())
         .onTapGesture { onOpen(conv.id) }
+        // L8: the row opens from VoiceOver and the keyboard too (its Retract button stays its own control).
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Open conversation") { onOpen(conv.id) }
     }
 }
 
@@ -1661,9 +1664,9 @@ private struct AskAttachment: Identifiable {
 
         var helpText: String {
             switch self {
-            case .ingesting: return "Ingesting — becoming searchable…"
-            case .ready:     return "Ingested — searchable and citable in your archive."
-            case .failed:    return "Ingest failed — see Sources for details."
+            case .ingesting: return "Reading — becoming searchable…"
+            case .ready:     return "Read — searchable and citable in your archive."
+            case .failed:    return "Could not be read — see Sources for details."
             }
         }
     }
@@ -1804,7 +1807,7 @@ extension AppState {
     /// Answer a question from the case's documents only, through the case's answering service.
     func answerInCase(_ scope: AskCaseScope, question: String) async -> VerifiedAnswer {
         guard let service = investigationAnswers else {
-            return AskCaseScope.failure("the ledger isn't ready yet.")
+            return AskCaseScope.failure("the library isn't open yet.")
         }
         do {
             let answered = try await service.answer(caseID: scope.caseID, question: question, access: scope.access).verified
@@ -1874,7 +1877,7 @@ struct AnswerWrongSheet: View {
     }
 
     private func save() {
-        guard let ledger = appState.answerLedger else { error = "The ledger isn't ready yet; nothing was saved."; return }
+        guard let ledger = appState.answerLedger else { error = "The library isn't open yet; nothing was saved."; return }
         let r = report, w = wrong, s = shouldSay
         Task {
             do {

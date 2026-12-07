@@ -205,7 +205,7 @@ public struct QualityStrip: View {
         lines.append(("Build", BuildIdentity.gitSHA))
         for (i, c) in answer.citations.enumerated() {
             var value = "doc \(c.objectID.uuidString.prefix(8))"
-            if let chunk = c.chunkID { value += " · chunk \(chunk.uuidString.prefix(8))" }
+            if let chunk = c.chunkID { value += " · passage \(chunk.uuidString.prefix(8))" }
             if let event = c.eventID { value += " · event \(event.uuidString.prefix(8))" }
             lines.append(("Source \(i + 1)", value))
         }
@@ -435,6 +435,13 @@ public struct QualityStrip: View {
         .onTapGesture {
             guard let cb = onEvidenceTap,
                   let firstID = step.evidenceObjectIDs.first else { return }
+            cb(firstID)
+        }
+        // L8: the step opens its first source from VoiceOver and the keyboard too.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(tappable ? .isButton : [])
+        .accessibilityAction {
+            guard let cb = onEvidenceTap, let firstID = step.evidenceObjectIDs.first else { return }
             cb(firstID)
         }
     }

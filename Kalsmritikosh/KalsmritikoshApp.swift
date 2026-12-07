@@ -140,7 +140,7 @@ struct KalsmritikoshApp: App {
                 Button("New case…") { FirstCaseEntry.requestNewCase() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                 Button("Add Folder…") { postPaletteEntry("act.addFolder") }
-                Button("Ingest All") { postPaletteEntry("act.ingestAll") }
+                Button("Read all folders") { postPaletteEntry("act.ingestAll") }
             }
             // Unified path MAP-14 (owner 2026-11-22, round 2) — not tested yet. Menu commands for the five screens, routed
             // through the palette's go.* entries (one behaviour table, D-10) to the screen that hosts each.

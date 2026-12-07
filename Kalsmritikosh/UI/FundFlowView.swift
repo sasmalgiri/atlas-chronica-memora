@@ -106,7 +106,7 @@ public struct FundFlowView: View {
         LedgerEmptyState {
             ContentUnavailableView("No payment flows yet",
                 systemImage: "arrow.triangle.branch",
-                description: Text("When the ledger extracts payment relationships (payer → payee) from your documents, they'll be drawn here."))
+                description: Text("When the app finds payments (payer → payee) in your documents, they'll be drawn here."))
         }
     }
 
@@ -561,7 +561,7 @@ public struct FundFlowView: View {
             amountsError = nil
         } catch {
             KalsmritikoshLog.ui.error("Fund flow amounts failed: \(error.localizedDescription, privacy: .public)")
-            amountsError = "Couldn't read the amounts from the ledger: \(error.localizedDescription)"
+            amountsError = "Couldn't read the amounts from the library: \(error.localizedDescription)"
         }
     }
 }

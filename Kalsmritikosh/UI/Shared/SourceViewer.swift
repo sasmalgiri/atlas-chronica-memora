@@ -480,7 +480,7 @@ public struct EvidenceViewer: View {
                 .font(.callout)
                 .padding(10)
                 .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 8))
-            Text("Source KO: \(citation.objectID.uuidString.prefix(8))")
+            Text("Source document: \(citation.objectID.uuidString.prefix(8))")
                 .font(.caption.monospaced())
                 .foregroundStyle(.secondary)
         }

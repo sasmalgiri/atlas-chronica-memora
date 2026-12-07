@@ -68,7 +68,7 @@ struct CaseContextBar: View {
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(ContextLabel.libraryHeadline).font(.callout.weight(.semibold))
-                    Text(model.loadError ?? (model.missing ? "The case last open is not in this ledger. " + ContextLabel.libraryDetail : ContextLabel.libraryDetail))
+                    Text(model.loadError ?? (model.missing ? "The case last open is not in this library. " + ContextLabel.libraryDetail : ContextLabel.libraryDetail))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }

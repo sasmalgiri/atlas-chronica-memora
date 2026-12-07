@@ -430,7 +430,7 @@ public final class WorkProductHandoffModel {
                 // without ledger binding. Fail-open here was the finding.
                 guard let chain = self.auditChain else {
                     throw ConformanceGateError.auditChainUnavailable(
-                        "no audit chain is wired — strict approval refuses to seal without ledger binding")
+                        "the audit record is not open — strict approval does not seal a work product it cannot record")
                 }
                 do {
                     _ = try await chain.seal(now: date)
@@ -1014,7 +1014,7 @@ public struct WorkProductHandoffView: View {
                     .help("Open the built findings section by section; a section without evidence is flagged.")
                 Button("Check sources") { Task { await checkCustody(model.built?.run.id) } }
                     .disabled(model.built == nil)
-                    .help("Re-checks that every source the findings stand on is still in the ledger, unchanged.")
+                    .help("Re-checks that every source the findings stand on is still in the library, unchanged.")
             }
             if let custodyLine { Text(custodyLine).font(.caption).foregroundStyle(.secondary) }
         }

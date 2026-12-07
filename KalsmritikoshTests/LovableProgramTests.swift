@@ -315,3 +315,288 @@ struct LovableProgramTests {
         #expect(CaseMoneyStatementParser.rows("Date,Description,Debit,Credit\n2026-03-04,X,1.00,\n").first?.date == "2026-03-04")
     }
 }
+
+// MARK: - L8 "It feels finished" (2026-12-07)
+//
+// Source scans over Kalsmritikosh/UI (and, for names and counts, App, Core and the user documents): an icon-only button
+// has a VoiceOver label; a row that opens on a click also opens from VoiceOver and the keyboard; a bare "No … yet" says
+// what to do next; user-facing text has no internal word; one product name; one count of professions everywhere.
+// A technical word that must stay (developer diagnostics, a mode's own name) carries `// jargon-ok: <why>` on its line,
+// the waiver the RC-8 guard (ci/guards/ui-language-contract.sh) already uses.
+
+extension LovableProgramTests {
+    static let l8Root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+
+    /// Every Swift file under the given source folders, as (repo-relative path, text), in path order.
+    static func l8Sources(_ dirs: [String]) -> [(path: String, text: String)] {
+        var out: [(path: String, text: String)] = []
+        for dir in dirs {
+            let base = l8Root.appendingPathComponent(dir)
+            guard let e = FileManager.default.enumerator(at: base, includingPropertiesForKeys: nil) else { continue }
+            for case let url as URL in e where url.pathExtension == "swift" {
+                if let s = try? String(contentsOf: url, encoding: .utf8) {
+                    out.append((path: dir + "/" + String(url.path.dropFirst(base.path.count + 1)), text: s))
+                }
+            }
+        }
+        return out.sorted { $0.path < $1.path }
+    }
+
+    static let l8UI = l8Sources(["Kalsmritikosh/UI"])
+
+    /// The line with its `\( … )` interpolations removed (balanced parentheses), so code inside a literal is not read as words.
+    static func l8WithoutInterpolations(_ line: String) -> String {
+        var out = ""
+        let chars = Array(line)
+        var i = 0
+        while i < chars.count {
+            if chars[i] == "\\", i + 1 < chars.count, chars[i + 1] == "(" {
+                var depth = 0
+                var j = i + 1
+                while j < chars.count {
+                    if chars[j] == "(" { depth += 1 } else if chars[j] == ")" { depth -= 1; if depth == 0 { break } }
+                    j += 1
+                }
+                i = j + 1
+                continue
+            }
+            out.append(chars[i])
+            i += 1
+        }
+        return out
+    }
+
+    static func l8Matches(_ pattern: String, _ text: String, options: NSRegularExpression.Options = []) -> [NSTextCheckingResult] {
+        guard let re = try? NSRegularExpression(pattern: pattern, options: options) else { return [] }
+        return re.matches(in: text, range: NSRange(text.startIndex..., in: text))
+    }
+
+    static func l8IsComment(_ line: String) -> Bool {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        return t.hasPrefix("//") || t.hasPrefix("*") || t.hasPrefix("/*")
+    }
+
+    /// The sentence-like string literals on a code line (they hold a space): not comments, log lines, identifiers,
+    /// preference keys, symbol names, SQL or waived lines.
+    static func l8UserLiterals(_ line: String) -> [String] {
+        if l8IsComment(line) { return [] }
+        for skip in ["KalsmritikoshLog", "AtlasLog", "accessibilityIdentifier", "forKey", "systemName:", "UserDefaults",
+                     "jargon-ok", "SELECT ", "<!--"] where line.contains(skip) { return [] }
+        let code = l8WithoutInterpolations(line).components(separatedBy: " //")[0]
+        let literals: [String] = l8Matches(#""((?:[^"\\]|\\.)*)""#, code).compactMap { m in
+            Range(m.range(at: 1), in: code).map { String(code[$0]) }
+        }
+        return literals.filter { $0.trimmingCharacters(in: .whitespaces).contains(" ") }
+    }
+
+    /// The internal words a person should never have to learn to use the app.
+    static let l8Jargon = #"\bledgers?\b|\bingest\w*|\bevidence-gated\b|\bgrounded\b|\bknowledge ?objects?\b|\bKOs?\b|\bchunks?\b|"#
+        + #"\bembeddings?\b|\bpersonas?\b|kalsmritikosh|atlas chronica|investigator workbench|\bcanonical\b|\benrichment\b|\bschema\b"#
+
+    @Test("L8: user-facing text in the UI uses plain words — no ledger, ingest, KO, chunk, embedding, grounded, canonical, enrichment, schema or persona (technical lines carry a visible waiver)")
+    func l8PlainWordsEverywhere() {
+        var hits: [String] = []
+        for file in Self.l8UI {
+            for (n, line) in file.text.components(separatedBy: "\n").enumerated() {
+                for literal in Self.l8UserLiterals(line) where !Self.l8Matches(Self.l8Jargon, literal, options: .caseInsensitive).isEmpty {
+                    hits.append("\(file.path):\(n + 1): \(literal.prefix(120))")
+                }
+            }
+        }
+        #expect(hits.isEmpty, "internal words on user screens (plain words, or `// jargon-ok: <why>` for developer diagnostics):\n\(hits.joined(separator: "\n"))")
+        // The scan is live: it reads every UI file, sees the waived lines, and catches a planted word.
+        #expect(Self.l8UI.count > 150)
+        #expect(Self.l8UI.contains { $0.text.contains("// jargon-ok: developer diagnostics") })
+        #expect(Self.l8UserLiterals("Text(\"Run \\(x) to ingest the folder\")") == ["Run  to ingest the folder"])
+        #expect(Self.l8UserLiterals("Text(\"\\(count) on \\(a.b(\"c d\"))\")").allSatisfy { Self.l8Matches(Self.l8Jargon, $0).isEmpty })
+    }
+
+    /// The text inside the braces that open at `open` (an index of "{"), and the index of the closing brace.
+    static func l8Closure(_ u: [UInt16], _ open: Int) -> (body: String, end: Int)? {
+        var depth = 0
+        for j in open..<u.count {
+            if u[j] == 123 {
+                depth += 1
+            } else if u[j] == 125 {
+                depth -= 1
+                if depth == 0 { return (String(decoding: u[(open + 1)..<j], as: UTF16.self), j) }
+            }
+        }
+        return nil
+    }
+
+    /// The buttons whose label is only an image: their line, label and what follows the button (its modifiers).
+    static func l8IconOnlyButtons(_ text: String) -> [(line: Int, label: String, modifiers: String)] {
+        let u = Array(text.utf16)
+        func skipSpace(_ i: Int) -> Int {
+            var k = i
+            while k < u.count, u[k] == 32 || u[k] == 9 || u[k] == 10 { k += 1 }
+            return k
+        }
+        func labelAfter(_ e: Int) -> (body: String, end: Int)? {
+            let k = skipSpace(e + 1)
+            guard k < u.count else { return nil }
+            let rest = String(decoding: u[k..<min(u.count, k + 12)], as: UTF16.self)
+            guard rest.hasPrefix("label:") else { return nil }
+            let b = skipSpace(k + 6)
+            return b < u.count && u[b] == 123 ? l8Closure(u, b) : nil
+        }
+        var out: [(line: Int, label: String, modifiers: String)] = []
+        for m in l8Matches(#"\bButton\s*(\(|\{)"#, text) {
+            let i = m.range(at: 1).location
+            var label: (body: String, end: Int)?
+            if u[i] == 40 {   // "("
+                let head = String(decoding: u[i..<min(u.count, i + 200)], as: UTF16.self)
+                if head.range(of: #"^\(\s*""#, options: .regularExpression) != nil
+                    || head.range(of: #"^\(\s*(LocalizedStringKey|String)?\("#, options: .regularExpression) != nil { continue }
+                let isAction = head.range(of: #"^\(\s*action:"#, options: .regularExpression) != nil
+                var depth = 0
+                var j = i
+                while j < u.count {
+                    if u[j] == 40 { depth += 1 } else if u[j] == 41 { depth -= 1; if depth == 0 { break } }
+                    j += 1
+                }
+                let k = skipSpace(j + 1)
+                guard k < u.count, u[k] == 123, let first = l8Closure(u, k) else { continue }
+                label = isAction ? first : labelAfter(first.end)
+            } else if let first = l8Closure(u, i) {
+                label = labelAfter(first.end)
+            }
+            guard let l = label else { continue }
+            let body = l.body.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard body.hasPrefix("Image("), !body.contains("Text("), !body.contains("Label(") else { continue }
+            // The button's own modifiers: the rest of the closing line, then the lines that start with "." or "}" (and
+            // the inside of a modifier's closure, such as a popover's content).
+            let tail = String(decoding: u[(l.end + 1)..<min(u.count, l.end + 1500)], as: UTF16.self).components(separatedBy: "\n")
+            var modifiers = tail.first ?? ""
+            var depth = 0
+            for line in tail.dropFirst() {
+                let t = line.trimmingCharacters(in: .whitespaces)
+                guard depth > 0 || t.hasPrefix(".") || t.hasPrefix("}") || t.hasPrefix("//") else { break }
+                modifiers += "\n" + line
+                depth += line.filter { $0 == "{" }.count - line.filter { $0 == "}" }.count
+            }
+            let lineNo = String(decoding: u[0..<m.range.location], as: UTF16.self).components(separatedBy: "\n").count
+            out.append((line: lineNo, label: body, modifiers: modifiers))
+        }
+        return out
+    }
+
+    @Test("L8: every button whose label is only an icon has a VoiceOver label (Label(…).labelStyle(.iconOnly) or .accessibilityLabel)")
+    func l8IconButtonsLabelled() {
+        var missing: [String] = []
+        var seen = 0
+        for file in Self.l8UI {
+            for b in Self.l8IconOnlyButtons(file.text) {
+                seen += 1
+                if !(b.label + b.modifiers).contains(".accessibilityLabel(") { missing.append("\(file.path):\(b.line): \(b.label.prefix(80))") }
+            }
+        }
+        #expect(missing.isEmpty, "icon-only buttons without a VoiceOver label:\n\(missing.joined(separator: "\n"))")
+        #expect(seen >= 4, "the scan finds the icon-only buttons (Back, Forward, the header icons, the advice chevron)")
+        // The scan itself catches an unlabelled one and passes a labelled one.
+        let unlabelled = Self.l8IconOnlyButtons("Button(action: go) {\n    Image(systemName: \"chevron.backward\")\n}\n.help(\"Back\")\n")
+        let labelled = Self.l8IconOnlyButtons("Button { go() } label: {\n    Image(systemName: \"gear\")\n}\n.buttonStyle(.plain)\n.accessibilityLabel(\"Settings\")\n")
+        #expect(unlabelled.count == 1 && unlabelled.first?.modifiers.contains(".accessibilityLabel(") == false)
+        #expect(labelled.count == 1 && labelled.first?.modifiers.contains(".accessibilityLabel(\"Settings\")") == true)
+    }
+
+    @Test("L8: a row that opens on a click also opens from VoiceOver and the keyboard (an accessibility action beside every tap)")
+    func l8TapRowsReachable() {
+        var missing: [String] = []
+        var seen = 0
+        for file in Self.l8UI {
+            let lines = file.text.components(separatedBy: "\n")
+            for (i, line) in lines.enumerated() where line.contains(".onTapGesture") && !Self.l8IsComment(line) {
+                seen += 1
+                let near = lines[i..<min(lines.count, i + 9)].joined(separator: "\n")
+                let before = lines[max(0, i - 3)..<i].joined(separator: "\n")
+                // A dimmed backdrop that closes an overlay is not a control (the overlay has its own close button).
+                if near.contains(".accessibilityAction") || before.contains("Color.black.opacity") { continue }
+                missing.append("\(file.path):\(i + 1)")
+            }
+        }
+        #expect(seen >= 8)
+        #expect(missing.isEmpty, "click-only rows (add .accessibilityAction with the same effect):\n\(missing.joined(separator: "\n"))")
+    }
+
+    @Test("L8: a bare \u{201C}No … yet\u{201D} on a screen says what to do next (in its own words or in the line under it)")
+    func l8EmptyStatesNameNextStep() {
+        var bare: [String] = []
+        var seen = 0
+        for file in Self.l8UI {
+            let lines = file.text.components(separatedBy: "\n")
+            for (i, line) in lines.enumerated() where !Self.l8IsComment(line) {
+                for m in Self.l8Matches(#"Text\("((?:No|Nothing)\b[^"]*)"\)"#, line) {
+                    guard let r = Range(m.range(at: 1), in: line) else { continue }
+                    let t = String(line[r])
+                    seen += 1
+                    guard t.range(of: #"\byet\.?$"#, options: .regularExpression) != nil else { continue }   // only the bare headline
+                    let before = lines[max(0, i - 3)..<i].joined(separator: "\n")
+                    if before.contains("Menu(") || before.contains("Picker(") { continue }   // a note inside a menu
+                    let after = lines[(i + 1)..<min(lines.count, i + 5)].joined(separator: "\n")
+                    if after.range(of: #"Text\("|Button|Label\(|description:"#, options: .regularExpression) != nil { continue }
+                    bare.append("\(file.path):\(i + 1): \(t)")
+                }
+            }
+        }
+        #expect(seen >= 50)
+        #expect(bare.isEmpty, "empty states with no next step:\n\(bare.joined(separator: "\n"))")
+    }
+
+    @Test("L8: one product name — no earlier name in the app's texts or in the person's documents")
+    func l8OneProductName() throws {
+        let old = #"atlas chronica|chronica memora|investigator workbench"#
+        var hits: [String] = []
+        for file in Self.l8Sources(["Kalsmritikosh/UI", "Kalsmritikosh/App", "Kalsmritikosh/Core"]) {
+            for (n, line) in file.text.components(separatedBy: "\n").enumerated() where !Self.l8IsComment(line) {
+                if !Self.l8Matches(old, line, options: .caseInsensitive).isEmpty { hits.append("\(file.path):\(n + 1)") }
+            }
+        }
+        for doc in ["docs/USER_MANUAL.md", "docs/BEGINNER_GUIDE.md", "docs/index.html", "release/APP_STORE_LISTING.md", "release/SUPPORT.md"] {
+            let text = try Self.source(doc)
+            if !Self.l8Matches(old, text, options: .caseInsensitive).isEmpty { hits.append(doc) }
+        }
+        #expect(hits.isEmpty, "an earlier product name: \(hits)")
+        for file in ["Kalsmritikosh/UI/HomeView.swift", "Kalsmritikosh/UI/OnboardingView.swift", "Kalsmritikosh/UI/PurchaseGate.swift"] {
+            #expect(try Self.source(file).contains("Investigations Made Easy"), "\(file)")
+        }
+        #expect(try Self.source("docs/USER_MANUAL.md").contains("# Investigations Made Easy — user manual"))
+    }
+
+    @Test("L8: one count of professions — the chooser, the persona recipes, the plans and the documents all say the same number")
+    func l8ProfessionCountsAgree() throws {
+        let offered = WorkProfile.offered(contentCreator: false)
+        #expect(offered.count == 9, "the retired Content creator is not offered")
+        #expect(HelpRegistry.topics(of: .persona).count == offered.count)
+        #expect(Set(HelpRegistry.personaOrder.map(\.applicationID)) == Set(offered.map(\.applicationID)), "one recipe per offered profession")
+        let words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+        let spelled = words[offered.count]
+        let count = #"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (active |offered )?(professions|personas)\b"#
+        var wrong: [String] = []
+        var said = 0
+        func check(_ place: String, _ text: String) {
+            for m in Self.l8Matches(count, text, options: .caseInsensitive) {
+                guard let r = Range(m.range(at: 1), in: text), let whole = Range(m.range, in: text) else { continue }
+                said += 1
+                let n = text[r].lowercased()
+                if n != spelled && n != String(offered.count) { wrong.append("\(place): \(text[whole])") }
+            }
+        }
+        for file in Self.l8Sources(["Kalsmritikosh/UI", "Kalsmritikosh/App", "Kalsmritikosh/Core"]) {
+            for (n, line) in file.text.components(separatedBy: "\n").enumerated() where !Self.l8IsComment(line) {
+                check("\(file.path):\(n + 1)", line.components(separatedBy: " //")[0])
+            }
+        }
+        for doc in ["docs/USER_MANUAL.md", "docs/BEGINNER_GUIDE.md", "docs/index.html", "release/APP_STORE_LISTING.md", "release/SUPPORT.md"] {
+            check(doc, try Self.source(doc))
+        }
+        #expect(said >= 6, "the plans, Home, Settings, Help and the site name the count")
+        #expect(wrong.isEmpty, "a different count of professions: \(wrong)")
+        // Home offers the same chooser as the introduction and Settings ▸ Your work (not the five older lens cards).
+        let home = try Self.source("Kalsmritikosh/UI/HomeView.swift")
+        #expect(home.contains("YourWorkSection()") && !home.contains("ForEach(GuideContent.personas)"))
+        // The sidebar names the chosen profession in the chooser's words.
+        #expect(try Self.source("Kalsmritikosh/UI/RootView.swift").contains("Text(\"YOUR WORK · \\((WorkProfile.persona()?.title"))
+    }
+}

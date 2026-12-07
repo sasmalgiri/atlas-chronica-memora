@@ -136,7 +136,7 @@ struct CaseMapClosingTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file, let history else {
-            state = .failed(reason: "the ledger isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
         }
         do {
             positions = try await history.closurePositions(caseID: caseID)

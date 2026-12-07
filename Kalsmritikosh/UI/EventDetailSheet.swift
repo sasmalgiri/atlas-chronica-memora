@@ -250,7 +250,7 @@ public struct EventDetailSheet: View {
                         .buttonStyle(.borderless)
                         .help("Open the version this event was read from, at the cited place")
                     }
-                    Text("KO id: \(object.id.uuidString.prefix(8))")
+                    Text("Document id: \(object.id.uuidString.prefix(8))")
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                 } else {
@@ -259,7 +259,7 @@ public struct EventDetailSheet: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
-                Text("No source KnowledgeObject linked.")
+                Text("No source document is linked to this event.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
