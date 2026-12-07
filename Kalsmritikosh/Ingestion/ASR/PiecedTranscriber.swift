@@ -77,14 +77,14 @@ public struct PiecedTranscriber: AudioTranscribing {
 
     public func transcribe(audioAt url: URL) async throws -> String {
         guard let duration = await Self.duration(url), duration > Self.wholeUpTo else {
-            return try await PipelineStages.withPermit(.transcribe) { try await base.transcribe(audioAt: url) }
+            return try await Self.wholeText(url, with: base)
         }
         return try await transcribeSegments(audioAt: url).map(\.text).joined(separator: " ")
     }
 
     public func transcribeSegments(audioAt url: URL) async throws -> [ASRSegment] {
         guard let duration = await Self.duration(url), duration > Self.wholeUpTo else {
-            return try await PipelineStages.withPermit(.transcribe) { try await base.transcribeSegments(audioAt: url) }
+            return try await Self.wholeSegments(url, with: base)
         }
         let plan: [Piece] = Self.pieces(duration: duration)
         let base: any AudioTranscribing = self.base
@@ -119,12 +119,27 @@ public struct PiecedTranscriber: AudioTranscribing {
         var lastError: Error?
         for _ in 0..<2 {
             do {
-                return try await PipelineStages.withPermit(.transcribe) { try await Self.transcribe(piece, of: url, with: base) }
+                return try await permittedPiece(piece, of: url, with: base)
             } catch {
                 lastError = error
             }
         }
         throw lastError ?? ASRError("A piece of the recording could not be read.")
+    }
+
+    // Each permit closure sits alone in its own function — no loop, catch or early exit around it. The Xcode 26.6
+    // compiler's ClosureLifetimeFixup pass never finished a closure passed to withPermit inside the retry loop
+    // (CI compile watch, run 47832993308: swift-frontend in computeDominatedBoundaryBlocks for 8+ minutes).
+    private static func permittedPiece(_ piece: Piece, of url: URL, with base: any AudioTranscribing) async throws -> [ASRSegment] {
+        try await PipelineStages.withPermit(.transcribe) { try await transcribe(piece, of: url, with: base) }
+    }
+
+    private static func wholeText(_ url: URL, with base: any AudioTranscribing) async throws -> String {
+        try await PipelineStages.withPermit(.transcribe) { try await base.transcribe(audioAt: url) }
+    }
+
+    private static func wholeSegments(_ url: URL, with base: any AudioTranscribing) async throws -> [ASRSegment] {
+        try await PipelineStages.withPermit(.transcribe) { try await base.transcribeSegments(audioAt: url) }
     }
 
     /// The seconds a recording lasts (nil when it cannot be read as media).
