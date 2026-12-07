@@ -318,6 +318,14 @@ public nonisolated enum CaseAIUnderstanding {
                           options: .regularExpression) != nil
     }
 
+    /// L4 (FAIR12-LIVE hard-harbor q1) — a book account named by an accounting word ("6420 Consulting fees", "Suspense"),
+    /// never a party written with an account tail ("DEEPLINE ****7731").
+    static func ledgerAccount(_ name: String?) -> Bool {
+        guard let name else { return false }
+        return name.range(of: #"(?i)\b(accounts?|a/c|fees?|expenses?|escrow|suspense|clearing|control|ledger|receivables?|payables?)\b"#,
+                          options: .regularExpression) != nil
+    }
+
     /// Accuracy D3 — the time of day a money record carries ("11:42" in its date or quote), or nil.
     static func timeOfDay(_ r: CaseAIRecord) -> String? {
         for t in [r.dateText ?? "", r.quote ?? ""] {
@@ -492,14 +500,23 @@ public nonisolated enum CaseAIUnderstanding {
         // of different documents with the same payer, amount and currency, the same reference code, at most `settlementDays`
         // apart, are one movement whatever each calls the receiving account.
         func codedSame(_ a: Entry, _ b: Entry) -> Bool {
-            guard a.value == b.value, a.payer != nil, a.payer == b.payer, hasCode(a.ref), hasCode(b.ref), sameReference(a.ref, b.ref)
-            else { return false }
-            // Review 2026-12-05: two DIFFERENT named payees stay two payments (a batch payout to two investors under one code)
-            // unless one of them is a book account ("6420 Consulting fees", "VQ-ESCROW client account").
-            if let p = a.payee, let q = b.payee, p != q, !Self.bookAccount(a.record.to), !Self.bookAccount(b.record.to) { return false }
+            guard a.value == b.value, hasCode(a.ref), hasCode(b.ref), sameReference(a.ref, b.ref) else { return false }
+            // L4 (FAIR12-LIVE hard-harbor q1, 2026-12-07): the ledger may name its OWN expense account as the PAYER ("6420
+            // Consulting fees → Bluewater", posted 2026-03-04) where the banks name the company (cleared 13 Mar): with the same
+            // named payee, the same code and a book-account payer on one side it is the same payment, within the ledger's
+            // posting window.
+            let bookPayer = Self.ledgerAccount(a.record.from) != Self.ledgerAccount(b.record.from)
+            if bookPayer {
+                guard let p = a.payee, p == b.payee else { return false }
+            } else {
+                guard a.payer != nil, a.payer == b.payer else { return false }
+                // Review 2026-12-05: two DIFFERENT named payees stay two payments (a batch payout to two investors under one
+                // code) unless one of them is a book account ("6420 Consulting fees", "VQ-ESCROW client account").
+                if let p = a.payee, let q = b.payee, p != q, !Self.bookAccount(a.record.to), !Self.bookAccount(b.record.to) { return false }
+            }
             if let x = a.currency, let y = b.currency, x != y { return false }
             guard a.record.document != nil, a.record.document != b.record.document, let x = a.day, let y = b.day else { return false }
-            return DateOrder.daysApart(x, y).map { $0 <= settlementDays } ?? false
+            return DateOrder.daysApart(x, y).map { $0 <= (bookPayer ? postingDays : settlementDays) } ?? false
         }
         func joinsByCode(_ anchors: [Entry], _ e: Entry) -> Bool {
             guard hasCode(e.ref), e.day != nil,
@@ -623,7 +640,11 @@ public nonisolated enum CaseAIUnderstanding {
         let clusterCurrency: [String?] = clusters.map { c in c.compactMap(\.currency).first }
         let named = Set(clusterCurrency.compactMap { $0 }.filter { !$0.hasPrefix(CaseAgent.unclearPrefix) })
         let unclearAny = clusterCurrency.contains { $0?.hasPrefix(CaseAgent.unclearPrefix) ?? false }
-        let caseCurrency = named.count == 1 && !unclearAny ? named.first : nil
+        // L4 (FAIR12-LIVE hard-harbor q1): no currency named anywhere and one unclear symbol ("$" — which dollar is not
+        // said) for every movement that writes one: the amounts written bare are in that same unclear currency, so a
+        // party's in and out are one sum ("$180,000 − $155,000"), not two buckets ("−155,000" and "$180,000").
+        let unclearSymbols = Set(clusterCurrency.compactMap { $0 }.filter { $0.hasPrefix(CaseAgent.unclearPrefix) })
+        let caseCurrency = named.count == 1 && !unclearAny ? named.first : (named.isEmpty && unclearSymbols.count == 1 ? unclearSymbols.first : nil)
         struct Cluster { var movement: Movement; let payer: Int?; let payee: Int? }
         var merged: [Cluster] = clusters.enumerated().map { i, c in
             let first = c[0]
@@ -636,7 +657,9 @@ public nonisolated enum CaseAIUnderstanding {
             m.maybeSameAsDocuments = possibleKept[i].flatMap(\.documents)
             // Accuracy E15: an undated movement that may be one of several dated ones is listed but NOT counted.
             m.notCounted = !possibleKept[i].isEmpty
-            return Cluster(movement: m, payer: first.payer, payee: first.payee)
+            // L4: the movement's payer is the one a record names as a party, not a ledger's own expense account.
+            let payer = Self.ledgerAccount(first.record.from) ? (c.first { !Self.ledgerAccount($0.record.from) }?.payer ?? first.payer) : first.payer
+            return Cluster(movement: m, payer: payer, payee: first.payee)
         }
         // Accuracy E20 (FAIR10 intl5-barclays q1, 2026-11-30): a narrative states a total and then itemises it ("payments of
         // more than £11.7 million were made from the account … Dylan received £1.675 million, more than £7.4 million went to
