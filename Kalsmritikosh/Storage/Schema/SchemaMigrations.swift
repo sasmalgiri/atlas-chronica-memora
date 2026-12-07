@@ -56,7 +56,7 @@ public enum SchemaMigrations {
     /// last applied migration put it.
     static func migrate(_ database: Database, through targetVersion: Int,
                         fault: MigrationFaultHook? = nil) async throws {
-        let current = try await database.currentUserVersion()
+        var current = try await database.currentUserVersion()
         // T2 — a ledger written by a newer version of the app is never opened by this one: its tables
         // and rules are not ones this build knows, and writing to it could break them. Nothing is changed.
         if targetVersion == latestVersion, current > latestVersion {
@@ -74,6 +74,18 @@ public enum SchemaMigrations {
             try await database.setUserVersion(latestVersion)
             try await repairIdempotentMigrations(database)
             return
+        }
+        // 2026-12-07 — a counter ahead of the schema (an earlier self-heal stamped ledgers without applying the
+        // migrations; the owner's ledger claimed v156 with v111's tables missing) restarts from the last migration
+        // whose tables are really there. Only when migrating to latest.
+        var recovering = false
+        if targetVersion == latestVersion, current > 0 {
+            let real = try await appliedVersionBySchema(database, claimed: current)
+            if real < current {
+                recovering = true
+                KalsmritikoshLog.storage.error("Schema: the ledger's counter says v\(current, privacy: .public) but v\(real + 1, privacy: .public)'s tables are missing — migrating from v\(real, privacy: .public)")
+                current = real
+            }
         }
         let pending = all.filter { $0.0 > current && $0.0 <= targetVersion }
         if !pending.isEmpty {
@@ -97,7 +109,8 @@ public enum SchemaMigrations {
                     try await repairSkippedColumns(database, appliedThrough: current, neededBy: pending.map(\.1).joined(separator: "\n"))
                 }
                 for (version, sql) in pending {
-                    try await applyOne(database, version: version, sql: sql, fault: fault)
+                    let body = recovering ? try await recoverySQL(database, sql) : sql
+                    try await applyOne(database, version: version, sql: body, fault: fault)
                 }
                 let violations = try await database.query("PRAGMA foreign_key_check;", [])
                 if !violations.isEmpty {
@@ -169,6 +182,50 @@ public enum SchemaMigrations {
     /// missing that migration's tables. Re-running every IDEMPOTENT migration from v119 on is a
     /// no-op on a correct ledger and creates whatever is missing on a mis-stamped one. Nothing is
     /// altered or dropped. Non-idempotent migrations are not touched (they can't be re-run safely).
+    /// Recovery replay (counter ahead of a mixed schema, 2026-12-07): the owner's ledger held some later tables while
+    /// lacking earlier ones, so a migration's CREATE met an existing object. In recovery only, each migration makes sure
+    /// its objects exist: CREATE TABLE/INDEX/TRIGGER/VIEW become IF NOT EXISTS, and an ADD COLUMN whose column is already
+    /// there is left out. Rebuilds, copies and data changes run as written.
+    static func recoverySQL(_ database: Database, _ sql: String) async throws -> String {
+        var out = sql
+        if let create = try? NSRegularExpression(pattern: #"\bCREATE\s+(UNIQUE\s+)?(TABLE|INDEX|TRIGGER|VIEW)\s+(?!IF\s+NOT\s+EXISTS)"#,
+                                                  options: [.caseInsensitive]) {
+            out = create.stringByReplacingMatches(in: out, range: NSRange(location: 0, length: (out as NSString).length),
+                                                  withTemplate: "CREATE $1$2 IF NOT EXISTS ")
+        }
+        guard let add = try? NSRegularExpression(pattern: #"ALTER\s+TABLE\s+"?([A-Za-z_][A-Za-z0-9_]*)"?\s+ADD\s+COLUMN\s+"?([A-Za-z_][A-Za-z0-9_]*)"?[^;]*;"#,
+                                                 options: [.caseInsensitive]) else { return out }
+        let ns = out as NSString
+        var drop: [NSRange] = []
+        for m in add.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
+            let table = ns.substring(with: m.range(at: 1)), column = ns.substring(with: m.range(at: 2))
+            let columns = try await database.query("PRAGMA table_info(\(table));", []).compactMap { $0.string(1) }
+            if columns.contains(where: { $0.caseInsensitiveCompare(column) == .orderedSame }) { drop.append(m.range) }
+        }
+        let mutable = NSMutableString(string: out)
+        for r in drop.reversed() { mutable.replaceCharacters(in: r, with: "") }
+        return mutable as String
+    }
+
+    /// The highest version whose tables all exist: walking the migrations the counter claims, the first one that created a
+    /// table now missing (and not dropped or renamed by any migration) marks where the ledger really stopped.
+    static func appliedVersionBySchema(_ database: Database, claimed: Int) async throws -> Int {
+        let present = Set(try await database.query("SELECT name FROM sqlite_master WHERE type = 'table';", []).compactMap { $0.string(0)?.lowercased() })
+        let everything = all.map(\.1).joined(separator: "\n")
+        for (version, _) in all where version <= claimed {
+            for table in createdTables(inMigration: version) where !present.contains(table.lowercased()) {
+                let name = NSRegularExpression.escapedPattern(for: table)
+                let removed = everything.range(of: #"(?i)DROP\s+TABLE\s+(IF\s+EXISTS\s+)?"?"# + name + #"\b"#, options: .regularExpression) != nil
+                    || everything.range(of: #"(?i)ALTER\s+TABLE\s+"?"# + name + #""?\s+RENAME\s+TO\b"#, options: .regularExpression) != nil
+                // A rebuild (drop, then a copy renamed into its place, or created again) keeps the table.
+                let recreated = everything.range(of: #"(?i)RENAME\s+TO\s+"?"# + name + #""?\s*;"#, options: .regularExpression) != nil
+                    || all.filter({ createdTables(inMigration: $0.0).contains { $0.caseInsensitiveCompare(table) == .orderedSame } }).count > 1
+                if !removed || recreated { return version - 1 }
+            }
+        }
+        return claimed
+    }
+
     /// 2026-12-07 — a ledger whose counter says a migration ran while its columns are missing (the owner's own ledger:
     /// counter past v114, `audit_chain` without v114's `public_prev`/`public_hash`, stamped by an earlier self-heal) failed
     /// the next pass at v157 ("no such column: public_prev"). Before the pending migrations run, every `ADD COLUMN` of an

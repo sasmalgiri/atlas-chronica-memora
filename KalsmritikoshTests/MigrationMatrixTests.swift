@@ -239,6 +239,37 @@ struct MigrationMatrixTests {
         #expect(failures.isEmpty, "self-heal altered seeded rows: \(failures)")
     }
 
+    @Test("A mixed ledger (real schema v106 plus v115's table already there, counter at v146) recovers to the latest")
+    func mixedSchemaRecovers() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 106)
+        try await db.exec(try #require(SchemaMigrations.migrationSQL(for: 115)))
+        try await db.setUserVersion(146)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        try await assertLatestSchemaMarkers(db)
+    }
+
+    @Test("A ledger stamped v146 whose real schema stopped at v106 (a table v107 creates and v110 rebuilds is missing) migrates from v106")
+    func counterAheadAcrossARebuild() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 106)
+        try await db.setUserVersion(146)
+        #expect(try await SchemaMigrations.appliedVersionBySchema(db, claimed: 146) == 106)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        try await assertLatestSchemaMarkers(db)
+    }
+
+    @Test("A ledger stamped v156 whose real schema stopped at v110 (the owner's ledger: v111's tables missing) migrates from v110 to the latest")
+    func counterAheadOfSchemaReplays() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 110)
+        try await db.setUserVersion(156)
+        #expect(try await SchemaMigrations.appliedVersionBySchema(db, claimed: 156) == 110)
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        #expect(!(try await db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'governance_events';", [])).isEmpty)
+        try await assertLatestSchemaMarkers(db)
+    }
+
     @Test("A ledger whose counter is past v114 but whose audit_chain lacks v114's columns (the owner's ledger, 2026-12-07) upgrades: the missing columns are added before v157 copies them")
     func skippedColumnsRepairedBeforeRebuild() async throws {
         let db = try await MigrationFixtureBuilder.database(atVersion: 156)
