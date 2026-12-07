@@ -1107,10 +1107,25 @@ public nonisolated enum CaseMoneyStatementParser {
         return (spacedHeader?.map { $0.text.lowercased() }, rows)
     }
 
+    /// Persona walk 2026-12-07 (forensic accountant): a statement's own date style ("03/04/2026", "3 Apr 2026", "04-03-26")
+    /// read as a day — day-first or month-first decided from the statement's other dates (a "13/04" settles it). A date
+    /// that stays ambiguous (every date could be either way) is kept as written and is not guessed.
+    static func isoDay(_ text: String, dayFirst: Bool?) -> String? {
+        if text.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil { return text }
+        guard let found = VerifiedAnswerComposer.values(in: text).dates.first(where: { $0.day != nil && $0.year != nil }) else { return nil }
+        if found.swappable, dayFirst == nil, found.day != found.month { return nil }
+        let d = DateOrder.resolved(found, dayFirst: dayFirst)
+        guard var year = d.year, let day = d.day, (1...12).contains(d.month), (1...31).contains(day) else { return nil }
+        if year < 100 { year += 2000 }
+        return String(format: "%04d-%02d-%02d", year, d.month, day)
+    }
+
     public static func rows(_ text: String) -> [CaseMoneyStatementRow] {
         let t = table(text)
         var out: [CaseMoneyStatementRow] = []
         var n = 0
+        let dateColumn = t.header?.firstIndex { $0.contains("date") }
+        let order = DateOrder.dayFirst(t.rows.compactMap { r in dateColumn.flatMap { i in r.cells.flatMap { i < $0.count ? $0[i] : nil } } }.joined(separator: "\n"))
         for (_, row) in t.rows {
             guard let h = t.header, let cells = row, cells.count == h.count else { continue }
             func col(_ names: [String]) -> String? {
@@ -1119,7 +1134,7 @@ public nonisolated enum CaseMoneyStatementParser {
             }
             let dateText = col(["date"]) ?? ""
             n += 1
-            let iso = dateText.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil ? dateText : nil
+            let iso = Self.isoDay(dateText, dayFirst: order)
             out.append(CaseMoneyStatementRow(row: n, date: iso, dateText: dateText, description: col(["description", "narration", "particulars", "details"]) ?? "",
                                              reference: col(["reference", "ref", "utr", "cheque"]), debit: amountCell(col(["debit", "withdrawal"])),
                                              credit: amountCell(col(["credit", "deposit"]))))

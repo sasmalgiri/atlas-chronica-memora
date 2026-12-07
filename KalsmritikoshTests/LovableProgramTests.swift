@@ -299,4 +299,19 @@ struct LovableProgramTests {
         let ask = try Self.source("Kalsmritikosh/UI/AskView.swift")
         #expect(ask.contains("Label(\"This answer is wrong…\"") && ask.contains("recordFeedback("))
     }
+
+    @Test("Accountant: statement dates in the statement's own style become days (day-first or month-first from the statement's other dates); an ambiguous one is kept as written, not guessed")
+    func statementDateStyles() {
+        let dayFirst = "Date,Description,Debit,Credit\n03/04/2026,Payment A,100.00,\n13/04/2026,Payment B,200.00,\n"
+        let rows = CaseMoneyStatementParser.rows(dayFirst)
+        #expect(rows.map(\.date) == ["2026-04-03", "2026-04-13"], "\(rows.map(\.date))")
+        let monthFirst = "Date,Description,Debit,Credit\n03/04/2026,Payment A,100.00,\n03/14/2026,Payment B,200.00,\n"
+        #expect(CaseMoneyStatementParser.rows(monthFirst).map(\.date) == ["2026-03-04", "2026-03-14"])
+        let named = "Date,Description,Debit,Credit\n3 Apr 2026,Payment A,100.00,\n"
+        #expect(CaseMoneyStatementParser.rows(named).first?.date == "2026-04-03")
+        let ambiguous = "Date,Description,Debit,Credit\n03/04/2026,Payment A,100.00,\n05/06/2026,Payment B,200.00,\n"
+        let a = CaseMoneyStatementParser.rows(ambiguous)
+        #expect(a.allSatisfy { $0.date == nil } && a.first?.dateText == "03/04/2026", "kept as written: \(a.map(\.date))")
+        #expect(CaseMoneyStatementParser.rows("Date,Description,Debit,Credit\n2026-03-04,X,1.00,\n").first?.date == "2026-03-04")
+    }
 }
