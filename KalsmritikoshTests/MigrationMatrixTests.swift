@@ -239,6 +239,18 @@ struct MigrationMatrixTests {
         #expect(failures.isEmpty, "self-heal altered seeded rows: \(failures)")
     }
 
+    @Test("A ledger whose counter is past v114 but whose audit_chain lacks v114's columns (the owner's ledger, 2026-12-07) upgrades: the missing columns are added before v157 copies them")
+    func skippedColumnsRepairedBeforeRebuild() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: 156)
+        try await db.exec("ALTER TABLE audit_chain DROP COLUMN public_hash;")
+        try await db.exec("ALTER TABLE audit_chain DROP COLUMN public_prev;")
+        #expect(try await MigrationFixtureBuilder.columns(db, "audit_chain").isDisjoint(with: ["public_prev", "public_hash"]))
+        try await SchemaMigrations.migrate(db)
+        #expect(try await userVersion(db) == SchemaMigrations.latestVersion)
+        #expect(try await MigrationFixtureBuilder.columns(db, "audit_chain").isSuperset(of: ["public_prev", "public_hash"]))
+        try await assertLatestSchemaMarkers(db)
+    }
+
     // MARK: - Previous version (v66 → v67): additive nullable scope, nothing invented
 
     @Test("v66→v67 preserves an existing Claim + evidence/review/usage and adds NULL scope columns")

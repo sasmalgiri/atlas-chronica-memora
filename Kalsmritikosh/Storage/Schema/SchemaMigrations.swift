@@ -93,6 +93,9 @@ public enum SchemaMigrations {
             let pass = "kalsmritikosh_mig_pass"
             do {
                 try await database.exec("SAVEPOINT \(pass);")
+                if current > 0 {
+                    try await repairSkippedColumns(database, appliedThrough: current, neededBy: pending.map(\.1).joined(separator: "\n"))
+                }
                 for (version, sql) in pending {
                     try await applyOne(database, version: version, sql: sql, fault: fault)
                 }
@@ -166,6 +169,36 @@ public enum SchemaMigrations {
     /// missing that migration's tables. Re-running every IDEMPOTENT migration from v119 on is a
     /// no-op on a correct ledger and creates whatever is missing on a mis-stamped one. Nothing is
     /// altered or dropped. Non-idempotent migrations are not touched (they can't be re-run safely).
+    /// 2026-12-07 — a ledger whose counter says a migration ran while its columns are missing (the owner's own ledger:
+    /// counter past v114, `audit_chain` without v114's `public_prev`/`public_hash`, stamped by an earlier self-heal) failed
+    /// the next pass at v157 ("no such column: public_prev"). Before the pending migrations run, every `ADD COLUMN` of an
+    /// already-applied migration whose table exists but lacks the column is applied as that migration wrote it (new
+    /// columns are NULL for existing rows, as the migration itself leaves them) — only a column a pending migration uses,
+    /// inside the pass's savepoint. Nothing else is changed.
+    static func repairSkippedColumns(_ database: Database, appliedThrough current: Int, neededBy pendingSQL: String) async throws {
+        guard let re = try? NSRegularExpression(pattern: #"ALTER\s+TABLE\s+"?([A-Za-z_][A-Za-z0-9_]*)"?\s+ADD\s+COLUMN\s+([^;]+);"#,
+                                                options: [.caseInsensitive]) else { return }
+        for (version, sql) in all where version <= current {
+            let ns = sql as NSString
+            for m in re.matches(in: sql, range: NSRange(location: 0, length: ns.length)) {
+                let table = ns.substring(with: m.range(at: 1))
+                let definition = ns.substring(with: m.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !table.hasSuffix("__new"), !table.contains("__v"),
+                      let column = definition.split(whereSeparator: { $0 == " " || $0 == "\n" }).first.map({ String($0).trimmingCharacters(in: CharacterSet(charactersIn: "\"")) })
+                else { continue }
+                // Only a column a pending migration uses — never one a later migration removed on purpose.
+                guard pendingSQL.range(of: "\\b\(NSRegularExpression.escapedPattern(for: column))\\b", options: [.regularExpression, .caseInsensitive]) != nil,
+                      pendingSQL.range(of: table, options: .caseInsensitive) != nil else { continue }
+                let exists = try await database.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;", [.text(table)])
+                guard !exists.isEmpty else { continue }
+                let columns = try await database.query("PRAGMA table_info(\(table));", []).compactMap { $0.string(1) }
+                guard !columns.contains(where: { $0.caseInsensitiveCompare(column) == .orderedSame }) else { continue }
+                try await database.exec("ALTER TABLE \(table) ADD COLUMN \(definition);")
+                KalsmritikoshLog.storage.error("Schema repair: v\(version)'s column \(table).\(column, privacy: .public) was missing and has been added")
+            }
+        }
+    }
+
     static func repairIdempotentMigrations(_ database: Database) async throws {
         for (version, sql) in all where version >= 119 && isIdempotent(sql) {
             let sp = "kalsmritikosh_repair_v\(version)"
