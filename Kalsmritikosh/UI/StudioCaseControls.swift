@@ -10,6 +10,19 @@
 
 import SwiftUI
 
+/// Owner 2026-12-07 (persona walk) — a specialist screen opened from a case's "Your outputs" remembers that case: its next
+/// new draft fills from it (empty fields only, each with its source), and the case is listed first in "Fill from case".
+@MainActor
+enum StudioCaseLaunch {
+    private(set) static var caseID: UUID?
+    static func open(_ destination: Destination, from caseID: UUID) {
+        Self.caseID = caseID
+        SurfaceOpener.open(destination)
+    }
+    /// The launched case, once (a later draft is not filled again without the person choosing).
+    static func take() -> UUID? { defer { caseID = nil }; return caseID }
+}
+
 /// "Fill from case" — lists the open cases and fills the model's empty fields from one.
 struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
     @Binding var model: M
@@ -40,7 +53,14 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
         }
         .controlSize(.small)
         .disabled(filling)
-        .task { choices = await appState.studioCaseChoices() }
+        .task {
+            choices = await appState.studioCaseChoices()
+            // A new draft opened from a case's "Your outputs" fills from that case at once.
+            if (model.provenance?.isEmpty ?? true), let id = StudioCaseLaunch.take(), let c = choices.first(where: { $0.id == id }) {
+                choices = [c] + choices.filter { $0.id != id }
+                fill(c)
+            }
+        }
         .guidance(GuidanceTip("Fill from case",
                               what: "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry."))
     }

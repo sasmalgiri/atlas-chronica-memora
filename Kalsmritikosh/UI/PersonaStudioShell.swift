@@ -364,7 +364,15 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
         }
         .controlSize(.small)
         .disabled(filling)
-        .task { caseChoices = await appState.studioCaseChoices() }
+        .task {
+            caseChoices = await appState.studioCaseChoices()
+            // Owner 2026-12-07 — a new draft opened from a case's "Your outputs" fills from that case at once.
+            let fresh = ((m.wrappedValue as? any CaseBackedStudio)?.provenance?.isEmpty) ?? true
+            if fresh, let id = StudioCaseLaunch.take(), let c = caseChoices.first(where: { $0.id == id }) {
+                caseChoices = [c] + caseChoices.filter { $0.id != id }
+                fill(m, from: c)
+            }
+        }
         .guidance(GuidanceTip("Fill from case",
                               what: "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry."))
     }

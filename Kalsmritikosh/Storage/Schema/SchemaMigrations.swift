@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 226   // Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 227   // Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -859,7 +859,8 @@ public enum SchemaMigrations {
         (223, v223),  // Owner 2026-11-30: answer_checks — the second AI check (independent reading, AI decision) beside an answer.
         (224, v224),  // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
         (225, v225),  // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
-        (226, v226)   // Owner 2026-12-07: answer_feedback — "This answer is wrong", kept on this Mac, exportable by the person.
+        (226, v226),  // Owner 2026-12-07: answer_feedback — "This answer is wrong", kept on this Mac, exportable by the person.
+        (227, v227)   // Owner 2026-12-07: case_profiles.references_json — claim / policy / court numbers in the persona's labels.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12586,6 +12587,15 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v227 — owner decision 2026-12-07 (persona walk): a case's labelled reference numbers
+    //
+    // `case_profiles.references_json`: the reference numbers a profession files a case under, in its own labels (an SIU
+    // investigator's claim and policy numbers, date of loss and amount claimed; a lawyer's court number; a tenancy
+    // reference), as a JSON list of {label, value}. Existing profiles have none (NULL). Removed with the case's profile.
+    private static let v227: String = """
+    ALTER TABLE case_profiles ADD COLUMN references_json TEXT;
     """
 
     // MARK: - v226 — owner decision 2026-12-07 (love programme L5): "This answer is wrong"

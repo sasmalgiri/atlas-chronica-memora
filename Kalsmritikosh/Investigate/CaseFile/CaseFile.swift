@@ -94,6 +94,9 @@ public nonisolated struct CaseIntake: Sendable, Equatable {
     public var incidentDate: String?
     public var incidentLocation: String?
     public var peopleNamed: String?
+    /// Owner 2026-12-07 (persona walk) — the reference numbers a profession files a case under, in its own labels
+    /// (claim number, policy number, date of loss, amount claimed; court number; tenancy reference …), in order.
+    public var references: [CaseReference] = []
 
     public init(receivedAt: Date? = nil, channel: CaseIntakeChannel? = nil, anonymous: Bool = false, complainant: String? = nil,
                 complainantContact: String? = nil, allegationSummary: String? = nil, incidentDate: String? = nil,
@@ -104,10 +107,28 @@ public nonisolated struct CaseIntake: Sendable, Equatable {
     }
 
     /// The form as it is stored: identity removed when the intake is anonymous.
+    /// The references as stored (JSON), empty values dropped.
+    var referencesJSON: String? {
+        let kept = references.filter { !$0.value.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard !kept.isEmpty, let data = try? JSONEncoder().encode(kept) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+    static func references(fromJSON json: String?) -> [CaseReference] {
+        guard let data = json?.data(using: .utf8) else { return [] }
+        return (try? JSONDecoder().decode([CaseReference].self, from: data)) ?? []
+    }
+
     public var stored: CaseIntake {
         guard anonymous else { return self }
         var s = self; s.complainant = nil; s.complainantContact = nil; return s
     }
+}
+
+/// One labelled reference of a case ("Claim number" = "CL-4471").
+public nonisolated struct CaseReference: Sendable, Equatable, Hashable, Codable {
+    public var label: String
+    public var value: String
+    public init(label: String, value: String) { self.label = label; self.value = value }
 }
 
 public nonisolated struct CaseTriage: Sendable, Equatable {

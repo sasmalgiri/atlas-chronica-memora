@@ -269,6 +269,8 @@ struct NewCaseSheet: View {
     @State private var bringDocuments = true
     @State private var team = false
     @State private var intake = CaseIntake(receivedAt: Date(), channel: .email)
+    /// Owner 2026-12-07 — the persona's reference numbers (claim and policy numbers, court number …).
+    @State private var references: [String: String] = [:]
     @State private var showIntake = false
     @State private var error: String?
     @State private var working = false
@@ -329,6 +331,13 @@ struct NewCaseSheet: View {
                 }
                 if profession == nil {
                     // Someone sorting out their own matter has no "intake": who reported it, a channel, anonymity.
+                    if let labels = WorkProfile.persona()?.referenceLabels, !labels.isEmpty {
+                        Section("References") {
+                            ForEach(labels, id: \.self) { label in
+                                TextField(label + " (optional)", text: Binding(get: { references[label] ?? "" }, set: { references[label] = $0 }))
+                            }
+                        }
+                    }
                     if WorkProfile.persona() != .individual {
                         Section {
                             DisclosureGroup("How it came in and what was reported (optional)", isExpanded: $showIntake) { intakeFields }
@@ -408,7 +417,12 @@ struct NewCaseSheet: View {
                 _ = try await appState.investigationWorkspaceIntake?.includeWorkspaceSources(caseID: c.id, actor: actor, at: now)
             }
             var profile = try await svc.file.profile(caseID: c.id)
-            profile.intake = intake
+            var filed = intake
+            filed.references = (WorkProfile.persona()?.referenceLabels ?? []).compactMap { label in
+                let v = (references[label] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                return v.isEmpty ? nil : CaseReference(label: label, value: v)
+            }
+            profile.intake = filed
             profile.owner = actor
             try await svc.file.saveProfile(profile, actor: actor, at: now)
             if let t = CaseTemplate.template(id: templateID) {

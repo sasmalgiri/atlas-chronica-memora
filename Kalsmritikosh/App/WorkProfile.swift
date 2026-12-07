@@ -68,12 +68,15 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
     /// What they usually hand over at the end — each a real export of the case (Case ▸ Your outputs).
     public var outputs: [WorkOutput] {
         switch self {
-        case .investigator, .siu: return [.caseReport, .exhibitList, .custodyReport]
-        case .lawyer: return [.caseReport, .exhibitList, .privilegeLog]
-        case .forensicAccountant, .genealogist: return [.caseReport, .exhibitList]
-        case .compliance: return [.caseReport, .exhibitList, .caseLog]
-        case .journalist: return [.caseReport, .claimTable]
-        case .researcher, .individual: return [.caseReport]
+        case .investigator: return [.caseReport, .exhibitList, .custodyReport]
+        case .siu: return [.caseReport, .siuReferral, .exhibitList, .custodyReport]
+        case .lawyer: return [.caseReport, .exhibitList, .privilegeLog, .production]
+        case .forensicAccountant: return [.caseReport, .forensicEngagement, .exhibitList]
+        case .genealogist: return [.caseReport, .proofArgument, .exhibitList]
+        case .compliance: return [.caseReport, .hrReport, .exhibitList, .caseLog]
+        case .journalist: return [.caseReport, .claimTable, .factCheckMemo]
+        case .researcher: return [.caseReport, .researchReview]
+        case .individual: return [.caseReport, .disputeFile]
         case .contentCreator: return [.caseReport, .claimTable]
         }
     }
@@ -90,6 +93,18 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
         case .genealogist: return "Proof report"
         case .individual: return "My file"
         case .investigator: return "Case file report"
+        }
+    }
+
+    /// The reference numbers this profession files a case under (asked for in New case, printed in the report).
+    public var referenceLabels: [String] {
+        switch self {
+        case .siu: return ["Claim number", "Policy number", "Date of loss", "Amount claimed"]
+        case .lawyer: return ["Court or case number", "Client reference"]
+        case .forensicAccountant: return ["Engagement reference", "Period examined"]
+        case .individual: return ["Account, policy or tenancy reference", "Their reference"]
+        case .compliance: return ["Complaint reference"]
+        case .investigator, .journalist, .researcher, .genealogist, .contentCreator: return []
         }
     }
 
@@ -162,6 +177,8 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
 /// The case's exports a persona hands over (all existing exports of the case file).
 public nonisolated enum WorkOutput: String, CaseIterable, Sendable {
     case caseReport, exhibitList, custodyReport, caseLog, privilegeLog, claimTable
+    /// The specialist screens, opened with this case (their next new draft fills from it).
+    case siuReferral, hrReport, production, forensicEngagement, proofArgument, factCheckMemo, researchReview, disputeFile
     public func label(for persona: WorkPersona) -> String {
         switch self {
         case .caseReport: return persona.reportName + " (PDF)"
@@ -170,6 +187,14 @@ public nonisolated enum WorkOutput: String, CaseIterable, Sendable {
         case .caseLog: return "Case log"
         case .privilegeLog: return "Privilege log"
         case .claimTable: return "Claim table"
+        case .siuReferral: return "SIU referral"
+        case .hrReport: return "HR investigation report"
+        case .production: return "Production set (Bates numbers)"
+        case .forensicEngagement: return "Forensic engagement report"
+        case .proofArgument: return "Proof argument"
+        case .factCheckMemo: return "Fact-check memo"
+        case .researchReview: return "Research review"
+        case .disputeFile: return "Dispute file"
         }
     }
 }

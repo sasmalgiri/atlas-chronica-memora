@@ -2688,6 +2688,7 @@ struct CaseAutoFillPanel: View {
     @Environment(AppState.self) private var appState
     let model: CaseFileModel
     @State private var onNewDocuments = false
+    @State private var showingProduction = false
 
     var body: some View {
         let pending = model.autoFillItems.filter { !$0.isAccepted }
@@ -2750,6 +2751,15 @@ struct CaseAutoFillPanel: View {
             }
         }
         .accessibilityIdentifier("case.autoFill.panel")
+        .sheet(isPresented: $showingProduction) {
+            VStack(spacing: 0) {
+                HStack { Text("Production set").font(.headline); Spacer(); Button("Done") { showingProduction = false }.keyboardShortcut(.cancelAction) }
+                    .padding(12)
+                Divider()
+                LegalProductionView()
+            }
+            .frame(minWidth: 820, minHeight: 620)
+        }
         .task(id: model.caseID) { onNewDocuments = AppState.autoFillsOnNewDocuments(caseID: model.caseID) }
     }
 
@@ -2767,7 +2777,15 @@ struct CaseAutoFillPanel: View {
         case .caseLog:
             model.exportDocument(appState, kind: .caseLog, name: "Case log - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.actionLogCSV($0) }
         case .privilegeLog:
-            SurfaceOpener.open(.privilegeStudio)
+            StudioCaseLaunch.open(.privilegeStudio, from: model.caseID)
+        case .siuReferral: StudioCaseLaunch.open(.siuStudio, from: model.caseID)
+        case .hrReport: StudioCaseLaunch.open(.hrStudio, from: model.caseID)
+        case .forensicEngagement: StudioCaseLaunch.open(.faStudio, from: model.caseID)
+        case .proofArgument: StudioCaseLaunch.open(.gnStudio, from: model.caseID)
+        case .factCheckMemo: StudioCaseLaunch.open(.jnStudio, from: model.caseID)
+        case .researchReview: StudioCaseLaunch.open(.rsStudio, from: model.caseID)
+        case .disputeFile: StudioCaseLaunch.open(.dsStudio, from: model.caseID)
+        case .production: showingProduction = true
         case .claimTable:
             let lang = PersonaLanguage.for(persona)
             model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.claimTableCSV($0, lang: lang) }

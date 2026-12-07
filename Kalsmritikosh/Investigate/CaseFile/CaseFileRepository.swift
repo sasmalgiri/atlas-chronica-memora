@@ -1345,22 +1345,25 @@ public actor CaseFileRepository {
         SELECT case_id, kind, stage, severity, risk_note, triage_decision, triage_reason, triage_by, triage_at,
                owner, team_json, reviewer, received_at, channel, anonymous, complainant, complainant_contact,
                allegation_summary, incident_date, incident_location, people_named,
-               plan_method, plan_evidence, plan_interviews, plan_notes, retention_policy, retain_until, archived_at, updated_at
+               plan_method, plan_evidence, plan_interviews, plan_notes, retention_policy, retain_until, archived_at, updated_at,
+               references_json
         FROM case_profiles
         """
 
     private nonisolated static func decodeProfile(_ r: SQLRow) -> CaseProfile? {
         guard let id = r.uuid(0), let stage = r.string(2).flatMap(CaseStage.init(rawValue:)), let up = r.date(28) else { return nil }
         let team = (r.string(10)?.data(using: .utf8)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+        var intake = CaseIntake(receivedAt: r.date(12), channel: r.string(13).flatMap(CaseIntakeChannel.init(rawValue:)),
+                                anonymous: (r.int(14) ?? 0) != 0, complainant: r.string(15), complainantContact: r.string(16),
+                                allegationSummary: r.string(17), incidentDate: r.string(18), incidentLocation: r.string(19), peopleNamed: r.string(20))
+        intake.references = CaseIntake.references(fromJSON: r.string(29))
         return CaseProfile(
             caseID: id, kind: r.string(1), stage: stage,
             triage: CaseTriage(severity: r.string(3).flatMap(CaseSeverity.init(rawValue:)), riskNote: r.string(4),
                                decision: r.string(5).flatMap(CaseTriageDecision.init(rawValue:)), reason: r.string(6),
                                decidedBy: r.string(7), decidedAt: r.date(8)),
             owner: r.string(9), team: team, reviewer: r.string(11),
-            intake: CaseIntake(receivedAt: r.date(12), channel: r.string(13).flatMap(CaseIntakeChannel.init(rawValue:)),
-                               anonymous: (r.int(14) ?? 0) != 0, complainant: r.string(15), complainantContact: r.string(16),
-                               allegationSummary: r.string(17), incidentDate: r.string(18), incidentLocation: r.string(19), peopleNamed: r.string(20)),
+            intake: intake,
             plan: CasePlan(method: r.string(21), evidenceToCollect: r.string(22), interviewsToHold: r.string(23), notes: r.string(24)),
             retentionPolicy: r.string(25), retainUntil: r.date(26), archivedAt: r.date(27), updatedAt: up)
     }
@@ -1372,8 +1375,9 @@ public actor CaseFileRepository {
             INSERT INTO case_profiles (case_id, kind, stage, severity, risk_note, triage_decision, triage_reason, triage_by, triage_at,
                 owner, team_json, reviewer, received_at, channel, anonymous, complainant, complainant_contact,
                 allegation_summary, incident_date, incident_location, people_named,
-                plan_method, plan_evidence, plan_interviews, plan_notes, retention_policy, retain_until, archived_at, updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                plan_method, plan_evidence, plan_interviews, plan_notes, retention_policy, retain_until, archived_at, updated_at,
+                references_json)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT (case_id) DO UPDATE SET kind = excluded.kind, stage = excluded.stage, severity = excluded.severity,
                 risk_note = excluded.risk_note, triage_decision = excluded.triage_decision, triage_reason = excluded.triage_reason,
                 triage_by = excluded.triage_by, triage_at = excluded.triage_at, owner = excluded.owner, team_json = excluded.team_json,
@@ -1383,7 +1387,7 @@ public actor CaseFileRepository {
                 incident_location = excluded.incident_location, people_named = excluded.people_named,
                 plan_method = excluded.plan_method, plan_evidence = excluded.plan_evidence, plan_interviews = excluded.plan_interviews,
                 plan_notes = excluded.plan_notes, retention_policy = excluded.retention_policy, retain_until = excluded.retain_until,
-                archived_at = excluded.archived_at, updated_at = excluded.updated_at;
+                archived_at = excluded.archived_at, updated_at = excluded.updated_at, references_json = excluded.references_json;
             """, [.uuid(p.caseID), .optionalText(p.kind), .text(p.stage.rawValue), .optionalText(p.triage.severity?.rawValue),
                   .optionalText(p.triage.riskNote), .optionalText(p.triage.decision?.rawValue), .optionalText(p.triage.reason),
                   .optionalText(p.triage.decidedBy), .optionalDate(p.triage.decidedAt), .optionalText(p.owner), .text(team),
@@ -1392,7 +1396,7 @@ public actor CaseFileRepository {
                   .optionalText(i.incidentDate), .optionalText(i.incidentLocation), .optionalText(i.peopleNamed),
                   .optionalText(p.plan.method), .optionalText(p.plan.evidenceToCollect), .optionalText(p.plan.interviewsToHold),
                   .optionalText(p.plan.notes), .optionalText(p.retentionPolicy), .optionalDate(p.retainUntil), .optionalDate(p.archivedAt),
-                  .date(p.updatedAt)])
+                  .date(p.updatedAt), .optionalText(i.referencesJSON)])
     }
 
     private static let interviewColumns = """

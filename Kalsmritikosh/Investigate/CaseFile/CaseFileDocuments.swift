@@ -332,6 +332,10 @@ public nonisolated enum CaseFileDocuments {
         } else if let a = i.allegationSummary {
             o += "## What happened\n- \(a)\n"
         }
+        if !i.references.isEmpty {
+            if lang.broughtBy == nil && i.allegationSummary == nil { o += "## References\n" }
+            for r in i.references { o += "- \(r.label): \(r.value)\n" }
+        }
         if let x = i.incidentDate { o += "- When: \(x)\n" }
         if let x = i.incidentLocation { o += "- Where: \(x)\n" }
         if let x = i.peopleNamed { o += "- People named: \(x)\n" }

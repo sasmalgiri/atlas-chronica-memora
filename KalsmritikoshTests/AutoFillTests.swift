@@ -264,7 +264,25 @@ struct WorkProfileTests {
             #expect(p.autoFillNumbersExhibits == p.outputs.contains(.exhibitList))
             #expect(p.autoFillChecksPrivilege == (p == .lawyer))
         }
-        #expect(WorkPersona.journalist.outputs == [.caseReport, .claimTable])
+        #expect(WorkPersona.journalist.outputs == [.caseReport, .claimTable, .factCheckMemo])
         #expect(!CaseMapTool.everyday(for: .journalist).contains(.enrichment), "a sanctions-list check is not a journalist's everyday tool")
+    }
+
+    @Test("References: an SIU claim's numbers are saved with the case profile (v227), read back in order, printed in the report; specialist screens are each persona's outputs")
+    func caseReferences() async throws {
+        let f = try await CaseFileTests.fixture(title: "Claim 4471 — vehicle theft")
+        var profile = try await f.svc.file.profile(caseID: f.caseID)
+        profile.intake.references = [CaseReference(label: "Claim number", value: "CL-4471"), CaseReference(label: "Policy number", value: "PX-88"),
+                                     CaseReference(label: "Amount claimed", value: "USD 18,500")]
+        try await f.svc.file.saveProfile(profile, actor: "Ada")
+        let back = try await f.svc.file.profile(caseID: f.caseID)
+        #expect(back.intake.references.map(\.value) == ["CL-4471", "PX-88", "USD 18,500"])
+        let snap = try #require(try await f.svc.snapshot(caseID: f.caseID, custody: []))
+        let report = CaseFileDocuments.caseFileReport(snap, by: "Ada", persona: .siu)
+        #expect(report.contains("- Claim number: CL-4471") && report.contains("- Amount claimed: USD 18,500") && report.contains("**Claim file report**"))
+        #expect(WorkPersona.siu.referenceLabels.first == "Claim number" && WorkPersona.journalist.referenceLabels.isEmpty)
+        #expect(WorkPersona.siu.outputs.contains(.siuReferral) && WorkPersona.compliance.outputs.contains(.hrReport)
+                && WorkPersona.lawyer.outputs.contains(.production) && WorkPersona.genealogist.outputs.contains(.proofArgument)
+                && WorkPersona.individual.outputs.contains(.disputeFile))
     }
 }
