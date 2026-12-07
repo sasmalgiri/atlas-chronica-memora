@@ -328,6 +328,9 @@ struct MoreToolsView: View {
     /// every one stays one click away here and in the ⌘K palette.
     @AppStorage(MoreToolsView.showAllKey, store: AppDefaults.store) private var showAll = false
     static let showAllKey = "kalsmritikosh.moreTools.showAll"
+    /// Persona walk 2026-12-07: the screens this profession opens most come first, in its own words.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
 
     /// Screens most investigations never need, or that repeat a view the case already has (the case's own timeline,
     /// people, review and work); listed under "Show all tools".
@@ -358,9 +361,10 @@ struct MoreToolsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Everything else").font(.title2.bold())
-                    Text("Every specialist screen. None is needed for an ordinary case: start and resume in Cases, add and review documents in Evidence, search or ask in Search, find saved work in Outputs. Each screen here is also in the ⌘K palette.")
+                    Text("Every specialist screen. None is needed for an ordinary \(words.caseWord): start and resume in \(words.casesTitle), add and review documents in Evidence, search or ask in Search, find saved work in Outputs. Each screen here is also in the ⌘K palette.")
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
+                everyday
                 ForEach(groups, id: \.group) { entry in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(entry.group.rawValue).font(.headline)
@@ -381,16 +385,35 @@ struct MoreToolsView: View {
         .accessibilityIdentifier("nav.moreTools")
     }
 
-    private func row(_ dest: Destination) -> some View {
-        Button { onNavigate(dest) } label: {
+    private var persona: WorkPersona { _ = personaRaw; return PersonaEveryday.resolve(personaOverride) }
+    private var words: ShellWords { ShellWords.for(persona) }
+
+    /// The screens this profession opens most, named the way it names them; each is also in the full list below.
+    private var everyday: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Your everyday tools").font(.headline)
+            Text("The screens your work uses most, named the way you would name them. Each is also in the full list below under its own name.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
+                ForEach(PersonaEveryday.dailyTools(persona), id: \.self) { tool in
+                    row(tool.destination, name: tool.name, what: tool.what, id: "nav.moreTools.everyday.\(tool.destination.rawValue)")
+                }
+            }
+        }
+        .accessibilityIdentifier("nav.moreTools.everyday")
+    }
+
+    private func row(_ dest: Destination, name: String? = nil, what: String? = nil, id: String? = nil) -> some View {
+        let title = name ?? dest.title, blurb = what ?? dest.blurb
+        return Button { onNavigate(dest) } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: dest.icon).foregroundStyle(Theme.brand).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
-                        Text(dest.title).font(.callout.weight(.medium))
+                        Text(title).font(.callout.weight(.medium))
                         if let hint = dest.shortcutHint { Text(hint).font(.caption2.monospaced()).foregroundStyle(.tertiary) }
                     }
-                    Text(dest.blurb).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                    Text(blurb).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -401,8 +424,8 @@ struct MoreToolsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("\(dest.title) — \(dest.blurb)")
-        .accessibilityIdentifier("nav.moreTools.\(dest.rawValue)")
+        .help(name == nil ? "\(dest.title) — \(dest.blurb)" : "\(title) — opens \(dest.title). \(blurb)")
+        .accessibilityIdentifier(id ?? "nav.moreTools.\(dest.rawValue)")
     }
 }
 

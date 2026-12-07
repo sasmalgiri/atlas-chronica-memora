@@ -17,6 +17,9 @@ import AppKit
 
 public struct SettingsView: View {
     @Environment(AppState.self) private var appState
+    /// Persona walk 2026-12-07 — the lead line names the person's own kind of case.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var settingsPersonaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
     @State private var providerIDs: [String] = []
     @State private var manifests: [ModelManifest] = []
     @State private var pins: [ModelCapability: String] = [:]
@@ -148,7 +151,9 @@ public struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Settings").font(Theme.display(28, .bold))
-                    Text("Investigations Made Easy runs itself — it picks the best on-device model for your Mac automatically. Set your privacy and background preferences here; everything technical is under Advanced.")
+                    // Persona walk 2026-12-07: what is set here in plain words (the old line named an on-device model the
+                    // release does not offer, AI-42).
+                    Text(PersonaEveryday.settingsLead(personaOverride ?? { _ = settingsPersonaRaw; return PersonaEveryday.resolve() }()))
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     // Usability evaluation 2026-11-02 (M4): a red developer self-check at the top of Settings

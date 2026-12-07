@@ -83,7 +83,8 @@ import Testing
                 #expect(r.notes.contains { $0.contains("“\(job.title)”") && $0.contains("Show all jobs") }, "\(r.id) hides \(job.title) without saying so")
             }
             #expect(r.notes.contains { $0.hasPrefix("Professional limits:") }, "\(r.id)")
-            #expect(r.steps.first?.contains("New case…") == true && r.steps.last?.contains("Case file report…") == true, "\(r.id)")
+            // Persona walk 2026-12-07: the first step names the profession's own New label ("New matter…"), as Professional Jobs shows it.
+            #expect(r.steps.first?.contains(ShellWords.for(WorkPersona(applicationID: persona)).newLabel) == true && r.steps.last?.contains("Case file report…") == true, "\(r.id)")
         }
         #expect(!recipes.contains { $0.persona == "Content Creator" })
     }

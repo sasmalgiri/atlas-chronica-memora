@@ -395,7 +395,9 @@ public final class PersonaJobsModel {
             // comes back; failing that, D1 — the persona onboarding chose for the first case.
             // (The unit-test host shares one defaults domain across suites, so it never restores.)
             let last = TestHost.isActive ? nil : UserDefaults.standard.string(forKey: Self.lastPersonaKey)
-            let chosen = UserDefaults.standard.string(forKey: AppState.investigationPersonaKey)
+            // Persona walk 2026-12-07 — then the persona chosen in Your work (read from AppDefaults.store, the test host's own).
+            let chosen = WorkProfile.persona(AppDefaults.store)?.applicationID.rawValue
+                ?? UserDefaults.standard.string(forKey: AppState.investigationPersonaKey)
             selectedPersona = personas.first { $0.id.rawValue == last }?.id
                 ?? personas.first { $0.id.rawValue == chosen }?.id ?? personas.first?.id
         }
@@ -580,6 +582,9 @@ public struct PersonaJobsView: View {
     @AppStorage("kalsmritikosh.jobs.showAll") private var showAllJobs = false
     /// Ease fixes B — the "New case…" sheet.
     @State private var showNewCase = false
+    /// Persona walk 2026-12-07 — the full list of professions, opened from "Other professions…".
+    @State private var showOtherProfessions = false
+    @Environment(\.personaOverride) private var personaOverride
     @FocusState private var jobSearchFocused: Bool
 
     public init() {}
@@ -637,6 +642,8 @@ public struct PersonaJobsView: View {
                                  results: appState.database.map { JobResultRepository(database: $0) },
                                  intake: appState.investigationWorkspaceIntake,
                                  caseFiles: appState.caseFiles, custody: appState.investigationCustody)
+        // An off-screen render or preview speaks for its own persona (personaOverride), never the shared preference.
+        if let o = personaOverride { m.selectedPersona = o.applicationID }
         await m.load()
         model = m
     }
@@ -731,7 +738,31 @@ public struct PersonaJobsView: View {
         }
     }
 
+    /// Persona walk 2026-12-07: the profession chosen in Your work comes first, on one row; the other professions stay
+    /// one click away ("Other professions…") and are listed in full when another one is picked here.
+    @ViewBuilder
     private func personaPicker(_ model: PersonaJobsModel) -> some View {
+        let mine = personaOverride ?? WorkProfile.persona(AppDefaults.store)
+        if !showOtherProfessions, let mine, let p = model.personas.first(where: { $0.id == mine.applicationID }), model.selectedPersona == p.id {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Your profession").font(.headline)
+                    Text(p.label).font(.callout.weight(.semibold)).foregroundStyle(Theme.brand)
+                    Spacer()
+                    Button("Other professions…") { showOtherProfessions = true }
+                        .controlSize(.small)
+                        .help("Lists every profession's jobs. Your choice in Settings ▸ Your work does not change.")
+                        .accessibilityIdentifier("jobs.otherProfessions")
+                }
+                Text(PersonaEveryday.jobsLead(mine)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityIdentifier("jobs.yourProfession")
+        } else {
+            professionGrid(model)
+        }
+    }
+
+    private func professionGrid(_ model: PersonaJobsModel) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Choose a professional focus").font(.headline)
             // A wrapping grid: in a sideways scroller most professions started out of view with no sign they
@@ -781,6 +812,9 @@ public struct PersonaJobsView: View {
     @ViewBuilder
     private func matterBar(_ model: PersonaJobsModel) -> some View {
         @Bindable var model = model
+        // Persona walk 2026-12-07 — the selected profession's own word for a case ("New matter…"); the sheet is the same.
+        let persona = model.selectedPersona.flatMap(WorkPersona.init(applicationID:))
+        let words = ShellWords.for(persona)
         if let title = model.activeMatterTitle, model.activeCaseID != nil {
             let summary = model.progressSummary
             VStack(alignment: .leading, spacing: 8) {
@@ -811,9 +845,9 @@ public struct PersonaJobsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     stepBadge(1, done: false, active: true)
-                    Text("Start here — open a case").font(.headline)
+                    Text(words.caseWord == "case" ? "Start here — open a case" : "Start here — open \(PersonaEveryday.oneCase(persona ?? .investigator))").font(.headline)
                 }
-                Text("A case (or matter) is what every job runs against: a case, a story, a research question or a personal topic. Press “New case…”, type its question or title, and pick the workspace holding its documents.")
+                Text("Every job runs against \(PersonaEveryday.oneCase(persona ?? .investigator)). Press “\(words.newLabel)”, type its question or title, and pick the workspace holding its documents.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // JOB-RESUME — matters are durable; come back to them any time.
@@ -846,7 +880,7 @@ public struct PersonaJobsView: View {
                         .foregroundStyle(.secondary)
                 }
                 // Ease fixes B — the one way to start a case: "New case…" (the same sheet as Cases and the File menu).
-                Button { showNewCase = true } label: { Label("New case…", systemImage: "plus") }
+                Button { showNewCase = true } label: { Label(words.newLabel, systemImage: "plus") }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.brand)
                     .disabled(model.busy || model.intakeJob == nil)

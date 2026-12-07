@@ -10,7 +10,7 @@
 
 import Foundation
 
-public struct ShellWords: Equatable {
+public nonisolated struct ShellWords: Sendable, Equatable {
     /// The persona's word for one case ("matter", "story", "research case").
     public let caseWord: String
     /// The list's name in the sidebar and its heading ("Matters", "My files").

@@ -91,6 +91,9 @@ public struct AskView: View {
     /// Navigation merge (scope §3) — Ask inside the open case: questions are answered only from that case's
     /// documents (InvestigationAnswerService, the same path as a case's Ask job). nil: the whole library.
     let caseScope: AskCaseScope?
+    /// Persona walk 2026-12-07 — the composer's example question follows the profession (presentation only).
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
 
     public init(caseScope: AskCaseScope? = nil) { self.caseScope = caseScope }
 
@@ -386,11 +389,20 @@ public struct AskView: View {
 
     private var isBlank: Bool { question.trimmingCharacters(in: .whitespaces).isEmpty }
 
+    /// The composer's hint: one of this profession's own questions ("Ask about this matter — for example: …").
+    private var composerHint: String {
+        _ = personaRaw
+        let persona = personaOverride ?? caseScope.flatMap { WorkProfile.persona(forCase: $0.caseID, AppDefaults.store) } ?? PersonaEveryday.resolve()
+        return PersonaEveryday.askPrompt(persona, inCase: caseScope != nil)
+    }
+
     /// Modern assistant-style composer: a rounded, width-capped bar that grows with the text (1–6 lines),
     /// secondary glyph actions, and a filled circular send. Enter sends; Shift+Enter inserts a newline.
     private var input: some View {
         HStack(alignment: .bottom, spacing: 6) {
-            TextField("Message Investigations Made Easy…", text: $question, axis: .vertical)
+            // Persona walk 2026-12-07: the hint is one of the profession's own questions. Still no suggestion grid (P8.3):
+            // nothing is asked until the person types.
+            TextField(composerHint, text: $question, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(.body)
                 .lineLimit(1...6)

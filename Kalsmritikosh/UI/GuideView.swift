@@ -17,9 +17,37 @@ public struct GuideView: View {
     @State private var expanded: Set<String> = ["get-started"]
     @State private var highlighted: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
 
     public init(onNavigate: @escaping (Destination) -> Void) {
         self.onNavigate = onNavigate
+    }
+
+    private var persona: WorkPersona { _ = personaRaw; return PersonaEveryday.resolve(personaOverride) }
+
+    /// Persona walk 2026-12-07 — a working day for this profession, naming the screens, with its recipe one click away.
+    private var workingDay: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionTitle("Your working day — \(persona.title)", "sun.max")
+            Text(PersonaEveryday.workingDay(persona))
+                .font(.callout).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                if let id = PersonaEveryday.recipeID(persona) {
+                    Button { expanded.insert(id); highlighted = id; HelpNavigation.shared.pendingTopic = id } label: {
+                        Label("Open your recipe", systemImage: "list.number")
+                    }
+                    .accessibilityIdentifier("help.openRecipe")
+                }
+                Button { onNavigate(.settings) } label: { Label("Change your work in Settings", systemImage: "person.crop.rectangle") }
+                    .help("Settings ▸ Your work: the profession and the kind of case. Help, examples and tool names follow it; what the app finds does not change.")
+            }
+            .controlSize(.small)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface(cornerRadius: 14)
+        .accessibilityIdentifier("help.workingDay")
     }
 
     private var results: [HelpTopic] { HelpRegistry.search(query) }
@@ -33,8 +61,11 @@ public struct GuideView: View {
                     if searching {
                         searchResults
                     } else {
+                        workingDay
                         ForEach(HelpKind.allCases, id: \.self) { kind in
-                            let topics = HelpRegistry.topics(of: kind)
+                            // Persona walk 2026-12-07: the person's own recipe first; every other one follows.
+                            let topics = kind == .persona ? PersonaEveryday.recipesFirst(HelpRegistry.topics(of: kind), persona: persona)
+                                                          : HelpRegistry.topics(of: kind)
                             if !topics.isEmpty { section(kind: kind, topics: topics) }
                         }
                         caseTemplates

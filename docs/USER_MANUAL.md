@@ -32,13 +32,13 @@ Screen: **Professional Jobs**.
 
 ### Where things are: Cases, Evidence, Search and Outputs
 
-Four areas hold an ordinary case from intake to report; Settings and Help sit under them, and every specialist screen is in More tools and the ⌘K palette. Nothing was taken away — a screen you used before opens in its new place.
+Four areas hold an ordinary case from intake to report; Settings and Help sit under them, and every specialist screen is under Everything else and in the ⌘K palette. Nothing was taken away — a screen you used before opens in its new place.
 
-1. Cases (⌘1): start a case with “New case”, or open one to resume it. A case open here is the active case for Evidence, Search and Outputs. Projects that group several cases, and the caseload triage, are under “Projects”.
-2. Evidence (⌘2): add and review documents — Sources, Library, Completeness and Processing, with the import queue. The line at the top says whether a case is open and how many of its documents are in scope or excluded; excluded documents stay excluded.
+1. Cases (⌘1): start a case with “New case” (your own word — “New matter” for a lawyer), or open one to resume it. A case open here is the active case for Evidence, Search and Outputs. Projects that group several cases, and the caseload triage, are under “Projects”.
+2. Evidence (⌘2): add and review documents — Sources, Subjects, Reading quality and Reading progress, with the import queue. The line at the top says whether a case is open and how many of its documents are in scope or excluded; excluded documents stay excluded.
 3. Search (⌘3): “Find words” or “Ask a question”. With a case open both look only in that case (“This case”); choose “Whole library” to look everywhere. Nothing widens by itself. ⌘5 opens “Ask a question” directly.
 4. Outputs (⌘4): saved answers, saved questions, the Notebook and work products, and “Export timeline, people or documents…”. A case's own report is in its file ▸ Log & exports.
-5. More tools (⌘6): timelines, dossiers, connections, findings, comparisons, Professional Jobs, Work Center, the registers and studios, audit and receipts, and archive analysis. ⌘7 opens the Timeline, ⌘8 Processing, ⌘9 Settings.
+5. Everything else (⌘6): timelines, dossiers, connections, findings, comparisons, Professional Jobs, Work Center, the registers and studios, audit and receipts, and archive analysis. ⌘7 opens the Timeline, ⌘8 Reading progress, ⌘9 Settings.
 
 Screens you knew by their old names keep them in the ⌘K palette (for example “Sources”, “Library”, “Answers”, “Ask”), and a saved Back/Forward history or a link opens the same screen inside its area.
 
@@ -46,9 +46,9 @@ A screen whose optional tool is switched off still opens, says that it is off an
 
 In an open case, “Cases” (⌥⌘[) goes back to the list of cases; ⌘[ and ⌘] stay Back and Forward through the places you visited.
 
-Keyboard shortcuts before this change: ⌘1 Ask, ⌘2 Search, ⌘3 Timeline, ⌘4 Insights, ⌘5 Knowledge, ⌘6 Sources, ⌘7 Convert, ⌘8 Live, ⌘9 Settings. Insights, Knowledge and Convert are now in More tools and the palette.
+Keyboard shortcuts before this change: ⌘1 Ask, ⌘2 Search, ⌘3 Timeline, ⌘4 Insights, ⌘5 Knowledge, ⌘6 Sources, ⌘7 Convert, ⌘8 Live, ⌘9 Settings. Insights, Knowledge and Convert are now under Everything else and in the palette.
 
-Screen: **More tools**.
+Screen: **Everything else**.
 
 ### A file could not be read, a scan has no text, or a recording was not transcribed
 
@@ -163,7 +163,7 @@ Screen: **Cases**.
 The case file keeps your place, shows what is waiting for you, lets you decide each contradiction where it is shown, and tracks what you asked custodians for until you decide it is complete.
 
 1. Cases ▸ open a case. Its Overview starts with “This case at a glance”: the question the investigation is to answer, what limits what the app could read (documents not allowed for the AI, references that no longer resolve, a check not yet run), how many contradictions and result rows wait for a decision, the open evidence requests with their missing items, and the next step. Choose a count or a next step to go where it is done: the contradictions count goes to the contradiction list, the job-result count opens Professional Jobs, the evidence-request count opens the Evidence tab. The case reopens on the tab, item, filter and search you left, after a restart too; “Return to the last source” opens the passage you last opened.
-2. Overview ▸ Contradictions: “Find contradictions” runs the rules on this Mac; with your AI set up it then shows “Look for conflicts with AI…” (what would be sent and the estimate — nothing is sent until “Run the look”), with AI off it says so and the rules alone run. Choose an item in the list; its passages, each with “Open source”, are shown beside it. Choose a reason when needed and “Confirm”, “Dismiss” or “Defer”. Dismissing needs a reason (different event, different person, changed estimate, transcription error, not enough context, or other with a note). Keys (also in the Case Review menu, and while you type a note): ⌥⌘↓ and ⌥⌘↑ move through the list; ⌥⌘Y confirms, ⌥⌘N dismisses, ⌥⌘L defers.
+2. Overview ▸ Contradictions: “Find contradictions” runs the rules on this Mac; with your AI set up it then shows “Look for conflicts with AI…” (what would be sent and the estimate — nothing is sent until “Run the look”), with AI off it says so and the rules alone run. Choose an item in the list; its passages, each with “Open source”, are shown beside it. Choose a reason when needed and “Confirm”, “Dismiss” or “Defer”. Dismissing needs a reason (different event, different person, changed estimate, transcription error, not enough context, or other with a note). Keys (also in the Contradictions menu, and while you type a note): ⌥⌘↓ and ⌥⌘↑ move through the list; ⌥⌘Y confirms, ⌥⌘N dismisses, ⌥⌘L defers.
 3. A decision is kept with the version of every document it rests on. Running the check again over the same documents keeps it; when one of the documents is revised the item comes back as “Reopened because … changed”, and the earlier decisions stay in its decision history. A dismissal changes neither document.
 4. What the rules compare, with AI off: amounts paid to a named person and losses in any currency the documents write (₹, Rs, INR, lakh and crore, €, £, $ and others) — only the same currency, never an amount that cannot be read without guessing; how many payments, or what total, a document says were made to someone against the case's money records (a witness's “one payment” against two recorded debits is raised, with both sides); dates of proceeding steps; ages; counts of victims and charges; who did an act; what recorded it; prison terms. They do not compare meaning in other words, places, descriptions of events, or amounts in different currencies. The screen says this beside “Find contradictions”; finding nothing does not show that the documents agree.
 5. A confirmed contradiction can be carried with “Add to chronology” or “Include in report”: every side's passage travels as a citation (both of a pair, all three or more of a larger conflict) with the decision it came from; nothing is retyped.
@@ -886,13 +886,15 @@ Who did what, when — with custody of every source. Intake, triage, plan, inter
 14. Run “Closure & reopen”: Close or reopen the case by an explicit human decision.
 15. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the case in Cases, add the new interview notes and documents (“Add documents…”), search for a name or exact words (“Everything that names Vikram Rao”), ask “Who approved the change to the delivery date?”, put what holds up into the chronology and the allegations, then export the case file report.
+
 Work products: Investigation Plan; Subject Dossier; Identity Resolution Decision log; Source Reliability Schedule; Contradiction Schedule; Missing-Evidence Register; Evidence/Custody Manifest.
 
 Your decisions (the app waits for them): Confirm scope; Confirm subject identity; Confirm/reject merge; Confirm reliability rating; Confirm/dismiss; Confirm custody entries.
 
 Professional limits: The app records the investigation; it does not decide guilt, intent or disciplinary outcome. An uncorroborated statement stays uncorroborated however often it is repeated. Decide case merits Assert guilt Auto-merge without review Auto-rate as fact Average conflicting accounts Break custody silently
 
-Not in this profession's list (tick “Show all jobs” to list them): “DataLab” (data preparation work (Data Lab); also in More tools), “Causal analysis” (quality-management root-cause work), “CAPA register” (quality-management corrective-action work (CAPA)), “Effectiveness review” (quality-management follow-up of corrective actions (CAPA)).
+Not in this profession's list (tick “Show all jobs” to list them): “DataLab” (data preparation work (Data Lab); also in Everything else), “Causal analysis” (quality-management root-cause work), “CAPA register” (quality-management corrective-action work (CAPA)), “Effectiveness review” (quality-management follow-up of corrective actions (CAPA)).
 
 Job descriptions and limits come from the job documentation of the 12 jobs this profession ships with; a job without documentation is listed from its card only.
 
@@ -902,7 +904,7 @@ Screen: **Professional Jobs**.
 
 Fact-finding, chronology, review coding, privilege log and production — every event linked to its source, every conflict preserved.
 
-1. Open Professional Jobs and choose “Lawyer / Professional Reviewer”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Lawyer / Professional Reviewer”; press “New matter…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Matter intake”: Open the matter and set its authorized, privilege-sensitive scope. Needs: Matter facts; scope; sources.
 4. Run “Parties & issues”: Identify parties and issues linked to canonical objects. Needs: Parties; issues.
@@ -927,6 +929,8 @@ Fact-finding, chronology, review coding, privilege log and production — every 
 23. Run “Remediation effectiveness”: Verify a completed remediation actually resolved the issue. Needs: Closed remediation.
 24. Run “Matter closure & reopen”: Close the matter (sealed); reopen preserves full history. Needs: Matter; open items.
 25. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
+
+A working day: open the matter, add the new disclosure, search the exhibits (“Which exhibits mention the notice?”), ask “When was the notice of termination served, and by whom?”, mark privilege as you review, build the chronology from the pages, then export the matter report, the exhibit list or the privilege log.
 
 Work products: Matter profile; Issue register; Chronology / statement of facts; Fact-evidence matrix; Witness summaries; impeachment pack; Coding log; Privilege log; Obligations schedule; Damages ledger; Deadline calendar; Deposition outline; Exhibit list; binder; Production set; receipt; Redaction validation record; Cited answer; Method run record; Identity decision log; Reliability record; Causal chain record; Remediation record; Effectiveness record; Closure record.
 
@@ -963,6 +967,8 @@ A workplace complaint handled by a fair, documented process: scope, interviews, 
 19. Run “Endorsement & disclosure review (FTC)”: Check posts, ads and sponsored material for undisclosed material connections — sponsorships, affiliate links, gifts, AI-generated content — against the FTC Endorsement Guides; every finding cited to the material.
 20. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the case, add the complaint and the interview notes, search the messages (“The complaint and every reply to it”), ask “What did the complainant report, and when?”, record findings against each allegation and the corrective actions, then export the investigation report.
+
 Professional limits: Findings are about the evidence, not about a person’s character; no disciplinary decision is made by the app. A policy breach is recorded only where the policy text and the evidence are both cited.
 
 Job descriptions and limits come from the job documentation of the 17 jobs this profession ships with; a job without documentation is listed from its card only.
@@ -973,7 +979,7 @@ Screen: **Professional Jobs**.
 
 Funds tracing, net worth, duplicate and refund analysis — the schedule behind every figure, with the rows it rests on.
 
-1. Open Professional Jobs and choose “Forensic Accountant”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Forensic Accountant”; press “New engagement…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Engagement intake”: Open the engagement and set the authorized records scope.
 4. Run “Ask the records”: Ask a question over the engagement's records — every answer cited.
@@ -993,6 +999,8 @@ Funds tracing, net worth, duplicate and refund analysis — the schedule behind 
 18. Run “Close the engagement”: Close or reopen the engagement by an explicit human decision.
 19. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the engagement, import the new statements, search for a counterparty or amount (“Payments to Kestrel over 10,000”), ask “Was invoice INV-2041 paid twice?”, trace the money and record each finding with its schedule, then export the engagement report.
+
 Professional limits: A matching amount is a candidate, not a finding; the app never labels a transaction fraudulent. Amounts are not converted between currencies; balances follow only the rows you include.
 
 Job descriptions and limits come from the job documentation of the 16 jobs this profession ships with; a job without documentation is listed from its card only.
@@ -1003,7 +1011,7 @@ Screen: **Professional Jobs**.
 
 A suspicious claim worked to a referral: red flags, the claim chronology, statements compared, and the SIU report.
 
-1. Open Professional Jobs and choose “Insurance Fraud (SIU)”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Insurance Fraud (SIU)”; press “New claim…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Claim file intake”: Open the claim file and set the authorized document scope.
 4. Run “Ask the claim file”: Ask a question over the claim's documents — every answer cited.
@@ -1023,6 +1031,8 @@ A suspicious claim worked to a referral: red flags, the claim chronology, statem
 18. Run “Close the claim file”: Close or reopen the file by an explicit human decision.
 19. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the claim, add the statements and invoices, search for red-flag words (“Earlier claims by the claimant”), ask “What does the claimant say happened on the date of loss?”, record each red flag with its evidence, then export the claim file report or the SIU referral.
+
 Professional limits: Red flags are indicators for review, not evidence of fraud; the referral decision is the person’s. The report states what the documents show and what they do not.
 
 Job descriptions and limits come from the job documentation of the 16 jobs this profession ships with; a job without documentation is listed from its card only.
@@ -1033,7 +1043,7 @@ Screen: **Professional Jobs**.
 
 Claims checked to sources, right of reply recorded, a fact-check that shows what is supported, what conflicts and what is missing.
 
-1. Open Professional Jobs and choose “Journalist”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Journalist”; press “New story…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Story intake”: Define the story question, scope, and authorized sources. Needs: Story premise; scope; sources.
 4. Run “Fact-check board”: Track every claim and its verification status — checked, unchecked, disputed. Needs: Claims; sources.
@@ -1059,6 +1069,8 @@ Claims checked to sources, right of reply recorded, a fact-check that shows what
 24. Run “Correction effectiveness”: Verify a published correction actually resolved the error. Needs: Closed correction.
 25. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the story, add the new sources, search for the claim's words (“Every source quoting the mayor”), ask “Who first made the claim that the contract was cancelled?”, record each claim's verdict and the right of reply, then export the claim table or the fact-check memo.
+
 Work products: Story brief; Claim board export; Source map; Source reliability schedule; Interview plan; Quote book; Corrected transcript; Chronology; Verification log; Reporting-gap register; Right-of-reply log; Publication decision record; Correction log; Publication package; receipt; Cited answer; Method run record; Cited dataset; Identity decision log; Causal chain record; Custody log; Correction action record; Effectiveness record.
 
 Your decisions (the app waits for them): Confirm premise; Confirm claim status; Confirm links; Confirm rating; Confirm questions; Confirm quote/context; Confirm corrections; Confirm inclusion; Confirm verification; Confirm gaps; Confirm responses; Human publication decision; Approve package; Accept/refine answer; Human review gates; Review derived values; Confirm/reject merge; Confirm root cause; Confirm custody events; Close each action; Effectiveness decision.
@@ -1073,7 +1085,7 @@ Screen: **Professional Jobs**.
 
 What the papers and data actually show: an evidence review with dates at their real precision and uncertainty kept visible.
 
-1. Open Professional Jobs and choose “Researcher / Historian”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Researcher / Historian”; press “New project…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Research protocol”: Define the research question, scope, and authorized corpus. Needs: Question; corpus; scope.
 4. Run “Corpus catalogue”: Catalogue every authorized source with provenance. Needs: Sources.
@@ -1097,6 +1109,8 @@ What the papers and data actually show: an evidence review with dates at their r
 22. Run “Matter closure”: Close the research matter (sealed, reopenable with history). Needs: Matter; open items.
 23. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the project, add the papers and data, search for a term (“Mentions of the 1857 treaty”), ask “What sample size does each study report?”, record what each source supports, then export the research report.
+
 Work products: Research Protocol; Corpus Catalogue; Metadata export; Corrected transcript; Authority file; Source Criticism notes; Screening log; Coded dataset; Chronology; Prosopography table; Interpretation comparison; Alternative-history note; Bibliography; citation audit; Annotated edition; receipt; Cited answer; Method run record; Causal chain record; Errata record; Effectiveness record; Closure record.
 
 Your decisions (the app waits for them): Confirm protocol; Confirm inclusion; Confirm metadata; Confirm corrections; Confirm authority; Confirm assessment; Confirm screening; Confirm codes; Confirm periods; Confirm entries; Confirm interpretation; Confirm scenario scope; Confirm citations; Approve edition; Accept/refine answer; Human review gates; Confirm root cause; Close each erratum; Effectiveness decision; Confirm closure.
@@ -1111,7 +1125,7 @@ Screen: **Professional Jobs**.
 
 Who is who, worked to the Genealogical Proof Standard: sources cited, conflicts resolved in writing, a proof argument.
 
-1. Open Professional Jobs and choose “Genealogist / Family Historian”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Genealogist / Family Historian”; press “New research case…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Research question & plan”: Fix the research question and the record scope before searching.
 4. Run “Ask the family records”: Ask a question over your records — every answer cites its document.
@@ -1131,6 +1145,8 @@ Who is who, worked to the Genealogical Proof Standard: sources cited, conflicts 
 18. Run “Close the question”: Close or reopen the research question by explicit decision.
 19. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
+A working day: open the research case, add the new records, search a name and its spellings (“Records for Ramesh Ghosh before 1900”), ask “Who are the parents named on the baptism record?”, resolve conflicts between records in writing, then export the proof report or the proof argument.
+
 Professional limits: Two records with the same name are not the same person until the proof argument says so. A derived date (for example from an age at death) is shown as derived.
 
 Job descriptions and limits come from the job documentation of the 16 jobs this profession ships with; a job without documentation is listed from its card only.
@@ -1141,7 +1157,7 @@ Screen: **Professional Jobs**.
 
 A personal dispute — an insurance claim, a deposit, a job — your own file in order, with the documents behind each point.
 
-1. Open Professional Jobs and choose “Individual”; press “New case…”, type the question or a title, and press “Create case”.
+1. Open Professional Jobs and choose “Individual”; press “New file…”, type the question or a title, and press “Create case”.
 2. Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read.
 3. Run “Personal records”: Bring in and organize your documents and records. Needs: Personal documents.
 4. Run “Official-document versions”: Track versions of official documents. Needs: Documents.
@@ -1167,6 +1183,8 @@ A personal dispute — an insurance claim, a deposit, a job — your own file in
 24. Run “Document vault”: Custody-tracked vault for originals with integrity hashes. Needs: Documents.
 25. Run “Close a matter”: Close a personal matter (sealed, reopenable with history). Needs: Matter; open items.
 26. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
+
+A working day: open your file, add the letters, receipts and emails, search for a payment or a date (“My deposit payment”), ask “When did I pay the deposit, and how much?”, note each point with the paper that shows it, then export your file to send to whoever decides.
 
 Work products: Records index; Version history; Career/education summary; Family record; Property register; Insurance register; Health summary; Application tracker; Reminder list; Emergency pack; Redacted export; Personal chronology; Legacy archive; receipt; Cited answer; Method run record; Identity decision log; Reliability record; Conflict/gap register; Causal chain record; Action record; Effectiveness record; Custody log; Closure record.
 
@@ -1256,13 +1274,13 @@ Screen: **Assertions**.
 
 Browse the source files, their summaries, and distilled memories.
 
-Screen: **Library**.
+Screen: **Subjects**.
 
 ### Completeness — how fully your archive is processed
 
 How much of your corpus is parsed, indexed, and searchable, with what remains.
 
-Screen: **Completeness**.
+Screen: **Reading quality**.
 
 ### Convert — files between formats
 
@@ -1272,7 +1290,7 @@ Screen: **Convert**.
 
 ### Professional Jobs — the matter, its documents and the jobs
 
-Choose your profession, start a case with “New case…” (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log.
+Your profession comes first (the one chosen in Your work; “Other professions…” lists the rest), then start a case with “New case…” — in your own word, such as “New matter…” — (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log.
 
 Screen: **Professional Jobs**.
 
@@ -1332,7 +1350,7 @@ Screen: **Settings**.
 
 ### Evidence — add and review documents
 
-Sources (add folders and files; what was read, partly read or not read, each with its reason), Library (every document), Completeness (how much is processed) and Processing (what runs now), with the import queue. The line at the top says whether a case is open: with one, it counts the case's documents in scope and those excluded, which stay excluded. The lists are the whole library; “Open this case's evidence” opens the case's own Evidence section.
+Sources (add folders and files; what was read, partly read or not read, each with its reason), Subjects (what recurs across your documents; choose one to read its story), Reading quality (how well each document was read) and Reading progress (what was read, what is still being read and what could not be read; “Technical details…” opens the reading engine's own counters), with the import queue. The line at the top says whether a case is open: with one, it counts the case's documents in scope and those excluded, which stay excluded. The lists are the whole library; “Open this case's evidence” opens the case's own Evidence section.
 
 Screen: **Evidence**.
 
@@ -1342,11 +1360,11 @@ Saved answers (replayable, with their evidence), saved questions, the Notebook a
 
 Screen: **Outputs**.
 
-### More tools — every specialist screen
+### Everything else — every specialist screen
 
-Case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette.
+Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every specialist screen: case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette.
 
-Screen: **More tools**.
+Screen: **Everything else**.
 
 ### Guide — this help
 
@@ -1372,11 +1390,11 @@ Every matter triaged by how much attention it needs
 
 Screen: **Caseload**.
 
-### Live — Live pipeline and background activity
+### Reading progress — What was read, what is still being read and what could not be read; the engine's technical details one click away
 
-Live pipeline and background activity
+What was read, what is still being read and what could not be read; the engine's technical details one click away
 
-Screen: **Live**.
+Screen: **Reading progress**.
 
 ### Answers — Past answers with their evidence — replayable and auditable
 
@@ -1764,12 +1782,12 @@ A disabled control carries the reason and the remedy as its tooltip and in its a
 
 First indexing of a large archive, OCR of scans and transcription of recordings take the longest; answers are faster once indexing has finished.
 
-1. Sources shows what is still being read. Live shows the background pipeline.
+1. Evidence ▸ Reading progress shows what is still being read; its “Technical details…” shows the reading engine at work.
 2. Settings ▸ Answering & modes ▸ File-type reading guide estimates time per 100 MB for each file type and system mode.
 3. Switch off “Transcribe audio & video” (Settings ▸ Modules) for a faster import; recordings are then kept and can be transcribed later in Transcripts.
 4. Background maintenance (on by default; Settings ▸ Background maintenance turns it off or makes it ask first) tidies summaries while the Mac is idle and stops the moment you return.
 
-Screen: **Live**.
+Screen: **Reading progress**.
 
 ## The sample tutorial
 

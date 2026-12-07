@@ -35,6 +35,8 @@ struct CaseSearchPanel: View {
     @State private var openSource: CitationOpenTarget?
     @State private var openedPassage: OpenedSource?
     @State private var chronologyPassage: ChronologyPassage?
+    @Environment(\.personaOverride) private var personaOverride
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
 
     init(caseID: UUID, actor: String, closed: Bool = false, embedded: Bool = false, seed: Binding<String?> = .constant(nil),
          showOnMap: ((UUID) -> Void)? = nil, onDone: @escaping () -> Void) {
@@ -145,6 +147,21 @@ struct CaseSearchPanel: View {
             .controlSize(.small)
             let p = model.parse
             if model.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                // Persona walk 2026-12-07: the profession's own searches first; each one only fills the text (it runs on Search).
+                let _ = personaRaw
+                let persona = personaOverride ?? WorkProfile.persona(forCase: caseID, AppDefaults.store) ?? .investigator
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(PersonaEveryday.searchHint(persona)).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        Text("For example:").font(.caption).foregroundStyle(.secondary)
+                        ForEach(PersonaEveryday.searchExamples(persona), id: \.self) { ex in
+                            Button(ex.say) { model.text = ex.caseQuery }
+                                .controlSize(.small)
+                                .help("Puts “\(ex.caseQuery)” in the search text and shows what it will search. It runs only when you choose Search.")
+                        }
+                    }
+                }
+                .accessibilityIdentifier("caseSearch.examples")
                 Text("Type a search or use the rules. Operators are written in capitals: AND, OR, NOT, NEAR/5. Fields: person:, type:, file:, tag:, exact:, amounts such as amount:INR>=50000 or currency:USD, and dates such as stated-on:2024-03, modified-before:2024-01-31, event-after:2023.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else if let q = p.query {

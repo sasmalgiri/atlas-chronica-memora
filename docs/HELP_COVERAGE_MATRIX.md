@@ -11,9 +11,9 @@ One row per active screen (every sidebar destination), linking its Get started s
 | Caseload | — | screen-caseload | — | — | gap |
 | Evidence | step 1 | screen-evidence | — | nav.context, nav.evidence.section | gap |
 | Sources | step 1 | screen-sources, task-import-failures, task-online-ai-helps, task-online-tools, trouble-nothing-found | task-import-failures | sources.* | ui-journeys-2026-10-30d, -e (folder picker reads at once; failed file stays failed; Ready) |
-| Library | step 5 | screen-library | — | — | gap |
-| Completeness | — | screen-completeness | — | — | gap |
-| Live | — | screen-live, trouble-slow | — | — | gap |
+| Subjects | — | screen-library | — | — | gap |
+| Reading quality | — | screen-completeness | — | — | gap |
+| Reading progress | — | screen-live, trouble-slow | — | — | gap |
 | Search | step 5 | screen-search | — | nav.search.mode, nav.search.scope, nav.search.detail | gap |
 | Ask | step 5 | screen-ask, task-search-and-refusals | task-search-and-refusals | nav.search.mode, nav.search.scope, nav.search.detail, case.ask.open | gap |
 | Outputs | — | screen-outputs | — | nav.context, nav.outputs.section | gap |
@@ -64,7 +64,7 @@ One row per active screen (every sidebar destination), linking its Get started s
 | Query | — | screen-query | — | — | gap |
 | Settings | step 1 | screen-settings, concept-backup-restore-recovery, task-core-and-optional-tools, whats-new-every-feature-on, task-private-online, task-ai-included, task-keys-backup-erase, task-support, subscription-plans, subscription-restore-offline, subscription-expiry | task-keys-backup-erase (Your data), subscription-plans (Subscription) | settings.subscription.status, info.subscription-plans | ui-journeys-2026-10-30f (Subscription section, Restore outcome) |
 | Guide | — | screen-guide, task-smart-map-guide | — | help.guide, help.search, help.topic.<id>, help.replayTutorial, help.replayMapTutorial, help.replaySmartMapGuide, help.replayIntro, help.open.<screen> | gap |
-| More tools | — | screen-moretools, task-find-your-way | — | nav.moreTools, nav.moreTools.<screen> | gap |
+| Everything else | — | screen-moretools, task-find-your-way | — | nav.moreTools, nav.moreTools.<screen> | gap |
 | Constitution | — | screen-sutra | — | — | gap |
 | Compliance Board | — | screen-sopboard | — | — | gap |
 

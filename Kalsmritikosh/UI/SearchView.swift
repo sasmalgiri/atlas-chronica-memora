@@ -46,6 +46,9 @@ public struct SearchView: View {
     @State private var batchResults: [(query: String, count: Int)] = []
     @State private var batchRunning = false
     @State private var batchProgress = 0
+    /// Persona walk 2026-12-07: the empty search speaks the profession's words and offers its own searches.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
 
     public init() {}
 
@@ -193,6 +196,8 @@ public struct SearchView: View {
         runSearch()
     }
 
+    private var persona: WorkPersona { _ = personaRaw; return PersonaEveryday.resolve(personaOverride) }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -204,13 +209,26 @@ public struct SearchView: View {
                     .scaledFont(34, weight: .light, relativeTo: .largeTitle)
                     .foregroundStyle(Theme.brandGradient())
             }
-            Text("Search your knowledge base")
+            Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
-            Text("Word search runs instantly across every passage — no waiting for the AI.")
+            Text(PersonaEveryday.searchHint(persona) + " Type in the search box at the top; a word search answers at once, without waiting for AI.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
+                .frame(maxWidth: 460)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 6) {
+                Text("For example").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                ForEach(PersonaEveryday.searchExamples(persona), id: \.self) { ex in
+                    Button {
+                        query = ex.words
+                        runSearch()
+                    } label: { Label(ex.say, systemImage: "magnifyingglass") }
+                        .buttonStyle(.bordered)
+                        .help("Searches every document for \(ex.words)")
+                }
+            }
+            .accessibilityIdentifier("search.examples")
             Button {
                 SurfaceOpener.open(.sources)
             } label: { Label("Add your files", systemImage: "folder") }

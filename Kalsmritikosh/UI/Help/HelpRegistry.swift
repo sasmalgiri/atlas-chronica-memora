@@ -1036,8 +1036,11 @@ public nonisolated enum HelpRegistry {
             let unlisted = PersonaJobCatalogComposer.jobs(forPersona: p.applicationID).compactMap { j in
                 PersonaJobCatalogComposer.notListedReason(j, forPersona: p.applicationID).map { "“\(j.title)” (\($0))" }
             }
+            // Persona walk 2026-12-07: the profession's own word for a case ("New matter…" for a lawyer), as Professional Jobs shows it.
+            let persona = WorkPersona(applicationID: p.applicationID)
+            let newLabel = ShellWords.for(persona).newLabel
             var steps: [String] = [
-                "Open Professional Jobs and choose “\(p.label)”; press “New case…”, type the question or a title, and press “Create case”.",
+                "Open Professional Jobs and choose “\(p.label)”; press “\(newLabel)”, type the question or a title, and press “Create case”.",
                 "Open the case and press “Add documents…” to bring files into it (or confirm “Review new documents”) — only documents in the case's scope are read."
             ]
             var products: [String] = []
@@ -1056,7 +1059,8 @@ public nonisolated enum HelpRegistry {
             }
             steps.append("Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.")
             func unique(_ a: [String]) -> [String] { var seen = Set<String>(); return a.filter { seen.insert($0.lowercased()).inserted } }
-            var notes: [String] = []
+            // Persona walk 2026-12-07: the profession's ordinary day first, naming the screens it goes through.
+            var notes: [String] = persona.map { [PersonaEveryday.workingDay($0)] } ?? []
             let prods = unique(products)
             if !prods.isEmpty { notes.append("Work products: " + prods.joined(separator: "; ") + ".") }
             let decs = unique(decisions)
@@ -1090,7 +1094,7 @@ public nonisolated enum HelpRegistry {
         // The current journey’s own screens.
         let written: [(Destination, String, String)] = [
             (.work, "Professional Jobs — the matter, its documents and the jobs",
-             "Choose your profession, start a case with “New case…” (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log."),
+             "Your profession comes first (the one chosen in Your work; “Other professions…” lists the rest), then start a case with “New case…” — in your own word, such as “New matter…” — (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log."),
             (.workCenter, "Work Center — guided workflows",
              "Step-by-step workflows for the jobs, with the fields each step needs and the work product at the end. The same jobs as Professional Jobs, laid out as a walkthrough."),
             (.registers, "Logs & Trackers — the registers",
@@ -1110,7 +1114,7 @@ public nonisolated enum HelpRegistry {
             (.outputs, "Outputs — saved work and exports",
              "Saved answers (replayable, with their evidence), saved questions, the Notebook and work products (Handoff & Review), and “Export timeline, people or documents…” for CSV, Word and PDF with a receipt. A case's report and its exports are in its file ▸ Log & exports — “Open this case's report and exports” goes there."),
             (.moreTools, "Everything else — every specialist screen",
-             "Case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette."),
+             "Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every specialist screen: case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette."),
             (.guide, "Guide — this help", "Searchable offline help: Get started, tasks, recipes by profession, the screens, the words the app uses, reading results carefully, subscription and troubleshooting.")
         ]
         for (dest, title, body) in written where !seen.contains(dest) {
