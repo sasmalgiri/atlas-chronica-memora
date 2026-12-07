@@ -276,8 +276,10 @@ public actor SpeechTranscriber: AudioTranscribing {
             for try await r in module.results {
                 let text = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { continue }
-                let confidences = r.text.runs.compactMap { $0.transcriptionConfidence }
-                let confidence = confidences.isEmpty ? 0 : confidences.reduce(0, +) / Double(confidences.count)
+                var confidences: [Double] = []
+                for run in r.text.runs { if let c = run.transcriptionConfidence { confidences.append(Double(c)) } }
+                var confidence: Double = 0
+                if !confidences.isEmpty { confidence = confidences.reduce(Double(0), +) / Double(confidences.count) }
                 lines.append(ASRSegment(start: r.range.start.seconds, end: r.range.end.seconds, text: text, confidence: confidence))
             }
             return lines

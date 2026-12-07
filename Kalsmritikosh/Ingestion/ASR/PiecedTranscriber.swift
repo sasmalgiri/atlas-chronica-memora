@@ -52,6 +52,7 @@ public struct PiecedTranscriber: AudioTranscribing {
     /// falls in), with a stated gap for each piece that could not be read.
     public static func merge(_ results: [(piece: Piece, segments: [ASRSegment]?)]) -> [ASRSegment] {
         var out: [ASRSegment] = []
+        let lastKeepTo: Double = results.last?.piece.keepTo ?? -1
         for r in results {
             guard let segments = r.segments else {
                 out.append(ASRSegment(start: r.piece.keepFrom, end: r.piece.keepTo,
@@ -60,15 +61,18 @@ public struct PiecedTranscriber: AudioTranscribing {
             }
             for s in segments {
                 let shifted = ASRSegment(start: s.start + r.piece.start, end: s.end + r.piece.start, text: s.text, confidence: s.confidence)
-                let middle = (shifted.start + shifted.end) / 2
-                if middle >= r.piece.keepFrom && (middle < r.piece.keepTo || r.piece.keepTo == results.last?.piece.keepTo) { out.append(shifted) }
+                let middle: Double = (shifted.start + shifted.end) / 2
+                let inside: Bool = middle < r.piece.keepTo || r.piece.keepTo == lastKeepTo
+                if middle >= r.piece.keepFrom && inside { out.append(shifted) }
             }
         }
         return out.sorted { $0.start < $1.start }
     }
 
     static func clock(_ s: Double) -> String {
-        let t = Int(s.rounded(.down)); return t >= 3600 ? String(format: "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String(format: "%d:%02d", t / 60, t % 60)
+        let t = Int(s.rounded(.down))
+        if t >= 3600 { return String(format: "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60) }
+        return String(format: "%d:%02d", t / 60, t % 60)
     }
 
     public func transcribe(audioAt url: URL) async throws -> String {
@@ -82,22 +86,45 @@ public struct PiecedTranscriber: AudioTranscribing {
         guard let duration = await Self.duration(url), duration > Self.wholeUpTo else {
             return try await PipelineStages.withPermit(.transcribe) { try await base.transcribeSegments(audioAt: url) }
         }
-        let plan = Self.pieces(duration: duration)
-        let base = self.base
-        let results = await AdaptiveConcurrency.mapResults(plan, cap: Self.width, start: 1) { piece -> [ASRSegment] in
-            var lastError: Error?
-            for _ in 0..<2 {   // a failed piece is retried once, alone
-                do { return try await PipelineStages.withPermit(.transcribe) { try await Self.transcribe(piece, of: url, with: base) } }
-                catch { lastError = error }
-            }
-            throw lastError ?? ASRError("A piece of the recording could not be read.")
+        let plan: [Piece] = Self.pieces(duration: duration)
+        let base: any AudioTranscribing = self.base
+        // Kept in plain, explicitly typed steps: the inline closures this replaced stalled the Xcode 26.6 compiler on CI
+        // (runs 47694153182 and 47705456182 never finished compiling this file's batch).
+        let body: @Sendable (Piece) async throws -> [ASRSegment] = { piece in
+            try await Self.transcribeWithRetry(piece, of: url, with: base)
         }
-        if results.allSatisfy({ if case .failure = $0 { return true } else { return false } }), case .failure(let e)? = results.first { throw e }
-        let missing = results.filter { if case .failure = $0 { return true } else { return false } }.count
+        let results: [Result<[ASRSegment], Error>] = await AdaptiveConcurrency.mapResults(plan, cap: Self.width, start: 1, body)
+        var merged: [(piece: Piece, segments: [ASRSegment]?)] = []
+        var missing = 0
+        var firstError: Error?
+        for (index, piece) in plan.enumerated() {
+            switch results[index] {
+            case .success(let segments):
+                merged.append((piece: piece, segments: segments))
+            case .failure(let error):
+                missing += 1
+                if firstError == nil { firstError = error }
+                merged.append((piece: piece, segments: nil))
+            }
+        }
+        if missing == plan.count, let firstError { throw firstError }
         if missing > 0 {
             KalsmritikoshLog.ingestion.error("Long recording: \(missing, privacy: .public) of \(plan.count, privacy: .public) piece(s) could not be transcribed; their times are marked in the transcript")
         }
-        return Self.merge(zip(plan, results).map { ($0, try? $1.get()) })
+        return Self.merge(merged)
+    }
+
+    /// One piece, retried once alone when it fails.
+    private static func transcribeWithRetry(_ piece: Piece, of url: URL, with base: any AudioTranscribing) async throws -> [ASRSegment] {
+        var lastError: Error?
+        for _ in 0..<2 {
+            do {
+                return try await PipelineStages.withPermit(.transcribe) { try await Self.transcribe(piece, of: url, with: base) }
+            } catch {
+                lastError = error
+            }
+        }
+        throw lastError ?? ASRError("A piece of the recording could not be read.")
     }
 
     /// The seconds a recording lasts (nil when it cannot be read as media).
