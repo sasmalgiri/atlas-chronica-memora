@@ -153,6 +153,69 @@ struct AutoFillTests {
         #expect(try await files.file.exhibits(caseID: c.id).isEmpty)
         await state.shutdown()
     }
+
+    @Test("A forensic accountant's case: a bank statement already in the case is imported whole under the account and currency it states, tied to its document; one that names no account becomes a task saying why; nothing twice; undo withdraws the statement and its rows", .timeLimit(.minutes(10)))
+    func statementsImportThemselves() async throws {
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("autofill-stmt-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let state = await AppState(bookmarks: BookmarkStore(ephemeral: true))
+        await state.boot(databaseURL: temp.appendingPathComponent("stmt.sqlite"))
+        guard case .ready = await state.phase, let ingest = await state.ingest, let db = await state.database,
+              let sources = await state.workspaceSourceCoordinator, let cases = await state.investigationCases,
+              let intake = await state.investigationWorkspaceIntake, let files = await state.caseFiles else {
+            Issue.record("AppState did not boot"); await state.shutdown(); return
+        }
+        let table = """
+        Date        Description                     Reference      Debit        Credit
+        02/04/2026  Transfer to Kestrel Supplies    UTR-1          50000.00
+        15/04/2026  Refund from Kestrel Supplies    UTR-2                       5000.00
+        """
+        let named = temp.appendingPathComponent("statement-april.txt")
+        try "Harbour Bank — statement of account\nAccount number: 0042 2210\nCurrency: INR\n\n\(table)\n".write(to: named, atomically: true, encoding: .utf8)
+        let unnamed = temp.appendingPathComponent("statement-copy.txt")
+        try "Statement extract\n\n\(table)\n".write(to: unnamed, atomically: true, encoding: .utf8)
+        let ids = [try await ingest.ingest(fileAt: named).fileRecord.id, try await ingest.ingest(fileAt: unnamed).fileRecord.id]
+        let now = Date(), ws = UUID()
+        try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
+                          [.uuid(ws), .text("Engagement"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
+        try await sources.addSources(Set(ids), to: ws, at: now)
+        let c = try await cases.createCase(workspaceID: ws, title: "Kestrel payments", actor: "Ada", at: now)
+        _ = try await intake.includeWorkspaceSources(caseID: c.id, actor: "Ada", at: now)
+        await MainActor.run { PersonaJobsModel.rememberPersona(WorkPersona.forensicAccountant.applicationID, for: c.id) }
+        defer {
+            var map = AppDefaults.store.dictionary(forKey: "kalsmritikosh.matterPersona") as? [String: String] ?? [:]
+            map[c.id.uuidString] = nil
+            AppDefaults.store.set(map, forKey: "kalsmritikosh.matterPersona")
+        }
+        let r = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
+        #expect(r.statements == 1 && r.money == 2 && r.tasks == 1, "\(r.summary)")
+        let ledger = try await files.file.moneyLedger(caseID: c.id)
+        let active = ledger.statements.first { $0.isActive }
+        let statement = try #require(active)
+        #expect(ledger.accounts.first?.identifier == "0042 2210" && statement.currency == "INR"
+                && statement.periodStart == "2026-04-02" && statement.periodEnd == "2026-04-15" && statement.sourceVersionID != nil)
+        #expect(ledger.records.filter(\.isActive).count == 2, "the statement's amounts are not also brought in loose")
+        let task = try #require(try await files.caseTasks(caseID: c.id).first { $0.task.title == "Import the statement: statement-copy.txt" })
+        #expect(task.task.detail?.contains("does not state its account number") == true)
+        let again = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
+        #expect(again.statements == 0 && again.added == 0, "\(again.summary)")
+        let runID = try #require(r.runID)
+        _ = try await state.undoAutoFill(caseID: c.id, runID: runID, actor: "Ada").get()
+        let after = try await files.file.moneyLedger(caseID: c.id)
+        #expect(after.statements.allSatisfy { !$0.isActive } && after.records.allSatisfy { !$0.isActive })
+        await state.shutdown()
+    }
+
+    @Test("A statement states its own account number and currency; nothing else counts as one")
+    func statedAccountAndCurrency() {
+        #expect(CaseMoneyStatementParser.statedAccount("Account number: 0042 2210\nBranch: Fort") == "0042 2210")
+        #expect(CaseMoneyStatementParser.statedAccount("A/c No. XXXX8804 — savings") == "XXXX8804")
+        #expect(CaseMoneyStatementParser.statedAccount("Payment to the account of Kestrel") == nil)
+        #expect(CaseMoneyStatementParser.statedCurrency("Currency: inr") == "INR")
+        #expect(CaseMoneyStatementParser.statedCurrency("Amounts in USD") == "USD")
+        #expect(CaseMoneyStatementParser.statedCurrency("USD and EUR accounts") == nil, "two currencies: not guessed")
+    }
 }
 
 @Suite("Your work: one persona and one subject")

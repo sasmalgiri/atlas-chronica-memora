@@ -129,6 +129,14 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
     /// Auto-fill looks for privilege wording and adds review tasks — legal work only (noise everywhere else).
     public var autoFillChecksPrivilege: Bool { self == .lawyer }
 
+    /// Whether auto-fill imports the bank statements already in a case (persona walk 2026-12-07): work that follows money.
+    public var autoFillImportsStatements: Bool {
+        switch self {
+        case .forensicAccountant, .siu, .investigator, .compliance, .lawyer, .individual: return true
+        case .journalist, .researcher, .genealogist, .contentCreator: return false
+        }
+    }
+
     /// The Professional Jobs profession behind this persona.
     public var applicationID: ApplicationDefinitionID {
         switch self {

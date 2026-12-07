@@ -981,6 +981,30 @@ public nonisolated struct CaseMoneyStatementRow: Sendable, Equatable {
 /// Reads the rows of a statement written as a table (Markdown pipes, or comma/tab separated) whose header names a date and a
 /// debit/credit (or withdrawal/deposit) column. Only ISO days (yyyy-MM-dd) become days; any other date stays as written.
 public nonisolated enum CaseMoneyStatementParser {
+    /// Persona walk 2026-12-07 (the forensic accountant) — the account number a statement states in its own words
+    /// ("Account number: 0012 3456 78", "A/c No. XXXX8804", "Acct #: 552-019"), or nil. Auto-fill imports a statement only
+    /// under the account it names; it never assigns one.
+    public static func statedAccount(_ text: String) -> String? {
+        let pattern = #"(?i)\b(?:account\s*(?:number|no\.?|#)|a/c\s*(?:no\.?|#)?|acct\.?\s*(?:no\.?|#)?)\s*[:#.]?\s*([0-9Xx*][0-9Xx*\- ]{2,30}[0-9])"#
+        guard let r = text.range(of: pattern, options: .regularExpression) else { return nil }
+        let id = text[r].replacingOccurrences(of: #"(?i)^(?:account\s*(?:number|no\.?|#)|a/c\s*(?:no\.?|#)?|acct\.?\s*(?:no\.?|#)?)\s*[:#.]?\s*"#,
+                                              with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+        return id.isEmpty ? nil : id
+    }
+
+    /// The currency a statement states: "Currency: INR", else the only common currency code written in it. Nil when it
+    /// states none, or more than one.
+    public static func statedCurrency(_ text: String) -> String? {
+        let common: Set<String> = ["USD", "EUR", "GBP", "INR", "JPY", "CNY", "AUD", "CAD", "CHF", "SGD", "HKD", "AED", "NZD", "ZAR",
+                                   "SEK", "NOK", "DKK", "SAR", "MYR", "THB", "PHP", "IDR", "KRW", "BRL", "MXN", "PKR", "BDT", "LKR", "NPR"]
+        if let r = text.range(of: #"(?i)\bcurrency\s*[:\-]?\s*[A-Za-z]{3}\b"#, options: .regularExpression) {
+            let code = String(text[r].suffix(3)).uppercased()
+            if common.contains(code) || Locale.commonISOCurrencyCodes.contains(code) { return code }
+        }
+        let found = Set(text.split(whereSeparator: { !$0.isLetter }).map(String.init).filter { common.contains($0) })
+        return found.count == 1 ? found.first : nil
+    }
+
     /// The text's lines, split on CRLF, CR or LF (deep dive batch 3: a CRLF is ONE Swift Character, so splitting on "\n"
     /// found a single line in a Windows file — 0 rows, reported as success).
     static func lines(_ text: String) -> [String] {
@@ -1456,6 +1480,13 @@ extension CaseFileRepository {
     public func withdrawAccountRelation(caseID: UUID, id: UUID, reason: String, actor: String, at date: Date = Date()) async throws {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
         try await withdrawMoneyRow(table: "case_money_ownership", what: "account relation", caseID: caseID, id: id, reason: reason, actor: actor, at: date)
+    }
+
+    /// Auto-fill undo — an imported statement leaves the case (kept, marked withdrawn with who, when and why; its rows are
+    /// withdrawn one by one, as records).
+    public func withdrawMoneyStatement(caseID: UUID, id: UUID, reason: String, actor: String, at date: Date = Date()) async throws {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        try await withdrawMoneyRow(table: "case_money_statements", what: "statement", caseID: caseID, id: id, reason: reason, actor: actor, at: date)
     }
 
     func withdrawMoneyRow(table: String, what: String, caseID: UUID, id: UUID, reason: String, actor: String, at date: Date) async throws {

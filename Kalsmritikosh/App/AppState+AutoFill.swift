@@ -10,7 +10,8 @@
 //       without an AI reading, the dates the app's rules found go in instead;
 //    3. the people the AI found go into People (role "Other"; the AI's role words attached by the existing role step —
 //       auto-fill never names anyone a subject);
-//    4. the amounts found (AI and rules) go into Money, unclassified, then the AI's money kinds are applied;
+//    4. a bank statement already in the case is imported whole under the account it names (work that follows money);
+//       the amounts found (AI and rules) in the other documents go into Money, unclassified, then the AI's money kinds;
 //  Every record added is logged (v225) and shown "Auto-filled · quote checked · not reviewed" until a person accepts it;
 //  "Undo this auto-fill" withdraws exactly what one run added, through each record's own retract/withdraw. Findings,
 //  dispositions, request fulfilment, approvals and privileged material are never touched.
@@ -32,6 +33,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
     public var conflicts = 0
     public var privilegeChecks = 0
     public var issueLinks = 0
+    public var statements = 0
     public var skipped: [String] = []
     public var aiNote: String?
 
@@ -46,6 +48,7 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
         if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
         var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
         if privilegeChecks > 0 { s += " \(privilegeChecks) document\(privilegeChecks == 1 ? " reads" : "s read") like privileged material: a review task each, nothing marked or sent." }
+        if statements > 0 { s += " \(statements) bank statement\(statements == 1 ? "" : "s") in the case imported whole, under the account each names, tied to its document." }
         if issueLinks > 0 { s += " \(issueLinks) passage\(issueLinks == 1 ? "" : "s") linked to your issues (supporting or contrary), not reviewed." }
         if conflicts > 0 { s += " \(conflicts) possible contradiction\(conflicts == 1 ? "" : "s") wait for your decision in Contradictions." }
         if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
@@ -180,10 +183,75 @@ extension AppState {
         receipt.roles = await applyAIPeopleRoles(caseID: caseID)
         updateProcess(activity, done: 3)
 
-        // 4. Amounts found (AI and rules), unclassified; then the AI's kinds.
+        // 4a. Bank statements already in the case (persona walk 2026-12-07, the forensic accountant): a case document that
+        // reads as a statement whole is imported under the account number and currency it states, tied to the document.
+        // Nothing is guessed: a statement that names no account or currency, or that the import refuses, becomes a task
+        // saying why. Its amounts are not also brought in loose below.
+        var statementDocuments = Set<UUID>()
+        if WorkProfile.persona(forCase: caseID)?.autoFillImportsStatements != false {
+            do {
+                let ledger = try await files.file.moneyLedger(caseID: caseID)
+                statementDocuments = Set(ledger.statements.filter(\.isActive).compactMap(\.sourceVersionID))
+                let record = try await InvestigationCaseRepository(database: db).fetch(caseID: caseID)
+                let haveTasks = Set(try await files.caseTasks(caseID: caseID).map { $0.task.title.lowercased() })
+                for d in try await files.file.moneyCaseDocuments(caseID: caseID).prefix(Self.autoFillLimit) where !statementDocuments.contains(d.id) {
+                    let text = try await files.file.moneyDocumentText(caseID: caseID, document: d.id)
+                    guard CaseMoneyStatementParser.problems(text).isEmpty, !CaseMoneyStatementParser.rows(text).isEmpty else { continue }
+                    statementDocuments.insert(d.id)
+                    let stated = CaseMoneyStatementParser.statedAccount(text)
+                    let matches = stated.map { s in
+                        ledger.accounts.filter { $0.isActive && CaseMoneyAccount.key($0.identifier, institution: nil) == CaseMoneyAccount.key(s, institution: nil) }
+                    } ?? []
+                    let account = matches.count == 1 ? matches.first : nil
+                    let currency = CaseMoneyStatementParser.statedCurrency(text) ?? account?.currency
+                    let preview = CaseMoneyStatementParser.preview(text, currency: currency)
+                    var why: String?
+                    if stated == nil { why = "it does not state its account number" }
+                    else if matches.count > 1 { why = "its account number matches more than one account of the case" }
+                    else if (currency ?? "").isEmpty { why = "it does not state its currency" }
+                    else if preview.firstDay == nil || preview.lastDay == nil { why = "its rows give no period" }
+                    if why == nil, let stated, let currency, let first = preview.firstDay, let last = preview.lastDay {
+                        var request = CaseMoneyStatementImport(accountID: account?.id, periodStart: first, periodEnd: last, currency: currency,
+                                                               text: text, fileName: d.name)
+                        request.newAccountIdentifier = account == nil ? stated : nil
+                        request.sourceVersionID = d.id
+                        do {
+                            let r = try await files.file.importStatement(caseID: caseID, request, actor: who)
+                            if r.written, let statementID = r.statementID {
+                                receipt.statements += 1
+                                receipt.money += r.imported.count
+                                await log(.statement, statementID, "Statement: \(d.name)")
+                                for id in r.imported { await log(.money, id, "Statement row: \(d.name)") }
+                                continue
+                            }
+                            why = r.summary
+                        } catch {
+                            why = error.localizedDescription
+                        }
+                    }
+                    let title = "Import the statement: \(d.name)"
+                    guard let why, let record, !haveTasks.contains(title.lowercased()) else { continue }
+                    do {
+                        let id = try await files.addTask(caseID: caseID, workspaceID: record.caseHeader.workspaceID, title: title,
+                                                         detail: CaseAutoFillMark.pending + " — it reads as a bank statement but was not imported: \(why). Import it from Money ▸ From a case document…, where you choose what it leaves out.",
+                                                         type: .action, assignee: nil, due: nil, actor: who)
+                        receipt.tasks += 1
+                        await log(.task, id, title)
+                    } catch {
+                        receipt.skipped.append("a statement task (\(error.localizedDescription))")
+                    }
+                }
+            } catch {
+                KalsmritikoshLog.app.error("Auto-fill statement step failed: \(String(describing: error), privacy: .public)")
+                receipt.skipped.append("bank statements (\(error.localizedDescription))")
+            }
+        }
+
+        // 4b. Amounts found (AI and rules) outside the statements, unclassified; then the AI's kinds.
         do {
             let existing = try await files.file.moneyLedger(caseID: caseID).records
-            for f in await caseFoundAmounts(caseID: caseID, existing: existing).prefix(Self.autoFillLimit) {
+            let found = await caseFoundAmounts(caseID: caseID, existing: existing).filter { f in f.sourceVersionID.map { !statementDocuments.contains($0) } ?? true }
+            for f in found.prefix(Self.autoFillLimit) {
                 do {
                     let id = try await files.file.recordMoney(caseID: caseID, f.input, actor: who)
                     receipt.money += 1
@@ -356,6 +424,7 @@ extension AppState {
                         if exhibits.contains(where: { $0.id == item.recordID }) { try await files.file.withdrawExhibit(caseID: caseID, id: item.recordID, actor: actor) }
                     case .task: try await files.setTaskStatus(caseID: caseID, taskID: item.recordID, to: .cancelled, actor: actor)
                     case .issueLink: try await files.file.retractAllegationEvidence(caseID: caseID, id: item.recordID, actor: actor)
+                    case .statement: try await files.file.withdrawMoneyStatement(caseID: caseID, id: item.recordID, reason: reason, actor: actor)
                     }
                     withdrawn += 1
                 } catch {
