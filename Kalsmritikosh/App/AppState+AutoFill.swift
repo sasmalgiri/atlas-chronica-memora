@@ -251,7 +251,8 @@ extension AppState {
         }
 
         // 6b. Documents that read like privileged material (AF3): a review task each — never a privilege mark, never sent.
-        do {
+        // Legal work only (persona walk 2026-12-07: for anyone else these tasks are noise).
+        if WorkProfile.persona(forCase: caseID)?.autoFillChecksPrivilege == true { do {
             if let record = try await InvestigationCaseRepository(database: db).fetch(caseID: caseID) {
                 let have = Set(try await files.caseTasks(caseID: caseID).map { $0.task.title.lowercased() })
                 for d in try await files.file.moneyCaseDocuments(caseID: caseID).prefix(Self.autoFillLimit) {
@@ -273,7 +274,7 @@ extension AppState {
             }
         } catch {
             KalsmritikoshLog.app.error("Auto-fill privilege step failed: \(String(describing: error), privacy: .public)")
-        }
+        } }
 
         // 6c. The AI links the checked records to the investigator's issues (allegations): each link a passage on the issue's
         // grid, supporting or contrary, marked not reviewed. Only when the case has issues and the AI may read it.

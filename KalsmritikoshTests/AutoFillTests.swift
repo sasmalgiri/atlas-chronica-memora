@@ -238,4 +238,33 @@ struct WorkProfileTests {
         #expect(links == [.init(recordID: r1.id, issue: "A1", supports: true), .init(recordID: r2.id, issue: "A1", supports: false)])
         #expect(InvestigationAnswerService.issueLinks("no JSON at all", issues: ["A1"], records: [r1]).isEmpty)
     }
+
+    @Test("Persona language: the same case reads as claims and verdicts for a journalist, issues for a lawyer, a plain file for a person; the investigator report is unchanged; the claim table lists verdicts")
+    func personaLanguageInTheReport() async throws {
+        let f = try await CaseFileTests.fixture(title: "Budget claim check")
+        let a = try await f.svc.file.addAllegation(caseID: f.caseID, text: "The budget rose 40 % in 2025", actor: "Ada")
+        try await f.svc.file.decide(allegationID: a, caseID: f.caseID, disposition: .inconclusive, rationale: "No primary source yet", actor: "Ada")
+        let snap = try #require(try await f.svc.snapshot(caseID: f.caseID, custody: []))
+        let investigator = CaseFileDocuments.caseFileReport(snap, by: "Ada")
+        #expect(investigator.contains("## Allegations and findings") && investigator.contains("**Inconclusive**")
+                && investigator.contains("Investigator's declaration") && investigator.contains("# Appendix A"))
+        let journalist = CaseFileDocuments.caseFileReport(snap, by: "Ada", persona: .journalist)
+        #expect(journalist.contains("**Story verification file**") && journalist.contains("## Claims and verdicts")
+                && journalist.contains("**Unverifiable**") && journalist.contains("## Checked by"))
+        #expect(!journalist.contains("Allegations and findings") && !journalist.contains("# Appendix A") && !journalist.contains("Complainant"))
+        let lawyer = CaseFileDocuments.caseFileReport(snap, by: "Ada", persona: .lawyer)
+        #expect(lawyer.contains("## Issues and findings") && lawyer.contains("**Not decided**") && lawyer.contains("- Client:"))
+        let person = CaseFileDocuments.caseFileReport(snap, by: "Ada", persona: .individual)
+        #expect(person.contains("## What I say happened, and the proof") && !person.contains("declaration") && !person.contains("## Intake")
+                && !person.contains("# Appendix A") && !person.contains("Triage"))
+        let table = CaseFileDocuments.claimTableCSV(snap)
+        #expect(table.hasPrefix("\"Claims\",\"Wording\",\"Verdict\"") && table.contains("The budget rose 40 % in 2025") && table.contains("Unverifiable"))
+        // Exhibit numbering follows the outputs; privilege review tasks are legal work only.
+        for p in WorkPersona.allCases {
+            #expect(p.autoFillNumbersExhibits == p.outputs.contains(.exhibitList))
+            #expect(p.autoFillChecksPrivilege == (p == .lawyer))
+        }
+        #expect(WorkPersona.journalist.outputs == [.caseReport, .claimTable])
+        #expect(!CaseMapTool.everyday(for: .journalist).contains(.enrichment), "a sanctions-list check is not a journalist's everyday tool")
+    }
 }

@@ -304,12 +304,15 @@ public nonisolated enum CaseFileDocuments {
     // MARK: The whole case file
 
     public static func caseFileReport(_ s: CaseFileSnapshot, named: StudioCaseFacts? = nil, coverage: CaseCoverageReadout? = nil,
-                                      requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date()) -> String {
+                                      requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date(),
+                                      persona: WorkPersona? = nil) -> String {
+        // Owner 2026-12-07 — the persona's own words (claims and verdicts, issues, red flags…); nil: the investigator's.
+        let lang = PersonaLanguage.for(persona)
         let p = s.profile, c = s.caseHeader
         // Ease fixes B — every citation names its document and place; the identifiers go to the appendix at the end.
         var refs = CaseReportReferences(places: s.citationPlaces)
         let longSuperseded = "SUPERSEDED by a later result revision — re-review"
-        var o = "# \(c.title)\n\n"
+        var o = "# \(c.title)\n\n" + (persona.map { "**\($0.reportName)**\n\n" } ?? "")
         o += "Stage: **\(c.status == .closed ? CaseStage.closed.label : p.stage.label)**"
         o += p.triage.severity.map { " · Severity: \($0.label)" } ?? ""
         o += p.owner.map { " · Owner: \($0)" } ?? ""
@@ -317,18 +320,22 @@ public nonisolated enum CaseFileDocuments {
         o += p.reviewer.map { " · Reviewer: \($0)" } ?? ""
         o += "\nOpened \(d(c.createdAt))" + (CaseTemplate.template(id: p.kind).map { " · \($0.title)" } ?? "") + "\n"
         o += "Case reference: \(caseReference(c.id)) · Report prepared by \(by) on \(d(at))\n\n"
-        o += summaryOfFindings(s)
+        o += summaryOfFindings(s, lang: lang)
         o += preparation(s, coverage: coverage)
 
-        o += "## Intake\n"
         let i = p.intake
-        o += "- Received: \(d(i.receivedAt))" + (i.channel.map { " via \($0.label)" } ?? "") + "\n"
-        o += "- Complainant: " + (i.anonymous ? "anonymous (no identity stored)" : (i.complainant ?? "—")) + "\n"
-        if let a = i.allegationSummary { o += "- What was reported: \(a)\n" }
+        if let broughtBy = lang.broughtBy {
+            o += "## Intake\n"
+            o += "- Received: \(d(i.receivedAt))" + (i.channel.map { " via \($0.label)" } ?? "") + "\n"
+            o += "- \(broughtBy): " + (i.anonymous ? "anonymous (no identity stored)" : (i.complainant ?? "—")) + "\n"
+            if let a = i.allegationSummary { o += "- What was reported: \(a)\n" }
+        } else if let a = i.allegationSummary {
+            o += "## What happened\n- \(a)\n"
+        }
         if let x = i.incidentDate { o += "- When: \(x)\n" }
         if let x = i.incidentLocation { o += "- Where: \(x)\n" }
         if let x = i.peopleNamed { o += "- People named: \(x)\n" }
-        if let t = p.triage.decision {
+        if lang.broughtBy != nil, let t = p.triage.decision {
             o += "\n## Triage\n- Decision: \(t.label) by \(p.triage.decidedBy ?? "—") on \(d(p.triage.decidedAt))" + (p.triage.reason.map { " — \($0)" } ?? "") + "\n"
             if let r = p.triage.riskNote { o += "- Risk: \(r)\n" }
         }
@@ -342,13 +349,13 @@ public nonisolated enum CaseFileDocuments {
         if let x = p.plan.interviewsToHold { o += "- Interviews: \(x)\n" }
         if let x = p.plan.notes { o += "- Notes: \(x)\n" }
 
-        o += "\n## Allegations and findings\n"
-        o += "_Established, disputed and unknown are kept apart: a finding rests on the documentary passages linked below; an investigator's note is the investigator's own entry; a pending allegation is unresolved._\n"
-        if s.allegations.isEmpty { o += "No allegations recorded.\n" }
+        o += "\n## \(lang.findingsHeading)\n"
+        o += "_Established, disputed and unknown are kept apart: a finding rests on the documentary passages linked below; an investigator's note is the investigator's own entry; a pending \(lang.issue) is unresolved._\n"
+        if s.allegations.isEmpty { o += "No \(lang.issues) recorded.\n" }
         for a in s.allegations {
             let ev = s.grid.filter { $0.allegationID == a.id }
             let documentary = ev.filter { $0.isDocumentary && $0.stance == .supports }.count
-            o += "\n### \(a.label). \(a.text)\n\n**\(a.disposition.label)**" + (a.decidedBy.map { " — decided by \($0) on \(d(a.decidedAt))" } ?? "")
+            o += "\n### \(a.label). \(a.text)\n\n**\(lang.outcome(a.disposition))**" + (a.decidedBy.map { " — decided by \($0) on \(d(a.decidedAt))" } ?? "")
             if a.disposition == .pending { o += " — unresolved" }
             else if documentary == 0 { o += " — typed disposition: no documentary evidence supports it" }
             o += "\n"
@@ -432,7 +439,7 @@ public nonisolated enum CaseFileDocuments {
         o += conflictingEvidence(s, references: &refs)
         let unresolved = s.allegations.filter { $0.disposition == .pending }
         o += "\n## Unresolved questions and limitations\n"
-        o += unresolved.isEmpty ? "- Every allegation has a recorded disposition.\n" : unresolved.map { "- \($0.label) \($0.text) — unresolved" }.joined(separator: "\n") + "\n"
+        o += unresolved.isEmpty ? "- Every \(lang.issue) has a recorded \(lang == .investigation ? "disposition" : "outcome").\n" : unresolved.map { "- \($0.label) \($0.text) — unresolved" }.joined(separator: "\n") + "\n"
         let noResponse = s.allegations.filter { $0.disposition == .substantiated && $0.response == nil }
         for a in noResponse { o += "- \(a.label) was decided without a recorded response" + (a.exceptionNote.map { " (exception: \($0))" } ?? "") + ".\n" }
         let unverified = s.grid.filter { $0.namesASource && !$0.isDocumentary }.count
@@ -466,7 +473,8 @@ public nonisolated enum CaseFileDocuments {
             o += "\n## Exhibits\n" + current.map { "- \($0.number): \($0.description)" + ($0.sha256.map { " · SHA-256 `\($0.prefix(16))…`" } ?? "") + (s.autoFilledPending.contains($0.id) ? " · " + CaseAutoFillMark.pending : "") }.joined(separator: "\n") + "\n"
         }
         // Love programme L3 (2026-12-06): the investigator's declaration closes the report; the working file follows it.
-        o += declaration(by: by, at: at)
+        if let heading = lang.declarationHeading { o += declaration(by: by, at: at, heading: heading) }
+        guard lang.internalAppendix else { return o + footer(by, at) + refs.appendix }
         o += "\n# Appendix A — Internal case file\n_For the investigator's file: preservation, tasks, conflict checks, redactions, retention and the case log. Leave it out when the report goes to a client._\n"
         if !s.holds.isEmpty {
             o += "\n## Preservation notices\n" + s.holds.map { "- \($0.custodian): issued \(d($0.issuedAt))" + ($0.acknowledgedAt.map { ", acknowledged \(d($0))" } ?? ", not yet acknowledged") + ($0.releasedAt.map { ", released \(d($0))" } ?? "") }.joined(separator: "\n") + "\n"
@@ -487,18 +495,19 @@ public nonisolated enum CaseFileDocuments {
 
     /// One line per allegation: its disposition and how many documentary passages support or contradict it, then what is
     /// still open. Counts only — the findings themselves, with their quotes, follow.
-    static func summaryOfFindings(_ s: CaseFileSnapshot) -> String {
+    static func summaryOfFindings(_ s: CaseFileSnapshot, lang: PersonaLanguage = .investigation) -> String {
         var o = "## Summary of findings\n"
-        guard !s.allegations.isEmpty else { return o + "No allegations recorded yet; the material reviewed is set out below.\n\n" }
+        guard !s.allegations.isEmpty else { return o + "No \(lang.issues) recorded yet; the material reviewed is set out below.\n\n" }
         for a in s.allegations {
             let ev = s.grid.filter { $0.allegationID == a.id && $0.isDocumentary }
             let pro = ev.filter { $0.stance == .supports }.count, con = ev.filter { $0.stance == .contradicts }.count
             let basis = pro + con == 0 ? "no documentary passage linked"
                 : "\(pro) supporting and \(con) contrary documentary passage\(pro + con == 1 ? "" : "s")"
-            o += "- **\(a.label). \(a.disposition == .pending ? "Unresolved" : a.disposition.label)** — \(a.text) (\(basis))\n"
+            o += "- **\(a.label). \(a.disposition == .pending ? "Unresolved" : lang.outcome(a.disposition))** — \(a.text) (\(basis))\n"
         }
         let open = s.allegations.filter { $0.disposition == .pending }.count
-        o += open == 0 ? "\nEvery allegation has a recorded disposition.\n\n" : "\n\(open) allegation\(open == 1 ? " is" : "s are") still unresolved.\n\n"
+        o += open == 0 ? "\nEvery \(lang.issue) has a recorded \(lang == .investigation ? "disposition" : "outcome").\n\n"
+            : "\n\(open) \(open == 1 ? lang.issue + " is" : lang.issues + " are") still unresolved.\n\n"
         return o
     }
 
@@ -570,13 +579,13 @@ public nonisolated enum CaseFileDocuments {
     }
 
     /// The investigator's declaration and signature block.
-    static func declaration(by: String, at: Date) -> String {
-        "\n## Investigator's declaration\n"
+    static func declaration(by: String, at: Date, heading: String = "Investigator's declaration") -> String {
+        "\n## \(heading)\n"
             + "I prepared this report from the material listed in it. The findings rest on the documentary passages cited; "
             + "where the documents disagree or are silent, the report says so. To the best of my knowledge the report is true "
             + "and complete as to the matters it covers, and I have stated its limitations.\n\n"
             + "Name: \(by)\n\nSignature: ______________________________\n\nDate: ______________________________\n\n"
-            + "_Prepared with Investigations Made Easy on \(t(at)); the conclusions are the investigator's._\n"
+            + "_Prepared with Investigations Made Easy on \(t(at)); the conclusions are \(heading == "Investigator's declaration" ? "the investigator's" : "the author's")._\n"
     }
 
     /// Package B (P1-D) — each evidence request with its recorded status, what arrived (by document name since Ease
@@ -612,6 +621,24 @@ public nonisolated enum CaseFileDocuments {
         var p: StudioProvenance = [:]
         StudioPrefill.recordSourceDigest(from: facts, into: &p)
         return StudioExportGate.sourceDigest(p)
+    }
+
+    // MARK: Claim table (owner 2026-12-07 — the journalist's fact-check record)
+
+    /// One row per claim (issue): its wording, the verdict in the persona's words, the supporting and contrary sources
+    /// (document, place and quote, documentary links only), the reply put to the subject, and who decided it and why.
+    public static func claimTableCSV(_ s: CaseFileSnapshot, lang: PersonaLanguage = .for(.journalist)) -> String {
+        func sources(_ a: CaseAllegation, _ stance: GridStance) -> String {
+            s.grid.filter { $0.allegationID == a.id && $0.isDocumentary && $0.stance == stance }.map { e in
+                let name = s.citationPlaces.name(version: UUID(uuidString: e.evidenceRef), object: e.objectID, block: e.blockID) ?? (e.label ?? "a case document")
+                return name + (e.quote.map { " — “\($0)”" } ?? "")
+            }.joined(separator: " | ")
+        }
+        return csv([[lang.issuesTitle, "Wording", "Verdict", "Supporting sources", "Contrary sources", "Reply from the subject", "Decided by", "Decided on", "Why"]] +
+            s.allegations.map { a in
+                [a.label, a.text, lang.outcome(a.disposition), sources(a, .supports), sources(a, .contradicts),
+                 a.response ?? (a.exceptionNote.map { "none — " + $0 } ?? "none recorded"), a.decidedBy ?? "", d(a.decidedAt), a.rationale ?? ""]
+            })
     }
 
     // MARK: S-4 action log

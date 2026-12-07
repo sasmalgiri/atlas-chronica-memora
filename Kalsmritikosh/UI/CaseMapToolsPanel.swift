@@ -39,7 +39,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     static func everyday(for persona: WorkPersona?) -> [CaseMapTool] {
         switch persona {
         case .lawyer?: return [.found, .casePeople, .aiReview, .history, .briefings, .closing]
-        case .journalist?: return [.found, .casePeople, .aiReview, .enrichment, .briefings, .history]
+        case .journalist?: return [.found, .casePeople, .aiReview, .briefings, .history, .studyDeeper]
         case .researcher?, .contentCreator?: return [.found, .aiReview, .patterns, .history, .briefings, .studyDeeper]
         case .siu?: return [.found, .money, .casePeople, .aiReview, .enrichment, .closing]
         case .forensicAccountant?: return [.found, .money, .patterns, .aiReview, .briefings, .closing]

@@ -284,17 +284,32 @@ struct NewCaseSheet: View {
         return hasName ? nil : "Type the question the case is to answer, or a title."
     }
 
+    /// Owner 2026-12-07 — the person's own word for a case, and examples from their world.
+    private var word: String { WorkProfile.persona()?.caseWord ?? "case" }
+    private var examples: (question: String, title: String) {
+        switch WorkProfile.persona() {
+        case .lawyer?: return ("e.g. Did the contractor breach the delivery terms?", "e.g. Harbour v Wells")
+        case .journalist?, .contentCreator?: return ("e.g. Is the mayor's claim about the budget true?", "e.g. Budget claim check")
+        case .siu?: return ("e.g. Was the reported theft staged?", "e.g. Claim 4471 — vehicle theft")
+        case .forensicAccountant?: return ("e.g. Where did the missing 2 million go?", "e.g. Missing funds — FY2026")
+        case .researcher?: return ("e.g. Were the figures in the paper manipulated?", "e.g. Figure 3 integrity question")
+        case .genealogist?: return ("e.g. Is John Mills the son of Ann Reid?", "e.g. Mills–Reid descent")
+        case .individual?: return ("e.g. Is my landlord right to keep my deposit?", "e.g. Flat deposit dispute")
+        case .investigator?, .compliance?, nil: return ("e.g. Who approved the second payment to Supplier ABC?", "e.g. Complaint against the night-shift supervisor")
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("New case").font(.title2.bold()).padding([.top, .horizontal], 20)
+            Text(word == "case" ? "New case" : "New \(word)").font(.title2.bold()).padding([.top, .horizontal], 20)
             Text(intro)
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.top, 4)
             Form {
-                Section("The case") {
-                    TextField("The question (optional)", text: $question, prompt: Text("e.g. Who approved the second payment to Supplier ABC?"), axis: .vertical)
+                Section(word == "case" ? "The case" : "The \(word)") {
+                    TextField("The question (optional)", text: $question, prompt: Text(examples.question), axis: .vertical)
                         .lineLimit(2...4)
-                    TextField("Title (optional when you type a question)", text: $title, prompt: Text("e.g. Complaint against the night-shift supervisor"))
+                    TextField("Title (optional when you type a question)", text: $title, prompt: Text(examples.title))
                     Picker("Workspace", selection: $workspaceID) {
                         Text(profession == nil ? "New workspace for this case" : "General (created if needed)").tag(UUID?.none)
                         ForEach(workspaces) { Text($0.title).tag(Optional($0.id)) }
@@ -313,12 +328,15 @@ struct NewCaseSheet: View {
                     }
                 }
                 if profession == nil {
-                    Section {
-                        DisclosureGroup("How it came in and what was reported (optional)", isExpanded: $showIntake) { intakeFields }
+                    // Someone sorting out their own matter has no "intake": who reported it, a channel, anonymity.
+                    if WorkProfile.persona() != .individual {
+                        Section {
+                            DisclosureGroup("How it came in and what was reported (optional)", isExpanded: $showIntake) { intakeFields }
+                        }
                     }
                     if let t = CaseTemplate.template(id: templateID) {
                         Section("Set up for you") {
-                            Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter allegation wording. Nothing is decided for you.")
+                            Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter \(PersonaLanguage.for(WorkProfile.persona()).issue) wording. Nothing is decided for you.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }
@@ -329,7 +347,7 @@ struct NewCaseSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { done(nil) }.keyboardShortcut(.cancelAction)
-                Button("Create case") { Task { await create() } }
+                Button(word == "case" ? "Create case" : "Create \(word)") { Task { await create() } }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .disabled(reason: disabledReason, remedy: working ? nil : "Type the question or a title.")

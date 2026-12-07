@@ -519,6 +519,14 @@ enum CaseFileTab: String, CaseIterable, Identifiable {
     case overview = "Overview", plan = "Plan & allegations", tasks = "Tasks", people = "People & interviews"
     case evidence = "Evidence", chronology = "Chronology & notes", log = "Log & exports"
     var id: String { rawValue }
+    /// Owner 2026-12-07 — the tab's name in the case's persona words (the stored value stays the raw one).
+    func title(_ lang: PersonaLanguage) -> String {
+        switch self {
+        case .plan: return lang.planTab
+        case .people: return lang.peopleTab
+        default: return rawValue
+        }
+    }
     var icon: String {
         switch self {
         case .overview: return "doc.text.magnifyingglass"
@@ -618,7 +626,7 @@ public struct CaseFileView: View {
             .padding(.horizontal, 20).padding(.vertical, 12)
             if !model.showsMap(previewOn: mapPreview) {
                 Picker("Section", selection: Binding(get: { model.tab }, set: { model.tab = $0 })) {
-                    ForEach(CaseFileTab.allCases) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+                    ForEach(CaseFileTab.allCases) { Label($0.title(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID))), systemImage: $0.icon).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -1213,6 +1221,8 @@ struct CaseCoverageBlock: View {
 struct CasePlanTab: View {
     @Environment(AppState.self) private var appState
     let model: CaseFileModel
+    /// Owner 2026-12-07 — the case's persona words (claims, issues, red flags…).
+    private var lang: PersonaLanguage { PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID)) }
     let s: CaseFileSnapshot
     @State private var plan = CasePlan()
     @State private var newAllegation = ""
@@ -1249,15 +1259,15 @@ struct CasePlanTab: View {
                     }.buttonStyle(.borderedProminent)
                 }
             }
-            CaseSection(title: "Allegations", subtitle: "For each allegation, link the evidence that supports or contradicts it, then record your finding and why.") {
+            CaseSection(title: lang.issuesTitle, subtitle: "For each \(lang.issue), link the evidence that supports or contradicts it, then record your finding and why.") {
                 HStack {
-                    TextField("Add an allegation", text: $newAllegation)
+                    TextField(lang == .investigation ? "Add an allegation" : "Add \(lang.anIssue)", text: $newAllegation)
                     Button("Add") {
                         let t = newAllegation
                         model.run(appState) { _ = try await $0.file.addAllegation(caseID: model.caseID, text: t, actor: model.actor) }
                         newAllegation = ""
-                    }.disabled(reason: newAllegation.trimmingCharacters(in: .whitespaces).isEmpty ? "No allegation typed." : nil,
-                               remedy: "Type the allegation in “Add an allegation”.")
+                    }.disabled(reason: newAllegation.trimmingCharacters(in: .whitespaces).isEmpty ? "No \(lang.issue) typed." : nil,
+                               remedy: "Type the \(lang.issue) first.")
                 }
                 ForEach(s.allegations) { a in allegationRow(a) }
             }
@@ -1277,7 +1287,7 @@ struct CasePlanTab: View {
                 Text(a.label).font(.headline.monospacedDigit())
                 Text(a.text)
                 Spacer()
-                Text(a.disposition.label).font(.caption.bold())
+                Text(lang.outcome(a.disposition)).font(.caption.bold())
                     .foregroundStyle(a.disposition == .substantiated ? .red : (a.disposition == .pending ? .secondary : .primary))
             }
             ForEach(GridStance.allCases) { st in
@@ -1352,7 +1362,7 @@ struct CasePlanTab: View {
             if let r = a.response { Text("Response: “\(r)”").font(.caption).foregroundStyle(.secondary) }
             HStack {
                 Picker("Finding", selection: Binding(get: { decisions[a.id]?.0 ?? a.disposition }, set: { decisions[a.id] = ($0, decisions[a.id]?.1 ?? a.rationale ?? "") })) {
-                    ForEach(AllegationDisposition.allCases) { Text($0.label).tag($0) }
+                    ForEach(AllegationDisposition.allCases) { Text(lang.outcome($0)).tag($0) }
                 }.frame(maxWidth: 260)
                 TextField("Rationale", text: Binding(get: { decisions[a.id]?.1 ?? a.rationale ?? "" }, set: { decisions[a.id] = (decisions[a.id]?.0 ?? a.disposition, $0) }))
                 InfoPopoverButton(topic: "safety-decisions")   // §6.8 — adverse findings
@@ -2412,9 +2422,9 @@ struct CaseLogTab: View {
                 HStack {
                     InfoPopoverButton(topic: "task-review-approve-export")   // §6.8 — approvals and exports
                     Button("Case file report…") {
-                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
+                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID)
                         model.exportDocument(appState, kind: .caseFileReport, name: "Case file - \(s.caseHeader.title)", ext: "md") {
-                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
+                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
                         }
                     }
                     // Ease fixes B — the same report as PDF or Word.
@@ -2476,9 +2486,9 @@ struct CaseLogTab: View {
 
     /// Ease fixes B — the case file report drawn as PDF or Word.
     private func exportReport(_ format: CaseReportDocumentFormat) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID)
         model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
-            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
         }
     }
 }
@@ -2748,7 +2758,7 @@ struct CaseAutoFillPanel: View {
         switch o {
         case .caseReport:
             model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName) - \(s.caseHeader.title)") {
-                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor)
+                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
             }
         case .exhibitList:
             model.exportDocument(appState, kind: .exhibitList, name: "Exhibits - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.exhibitListCSV($0) }
@@ -2758,6 +2768,9 @@ struct CaseAutoFillPanel: View {
             model.exportDocument(appState, kind: .caseLog, name: "Case log - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.actionLogCSV($0) }
         case .privilegeLog:
             SurfaceOpener.open(.privilegeStudio)
+        case .claimTable:
+            let lang = PersonaLanguage.for(persona)
+            model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.claimTableCSV($0, lang: lang) }
         }
     }
 }

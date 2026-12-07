@@ -71,8 +71,10 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
         case .investigator, .siu: return [.caseReport, .exhibitList, .custodyReport]
         case .lawyer: return [.caseReport, .exhibitList, .privilegeLog]
         case .forensicAccountant, .genealogist: return [.caseReport, .exhibitList]
-        case .compliance, .journalist: return [.caseReport, .caseLog]
-        case .researcher, .individual, .contentCreator: return [.caseReport]
+        case .compliance: return [.caseReport, .exhibitList, .caseLog]
+        case .journalist: return [.caseReport, .claimTable]
+        case .researcher, .individual: return [.caseReport]
+        case .contentCreator: return [.caseReport, .claimTable]
         }
     }
 
@@ -107,8 +109,10 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
         }
     }
 
-    /// Auto-fill also gives each case document an exhibit number (the lawyer's bundle).
-    public var autoFillNumbersExhibits: Bool { self == .lawyer }
+    /// Auto-fill also gives each case document an exhibit number — for every persona that hands over an exhibit list.
+    public var autoFillNumbersExhibits: Bool { outputs.contains(.exhibitList) }
+    /// Auto-fill looks for privilege wording and adds review tasks — legal work only (noise everywhere else).
+    public var autoFillChecksPrivilege: Bool { self == .lawyer }
 
     /// The Professional Jobs profession behind this persona.
     public var applicationID: ApplicationDefinitionID {
@@ -157,7 +161,7 @@ public nonisolated enum WorkPersona: String, CaseIterable, Identifiable, Sendabl
 
 /// The case's exports a persona hands over (all existing exports of the case file).
 public nonisolated enum WorkOutput: String, CaseIterable, Sendable {
-    case caseReport, exhibitList, custodyReport, caseLog, privilegeLog
+    case caseReport, exhibitList, custodyReport, caseLog, privilegeLog, claimTable
     public func label(for persona: WorkPersona) -> String {
         switch self {
         case .caseReport: return persona.reportName + " (PDF)"
@@ -165,6 +169,7 @@ public nonisolated enum WorkOutput: String, CaseIterable, Sendable {
         case .custodyReport: return "Custody report"
         case .caseLog: return "Case log"
         case .privilegeLog: return "Privilege log"
+        case .claimTable: return "Claim table"
         }
     }
 }
@@ -211,5 +216,79 @@ public nonisolated enum WorkProfile {
         if let map = AppDefaults.store.dictionary(forKey: "kalsmritikosh.matterPersona") as? [String: String], let raw = map[caseID.uuidString],
            let p = WorkPersona(applicationID: ApplicationDefinitionID(rawValue: raw)) { return p }
         return persona(d)
+    }
+}
+
+/// Owner 2026-12-07 ("each persona … a very known environment"): the words a case uses for its persona — what an issue is
+/// called and what its outcomes are called, how the report is headed, whether it carries an investigator's declaration
+/// and an internal appendix. The records are the same for everyone; only the words change. nil persona = the investigator
+/// wording the app always had.
+public nonisolated struct PersonaLanguage: Sendable, Equatable {
+    /// One issue / several ("allegation" / "allegations", "claim" / "claims"…).
+    public let issue: String
+    public let issues: String
+    /// The outcome labels for pending, substantiated, unsubstantiated, inconclusive, withdrawn.
+    public let outcomes: [AllegationDisposition: String]
+    /// The person who brought the matter ("Complainant", "Referred by", "Client" …); nil: no intake section in the report.
+    public let broughtBy: String?
+    /// The report's findings heading.
+    public let findingsHeading: String
+    /// The closing statement's heading; nil: no declaration (a person's own file needs none).
+    public let declarationHeading: String?
+    /// The internal working file (preservation, conflict checks, retention, the case log) after the report.
+    public let internalAppendix: Bool
+    /// The case tabs' names for the plan and people sections.
+    public let planTab: String
+    public let peopleTab: String
+
+    public func outcome(_ d: AllegationDisposition) -> String { outcomes[d] ?? d.label }
+    /// "an allegation", "a claim", "an issue".
+    public var anIssue: String { ("aeiou".contains(issue.prefix(1).lowercased()) ? "an " : "a ") + issue }
+    public var issuesTitle: String { issues.prefix(1).uppercased() + issues.dropFirst() }
+
+    static func outcomes(_ pending: String, _ yes: String, _ no: String, _ unclear: String, _ withdrawn: String) -> [AllegationDisposition: String] {
+        [.pending: pending, .substantiated: yes, .unsubstantiated: no, .inconclusive: unclear, .withdrawn: withdrawn]
+    }
+
+    public static let investigation = PersonaLanguage(
+        issue: "allegation", issues: "allegations",
+        outcomes: outcomes("Pending", "Substantiated", "Unsubstantiated", "Inconclusive", "Withdrawn"),
+        broughtBy: "Complainant", findingsHeading: "Allegations and findings", declarationHeading: "Investigator's declaration",
+        internalAppendix: true, planTab: "Plan & allegations", peopleTab: "People & interviews")
+
+    public static func `for`(_ persona: WorkPersona?) -> PersonaLanguage {
+        switch persona {
+        case .lawyer?:
+            return PersonaLanguage(issue: "issue", issues: "issues", outcomes: outcomes("Open", "Proven", "Not proven", "Not decided", "Withdrawn"),
+                                   broughtBy: "Client", findingsHeading: "Issues and findings", declarationHeading: "Prepared by",
+                                   internalAppendix: true, planTab: "Plan & issues", peopleTab: "People & witnesses")
+        case .journalist?, .contentCreator?:
+            return PersonaLanguage(issue: "claim", issues: "claims", outcomes: outcomes("To check", "Verified", "False", "Unverifiable", "Dropped"),
+                                   broughtBy: "Tip from", findingsHeading: "Claims and verdicts", declarationHeading: "Checked by",
+                                   internalAppendix: false, planTab: "Plan & claims", peopleTab: "People & sources")
+        case .siu?:
+            return PersonaLanguage(issue: "red flag", issues: "red flags", outcomes: outcomes("Open", "Confirmed", "Not confirmed", "Inconclusive", "Withdrawn"),
+                                   broughtBy: "Referred by", findingsHeading: "Red flags and findings", declarationHeading: "Investigator's declaration",
+                                   internalAppendix: true, planTab: "Plan & red flags", peopleTab: "People & statements")
+        case .researcher?:
+            return PersonaLanguage(issue: "concern", issues: "concerns", outcomes: outcomes("Open", "Supported", "Not supported", "Inconclusive", "Withdrawn"),
+                                   broughtBy: "Raised by", findingsHeading: "Concerns and findings", declarationHeading: "Prepared by",
+                                   internalAppendix: true, planTab: "Plan & concerns", peopleTab: "People & interviews")
+        case .genealogist?:
+            return PersonaLanguage(issue: "research question", issues: "research questions",
+                                   outcomes: outcomes("Open", "Proven", "Disproven", "Not proven", "Withdrawn"),
+                                   broughtBy: "Client", findingsHeading: "Research questions and conclusions", declarationHeading: "Researcher's statement",
+                                   internalAppendix: false, planTab: "Plan & questions", peopleTab: "People & relationships")
+        case .individual?:
+            return PersonaLanguage(issue: "point", issues: "points", outcomes: outcomes("Open", "Shown", "Not shown", "Unclear", "Dropped"),
+                                   broughtBy: nil, findingsHeading: "What I say happened, and the proof", declarationHeading: nil,
+                                   internalAppendix: false, planTab: "Plan & points", peopleTab: "People & contacts")
+        case .forensicAccountant?:
+            return PersonaLanguage(issue: "question", issues: "questions", outcomes: outcomes("Open", "Established", "Not established", "Inconclusive", "Withdrawn"),
+                                   broughtBy: "Instructed by", findingsHeading: "Questions and findings", declarationHeading: "Prepared by",
+                                   internalAppendix: true, planTab: "Plan & questions", peopleTab: "People & counterparties")
+        case .investigator?, .compliance?, nil:
+            return .investigation
+        }
     }
 }
