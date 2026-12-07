@@ -43,15 +43,15 @@ public nonisolated struct EvidenceWords: Sendable, Equatable {
                                  subjectsLead: "Subjects that recur across your documents — parties, contracts, events. Choose one to read its story with the pages behind it.",
                                  caseWord: word)
         case .forensicAccountant?:
-            return EvidenceWords(item: "record", items: "records", sourcesHeading: "Statements, ledgers and records",
-                                 sourcesLead: "Bank statements, ledgers, invoices and the papers around them — read where they are, never moved or changed.",
+            return EvidenceWords(item: "record", items: "records", sourcesHeading: "Statements, ledgers and records",  // jargon-ok: the accountant's own word (their client's ledgers), not the app's ledger
+                                 sourcesLead: "Bank statements, ledgers, invoices and the papers around them — read where they are, never moved or changed.",  // jargon-ok: the accountant's own word (their client's ledgers), not the app's ledger
                                  caseWork: "Statements are imported per engagement, by account and period, and every figure keeps the page it comes from: open the engagement ▸ Evidence.",
                                  subjectsLead: "Subjects that recur across your records — counterparties, accounts, payments. Choose one to read its story with the pages behind it.",
                                  caseWord: word)
         case .journalist?, .contentCreator?:
             return EvidenceWords(item: "source document", items: "source documents", sourcesHeading: "Source documents",
                                  sourcesLead: "Documents, emails, recordings and notes behind your stories — each one dated, each line traceable to it.",
-                                 caseWork: "Which source backs each claim, and the right of reply, are kept per story: open the story ▸ Evidence.",
+                                 caseWork: "Which source backs each claim, and the right of reply, are kept per \(word): open the \(word) ▸ Evidence.",
                                  subjectsLead: "Subjects that recur across your sources — people, organisations, events. Choose one to read who said what, with the source behind each line.",
                                  caseWord: word)
         case .researcher?:

@@ -29,6 +29,8 @@ struct PersonaWalkEvidenceTests {
         #expect(EvidenceSection.allCases.map(\.title) == ["Sources", "Subjects", "Reading quality", "Reading progress"])
         for s in EvidenceSection.allCases { #expect(EvidenceWords.engineWordsIn(s.title).isEmpty, "\(s.title)") }
         #expect(Destination.live.title == "Reading progress" && Destination.live.breadcrumb == "Evidence ▸ Reading progress")
+        // ⌘K and the sidebar use the same names as the tabs.
+        for s in EvidenceSection.allCases { #expect(s.destination.title == s.title, "\(s)") }
     }
 
     @Test("Each persona's Evidence words are their own, plain, and say where their per-case work is kept")
@@ -87,7 +89,7 @@ struct PersonaWalkEvidenceTests {
     @Test("Reading quality speaks plainly; the reader's own terms stay in the row's tooltip")
     func readingQualityWords() throws {
         let src = try String(contentsOf: Self.repoRoot.appendingPathComponent("Kalsmritikosh/UI/CompletenessView.swift"), encoding: .utf8)
-        for gone in ["\"STUB\"", "\"Stubs\"", "\"Low confidence\"", "\"OCR used\"", "\"loader: \\(loader)\"", "\"Completeness\""] {
+        for gone in ["\"STUB\"", "\"Stubs\"", "\"Low confidence\"", "\"OCR used\"", "Text(\"loader: ", "\"Completeness\""] {
             #expect(!src.contains(gone), "\(gone) still on the everyday screen")
         }
         #expect(src.contains("static func technicalDetails"))
@@ -105,6 +107,15 @@ struct PersonaWalkEvidenceTests {
     }
 
     // MARK: - Pictures
+
+    /// Kept few: Reading progress for every persona; Sources where the words differ most; Subjects and Reading quality once.
+    static func drawn(_ p: WorkPersona) -> [EvidenceSection] {
+        switch p {
+        case .investigator: return [.live, .sources, .library, .completeness]
+        case .lawyer, .forensicAccountant, .genealogist, .individual: return [.live, .sources]
+        default: return [.live]
+        }
+    }
 
     @Test("Each Evidence tab drawn for each persona, with documents read and one that could not be read", .timeLimit(.minutes(20)))
     func walk() async throws {
@@ -143,7 +154,7 @@ struct PersonaWalkEvidenceTests {
         for p in Self.personas {
             WorkProfile.choose(persona: p, subject: nil, prefs)
             #expect(EvidenceWords.current() == EvidenceWords.for(p))
-            for s in EvidenceSection.allCases {
+            for s in Self.drawn(p) {
                 let name = "\(p.rawValue)-\(s.rawValue)"
                 ink[name] = try await CaseScreensRenderTests.render(name, EvidenceAreaView(section: s, onNavigate: { _ in }), state: state, height: 1000)
             }

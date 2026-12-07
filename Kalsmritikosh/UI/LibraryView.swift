@@ -98,19 +98,26 @@ public struct LibraryView: View {
                      ? "No subjects — and nothing is wrong."
                      : "No subjects yet.")
                     .font(.title3.weight(.medium))
-                // The REASON, from the dependency chain, rather than one guess
-                // that happens to be right for a single cause.
-                Text(Self.emptyExplanation(emptyReason))
+                // Persona walk 2026-12-07: the everyday words first; the REASON from the dependency chain (in the
+                // reading engine's own terms) stays one click away under Technical details.
+                Text("Subjects appear once enough of your documents have been read and connected. What was already read can be searched and asked about now.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 480)
-                if let remedy = emptyReason?.firstMissing?.remedy, !remedy.isEmpty {
-                    Text(remedy)
-                        .font(.callout.weight(.medium))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 480)
+                DisclosureGroup("Technical details") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Self.emptyExplanation(emptyReason))
+                        if let remedy = emptyReason?.firstMissing?.remedy, !remedy.isEmpty {
+                            Text(remedy).fontWeight(.medium)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: 480)
+                .accessibilityIdentifier("subjects.empty.technical")
                 // "Add your files" is offered ONLY when adding files is in fact
                 // the answer. Offering it to someone whose archive is already
                 // ingested sends them to do again the thing that did not work.
@@ -118,6 +125,11 @@ public struct LibraryView: View {
                     Button {
                         SurfaceOpener.open(.sources)
                     } label: { Label("Add your files", systemImage: "folder") }
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Button {
+                        SurfaceOpener.open(.search)
+                    } label: { Label("Search what was read", systemImage: "magnifyingglass") }
                         .buttonStyle(.borderedProminent)
                 }
             }

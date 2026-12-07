@@ -185,7 +185,7 @@ public struct SourcesView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(words.count(fileCount)) read")
+                Text("\(words.count(fileCount)) added")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 // P3.2 — a background refresh is bringing older records up to
