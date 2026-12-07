@@ -96,7 +96,8 @@ struct CaseEvidenceRequestsSection: View {
         VStack(alignment: .leading, spacing: 8) {
             TextField("What is requested (e.g. Bank statements, account 1234)", text: $form.description)
             TextField("Custodian — who holds it", text: $form.custodian)
-            Picker("For allegation", selection: $form.allegationID) {
+            // Persona walk 2026-12-07 — "For issue" for a lawyer, "For claim" for a journalist.
+            Picker("For \(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).issue)", selection: $form.allegationID) {
                 Text("None").tag(UUID?.none)
                 ForEach(s.allegations) { Text("\($0.label) — \($0.text)").lineLimit(1).tag(Optional($0.id)) }
             }

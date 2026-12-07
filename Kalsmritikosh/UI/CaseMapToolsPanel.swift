@@ -171,7 +171,8 @@ struct CaseMapToolsPanel: View {
                     List(selection: Binding(get: { Optional(tool) }, set: { if let t = $0 { tool = t } })) {
                         // Owner 2026-12-06: the everyday tools of the persona this case works under.
                         let persona = WorkProfile.persona(forCase: model.caseID)
-                        Section(persona.map { "Your everyday \($0.caseWord) tools" } ?? "Everyday") {
+                        // Persona walk 2026-12-07 — "Your everyday engagement to…" was cut off in the 210-pt list.
+                        Section(persona == nil ? "Everyday" : "Your everyday tools") {
                             ForEach(CaseMapTool.everyday(for: persona)) { t in toolRow(t) }
                         }
                         Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday(for: persona).contains(tool) },

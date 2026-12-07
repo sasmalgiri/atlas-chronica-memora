@@ -566,7 +566,8 @@ public struct CaseFileView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Button(action: onBack) { Label("Cases", systemImage: "chevron.left") }
+                // Persona walk 2026-12-07 — back to the list under the name the sidebar gives it ("Matters", "My files").
+                Button(action: onBack) { Label(ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).casesTitle, systemImage: "chevron.left") }
                     .buttonStyle(.borderless)
                     // Deep dive batch 5 — ⌘[ is the window's Back through visited places (it was bound twice); the case
                     // list is ⌥⌘[ (⌘↑ would take "go to the start" from the case's text fields).
@@ -574,10 +575,32 @@ public struct CaseFileView: View {
                     .help("Back to the list of cases (⌥⌘[)")
                 if let s = model.snapshot {
                     Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
+                        .help(s.caseHeader.title)
                     StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage)
                 }
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
+                // How the case is shown (map or sections) sits with the case's name; the actions row below is for work.
+                Toggle("Case maps", isOn: $mapPreview)
+                    .toggleStyle(.switch).controlSize(.small)
+                    .fixedSize()
+                    .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
+                    .accessibilityIdentifier("case.map.preview")
+                if mapPreview {
+                    Button(model.showsMap(previewOn: true) ? "Case sections" : "Case map") {
+                        var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
+                        m.showsSections = model.showsMap(previewOn: true)
+                        model.workspace.state.map = m
+                    }
+                    .buttonStyle(.borderless)
+                    .fixedSize()
+                    .accessibilityIdentifier("case.map.switch")
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 12)
+            // Persona walk 2026-12-07 — the case's actions on their own line: on one line with the title they squeezed it
+            // to "Was the supp…" and broke their own labels ("Add document / s…") at an ordinary window width.
+            HStack(spacing: 14) {
                 // P1-A — the source last opened in this case, one click away after a relaunch too.
                 if let last = model.workspace.state.lastSource {
                     Button { reopen(last) } label: {
@@ -590,40 +613,33 @@ public struct CaseFileView: View {
                 // Ease fixes B — files straight into this case, in one step, through the intake contracts.
                 Button { model.addDocuments(appState) } label: { Label("Add documents…", systemImage: "doc.badge.plus") }
                     .buttonStyle(.borderless)
+                    .fixedSize()
                     .disabled(model.busy)
                     .caseMapControlHelp("Add documents…")
                     .accessibilityIdentifier("case.addDocuments")
                 // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
                 Button { model.autoFill(appState) } label: { Label("Auto-fill this case", systemImage: "wand.and.stars") }
                     .buttonStyle(.borderless)
+                    .fixedSize()
                     .disabled(model.busy)
                     .caseMapControlHelp("Auto-fill this case")
                     .accessibilityIdentifier("case.autoFill")
                 Button { searchingEvidence = true } label: { Label("Search case evidence", systemImage: "doc.text.magnifyingglass") }
                     .buttonStyle(.borderless)
+                    .fixedSize()
                     .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
                     .accessibilityIdentifier("case.search.open")
                 // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
                 // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
                 Button { askingHere = true } label: { Label("Ask about this case", systemImage: "bubble.left.and.text.bubble.right") }
                     .buttonStyle(.borderless)
+                    .fixedSize()
                     .help("Asks a question about this case without leaving it: answers come only from this case's documents, each with its source.")
                     .accessibilityIdentifier("case.ask.open")
-                Toggle("Case maps", isOn: $mapPreview)
-                    .toggleStyle(.switch).controlSize(.small)
-                    .help("Shows each case as a map of its questions, evidence and decisions, with a list beside it. On by default; turning it off returns every case to its sections and changes nothing in any case.")
-                    .accessibilityIdentifier("case.map.preview")
-                if mapPreview {
-                    Button(model.showsMap(previewOn: true) ? "Case sections" : "Case map") {
-                        var m = model.workspace.state.map ?? CaseMapWorkspaceMemory()
-                        m.showsSections = model.showsMap(previewOn: true)
-                        model.workspace.state.map = m
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityIdentifier("case.map.switch")
-                }
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 20).padding(.vertical, 12)
+            .lineLimit(1)
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
             if !model.showsMap(previewOn: mapPreview) {
                 Picker("Section", selection: Binding(get: { model.tab }, set: { model.tab = $0 })) {
                     ForEach(CaseFileTab.allCases) { Label($0.title(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID))), systemImage: $0.icon).tag($0) }
@@ -831,14 +847,14 @@ struct CaseOverviewTab: View {
                         Button { CaseGlanceSection.follow(step, model: model) } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Image(systemName: "arrow.right.circle").foregroundStyle(.tint).accessibilityHidden(true)
-                                Text(step.text).multilineTextAlignment(.leading)
+                                Text(Self.worded(step, caseID: model.caseID)).multilineTextAlignment(.leading)
                                 Spacer()
-                                Text(Self.tabName(step.place)).font(.caption).foregroundStyle(.secondary)
+                                Text(Self.tabName(step.place, caseID: model.caseID)).font(.caption).foregroundStyle(.secondary)
                             }
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityHint("Opens the \(Self.tabName(step.place)) tab.")
+                        .accessibilityHint("Opens the \(Self.tabName(step.place, caseID: model.caseID)) tab.")
                     }
                     if steps.count > 6 { Text("and \(steps.count - 6) more").font(.caption).foregroundStyle(.secondary) }
                 }
@@ -1064,14 +1080,36 @@ struct CaseOverviewTab: View {
         }
     }
 
-    static func tabName(_ place: CaseNextStep.Place) -> String {
+    /// The tab a step is done in, under the name the case's tab bar shows ("Plan & issues" for a lawyer's matter).
+    static func tabName(_ place: CaseNextStep.Place, caseID: UUID) -> String {
+        let lang = PersonaLanguage.for(WorkProfile.persona(forCase: caseID, AppDefaults.store))
         switch place {
-        case .overview: return CaseFileTab.overview.rawValue
-        case .plan: return CaseFileTab.plan.rawValue
-        case .tasks: return CaseFileTab.tasks.rawValue
-        case .people: return CaseFileTab.people.rawValue
-        case .evidence: return CaseFileTab.evidence.rawValue
-        case .log: return CaseFileTab.log.rawValue
+        case .overview: return CaseFileTab.overview.title(lang)
+        case .plan: return CaseFileTab.plan.title(lang)
+        case .tasks: return CaseFileTab.tasks.title(lang)
+        case .people: return CaseFileTab.people.title(lang)
+        case .evidence: return CaseFileTab.evidence.title(lang)
+        case .log: return CaseFileTab.log.title(lang)
+        }
+    }
+
+    /// Persona walk 2026-12-07 — a next step in the words of the case's persona. The steps are computed the same for
+    /// everyone (CaseNextSteps); the few written for a complaint under investigation are said in the persona's words, and
+    /// for work that takes in no reports the intake step asks whether to take the work on rather than to "rate the
+    /// complaint".
+    static func worded(_ step: CaseNextStep, caseID: UUID) -> String {
+        let persona = WorkProfile.persona(forCase: caseID, AppDefaults.store)
+        guard let persona, persona != .investigator, persona != .compliance else { return step.text }
+        let lang = PersonaLanguage.for(persona), word = persona.caseWord
+        switch step.id {
+        case "triage":
+            return ShellWords.for(persona).takesInReports
+                ? "Rate what came in and decide whether to take this \(word) on, decline or refer it."
+                : "Decide whether to take this \(word) on, or set it aside with a reason."
+        case "sources": return "No documents are in this \(word) yet. Add the sources it covers."
+        case "allegations": return "Frame the \(word)'s \(lang.issues) as questions the evidence can answer."
+        case "findings": return "Every \(lang.issue) has a decision. Move the \(word) to findings and write up the reasoning."
+        default: return step.text
         }
     }
 
@@ -1102,10 +1140,16 @@ struct CaseGlanceSection: View {
     let glance: CaseGlance
 
     var body: some View {
-        CaseSection(title: "This case at a glance", subtitle: "What the investigation is to answer, what limits what the app could read, and what is waiting for you.") {
+        // Persona walk 2026-12-07 — in the words of the case's persona ("This matter at a glance", "what the story is to answer").
+        let persona = WorkProfile.persona(forCase: model.caseID, AppDefaults.store)
+        let word = persona?.caseWord ?? "case"
+        let work = persona == nil || persona == .investigator || persona == .compliance ? "the investigation" : "the \(word)"
+        let reports = ShellWords.for(persona).takesInReports
+        CaseSection(title: "This \(word) at a glance", subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Question").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Text(glance.question ?? "No question recorded yet — write what was reported in Intake below, or give the case a purpose.")
+                Text(glance.question ?? (reports ? "No question recorded yet — write what was reported in Intake below, or give the \(word) a purpose."
+                                                 : "No question recorded yet — give the \(word) a purpose, or write what it must answer in \(PersonaLanguage.for(persona).planTab)."))
                     .foregroundStyle(glance.question == nil ? .secondary : .primary)
                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
@@ -1115,7 +1159,7 @@ struct CaseGlanceSection: View {
                        + (glance.contradictionsReopened > 0 ? " (\(glance.contradictionsReopened) reopened)" : "")
                        + (glance.contradictionsDeferred > 0 ? " (\(glance.contradictionsDeferred) deferred)" : ""),
                        go: .contradictions, hint: "Goes to the contradiction list below.")
-                metric("\(glance.resultRowsUndecided)", "job-result row(s) not yet reviewed",
+                metric("\(glance.resultRowsUndecided)", "result(s) from Professional Jobs not yet reviewed",
                        go: .jobs, hint: "Opens Professional Jobs, where job results are reviewed.")
                 metric("\(glance.openRequests)", "open evidence request(s)"
                        + (glance.missingItems > 0 ? ", \(glance.missingItems) item(s) missing" : "")
@@ -1135,10 +1179,10 @@ struct CaseGlanceSection: View {
             }
             if let next = glance.nextStep {
                 Button { Self.follow(next, model: model) } label: {
-                    Label("Next: \(next.text)", systemImage: "arrow.right.circle.fill").multilineTextAlignment(.leading)
+                    Label("Next: \(CaseOverviewTab.worded(next, caseID: model.caseID))", systemImage: "arrow.right.circle.fill").multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityHint("Opens the \(CaseOverviewTab.tabName(next.place)) tab.")
+                .accessibilityHint("Opens the \(CaseOverviewTab.tabName(next.place, caseID: model.caseID)) tab.")
                 .accessibilityIdentifier("case.glance.next")
             }
         }
@@ -1236,12 +1280,41 @@ struct CasePlanTab: View {
     @State private var exceptionText: [UUID: String] = [:]
     @State private var openedPassage: OpenedSource?
 
+    /// Persona walk 2026-12-07 — the plan's heading in the persona's words ("Matter plan", "Story plan", "My plan").
+    static func planTitle(_ persona: WorkPersona?) -> String {
+        switch persona {
+        case .investigator?, .compliance?, .siu?, nil: return "Investigation plan"
+        case .lawyer?: return "Matter plan"
+        case .journalist?: return "Story plan"
+        case .researcher?, .contentCreator?: return "Project plan"
+        case .forensicAccountant?: return "Engagement plan"
+        case .genealogist?: return "Research plan"
+        case .individual?: return "My plan"
+        }
+    }
+
     var body: some View {
+        let persona = WorkProfile.persona(forCase: model.caseID, AppDefaults.store)
         VStack(alignment: .leading, spacing: 0) {
-            CaseSection(title: "Investigation plan", subtitle: "How the case will be run. Scope is on the case itself.") {
+            // Persona walk 2026-12-07 — for work that takes in no reports (a story, a project, a family question, a
+            // person's own file) the questions are the work: they come first, the plan after them.
+            if ShellWords.for(persona).takesInReports {
+                planSection(persona)
+                issuesSection
+            } else {
+                issuesSection
+                planSection(persona)
+            }
+        }
+        .onAppear { plan = s.profile.plan }
+        .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
+    }
+
+    @ViewBuilder private func planSection(_ persona: WorkPersona?) -> some View {
+            CaseSection(title: Self.planTitle(persona), subtitle: "How the \(persona?.caseWord ?? "case") will be run. Scope is on the \(persona?.caseWord ?? "case") itself.") {
                 planField("Method", \.method)
                 planField("Evidence to collect", \.evidenceToCollect)
-                planField("Interviews", \.interviewsToHold)
+                planField(ShellWords.for(persona).takesInReports ? "Interviews" : "People to speak to", \.interviewsToHold)
                 planField("Notes", \.notes)
                 HStack {
                     Menu("Apply a template") {
@@ -1259,6 +1332,9 @@ struct CasePlanTab: View {
                     }.buttonStyle(.borderedProminent)
                 }
             }
+    }
+
+    @ViewBuilder private var issuesSection: some View {
             CaseSection(title: lang.issuesTitle, subtitle: "For each \(lang.issue), link the evidence that supports or contradicts it, then record your finding and why.") {
                 HStack {
                     TextField(lang == .investigation ? "Add an allegation" : "Add \(lang.anIssue)", text: $newAllegation)
@@ -1271,9 +1347,6 @@ struct CasePlanTab: View {
                 }
                 ForEach(s.allegations) { a in allegationRow(a) }
             }
-        }
-        .onAppear { plan = s.profile.plan }
-        .sheet(item: $openedPassage) { opened in CitedPassageSheet(opened: opened) { openedPassage = nil } }
     }
 
     private func planField(_ title: String, _ kp: WritableKeyPath<CasePlan, String?>) -> some View {
@@ -1958,6 +2031,23 @@ struct CaseEvidenceTab: View {
                         .help(model.custodyReadFailed ? "The custody record could not be read." : "")
                 }
             }
+            // Persona walk 2026-12-07 — preservation notices, the redaction log and review batches are the daily work of
+            // those who take in reports (investigators, SIU, compliance, lawyers, forensic accountants). For a story, a
+            // project, a family question or a person's own file they wait one click away, folded, until one is used.
+            if ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).takesInReports
+                || !s.holds.isEmpty || !s.redactions.isEmpty || !s.batches.isEmpty {
+                legalWork
+            } else {
+                DisclosureGroup("Preservation notices, redaction log and review batches") {
+                    VStack(alignment: .leading, spacing: 0) { legalWork }
+                }
+                .padding(.vertical, 8)
+                .accessibilityIdentifier("case.evidence.legalWork")
+            }
+        }
+    }
+
+    @ViewBuilder private var legalWork: some View {
             CaseSection(title: "Preservation (hold) notices", subtitle: "Issue a notice per custodian, record when they acknowledge, release it when the matter ends.") {
                 HStack {
                     TextField("Custodian", text: $custodian)
@@ -2047,7 +2137,6 @@ struct CaseEvidenceTab: View {
                     }
                 }
             }
-        }
     }
 }
 
@@ -2105,7 +2194,7 @@ struct CaseChronologyTab: View {
                     }.buttonStyle(.borderedProminent).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            list("Chronology (investigator entries)", s.journal.filter { $0.kind == .chronology })
+            list("Chronology (your entries)", s.journal.filter { $0.kind == .chronology })
             foundInDocuments
             CaseAIEventSuggestions(model: model, added: Set(s.journal.filter { $0.kind == .chronology }.compactMap(\.quote)))
             // Unified path TIME-11 (owner 2026-11-22) — not tested yet.
@@ -2419,6 +2508,8 @@ struct CaseLogTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             CaseSection(title: "Export", subtitle: "Each export is frozen, re-checked against the case's sources and access, scrubbed of protected identities, written, read back and recorded in the case log.") {
+                // Persona walk 2026-12-07 — what this profession hands over, first, under its own names.
+                CaseOutputsRow(model: model, idPrefix: "case.log.output")
                 HStack {
                     InfoPopoverButton(topic: "task-review-approve-export")   // §6.8 — approvals and exports
                     Button("Case file report…") {
@@ -2470,7 +2561,7 @@ struct CaseLogTab: View {
                             .help(o.clockOutOfOrder ? "This Mac's clock was earlier than for an action recorded before it; the order shown is the device's." : "")
                         Text(a.actor).font(.caption).frame(width: 120, alignment: .leading)
                         // TIME-10: older detail is shown under today's protections (a name protected since is replaced).
-                        Text(a.action + (CaseHistoryAccess.visibleDetail(a.detail, protectedNames: ProtectedIdentityCache.names ?? []).map { " — \($0)" } ?? "")
+                        Text(Self.plainAction(a.action, lang: lang) + (CaseHistoryAccess.visibleDetail(a.detail, protectedNames: ProtectedIdentityCache.names ?? []).map { " — \($0)" } ?? "")
                              + (o.outsideDeviceOrder ? " (order not established)" : "")).font(.caption)
                     }
                 }
@@ -2482,6 +2573,23 @@ struct CaseLogTab: View {
             }
             CaseAccessLogSection(caseID: model.caseID, actor: model.actor)
         }
+    }
+
+    private var lang: PersonaLanguage { PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
+
+    /// Persona walk 2026-12-07 — a recorded action as words ("moneyRecorded" → "Money recorded", "allegationAdded" →
+    /// "Issue added" in a matter). Display only: the log and its export keep the recorded code.
+    static func plainAction(_ code: String, lang: PersonaLanguage) -> String {
+        guard !code.isEmpty, !code.contains(" ") else { return code }
+        var words: [String] = [], current = ""
+        for ch in code {
+            if ch.isUppercase, !current.isEmpty { words.append(current); current = "" }
+            current.append(Character(ch.lowercased()))
+        }
+        if !current.isEmpty { words.append(current) }
+        var text = words.joined(separator: " ")
+        if lang != .investigation { text = text.replacingOccurrences(of: "allegation", with: lang.issue) }
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     /// Ease fixes B — the case file report drawn as PDF or Word.
@@ -2688,7 +2796,6 @@ struct CaseAutoFillPanel: View {
     @Environment(AppState.self) private var appState
     let model: CaseFileModel
     @State private var onNewDocuments = false
-    @State private var showingProduction = false
 
     var body: some View {
         let pending = model.autoFillItems.filter { !$0.isAccepted }
@@ -2730,16 +2837,7 @@ struct CaseAutoFillPanel: View {
                 }
             }
             // Owner 2026-12-06: the persona's usual outputs, one click each (the same exports as the case's menus).
-            if let persona = WorkProfile.persona(forCase: model.caseID), let s = model.snapshot {
-                HStack(spacing: 8) {
-                    Text("Your outputs:").font(.caption.weight(.semibold))
-                    ForEach(persona.outputs, id: \.self) { o in
-                        Button(o.label(for: persona)) { export(o, persona: persona, s) }
-                            .controlSize(.small)
-                            .accessibilityIdentifier("case.output.\(o.rawValue)")
-                    }
-                }
-            }
+            CaseOutputsRow(model: model, idPrefix: "case.output")
             if let run = model.autoFillRuns.first(where: { !$0.isUndone }) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Last auto-fill \(ExportDateStyle.stamp(run.startedAt)) by \(run.actor): \(run.summary ?? "running")")
@@ -2751,16 +2849,39 @@ struct CaseAutoFillPanel: View {
             }
         }
         .accessibilityIdentifier("case.autoFill.panel")
-        .sheet(isPresented: $showingProduction) {
-            VStack(spacing: 0) {
-                HStack { Text("Production set").font(.headline); Spacer(); Button("Done") { showingProduction = false }.keyboardShortcut(.cancelAction) }
-                    .padding(12)
-                Divider()
-                LegalProductionView()
-            }
-            .frame(minWidth: 820, minHeight: 620)
-        }
         .task(id: model.caseID) { onNewDocuments = AppState.autoFillsOnNewDocuments(caseID: model.caseID) }
+    }
+}
+
+/// Owner 2026-12-06 — the persona's usual outputs, one click each (the same exports as the case's menus). Persona walk
+/// 2026-12-07: shown in the case tools' "Found in the documents" and at the top of Log & exports, where a professional
+/// looks for what they hand over.
+struct CaseOutputsRow: View {
+    @Environment(AppState.self) private var appState
+    let model: CaseFileModel
+    let idPrefix: String
+    @State private var showingProduction = false
+
+    var body: some View {
+        if let persona = WorkProfile.persona(forCase: model.caseID), let s = model.snapshot {
+            HStack(spacing: 8) {
+                Text("Your outputs:").font(.caption.weight(.semibold))
+                ForEach(persona.outputs, id: \.self) { o in
+                    Button(o.label(for: persona)) { export(o, persona: persona, s) }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("\(idPrefix).\(o.rawValue)")
+                }
+            }
+            .sheet(isPresented: $showingProduction) {
+                VStack(spacing: 0) {
+                    HStack { Text("Production set").font(.headline); Spacer(); Button("Done") { showingProduction = false }.keyboardShortcut(.cancelAction) }
+                        .padding(12)
+                    Divider()
+                    LegalProductionView()
+                }
+                .frame(minWidth: 820, minHeight: 620)
+            }
+        }
     }
 
     private func export(_ o: WorkOutput, persona: WorkPersona, _ s: CaseFileSnapshot) {

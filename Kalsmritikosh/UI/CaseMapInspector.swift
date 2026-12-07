@@ -712,7 +712,7 @@ struct CaseMapInspector: View {
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextField("What is requested (e.g. Bank statements, account 1234)", text: $requestForm.description)
             TextField("Custodian — who holds it", text: $requestForm.custodian)
-            Picker("For allegation", selection: $requestForm.allegationID) {
+            Picker("For \(PersonaLanguage.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)).issue)", selection: $requestForm.allegationID) {
                 Text("None").tag(UUID?.none)
                 ForEach(s.allegations) { Text("\($0.label) — \($0.text)").lineLimit(1).tag(Optional($0.id)) }
             }
