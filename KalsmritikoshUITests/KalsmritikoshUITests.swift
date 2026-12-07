@@ -26,6 +26,9 @@ final class KalsmritikoshUITests: XCTestCase {
 
     private func launch(plan: String? = nil) -> XCUIApplication {
         let app = XCUIApplication(url: builtApp)
+        // A copy left running by an earlier test or run is closed first: the runner otherwise inspects that old window
+        // (run 2026-12-07 19:20 read a 19:06 instance still showing its error).
+        if app.state != .notRunning { app.terminate() }
         app.launchArguments = ["--ui-test", "--acceptance-case"] + (plan.map { ["--ui-walk-simulated-plan=\($0)"] } ?? [])
         app.launch()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 30), "the window opens")

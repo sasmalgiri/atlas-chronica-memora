@@ -3580,6 +3580,20 @@ public final class AppState {
             }
         } catch {
             KalsmritikoshLog.app.error("AppState boot failed: \(String(describing: error), privacy: .public)")
+            #if DEBUG
+            KalsmritikoshLog.app.error("BOOT-FAILURE-CONTEXT ledger: \(databaseURL == nil ? "this Mac's own (default)" : "given by the launch", privacy: .public); ui-test argument: \(UITestIsolation.isActive, privacy: .public); arguments: \(CommandLine.arguments.count, privacy: .public)")
+            // A Debug build logs the whole error in pieces (the unified log cuts a long message, and the SQLite reason
+            // comes last; the sandbox container is not readable from outside the app).
+            do {
+                let whole = Array(String(describing: error))
+                let size = 700
+                let count = (whole.count + size - 1) / size
+                for i in 0..<count {
+                    let piece = String(whole[(i * size)..<min(whole.count, (i + 1) * size)])
+                    KalsmritikoshLog.app.error("BOOT-FAILURE \(i + 1, privacy: .public)/\(count, privacy: .public): \(piece, privacy: .public)")
+                }
+            }
+            #endif
             await abandonFailedBoot(opened: openedDB)
             self.phase = .failed("\(error)")
         }
