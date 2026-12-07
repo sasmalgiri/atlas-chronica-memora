@@ -154,7 +154,7 @@ struct AutoFillTests {
         await state.shutdown()
     }
 
-    @Test("A forensic accountant's case: a bank statement already in the case is imported whole under the account and currency it states, tied to its document; one that names no account becomes a task saying why; nothing twice; undo withdraws the statement and its rows", .timeLimit(.minutes(10)))
+    @Test("A forensic accountant's case: a bank statement already in the case is imported whole under the account and currency it states, tied to its document; one that names no account becomes a task saying why; nothing twice; undo withdraws the statement and its rows; Money shows who paid whom", .timeLimit(.minutes(10)))
     func statementsImportThemselves() async throws {
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent("autofill-stmt-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
@@ -196,6 +196,13 @@ struct AutoFillTests {
         #expect(ledger.accounts.first?.identifier == "0042 2210" && statement.currency == "INR"
                 && statement.periodStart == "2026-04-02" && statement.periodEnd == "2026-04-15" && statement.sourceVersionID != nil)
         #expect(ledger.records.filter(\.isActive).count == 2, "the statement's amounts are not also brought in loose")
+        // Who paid whom: the account paid Kestrel, Kestrel refunded the account — two flows, each payment once.
+        let flows = ledger.flows()
+        #expect(flows.count == 2, "\(flows.map(\.line))")
+        let out = flows.first { $0.payer.contains("0042 2210") }
+        #expect(out?.payee.contains("Kestrel Supplies") == true && out?.total == 50000 && out?.payments == 1 && out?.currency == "INR", "\(flows.map(\.line))")
+        let back = flows.first { $0.payee.contains("0042 2210") }
+        #expect(back?.payer.contains("Kestrel Supplies") == true && back?.total == 5000, "\(flows.map(\.line))")
         let task = try #require(try await files.caseTasks(caseID: c.id).first { $0.task.title == "Import the statement: statement-copy.txt" })
         #expect(task.task.detail?.contains("does not state its account number") == true)
         let again = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()

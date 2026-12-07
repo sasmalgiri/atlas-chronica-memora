@@ -689,6 +689,7 @@ struct CaseMoneyTool: View {
                 .accessibilityIdentifier("case.money.figure")
             }
         }
+        whoPaidWhom(l)
         undecidedPairs(l)
         repeats(l)
         // Ease fixes A — what the figures leave out, counted, with the action that fixes it.
@@ -716,6 +717,32 @@ struct CaseMoneyTool: View {
         Divider()
         // QA-16 (2026-11-17): rates, account relationships and gaps (MONEY-08/09/11).
         CaseMoneyMoreBlock(caseID: caseID, actor: actor, ledger: l, documents: documents) { message in notice = message; Task { await load() } }
+    }
+
+    /// Persona walk 2026-12-07 (the forensic accountant): who paid whom, per currency, each payment once; each line opens
+    /// to the records it counts, with where each comes from.
+    @ViewBuilder private func whoPaidWhom(_ l: CaseMoneyLedger) -> some View {
+        let flows = l.flows()
+        if !flows.isEmpty {
+            Text("Who paid whom (\(flows.count))").font(.headline)
+            Text("Each payment counted once, per currency — currencies are never added together. A party is the account's recorded holder, else the account, else the name as written.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            ForEach(flows) { f in
+                DisclosureGroup {
+                    ForEach(f.records, id: \.self) { id in
+                        if let r = l.record(id) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
+                                Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                        }
+                    }
+                } label: {
+                    Text(f.line).font(.callout.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityIdentifier("case.money.flow")
+            }
+        }
     }
 
     /// Look-alike pairs counted once until a person decides; each decision needs a reason and is kept (append-only).

@@ -282,6 +282,23 @@ public nonisolated struct CaseMoneyGapProposal: Identifiable, Sendable, Equatabl
 
 // MARK: - The ledger (pure)
 
+/// Persona walk 2026-12-07 (the forensic accountant) — who paid whom: every counted payment once (as the figures count it),
+/// grouped by payer, payee and currency. Currencies are never added together.
+public nonisolated struct CaseMoneyFlow: Identifiable, Sendable, Equatable, Hashable {
+    public var id: String { key }
+    let key: String
+    public let payer: String
+    public let payee: String
+    public let currency: String
+    public let total: Decimal
+    public let payments: Int
+    /// Every record of every payment in the flow.
+    public let records: [UUID]
+    public var text: String { "\(FAMoney.label(currency)) \(FAMoney.format(total, currency: currency))" }
+    public var line: String { "\(payer) → \(payee): \(text) — \(payments) payment\(payments == 1 ? "" : "s")" }
+}
+
+
 /// One real payment and every record of it.
 public nonisolated struct CaseMoneyTransaction: Identifiable, Sendable, Equatable, Hashable {
     public enum Basis: String, Sendable, Hashable {
@@ -1980,5 +1997,39 @@ extension CaseFileRepository {
                                         taskID: r.uuid(9), decidedBy: r.string(10), decidedAt: r.date(11), decisionReason: r.string(12))
         }
         return l
+    }
+}
+
+extension CaseMoneyLedger {
+    /// A party as a person reads it: the account's recorded holder(s) on that day, else the account, else the name as
+    /// written, else "Not recorded".
+    public func partyName(account id: UUID?, name: String?, on day: String?) -> String {
+        if let id, let acct = account(id) {
+            let d = day.flatMap { Self.date($0) == nil ? nil : $0 }
+            let holders = ownership.filter { $0.isActive && $0.accountID == id && $0.relation.definesParty && $0.holds(onDay: d) != false }.map(\.holderName)
+            return holders.isEmpty ? acct.title : Set(holders).sorted().joined(separator: " & ") + " (\(acct.title))"
+        }
+        let n = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return n.isEmpty ? "Not recorded" : n
+    }
+
+    /// Who paid whom, largest first within each currency. Only movements whose amount was read; each payment counted once
+    /// however many documents record it (the same grouping as the figures).
+    public func flows() -> [CaseMoneyFlow] {
+        struct Acc { var payer: String; var payee: String; var currency: String; var total = Decimal(0); var payments = 0; var records: [UUID] = [] }
+        var groups: [String: Acc] = [:]
+        for t in transactions().transactions where t.kind.isMovement && t.primary.amount != nil {
+            let r = t.primary
+            let payer = partyName(account: r.payerAccountID, name: r.payerName, on: r.date)
+            let payee = partyName(account: r.payeeAccountID, name: r.payeeName, on: r.date)
+            let key = "\(Self.nameKey(payer))|\(Self.nameKey(payee))|\(t.currency)"
+            var g = groups[key] ?? Acc(payer: payer, payee: payee, currency: t.currency)
+            g.total += t.amount
+            g.payments += 1
+            g.records += t.recordIDs
+            groups[key] = g
+        }
+        return groups.map { k, g in CaseMoneyFlow(key: k, payer: g.payer, payee: g.payee, currency: g.currency, total: g.total, payments: g.payments, records: g.records) }
+            .sorted { $0.currency != $1.currency ? $0.currency < $1.currency : ($0.total != $1.total ? $0.total > $1.total : $0.key < $1.key) }
     }
 }
