@@ -49,6 +49,8 @@ public struct AskView: View {
     /// (the independent second reading runs after the answer; its flag is polled for a few minutes).
     /// Owner decision 2026-11-30 — each turn's committed answer, for its live second-AI-check line.
     @State private var checkAnswerByTurn: [UUID: UUID] = [:]
+    /// The recorded check line of each reopened turn (answer_checks), shown when no check of this launch is live for it.
+    @State private var storedChecksByTurn: [UUID: AnswerCheck.Status] = [:]
     /// Love programme L5 — the answer being reported as wrong (nil: sheet closed).
     @State private var reportingWrong: AnswerWrongReport?
     @State private var reviewFlagsByTurn: [UUID: [AnswerReviewFlag]] = [:]
@@ -752,8 +754,11 @@ public struct AskView: View {
                         .accessibilityIdentifier("ask.closestPassage")
                     }
                     // Owner decision 2026-11-30 — the second AI check, live while it runs in the background, then what it found.
-                    if let answerID = checkAnswerByTurn[turn.id], let check = AnswerCheckCenter.shared.status(answerID: answerID) {
+                    // A reopened answer shows the recorded line (the check of this launch, if one is live, comes first).
+                    if let answerID = checkAnswerByTurn[turn.id] ?? turn.answerLedgerID, let check = AnswerCheckCenter.shared.status(answerID: answerID) {
                         AnswerCheckLine(status: check)
+                    } else if let stored = storedChecksByTurn[turn.id] {
+                        AnswerCheckLine(status: stored)
                     }
                     // Love programme L5 (owner 2026-12-07): "This answer is wrong" — kept on this Mac, exportable by the person.
                     if let answerID = checkAnswerByTurn[turn.id] ?? turn.answerLedgerID {
@@ -1084,9 +1089,11 @@ public struct AskView: View {
         // one bound to it: Ask in case B never shows case A's or the library's questions.
         do {
             let (conv, existing) = try await repo.resumeOrCreate(caseID: caseScope?.caseID)
+            let stored = await appState.answerLedger?.storedCheckLines(for: existing) ?? [:]
             await MainActor.run {
                 self.conversationID = conv.id
                 self.turns = existing
+                self.storedChecksByTurn = stored
                 self.verifiedAnswers = [:]
                 self.nearestPassages = [:]
                 self.generalKnowledgeBlocks = [:]
@@ -1116,6 +1123,7 @@ public struct AskView: View {
         // Turns without a link (legacy, or persistence failed) stay in the
         // honest "evidence not linked" state (body text only).
         var restored: [UUID: VerifiedAnswer] = [:]
+        let stored = await appState.answerLedger?.storedCheckLines(for: existing) ?? [:]
         if let ledger = appState.answerLedger {
             for turn in existing where turn.role == .assistant {
                 if let aid = turn.answerLedgerID,
@@ -1128,6 +1136,7 @@ public struct AskView: View {
             self.conversationID = id
             self.turns = existing
             self.verifiedAnswers = restored
+            self.storedChecksByTurn = stored
             self.showHistory = false
             self.inputFocused = true
         }
@@ -1151,6 +1160,7 @@ public struct AskView: View {
             await MainActor.run {
                 self.conversationID = conv.id
                 self.turns = []
+                self.storedChecksByTurn = [:]
                 self.inputFocused = true
             }
         } catch {

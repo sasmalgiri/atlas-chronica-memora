@@ -100,6 +100,34 @@ struct AnswerCheckTests {
         #expect(try await ledger.checks(answerID: answerID).isEmpty, "removed with its answer")
     }
 
+    @Test("Ask: a reopened conversation shows the same check line the answer had when its check finished")
+    func reopenedAnswerKeepsItsCheckLine() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
+        let ledger = AnswerLedgerRepository(database: db)
+        let checked = UUID(), unchecked = UUID()
+        for id in [checked, unchecked] {
+            try await db.exec("INSERT INTO answers (id, question, answer_state, body, created_at) VALUES (?, 'How much was paid?', 'verified', 'x', 1);", [.uuid(id)])
+        }
+        // What Ask showed live when the check finished…
+        let live = C.Status(answerID: checked, caseID: UUID(), question: "How much was paid?",
+                            step: .finished(.differs, summary: "The readings give different totals.", decided: nil),
+                            level: .standard, reason: "the question compares figures")
+        guard case .finished(let outcome, let summary, let decided) = live.step else { Issue.record("not finished"); return }
+        try await ledger.recordCheck(answerID: checked, outcome: outcome, level: live.level, reason: live.reason, summary: summary, decidedBody: decided)
+        // …and the conversation as it is read back later (a relaunch: nothing live).
+        let conversation = UUID()
+        let turns = [
+            ConversationTurn(conversationID: conversation, ordinal: 0, role: .user, body: "How much was paid?"),
+            ConversationTurn(conversationID: conversation, ordinal: 1, role: .assistant, body: "x", answerLedgerID: checked),
+            ConversationTurn(conversationID: conversation, ordinal: 2, role: .user, body: "Who paid?"),
+            ConversationTurn(conversationID: conversation, ordinal: 3, role: .assistant, body: "x", answerLedgerID: unchecked),
+        ]
+        let stored = await ledger.storedCheckLines(for: turns)
+        let restored = try #require(stored[turns[1].id])
+        #expect(restored.line == live.line && restored.isFinished && restored.step == live.step && restored.question == "How much was paid?")
+        #expect(stored[turns[3].id] == nil && stored.count == 1, "an answer with no recorded check shows no line")
+    }
+
     @Test("The activity hub: events reach the handler in order; run() always finishes; no handler, nothing happens")
     func activityHub() async throws {
         let seen = Box()

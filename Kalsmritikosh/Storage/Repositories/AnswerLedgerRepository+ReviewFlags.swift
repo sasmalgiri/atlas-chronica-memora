@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import os
 
 public struct AnswerReviewFlag: Sendable, Hashable {
     public let answerID: UUID
@@ -63,6 +64,29 @@ extension AnswerLedgerRepository {
             return AnswerCheckRecord(answerID: answerID, outcome: o, level: l, reason: reason, summary: summary,
                                      decidedBody: row.string(4), createdAt: Date(timeIntervalSince1970: row.double(5) ?? 0))
         }
+    }
+
+    /// The line a reopened answer shows under it: the latest recorded check, as the finished status the person saw when
+    /// it ran (nil when no check was recorded). Ask and Answers read it back after a relaunch or a reopened conversation.
+    public func lastCheckStatus(answerID: UUID, question: String) async throws -> AnswerCheck.Status? {
+        try await checks(answerID: answerID).last.map { AnswerCheck.Status(record: $0, question: question) }
+    }
+
+    /// The recorded check line of every assistant turn of a reopened conversation that has one, by turn id. The question
+    /// of a turn is the user turn before it. A read that fails is logged and leaves that turn without a line.
+    public func storedCheckLines(for turns: [ConversationTurn]) async -> [UUID: AnswerCheck.Status] {
+        var out: [UUID: AnswerCheck.Status] = [:]
+        var lastQuestion = ""
+        for turn in turns.sorted(by: { $0.ordinal < $1.ordinal }) {
+            if turn.role == .user { lastQuestion = turn.body; continue }
+            guard let answerID = turn.answerLedgerID else { continue }
+            do {
+                if let status = try await lastCheckStatus(answerID: answerID, question: lastQuestion) { out[turn.id] = status }
+            } catch {
+                KalsmritikoshLog.brain.error("second AI check not read back: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return out
     }
 }
 
