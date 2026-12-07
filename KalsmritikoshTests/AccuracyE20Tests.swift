@@ -186,7 +186,8 @@ struct AccuracyE20Tests {
         // A question date stated as the document's fact still needs its quote.
         #expect(dropped(#"{"text":"Tidewell sent € 500.000,00 on 30 September.","# + quote + "}") == ["the date not in the quote"])
         // The question's date after a comparison word is the question's reference, but another date there is not.
-        #expect(C.strippingQuestionReferences("both are after 30 September", question: question) == "both are ")
+        // L4 (2026-12-07): only when the claim states its own date on that side (L4CheckerFixesTests.questionDateNeedsOwnDate).
+        #expect(C.strippingQuestionReferences("both are on 01-10-2026, after 30 September", question: question) == "both are on 01-10-2026, ")
         #expect(C.strippingQuestionReferences("both are after 29 September", question: question) == "both are after 29 September")
     }
 }

@@ -6,14 +6,18 @@
 //  the deep dive of 2026-12-02, each pinned here and measured on the same recorded replies (docs/evidence/L4_CHECKER_FIXES.md):
 //  • harbor: a ledger posting that names its own expense account as the payer ("6420 Consulting fees → Bluewater", no
 //    currency, 2026-03-04) is the banks' "$180,000 … 13 Mar" payment under the same code, counted once; with no currency
-//    named in the case and one unclear symbol ("$"), the bare amounts are in that currency (one kept sum, not two buckets).
+//    named in the case and one unclear symbol ("$"), the bare amounts are in that currency (one kept sum, not two buckets);
+//  • E21: a date the question names is taken as the question's reference only when the claim states its own date on that
+//    side of it (else "after 30 September" passed with no date in the quote); "more than £1.6 million" and "no later than"
+//    are bounds, not comparisons with another document; "before the 9 July payment" relates the claim's own date to another
+//    record's, its order checked.
 //
 
 import Foundation
 import Testing
 @testable import Kalsmritikosh
 
-@Suite("L4 — harbor ledger payer and the case's one unclear currency")
+@Suite("L4 — harbor ledger payer, E21 question dates, bounds and dated relations")
 struct L4CheckerFixesTests {
     typealias C = VerifiedAnswerComposer
 
@@ -57,4 +61,66 @@ struct L4CheckerFixesTests {
                                         quote: "2026-02-20,AP-0519,6420 Consulting fees,Bluewater,BMC-0311,180000.00", doc: ledger)]
         #expect(try #require(CaseAIUnderstanding.partyFlows(far).first { $0.names.contains("BLUEWATER MARINE CONSULTING LLC") }).inTotals.values.reduce(0, +) == 360_000)
     }
+
+    static let statement = "Client account statement\n03/09/2026 Transfer OUT ARDMORE PROJECT SERVICES LTD 600,000.00\n"
+    static var passages: [C.Passage] { [C.Passage(objectID: UUID(), text: statement)] }
+
+    @Test("E21: the question's date is stripped only when the claim states its own date on the stated side")
+    func questionDateNeedsOwnDate() {
+        let question = "Was the deposit released after 30 September 2026?"
+        // No date of the claim's own: "after 30 September" must be in the quote — dropped (was verified: an unsupported yes).
+        #expect(C.strippingQuestionReferences("The deposit was released after 30 September", question: question)
+                == "The deposit was released after 30 September")
+        let bare = #"{"status":"answered","claims":[{"text":"The 600,000.00 was released to Ardmore after 30 September.","quote":"Transfer OUT ARDMORE PROJECT SERVICES LTD 600,000.00","passage":1}]}"#
+        #expect(C.verify(C.parse(bare)!, passages: Self.passages, question: question, person: nil).dropped == ["the date not in the quote"])
+        // Its own date on the wrong side: not stripped, dropped.
+        let wrong = #"{"status":"answered","claims":[{"text":"The 600,000.00 left on 03/09/2026, after 30 September.","quote":"03/09/2026 Transfer OUT ARDMORE PROJECT SERVICES LTD 600,000.00","passage":1}]}"#
+        #expect(C.verify(C.parse(wrong)!, passages: Self.passages, question: question, person: nil).dropped == ["the date not in the quote"])
+        // Its own date on the stated side: the question's date is the reference point (E21, unchanged).
+        #expect(C.strippingQuestionReferences("The 600,000.00 left on 02/10/2026, after 30 September", question: question) == "The 600,000.00 left on 02/10/2026, ")
+        #expect(C.strippingQuestionReferences("released on 3 September, before 30 September", question: question) == "released on 3 September, ")
+        let right = #"{"status":"answered","claims":[{"text":"The 600,000.00 left on 03/09/2026, before 30 September.","quote":"03/09/2026 Transfer OUT ARDMORE PROJECT SERVICES LTD 600,000.00","passage":1}]}"#
+        #expect(C.verify(C.parse(right)!, passages: Self.passages, question: question, person: nil).dropped.isEmpty)
+    }
+
+    @Test("E21: 'more than £1.6 million' and 'no later than' are bounds, not comparisons with another document")
+    func boundsAreNotComparisons() {
+        #expect(!C.comparesDocuments("Dylan received more than £1.675 million from the account."))
+        #expect(!C.comparesDocuments("Payments of more than 11.7 million were made."))
+        #expect(!C.comparesDocuments("The certificate was due no later than 30 September 2026."))
+        #expect(C.comparesDocuments("The bank's 600,000.00 is more than the 500,000 the email states."))
+        #expect(C.comparesDocuments("The ledger date is later than the 13 March bank date."))
+        // A bound does not let a claim take its amount from another document's verified quote.
+        let other = "Release\nDylan received £1.675 million from the account.\n"
+        let passages = [C.Passage(objectID: UUID(), text: Self.statement), C.Passage(objectID: UUID(), text: other)]
+        let reply = #"""
+        {"status":"answered","claims":[
+          {"text":"Dylan received £1.675 million.","quote":"Dylan received £1.675 million from the account.","passage":2},
+          {"text":"Ardmore received 600,000.00, more than £1.675 million.","quote":"Transfer OUT ARDMORE PROJECT SERVICES LTD 600,000.00","passage":1}]}
+        """#
+        #expect(C.verify(C.parse(reply)!, passages: passages, question: "Who received money?", person: nil).dropped.count == 1)
+    }
+
+    @Test("E21 two-date drops: 'before the 9 July payment' takes that date from another verified quote, its order checked")
+    func datedRelation() {
+        let agreement = "Sale agreement\nThis agreement is signed on 8 July 2026 between Kiln Street and Pemberton.\n"
+        let bank = "Kiln Street bank\n9 July Credit PEMBERTON TRADING 410,000.00\n"
+        let passages = [C.Passage(objectID: UUID(), text: agreement), C.Passage(objectID: UUID(), text: bank)]
+        let paid = #"{"text":"Pemberton paid 410,000.00 on 9 July.","quote":"9 July Credit PEMBERTON TRADING 410,000.00","passage":2}"#
+        func dropped(_ claim: String) -> [String] {
+            C.verify(C.parse(#"{"status":"answered","claims":["# + paid + "," + claim + "]}")!, passages: passages, question: "When was the stock sold?", person: nil).dropped
+        }
+        let quote = #""quote":"This agreement is signed on 8 July 2026 between Kiln Street and Pemberton.","passage":1"#
+        #expect(dropped(#"{"text":"The signed agreement is dated 8 July 2026, before the 9 July payment.","# + quote + "}").isEmpty)
+        #expect(dropped(#"{"text":"The signed agreement is dated 8 July 2026, after the 9 July payment.","# + quote + "}") == ["the stated order of the dates is not theirs"])
+        // The other record's date must be in a verified quote of another document.
+        #expect(dropped(#"{"text":"The signed agreement is dated 8 July 2026, before the 12 July payment.","# + quote + "}") == ["the date not in the quote"])
+        // Without a day of the claim's own, "after the 8 July agreement" is no comparison: its date needs its own quote, even
+        // when another document's verified quote carries it.
+        let signed = #"{"text":"The agreement was signed on 8 July 2026.","# + quote + "}"
+        let noDay = #"{"text":"Pemberton paid 410,000.00 after the 8 July agreement.","quote":"9 July Credit PEMBERTON TRADING 410,000.00","passage":2}"#
+        let v = C.verify(C.parse(#"{"status":"answered","claims":["# + signed + "," + noDay + "]}")!, passages: passages, question: "When was the stock sold?", person: nil)
+        #expect(v.dropped == ["the date not in the quote"], "\(v.dropped)")
+    }
+
 }

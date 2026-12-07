@@ -370,6 +370,11 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
             }
             comparing = ownBacked(sides.rest) || (sides.symmetric && !values(in: sides.clause, role: .claim).isEmpty && ownBacked(sides.clause))
             if comparing, statedGapWrong(checkedText) { return CheckResult(why: "the stated gap between the dates is not theirs") }
+            // L4: a dated relation is a comparison only when the claim states a day of its own; in the wrong order, dropped.
+            if comparing, let order = datedOrder(checkedText) {
+                if !order.stated { comparing = false }
+                else if !order.holds { return CheckResult(why: "the stated order of the dates is not theirs") }
+            }
         }
         let support = valueSupport(claim: checkedText, quote: quote, passage: passage, documentDates: own, siblings: sameDocument,
                                    monthYears: monthYears, otherDocuments: comparing ? otherDocuments : [])
@@ -434,13 +439,55 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
     /// only the related record is the other document's.
     static let directedComparison = #"(?i)\b((?:\w+\s+)?(?:days?|weeks?|months?|years?)\s+(?:before|after|earlier\s+than|later\s+than)|(?:before|after)\s+the\s+\w+(?:\s+\w+)?\s+(?:of|on|dated)|match(?:es|ing)\s+the|consistent\s+with|correspond(?:s|ing)?\s+to|bears?\s+on)\b"#
 
+    /// L4 (FAIR12-LIVE two-date drops, 2026-12-07) — the claim's own record set before or after another dated record ("dated
+    /// 8 July 2026, before the 9 July payment", "registered on 22/06/2026, shortly before the 8 July agreement"): only the
+    /// related record's date may be another document's, and the order is checked (`statedOrderWrong`).
+    static let datedRelation = #"(?i)\b(before|after)\s+the\s+(?:\d{1,2}(?:st|nd|rd|th)?\s+"# + monthAlternation + #"|"# + monthAlternation + #"\s+\d{1,2}(?:st|nd|rd|th)?)(?:,?\s+\d{4})?\s+[a-z]"#
+
+    /// L4 (deep dive 2026-12-02, "bound words count as comparisons") — "more than £1.675 million", "fewer than 20" and "no
+    /// later than 30 September" are bounds on the claim's own value, not a comparison with another document's.
+    static func isBound(_ ns: NSString, _ range: NSRange) -> Bool {
+        let words = ns.substring(with: range).lowercased()
+        guard words.hasSuffix("than") else { return false }
+        let before = ns.substring(to: range.location)
+        if words.hasPrefix("earlier") || words.hasPrefix("later") {
+            return before.range(of: #"(?i)\b(?:no|not)\s*$"#, options: .regularExpression) != nil
+        }
+        let after = ns.substring(from: NSMaxRange(range))
+        return after.range(of: #"(?i)^\s*(?:(?:US|USD|EUR|GBP|INR|AUD|CAD|CHF|Rs\.?|€|£|\$|¥|₹)\s*)?\d"#, options: .regularExpression) != nil
+    }
+
+    /// L4 — a dated relation ("dated 8 July 2026, before the 9 July payment"): nil when the claim's comparison is not one;
+    /// `stated` false when the claim's own part carries no dated day (it states no order of its own — not a comparison);
+    /// `holds` whether each date of the related record lies on the stated side of some date of the claim's own part (a
+    /// missing year takes the other's).
+    static func datedOrder(_ text: String) -> (stated: Bool, holds: Bool)? {
+        let ns = text as NSString
+        guard let re = try? NSRegularExpression(pattern: datedRelation),
+              let m = re.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)),
+              let sides = comparisonSides(text), sides.clause.lowercased().hasPrefix(ns.substring(with: m.range).lowercased()) else { return nil }
+        let before = ns.substring(with: m.range(at: 1)).lowercased() == "before"
+        let theirs = values(in: sides.clause).dates.filter { $0.day != nil }
+        let own = values(in: sides.rest).dates.filter { $0.day != nil }
+        guard !own.isEmpty else { return (false, false) }
+        guard !theirs.isEmpty else { return (true, false) }
+        func key(_ d: Day, _ r: (month: Int, day: Int?), year: Int?) -> Int { (d.year ?? year ?? 2000) * 10_000 + r.month * 100 + (r.day ?? 0) }
+        return (true, theirs.allSatisfy { t in own.contains { o in
+            o.readings.contains { a in t.readings.contains { b in
+                let x = key(o, a, year: t.year), y = key(t, b, year: o.year)
+                return before ? x < y : x > y
+            } }
+        } })
+    }
+
     /// Review 2026-12-05 — the comparison clause (from the first comparison words to the next comma, semicolon or full stop
     /// followed by a space or the end) and the rest of the claim. Only the clause may take values from another document: in
     /// "Lakeside was paid £52,000 on 4 March, consistent with the purchase order" the £52,000 is the claim's own statement.
     static func comparisonSides(_ text: String) -> (clause: String, rest: String, symmetric: Bool)? {
         let ns = text as NSString, all = NSRange(location: 0, length: ns.length)
-        let found = [(symmetricComparison, true), (directedComparison, false)].compactMap { pattern, symmetric -> (NSRange, Bool)? in
-            guard let re = try? NSRegularExpression(pattern: pattern), let m = re.firstMatch(in: text, range: all) else { return nil }
+        let found = [(symmetricComparison, true), (directedComparison, false), (datedRelation, false)].compactMap { pattern, symmetric -> (NSRange, Bool)? in
+            guard let re = try? NSRegularExpression(pattern: pattern),
+                  let m = re.matches(in: text, range: all).first(where: { !isBound(ns, $0.range) }) else { return nil }
             return (m.range, symmetric)
         }.min { $0.0.location < $1.0.location }
         guard let (start, symmetric) = found else { return nil }
@@ -497,16 +544,44 @@ public nonisolated struct VerifiedAnswerComposer: Sendable {
         guard !asked.isEmpty else { return claim }
         let m = monthAlternation
         let date = #"(?:the\s+)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?"# + m + #"(?:,?\s+\d{4})?|"# + m + #"\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})"#
-        let pattern = #"(?i)\b(?:after|before|prior\s+to|as\s+(?:of|at)|by|until|since|than|on\s+or\s+(?:before|after))\s+("# + date + #")"#
+        let pattern = #"(?i)\b(after|before|prior\s+to|as\s+(?:of|at)|by|until|since|than|on\s+or\s+(?:before|after))\s+("# + date + #")"#
         guard let re = try? NSRegularExpression(pattern: pattern) else { return claim }
         let ns = claim as NSString
         var out = claim
         for match in re.matches(in: claim, range: NSRange(location: 0, length: ns.length)).reversed() {
-            let found = values(in: ns.substring(with: match.range(at: 1))).dates
+            let found = values(in: ns.substring(with: match.range(at: 2))).dates
             guard !found.isEmpty, found.allSatisfy({ d in asked.contains { a in d.matches(a) { y in a.year == y } } }) else { continue }
+            // L4 (deep dive 2026-12-02): the question's date is a reference point only for a claim that states its OWN date
+            // on that side of it ("left on 02/10/2026, after 30 September"). "Released after 30 September" with no date of
+            // its own is the claim's statement and needs its quote ("after" stripped from it passed an unsupported yes).
+            let rest = ns.replacingCharacters(in: match.range, with: " ")
+            let word = ns.substring(with: match.range(at: 1)).lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            guard ownDate(in: rest, on: word, of: found) else { continue }
             out = (out as NSString).replacingCharacters(in: match.range, with: "")
         }
         return out
+    }
+
+    /// L4 — the claim (without the question's date) holds a date of its own on the side `word` states of `reference`:
+    /// later for "after" / "since" / "on or after", earlier for "before" / "prior to" / "by" / "until" / "on or before"; any
+    /// date for "as of" / "as at" / "than" (the side is in the words before it). A missing year takes the other's.
+    static func ownDate(in rest: String, on word: String, of reference: [Day]) -> Bool {
+        let own = values(in: rest).dates
+        guard !own.isEmpty else { return false }
+        let later = ["after", "since", "on or after"].contains(word)
+        let earlier = ["before", "prior to", "by", "until", "on or before"].contains(word)
+        guard later || earlier else { return true }
+        func key(_ d: Day, _ r: (month: Int, day: Int?), year: Int?) -> Int {
+            (d.year ?? year ?? 2000) * 10_000 + r.month * 100 + (r.day ?? 0)
+        }
+        return own.contains { o in reference.contains { ref in
+            o.readings.contains { a in ref.readings.contains { b in
+                let x = key(o, a, year: ref.year), y = key(ref, b, year: o.year)
+                // A month without a day compares by month only.
+                let (cx, cy) = (a.day == nil || b.day == nil) ? (x / 100, y / 100) : (x, y)
+                return later ? (word == "on or after" ? cx >= cy : cx > cy) : (word == "on or before" || word == "by" || word == "until" ? cx <= cy : cx < cy)
+            } }
+        } }
     }
 
     /// F1(b) — the amounts the claim names that its quote does not, each found as an exact sum or difference of two amounts in
