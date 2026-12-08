@@ -289,13 +289,13 @@ struct SmartMapS12Tests {
     func carryToMoneyAndQuestion() async throws {
         let f = try await CaseFileTests.fixture()
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "ledger.txt",
-                                                            text: "On 2026-03-03 the company paid USD 1,200 to Kestrel Supplies.")
-        let quote = "On 2026-03-03 the company paid USD 1,200 to Kestrel Supplies."
+                                                            text: "On 2026-03-03 the company paid USD 1,200 to Kestrova Supplies.")
+        let quote = "On 2026-03-03 the company paid USD 1,200 to Kestrova Supplies."
         let results = JobResultRepository(database: f.db)
-        var paid = JobResultRow(title: "Payment to Kestrel Supplies", detail: nil, date: "2026-03-03",
+        var paid = JobResultRow(title: "Payment to Kestrova Supplies", detail: nil, date: "2026-03-03",
                                 refs: [StudioEvidenceRef(sourceVersionID: doc.version, objectID: doc.object, quote: quote)], fields: ["amounts": "USD 1,200"])
         paid.decision = .accepted
-        let open = JobResultRow(title: "Who authorised the Kestrel payment?", refs: [StudioEvidenceRef(sourceVersionID: doc.version, quote: quote)])
+        let open = JobResultRow(title: "Who authorised the Kestrova payment?", refs: [StudioEvidenceRef(sourceVersionID: doc.version, quote: quote)])
         var rejected = JobResultRow(title: "Duplicate payment", refs: [StudioEvidenceRef(sourceVersionID: doc.version, quote: quote)], fields: ["amounts": "USD 1,200"])
         rejected.decision = .rejected; rejected.note = "Same payment"
         _ = try await results.save(caseID: f.caseID, jobID: "fa.fund-flow", family: .monetaryWorkpapers, state: .draft,
@@ -318,7 +318,7 @@ struct SmartMapS12Tests {
             _ = try await JobResultHandoff.addToMoney(record, row: 1, results: results, caseFiles: f.svc, actor: "Ada")
         }
         let q = try await JobResultHandoff.addToQuestion(record, row: 1, results: results, caseFiles: f.svc, actor: "Ada")
-        #expect(try await f.file.allegations(caseID: f.caseID).first { $0.id == q }?.text == "Who authorised the Kestrel payment?")
+        #expect(try await f.file.allegations(caseID: f.caseID).first { $0.id == q }?.text == "Who authorised the Kestrova payment?")
         await #expect(throws: CaseFileError.alreadyCarried("That question")) {
             _ = try await JobResultHandoff.addToQuestion(record, row: 1, results: results, caseFiles: f.svc, actor: "Ada")
         }
@@ -330,7 +330,7 @@ struct SmartMapS12Tests {
         #expect(carried.contains { $0.targetKind == .question && $0.targetID == q && $0.reviewState == "undecided" && !$0.distinct })
         // The carried question is on the map as an open question.
         let p = try #require(await caseMapLoad(f).projection)
-        #expect(p.nodes.contains { $0.kind == .question && $0.title.contains("Kestrel payment") })
+        #expect(p.nodes.contains { $0.kind == .question && $0.title.contains("Kestrova payment") })
         // The carry record is fixed.
         await #expect(throws: (any Error).self) { try await f.db.exec("UPDATE case_carried_records SET target_id = 'x';") }
     }
@@ -342,7 +342,7 @@ struct SmartMapS12Tests {
         let f = try await CaseFileTests.fixture()
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "mailbox.pst", text: "x")
         let id = try await f.file.addSuppliedSummary(caseID: f.caseID, sourceVersionID: doc.version, objectID: doc.object, sourceName: "mailbox.pst",
-                                                     summary: "Forty emails between the buyer and Kestrel, March 2026.", suppliedBy: "Custodian (IT)",
+                                                     summary: "Forty emails between the buyer and Kestrova, March 2026.", suppliedBy: "Custodian (IT)",
                                                      basis: "covering letter of 4 April", actor: "Ada")
         let s = try #require(try await f.file.suppliedSummaries(caseID: f.caseID).first { $0.id == id })
         #expect(s.label.contains("Supplied summary by Custodian (IT)") && s.label.contains("not read from the document"))
@@ -415,8 +415,8 @@ struct SmartMapS12Tests {
     @Test("ADAPT-07: an enrichment result keeps no-match apart from denied, failed and partial, with origin, time, scope, page and restrictions")
     func enrichmentStatuses() {
         let at = Date(timeIntervalSince1970: 1_700_000_000)
-        let entry = SanctionsLists.Entry(list: .ofacSDN, reference: "12345", name: "KESTREL SUPPLIES", detail: "SDGT")
-        let hit = CaseEnrichmentAdapters.sanctions(query: "Kestrel Supplies", matches: [SanctionsLists.Match(entry: entry, exact: false)], searched: [.ofacSDN, .unConsolidated], failedLists: [], at: at)
+        let entry = SanctionsLists.Entry(list: .ofacSDN, reference: "12345", name: "KESTROVA SUPPLIES", detail: "SDGT")
+        let hit = CaseEnrichmentAdapters.sanctions(query: "Kestrova Supplies", matches: [SanctionsLists.Match(entry: entry, exact: false)], searched: [.ofacSDN, .unConsolidated], failedLists: [], at: at)
         #expect(hit.status == .matches && hit.candidates.first?.identifiers == ["12345"] && hit.retrievedAt == at && !hit.restrictions.isEmpty)
         let none = CaseEnrichmentAdapters.sanctions(query: "Nobody", matches: [], searched: [.ofacSDN], failedLists: [], at: at)
         #expect(none.status == .noMatch && none.summary.contains("No match"))
@@ -424,12 +424,12 @@ struct SmartMapS12Tests {
         #expect(partial.status == .partial && partial.summary.contains("not a “no match”"))
         let failed = CaseEnrichmentAdapters.sanctions(query: "Nobody", matches: [], searched: [], failedLists: [.ofacSDN], at: at)
         #expect(failed.status == .failed)
-        let denied = CaseEnrichmentAdapters.registry(source: .gleif, query: "Kestrel", outcome: .failure(.offline), at: at)
+        let denied = CaseEnrichmentAdapters.registry(source: .gleif, query: "Kestrova", outcome: .failure(.offline), at: at)
         #expect(denied.status == .denied && denied.summary.contains("Not searched"))
-        let http = CaseEnrichmentAdapters.registry(source: .courtListener, query: "Kestrel", outcome: .failure(.http(503)), at: at)
+        let http = CaseEnrichmentAdapters.registry(source: .courtListener, query: "Kestrova", outcome: .failure(.http(503)), at: at)
         #expect(http.status == .failed)
-        let paged = CaseEnrichmentAdapters.registry(source: .gleif, query: "Kestrel",
-                                                    outcome: .success([RegistryLookups.Record(source: .gleif, title: "Kestrel Ltd", detail: "LEI", link: "https://example.invalid/1")]),
+        let paged = CaseEnrichmentAdapters.registry(source: .gleif, query: "Kestrova",
+                                                    outcome: .success([RegistryLookups.Record(source: .gleif, title: "Kestrova Ltd", detail: "LEI", link: "https://example.invalid/1")]),
                                                     page: 1, hasMore: true, at: at)
         #expect(paged.status == .partial && paged.page == 1 && paged.hasMore)
         // An empty page with more pages unread is partial, never "no match".

@@ -163,8 +163,8 @@ struct DeepDiveBatch3Tests {
     @Test("3: two instalments under one invoice reference on different days, and two statement rows saying NEFT, are two payments")
     func sharedReferenceDifferentDays() async throws {
         let f = try await CaseFileTests.fixture(title: "Instalments")
-        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 25,000", date: "2026-03-05", ref: "INV-104", payer: "Northwind", payee: "Kestrel"), actor: "Ada")
-        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 25,000", date: "2026-03-12", ref: "INV-104", payer: "Northwind", payee: "Kestrel"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 25,000", date: "2026-03-05", ref: "INV-104", payer: "Northwind", payee: "Kestrova"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 25,000", date: "2026-03-12", ref: "INV-104", payer: "Northwind", payee: "Kestrova"), actor: "Ada")
         var o = try #require(try await f.file.moneyLedger(caseID: f.caseID).outcomes().byCurrency["INR"])
         #expect(o.grossPaid.amount == 50_000 && o.grossPaid.transactions == 2, "\(o.grossPaid)")
 
@@ -185,10 +185,10 @@ struct DeepDiveBatch3Tests {
 
     @Test("4: one reference with the payee written two ways, or no payer, counts once; a person's 'same' joins differently named parties")
     func sameReferenceAcrossPartyNames() async throws {
-        let f = try await CaseFileTests.fixture(title: "Kestrel")
-        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "UTR KS-77120", payer: "Northwind", payee: "Kestrel Supplies"), actor: "Ada")
-        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payer: "Northwind", payee: "Kestrel Supplies Pvt Ltd"), actor: "Ada")
-        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payee: "Kestrel Supplies"), actor: "Ada")
+        let f = try await CaseFileTests.fixture(title: "Kestrova")
+        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "UTR KS-77120", payer: "Northwind", payee: "Kestrova Supplies"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payer: "Northwind", payee: "Kestrova Supplies Pvt Ltd"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payee: "Kestrova Supplies"), actor: "Ada")
         var l = try await f.file.moneyLedger(caseID: f.caseID)
         var o = try #require(l.outcomes().byCurrency["INR"])
         #expect(o.grossPaid.amount == 50_000 && o.grossPaid.transactions == 1 && o.grossPaid.records.count == 3, "\(o.grossPaid)")

@@ -5,7 +5,7 @@ or combine or simplify it so that it is loved by users and truly makes the inves
 `docs/LOVABLE_PROGRAM.md` (L1–L9).
 
 Source: two read-only audits of 2026-12-06 — a full feature inventory (keep / combine / more / off / retire) and a
-real fraud case walked job by job ("Was Dalmia Traders paid twice, and who approved it?").
+real fraud case walked job by job ("Was Dalvoria Traders paid twice, and who approved it?").
 
 **The finding in one line:** the app already finds most of what an investigator needs — amounts, dates, people,
 duplicates — but it does not put them where the investigator works (Money, Chronology, People, the report), and it

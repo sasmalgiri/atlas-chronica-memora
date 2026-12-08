@@ -471,7 +471,7 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
     static func norm(_ s: String) -> String { s.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: " ") }
     /// Names with particles, honorifics and company suffixes (FAIR6 §9, 2026-11-26): the written name's key — its name words
     /// joined, diacritics folded, honorifics, generational suffixes and legal forms aside, a comma's surname-first order read
-    /// ("Mr. Sean O'Brien" = "O'Brien, Sean" = "Sean OBrien"; "Kestrel Supplies" = "KESTREL SUPPLIES PVT LTD"). A different
+    /// ("Mr. Sean O'Brien" = "O'Brien, Sean" = "Sean OBrien"; "Kestrova Supplies" = "KESTROVA SUPPLIES PVT LTD"). A different
     /// word is a different name.
     static func nameKey(_ s: String) -> String {
         let key = NameParts.parse(s).compact
@@ -522,7 +522,7 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
         var out: [CaseMoneyTransaction] = []
         var candidates: [(UUID, UUID)] = []
         // Deep dive batch 3 — records are compared within buckets of the same kind, amount and parties; but one payment is
-        // often written with its parties named differently ("Kestrel Supplies" / "Kestrel Supplies Pvt Ltd", or no payer).
+        // often written with its parties named differently ("Kestrova Supplies" / "Kestrova Supplies Pvt Ltd", or no payer).
         // So before bucketing, records that share a normalised reference, kind, currency and amount, and records a person
         // recorded as one transaction, are put in one bucket (union-find), and compared there by the same rules.
         var keyOf: [UUID: Key] = [:]
@@ -1773,7 +1773,7 @@ extension CaseFileRepository {
                                                fileProblems: [], notRead: prepared.filter { $0.read.value == nil }.count, source: source)
     }
 
-    /// "Transfer to Kestrel Supplies Pvt Ltd, a/c 8804" → "Kestrel Supplies Pvt Ltd" (the words after to/from, up to a comma).
+    /// "Transfer to Kestrova Supplies Pvt Ltd, a/c 8804" → "Kestrova Supplies Pvt Ltd" (the words after to/from, up to a comma).
     public nonisolated static func counterparty(_ description: String) -> String? {
         guard let r = description.range(of: #"(?i)\b(to|from)\s+([^,;|]+)"#, options: .regularExpression) else { return nil }
         let name = description[r].replacingOccurrences(of: #"(?i)^(to|from)\s+"#, with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces)

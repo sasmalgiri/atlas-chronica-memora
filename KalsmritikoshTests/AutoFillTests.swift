@@ -168,8 +168,8 @@ struct AutoFillTests {
         }
         let table = """
         Date        Description                     Reference      Debit        Credit
-        02/04/2026  Transfer to Kestrel Supplies    UTR-1          50000.00
-        15/04/2026  Refund from Kestrel Supplies    UTR-2                       5000.00
+        02/04/2026  Transfer to Kestrova Supplies    UTR-1          50000.00
+        15/04/2026  Refund from Kestrova Supplies    UTR-2                       5000.00
         """
         let named = temp.appendingPathComponent("statement-april.txt")
         try "Harbour Bank — statement of account\nAccount number: 0042 2210\nCurrency: INR\n\n\(table)\n".write(to: named, atomically: true, encoding: .utf8)
@@ -180,7 +180,7 @@ struct AutoFillTests {
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
                           [.uuid(ws), .text("Engagement"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
         try await sources.addSources(Set(ids), to: ws, at: now)
-        let c = try await cases.createCase(workspaceID: ws, title: "Kestrel payments", actor: "Ada", at: now)
+        let c = try await cases.createCase(workspaceID: ws, title: "Kestrova payments", actor: "Ada", at: now)
         _ = try await intake.includeWorkspaceSources(caseID: c.id, actor: "Ada", at: now)
         await MainActor.run { PersonaJobsModel.rememberPersona(WorkPersona.forensicAccountant.applicationID, for: c.id) }
         defer {
@@ -196,13 +196,13 @@ struct AutoFillTests {
         #expect(ledger.accounts.first?.identifier == "0042 2210" && statement.currency == "INR"
                 && statement.periodStart == "2026-04-02" && statement.periodEnd == "2026-04-15" && statement.sourceVersionID != nil)
         #expect(ledger.records.filter(\.isActive).count == 2, "the statement's amounts are not also brought in loose")
-        // Who paid whom: the account paid Kestrel, Kestrel refunded the account — two flows, each payment once.
+        // Who paid whom: the account paid Kestrova, Kestrova refunded the account — two flows, each payment once.
         let flows = ledger.flows()
         #expect(flows.count == 2, "\(flows.map(\.line))")
         let out = flows.first { $0.payer.contains("0042 2210") }
-        #expect(out?.payee.contains("Kestrel Supplies") == true && out?.total == 50000 && out?.payments == 1 && out?.currency == "INR", "\(flows.map(\.line))")
+        #expect(out?.payee.contains("Kestrova Supplies") == true && out?.total == 50000 && out?.payments == 1 && out?.currency == "INR", "\(flows.map(\.line))")
         let back = flows.first { $0.payee.contains("0042 2210") }
-        #expect(back?.payer.contains("Kestrel Supplies") == true && back?.total == 5000, "\(flows.map(\.line))")
+        #expect(back?.payer.contains("Kestrova Supplies") == true && back?.total == 5000, "\(flows.map(\.line))")
         let task = try #require(try await files.caseTasks(caseID: c.id).first { $0.task.title == "Import the statement: statement-copy.txt" })
         #expect(task.task.detail?.contains("does not state its account number") == true)
         let again = try await state.autoFillCase(caseID: c.id, actor: "Ada").get()
@@ -218,7 +218,7 @@ struct AutoFillTests {
     func statedAccountAndCurrency() {
         #expect(CaseMoneyStatementParser.statedAccount("Account number: 0042 2210\nBranch: Fort") == "0042 2210")
         #expect(CaseMoneyStatementParser.statedAccount("A/c No. XXXX8804 — savings") == "XXXX8804")
-        #expect(CaseMoneyStatementParser.statedAccount("Payment to the account of Kestrel") == nil)
+        #expect(CaseMoneyStatementParser.statedAccount("Payment to the account of Kestrova") == nil)
         #expect(CaseMoneyStatementParser.statedCurrency("Currency: inr") == "INR")
         #expect(CaseMoneyStatementParser.statedCurrency("Amounts in USD") == "USD")
         #expect(CaseMoneyStatementParser.statedCurrency("USD and EUR accounts") == nil, "two currencies: not guessed")

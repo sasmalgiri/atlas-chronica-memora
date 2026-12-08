@@ -179,7 +179,7 @@ struct UnifiedPathIngestTests {
         let docs = dir.appendingPathComponent("docs", isDirectory: true)
         try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
         let texts = ["Statement of Asha Rao, 3 March 2026. Asha Rao approved invoice INV-2041.",
-                     "Statement of Vikram Shah, 9 March 2026. Vikram Shah paid Dalmia Traders.",
+                     "Statement of Vikram Shah, 9 March 2026. Vikram Shah paid Dalvoria Traders.",
                      "Memo of Dev Malhotra, 12 March 2026. Dev Malhotra signed the delivery note.",
                      "Letter of Priya Nair, 14 March 2026. Priya Nair received 40 cartons."]
         var urls: [URL] = []
@@ -245,7 +245,7 @@ struct UnifiedPathIngestTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         let state = await Self.booted(dir)
         let ingest = try #require(state.ingest), db = try #require(state.database)
-        let footer = "Dalmia Traders Private Limited, Registered office 14 Marine Lines, Mumbai 400002. Company registration U51909MH1998PTC114567. All shipments are handled under the standard trading conditions published on the company notice board and available from the accounts office on request."
+        let footer = "Dalvoria Traders Private Limited, Registered office 14 Marine Lines, Mumbai 400002. Company registration U51909MH1998PTC114567. All shipments are handled under the standard trading conditions published on the company notice board and available from the accounts office on request."
         // The detector hashes 200-byte windows stepped by 100 bytes from the start of each text, so the shared block is
         // found when it starts at the same offset in each document: the leads are padded to one length.
         for (i, lead) in ["The first shipment of 40 cartons left on 4 May.", "The second shipment of 12 pallets left on 9 May.",
@@ -332,15 +332,15 @@ struct UnifiedPathIngestTests {
         let sdn = lists.appendingPathComponent("\(PublicSource.ofacSDN.rawValue).data")
         let had = FileManager.default.fileExists(atPath: sdn.path)
         if !had {
-            let none = await state.localSanctionsCheck("Dalmia Traders")
+            let none = await state.localSanctionsCheck("Dalvoria Traders")
             #expect(none.status == .failed && none.candidates.isEmpty, "\(none.status)")
         }
         try FileManager.default.createDirectory(at: lists, withIntermediateDirectories: true)
         let saved = had ? try Data(contentsOf: sdn) : nil
         defer { if let saved { try? saved.write(to: sdn) } else { try? FileManager.default.removeItem(at: sdn) } }
-        try Data("36,\"DALMIA TRADERS\",\"-0-\",\"SDGT\"\n".utf8).write(to: sdn)
-        let hit = await state.localSanctionsCheck("Dalmia Traders")
-        #expect(hit.candidates.contains { $0.label.uppercased() == "DALMIA TRADERS" }, "\(hit.candidates)")
+        try Data("36,\"DALVORIA TRADERS\",\"-0-\",\"SDGT\"\n".utf8).write(to: sdn)
+        let hit = await state.localSanctionsCheck("Dalvoria Traders")
+        #expect(hit.candidates.contains { $0.label.uppercased() == "DALVORIA TRADERS" }, "\(hit.candidates)")
         #expect(hit.status == .partial || hit.status == .matches, "\(hit.status)")
         await state.shutdown()
     }

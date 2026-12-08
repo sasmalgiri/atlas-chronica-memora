@@ -92,8 +92,8 @@ struct UnifiedPathNewFeatureTests {
     @Test("HISTORY-10: a story question joining several subjects yields each exact name phrase (no guessed subjects)")
     func multiTopicNames() {
         // The caller keeps only phrases that exactly equal an entity, so the whole run is offered beside its parts.
-        let two = MultiTopicStory.namePhrases(in: "Tell the story of Asha Rao and Dalmia Traders")
-        #expect(two.contains("Asha Rao") && two.contains("Dalmia Traders"), "\(two)")
+        let two = MultiTopicStory.namePhrases(in: "Tell the story of Asha Rao and Dalvoria Traders")
+        #expect(two.contains("Asha Rao") && two.contains("Dalvoria Traders"), "\(two)")
         let bank = MultiTopicStory.namePhrases(in: "What happened between Bank of Baroda and Vikram Shah?")
         #expect(bank.contains("Bank of Baroda") && bank.contains("Vikram Shah") && !bank.contains("Bank"), "\(bank)")
         #expect(MultiTopicStory.namePhrases(in: "Tell the story of Johnson and Johnson").contains("Johnson and Johnson"))
@@ -116,7 +116,7 @@ struct UnifiedPathNewFeatureTests {
         let state = await Self.booted(dir)
         let ingest = try #require(state.ingest)
         let file = dir.appendingPathComponent("f.txt")
-        try Data("Statement of Asha Rao, 3 March 2026. Asha Rao approved invoice INV-2041 for Dalmia Traders on 3 March 2026.".utf8).write(to: file)
+        try Data("Statement of Asha Rao, 3 March 2026. Asha Rao approved invoice INV-2041 for Dalvoria Traders on 3 March 2026.".utf8).write(to: file)
         let r = try await ingest.ingest(fileAt: file)
         let answer = VerifiedAnswer(body: "Approved.", answerText: "Approved.", citations: [.init(objectID: r.object.id, snippet: "approved")], confidence: Confidence(0.8))
         let s = await state.followUpSuggestions(question: "Who approved the invoice?", answer: answer, caseID: nil)

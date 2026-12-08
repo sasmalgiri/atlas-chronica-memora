@@ -24,7 +24,7 @@ struct AgentEvalFixesTests {
                                                     quote: "about 1430 Pacific standard time at the Sonoma County Airport (OQ3)", passage: p) == nil)
         #expect(VerifiedAnswerComposer.valueMissing(claim: "One delivery, on 2026-05-09.", quote: "2026-05-09,Larkfield,Reading kits,4,boxes", passage: p) == nil)
         #expect(VerifiedAnswerComposer.valueMissing(claim: "All three give the same address.", quote: "Unit 4, Quay Street", passage: p) == nil)
-        #expect(VerifiedAnswerComposer.valueMissing(claim: "It was debited twice, both times by Kestrel.", quote: "debit to Kestrel Supplies", passage: p) == nil)
+        #expect(VerifiedAnswerComposer.valueMissing(claim: "It was debited twice, both times by Kestrova.", quote: "debit to Kestrova Supplies", passage: p) == nil)
         // "x4" / "4x" are 4.
         #expect(VerifiedAnswerComposer.valueMissing(claim: "4 BW-V900 units were bought.", quote: "BW-V900 x4 at 12,500.00", passage: p) == nil)
         #expect(VerifiedAnswerComposer.valueMissing(claim: "4 units were bought.", quote: "BW-V900 4x at 12,500.00", passage: p) == nil)

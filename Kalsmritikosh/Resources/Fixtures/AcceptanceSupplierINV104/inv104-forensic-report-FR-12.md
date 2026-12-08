@@ -3,7 +3,7 @@
 Prepared by: Ledgerline Forensic Services
 Author: R. Iyer
 Report date: 21 March 2026
-Material examined: Western Coast Bank statement for account 3391 (March 2026); invoice INV-104.
+Material examined: Wenmoor Coast Bank statement for account 3391 (March 2026); invoice INV-104.
 Method: Each debit on the statement was matched to an invoice by amount, payee and date.
 Limitations: The bank's export does not state a timezone; times are reported as exported.
 

@@ -76,7 +76,7 @@ nonisolated enum SpeedBenchCorpus {
                          "Hannah Miller", "Ravi Iyer", "Chloe Martin", "Ibrahim Musa", "Elena Ivanova", "George Hall",
                          "Meera Das", "Lucas Silva", "Zara Ahmed", "Owen Price"]
     static let orgs = ["Northwind Supplies Ltd", "Bluefin Logistics", "Harbor Bank", "Crescent Engineering", "Apex Holdings",
-                       "Silverline Traders", "Meridian Health", "Kestrel Construction", "Orchid Pharma", "Granite Insurance",
+                       "Silverline Traders", "Meridian Health", "Kestrova Construction", "Orchid Pharma", "Granite Insurance",
                        "Lotus Textiles", "Summit Advisory", "Pioneer Freight", "Redwood Capital", "Delta Facilities"]
     static let places = ["Mumbai", "London", "Singapore", "Dubai", "Frankfurt", "New York", "Kolkata", "Chennai", "Toronto", "Sydney"]
     static let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",

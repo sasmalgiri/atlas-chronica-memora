@@ -55,7 +55,7 @@ public nonisolated enum Ontology {
                 FactSlot(name: "kind", type: .string, cardinality: .zeroOrOne,
                          extractorHint: "supplier | client | partner | other"),
                 FactSlot(name: "domain", type: .string, cardinality: .zeroOrOne,
-                         extractorHint: "Primary email domain (e.g. supplier-abc.com)."),
+                         extractorHint: "Primary email domain (e.g. supplier-abc.example)."),
             ]
         ),
 

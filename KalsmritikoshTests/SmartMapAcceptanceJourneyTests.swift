@@ -103,7 +103,7 @@ struct SmartMapAcceptanceJourneyTests {
 
         let ws = UUID(), now = Date()
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
-                          [.uuid(ws), .text("Northwind / Kestrel"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
+                          [.uuid(ws), .text("Northwind / Kestrova"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
         let coordinator = try #require(state.workspaceSourceCoordinator)
         // S14 (QA-15): the failed scan (and the unsupported attachment, when the app holds it) is offered and admitted in a
         // "not read" state with its reason; it is never projected or counted as read.
@@ -216,8 +216,8 @@ struct SmartMapAcceptanceJourneyTests {
         let money = try #require(key["money"] as? [String: Any])
         let cur = try #require(money["currency"] as? String)
         let vStmt = try #require(versions[SupplierINV104Fixture.bankStatement])
-        let a3391 = try await file.addMoneyAccount(caseID: mother, identifier: "3391", institution: "Western Coast Bank", currency: "INR", sourceVersionID: vStmt, actor: actor)
-        let a8804 = try await file.addMoneyAccount(caseID: mother, identifier: "8804", institution: "Western Coast Bank", currency: "INR",
+        let a3391 = try await file.addMoneyAccount(caseID: mother, identifier: "3391", institution: "Wenmoor Coast Bank", currency: "INR", sourceVersionID: vStmt, actor: actor)
+        let a8804 = try await file.addMoneyAccount(caseID: mother, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR",
                                                    sourceVersionID: versions["inv104-account-ownership-8804.md"], actor: actor)
         let st = try await file.addMoneyStatement(caseID: mother, accountID: a3391, periodStart: "2026-03-01", periodEnd: "2026-03-31", opening: nil, closing: nil,
                                                   currency: "INR", sourceVersionID: vStmt, sourceName: SupplierINV104Fixture.bankStatement, actor: actor)
@@ -302,7 +302,7 @@ struct SmartMapAcceptanceJourneyTests {
         _ = try await cases.includeSource(caseID: prior, expectedRevision: priorRev, sourceRef: try #require(versions["inv104-prior-case-2025-17-summary.md"]).uuidString,
                                           sourceKind: .sourceVersion, actor: "Ravi Menon", at: now)
         let priorQ = try await file.addAllegation(caseID: prior, text: "A payment of INR 18,000 to account 8804 was disputed", actor: "Ravi Menon")
-        _ = try await file.addMoneyAccount(caseID: prior, identifier: "A/c 8804", institution: "Western Coast Bank", actor: "Ravi Menon")
+        _ = try await file.addMoneyAccount(caseID: prior, identifier: "A/c 8804", institution: "Wenmoor Coast Bank", actor: "Ravi Menon")
         let historyReview = CaseHistoryReviewService(database: db, file: file, map: service)
         _ = try await file.chooseOverlapIdentifier(caseID: mother, kind: .accountNumber, value: "8804", actor: actor)
         let overlaps = try await historyReview.identifierOverlaps(caseID: mother)
@@ -322,7 +322,7 @@ struct SmartMapAcceptanceJourneyTests {
         let assessment = try await file.assessSamePerson(caseID: mother, personA: signatory, personB: namesake, actor: actor)
         #expect(assessment.verdict != .strongCandidate, "a same name is never more than a weak candidate")
         try await file.recordIdentityDecision(caseID: mother, personA: signatory, personB: namesake, decision: .differentPeople,
-                                              rationale: "The newsletter's Arjun Mehta is a cricket coach in Pune; the signatory is Kestrel's director", actor: actor)
+                                              rationale: "The newsletter's Arjun Mehta is a cricket coach in Pune; the signatory is Kestrova's director", actor: actor)
         p = try await projection()
         #expect(p.count(.person) >= 3 && !p.links.contains { $0.type == .samePersonDecided }, "two Arjun Mehtas stay two")
         #expect(try await Journey.count(db, "SELECT COUNT(*) FROM investigation_identity_decisions WHERE case_id = ?;", [.uuid(mother)]) == 0, "no automatic identity decision")
@@ -431,7 +431,7 @@ struct SmartMapAcceptanceJourneyTests {
         let pinned = try await historyReview.pinAsKnownAt(caseID: reviewCase, historySourceID: started.historySource, origin: qn,
                                                           at: checkpoint.recordedAt.addingTimeInterval(1), purpose: "What the investigator had", actor: "Sunil Rao")
         let pinnedView = try await historyReview.resolve(caseID: reviewCase, referenceID: pinned)
-        #expect(pinnedView.isAvailable && pinnedView.title?.contains("Kestrel") == true && pinnedView.asOf.contains("Recorded state"), "\(pinnedView.state)")
+        #expect(pinnedView.isAvailable && pinnedView.title?.contains("Kestrova") == true && pinnedView.asOf.contains("Recorded state"), "\(pinnedView.state)")
         _ = try await file.recordReviewFinding(caseID: reviewCase, referenceID: pinned, assessment: .incomplete, text: "The purchase order was obtained late.", actor: "Sunil Rao")
         #expect(try await map.revisionFence(caseID: mother) == motherFence, "the review changed nothing in the original case")
         #expect(try await historyReview.reviewExport(caseID: reviewCase).contains("changed nothing in the original case"))
@@ -599,7 +599,7 @@ struct SmartMapAcceptanceJourneyTests {
 
     @Test("§G hostile and failure variants feasible on one Mac: local-role revocation during a pending export, a malformed statement refused whole, a stale or required-independent review refused, an erased case takes no late write or export, a tampered backup manifest refused")
     func hostileAndFailureVariants() async throws {
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel Supplies paid twice for invoice INV-104?")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova Supplies paid twice for invoice INV-104?")
         let c = f.caseID
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: SupplierINV104Fixture.bankStatement,
                                                             text: try String(contentsOf: Journey.fixtureFolder.appendingPathComponent(SupplierINV104Fixture.bankStatement), encoding: .utf8))
@@ -611,7 +611,7 @@ struct SmartMapAcceptanceJourneyTests {
         }
         #expect(try await f.file.moneyLedger(caseID: c).records.isEmpty)
         // An action whose policy requires independent review: self-review is an unmet state, never a fabricated approval.
-        let q = try await f.file.addAllegation(caseID: c, text: "Was Kestrel paid twice?", actor: "Ada")
+        let q = try await f.file.addAllegation(caseID: c, text: "Was Kestrova paid twice?", actor: "Ada")
         let t = try await f.svc.createAction(caseID: c, .init(title: "Trace KS-77985", purpose: "Second debit", deliverable: "The PO", responsible: "Ada", servesQuestions: [q]), actor: "Ada")
         let auto = CaseAutomationService(database: f.db, caseFiles: f.svc, recipes: CaseAutomationRecipe.builtIn, aiPermitted: { _ in false }, lease: 300)
         var p = CaseAutomationPolicy.standard; p.requireIndependentReview = true

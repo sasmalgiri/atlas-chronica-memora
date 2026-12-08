@@ -95,7 +95,7 @@ struct UnifiedPathWiringTests {
         await state.boot(databaseURL: dir.appendingPathComponent("ledger.sqlite"))
         let ingest = try #require(state.ingest), db = try #require(state.database)
         let file = dir.appendingPathComponent("s.txt")
-        try Data("On 3 March 2026 Asha Rao approved invoice INV-2041. On 9 March 2026 Asha Rao signed the delivery note for Dalmia Traders.".utf8).write(to: file)
+        try Data("On 3 March 2026 Asha Rao approved invoice INV-2041. On 9 March 2026 Asha Rao signed the delivery note for Dalvoria Traders.".utf8).write(to: file)
         let r = try await ingest.ingest(fileAt: file)
         // The distiller needs a dated event about the subject (the test host's ingest may not extract one from plain text).
         if (try await db.query("SELECT COUNT(*) FROM events WHERE source_object_id = ?;", [.uuid(r.object.id)]).first?.int(0) ?? 0) == 0 {

@@ -25,7 +25,7 @@ struct Scale5000Tests {
     /// Five document shapes with varied people, organisations, amounts and dates (deterministic, so runs compare).
     static func document(_ i: Int) -> (name: String, text: String) {
         let people = ["Asha Rao", "Daniel Okafor", "Mei Chen", "Lucas Moreau", "Priya Nair", "Tomás Silva", "Hannah Weber", "Omar Haddad"]
-        let orgs = ["Northside Roofing Ltd", "Harbour Supplies Ltd", "Kestrel Logistics", "Bluewater Marine", "Ardmore Services"]
+        let orgs = ["Northside Roofing Ltd", "Harbour Supplies Ltd", "Kestrova Logistics", "Bluewater Marine", "Ardmore Services"]
         let p = people[i % people.count], q = people[(i * 7 + 3) % people.count], o = orgs[i % orgs.count]
         let day = 1 + i % 28, month = 1 + (i / 28) % 12, amount = 500 + (i * 37) % 9_500
         let date = String(format: "2026-%02d-%02d", month, day)

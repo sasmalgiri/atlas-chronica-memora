@@ -129,7 +129,7 @@ struct InvestigationWorkspaceIntakeTests {
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: temp) }
         let first = temp.appendingPathComponent("opening-memo.txt")
-        try "Opening memo. The supplier Dalmia Traders invoiced ₹10,000 on 3 March 2026 for the generator service.".write(to: first, atomically: true, encoding: .utf8)
+        try "Opening memo. The supplier Dalvoria Traders invoiced ₹10,000 on 3 March 2026 for the generator service.".write(to: first, atomically: true, encoding: .utf8)
         let state = await AppState(bookmarks: BookmarkStore(ephemeral: true))
         await state.boot(databaseURL: temp.appendingPathComponent("ledger.sqlite"))
         let ingest = try #require(await state.ingest)
@@ -149,7 +149,7 @@ struct InvestigationWorkspaceIntakeTests {
 
         // A second document arrives in the workspace after the case was opened.
         let later = temp.appendingPathComponent("bank-statement.txt")
-        try "Bank statement. A refund of ₹2,000 from Dalmia Traders was credited on 9 March 2026.".write(to: later, atomically: true, encoding: .utf8)
+        try "Bank statement. A refund of ₹2,000 from Dalvoria Traders was credited on 9 March 2026.".write(to: later, atomically: true, encoding: .utf8)
         let ingestedLater = try await ingest.ingest(fileAt: later)
         try await coordinator.addSources([ingestedLater.fileRecord.id], to: ws, at: now.addingTimeInterval(60))
 

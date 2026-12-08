@@ -59,9 +59,9 @@ struct CasePartialRowsTests {
 
     @Test("A brief proposed from the case's records is a generated, unaccepted version beside the accepted one")
     func generatedBriefProposal() async throws {
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel paid twice?")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova paid twice?")
         let c = f.caseID
-        _ = try await f.file.addAllegation(caseID: c, text: "Kestrel Supplies was paid twice for INV-104", actor: "Ada")
+        _ = try await f.file.addAllegation(caseID: c, text: "Kestrova Supplies was paid twice for INV-104", actor: "Ada")
         let anchor = CaseMapNodeID(caseID: c, kind: .caseFile, id: c)
         let v1 = try await f.file.writeBrief(caseID: c, anchor: anchor, text: CaseBriefText(position: "Two debits are recorded."), expectedVersion: 0, actor: "Ada")
         try await f.file.acceptBrief(caseID: c, id: v1, actor: "Ada")
@@ -133,8 +133,8 @@ struct CasePartialRowsTests {
 
     @Test("BRIEF-10: the changes since a reader's version, part by part; unchanged parts say so")
     func briefDiff() {
-        let parts = CaseBriefDiff.between(CaseBriefText(purpose: "Was Kestrel paid twice?", position: "Two debits."),
-                                          CaseBriefText(purpose: "Was Kestrel paid twice?", position: "Two debits.\nOne refund.", nextWork: "Match the refund"))
+        let parts = CaseBriefDiff.between(CaseBriefText(purpose: "Was Kestrova paid twice?", position: "Two debits."),
+                                          CaseBriefText(purpose: "Was Kestrova paid twice?", position: "Two debits.\nOne refund.", nextWork: "Match the refund"))
         #expect(parts.first { $0.title == "Purpose" }?.unchanged == true)
         #expect(parts.first { $0.title == "Current position" }?.added == ["One refund."])
         #expect(parts.first { $0.title == "Next work" }?.added == ["Match the refund"])
@@ -209,7 +209,7 @@ struct CasePartialRowsTests {
 
     @Test("BRIEF-10 (v196): a version given to a reader is recorded; the comparison starts from the last version that reader was given")
     func briefHandovers() async throws {
-        let f = try await CaseFileTests.fixture(title: "Kestrel")
+        let f = try await CaseFileTests.fixture(title: "Kestrova")
         let c = f.caseID, anchor = CaseMapNodeID(caseID: c, kind: .caseFile, id: c)
         let v1 = try await f.file.writeBrief(caseID: c, anchor: anchor, text: CaseBriefText(position: "Two debits."), expectedVersion: 0, actor: "Ada")
         let v2 = try await f.file.writeBrief(caseID: c, anchor: anchor, text: CaseBriefText(position: "Two debits.\nOne refund."), expectedVersion: 1, actor: "Ada")

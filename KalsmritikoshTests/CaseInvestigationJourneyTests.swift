@@ -18,15 +18,15 @@ struct CaseInvestigationJourneyTests {
 
     @Test("Question → alternative → check → query and receipt → child action → reviewed result → revised brief, AI off")
     func journey() async throws {
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel Supplies paid twice for invoice INV-104?")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova Supplies paid twice for invoice INV-104?")
         let c = f.caseID
         let stmt = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "bank-statement-3391.txt", text:
-            "Statement 3391. 5 March 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77120. 12 March 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77985. 19 March 2026: refund INR 50,000 from Kestrel Supplies.")
+            "Statement 3391. 5 March 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77120. 12 March 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77985. 19 March 2026: refund INR 50,000 from Kestrova Supplies.")
         _ = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "witness-meera.txt", text:
-            "Meera Shah said Kestrel Supplies was paid once for the March invoice.")
+            "Meera Shah said Kestrova Supplies was paid once for the March invoice.")
 
         // 1. The point under investigation, as a question of the case.
-        let question = try await f.file.addAllegation(caseID: c, text: "Kestrel Supplies was paid INR 50,000 twice for invoice INV-104", actor: "Ada")
+        let question = try await f.file.addAllegation(caseID: c, text: "Kestrova Supplies was paid INR 50,000 twice for invoice INV-104", actor: "Ada")
         let qNode = CaseMapNodeID(caseID: c, kind: .allegation, id: question)
 
         // 2. An alternative explanation with its line of inquiry (what would tell it apart).
@@ -42,13 +42,13 @@ struct CaseInvestigationJourneyTests {
         // 3. What hasn't been considered, and the distinguishing check, from the case's own records (AI off).
         let snapshot = try #require(try await f.svc.snapshot(caseID: c, custody: [CustodyManifestEntry(sourceVersionID: stmt.version, contentHash: nil, custodyEvents: [])]))
         let hypotheses = try await InvestigationAnalysisRepository(database: f.db).hypotheses(caseID: c)
-        let input = CaseMethodReviewInput.from(question: "Was Kestrel paid twice?", snapshot: snapshot, coverage: nil, openContradictions: 0,
+        let input = CaseMethodReviewInput.from(question: "Was Kestrova paid twice?", snapshot: snapshot, coverage: nil, openContradictions: 0,
                                                money: try await f.file.moneyLedger(caseID: c), hypotheses: hypotheses, requests: [], runs: [], now: Date())
         let review = CaseMethodReview.assess(methods: CaseMethodReviewMethod.registered, input: input)
         #expect(review.accountsFor(CaseMethodReviewMethod.registered) && !review.shortlist.isEmpty)
 
         // 4. Check this claim: the editable local queries, run by the case search with its receipt.
-        let plan = CaseClaimCheck.plan(claim: "Kestrel Supplies was paid INR 50,000 twice for invoice INV-104")
+        let plan = CaseClaimCheck.plan(claim: "Kestrova Supplies was paid INR 50,000 twice for invoice INV-104")
         let search = CaseSearchService(sources: .live(database: f.db))
         let options = CaseSearchOptions(timeZoneID: "UTC")
         let supporting = try #require(await search.run(caseID: c, text: plan.supporting, options: options).run, "\(plan.supporting)")
@@ -56,7 +56,7 @@ struct CaseInvestigationJourneyTests {
         #expect(!supporting.receipt.lines.isEmpty, "the run states what it searched")
         let contraryText = try #require(plan.contrary)
         let contrary = try #require(await search.run(caseID: c, text: contraryText, options: options).run)
-        #expect(contrary.hits.map(\.name).contains("witness-meera.txt"), "the witness names Kestrel Supplies but not the figure: \(contrary.hits.map(\.name))")
+        #expect(contrary.hits.map(\.name).contains("witness-meera.txt"), "the witness names Kestrova Supplies but not the figure: \(contrary.hits.map(\.name))")
 
         // 5. The check's receipt, recorded against the question and bound to it.
         let p1 = try #require(await caseMapLoad(f).projection)

@@ -109,26 +109,26 @@ struct AccuracyE20Tests {
     @Test("E20 negatives: parts that exceed the total, a named counterparty, two documents, dated lines — all counted")
     func totalWithPartsNegatives() throws {
         let a = UUID(), b = UUID()
-        func out(_ records: [CaseAIRecord]) throws -> Decimal? { try #require(Self.flow(records, "Kestrel Ltd")).outTotals["GBP"] }
+        func out(_ records: [CaseAIRecord]) throws -> Decimal? { try #require(Self.flow(records, "Kestrova Ltd")).outTotals["GBP"] }
         // The parts sum above the "total": not a breakdown, all counted.
-        #expect(try out([Self.rec("£100,000", "Kestrel Ltd", "various recipients", nil, ref: nil, doc: a),
-                         Self.rec("£60,000", "Kestrel Ltd", "Hale Ltd", nil, ref: nil, doc: a),
-                         Self.rec("£50,000", "Kestrel Ltd", "Moss Ltd", nil, ref: nil, doc: a)]) == 210_000)
+        #expect(try out([Self.rec("£100,000", "Kestrova Ltd", "various recipients", nil, ref: nil, doc: a),
+                         Self.rec("£60,000", "Kestrova Ltd", "Hale Ltd", nil, ref: nil, doc: a),
+                         Self.rec("£50,000", "Kestrova Ltd", "Moss Ltd", nil, ref: nil, doc: a)]) == 210_000)
         // The big payment names a real payee: three payments.
-        #expect(try out([Self.rec("£100,000", "Kestrel Ltd", "Brandt Holdings Ltd", nil, ref: nil, doc: a),
-                         Self.rec("£30,000", "Kestrel Ltd", "Hale Ltd", nil, ref: nil, doc: a),
-                         Self.rec("£20,000", "Kestrel Ltd", "Moss Ltd", nil, ref: nil, doc: a)]) == 150_000)
+        #expect(try out([Self.rec("£100,000", "Kestrova Ltd", "Brandt Holdings Ltd", nil, ref: nil, doc: a),
+                         Self.rec("£30,000", "Kestrova Ltd", "Hale Ltd", nil, ref: nil, doc: a),
+                         Self.rec("£20,000", "Kestrova Ltd", "Moss Ltd", nil, ref: nil, doc: a)]) == 150_000)
         // The parts are in another document: not this statement's breakdown.
-        #expect(try out([Self.rec("£100,000", "Kestrel Ltd", "various recipients", nil, ref: nil, doc: a),
-                         Self.rec("£30,000", "Kestrel Ltd", "Hale Ltd", nil, ref: nil, doc: b),
-                         Self.rec("£20,000", "Kestrel Ltd", "Moss Ltd", nil, ref: nil, doc: b)]) == 150_000)
+        #expect(try out([Self.rec("£100,000", "Kestrova Ltd", "various recipients", nil, ref: nil, doc: a),
+                         Self.rec("£30,000", "Kestrova Ltd", "Hale Ltd", nil, ref: nil, doc: b),
+                         Self.rec("£20,000", "Kestrova Ltd", "Moss Ltd", nil, ref: nil, doc: b)]) == 150_000)
         // One part only: no breakdown.
-        #expect(try out([Self.rec("£100,000", "Kestrel Ltd", "various recipients", nil, ref: nil, doc: a),
-                         Self.rec("£30,000", "Kestrel Ltd", "Hale Ltd", nil, ref: nil, doc: a)]) == 130_000)
+        #expect(try out([Self.rec("£100,000", "Kestrova Ltd", "various recipients", nil, ref: nil, doc: a),
+                         Self.rec("£30,000", "Kestrova Ltd", "Hale Ltd", nil, ref: nil, doc: a)]) == 130_000)
         // Dated statement lines are transactions, not a narrative's breakdown.
-        #expect(try out([Self.rec("£100,000", "Kestrel Ltd", "various recipients", "2026-01-04", ref: nil, doc: a),
-                         Self.rec("£30,000", "Kestrel Ltd", "Hale Ltd", "2026-01-05", ref: nil, doc: a),
-                         Self.rec("£20,000", "Kestrel Ltd", "Moss Ltd", "2026-01-06", ref: nil, doc: a)]) == 150_000)
+        #expect(try out([Self.rec("£100,000", "Kestrova Ltd", "various recipients", "2026-01-04", ref: nil, doc: a),
+                         Self.rec("£30,000", "Kestrova Ltd", "Hale Ltd", "2026-01-05", ref: nil, doc: a),
+                         Self.rec("£20,000", "Kestrova Ltd", "Moss Ltd", "2026-01-06", ref: nil, doc: a)]) == 150_000)
     }
 
     @Test("E20 group names: only words like 'connected companies' never join; a real name with such a word still does")

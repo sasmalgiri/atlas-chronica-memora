@@ -337,16 +337,16 @@ struct AIConflictScaffoldingTests {
                 }
                 let stmt = try #require(docs.first { $0.name == SupplierINV104Fixture.bankStatement })
                 let owner = try #require(docs.first { $0.name == "inv104-account-ownership-8804.md" })
-                let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Western Coast Bank", currency: "INR", sourceVersionID: owner.version, actor: "Priya Nair")
-                try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrel Supplies Pvt Ltd", relation: .holder, basis: .source,
-                                                       sourceVersionID: owner.version, quote: "Account holder: Kestrel Supplies Pvt Ltd", actor: "Priya Nair")
+                let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR", sourceVersionID: owner.version, actor: "Priya Nair")
+                try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrova Supplies Pvt Ltd", relation: .holder, basis: .source,
+                                                       sourceVersionID: owner.version, quote: "Account holder: Kestrova Supplies Pvt Ltd", actor: "Priya Nair")
                 var req = CaseMoneyStatementImport(accountID: nil, periodStart: "2026-03-01", periodEnd: "2026-03-31", currency: "INR",
                                                    text: stmt.text, fileName: SupplierINV104Fixture.bankStatement)
-                req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Western Coast Bank"; req.sourceVersionID = stmt.version
+                req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Wenmoor Coast Bank"; req.sourceVersionID = stmt.version
                 _ = try await f.file.importStatement(caseID: f.caseID, req, actor: "Priya Nair", at: Self.t0)
                 return docs
             }, money: true) { send, _, _ in
-                Self.json([["kind": "statement_vs_records", "description": "The witness says one payment; the statement shows two debits to Kestrel.",
+                Self.json([["kind": "statement_vs_records", "description": "The witness says one payment; the statement shows two debits to Kestrova.",
                             "sides": [Self.side(Self.number(String(witnessQuote.prefix(40)), in: send), witnessQuote),
                                       Self.side(Self.number(debitLine, in: send), debitLine)],
                             "why": "Two debits of INR 50,000 appear for the same invoice."]])

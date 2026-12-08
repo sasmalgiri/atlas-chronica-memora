@@ -1085,8 +1085,8 @@ public nonisolated enum CaseContradictionFinder {
     // MARK: - What a document says about payments vs the case's money records (ease fixes A)
     //
     // A witness or a document states how many payments were made to someone, or the total paid ("I approved one payment of
-    // INR 50,000 to Kestrel"); the case's structured money records (statement rows, recorded payments — each real payment
-    // once, copies counted once) show something else (two payments of INR 50,000 to Kestrel). Both sides are kept: the
+    // INR 50,000 to Kestrova"); the case's structured money records (statement rows, recorded payments — each real payment
+    // once, copies counted once) show something else (two payments of INR 50,000 to Kestrova). Both sides are kept: the
     // sentence in its document, and the money records' own lines in the document they were recorded from. Only the same
     // currency is compared, only exact readings, and nothing is decided.
 
@@ -1143,7 +1143,7 @@ public nonisolated enum CaseContradictionFinder {
                                             "the", "and", "of", "bank", "account", "accounts", "supplies", "services", "group", "holdings", "trading",
                                             "industries", "enterprises", "international", "solutions", "a/c"]
 
-    /// The words of a payee that name it ("Kestrel" of "Kestrel Supplies Pvt Ltd"; an account number as a whole token).
+    /// The words of a payee that name it ("Kestrova" of "Kestrova Supplies Pvt Ltd"; an account number as a whole token).
     static func partyTokens(_ names: [String]) -> Set<String> {
         var out = Set<String>()
         for n in names {

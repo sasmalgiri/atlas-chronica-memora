@@ -120,10 +120,10 @@ struct VerifiedAnswerComposerTests {
                             quote: "Jonathan Taylor was sentenced to 37 months in prison.", passage: 1, about: "jonathan  TAYLOR")
         #expect(C.whyNot(right, passages: [both], person: "Jonathan Taylor") == nil, "about: case- and spacing-insensitive")
         // A company is not a person: an "about" naming the payee is checked as a string only.
-        let payee = C.Passage(objectID: UUID(), text: "2026-03-11 Transfer to Kestrel Supplies Pvt Ltd, a/c 8804, INR 50,000.")
-        let paid = C.Claim(text: "INR 50,000 went to Kestrel on 2026-03-11.", quote: "2026-03-11 Transfer to Kestrel Supplies Pvt Ltd, a/c 8804, INR 50,000",
-                           passage: 1, about: "Kestrel Supplies")
-        #expect(C.whyNot(paid, passages: [payee], person: "Kestrel Supplies") == nil)
+        let payee = C.Passage(objectID: UUID(), text: "2026-03-11 Transfer to Kestrova Supplies Pvt Ltd, a/c 8804, INR 50,000.")
+        let paid = C.Claim(text: "INR 50,000 went to Kestrova on 2026-03-11.", quote: "2026-03-11 Transfer to Kestrova Supplies Pvt Ltd, a/c 8804, INR 50,000",
+                           passage: 1, about: "Kestrova Supplies")
+        #expect(C.whyNot(paid, passages: [payee], person: "Kestrova Supplies") == nil)
         // A name the claim adds is no longer a drop reason (numbers still are).
         let added = C.Claim(text: "Judge Maria Lopez sentenced Jonathan Taylor to 37 months.",
                             quote: "Jonathan Taylor was sentenced to 37 months in prison.", passage: 1, about: nil)

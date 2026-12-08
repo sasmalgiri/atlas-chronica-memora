@@ -91,14 +91,14 @@ struct PersonaWalkCaseTests {
         let c = try await cases.createCase(workspaceID: ws, title: "Was the supplier paid twice for invoice INV-2041?", actor: "Ada", at: now).id
         PersonaJobsModel.rememberPersona(persona.applicationID, for: c)
         let stmt = try await CaseFileTestSources.seedPassage(db, cases: cases, caseID: c, name: "bank-statement-7718-march.md",
-                                                             text: "Statement 7718. 5 March 2026: debit INR 10,000 to Dalmia Traders, ref INV-2041. 19 March 2026: refund INR 2,000.")
+                                                             text: "Statement 7718. 5 March 2026: debit INR 10,000 to Dalvoria Traders, ref INV-2041. 19 March 2026: refund INR 2,000.")
         let witness = try await CaseFileTestSources.seedPassage(db, cases: cases, caseID: c, name: "statement-asha-rao.md",
                                                                 text: "Asha Rao said Vikram Rao approved the second payment on 9 March 2026.")
         let file = svc.file
         _ = try await file.addPerson(caseID: c, name: "Vikram Rao", role: .subject, entityID: nil, contact: nil, notes: "approver of payments", actor: "Ada")
         _ = try await file.addPerson(caseID: c, name: "Asha Rao", role: .witness, entityID: nil, contact: nil, notes: "accounts clerk", actor: "Ada")
-        _ = try await file.addAllegation(caseID: c, text: "Invoice INV-2041 was paid twice to Dalmia Traders.", actor: "Ada")
-        _ = try await file.addJournal(caseID: c, kind: .chronology, text: "First payment of INR 10,000 to Dalmia Traders (INV-2041).",
+        _ = try await file.addAllegation(caseID: c, text: "Invoice INV-2041 was paid twice to Dalvoria Traders.", actor: "Ada")
+        _ = try await file.addJournal(caseID: c, kind: .chronology, text: "First payment of INR 10,000 to Dalvoria Traders (INV-2041).",
                                       eventDate: Self.day("2026-03-05"), evidenceRef: stmt.version.uuidString, actor: "Ada")
         _ = try await file.addJournal(caseID: c, kind: .chronology, text: "Vikram Rao approved the second payment.",
                                       eventDate: Self.day("2026-03-09"), evidenceRef: witness.version.uuidString, actor: "Ada")
@@ -109,7 +109,7 @@ struct PersonaWalkCaseTests {
         let acct = try await file.addMoneyAccount(caseID: c, identifier: "7718", institution: "City Bank", actor: "Ada")
         let st = try await file.addMoneyStatement(caseID: c, accountID: acct, periodStart: "2026-03-01", periodEnd: "2026-03-31", opening: nil, closing: nil,
                                                   currency: "INR", actor: "Ada")
-        _ = try await file.importStatementRows(caseID: c, statementID: st, text: "Date,Description,Reference,Debit,Credit\n2026-03-05,Dalmia Traders,INV-2041,\"10,000.00\",\n2026-03-12,Dalmia Traders,INV-2041,\"10,000.00\",\n2026-03-19,Refund,INV-2041,,\"2,000.00\"\n", actor: "Ada")
+        _ = try await file.importStatementRows(caseID: c, statementID: st, text: "Date,Description,Reference,Debit,Credit\n2026-03-05,Dalvoria Traders,INV-2041,\"10,000.00\",\n2026-03-12,Dalvoria Traders,INV-2041,\"10,000.00\",\n2026-03-19,Refund,INV-2041,,\"2,000.00\"\n", actor: "Ada")
         return Rig(state: state, caseID: c, workspaceID: ws, temp: temp)
     }
 

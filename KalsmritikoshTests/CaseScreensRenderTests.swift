@@ -76,7 +76,7 @@ struct CaseScreensRenderTests {
                           [.uuid(ws), .text("Supplier payments"), .date(now), .date(now)])
         let c = try await cases.createCase(workspaceID: ws, title: "Was the supplier paid twice for invoice INV-2041?", actor: "Ada", at: now).id
         let stmt = try await CaseFileTestSources.seedPassage(db, cases: cases, caseID: c, name: "bank-statement-7718-march.md",
-                                                             text: "Statement 7718. 5 March 2026: debit INR 10,000 to Dalmia Traders, ref INV-2041. 19 March 2026: refund INR 2,000.")
+                                                             text: "Statement 7718. 5 March 2026: debit INR 10,000 to Dalvoria Traders, ref INV-2041. 19 March 2026: refund INR 2,000.")
         _ = try await CaseFileTestSources.seedPassage(db, cases: cases, caseID: c, name: "statement-asha-rao.md",
                                                       text: "Asha Rao said Vikram Rao approved the second payment on 9 March 2026.")
         let file = svc.file
@@ -87,8 +87,8 @@ struct CaseScreensRenderTests {
         case .roleAdded(let p, _): ravi = p
         }
         _ = try await file.addPersonRole(caseID: c, personID: ravi, role: .accountHolder, context: "account ending 7718", actor: "Ada")
-        _ = try await file.addPersonAttribute(caseID: c, personID: ravi, kind: .organisation, value: "Dalmia Traders (accounts)", origin: .source,
-                                              sourceVersionID: stmt.version, quote: "Dalmia Traders", actor: "Ada")
+        _ = try await file.addPersonAttribute(caseID: c, personID: ravi, kind: .organisation, value: "Dalvoria Traders (accounts)", origin: .source,
+                                              sourceVersionID: stmt.version, quote: "Dalvoria Traders", actor: "Ada")
         _ = try await file.addPersonAttribute(caseID: c, personID: ravi, kind: .background, value: "Joined in 2019", origin: .supplied, suppliedBy: "HR file", actor: "Ada")
         _ = try await file.recordLocationObservation(caseID: c, personID: ravi, place: "Pune office", observedFrom: now.addingTimeInterval(-9 * 86_400),
                                                      timePrecision: .day, placePrecision: .street, basis: .source, sourceVersionID: stmt.version,
@@ -101,7 +101,7 @@ struct CaseScreensRenderTests {
         let acct = try await file.addMoneyAccount(caseID: c, identifier: "7718", institution: "City Bank", actor: "Ada")
         let st = try await file.addMoneyStatement(caseID: c, accountID: acct, periodStart: "2026-03-01", periodEnd: "2026-03-31", opening: nil, closing: nil,
                                                   currency: "INR", actor: "Ada")
-        _ = try await file.importStatementRows(caseID: c, statementID: st, text: "Date,Description,Reference,Debit,Credit\n2026-03-05,Dalmia Traders,INV-2041,\"10,000.00\",\n2026-03-19,Refund,INV-2041,,\"2,000.00\"\n", actor: "Ada")
+        _ = try await file.importStatementRows(caseID: c, statementID: st, text: "Date,Description,Reference,Debit,Credit\n2026-03-05,Dalvoria Traders,INV-2041,\"10,000.00\",\n2026-03-19,Refund,INV-2041,,\"2,000.00\"\n", actor: "Ada")
         _ = try await file.recordConversionRate(caseID: c, from: "INR", to: "EUR", rate: "0.011", rateDate: "2026-03-05", rateSource: "ECB reference rate",
                                                 method: "rate on the payment day", actor: "Ada")
         _ = try await file.recordAccountRelation(caseID: c, accountID: acct, holderName: "Vikram Rao", relation: .signatory, basis: .supplied, suppliedBy: "bank letter", actor: "Ada")

@@ -81,7 +81,7 @@ struct IntakeContractTests {
     func openingPolicyCoversOnlyWhatTheWorkspaceHeld() async throws {
         let r = try await boot("open")
         let docs = r.temp.appendingPathComponent("docs", isDirectory: true)
-        let first = try await r.ingest.ingest(fileAt: try write("Opening memo. Dalmia Traders invoiced 10,000 on 3 March 2026.", "memo.txt", in: docs))
+        let first = try await r.ingest.ingest(fileAt: try write("Opening memo. Dalvoria Traders invoiced 10,000 on 3 March 2026.", "memo.txt", in: docs))
         let v1 = try #require(first.sourceVersionID)
         let now = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))   // whole seconds: the ledger stores REAL seconds
         let ws = try await workspace(r, "Supplier payment", at: now)
@@ -347,7 +347,7 @@ struct IntakeContractTests {
     func batchReceiptReconcilesAndCoverageTraces() async throws {
         let r = try await boot("batch")
         let dir = r.temp.appendingPathComponent("dropped", isDirectory: true)
-        let invoice = try write("Invoice INV-104 from Dalmia Traders for 100,000, dated 1 March 2026.", "invoice.txt", in: dir)
+        let invoice = try write("Invoice INV-104 from Dalvoria Traders for 100,000, dated 1 March 2026.", "invoice.txt", in: dir)
         try FileManager.default.copyItem(at: invoice, to: dir.appendingPathComponent("invoice copy.txt"))
         let locked = try write("Unreadable", "locked.txt", in: dir)
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
@@ -377,11 +377,11 @@ struct IntakeContractTests {
         #expect(receipt2.lines.allSatisfy { $0.channel == .folderImport })
 
         let now = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))   // whole seconds: the ledger stores REAL seconds
-        let ws = try await workspace(r, "Dalmia", at: now)
+        let ws = try await workspace(r, "Dalvoria", at: now)
         try await #require(await r.state.workspaceSourceCoordinator).addSources([try await logical(r.db, v)], to: ws, at: now)
         let cases = try #require(await r.state.investigationCases)
         let intake = try #require(await r.state.investigationWorkspaceIntake)
-        let c = try await cases.createCase(workspaceID: ws, title: "Dalmia", actor: "Priya Nair", at: now)
+        let c = try await cases.createCase(workspaceID: ws, title: "Dalvoria", actor: "Priya Nair", at: now)
         _ = try await intake.includeWorkspaceSources(caseID: c.id, actor: "Priya Nair", at: now)
         let item = try #require(try await intake.ledger.items(caseID: c.id).first)
         #expect(item.channel == .dragDrop && item.ingestRunID == run1, "the contract record names the batch and channel it arrived through")

@@ -22,7 +22,7 @@ struct CaseAIMethodReviewRunTests {
     nonisolated static func reply() -> CaseReader.Reply {
         let body: [String: Any] = ["methods": [
             ["method_id": CaseMethodReview.prefix + "fishbone", "outcome": "usefulNow", "reason": "Two transfers against one invoice",
-             "checks": [["observation": "The supplier's ledger for March 2026", "target": "Dalmia Traders",
+             "checks": [["observation": "The supplier's ledger for March 2026", "target": "Dalvoria Traders",
                          "predicts": ["duplicate": "two receipts", "two invoices": "a second invoice"],
                          "evidence": [["document": 1, "quote": "A second transfer of ₹10,000 followed on 9 March 2026"],
                                       ["document": 2, "quote": "A second transfer of ₹10,000 followed on 9 March 2026"]]],

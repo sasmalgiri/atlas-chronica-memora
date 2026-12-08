@@ -131,8 +131,8 @@ struct AccuracyF5Tests {
         let v = C.verify(C.parse(reply)!, passages: [bank, ledger], question: "q", person: nil)
         #expect(v.dropped.isEmpty)
         // Account numbers: "account 8804" is a token, accepted from the header.
-        let mandate = C.Passage(objectID: UUID(), text: "Kestrel Traders — account 8804 mandate\nSignatories\nArjun Mehta is the director and authorised signatory.")
-        #expect(C.whyNot(C.Claim(text: "Arjun Mehta is the signatory of Kestrel's account 8804.", quote: "Arjun Mehta is the director and authorised signatory",
+        let mandate = C.Passage(objectID: UUID(), text: "Kestrova Traders — account 8804 mandate\nSignatories\nArjun Mehta is the director and authorised signatory.")
+        #expect(C.whyNot(C.Claim(text: "Arjun Mehta is the signatory of Kestrova's account 8804.", quote: "Arjun Mehta is the director and authorised signatory",
                                  passage: 1, about: nil), passages: [mandate]) == nil)
         #expect(C.whyNot(C.Claim(text: "Arjun Mehta is the signatory of account 8805.", quote: "Arjun Mehta is the director and authorised signatory",
                                  passage: 1, about: nil), passages: [mandate]) == "the identifier 8805 not in the quote")

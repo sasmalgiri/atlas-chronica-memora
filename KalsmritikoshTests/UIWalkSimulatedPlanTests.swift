@@ -109,7 +109,7 @@ struct UIWalkSimulatedPlanTests {
         var sends: Int { lock.withLock { _sends } }
     }
 
-    static let text = "Invoice INV-2041 from Dalmia Traders for ₹10,000 was paid on 4 March 2026."
+    static let text = "Invoice INV-2041 from Dalvoria Traders for ₹10,000 was paid on 4 March 2026."
 
     @Test("The sheet's request is produced with the documents and the simulated balance; Allow is kept in memory, not in the defaults")
     func sheetRequestProduced() async throws {

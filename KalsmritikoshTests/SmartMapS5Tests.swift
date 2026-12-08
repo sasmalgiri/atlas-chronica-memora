@@ -118,7 +118,7 @@ struct SmartMapS5ReasonTests {
         let c = f.caseID
         let a = try await f.file.addAllegation(caseID: c, text: "The supplier was paid twice", actor: "Ada")
         let bank = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "bank-statement.txt",
-                                                             text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
+                                                             text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
         let memo = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "memo.txt",
                                                              text: "The second transfer was reversed by the bank on 10 March 2026.")
         let row = try await f.svc.linkEvidence(caseID: c, allegationID: a, evidenceRef: bank.version.uuidString, label: "Bank statement", stance: .supports, note: nil,
@@ -294,13 +294,13 @@ struct SmartMapS5ReasonTests {
     func scoring() {
         func doc(_ t: String) -> CaseContradictionFinder.Document { CaseContradictionFinder.Document(objectID: UUID(), sourceVersionID: UUID(), text: t, fileName: nil) }
         let fixtures: [(name: String, expectedConflict: Bool, documents: [CaseContradictionFinder.Document])] = [
-            ("equivalent amounts (₹50,000 / Rs. 50000)", false, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalmia Traders Rs. 50000 on 3 March 2024.")]),
-            ("two true payments in one document", false, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024. Ravi Kumar paid Dalmia Traders ₹20,000 on 9 March 2024.")]),
+            ("equivalent amounts (₹50,000 / Rs. 50000)", false, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalvoria Traders Rs. 50000 on 3 March 2024.")]),
+            ("two true payments in one document", false, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024. Ravi Kumar paid Dalvoria Traders ₹20,000 on 9 March 2024.")]),
             ("date ambiguity (03/04/2024 vs 3 April 2024)", false, [doc("The meeting was held on 03/04/2024."), doc("The meeting was held on 3 April 2024.")]),
-            ("duplicated report", false, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024.")]),
-            ("denial", true, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar denied that he paid Dalmia Traders anything in March 2024.")]),
-            ("source amendment", false, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024."), doc("Correction: Ravi Kumar paid Dalmia Traders ₹45,000 on 3 March 2024, not ₹50,000.")]),
-            ("different amounts", true, [doc("Ravi Kumar paid Dalmia Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalmia Traders ₹80,000 on 3 March 2024.")]),
+            ("duplicated report", false, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024.")]),
+            ("denial", true, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar denied that he paid Dalvoria Traders anything in March 2024.")]),
+            ("source amendment", false, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024."), doc("Correction: Ravi Kumar paid Dalvoria Traders ₹45,000 on 3 March 2024, not ₹50,000.")]),
+            ("different amounts", true, [doc("Ravi Kumar paid Dalvoria Traders ₹50,000 on 3 March 2024."), doc("Ravi Kumar paid Dalvoria Traders ₹80,000 on 3 March 2024.")]),
         ]
         let score = CaseConflictScore.score(fixtures, dispositions: [.confirmed, .explained, .explained, .proposed])
         #expect(score.cases.count == 7)
