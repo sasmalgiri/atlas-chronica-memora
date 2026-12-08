@@ -67,6 +67,7 @@ struct NavigationMergeTests {
             case .outputs(let s): #expect(s?.destination == dest, "\(raw) opens Outputs on another section")
             case .search(let m): #expect((m == .ask) == (dest == .ask), "\(raw) opens Search in the wrong mode")
             case .moreTools: Issue.record("\(raw) became the More tools list")
+            case .merged(let m): #expect(m.parts.contains(dest), "\(raw) opens a merged screen it is not a part of")
             case .screen: break
             }
             // Never blank: it has a screen topic, or (pack off) its own explanation.
@@ -81,6 +82,47 @@ struct NavigationMergeTests {
         // The new destinations are the areas' own screens.
         #expect(Destination.evidence.surface == .evidence(nil) && Destination.outputs.surface == .outputs(nil))
         #expect(Destination.moreTools.surface == .moreTools && Destination.allCases.count == 63)
+    }
+
+    @Test("Track B: the screens merged into one keep their routes — each old name opens its own part of the merged screen, listed once, found in ⌘K, documented in Help")
+    @MainActor func trackBMergedScreens() {
+        // The merges (owner 2026-12-05 "switch off, combine, simplify"; 2026-12-09) and their parts.
+        #expect(MergedScreen.timeline.parts == [.timeline, .history, .story])
+        #expect(MergedScreen.people.parts == [.dossier, .explore, .connections])
+        #expect(MergedScreen.attention.parts == [.review, .insights, .changes, .findings, .assertions])
+        #expect(MergedScreen.work.parts == [.work, .workCenter, .registers])
+        let parts = MergedScreen.allCases.flatMap(\.parts)
+        #expect(parts.count == 14 && Set(parts).count == 14, "a screen is a part of one merged screen at most")
+        let entries = PaletteCatalog.entries()
+        let listed = Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items)
+        let shown = Set(MoreToolsView.listed(listed, showAll: true))
+        for m in MergedScreen.allCases {
+            #expect(shown.contains(m.host), "\(m) is listed under its first part")
+            for d in m.parts {
+                // Saved history, recent screens and ⌘K ids still resolve, and open this part of the merged screen.
+                #expect(NavigationCompat.destination(raw: d.rawValue) == d && NavigationCompat.destination(raw: "go.\(d.rawValue)") == d)
+                #expect(d.surface == .merged(m) && MergedScreen.of(d) == m && d.home == .moreTools)
+                #expect(d.breadcrumb == "Everything else ▸ \(m.title) ▸ \(MergedScreen.partTitle(d))")
+                #expect(d == m.host || !shown.contains(d), "\(d) is listed once, as \(m.title)")
+                #expect(MoreToolsView.reachable(d, in: shown))
+                // Found in ⌘K by its own name and by the merged screen's.
+                #expect(entries.first { $0.id == "go.\(d.rawValue)" }?.keywords.contains(m.title.lowercased()) == true, "\(d)")
+                // Help says where it lives now.
+                #expect(HelpRegistry.screenTopic(for: d)?.summary.contains(m.title) == true, "\(d): help does not name \(m.title)")
+                #expect(!MergedScreen.partTitle(d).isEmpty && MergedScreen.partTitle(d) != d.rawValue)
+            }
+        }
+        #expect(MoreToolsView.listName(.review, .for(.investigator)) == "Needs attention" && MoreToolsView.listName(.dossier, .for(.lawyer)) == "People")
+        #expect(MoreToolsView.listName(.work, .for(.individual)) == "Guided steps", "Professional Jobs keeps the profession's name")
+        // The router hosts every part on its merged screen, one switch position per merged screen.
+        let root = Self.source("Kalsmritikosh/UI/RootView.swift")
+        for needle in ["case .timeline, .history, .story:", "case .dossier, .explore, .connections:",
+                       "case .review, .insights, .changes, .findings, .assertions:", "case .work, .workCenter, .registers:"] {
+            #expect(root.contains(needle), "RootView misses \(needle)")
+        }
+        #expect(!root.contains("case .history:      HistoryView()"), "History is no longer a screen of its own")
+        let areas = Self.source("Kalsmritikosh/UI/NavigationAreas.swift")
+        #expect(areas.contains("Picker(\"Part\", selection: Binding(get: { part }, set: { onNavigate($0) }))"), "choosing a part navigates (history records it)")
     }
 
     @Test("The rendered router has a case for every surface kind (source check: the four hosts are wired)")

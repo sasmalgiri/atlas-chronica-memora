@@ -321,6 +321,70 @@ struct SearchAreaView: View {
     }
 }
 
+// MARK: - Merged screens (Track B)
+
+/// One screen holding several former screens as its parts (MergedScreen): the name, a picker of the parts and one line
+/// saying what the chosen part shows, then that part — the former screen, unchanged. Choosing a part navigates to its own
+/// destination, so Back/Forward and recent screens record it.
+struct MergedScreenView: View {
+    let screen: MergedScreen
+    let part: Destination
+    let onNavigate: (Destination) -> Void
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var personaRaw = ""
+    @Environment(\.personaOverride) private var personaOverride
+
+    private var title: String {
+        _ = personaRaw
+        // Professional Jobs keeps the profession's own name for it ("Guided steps" for one's own dispute).
+        return screen == .work ? Destination.work.personaTitle(ShellWords.for(PersonaEveryday.resolve(personaOverride))) : screen.title
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
+                    Text(title).font(.title2.bold())
+                    Spacer()
+                    Picker("Part", selection: Binding(get: { part }, set: { onNavigate($0) })) {
+                        ForEach(screen.parts) { Text(MergedScreen.partTitle($0)).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityLabel("Part of \(title)")
+                    .accessibilityIdentifier("nav.merged.\(screen.rawValue).part")
+                }
+                Text(part.blurb)
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
+            Divider()
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .accessibilityIdentifier("nav.merged.\(screen.rawValue)")
+    }
+
+    @ViewBuilder private var content: some View {
+        switch part {
+        case .timeline: TimelineView()
+        case .history: HistoryView()
+        case .story: CaseStoryView()
+        case .dossier: DossierView()
+        case .explore: ExplorerView()
+        case .connections: ConnectionFinderView()
+        case .review: ReviewView()
+        case .insights: InsightsView()
+        case .changes: ChangesView()
+        case .findings: FactStatusView()
+        case .assertions: AssertionsView()
+        case .work: PersonaJobsView()
+        case .workCenter: WorkCenterView(onNavigate: onNavigate)
+        case .registers: RegistersView()
+        default: EmptyView()   // not a part of any merged screen (the router never sends one here)
+        }
+    }
+}
+
 // MARK: - More tools
 
 /// Every specialist screen, grouped by the work it supports. None is needed for an ordinary case.
@@ -336,14 +400,23 @@ struct MoreToolsView: View {
 
     /// Screens most investigations never need, or that repeat a view the case already has (the case's own timeline,
     /// people, review and work); listed under "Show all tools".
+    /// Track B (2026-12-09): History, Case Story, Explore, Connections, Assertions, Insights, What Changed, Work Center
+    /// and Logs & Trackers were listed here until they became parts of a merged screen (MergedScreen); they are not
+    /// listed on their own any more.
     static let specialist: Set<Destination> = [
-        .history, .story, .explore, .connections, .assertions, .insights, .changes,
-        .workCenter, .registers, .dataLab, .reasoning, .rsStudio, .gnStudio, .inStudio, .dsStudio,
+        .dataLab, .reasoning, .rsStudio, .gnStudio, .inStudio, .dsStudio,
         .citations, .convert, .knowledge, .trends, .freshness, .query, .sutra, .sopBoard,
     ]
 
     static func listed(_ items: [Destination], showAll: Bool) -> [Destination] {
-        showAll ? items : items.filter { !specialist.contains($0) }
+        // Track B (2026-12-09): a screen merged into another is listed once, as the merged screen (its host).
+        let merged = items.filter { d in MergedScreen.of(d).map { $0.host == d } ?? true }
+        return showAll ? merged : merged.filter { !specialist.contains($0) }
+    }
+
+    /// Whether a destination is reached from the list: listed itself, or a part of a merged screen that is listed.
+    static func reachable(_ d: Destination, in listed: Set<Destination>) -> Bool {
+        listed.contains(MergedScreen.of(d)?.host ?? d)
     }
 
     /// Persona walk follow-up 2026-12-08: the full list leaves out the screens already listed under "Your everyday tools"
@@ -358,7 +431,14 @@ struct MoreToolsView: View {
 
     /// The name the full list shows for a screen: its everyday name, the persona's name for it, else its own.
     static func listName(_ dest: Destination, _ words: ShellWords) -> String {
-        plainNames[dest] ?? dest.personaTitle(words)
+        if let m = MergedScreen.of(dest), m.host == dest { return m == .work ? dest.personaTitle(words) : m.title }
+        return plainNames[dest] ?? dest.personaTitle(words)
+    }
+
+    /// The line under a screen's name: a merged screen says what all its parts show.
+    static func listBlurb(_ dest: Destination) -> String {
+        if let m = MergedScreen.of(dest), m.host == dest { return m.blurb }
+        return dest.blurb
     }
 
     private var everydaySet: Set<Destination> { Set(PersonaEveryday.dailyTools(persona).map(\.destination)) }
@@ -428,7 +508,7 @@ struct MoreToolsView: View {
     }
 
     private func row(_ dest: Destination, name: String? = nil, what: String? = nil, id: String? = nil) -> some View {
-        let title = name ?? Self.listName(dest, words), blurb = what ?? dest.blurb
+        let title = name ?? Self.listName(dest, words), blurb = what ?? Self.listBlurb(dest)
         return Button { onNavigate(dest) } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: dest.icon).foregroundStyle(Theme.brand).frame(width: 22)

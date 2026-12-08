@@ -100,6 +100,8 @@ public enum PaletteCatalog {
         var out: [String] = screenKeywords[dest] ?? []
         if let plain = Destination.plainNames[dest] { out.append(plain.lowercased()) }
         if dest == .work { out.append("guided steps") }
+        // Track B (2026-12-09): a screen merged into another is found by the merged screen's name too.
+        if let m = MergedScreen.of(dest) { out.append(m.title.lowercased()) }
         return out
     }
 

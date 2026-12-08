@@ -1528,25 +1528,25 @@ public struct RootView: View {
         case .outputs, .answers, .saved, .notebook, .handoff:
             OutputsAreaView(section: (selection ?? .outputs).outputsSection, onNavigate: { navigate(to: $0) })
         case .moreTools:    MoreToolsView(onNavigate: { navigate(to: $0) })
-        case .work:         PersonaJobsView()
-        case .workCenter:   WorkCenterView(onNavigate: { navigate(to: $0) })
-        case .registers:    RegistersView()
+        // Track B (2026-12-09): screens that showed the same idea are one screen each, the former screens its parts; an old
+        // destination opens its part. One position in this switch per merged screen, so moving between parts keeps it.
+        case .timeline, .history, .story:
+            MergedScreenView(screen: .timeline, part: selection ?? .timeline, onNavigate: { navigate(to: $0) })
+        case .dossier, .explore, .connections:
+            MergedScreenView(screen: .people, part: selection ?? .dossier, onNavigate: { navigate(to: $0) })
+        case .review, .insights, .changes, .findings, .assertions:
+            MergedScreenView(screen: .attention, part: selection ?? .review, onNavigate: { navigate(to: $0) })
+        case .work, .workCenter, .registers:
+            MergedScreenView(screen: .work, part: selection ?? .work, onNavigate: { navigate(to: $0) })
         case .dataLab:      DataLabView()
         case .workspaces:   WorkspacesView()
-        case .timeline:     TimelineView()
-        case .history:      HistoryView()
-        case .findings:     FactStatusView()
-        case .dossier:      DossierView()
-        case .explore:      ExplorerView()
         // Pinned to the real viewport like Ask: on macOS 26 their content's height grew the split view and
         // the screen was drawn above the window (agent UI run on 82127048). Pinning EVERY screen pushed
         // Work Center's and Knowledge's own columns under the sidebar (run on 8de27cf8), so only these are.
         case .matrix:       GeometryReader { g in CrossDocumentMatrixView().frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
         case .compareDocs:  StructuredComparisonView()
-        case .connections:  ConnectionFinderView()
         case .fundFlow:     FundFlowView()
         case .emailThreads: EmailThreadsView()
-        case .story:        CaseStoryView()
         case .reasoning:    GeometryReader { g in ReasoningStudioView().frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
         case .hypotheses:   ACHMatrixView()
         case .hrStudio:     WorkplaceStudioView()
@@ -1560,12 +1560,8 @@ public struct RootView: View {
         case .inStudio:     BinderStudioView()
         case .dsStudio:     DisputeFileStudioView()
         case .sopBoard:     ComplianceBoardView()
-        case .review:       ReviewView()
         case .transcripts:  TranscriptsView()
-        case .insights:     InsightsView()
-        case .changes:      ChangesView()
         case .knowledge:    KnowledgeView()
-        case .assertions:   AssertionsView()
         case .audit:        AuditView()
         case .verifyReceipt: ReceiptVerifierView()
         case .authenticity: AuthenticityView()

@@ -83,9 +83,34 @@ suites that pin it.
 | P4 | done (e354d4a1) — PST records in parallel groups |
 | P5/P6 | not done on purpose — inside custody code (one hash per file; ZIP extraction order), small gain, real risk |
 | B1 | decided: the case map stays the case's front, sections one click away (the map holds the Money tool; sections hold the found dates, people and events) |
-| B-More | done — More tools lists the investigation tools; 23 specialist or duplicate screens under "Show all tools" (nothing removed, all in ⌘K) |
+| B-More | done — More tools lists the investigation tools; 23 specialist or duplicate screens under "Show all tools" (nothing removed, all in ⌘K). 2026-12-09: after the merges below, 19 listed + 14 under "Show all tools" |
 | B10 | done — the two compatibility switches folded under "Older behaviour" |
-| B2/B3/B4/B6/B7/B8/B9/B12/B13 | the duplicates are hidden from More tools (B-More); full merges into single screens are left for after the pilot, so they follow real users |
+| B2/B3/B4/B6/B7/B8/B9/B12/B13 | (2026-12-06) the duplicates are hidden from More tools (B-More); full merges into single screens were left for after the pilot — superseded 2026-12-09 by the per-item outcomes below (owner 12-05: "switch off, combine, simplify") |
+
+### Track B outcomes (2026-12-09)
+
+Merging rule: where two screens really repeat one job they are ONE screen, the former screens its parts (a picker at
+the top; nothing removed — every capability stays, as a part). Each former screen keeps its `Destination` (or
+`CaseMapTool`) raw value, so saved Back/Forward history, recent screens, ⌘K entries (`go.history`), `SurfaceOpener`
+calls and stored tool requests open the merged screen on that part (`MergedScreen`, NavigationMap.swift;
+`CaseMapTool.host`, CaseMapToolsPanel.swift). Pinned by `NavigationMergeTests.trackBMergedScreens` and
+`everyOldDestinationHasAHome`, `LovableProgramTests.l2SurfaceCounts` (Everything else 19 + 14, case tools 6 + 9 listed
+of 19), `PersonaWalkEverydayTests`, `AutoFillTests.everyPersonaHasAPath`.
+
+| # | Outcome |
+|---|---|
+| B2 | merged earlier — PS1 (87bc348f): one persona and one subject chooser (introduction, first launch, Settings ▸ Your work) replaced the Home persona cards, sidebar caption, onboarding kinds and presets; older settings mapped. Nothing more to merge |
+| B3 | **merged into Professional Jobs** — Jobs / Guided workflows (Work Center) / Logs (Logs & Trackers) are the three parts of one screen. They are the same work of a profession seen three ways (the job cards, the same jobs as a walkthrough, the registers the jobs fill). Persona shortcuts to "Interview and records-request logs" open the Logs part |
+| B4 | **merged into Timeline** — Dated events (Timeline) / What happened (History) / A subject's story (Case Story). The case's own Chronology stays inside the case: it is the case's record (entries the person adds and signs), the library Timeline reads every document — kept apart on purpose |
+| B5 | **kept apart** — the profession studios (HR, SIU, Expert, Privilege log, Fact-check, Evidence review, Proof argument, Emergency binder, Dispute file) each produce a different signed form with its own steps (an FRCP 26(a)(2)(B) report is not a PRISMA review); they are not one screen's parts. Each profession sees its own studio first (Your everyday tools); genealogy, evidence review, binder and dispute studios stay under "Show all tools". Turning them into templates of the case report is a redesign of the report, not a merge — left for the report work (L3) |
+| B6 | **merged into Review AI findings** (case tools) — AI findings / Suggestions (AI suggestions) / Assistant (AI assistant) / Study deeper are its four parts: one place for what the AI did in the case. The case tool list shows 15 tools instead of 19; a request for one of the old tools opens its part |
+| B7 | **partly merged** — Scope check is the "Still current?" part of Briefings (what goes to a reader, and whether it was made before the case changed). **Work products kept apart**: Outputs ▸ Work products is the library's sign-off record (approve, close, reopen work products under the procedures, with deviations authorised) — a decision record, not a report; the case's report stays in the case file ▸ Log & exports |
+| B8 | **kept apart** — Fund Flow draws payer → payee across the whole library from what the documents say; the case's Money is the case's own record of amounts the person keeps, with kinds, approvals and repeats. Same subject, different jobs (exploring vs recording); the case's Money already imports amounts found in the documents (A2) |
+| B9 | **merged into People** — One person (Dossier) / Who connects (Explore) / Chain between two (Connections). Case tools ▸ "People and roles" **renamed "Access"** (it decides who may do what; it sat beside "People in the case" and read as a second people list); help, the team-case hint and the access-denied remedy say "Case tools ▸ Access" |
+| B10 | done earlier (the two compatibility switches under "Older behaviour") |
+| B11 | **kept apart, hidden** — Knowledge, Trends, Freshness, Query, Constitution, Compliance Board, Convert and Workspaces each do a different specialist job (no two repeat each other); they stay under "Show all tools" and in ⌘K (B-More) |
+| B12 | **merged into Needs attention** — To resolve (Review) / Gaps and patterns (Insights) / What changed / Facts by status (Findings) / Statements found (Assertions): one list of what waits for the person |
+| B13 | merged earlier — Sources, Subjects (Library) and Reading quality (Completeness) are tabs of the one Evidence area (navigation merge 2026-11-07), with Reading progress |
 | B1 (owner 2026-12-06) | the map is the default; "Found in the documents" is the first everyday case tool on the map: dates, AI events and AI people, each one click into the case (7a7f24b3) |
 | A8 | done (0616593f) — Add documents asks the import's AI question once (none when AI is not set up) |
 | A11 | done (9422f5fc) — Money ▸ "From a case document…" imports a statement already in the case (PDF, scan, Word) from the text read; space-set columns read by position; page titles and footers are not rows; a day line that does not fit is named |

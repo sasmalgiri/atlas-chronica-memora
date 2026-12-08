@@ -48,7 +48,8 @@ struct LovableProgramTests {
     @Test("L2: a case's tools list its six everyday tools first (Found in the documents leads); every other tool stays one click away under More tools")
     func everydayToolsFirst() {
         #expect(CaseMapTool.everyday == [.found, .money, .casePeople, .aiReview, .briefings, .closing])
-        #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.allCases), "nothing removed")
+        #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.listed), "nothing removed")
+        #expect(CaseMapTool.allCases.allSatisfy { CaseMapTool.listed.contains($0.host) }, "a merged tool opens as a part of a listed one")
         #expect(Set(CaseMapTool.everyday).isDisjoint(with: CaseMapTool.more))
     }
 
@@ -617,17 +618,22 @@ extension LovableProgramTests {
     /// Every persona a case can work under today (the nine offered) and no persona chosen.
     static let l2Personas: [WorkPersona?] = [nil] + WorkProfile.offered(contentCreator: false).map { Optional($0) }
 
-    @Test("L2: surface counts — case tools 6 + 13 for every profession, sidebar 4 + 3 (+2 shortcuts), Home 5 buttons (one prominent), Evidence 4 tabs, Everything else 20 + 23, case 7 tabs with the intake work folded for 4 professions")
+    @Test("L2: surface counts — case tools 6 + 9 for every profession (4 more as parts of two), sidebar 4 + 3 (+2 shortcuts), Home 5 buttons (one prominent), Evidence 4 tabs, Everything else 19 + 14 (4 merged screens), case 7 tabs with the intake work folded for 4 professions")
     @MainActor func l2SurfaceCounts() throws {
         // A case's tools: six everyday tools ("Found in the documents" first) for every profession, the rest one step
         // away; nothing removed. (Add documents… and Ask about this case are on the case's header; the report is under "Your outputs".)
-        #expect(CaseMapTool.allCases.count == 19)
+        // Track B B6/B7 (2026-12-09): the AI assistant, AI suggestions and Study deeper are parts of Review AI findings,
+        // Scope check a part of Briefings — 19 tools, 15 listed.
+        #expect(CaseMapTool.allCases.count == 19 && CaseMapTool.listed.count == 15)
+        #expect(CaseMapTool.aiReview.sections == [.aiReview, .aiSuggestions, .assistant, .studyDeeper])
+        #expect(CaseMapTool.briefings.sections == [.briefings, .scopeCheck])
+        for t in CaseMapTool.allCases { #expect(t.host == t || t.host.sections.contains(t), "\(t)") }
         for p in Self.l2Personas {
             let everyday = CaseMapTool.everyday(for: p), more = CaseMapTool.more(for: p)
             #expect(everyday.count == 6 && Set(everyday).count == 6, "\(String(describing: p)): \(everyday)")
-            #expect(more.count == 13, "\(String(describing: p))")
+            #expect(more.count == 9, "\(String(describing: p))")
             #expect(everyday.first == .found, "Found in the documents (with Auto-fill) leads for \(String(describing: p))")
-            #expect(Set(everyday + more) == Set(CaseMapTool.allCases) && Set(everyday).isDisjoint(with: more))
+            #expect(Set(everyday + more) == Set(CaseMapTool.listed) && Set(everyday).isDisjoint(with: more))
         }
         let panel = try Self.source("Kalsmritikosh/UI/CaseMapToolsPanel.swift")
         #expect(panel.contains("@State private var showMore = false"), "More tools starts folded")
@@ -655,18 +661,20 @@ extension LovableProgramTests {
         // Evidence four tabs, Outputs four, Search two modes.
         #expect(EvidenceSection.allCases.count == 4 && OutputsSection.allCases.count == 4 && SearchMode.allCases.count == 2)
 
-        // Everything else: 20 screens in 3 groups by default, 23 more on "Show all tools"; the profession's own 5–6 first.
+        // Everything else: 19 screens in 3 groups by default, 14 more on "Show all tools"; the profession's own 5–6 first.
+        // Track B (2026-12-09): 14 former screens are parts of 4 merged screens (Timeline, People, Needs attention,
+        // Professional Jobs), each listed once.
         let creator = ProductModuleFlags.isEnabled(.contentCreatorPersona) ? 1 : 0
         let short = MoreToolsView.groups(showAll: false), all = MoreToolsView.groups(showAll: true)
         #expect(short.map(\.group) == [.caseViews, .professional, .records], "\(short.map(\.group))")
-        #expect(short.flatMap(\.items).count == 20 + creator, "\(short.flatMap(\.items).count)")
-        #expect(MoreToolsView.hiddenCount() == 23)
+        #expect(short.flatMap(\.items).count == 19 + creator, "\(short.flatMap(\.items).count)")
+        #expect(MoreToolsView.hiddenCount() == 14)
         #expect(all.flatMap(\.items).count == short.flatMap(\.items).count + MoreToolsView.hiddenCount(), "nothing removed")
         let listed = Set(all.flatMap(\.items))
         for p in WorkProfile.offered(contentCreator: false) {
             let tools = PersonaEveryday.dailyTools(p)
             #expect(tools.count == ([WorkPersona.investigator, .lawyer].contains(p) ? 6 : 5), "\(p): \(tools.count)")
-            for t in tools { #expect(listed.contains(t.destination), "\(p): \(t.destination) is also in the full list") }
+            for t in tools { #expect(MoreToolsView.reachable(t.destination, in: listed), "\(p): \(t.destination) is also in the full list") }
         }
 
         // Inside a case: seven tabs; preservation, redaction and review batches open for the five professions that take

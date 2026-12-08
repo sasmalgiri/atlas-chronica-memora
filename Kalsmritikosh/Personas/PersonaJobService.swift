@@ -335,8 +335,14 @@ public actor PersonaJobService {
     private func persist(_ run: JobRun, job: PersonaJob, caseID: UUID, context: PersonaJobLaunchContext,
                          results: JobResultRepository) async throws -> PersonaJobLaunch {
         let family = JobContracts.contract(for: job.id)?.family ?? .chronologyLinkage
-        let id = try await results.save(caseID: caseID, jobID: job.id, family: family, state: run.state, content: run.content,
-                                        actor: context.actor, at: context.at)
+        // CHANGE-07 (2026-12-09): a closed case's results are not replaced by a new run; the run waits as a late contribution.
+        let id: UUID
+        switch try await results.saveOrQueue(caseID: caseID, jobID: job.id, family: family, state: run.state, content: run.content,
+                                             actor: context.actor, at: context.at) {
+        case .saved(let saved): id = saved
+        case .queued:
+            return PersonaJobLaunch(job: job, summary: "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.")
+        }
         let items = run.content.rows.enumerated().map { i, row in
             PersonaWorkItem(id: "\(id.uuidString)#\(i)", title: [row.date, row.title].compactMap { $0 }.joined(separator: " — "),
                             detail: ([row.detail] + row.flags.map { "⚑ " + $0 }).compactMap { $0 }.joined(separator: " · ").nilIfEmpty,

@@ -292,7 +292,7 @@ public nonisolated enum CaseAccessPolicy {
             let key = try nameKey(name)
             guard team else {
                 return out(false, [], "this is a solo case: only this Mac's owner works in it.",
-                           "The case's owner can give \(name) a role (Case → People and roles).")
+                           "The case's owner can give \(name) a role (Case tools ▸ Access).")
             }
             actor = try actorID(db, key: key)
         }

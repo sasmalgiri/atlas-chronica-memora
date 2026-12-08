@@ -925,7 +925,7 @@ public nonisolated enum HelpRegistry {
                 "From a question: press “New case…” (in Cases, in the File menu, or on the first screen). Type the question; the title is taken from it unless you type one. Choose a kind of investigation only if you want its starter tasks, and whether you work alone or with a team; the intake details are folded and optional. Press “Create case”.",
                 "From documents: the first screen's “Start with my documents” asks what you investigate and the first folder to read; then press “New case…” in Professional Jobs. Open the case and press “Add documents…” to bring more files straight into it.",
                 "Where you left off: “Resume a case” opens Cases with the cases you can return to.",
-                "Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ People and roles so you can give roles."
+                "Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ Access so you can give roles."
             ],
             controls: ["New case…", "Start with my documents", "Resume a case", "Create case", "Add documents…"],
             destination: .cases,
@@ -938,16 +938,17 @@ public nonisolated enum HelpRegistry {
             destination: .guide,
             keywords: ["guide", "tutorial", "walkthrough", "smart map", "report", "point", "action", "result", "frame", "deeper", "replay", "sample"]),
         HelpTopic(
-            id: "task-case-tools", kind: .task, title: "Case tools: automation, AI assistant, money, people and roles, patterns, history set, briefings, exchange files",
+            id: "task-case-tools", kind: .task, title: "Case tools: automation, money, people, access, patterns, history set, briefings, AI findings, exchange files",
             summary: "The case map's “Case tools” (⌃⌘T) holds the parts of a case that live beside the map. Each tool says what it is for above its controls, and names one next action when it is empty or something fails.",
             steps: [
                 "Automation: choose Manual, Suggestions or Configured execution with “Set automation mode”; see queued and held work; “Resume held work” or “Cancel queued work”. The mode is never permission to send documents to an AI.",
-                "AI assistant: choose its mode with “Set assistant mode”, and decide each waiting proposal with “Accept proposal”, “Reject proposal” or “Defer proposal” (a reason is needed to reject or defer). This screen never runs the AI.",
+                "Review AI findings holds everything the AI did in the case, in four parts chosen at its top: AI findings (accept, reject or correct each one), Suggestions (the leads and gaps it suggested), Assistant and Study deeper. Before this change the last three were tools of their own; asking for one of them opens its part here.",
+                "Assistant (in Review AI findings): choose its mode with “Set assistant mode”, and decide each waiting proposal with “Accept proposal”, “Reject proposal” or “Defer proposal” (a reason is needed to reject or defer). This screen never runs the AI.",
                 "Money: choose the kind, then “Record money…” keeps the amount exactly as written, with its day, reference, parties and (optionally) its “Source document (optional)” and page. “Import bank statement…” reads a statement file, previews every row and its kind, and “Import all rows” records them all or none, with a receipt. “Change kind…” changes a record's kind as a kept revision. Entries with no kind are shown as “not counted” until you choose one.",
-                "People and roles: “Give a role…” and “Remove role…”, each with a reason kept in the access history.",
+                "Access (who may do what): “Give a role…” and “Remove role…”, each with a reason kept in the access history.",
                 "Relationship patterns: choose two items and “Find paths”; “Save pattern” keeps it under a name.",
                 "History set: “Add to history set…” with the other case, a purpose and a scope. Nothing is copied.",
-                "Briefings: “Create briefing” and “Export this briefing…”. Add items to a briefing from the Brief.",
+                "Briefings: “Create briefing” and “Export this briefing…”. Add items to a briefing from the Brief. Its second part, “Still current?” (once a tool called Scope check), lists every answer, method and work product made in the case with the scope it was made under; one marked Stale was made before the case's documents or scope changed.",
                 "Exchange files: “Export structured exchange (JSON)…” and “Import structured exchange (JSON)…” (see Moving records between cases and tools)."
             ],
             notes: ["Every change is checked by the case's services against the roles recorded, the case being open, and erasure — not only by the buttons shown."],
@@ -962,7 +963,7 @@ public nonisolated enum HelpRegistry {
             summary: "A case worked alone needs no setup. Giving a person a role makes it a team case on this Mac; the same records, the same evidence checks and the same action rules apply either way.",
             steps: [
                 "Alone: you hold owner, investigator and reviewer. Your review of your own work is recorded as self-review, and approvals as self-approved.",
-                "As a team: Case tools ▸ People and roles ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.",
+                "As a team: Case tools ▸ Access ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.",
                 "Assign work with “Create action…” ▸ “Responsible (a name; optional)”; routing explains who was chosen and why.",
                 "A reviewer accepts or returns one exact version of a result; a later version needs a new decision.",
                 "Findings record who built them. Approving findings you built yourself is shown as self-approved beside the approval; if the case's policy requires independent review, your own approval is refused and the findings wait for another reviewer. Findings built before this version show “who built these findings was not recorded”.",
@@ -1115,7 +1116,7 @@ public nonisolated enum HelpRegistry {
             (.outputs, "Outputs — saved work and exports",
              "Saved answers (replayable, with their evidence), saved questions, the Notebook and work products (Handoff & Review), and “Export timeline, people or documents…” for CSV, Word and PDF with a receipt. A case's report and its exports are in its file ▸ Log & exports — “Open this case's report and exports” goes there."),
             (.moreTools, "Everything else — every specialist screen",
-             "Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every other specialist screen, each listed once and named in everyday words with its own name in the tooltip (“One question to every document” is the Cross-Doc Matrix): case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette, under either name."),
+             "Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every other specialist screen, each listed once and named in everyday words with its own name in the tooltip (“One question to every document” is the Cross-Doc Matrix): case analysis views (Timeline, People, Needs attention, comparisons — these read the whole library), professional workspaces (Professional Jobs with its guided workflows and logs, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette, under either name. Screens that showed the same idea are one screen each, with the former screens as parts chosen at its top: Timeline (dated events, what happened, a subject's story), People (one person, who connects, the chain between two), Needs attention (to resolve, gaps and patterns, what changed, facts by status, statements found) and Professional Jobs (jobs, guided workflows, logs)."),
             (.guide, "Guide — this help", "Searchable offline help: Get started, tasks, recipes by profession, the screens, the words the app uses, reading results carefully, subscription and troubleshooting.")
         ]
         for (dest, title, body) in written where !seen.contains(dest) {
@@ -1128,7 +1129,19 @@ public nonisolated enum HelpRegistry {
                 out.append(HelpTopic(id: "screen-\(dest.rawValue.lowercased())", kind: .screen, title: "\(dest.title) — \(dest.blurb)", summary: dest.blurb, destination: dest))
             }
         }
-        return out
+        return out.map(mergedNote)
+    }
+
+    /// Track B (2026-12-09): a screen merged into another says so — the merged screen names its parts, each part says
+    /// where it now lives. The topic's id and destination are unchanged, so links to it still resolve.
+    static func mergedNote(_ t: HelpTopic) -> HelpTopic {
+        guard let dest = t.destination, let m = MergedScreen.of(dest) else { return t }
+        let parts = m.parts.map { "“\(MergedScreen.partTitle($0))”" }.joined(separator: ", ")
+        let note = dest == m.host
+            ? " \(m.title) is one screen with \(m.parts.count) parts, chosen at its top: \(parts). Until December 2026 they were separate screens; each old name (in ⌘K, recent screens and saved history) opens its part here."
+            : " This is now a part of \(m.title) (Everything else ▸ \(m.title) ▸ “\(MergedScreen.partTitle(dest))”); its old name in ⌘K, recent screens and saved history opens it there."
+        return HelpTopic(id: t.id, kind: t.kind, title: t.title, summary: t.summary + note, steps: t.steps, notes: t.notes,
+                         controls: t.controls, destination: t.destination, keywords: t.keywords + [m.title.lowercased()], persona: t.persona)
     }
 
     // MARK: - Concepts

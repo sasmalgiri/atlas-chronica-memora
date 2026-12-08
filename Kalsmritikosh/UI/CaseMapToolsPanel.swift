@@ -32,15 +32,51 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     /// Love programme L2 (owner 2026-12-06): the tools most cases need, listed first; the rest stay one click away under
     /// "More tools" (nothing is removed).
     static let everyday: [CaseMapTool] = [.found, .money, .casePeople, .aiReview, .briefings, .closing]
-    static var more: [CaseMapTool] { allCases.filter { !everyday.contains($0) } }
+    static var more: [CaseMapTool] { listed.filter { !everyday.contains($0) } }
+
+    /// Track B B6/B7 (owner 2026-12-05: "switch off, combine, simplify"; merged 2026-12-09). Four tools repeated another
+    /// one's job and are now its sections: the AI assistant, AI suggestions and Study deeper are parts of "Review AI
+    /// findings" (one place for what the AI did in this case), and Scope check is part of "Briefings" (what goes to a
+    /// reader, and whether it is still current). Each keeps its raw value, so a stored or requested tool still opens —
+    /// on its section of the tool it now lives in.
+    var host: CaseMapTool {
+        switch self {
+        case .assistant, .aiSuggestions, .studyDeeper: return .aiReview
+        case .scopeCheck: return .briefings
+        default: return self
+        }
+    }
+    /// A tool's sections, in the order its picker shows them (empty: one part only).
+    var sections: [CaseMapTool] {
+        switch self {
+        case .aiReview: return [.aiReview, .aiSuggestions, .assistant, .studyDeeper]
+        case .briefings: return [.briefings, .scopeCheck]
+        default: return []
+        }
+    }
+    /// The name of a section on its tool's picker.
+    var sectionTitle: String {
+        switch self {
+        case .aiReview: return "AI findings"
+        case .aiSuggestions: return "Suggestions"
+        case .assistant: return "Assistant"
+        case .studyDeeper: return "Study deeper"
+        case .briefings: return "Briefings"
+        case .scopeCheck: return "Still current?"
+        default: return title
+        }
+    }
+    /// The tools the lists show: every tool that is not a section of another.
+    static var listed: [CaseMapTool] { allCases.filter { $0.host == $0 } }
 
     /// Owner 2026-12-06 — each persona's own everyday tools, in the order they use them ("Found in the documents" first for
     /// all: it holds Auto-fill). Every other tool stays under More tools; nothing is removed.
     static func everyday(for persona: WorkPersona?) -> [CaseMapTool] {
         switch persona {
         case .lawyer?: return [.found, .casePeople, .aiReview, .history, .briefings, .closing]
-        case .journalist?: return [.found, .casePeople, .aiReview, .briefings, .history, .studyDeeper]
-        case .researcher?, .contentCreator?: return [.found, .aiReview, .patterns, .history, .briefings, .studyDeeper]
+        // Track B (2026-12-09): Study deeper is a section of Review AI findings, which these lists already hold.
+        case .journalist?: return [.found, .casePeople, .aiReview, .briefings, .history, .patterns]
+        case .researcher?, .contentCreator?: return [.found, .aiReview, .patterns, .history, .briefings, .casePeople]
         case .siu?: return [.found, .money, .casePeople, .aiReview, .enrichment, .closing]
         case .forensicAccountant?: return [.found, .money, .patterns, .aiReview, .briefings, .closing]
         case .compliance?: return [.found, .casePeople, .people, .aiReview, .briefings, .closing]
@@ -48,7 +84,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .investigator?, .individual?, nil: return everyday
         }
     }
-    static func more(for persona: WorkPersona?) -> [CaseMapTool] { allCases.filter { !everyday(for: persona).contains($0) } }
+    static func more(for persona: WorkPersona?) -> [CaseMapTool] { listed.filter { !everyday(for: persona).contains($0) } }
     var title: String {
         switch self {
         case .automation: return "Automation"
@@ -57,7 +93,9 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .casePeople: return "People in the case"
         case .team: return "Team and work"
         case .teamFolder: return "Team folder"
-        case .people: return "People and roles"
+        // Track B B9 (2026-12-09): "People and roles" sat beside "People in the case" and read as a second people list;
+        // it decides who may do what, so it is named for that.
+        case .people: return "Access"
         case .patterns: return "Relationship patterns"
         case .history: return "History set"
         case .closing: return "Closing and reopening"
@@ -168,14 +206,15 @@ struct CaseMapToolsPanel: View {
             // A fixed-size sheet: the list keeps its width and the detail takes the rest (no split-view proposal involved).
             GeometryReader { geo in
                 HStack(spacing: 0) {
-                    List(selection: Binding(get: { Optional(tool) }, set: { if let t = $0 { tool = t } })) {
+                    // Track B (2026-12-09): a tool that is a section of another selects that one in the list.
+                    List(selection: Binding(get: { Optional(tool.host) }, set: { if let t = $0, t != tool.host { tool = t } })) {
                         // Owner 2026-12-06: the everyday tools of the persona this case works under.
                         let persona = WorkProfile.persona(forCase: model.caseID)
                         // Persona walk 2026-12-07 — "Your everyday engagement to…" was cut off in the 210-pt list.
                         Section(persona == nil ? "Everyday" : "Your everyday tools") {
                             ForEach(CaseMapTool.everyday(for: persona)) { t in toolRow(t) }
                         }
-                        Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday(for: persona).contains(tool) },
+                        Section("More tools", isExpanded: Binding(get: { showMore || !CaseMapTool.everyday(for: persona).contains(tool.host) },
                                                                   set: { showMore = $0 })) {
                             ForEach(CaseMapTool.more(for: persona)) { t in toolRow(t) }
                         }
@@ -185,7 +224,17 @@ struct CaseMapToolsPanel: View {
                     Divider()
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(tool.title).font(.title3.weight(.semibold))
+                            Text(tool.host.title).font(.title3.weight(.semibold))
+                            if !tool.host.sections.isEmpty {
+                                Picker("Part", selection: $tool) {
+                                    ForEach(tool.host.sections) { Text($0.sectionTitle).tag($0) }
+                                }
+                                .pickerStyle(.segmented)
+                                .labelsHidden()
+                                .fixedSize()
+                                .accessibilityLabel("Part of \(tool.host.title)")
+                                .accessibilityIdentifier("case.tools.section")
+                            }
                             Text(tool.purpose).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             Divider()
                             section

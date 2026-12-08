@@ -117,7 +117,9 @@ struct PersonaWalkEverydayTests {
             let mine = Set(PersonaEveryday.dailyTools(p).map(\.destination))
             let full = MoreToolsView.fullList(all, showAll: true, everyday: mine)
             #expect(Set(full).isDisjoint(with: mine), "\(p)")
-            #expect(Set(full).union(mine) == Set(all), "\(p): a screen is neither in the everyday list nor the full list")
+            // Track B (2026-12-09): a screen merged into another is reached through the merged screen listed in its place.
+            let shown = Set(full).union(mine)
+            for d in all { #expect(MoreToolsView.reachable(d, in: shown), "\(p): \(d) is neither in the everyday list nor the full list") }
         }
         // Every screen is still one palette search away.
         let palette = Set(PaletteCatalog.entries().map(\.id))

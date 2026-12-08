@@ -67,7 +67,7 @@ nonisolated enum CaseMapControlHelp {
         Entry(control: "Approve the reports and the package at this revision", purpose: "Records a reviewer's approval of the case's reports exactly as they are now.",
               consequence: "Any later change makes them drafts again; working alone the approval is labelled self-approved."),
         // S12 — the case tools
-        Entry(control: "Case tools", purpose: "Opens this case's automation, AI assistant, money, people and roles, relationship patterns, history set, briefings and exchange files.",
+        Entry(control: "Case tools", purpose: "Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files.",
               consequence: "Opening it changes nothing."),
         // ALCOA ALC-02 (owner 2026-11-24) — Review AI findings.
         Entry(control: "Accept this AI finding", purpose: "Records that you checked this AI finding and accept it.",
@@ -419,7 +419,7 @@ nonisolated enum CaseToolState: Equatable, Sendable {
     static func from(_ error: Error, doing what: String) -> CaseToolState {
         let text = error.localizedDescription
         if error is CaseAccessError {
-            return .accessDenied(reason: text, next: "Ask the case's owner to give you a role that allows \(what) (Case tools ▸ People and roles).")
+            return .accessDenied(reason: text, next: "Ask the case's owner to give you a role that allows \(what) (Case tools ▸ Access).")
         }
         if error is CaseAIAssistError {
             return .aiFailed(reason: text, next: "Everything in the case still works by hand; check Settings ▸ Online, then try again.")

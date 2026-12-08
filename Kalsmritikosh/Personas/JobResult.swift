@@ -174,6 +174,30 @@ public actor JobResultRepository {
         return id
     }
 
+    /// What happened to a job's new run: saved as the case's current result, or queued because the case is closed.
+    public enum SaveOutcome: Sendable, Equatable {
+        case saved(UUID)
+        /// The late contribution's id (Case tools ▸ Closing and reopening).
+        case queued(UUID)
+    }
+
+    /// CHANGE-07 (case-methods 2026-12-09): a job run that finishes for a CLOSED case (its profile's stage or its record's
+    /// status) does not replace the case's current result — it waits as a late contribution (kind result) for a person to
+    /// admit after reopening, decline with a reason, or ask to reopen. An open case's run is saved as before.
+    public func saveOrQueue(caseID: UUID, jobID: String, family: JobResultFamily, state: JobResultState,
+                            content: JobResultContent, actor: String, at date: Date = Date()) async throws -> SaveOutcome {
+        let file = CaseFileRepository(database: database)
+        if try await file.isClosed(caseID: caseID) {
+            let rows = content.rows.count
+            let id = try await file.queueLateContribution(
+                caseID: caseID, kind: .result, sourceRef: "job:\(jobID):\(UUID().uuidString.lowercased())",
+                description: "A new run of the job \(jobID) (\(rows) row\(rows == 1 ? "" : "s")) finished after the case was closed. It did not replace the case's result; reopen the case and run the job again to use it.",
+                contributedBy: actor, softwareActor: "job \(jobID)", at: date)
+            return .queued(id)
+        }
+        return .saved(try await save(caseID: caseID, jobID: jobID, family: family, state: state, content: content, actor: actor, at: date))
+    }
+
     private func write(caseID: UUID, _ writes: [Write], requireOpen: Bool, actor: String, at date: Date) async throws -> [UUID] {
         let who = actor.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !who.isEmpty else { throw StudioRecordError.blankActor }

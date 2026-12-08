@@ -101,8 +101,85 @@ public nonisolated enum NavigationSurface: Equatable, Sendable {
     case search(SearchMode)
     /// The More tools list.
     case moreTools
+    /// One screen that holds several former screens as its parts (Track B), on this destination's part.
+    case merged(MergedScreen)
     /// The destination's own screen.
     case screen
+}
+
+/// Track B (owner 2026-12-05: "switch off, combine, simplify"; merged 2026-12-09). Screens that showed the same idea in
+/// several places are one screen each, with the former screens as its parts (a picker at the top). Every former screen
+/// keeps its `Destination` raw value — saved Back/Forward history, recent screens, ⌘K entries ("go.history") and
+/// `SurfaceOpener` calls still resolve — and opens the merged screen on its own part. Nothing is removed. Screens that
+/// only look alike but do different jobs were kept apart; the reasons are in docs/MAKE_IT_EASY_PLAN.md (Track B).
+public nonisolated enum MergedScreen: String, CaseIterable, Identifiable, Sendable {
+    /// B4 — one timeline: dated events, what happened told in order, and a subject's whole story.
+    case timeline
+    /// B9 — people: one person's file, the map of who connects to whom, and the chain between two.
+    case people
+    /// B12 — one "Needs attention" list: what to resolve, gaps and patterns, what changed, facts by status, statements.
+    case attention
+    /// B3 — the work of a profession: its jobs, guided workflows, and the interview and records logs.
+    case work
+
+    public var id: String { rawValue }
+
+    /// The parts, in the picker's order; the first is the destination the merged screen is listed under.
+    public var parts: [Destination] {
+        switch self {
+        case .timeline: return [.timeline, .history, .story]
+        case .people: return [.dossier, .explore, .connections]
+        case .attention: return [.review, .insights, .changes, .findings, .assertions]
+        case .work: return [.work, .workCenter, .registers]
+        }
+    }
+
+    /// The destination the lists show for the merged screen.
+    public var host: Destination { parts[0] }
+
+    /// The merged screen's name.
+    public var title: String {
+        switch self {
+        case .timeline: return "Timeline"
+        case .people: return "People"
+        case .attention: return "Needs attention"
+        case .work: return "Professional Jobs"
+        }
+    }
+
+    /// What the merged screen is for (the More tools row, the palette subtitle of its host and its Help topic).
+    public var blurb: String {
+        switch self {
+        case .timeline: return "Every dated event in order, what happened told as a story, and the whole cited story of one subject — one screen, three parts"
+        case .people: return "One person or company and what each document says about them, the map of who connects to whom, and the chain linking two names"
+        case .attention: return "What to resolve, gaps and patterns, what changed since you last looked, facts by status and the statements found — one list of what needs you"
+        case .work: return "Your profession's jobs, guided workflows step by step, and the interview, records-request and research logs"
+        }
+    }
+
+    /// The name of a part on the picker.
+    public static func partTitle(_ d: Destination) -> String {
+        switch d {
+        case .timeline: return "Dated events"
+        case .history: return "What happened"
+        case .story: return "A subject's story"
+        case .dossier: return "One person"
+        case .explore: return "Who connects"
+        case .connections: return "Chain between two"
+        case .review: return "To resolve"
+        case .insights: return "Gaps and patterns"
+        case .changes: return "What changed"
+        case .findings: return "Facts by status"
+        case .assertions: return "Statements found"
+        case .work: return "Jobs"
+        case .workCenter: return "Guided workflows"
+        case .registers: return "Logs"
+        default: return d.rawValue   // not a part of any merged screen (never shown)
+        }
+    }
+
+    /// The merged screen a destination is part of (nil: a screen of its own, or an area's section).
+    public static func of(_ d: Destination) -> MergedScreen? { allCases.first { $0.parts.contains(d) } }
 }
 
 extension Destination {
@@ -152,7 +229,7 @@ extension Destination {
         case .search: return .search(.find)
         case .ask: return .search(.ask)
         case .moreTools: return .moreTools
-        default: return .screen
+        default: return MergedScreen.of(self).map { NavigationSurface.merged($0) } ?? .screen
         }
     }
 
@@ -171,6 +248,7 @@ extension Destination {
         case .evidence(let s?): return "Evidence ▸ \(s.title)"
         case .outputs(let s?): return "Outputs ▸ \(s.title)"
         case .search(let m): return "Search ▸ \(m.title)"
+        case .merged(let m): return "Everything else ▸ \(m.title) ▸ \(MergedScreen.partTitle(self))"
         default:
             return home == .moreTools && self != .moreTools ? "Everything else ▸ \(title)" : home.title
         }

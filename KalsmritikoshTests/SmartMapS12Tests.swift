@@ -133,7 +133,7 @@ struct SmartMapS12Tests {
     func statesNameNextAction() {
         let denied = CaseToolState.from(CaseAccessError.denied(operation: .work, who: "Ben", reason: "Ben is a viewer", remedy: "Ask the owner"), doing: "recording money")
         guard case .accessDenied(_, let n1) = denied else { Issue.record("not an access state: \(denied)"); return }
-        #expect(n1.contains("owner") && n1.contains("People and roles"))
+        #expect(n1.contains("owner") && n1.contains("Case tools ▸ Access"))
         let ai = CaseToolState.from(CaseAIAssistError.off(1), doing: "running the assistant")
         guard case .aiFailed(_, let n2) = ai else { Issue.record("not an AI state: \(ai)"); return }
         #expect(n2.contains("by hand"))

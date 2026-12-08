@@ -237,6 +237,46 @@ struct RAR5ArchiveTests {
         for n in names { #expect(got[n].map(Self.sha) == Self.expected[n], "\(n)") }
     }
 
+    /// 2026-12-09 — the E8, E8E9 and DELTA filters. libarchive's eight-volume `test_read_format_rar5_multiarchive` set
+    /// (non-solid) holds two Linux test executables whose compressed streams carry filter records: bsdcat_test E8E9 ×2 and
+    /// DELTA ×2 (24 channels); bsdtar_test E8E9 ×3, E8 ×1 (start 65 536, length 65 536) and DELTA ×5 (24 and 8 channels)
+    /// — read from the RAR5 bit stream itself (see the NOTICE). The expected bytes are independent of the decoder: the
+    /// CRC-32 libarchive's own test checks (`extract_one(a, ae, 0x35277473)` / `0xE59665F8` in test_read_format_rar5.c)
+    /// computed here with the app's CRC; SHA-256 pinned beside it.
+    static let filterMembers: [(name: String, size: Int, crc: UInt32, sha: String)] = [
+        ("bsdcat_test", 144_608, 0x3527_7473, "b858933c12f1b907dac93a9428ae266c9fcb95df5cb88586fcd752a05305e1eb"),
+        ("bsdtar_test", 365_672, 0xE596_65F8, "30e80423a3ed56cfc27d6fd79e3b40c087d42829aecaec01262e3727762bb2eb"),
+    ]
+
+    @Test("The E8, E8E9 and DELTA filters (libarchive's eight-volume sample): both executables decode byte-exact — libarchive's own CRC-32s, the headers' CRC-32s and SHA-256")
+    func x86AndDeltaFilters() throws {
+        let dir = try Self.scratch("filters")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var parts: [URL] = []
+        for i in 1...8 {
+            let name = "set.part0\(i).rar"
+            try FileManager.default.copyItem(at: Self.dir.appendingPathComponent("test_read_format_rar5_multiarchive.part0\(i).rar"),
+                                             to: dir.appendingPathComponent(name))
+            parts.append(dir.appendingPathComponent(name))
+        }
+        let later = SystemArchiveReader.laterVolumes(of: parts[0])
+        #expect(later.count == 7, "\(later.map(\.lastPathComponent))")
+        let scan = try #require(RAR5HeaderScanner.scan(volumes: parts))
+        #expect(scan.problem == nil, "\(scan.problem ?? "")")
+        #expect(scan.isVolume && !scan.isSolid)
+        let got = try Self.extractAll(parts[0], volumes: later)
+        #expect(got.count == 2, "\(got.keys.sorted())")
+        for m in Self.filterMembers {
+            let hit = try #require(got.first { $0.key.hasSuffix("/" + m.name) }, "\(m.name) not decoded: \(got.keys.sorted())")
+            #expect(hit.value.count == m.size, "\(m.name) size")
+            #expect(ZIPArchiveWriter.crc32(hit.value) == m.crc, "\(m.name): not the bytes libarchive's own test expects")
+            #expect(Self.sha(hit.value) == m.sha, "\(m.name) SHA-256")
+            #expect(Array(hit.value.prefix(4)) == [0x7F, 0x45, 0x4C, 0x46], "\(m.name) is an ELF executable")
+            // The headers name the file (a split file's CRC-32 sits only in its last part's header, so it is not compared here).
+            #expect(scan.files.contains { $0.path.hasSuffix("/" + m.name) }, "\(m.name) not in the headers")
+        }
+    }
+
     @Test("RAR5 password protection is read from the headers: per-file and whole-list, solid included")
     func passwordProtectionFromHeaders() throws {
         let perFile = try #require(RAR5HeaderScanner.scan(url: Self.sample("encrypted")))

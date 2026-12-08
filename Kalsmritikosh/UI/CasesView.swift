@@ -338,7 +338,7 @@ struct NewCaseSheet: View {
                         }
                         Picker("Who works on it", selection: $team) {
                             Text("Just me").tag(false)
-                            Text("A team (give roles in Case tools ▸ People and roles)").tag(true)
+                            Text("A team (give roles in Case tools ▸ Access)").tag(true)
                         }
                         .pickerStyle(.radioGroup)
                     }

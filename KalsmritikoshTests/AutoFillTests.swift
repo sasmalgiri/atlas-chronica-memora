@@ -276,7 +276,7 @@ struct WorkProfileTests {
             #expect(!p.caseWord.isEmpty && !p.outputs.isEmpty && p.everyday.count > 30)
             let tools = CaseMapTool.everyday(for: p)
             #expect(tools.first == .found, "auto-fill is first for every persona")
-            #expect(Set(tools + CaseMapTool.more(for: p)) == Set(CaseMapTool.allCases) && Set(tools).isDisjoint(with: CaseMapTool.more(for: p)))
+            #expect(Set(tools + CaseMapTool.more(for: p)) == Set(CaseMapTool.listed) && Set(tools).isDisjoint(with: CaseMapTool.more(for: p)))
         }
         #expect(CaseMapTool.everyday(for: .lawyer).contains(.history) && CaseMapTool.everyday(for: .forensicAccountant).contains(.money))
         for p in WorkPersona.allCases { #expect(p.outputs.first == .caseReport && p.outputs.allSatisfy { !$0.label(for: p).isEmpty }) }
