@@ -319,7 +319,7 @@ enum S17 {
             added += 1
         }
         if money > 0 {
-            let acct = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "D\(day)", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
+            let acct = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "D\(day)", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
             added += 1
             for m in 0..<money {
                 var input = CaseMoneyRecordInput(kind: .payment, amountText: "INR \(2_000 + m)")

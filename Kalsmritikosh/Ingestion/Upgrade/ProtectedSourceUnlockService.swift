@@ -120,6 +120,17 @@ public nonisolated enum ProtectedSourceProbe {
     /// Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. A RAR/7z needs a password when a member is
     /// encrypted or its headers cannot be read for encryption (encrypted 7z / RAR5 headers).
     static func classifyArchive(_ url: URL) -> (state: ProtectedSourceState, detail: String?) {
+        // Housekeeping 2026-12-08 (owner audit: RAR coverage). RAR5 encryption is read from the archive's own headers:
+        // the system library neither flags it nor can decrypt RAR5, so asking for a password would not help.
+        if let rar5 = RAR5HeaderScanner.scan(url: url) {
+            if rar5.headersEncrypted {
+                return (.unsupportedEncryption, "RAR5 archive \(RAR5HeaderScanner.protectedReason) (its list of files is encrypted; RAR5 encryption cannot be opened on this Mac)")
+            }
+            let protected = rar5.files.filter(\.isEncrypted).count
+            if protected > 0 {
+                return (.unsupportedEncryption, "\(protected) of \(rar5.files.count) file(s) \(RAR5HeaderScanner.protectedReason) (RAR5 encryption cannot be opened on this Mac)")
+            }
+        }
         guard SystemArchiveLibrary.isAvailable else { return (.unsupportedEncryption, "the system archive library is unavailable") }
         do {
             let members = try SystemArchiveReader.listMembers(url: url, limit: 100_000)

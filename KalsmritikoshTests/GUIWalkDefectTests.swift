@@ -202,7 +202,7 @@ struct GUIWalkLayoutTests {
         let w = try await workspace()
         let env = AppState(bookmarks: BookmarkStore(ephemeral: true))
         let column = VStack(spacing: 0) {
-            HStack { Text("Dalmia Traders payment").font(.title3.bold()); Spacer(); Toggle("Case map (preview)", isOn: .constant(true)) }
+            HStack { Text("Dalvoria Traders payment").font(.title3.bold()); Spacer(); Toggle("Case map (preview)", isOn: .constant(true)) }
                 .padding(12)
             Divider()
             CaseMapWorkspaceView.pinned(model: w.model, s: w.snapshot)
@@ -297,22 +297,22 @@ struct GUIWalkFolderTests {
 @Suite("GUI walk D4 — a highlight never ends or starts inside a word")
 struct GUIWalkHighlightTests {
 
-    static let email = "Subject: FW: Invoice INV-2041 Dalmia Traders\nFrom: accounts@dalmia.example\nDate: Wed, 4 Mar 2026 09:12:00 +0530\n\nPlease find the invoice attached."
+    static let email = "Subject: FW: Invoice INV-2041 Dalvoria Traders\nFrom: accounts@dalvoria.example\nDate: Wed, 4 Mar 2026 09:12:00 +0530\n\nPlease find the invoice attached."
 
     private func marked(_ quote: String, in text: String) -> String? {
         guard let r = CitedPassageLocator.locate(quote, in: text), let range = Range(r, in: text) else { return nil }
         return String(text[range])
     }
 
-    @Test("The walk's statement highlights \"Invoice INV-2041 Dalmia Traders\", not \"Invoice INV-2041 Dal\"")
+    @Test("The walk's statement highlights \"Invoice INV-2041 Dalvoria Traders\", not \"Invoice INV-2041 Dal\"")
     func statementHighlightsWholeWords() {
-        let statement = "Invoice INV-2041 Dalmia Traders on Mar 4, 2026 was sent for the first time by the accounts desk"
-        #expect(marked(statement, in: Self.email) == "Invoice INV-2041 Dalmia Traders")
+        let statement = "Invoice INV-2041 Dalvoria Traders on Mar 4, 2026 was sent for the first time by the accounts desk"
+        #expect(marked(statement, in: Self.email) == "Invoice INV-2041 Dalvoria Traders")
     }
 
     @Test("A quote starting or ending inside a word is widened to the whole words; an exact quote is unchanged")
     func widenedToWords() {
-        #expect(marked("voice INV-2041 Dalmia Trad", in: Self.email) == "Invoice INV-2041 Dalmia Traders")
+        #expect(marked("voice INV-2041 Dalvoria Trad", in: Self.email) == "Invoice INV-2041 Dalvoria Traders")
         #expect(marked("Please find the invoice attached.", in: Self.email) == "Please find the invoice attached.")
         #expect(marked("nothing like this appears anywhere", in: Self.email) == nil)
     }

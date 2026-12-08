@@ -1298,7 +1298,7 @@ public struct EvidenceVerifier: Verifier {
         }
         // Domain mining: walk emails encountered in retrieved evidence and
         // surface the organizational domains they came from (e.g.
-        // "supplier-abc.com" → "Supplier ABC").
+        // "supplier-abc.example" → "Supplier ABC").
         let emails = retrieval.entities
             .filter { $0.kind == .emailAddress }
             .compactMap { $0.normalizedValue ?? $0.value }
@@ -1324,7 +1324,7 @@ public struct EvidenceVerifier: Verifier {
         }
         for label in domains where label.count > 2 {
             // D-13 — a mined domain stem is only org-shaped when the domain
-            // was multi-token ("supplier-abc.com" → "Supplier ABC"). Single-
+            // was multi-token ("supplier-abc.example" → "Supplier ABC"). Single-
             // token stems are almost always infrastructure ("Gmail",
             // "Hxcore", "Smtpnet") — the mail's plumbing, not a subject.
             guard label.contains(" ") else { continue }

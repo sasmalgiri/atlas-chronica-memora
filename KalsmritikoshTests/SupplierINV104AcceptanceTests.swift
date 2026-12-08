@@ -41,8 +41,8 @@ struct SupplierINV104AcceptanceTests {
             var t = FATransaction()
             t.date = cells[1]; t.descriptionText = cells[3]; t.reference = cells[4]; t.account = "3391"; t.sourceDoc = url.lastPathComponent; t.currency = "INR"
             let debit = cells[5], credit = cells[6]
-            if !debit.isEmpty { t.amount = debit; t.kind = .payment; t.payer = "Northwind Components Ltd"; t.payee = "Kestrel Supplies Pvt Ltd" }
-            else { t.amount = credit; t.kind = .refund; t.payer = "Kestrel Supplies Pvt Ltd"; t.payee = "Northwind Components Ltd" }
+            if !debit.isEmpty { t.amount = debit; t.kind = .payment; t.payer = "Northwind Components Ltd"; t.payee = "Kestrova Supplies Pvt Ltd" }
+            else { t.amount = credit; t.kind = .refund; t.payer = "Kestrova Supplies Pvt Ltd"; t.payee = "Northwind Components Ltd" }
             return t
         }
     }
@@ -100,7 +100,7 @@ struct SupplierINV104AcceptanceTests {
         // 2. The mother case and its scope.
         let ws = UUID(), now = Date()
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
-                          [.uuid(ws), .text("Northwind / Kestrel"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
+                          [.uuid(ws), .text("Northwind / Kestrova"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
         let coordinator = try #require(await state.workspaceSourceCoordinator)
         try await coordinator.addSources(Set(fileIDs.values), to: ws, at: now)
         let cases = try #require(await state.investigationCases)
@@ -122,7 +122,7 @@ struct SupplierINV104AcceptanceTests {
         #expect(original.map { $0.amountDecimal.map { "\($0)" } ?? "" } == lines.compactMap { $0["amount"] as? String })
         var invoice = FATransaction(); invoice.date = "2026-03-04"; invoice.amount = "INR 50,000"; invoice.kind = .invoice
         invoice.reference = "INV-104"; invoice.sourceDoc = "inv104-invoice.md"; invoice.currency = "INR"
-        var engagement = ForensicEngagement(title: "Kestrel Supplies", now: now)
+        var engagement = ForensicEngagement(title: "Kestrova Supplies", now: now)
         engagement.schedule = original + copied + [invoice]
         let s = engagement.summary
         let cur = try #require(money["currency"] as? String)

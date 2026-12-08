@@ -211,7 +211,7 @@ struct BaseCaseJourneyTests {
         let docs = dir.appendingPathComponent("intake", isDirectory: true)
         try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
         let pdfURL = docs.appendingPathComponent("invoice-INV-2041.pdf")
-        try JourneyFiles.pdf(["Invoice INV-2041 from Dalmia Traders.",
+        try JourneyFiles.pdf(["Invoice INV-2041 from Dalvoria Traders.",
                               "Annual generator service, Block C.",
                               "Total due 12,500 rupees.",
                               "Approval status: not approved at the time of payment."]).write(to: pdfURL)
@@ -492,15 +492,15 @@ struct BaseCaseMultiDayTests {
 
         // ── Day 4: a second debit and a later return; a namesake in an unrelated document ────────────
         let debit = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "debit-advice.txt",
-                                                              text: "Debit of ₹10,000 to Dalmia Traders from account ending 4471 on 5 March 2026.")
+                                                              text: "Debit of ₹10,000 to Dalvoria Traders from account ending 4471 on 5 March 2026.")
         let refund = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "return-advice.txt",
-                                                               text: "Return of ₹10,000 from Dalmia Traders to account ending 4471 on 9 March 2026.")
+                                                               text: "Return of ₹10,000 from Dalvoria Traders to account ending 4471 on 9 March 2026.")
         let debitEntry = try await f.file.addJournal(caseID: f.caseID, kind: .chronology, text: "Second debit of ₹10,000 (account ending 4471)",
                                                      eventDate: journeyDay(2026, 3, 5), evidenceRef: debit.version.uuidString,
-                                                     quote: "Debit of ₹10,000 to Dalmia Traders from account ending 4471 on 5 March 2026.", actor: "Ada")
+                                                     quote: "Debit of ₹10,000 to Dalvoria Traders from account ending 4471 on 5 March 2026.", actor: "Ada")
         let returnEntry = try await f.file.addJournal(caseID: f.caseID, kind: .chronology, text: "Return of ₹10,000 (account ending 4471)",
                                                       eventDate: journeyDay(2026, 3, 9), evidenceRef: refund.version.uuidString,
-                                                      quote: "Return of ₹10,000 from Dalmia Traders to account ending 4471 on 9 March 2026.", actor: "Ada")
+                                                      quote: "Return of ₹10,000 from Dalvoria Traders to account ending 4471 on 9 March 2026.", actor: "Ada")
         let unrelated = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "staff-picnic.txt",
                                                                   text: "Ann Lee organised the staff picnic in May.")
         let entity = UUID()

@@ -19,7 +19,7 @@ struct CaseRequestDeliveryTests {
         let auto = CaseAutomationService(database: f.db, caseFiles: f.svc, aiPermitted: { _ in false })
         let analysis = InvestigationAnalysisRepository(database: f.db)
         _ = try await analysis.createRequest(caseID: f.caseID, details: EvidenceRequestDetails(description: "Statements for account 3391, March 2026",
-                                                                                               custodian: "Western Coast Bank"), actor: "Ada", at: Date())
+                                                                                               custodian: "Wenmoor Coast Bank"), actor: "Ada", at: Date())
         let file = try #require(try await analysis.requestFiles(caseID: f.caseID).first)
         #expect(CaseRequestDelivery.line(nil).contains("not recorded as sent"))
         let e1 = try await auto.prepareRequestDelivery(caseID: f.caseID, request: file, channel: "letter", text: "Dear Sir…", actor: "Ada")

@@ -163,22 +163,22 @@ struct UnifiedPathStoryTests {
         let state = await Self.booted(dir.appendingPathComponent("ledger.sqlite"))
         let db = try #require(state.database)
         let src = try await Self.seedSource(db, "ledger-notes.txt")
-        let asha = UUID(), dalmia = UUID()
+        let asha = UUID(), dalvoria = UUID()
         try await db.exec("INSERT INTO entities (id, kind, value, normalized, source_object_id, confidence, quality_tier) VALUES (?, 'person', 'Asha Rao', 'asha rao', ?, 0.9, 'T1');",
                           [.uuid(asha), .uuid(src)])
-        try await db.exec("INSERT INTO entities (id, kind, value, normalized, source_object_id, confidence, quality_tier) VALUES (?, 'organization', 'Dalmia Traders', 'dalmia traders', ?, 0.9, 'T1');",
-                          [.uuid(dalmia), .uuid(src)])
+        try await db.exec("INSERT INTO entities (id, kind, value, normalized, source_object_id, confidence, quality_tier) VALUES (?, 'organization', 'Dalvoria Traders', 'dalvoria traders', ?, 0.9, 'T1');",
+                          [.uuid(dalvoria), .uuid(src)])
         try await Self.event(db, "Asha Rao joined the purchase team", 1_700_000_000, source: src, entity: asha)
-        try await Self.event(db, "Dalmia Traders registered as a vendor", 1_710_000_000, source: src, entity: dalmia)
+        try await Self.event(db, "Dalvoria Traders registered as a vendor", 1_710_000_000, source: src, entity: dalvoria)
         try await Self.event(db, "Asha Rao approved invoice INV-2041", 1_720_000_000, source: src, entity: asha)
-        try await Self.event(db, "Dalmia Traders was paid for INV-2041", 1_730_000_000, source: src, entity: dalmia)
+        try await Self.event(db, "Dalvoria Traders was paid for INV-2041", 1_730_000_000, source: src, entity: dalvoria)
         let a = await PrivacyGate.TestOverride.$offlineNoLLM.withValue(true) {
-            await state.composeStoryAnswer(question: "Tell the story of Asha Rao and Dalmia Traders", access: Self.owner)
+            await state.composeStoryAnswer(question: "Tell the story of Asha Rao and Dalvoria Traders", access: Self.owner)
         }
         let body = try #require(a?.body, "a merged story")
-        #expect(body.contains("Asha Rao") && body.contains("Dalmia Traders") && body.contains("Each subject's story was saved"), "\(body.prefix(600))")
+        #expect(body.contains("Asha Rao") && body.contains("Dalvoria Traders") && body.contains("Each subject's story was saved"), "\(body.prefix(600))")
         // Chapters (one subject and one year each) are merged by their first date; a chapter's own items stay together.
-        let order = ["## Asha Rao — 2023", "## Dalmia Traders — 2024", "## Asha Rao — 2024"].compactMap { body.range(of: $0)?.lowerBound }
+        let order = ["## Asha Rao — 2023", "## Dalvoria Traders — 2024", "## Asha Rao — 2024"].compactMap { body.range(of: $0)?.lowerBound }
         #expect(order.count == 3 && order == order.sorted(), "chapters merged in date order: \(body.prefix(900))")
         let saved = try await db.query("SELECT COUNT(DISTINCT subject_label) FROM history_artifacts;").first?.int(0) ?? 0
         #expect(saved >= 2, "each subject's story persisted (\(saved))")

@@ -75,7 +75,7 @@ struct CaseTeamFolderTests {
         let shared = try #require(raviView.requests.first?.value.inputs.first)
         #expect(TeamCase.sha256(of: folder.inputURL(requestID: req.id.uuidString, name: shared.name)) == shared.sha256)
         #expect(CaseTeamService.contributorView(folder: folder, member: otherID).requests.isEmpty, "a request for Ravi is not shown to someone else")
-        let stmt = try Self.file(work, "statement-7718-march.txt", "Statement 7718. 5 March: debit INR 10,000 to Dalmia Traders, ref INV-2041.")
+        let stmt = try Self.file(work, "statement-7718-march.txt", "Statement 7718. 5 March: debit INR 10,000 to Dalvoria Traders, ref INV-2041.")
         let sub = try folder.submit(requestID: req.id.uuidString, files: [stmt], note: "From the bank portal", member: raviID, key: ravi)
         // The lead's case reads the folder: one new submission, waiting for a person.
         let read = try await lead.team.read(caseID: c, linkID: link, key: lead.key, actor: "Ada")
@@ -250,7 +250,7 @@ struct CaseTeamFolderTests {
 
     @Test("RECOVERY-08 / integrity: another installation's key cannot act as the linked member; an entry changed after signing is dropped from that point and reported")
     func otherInstallationAndTampering() async throws {
-        let lead = try await Mac.make("Kestrel")
+        let lead = try await Mac.make("Kestrova")
         let c = lead.f.caseID
         let root = try Self.tempDir("tamper")
         defer { try? FileManager.default.removeItem(at: root) }

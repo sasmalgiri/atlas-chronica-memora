@@ -244,7 +244,7 @@ struct CaseFileTests {
         let f = try await Self.fixture()
         let a = try await f.file.addAllegation(caseID: f.caseID, text: "The supplier was paid twice", actor: "Ada")
         let bank = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "bank-statement.txt",
-                                                             text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. The debit of ₹10,000 is the only payment to that supplier in the period. Closing balance ₹2,42,000.")
+                                                             text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. The debit of ₹10,000 is the only payment to that supplier in the period. Closing balance ₹2,42,000.")
         let other = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "memo.txt",
                                                               text: "The staff picnic moves to the riverside park. Asha Rao booked the hall.")
         let outside = try await CaseFileTestSources.seed(f.db)   // in the archive, not in this case
@@ -255,7 +255,7 @@ struct CaseFileTests {
         }
         // A fabricated quote against a real source: unverified, and refused as support with the reason.
         let fake = try await f.svc.linkEvidence(caseID: f.caseID, allegationID: a, evidenceRef: bank.version.uuidString, label: "Bank statement", stance: .supports, note: nil,
-                                                passage: StudioEvidenceRef(sourceVersionID: bank.version, quote: "Debit 20,000 Dalmia Traders twice"), actor: "Ada")
+                                                passage: StudioEvidenceRef(sourceVersionID: bank.version, quote: "Debit 20,000 Dalvoria Traders twice"), actor: "Ada")
         #expect(fake.verification.support == .unverified("the quoted words are not in the cited source"))
         await #expect(throws: CaseFileError.self) { try await f.svc.decide(allegationID: a, caseID: f.caseID, disposition: .substantiated, rationale: "x", exception: "no respondent", actor: "Ada") }
         // An absent block, a block of another version, an out-of-case source, a bare identifier.
@@ -273,7 +273,7 @@ struct CaseFileTests {
         #expect(bare.verification.support.stored == "unverified" && bare.verification.support.detail?.contains("quotes no passage") == true)
         // The legacy path (identifiers only, no verification) stores an unverified link that never counts.
         let legacyID = try await f.file.addAllegationEvidence(caseID: f.caseID, allegationID: a, evidenceRef: bank.version.uuidString, label: "old fixture", stance: .supports, note: nil,
-                                                              passage: StudioEvidenceRef(sourceVersionID: bank.version, objectID: UUID(), blockID: UUID(), quote: "Debit 10,000.00 Dalmia Traders"), actor: "Ada")
+                                                              passage: StudioEvidenceRef(sourceVersionID: bank.version, objectID: UUID(), blockID: UUID(), quote: "Debit 10,000.00 Dalvoria Traders"), actor: "Ada")
         #expect(try await f.file.allegationEvidence(caseID: f.caseID).first { $0.id == legacyID }?.isDocumentary == false)
         await #expect(throws: CaseFileError.self) { try await f.svc.decide(allegationID: a, caseID: f.caseID, disposition: .substantiated, rationale: "x", exception: "no respondent", actor: "Ada") }
         // A withdrawn exhibit is not support either.
@@ -417,22 +417,22 @@ struct CaseFileTests {
     func doublyTaggedNameIsAPerson() async throws {
         let f = try await Self.fixture()
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "statement.txt",
-                                                            text: "Asha Rao said she approved the payment to Dalmia Traders on 3 March 2026. Asha Rao said the invoice was received once.")
+                                                            text: "Asha Rao said she approved the payment to Dalvoria Traders on 3 March 2026. Asha Rao said the invoice was received once.")
         let entities = EntitiesRepository(database: f.db)
         for order in [[Entity.Kind.organization, .person], [.person, .organization]] {
             // Both orders of arrival: the organisation row first, then the person row, and the reverse.
             try await f.db.exec("DELETE FROM entity_mentions WHERE source_object_id = ?;", [.uuid(doc.object)])
             try await f.db.exec("DELETE FROM entities WHERE source_object_id = ?;", [.uuid(doc.object)])
             try await entities.insertBatch(order.map { Entity(kind: $0, value: "Asha Rao", sourceObjectID: doc.object) }
-                                           + [Entity(kind: .organization, value: "Dalmia Traders", sourceObjectID: doc.object)])
+                                           + [Entity(kind: .organization, value: "Dalvoria Traders", sourceObjectID: doc.object)])
             let reader = StudioCaseFactsReader(facts: GenericFactRepository(database: f.db), events: EventsRepository(database: f.db),
                                                objects: KnowledgeObjectRepository(database: f.db), entities: entities)
             let facts = try await reader.read(caseTitle: "x", sourceVersionIDs: [doc.version])
             let asha = facts.named.filter { $0.value == "Asha Rao" }
             #expect(asha.count == 1 && asha.first?.label == "person", "\(order): \(facts.named.map { "\($0.value)=\($0.label)" })")
-            #expect(facts.named.first { $0.value == "Dalmia Traders" }?.label == "organisation")
-            let names = JobText.names(in: "Asha Rao said she approved the payment to Dalmia Traders on 3 March 2026.", facts.named, persons: true)
-            #expect(SpeakerAttribution.resolve("Asha Rao said she approved the payment to Dalmia Traders on 3 March 2026.", named: names).speaker == "Asha Rao")
+            #expect(facts.named.first { $0.value == "Dalvoria Traders" }?.label == "organisation")
+            let names = JobText.names(in: "Asha Rao said she approved the payment to Dalvoria Traders on 3 March 2026.", facts.named, persons: true)
+            #expect(SpeakerAttribution.resolve("Asha Rao said she approved the payment to Dalvoria Traders on 3 March 2026.", named: names).speaker == "Asha Rao")
         }
     }
 

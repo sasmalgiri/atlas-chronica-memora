@@ -218,9 +218,9 @@ struct UnifiedPathRound2Tests {
         let ws = UUID()
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);", [.uuid(ws), .text("Matter"), .real(1), .real(1)])
         let cases = InvestigationCaseRepository(database: db)
-        let c = try await cases.createCase(workspaceID: ws, title: "Dalmia", actor: "u", at: Date(timeIntervalSinceReferenceDate: 0))
+        let c = try await cases.createCase(workspaceID: ws, title: "Dalvoria", actor: "u", at: Date(timeIntervalSinceReferenceDate: 0))
         let file = UUID(), ko = UUID(), version = UUID(), outside = UUID()
-        let text = "Invoice INV-2041 for Rs 48,500 was approved by Asha Rao on 3 March 2026 and paid to Dalmia Traders."
+        let text = "Invoice INV-2041 for Rs 48,500 was approved by Asha Rao on 3 March 2026 and paid to Dalvoria Traders."
         try await db.exec("INSERT INTO files (id, url, source_type) VALUES (?, '/tmp/inv.txt', 'txt');", [.uuid(file)])
         try await db.exec("INSERT INTO knowledge_objects (id, file_id, source_type, content, created_at, updated_at) VALUES (?, ?, 'txt', ?, 0, 0);",
                           [.uuid(ko), .uuid(file), .text(text)])
@@ -230,7 +230,7 @@ struct UnifiedPathRound2Tests {
         try await db.exec("""
             INSERT INTO case_money_records (id, case_id, kind, amount_text, amount, amount_basis, currency, record_date, payer_name, payee_name, reference,
                                             source_version_id, recorded_by, recorded_at)
-            VALUES (?, ?, 'payment', '48,500', '48500', 'stated', 'INR', '2026-03-03', 'Asha Rao', 'Dalmia Traders', 'INV-2041', ?, 'u', 1);
+            VALUES (?, ?, 'payment', '48,500', '48500', 'stated', 'INR', '2026-03-03', 'Asha Rao', 'Dalvoria Traders', 'INV-2041', ?, 'u', 1);
             """, [.uuid(UUID()), .text(cid), .uuid(version)])
         // A money record with no case document is never written.
         try await db.exec("""
@@ -258,7 +258,7 @@ struct UnifiedPathRound2Tests {
             """, [.uuid(UUID()), .text(cid), .text(note.uuidString)])
         try await db.exec("""
             INSERT INTO case_intake_items (id, case_id, channel, content_form, source_version_id, label, provenance, supplied_by, entered_by, received_at, recorded_at)
-            VALUES (?, ?, 'fileImport', 'sourceDocument', ?, 'Invoice scan', 'imported', 'Dalmia accounts team', 'u', 4, 4);
+            VALUES (?, ?, 'fileImport', 'sourceDocument', ?, 'Invoice scan', 'imported', 'Dalvoria accounts team', 'u', 4, 4);
             """, [.uuid(UUID()), .text(cid), .uuid(version)])
         try await db.exec("""
             INSERT INTO case_document_attributions (id, case_id, source_version_id, supplied_by, note, recorded_by, recorded_at)
@@ -289,7 +289,7 @@ struct UnifiedPathRound2Tests {
         #expect(m.findings.contains { $0.text == "Approval came before the delivery note" && $0.review.contains("verified") }, "\(m.findings)")
         #expect(m.findings.contains { $0.kind == "contradiction review" && $0.review == "confirmed" }, "\(m.findings)")
         #expect(m.mapLinks.count == 1 && m.mapLinks.first?.from.contains("Approval came before") == true, "\(m.mapLinks)")
-        #expect(m.intake.contains { $0.suppliedBy == "Dalmia accounts team" } && m.intake.contains { $0.suppliedBy == "Vikram Shah" }, "\(m.intake)")
+        #expect(m.intake.contains { $0.suppliedBy == "Dalvoria accounts team" } && m.intake.contains { $0.suppliedBy == "Vikram Shah" }, "\(m.intake)")
         #expect(m.verifiedAnswers.map(\.question) == ["Who approved INV-2041?"], "\(m.verifiedAnswers)")
         #expect(m.history.first?.item.contains("Invoice approved") == true && m.history.first?.versions == 1, "\(m.history)")
         #expect(m.shelf == [.init(title: "GST manual", passages: 1)], "\(m.shelf)")
@@ -535,7 +535,7 @@ struct UnifiedPathRound2Tests {
                               [.uuid(ko), .uuid(file)])
         }
         try await seedCommon(main, file: mainFile, ko: mainKO, url: "/tmp/main.txt")
-        for (id, n) in [(a, "Asha Rao"), (b, "Dalmia Traders")] {
+        for (id, n) in [(a, "Asha Rao"), (b, "Dalvoria Traders")] {
             try await main.exec("INSERT INTO entities (id, kind, value, normalized, source_object_id, confidence) VALUES (?, 'person', ?, ?, ?, 0.9);",
                                 [.uuid(id), .text(n), .text(n.lowercased()), .uuid(mainKO)])
         }
@@ -544,13 +544,13 @@ struct UnifiedPathRound2Tests {
         let run = UUID()
         let shard = try await ShardLedger.open(runID: run, index: 0, besideLedgerAt: mainURL, key: mainKey)
         try await seedCommon(shard.database, file: shardFile, ko: shardKO, url: "/tmp/shard.txt")
-        for (id, n) in [(a, "Asha Rao"), (b, "Dalmia Traders")] {
+        for (id, n) in [(a, "Asha Rao"), (b, "Dalvoria Traders")] {
             try await shard.database.exec("INSERT INTO entities (id, kind, value, normalized, source_object_id, confidence) VALUES (?, 'person', ?, ?, ?, 0.9);",
                                           [.uuid(id), .text(n), .text(n.lowercased()), .uuid(shardKO)])
         }
         try await shard.database.exec("INSERT INTO relationships (id, kind, from_entity_id, to_entity_id, source_object_id, weight, evidence_object_ids_json) VALUES (?, 'paid', ?, ?, ?, 2, ?);",
                                       [.uuid(UUID()), .uuid(a), .uuid(b), .uuid(shardKO), .text(Self.json([shardKO.uuidString]))])
-        try await shard.database.exec("INSERT INTO chunks (id, object_id, ordinal, text, char_start, char_end, created_at) VALUES (?, ?, 0, 'Asha Rao paid Dalmia Traders', 0, 28, 0);", [.uuid(chunk), .uuid(shardKO)])
+        try await shard.database.exec("INSERT INTO chunks (id, object_id, ordinal, text, char_start, char_end, created_at) VALUES (?, ?, 0, 'Asha Rao paid Dalvoria Traders', 0, 28, 0);", [.uuid(chunk), .uuid(shardKO)])
         try await shard.database.exec("INSERT INTO chunk_embeddings (chunk_id, model_id, dim, q, scale, created_at) VALUES (?, 'test-embedder', 4, ?, 1.0, 0);",
                                       [.uuid(chunk), .blob(Data([1, 2, 3, 4]))])
         let erasureID = UUID().uuidString
@@ -610,7 +610,7 @@ struct UnifiedPathRound2Tests {
         #expect(FactValueNormalizer.normalize("  Rs 48,500/- ", shape: .money) == "Rs 48,500")
         #expect(FactValueNormalizer.normalize("<mailto:Asha.Rao@Example.com>.", shape: .email) == "asha.rao@example.com")
         #expect(FactValueNormalizer.normalize("INV - 2041 / A,", shape: .identifier) == "INV-2041/A")
-        #expect(FactValueNormalizer.normalize("Dalmia Traders Ltd.", shape: .text) == "Dalmia Traders Ltd.", "text keeps a final full stop")
+        #expect(FactValueNormalizer.normalize("Dalvoria Traders Ltd.", shape: .text) == "Dalvoria Traders Ltd.", "text keeps a final full stop")
         #expect(FactValueNormalizer.normalize(" ;, ", shape: .text) == nil, "empty after tidying: dropped")
         #expect(StrictPackPolicy.isStrict(.medical, for: .invoice) && !StrictPackPolicy.isStrict(.transaction, for: .invoice))
         #expect(!StrictPackPolicy.isStrict(.medical, for: nil) && !StrictPackPolicy.isStrict(.medical, for: .email), "classes that mention anything are never strict")

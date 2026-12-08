@@ -47,7 +47,7 @@ private struct S8Rig {
     static func make() async throws -> S8Rig {
         let f = try await CaseFileTests.fixture(title: "Supplier payments")
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "bank-statement.txt",
-                                                            text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
+                                                            text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
         let q = try await f.file.addAllegation(caseID: f.caseID, text: "Was the supplier paid twice?", actor: "Ada")
         return S8Rig(f: f, doc: doc, question: q)
     }

@@ -45,7 +45,7 @@ struct SmartMapS7MoneyTests {
         let key = try S7.key()
         let money = try #require(key["money"] as? [String: Any])
         let cur = try #require(money["currency"] as? String)
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel Supplies paid twice for invoice INV-104?")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova Supplies paid twice for invoice INV-104?")
         func seed(_ name: String, as label: String? = nil) async throws -> UUID {
             try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: label ?? name, text: try S7.text(name)).version
         }
@@ -56,14 +56,14 @@ struct SmartMapS7MoneyTests {
         let vOwner = try await seed("inv104-account-ownership-8804.md")
 
         // Accounts, their holders and the signatory (sourced). The signatory is a person of the case.
-        let a3391 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "3391", institution: "Western Coast Bank", currency: "INR", sourceVersionID: vStmt, actor: "Priya Nair")
-        let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Western Coast Bank", currency: "INR", sourceVersionID: vOwner, actor: "Priya Nair")
-        await #expect(throws: CaseMoneyError.self) { _ = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "A/c 8804", institution: "Western Coast Bank", actor: "Priya Nair") }
+        let a3391 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "3391", institution: "Wenmoor Coast Bank", currency: "INR", sourceVersionID: vStmt, actor: "Priya Nair")
+        let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR", sourceVersionID: vOwner, actor: "Priya Nair")
+        await #expect(throws: CaseMoneyError.self) { _ = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "A/c 8804", institution: "Wenmoor Coast Bank", actor: "Priya Nair") }
         let arjun = try await f.file.addPerson(caseID: f.caseID, name: "Arjun Mehta", role: .other, entityID: nil, contact: nil, notes: nil, actor: "Priya Nair")
         try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a3391, holderName: "Northwind Components Ltd", relation: .holder, basis: .source,
                                                sourceVersionID: vStmt, quote: "Account holder: Northwind Components Ltd", actor: "Priya Nair")
-        try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrel Supplies Pvt Ltd", relation: .holder, basis: .source,
-                                               sourceVersionID: vOwner, quote: "Account holder: Kestrel Supplies Pvt Ltd", actor: "Priya Nair")
+        try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrova Supplies Pvt Ltd", relation: .holder, basis: .source,
+                                               sourceVersionID: vOwner, quote: "Account holder: Kestrova Supplies Pvt Ltd", actor: "Priya Nair")
         try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderPersonID: arjun, holderName: "Arjun Mehta", relation: .signatory, basis: .source,
                                                sourceVersionID: vOwner, quote: "Authorised signatory: Arjun Mehta, director", actor: "Priya Nair")
 
@@ -153,7 +153,7 @@ struct SmartMapS7MoneyTests {
         #expect(mine.accounts.map(\.id) == [a8804] && mine.records.count == l.records.filter { $0.payeeAccountID == a8804 || $0.payerAccountID == a8804 }.count)
         // The time view: dated records in day order; the question view: an investigator link from the question to a record.
         #expect(l.timeline.map { $0.date ?? "" } == l.timeline.map { $0.date ?? "" }.sorted())
-        let q = try await f.file.addAllegation(caseID: f.caseID, text: "Was Kestrel paid twice?", actor: "Priya Nair")
+        let q = try await f.file.addAllegation(caseID: f.caseID, text: "Was Kestrova paid twice?", actor: "Priya Nair")
         _ = try await CaseMapRepository(database: f.db).addLink(caseID: f.caseID, type: .supports, from: CaseMapNodeID(caseID: f.caseID, kind: .moneyRecord, id: rows[1]),
                                                                 to: CaseMapNodeID(caseID: f.caseID, kind: .allegation, id: q), rationale: "The second debit", actor: "Priya Nair")
         let p2 = try #require(await caseMapLoad(f).projection)
@@ -185,9 +185,9 @@ struct SmartMapS7MoneyTests {
         #expect(Set(r.unattributed.map(\.id)).count == r.unattributed.count)
 
         let f = try await CaseFileTests.fixture(title: "Mentions")
-        let mention = try await f.file.recordMoney(caseID: f.caseID, S7.input(.unclassified, "₹ 2 lakh", payer: "Ravi", payee: "Dalmia"), actor: "Ada")
+        let mention = try await f.file.recordMoney(caseID: f.caseID, S7.input(.unclassified, "₹ 2 lakh", payer: "Ravi", payee: "Dalvoria"), actor: "Ada")
         for k in [CaseMoneyKind.invoice, .allegation, .estimate, .balance, .claim, .asset] {
-            _ = try await f.file.recordMoney(caseID: f.caseID, S7.input(k, "₹5,000", payer: "Ravi", payee: "Dalmia"), actor: "Ada")
+            _ = try await f.file.recordMoney(caseID: f.caseID, S7.input(k, "₹5,000", payer: "Ravi", payee: "Dalvoria"), actor: "Ada")
         }
         var l = try await f.file.moneyLedger(caseID: f.caseID)
         #expect(l.outcomes().byCurrency["INR"].map { $0.grossPaid.amount + $0.received.amount + $0.returned.amount } ?? 0 == 0, "no mention is paid, received or returned")
@@ -198,7 +198,7 @@ struct SmartMapS7MoneyTests {
         await #expect(throws: CaseMoneyError.alreadyClassified) { try await f.file.classifyMoney(caseID: f.caseID, id: mention, kind: .invoice, actor: "Ada") }
         await #expect(throws: (any Error).self) { try await f.db.exec("UPDATE case_money_records SET amount = '1' WHERE id = ?;", [.uuid(mention)]) }
         // MONEY-12 amendment: the corrected record replaces the original in every figure; the original stays, inspectable.
-        let fixed = try await f.file.amendMoney(caseID: f.caseID, id: mention, with: S7.input(.payment, "₹1,50,000", payer: "Ravi", payee: "Dalmia"),
+        let fixed = try await f.file.amendMoney(caseID: f.caseID, id: mention, with: S7.input(.payment, "₹1,50,000", payer: "Ravi", payee: "Dalvoria"),
                                                 reason: "The bank confirmed 1.5 lakh", actor: "Ada")
         l = try await f.file.moneyLedger(caseID: f.caseID)
         #expect(l.outcomes().byCurrency["INR"]?.grossPaid.amount == 150_000 && l.amended == [mention] && l.record(mention) != nil && l.record(fixed)?.amendsRecordID == mention)
@@ -350,8 +350,8 @@ private struct S7History {
     let priorDoc: (version: UUID, object: UUID, blocks: [UUID])
     let service: CaseHistoryReviewService
     static func make() async throws -> S7History {
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel Supplies paid twice for invoice INV-104?")
-        _ = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "statement.txt", text: "Transfer to Kestrel Supplies, a/c 8804, reference KS-77120.")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova Supplies paid twice for invoice INV-104?")
+        _ = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "statement.txt", text: "Transfer to Kestrova Supplies, a/c 8804, reference KS-77120.")
         let prior = try await f.cases.createCase(workspaceID: f.workspaceID, title: "Closed case 2025-17", actor: "Ada", at: Date()).id
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: prior, name: "inv104-prior-case-2025-17-summary.md",
                                                             text: try S7.text("inv104-prior-case-2025-17-summary.md"))
@@ -402,7 +402,7 @@ struct SmartMapS7HistoryTests {
                                 [.uuid(UUID()), .uuid(f.caseID), .text("aiMemory"), .text("what the assistant remembers"), .text("records"), .text("Ada"), .real(0)])
         }
         #expect(!CaseHistorySourceKind.allCases.map(\.rawValue).contains { $0.lowercased().contains("ai") || $0.lowercased().contains("memory") })
-        let ext = try await f.file.addHistorySource(caseID: f.caseID, kind: .external, externalName: "Company register (configured lookup)", purpose: "Directors of Kestrel",
+        let ext = try await f.file.addHistorySource(caseID: f.caseID, kind: .external, externalName: "Company register (configured lookup)", purpose: "Directors of Kestrova",
                                                     scope: .identifiersOnly, actor: "Ada")
         #expect(try await f.file.historySources(caseID: f.caseID).first { $0.id == ext }?.kind.isDocumentary == false)
         let narrow = try await f.file.addHistorySource(caseID: f.caseID, kind: .case, originCaseID: h.prior, purpose: "Same account?", scope: .identifiersOnly, actor: "Ada")
@@ -436,8 +436,8 @@ struct SmartMapS7HistoryTests {
         let f = h.f
         _ = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", actor: "Ada")
         _ = try await f.file.addMoneyAccount(caseID: h.prior, identifier: "A/c 8804", actor: "Ada")
-        _ = try await f.file.recordMoney(caseID: f.caseID, S7.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payer: "Northwind", payee: "Kestrel"), actor: "Ada")
-        _ = try await f.file.recordMoney(caseID: h.prior, S7.input(.payment, "INR 18,000", date: "2025-09-02", ref: "CN-11", payer: "Northwind", payee: "Kestrel"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: f.caseID, S7.input(.payment, "INR 50,000", date: "2026-03-06", ref: "KS-77120", payer: "Northwind", payee: "Kestrova"), actor: "Ada")
+        _ = try await f.file.recordMoney(caseID: h.prior, S7.input(.payment, "INR 18,000", date: "2025-09-02", ref: "CN-11", payer: "Northwind", payee: "Kestrova"), actor: "Ada")
         _ = try await f.file.addPerson(caseID: f.caseID, name: "Arjun Mehta", role: .other, entityID: nil, contact: nil, notes: nil, actor: "Ada")
         _ = try await f.file.addPerson(caseID: h.prior, name: "Arjun  Mehta", role: .other, entityID: nil, contact: nil, notes: nil, actor: "Ada")
         let src = try await f.file.addHistorySource(caseID: f.caseID, kind: .case, originCaseID: h.prior, purpose: "Earlier dispute", scope: .records, actor: "Ada")

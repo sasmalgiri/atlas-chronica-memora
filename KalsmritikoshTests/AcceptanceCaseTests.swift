@@ -65,9 +65,9 @@ struct AcceptanceCaseTests {
         // 2. Workspace, case, scope.
         let ws = UUID()
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);",
-                          [.uuid(ws), .text("Dalmia Traders payment"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
+                          [.uuid(ws), .text("Dalvoria Traders payment"), .real(now.timeIntervalSince1970), .real(now.timeIntervalSince1970)])
         try await coordinator.addSources(Set(fileIDs.values), to: ws, at: now)
-        let c = try await cases.createCase(workspaceID: ws, title: "Was Dalmia Traders paid twice?", actor: "Priya Nair", at: now)
+        let c = try await cases.createCase(workspaceID: ws, title: "Was Dalvoria Traders paid twice?", actor: "Priya Nair", at: now)
         let (_, included) = try await intake.includeWorkspaceSources(caseID: c.id, actor: "Priya Nair", at: now)
         #expect(included >= 9, "the nine readable documents are in scope: \(included)")
 
@@ -89,10 +89,10 @@ struct AcceptanceCaseTests {
         #expect(!money.content.rows.contains { $0.title.lowercased().contains("fraud") || $0.title.lowercased().contains("loss:") })
 
         // 4. Classified cash flows: gross ₹10,000, returned ₹2,000, net ₹8,000 — the invoice is not a movement; nothing is labelled a loss.
-        var engagement = ForensicEngagement(title: "Dalmia Traders", now: now)
-        var payment = FATransaction(); payment.date = "2026-03-05"; payment.descriptionText = "Transfer to Dalmia Traders"; payment.amount = "₹10,000"
+        var engagement = ForensicEngagement(title: "Dalvoria Traders", now: now)
+        var payment = FATransaction(); payment.date = "2026-03-05"; payment.descriptionText = "Transfer to Dalvoria Traders"; payment.amount = "₹10,000"
         payment.kind = .payment; payment.reference = "UTR 55021"; payment.sourceDoc = "bank-statement-7718-march.md"; payment.account = "7718"
-        var refund = FATransaction(); refund.date = "2026-03-09"; refund.descriptionText = "Credit from Dalmia Traders"; refund.amount = "₹2,000"
+        var refund = FATransaction(); refund.date = "2026-03-09"; refund.descriptionText = "Credit from Dalvoria Traders"; refund.amount = "₹2,000"
         refund.kind = .refund; refund.reference = "UTR 55340"; refund.sourceDoc = "bank-statement-7718-march.md"; refund.account = "7718"
         var invoice = FATransaction(); invoice.date = "2026-03-03"; invoice.descriptionText = "Invoice INV-2041"; invoice.amount = "₹10,000"
         invoice.kind = .invoice; invoice.reference = "INV-2041"; invoice.sourceDoc = "invoice-INV-2041.md"
@@ -137,7 +137,7 @@ struct AcceptanceCaseTests {
         #expect(resend2.flags.contains(InventoryExecutor.attachmentFlag), "the e-mail says 'see the attached receipt' and nothing is attached: \(resend2.flags)")
 
         // 9. The case file: the allegation, the witness rows carried in, the request for the missing receipt.
-        let a = try await caseFiles.file.addAllegation(caseID: c.id, text: "Dalmia Traders was paid twice for invoice INV-2041", actor: "Priya Nair")
+        let a = try await caseFiles.file.addAllegation(caseID: c.id, text: "Dalvoria Traders was paid twice for invoice INV-2041", actor: "Priya Nair")
         let ashaIndex = try #require(rows.firstIndex { $0.fields?["witness"] == "Asha Rao" && !$0.refs.isEmpty })
         let vikramIndex = try #require(rows.firstIndex { $0.fields?["witness"] == "Vikram Rao" && $0.flags.contains("denial") && !$0.refs.isEmpty })
         _ = try await JobResultHandoff.addToAllegation(statements, row: ashaIndex, allegationID: a, stance: .supports, note: nil, results: results, caseFiles: caseFiles, actor: "Priya Nair")

@@ -87,7 +87,7 @@ struct AccuracyNamePartsTests {
 
     @Test("Companies: every legal form aside, the same name words; another word is another company")
     func companies() {
-        let bases = ["Acme Holdings", "Kestrel Supplies", "Nordic Timber", "Banco del Sol", "Larkfield Educational Supplies", "Müller Bau"]
+        let bases = ["Acme Holdings", "Kestrova Supplies", "Nordic Timber", "Banco del Sol", "Larkfield Educational Supplies", "Müller Bau"]
         for (i, base) in bases.enumerated() {
             let all = [base, base.uppercased()] + Self.suffixes.map { "\(base) \($0)" } + Self.suffixes.prefix(5).map { "\(base.uppercased()) \($0.uppercased())" }
             for a in all { for b in all { #expect(NameParts.same(a, b), "\(a) ≈ \(b)") } }
@@ -135,7 +135,7 @@ struct AccuracyNamePartsTests {
         #expect(VerifiedAnswerComposer.namesInPassage("Ronald McDonald", "paid to Ronald Mc Donald on 3 May"))
         #expect(VerifiedAnswerComposer.namesInPassage("Sean OBrien", "a letter from Sean O'Brien"))
         #expect(VerifiedAnswerComposer.namesInPassage("Ahmed Al Rashid", "Ahmed al-Rashid, director"))
-        #expect(VerifiedAnswerComposer.namesInPassage("Kestrel Supplies Pvt. Ltd.", "invoice from Kestrel Supplies"))
+        #expect(VerifiedAnswerComposer.namesInPassage("Kestrova Supplies Pvt. Ltd.", "invoice from Kestrova Supplies"))
         #expect(!VerifiedAnswerComposer.namesInPassage("Priya Ayyar", "Priya Iyer signed the deed"))
         #expect(!VerifiedAnswerComposer.namesInPassage("Omar el Farouq", "Omar al Farouq signed"))
     }

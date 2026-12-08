@@ -16,7 +16,7 @@ import Testing
 struct AgentSplitX2Tests {
 
     // Two payments and a refund, the INV-104 shape in miniature.
-    static let bank = "Bank statement, March 2026. 05 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77120. 12 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77985. 19 Mar 2026: credit INR 50,000 refund from Kestrel Supplies."
+    static let bank = "Bank statement, March 2026. 05 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77120. 12 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77985. 19 Mar 2026: credit INR 50,000 refund from Kestrova Supplies."
     static let memo = "Amendment A: the second debit KS-77985 settles PO-561 / INV-109; the two settlements are distinct payments. Approved by Meera Iyer."
 
     static func docs() -> [UnifiedPathCaseTests.Doc] {
@@ -44,7 +44,7 @@ struct AgentSplitX2Tests {
         let cases = InvestigationCaseRepository(database: db)
         let evidence = EvidenceStore(database: db)
         let t0 = Date(timeIntervalSinceReferenceDate: 0)
-        var c = try await cases.createCase(workspaceID: ws, title: "Kestrel", actor: "u", at: t0)
+        var c = try await cases.createCase(workspaceID: ws, title: "Kestrova", actor: "u", at: t0)
         for d in docs {
             c = try await cases.includeSource(caseID: c.id, expectedRevision: c.revision, sourceRef: d.version.uuidString,
                                               sourceKind: .sourceVersion, actor: "u", at: t0)
@@ -92,10 +92,10 @@ struct AgentSplitX2Tests {
     static func pictureReply(_ send: CaseReadSend) -> String {
         if !send.suffix.contains("Tool results so far") {
             return json(["status": "need_tools", "requests": [
-                ["tool": "record_entity", "name": "Kestrel Supplies", "type": "organisation", "role": "supplier paid",
-                 "quote": "debit INR 50,000 to Kestrel Supplies, ref KS-77120", "document": 1],
-                ["tool": "record_event", "date": "19 Mar 2026", "what": "refund of INR 50,000 from Kestrel",
-                 "quote": "19 Mar 2026: credit INR 50,000 refund from Kestrel Supplies", "document": 1],
+                ["tool": "record_entity", "name": "Kestrova Supplies", "type": "organisation", "role": "supplier paid",
+                 "quote": "debit INR 50,000 to Kestrova Supplies, ref KS-77120", "document": 1],
+                ["tool": "record_event", "date": "19 Mar 2026", "what": "refund of INR 50,000 from Kestrova",
+                 "quote": "19 Mar 2026: credit INR 50,000 refund from Kestrova Supplies", "document": 1],
                 ["tool": "record_fact", "text": "The second debit settles INV-109.", "quote": "the second debit settles invoice INV-109 in full", "document": 2],
             ] as [[String: Any]]])
         }
@@ -124,7 +124,7 @@ struct AgentSplitX2Tests {
         return json(["status": "answered", "answers_question": asked(send.suffix),
                      "conclusion": "No — paid once; the second debit settles a different invoice (INV-109), and the net outflow is INR 50,000.",
                      "claims": [["text": "The second debit KS-77985 settles PO-561 / INV-109.", "quote": "the second debit KS-77985 settles PO-561 / INV-109", "passage": 2],
-                                ["text": "A debit of INR 50,000 went to Kestrel Supplies.", "quote": "debit INR 50,000 to Kestrel Supplies, ref KS-77120", "passage": 1]],
+                                ["text": "A debit of INR 50,000 went to Kestrova Supplies.", "quote": "debit INR 50,000 to Kestrova Supplies, ref KS-77120", "passage": 1]],
                      "answer": "Paid once."] as [String: Any])
     }
 
@@ -153,7 +153,7 @@ struct AgentSplitX2Tests {
     @Test("AI-44 loop: picture writes are verified (a bad quote is REJECTED with its reason, the AI corrects it), the question's sum result comes back in the next step, records are stored labelled", .secondLookAlways)
     func agentLoopRoundTrips() async throws {
         let r = try await Self.rig(Self.docs()) { send in send.purpose == "case.picture" ? Self.pictureReply(send) : Self.questionReply(send) }
-        let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
+        let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
         let pictures = r.recorder.requests.filter { $0.purpose == "case.picture" }
         #expect(pictures.count == 3 && pictures.allSatisfy(\.batch), "picture: write, correct, done — \(pictures.count)")
         #expect(pictures[1].suffix.contains("REJECTED — quote not in Document 2"), "the rejection reason goes back to the AI")
@@ -177,7 +177,7 @@ struct AgentSplitX2Tests {
     @Test("AI-45: the briefing is the AI picture; every question sends the same prefix; nothing question-specific is in it; unchanged documents are not read again")
     func stablePrefix() async throws {
         let r = try await Self.rig(Self.docs()) { send in send.purpose == "case.picture" ? Self.pictureReply(send) : Self.questionReply(send) }
-        for q in ["Was Kestrel Supplies paid twice for INV-104?", "Who approved the amendment?", "What came back on 19 March?"] {
+        for q in ["Was Kestrova Supplies paid twice for INV-104?", "Who approved the amendment?", "What came back on 19 March?"] {
             _ = try await r.service.answer(caseID: r.caseID, question: q, access: .testUnrestricted())
         }
         try await Task.sleep(nanoseconds: 300_000_000)
@@ -185,8 +185,8 @@ struct AgentSplitX2Tests {
         let prefixes = Set(qs.map { CasePartReplyRepository.digest($0.prefix) })
         #expect(prefixes.count == 1, "one prefix for the case: \(prefixes.count)")
         let briefing = try #require(qs.first?.prefix[1])
-        #expect(briefing.contains("## People and organisations (found by AI, quote checked)\n- Kestrel Supplies — organisation; supplier paid [D1]"), "\(briefing)")
-        #expect(briefing.contains("## Dated events (found by AI, quote checked)\n- 19 Mar 2026: refund of INR 50,000 from Kestrel [D1]"))
+        #expect(briefing.contains("## People and organisations (found by AI, quote checked)\n- Kestrova Supplies — organisation; supplier paid [D1]"), "\(briefing)")
+        #expect(briefing.contains("## Dated events (found by AI, quote checked)\n- 19 Mar 2026: refund of INR 50,000 from Kestrova [D1]"))
         #expect(briefing.contains("- Read whole by the AI for this picture: 2 of 2"))
         #expect(!briefing.contains("Answers already verified") && !briefing.contains("AI suggestions") && !briefing.contains(CaseLedgerBriefing.hintsTitle))
         #expect(r.recorder.requests.filter { $0.purpose == "case.picture" }.count == 3, "unchanged documents are not read again")
@@ -227,14 +227,14 @@ struct AgentSplitX2Tests {
     @Test("AI-46: the AI's conclusion is shown first only when its claims check out and its numbers are in a checked quote or the app's arithmetic")
     func conclusionNeedsSupport() {
         let docs = Self.docs().map { CaseReader.Document(objectID: $0.object, fileName: $0.name, text: $0.text) }
-        let good = ["text": "A debit of INR 50,000 went to Kestrel Supplies.", "quote": "debit INR 50,000 to Kestrel Supplies, ref KS-77120", "passage": 1] as [String: Any]
-        let bad = ["text": "Kestrel was paid INR 90,000.", "quote": "Kestrel was paid INR 90,000 in total", "passage": 1] as [String: Any]
+        let good = ["text": "A debit of INR 50,000 went to Kestrova Supplies.", "quote": "debit INR 50,000 to Kestrova Supplies, ref KS-77120", "passage": 1] as [String: Any]
+        let bad = ["text": "Kestrova was paid INR 90,000.", "quote": "Kestrova was paid INR 90,000 in total", "passage": 1] as [String: Any]
         func verdict(_ claims: [[String: Any]], _ conclusion: String, arithmetic: [String] = []) -> VerifiedAnswerComposer.Outcome {
-            CaseReader.verdict(reply: Self.json(["status": "answered", "answers_question": "Was Kestrel paid twice?", "conclusion": conclusion, "claims": claims, "answer": "x"]),
-                               question: "Was Kestrel paid twice?", documents: docs, rules: nil, arithmetic: arithmetic)
+            CaseReader.verdict(reply: Self.json(["status": "answered", "answers_question": "Was Kestrova paid twice?", "conclusion": conclusion, "claims": claims, "answer": "x"]),
+                               question: "Was Kestrova paid twice?", documents: docs, rules: nil, arithmetic: arithmetic)
         }
-        guard case .answered(let shown) = verdict([good], "Yes — an INR 50,000 debit went to Kestrel.") else { Issue.record("not answered"); return }
-        #expect(shown.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel + " Yes — an INR 50,000 debit went to Kestrel."))
+        guard case .answered(let shown) = verdict([good], "Yes — an INR 50,000 debit went to Kestrova.") else { Issue.record("not answered"); return }
+        #expect(shown.body.hasPrefix(VerifiedAnswerComposer.conclusionLabel + " Yes — an INR 50,000 debit went to Kestrova."))
         guard case .notStated(let none) = verdict([bad], "Yes — paid INR 90,000.") else { Issue.record("expected not confirmed"); return }
         #expect(!none.body.contains(VerifiedAnswerComposer.conclusionLabel), "every claim dropped: no conclusion")
         guard case .answered(let withheld) = verdict([good], "The net outflow is INR 30,000.") else { Issue.record("not answered"); return }

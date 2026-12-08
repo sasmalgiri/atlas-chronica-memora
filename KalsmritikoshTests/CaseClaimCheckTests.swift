@@ -15,16 +15,16 @@ struct CaseClaimCheckTests {
 
     @Test("A duplicate-payment claim: the subject and the figure, and the same subject without it; both parse as valid searches")
     func duplicatePaymentClaim() throws {
-        let p = CaseClaimCheck.plan(claim: "Kestrel Supplies was paid INR 50,000 twice for invoice INV-104")
-        #expect(p.subject.first == "Kestrel Supplies", "\(p.subject)")
+        let p = CaseClaimCheck.plan(claim: "Kestrova Supplies was paid INR 50,000 twice for invoice INV-104")
+        #expect(p.subject.first == "Kestrova Supplies", "\(p.subject)")
         #expect(p.figures == ["amount:50000"], "\(p.figures)")
-        #expect(p.supporting.hasPrefix("\"Kestrel Supplies\"") && p.supporting.hasSuffix("amount:50000"), "\(p.supporting)")
+        #expect(p.supporting.hasPrefix("\"Kestrova Supplies\"") && p.supporting.hasSuffix("amount:50000"), "\(p.supporting)")
         let contrary = try #require(p.contrary)
         #expect(contrary.contains(" NOT amount:50000"), "\(contrary)")
         #expect(CaseSearchParser.parse(p.supporting).isValid, "\(CaseSearchParser.parse(p.supporting).errors)")
         #expect(CaseSearchParser.parse(contrary).isValid, "\(CaseSearchParser.parse(contrary).errors)")
         #expect(p.explanation.contains("read them to decide"))
-        #expect(CaseClaimCheck.plan(claim: "Kestrel Supplies was paid INR 50,000 twice for invoice INV-104") == p, "deterministic")
+        #expect(CaseClaimCheck.plan(claim: "Kestrova Supplies was paid INR 50,000 twice for invoice INV-104") == p, "deterministic")
     }
 
     @Test("A claim with no figure: no other-figure query, said so; a claim with nothing distinctive asks for words")

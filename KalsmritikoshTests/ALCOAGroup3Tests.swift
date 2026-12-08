@@ -20,7 +20,7 @@ struct ALCOAGroup3Tests {
     static func sealedWork(_ f: CaseErasureTests.Fixture) async throws {
         let repo = CaseAIRecordRepository(database: f.db)
         let doc = UUID()
-        let rec = CaseAIRecord(kind: .fact, text: "Kestrel was paid", quote: "debit INR 50,000 to Kestrel", document: doc, origin: "picture")
+        let rec = CaseAIRecord(kind: .fact, text: "Kestrova was paid", quote: "debit INR 50,000 to Kestrova", document: doc, origin: "picture")
         try await repo.record(caseID: f.caseA, [rec])
         try await repo.decide(caseID: f.caseA, recordID: rec.id, .accept, reason: nil, approver: "Asha")
         let run = try await repo.openRun(caseID: f.caseA, .init(kind: .question, task: "q", provider: "anthropic", modelRequested: "m", requestedBy: "Asha",
@@ -326,7 +326,7 @@ struct ALCOAGroup3Tests {
         let r = try await AgentSplitX2Tests.rig(AgentSplitX2Tests.docs()) { send in
             send.purpose == "case.picture" ? AgentSplitX2Tests.pictureReply(send) : AgentSplitX2Tests.questionReply(send)
         }
-        _ = try await r.service.answer(caseID: r.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted())
+        _ = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted())
         let runs = try await r.repo.runs(caseID: r.caseID)
         let question = try #require(runs.first { $0.kind == "question" })
         let qx = try await r.repo.exchanges(runID: question.id)
@@ -492,10 +492,10 @@ struct ALCOAGroup3Tests {
         // A changed sealed record makes the chain line an issue.
         let chainService = try #require(await f.state.auditChain)
         let repo = CaseAIRecordRepository(database: f.db)
-        let rec = CaseAIRecord(kind: .fact, text: "Kestrel was paid", quote: "debit INR 50,000 to Kestrel", document: UUID(), origin: "picture")
+        let rec = CaseAIRecord(kind: .fact, text: "Kestrova was paid", quote: "debit INR 50,000 to Kestrova", document: UUID(), origin: "picture")
         try await repo.record(caseID: f.caseA, [rec])
         _ = try await chainService.seal()
-        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrel was paid twice' WHERE id = ?;", [.uuid(rec.id)])
+        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrova was paid twice' WHERE id = ?;", [.uuid(rec.id)])
         let broken = await DataIntegrityChecks.chainLine(f.state)
         #expect(broken.issue && broken.text.hasPrefix("BROKEN"))
         await f.state.shutdown()

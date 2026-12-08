@@ -177,7 +177,7 @@ struct EaseFixesBTests {
 
     @Test("“Add documents…”: one step through the intake contracts — batch receipt, workspace, intake record and the person's decision; an unreadable held file joins as not read; an unheld one is named")
     func addDocumentsIntoCase() async throws {
-        let f = try await CaseFileTests.fixture(title: "Kestrel payments")
+        let f = try await CaseFileTests.fixture(title: "Kestrova payments")
         let files = FilesRepository(database: f.db), objects = KnowledgeObjectRepository(database: f.db)
         let gf = GenericFactRepository(database: f.db), asrt = AssertionsRepository(database: f.db), tcs = TemporalClaimRepository(database: f.db)
         let events = EventsRepository(database: f.db), claims = ClaimRepository(database: f.db), store = EvidenceStore(database: f.db)
@@ -198,7 +198,7 @@ struct EaseFixesBTests {
                               [.uuid(file), .text(url.absoluteString), .text("pdf"), .text("available"), .text(String(hash)), .real(100)])
             if read {
                 try await db.exec("INSERT INTO knowledge_objects (id, file_id, source_type, content, created_at, updated_at) VALUES (?,?,?,?,?,?);",
-                                  [.uuid(UUID()), .uuid(file), .text("pdf"), .text("Paid Kestrel INR 50,000."), .real(0), .real(0)])
+                                  [.uuid(UUID()), .uuid(file), .text("pdf"), .text("Paid Kestrova INR 50,000."), .real(0), .real(0)])
             }
             try await db.exec("""
                 INSERT INTO source_versions (id, logical_source_id, document_id, content_hash, valid_from, is_current, created_at, filename, original_url)
@@ -263,13 +263,13 @@ struct EaseFixesBTests {
         let model = PersonaJobsModel(service: h.service, catalog: try PersonaJobCatalogComposer.composeProduction(), workspaces: h.workspaces)
         await model.load()
         await model.select(persona: InvestigatorPersonaPackage.applicationID)
-        let q = "Was Kestrel paid twice in March?"
+        let q = "Was Kestrova paid twice in March?"
         model.matterTitle = FirstCaseEntry.title(question: q, typed: "")
         model.matterQuestion = q
         await model.startMatter(actor: "Ada", at: Date())
         let caseID = try #require(model.activeCaseID)
         let purpose = try await h.db.query("SELECT purpose FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first?.string(0)
-        #expect(purpose == q && model.activeMatterTitle == "Was Kestrel paid twice in March")
+        #expect(purpose == q && model.activeMatterTitle == "Was Kestrova paid twice in March")
     }
 
     @Test("“Mark privileged…”: a reason is required; the mark is kept in the register with its history; a report citing the document is then refused at release (SEC-06)")

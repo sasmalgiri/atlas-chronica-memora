@@ -182,9 +182,13 @@ _Generated from the universal parser registry: 3 CONTAINER · 10 DEFERRED · 36 
   parses each member by its own type, within `ContainerSafetyPolicy.standard` — nesting depth 8;
   20,000 entries and 4 GiB per archive; 1 GiB per member; 200,000 members and 16 GiB per root;
   256 nested archives; a 200:1 compression ratio. A member beyond a limit, an unsafe path, or an
-  encrypted member is recorded as blocked and stays visible — it is never read. **RAR and 7z**
-  have no native decoder: the archive is kept with custody and recorded as unsupported, and its
-  members are **not** read. (The manifest's raw output labels all three PRESERVED-ONLY.)
+  encrypted member is recorded as blocked and stays visible — it is never read. **RAR (RAR4 and
+  RAR5) and 7z** are expanded the same way through the macOS system libarchive (stored, compressed,
+  solid and multi-volume — later volumes are found beside the first). A RAR5's own headers are read
+  first (RAR5HeaderScanner, 2026-12-08), so a password-protected member, or an archive whose list of
+  files is encrypted, is named "password-protected, not read" (RAR5 encryption cannot be opened on a
+  Mac), and a member the reader never reached is listed with its reason. (The manifest's raw output
+  labels all three PRESERVED-ONLY.)
 - **Language — English only in v1 (owner decision; multilingual is v2, bge-m3).** OCR, speech
   transcription, entity and date extraction are tuned for English. A document in another
   language is kept, hashed and keyword-searchable by its exact text, but names, dates and facts

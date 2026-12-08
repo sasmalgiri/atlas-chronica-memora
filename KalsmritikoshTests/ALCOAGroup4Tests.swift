@@ -88,7 +88,7 @@ struct ALCOAGroup4Tests {
         defer { try? FileManager.default.removeItem(at: f.temp) }
         let url = f.temp.appendingPathComponent("report.md")
         CertifiedCopy.ledger.set(f.db)
-        let written = await ProtectedExport.writeRechecked("# Report\nKestrel was paid.", to: url, refuseIfPresent: false, names: { [] })
+        let written = await ProtectedExport.writeRechecked("# Report\nKestrova was paid.", to: url, refuseIfPresent: false, names: { [] })
         guard case .success(let text) = written else { Issue.record("not written"); return }
         let side = try String(contentsOf: CertifiedCopy.sidecarURL(for: url), encoding: .utf8)
         let fields = CertifiedCopy.fields(ofSidecar: side)
@@ -120,8 +120,8 @@ struct ALCOAGroup4Tests {
     func refusedWritesKept() async throws {
         let f = try await CaseErasureTests.boot()
         defer { try? FileManager.default.removeItem(at: f.temp) }
-        let agent = CaseAgentTools(documents: [CaseReader.Document(objectID: UUID(), fileName: "bank.txt", text: "Debit INR 50,000 to Kestrel on 3 Aug 2026.")])
-        let bad = CaseAgent.Call(tool: "record_fact", fields: ["text": .string("Kestrel was paid INR 90,000"), "quote": .string("Credit INR 90,000 to Kestrel"),
+        let agent = CaseAgentTools(documents: [CaseReader.Document(objectID: UUID(), fileName: "bank.txt", text: "Debit INR 50,000 to Kestrova on 3 Aug 2026.")])
+        let bad = CaseAgent.Call(tool: "record_fact", fields: ["text": .string("Kestrova was paid INR 90,000"), "quote": .string("Credit INR 90,000 to Kestrova"),
                                                                 "document": .number(1)])
         let out = await agent.run([bad], reply: .init(served: "model-x", request: nil))
         #expect(out.contains("REJECTED"))
@@ -130,7 +130,7 @@ struct ALCOAGroup4Tests {
         let repo = CaseAIRecordRepository(database: f.db)
         try await repo.recordRejected(runID: nil, caseID: f.caseA, kept)
         let rows = try await repo.rejected(caseID: f.caseA)
-        #expect(rows.count == 1 && rows.first?.text == "Kestrel was paid INR 90,000")
+        #expect(rows.count == 1 && rows.first?.text == "Kestrova was paid INR 90,000")
         let line = CaseAIReviewText.refused(try #require(rows.first))
         #expect(line.hasPrefix("Refused record_fact") && line.contains("reason: \(kept[0].reason)"))
         await #expect(throws: (any Error).self) { try await f.db.exec("UPDATE case_ai_rejected_writes SET reason = 'x';", []) }
@@ -164,8 +164,8 @@ struct ALCOAGroup4Tests {
         let f = try await CaseErasureTests.boot()
         defer { try? FileManager.default.removeItem(at: f.temp) }
         let repo = ConversationsRepository(database: f.db)
-        let conv = try await repo.create(title: "Who paid Kestrel?", caseID: f.caseA)
-        try await repo.appendTurn(ConversationTurn(conversationID: conv.id, ordinal: 0, role: .user, body: "Who paid Kestrel?"))
+        let conv = try await repo.create(title: "Who paid Kestrova?", caseID: f.caseA)
+        try await repo.appendTurn(ConversationTurn(conversationID: conv.id, ordinal: 0, role: .user, body: "Who paid Kestrova?"))
         try await repo.retract(conv.id, by: "Asha")
         #expect(try await repo.recent(caseID: f.caseA).contains { $0.id == conv.id } == false)
         let gone = try await repo.retracted(caseID: f.caseA)
@@ -183,7 +183,7 @@ struct ALCOAGroup4Tests {
 
     @Test("ALC-20: report PDFs are archival — fonts embedded, sRGB output intent, XMP metadata, not encrypted; PDF/A-2b is not claimed")
     func archivalPDF() throws {
-        let data = try #require(CaseReportDocumentRenderer.pdf("# Case report\n\nKestrel was paid INR 50,000 on 3 Aug 2026."))
+        let data = try #require(CaseReportDocumentRenderer.pdf("# Case report\n\nKestrova was paid INR 50,000 on 3 Aug 2026."))
         let check = ArchivalPDF.check(data)
         #expect(check.fontsEmbedded && check.outputIntent && check.hasXMP && !check.encrypted, "\(check)")
         #expect(check.archival)

@@ -74,7 +74,7 @@ struct AgentSplitX4Tests {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
         let previews = Counter(), transport = Counter(), asks = Counter()
         var (agent, _, _) = Self.world(previews: previews, transport: transport, db: db)
-        let session = ArchiveQuestionSession(question: "How much did Kestrel Supplies keep?", maxDocuments: agent.maxDocuments)
+        let session = ArchiveQuestionSession(question: "How much did Kestrova Supplies keep?", maxDocuments: agent.maxDocuments)
         defer { session.end() }
         agent.permit = { _, _ in
             await session.decide {
@@ -84,7 +84,7 @@ struct AgentSplitX4Tests {
             }
         }
         let outcome = await ArchiveQuestionPermission.$current.withValue(session.permission) {
-            await agent.answer(question: "How much did Kestrel Supplies keep?")
+            await agent.answer(question: "How much did Kestrova Supplies keep?")
         }
         guard case .read(let a, let documents, let steps) = outcome else { Issue.record("no reading: \(outcome)"); return }
         #expect(asks.count == 1, "asked once for the question")
@@ -105,7 +105,7 @@ struct AgentSplitX4Tests {
         let previews = Counter(), transport = Counter()
         var (agent, _, _) = Self.world(previews: previews, transport: transport, db: db)
         agent.permit = { _, _ in false }
-        let outcome = await agent.answer(question: "How much did Kestrel Supplies keep?")
+        let outcome = await agent.answer(question: "How much did Kestrova Supplies keep?")
         guard case .notAllowed = outcome else { Issue.record("expected not allowed: \(outcome)"); return }
         #expect(transport.count == 0 && previews.count == 0)
     }
@@ -115,7 +115,7 @@ struct AgentSplitX4Tests {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
         let previews = Counter(), transport = Counter()
         let (agent, _, _) = Self.world(previews: previews, transport: transport, db: db)
-        let outcome = await agent.answer(question: "How much did Kestrel Supplies keep?")
+        let outcome = await agent.answer(question: "How much did Kestrova Supplies keep?")
         guard case .failed(_, let notSent) = outcome else { Issue.record("expected failed: \(outcome)"); return }
         #expect(notSent && previews.count == 1 && transport.count == 0)
     }
@@ -209,7 +209,7 @@ struct AgentSplitX4Tests {
     @Test("AI-49: every screen's AI lines are labelled 'Found by AI · quote checked'; with no AI record the screen shows hints")
     func screensLabelAIVersusHint() throws {
         let records = [Self.record(.event, "Second debit", date: "12 Mar 2026"), Self.record(.event, "First debit", date: "05 Mar 2026"),
-                       Self.record(.entity, "Kestrel Supplies", type: "organisation", role: "payee"),
+                       Self.record(.entity, "Kestrova Supplies", type: "organisation", role: "payee"),
                        Self.record(.entity, "Asha Rao", type: "person", role: "finance officer"),
                        Self.record(.relationship, "pays"), Self.record(.fact, "Paid twice", quote: "debit"),
                        Self.record(.conflict, "Dates differ", quote: "debit", quoteB: "refund")]

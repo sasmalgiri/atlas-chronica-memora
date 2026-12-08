@@ -235,8 +235,8 @@ enum CaseMapPerf {
         s.stageSeconds["actions (\(spec.actions)) and a parent chain (\(spec.chainDepth) deep)"] = Date().timeIntervalSince(t)
         t = Date()
         // Money: two accounts and payments/refunds between them, each sourced.
-        let a1 = try await f.file.addMoneyAccount(caseID: caseID, identifier: "3391", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
-        let a2 = try await f.file.addMoneyAccount(caseID: caseID, identifier: "8804", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
+        let a1 = try await f.file.addMoneyAccount(caseID: caseID, identifier: "3391", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
+        let a2 = try await f.file.addMoneyAccount(caseID: caseID, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
         s.moneyAccounts = [a1, a2]
         for m in 0..<spec.money {
             var input = CaseMoneyRecordInput(kind: m % 5 == 4 ? .refund : .payment, amountText: "INR \(1_000 + m)")

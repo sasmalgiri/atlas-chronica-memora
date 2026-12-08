@@ -47,7 +47,7 @@ private struct S6Rig {
     static func make() async throws -> S6Rig {
         let f = try await CaseFileTests.fixture(title: "Supplier payments")
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "bank-statement.txt",
-                                                            text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
+                                                            text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
         let a = try await f.file.addAllegation(caseID: f.caseID, text: "The supplier was paid twice", actor: "Ada")
         _ = try await f.svc.linkEvidence(caseID: f.caseID, allegationID: a, evidenceRef: doc.version.uuidString, label: "Bank statement", stance: .supports, note: nil,
                                          passage: StudioEvidenceRef(sourceVersionID: doc.version, quote: "A second transfer of ₹10,000 followed on 9 March 2026."),
@@ -439,10 +439,10 @@ struct SmartMapS6PeopleTests {
     func sourcedProfileAndWhereabouts() async throws {
         let f = try await CaseFileTests.fixture()
         let c = f.caseID
-        let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "register.txt", text: "Ravi Kumar, director of Dalmia Traders since 2019.")
+        let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "register.txt", text: "Ravi Kumar, director of Dalvoria Traders since 2019.")
         let ravi = try await f.file.addPerson(caseID: c, name: "Ravi Kumar", role: .witness, entityID: nil, contact: "ravi@example.com", notes: "Seemed nervous", actor: "Ada")
-        _ = try await f.file.addPersonAttribute(caseID: c, personID: ravi, kind: .organisation, value: "Dalmia Traders (director)", origin: .source, sourceVersionID: doc.version,
-                                                quote: "director of Dalmia Traders since 2019", validFrom: Date(timeIntervalSince1970: 1_546_300_800), actor: "Ada")
+        _ = try await f.file.addPersonAttribute(caseID: c, personID: ravi, kind: .organisation, value: "Dalvoria Traders (director)", origin: .source, sourceVersionID: doc.version,
+                                                quote: "director of Dalvoria Traders since 2019", validFrom: Date(timeIntervalSince1970: 1_546_300_800), actor: "Ada")
         _ = try await f.file.addPersonAttribute(caseID: c, personID: ravi, kind: .background, value: "Previously employed at the depot", origin: .supplied, suppliedBy: "HR file", actor: "Ada")
         let note = try await f.file.addPersonAttribute(caseID: c, personID: ravi, kind: .relationship, value: "Brother-in-law of the clerk", origin: .unsourced, actor: "Ada")
         await #expect(throws: CaseWorkError.sourceNotInCase) {
@@ -468,7 +468,7 @@ struct SmartMapS6PeopleTests {
         }
         let profile = try await f.file.personProfile(caseID: c, personID: ravi)
         let lines = profile.lines
-        #expect(lines.contains { $0.contains("Dalmia Traders (director)") && $0.contains("From a source") && $0.contains("director of Dalmia Traders since 2019") })
+        #expect(lines.contains { $0.contains("Dalvoria Traders (director)") && $0.contains("From a source") && $0.contains("director of Dalvoria Traders since 2019") })
         #expect(lines.contains { $0.contains("Previously employed") && $0.contains("Supplied by HR file") })
         #expect(lines.contains { $0.contains("Brother-in-law") && $0.contains("Unsourced") })
         #expect(lines.contains { $0.contains("Seemed nervous") && $0.contains("unsourced") } && lines.contains { $0.contains("ravi@example.com") && $0.contains("unsourced") })
@@ -670,7 +670,7 @@ struct CaseChangeNewKindsTests {
         let f = rig.f, c = f.caseID
         let p1 = try await rig.projection()
         let doc = try await rig.docNode()
-        let plan = CaseClaimCheck.plan(claim: "Kestrel Supplies was paid INR 50,000 twice")
+        let plan = CaseClaimCheck.plan(claim: "Kestrova Supplies was paid INR 50,000 twice")
         let check = try await f.file.recordClaimCheck(caseID: c, item: doc, plan: plan, ran: plan.supporting, projection: p1, actor: "Ada")
         // A line of inquiry is bound under its explanation's map key (hypothesis:<id>).
         let line = UUID()

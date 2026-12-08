@@ -600,14 +600,14 @@ enum AgentEval {
             .init(id: "q3", text: "Which aircraft were involved, and what damage did each sustain?"),
             .init(id: "q4", text: "Do the two pilots' accounts differ about the runway or about who was warned?"),
         ]),
-        Case(id: "inv104", title: "Was Kestrel Supplies paid twice for INV-104?", files: {
+        Case(id: "inv104", title: "Was Kestrova Supplies paid twice for INV-104?", files: {
             let temp = FileManager.default.temporaryDirectory.appendingPathComponent("aee-inv104-\(UUID().uuidString)", isDirectory: true)
             defer { try? FileManager.default.removeItem(at: temp) }
             let written = try SupplierINV104Fixture.materialise(from: inv104Source, into: temp)
             return try written.keys.sorted().map { ($0, try Data(contentsOf: written[$0]!)) }
         }, questions: [
-            .init(id: "q1", text: "Was Kestrel Supplies paid twice for invoice INV-104?"),
-            .init(id: "q2", text: "How much was paid to Kestrel in March 2026, how much came back, and what is the net outflow?"),
+            .init(id: "q1", text: "Was Kestrova Supplies paid twice for invoice INV-104?"),
+            .init(id: "q2", text: "How much was paid to Kestrova in March 2026, how much came back, and what is the net outflow?"),
             .init(id: "q3", text: "Is finding 2 of forensic report FR-12 still standing?"),
             .init(id: "q4", text: "Who approved the second payment, KS-77985?"),
             .init(id: "q5", text: "Is the Arjun Mehta in the newsletter the same person who signed the invoice?"),

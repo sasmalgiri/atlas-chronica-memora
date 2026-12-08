@@ -56,8 +56,8 @@ func s18Workbook() -> Data {
     z.addFile(path: "xl/worksheets/sheet2.xml", text: """
     <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>\
     <row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c><c r="B1" t="inlineStr"><is><t>Payee</t></is></c><c r="C1" t="inlineStr"><is><t>Amount</t></is></c></row>\
-    <row r="2"><c r="A2" t="inlineStr"><is><t>5 March</t></is></c><c r="B2" t="inlineStr"><is><t>Dalmia Traders</t></is></c><c r="C2"><v>10000</v></c></row>\
-    <row r="3"><c r="A3" t="inlineStr"><is><t>9 March</t></is></c><c r="B3" t="inlineStr"><is><t>Dalmia Traders</t></is></c><c r="C3" t="inlineStr"><is><t>10000 (second)</t></is></c></row>\
+    <row r="2"><c r="A2" t="inlineStr"><is><t>5 March</t></is></c><c r="B2" t="inlineStr"><is><t>Dalvoria Traders</t></is></c><c r="C2"><v>10000</v></c></row>\
+    <row r="3"><c r="A3" t="inlineStr"><is><t>9 March</t></is></c><c r="B3" t="inlineStr"><is><t>Dalvoria Traders</t></is></c><c r="C3" t="inlineStr"><is><t>10000 (second)</t></is></c></row>\
     <row r="4"><c r="A4" t="inlineStr"><is><t>12 March</t></is></c><c r="B4" t="inlineStr"><is><t>Office rent</t></is></c><c r="C4"><v>4000</v></c></row>\
     </sheetData></worksheet>
     """)
@@ -128,7 +128,7 @@ struct SmartMapS18Tests {
         guard case .sheet(let sheet) = await CitedPlaceReader.read(url: book, place: place) else { Issue.record("not opened at the sheet"); return }
         #expect(sheet.sheet == "Payments" && sheet.sheetNames == ["Summary", "Payments"])
         #expect(sheet.selectedRow == 2 && sheet.selectedColumn == 2 && sheet.selectedValue == "10000 (second)", "\(String(describing: sheet.selectedValue))")
-        #expect(sheet.totalRows == 4 && sheet.rows.contains { $0.index == 2 && $0.cells[1] == "Dalmia Traders" })
+        #expect(sheet.totalRows == 4 && sheet.rows.contains { $0.index == 2 && $0.cells[1] == "Dalvoria Traders" })
         // An A1 range opens at its first cell; a row-only citation selects the row.
         guard case .sheet(let ranged) = await CitedPlaceReader.read(url: book, place: .sheetCell(sheet: "Payments", row: nil, column: nil, cellRange: "$B$4:C4")) else {
             Issue.record("range not opened"); return
@@ -172,7 +172,7 @@ struct SmartMapS18Tests {
 
         // A CSV row (the CSV reader names its one sheet after the file) and an ODS sheet.
         let csv = f.dir.appendingPathComponent("ledger.csv")
-        try Data("Date,Payee,Amount\n5 March,Dalmia,10000\n9 March,Dalmia,10000\n".utf8).write(to: csv)
+        try Data("Date,Payee,Amount\n5 March,Dalvoria,10000\n9 March,Dalvoria,10000\n".utf8).write(to: csv)
         let csvPlace = try #require(CitedSourceResolver.showablePlace(SourceLocator(row: 2, sheet: "ledger"), fileExtension: "csv"))
         guard case .sheet(let csvSheet) = await CitedPlaceReader.read(url: csv, place: csvPlace) else { Issue.record("csv not opened"); return }
         #expect(csvSheet.selectedRow == 2 && csvSheet.rows.first { $0.index == 2 }?.cells.first == "9 March")

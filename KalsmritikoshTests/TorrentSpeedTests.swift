@@ -70,7 +70,7 @@ struct TorrentContentCacheTests {
         }
         // The reader's key carries its version, its languages and its custom words: a change of any of them misses.
         #expect(ocr.producerKey("lines").contains(".v\(VisionOCR.producerVersion)|"))
-        let other = [VisionOCR(recognitionLanguages: ["fr-FR"]), VisionOCR(customWords: ["Dalmia"])]
+        let other = [VisionOCR(recognitionLanguages: ["fr-FR"]), VisionOCR(customWords: ["Dalvoria"])]
         for o in other {
             #expect(o.producerKey("lines") != ocr.producerKey("lines"))
             #expect(await repo.lookup(digest: digest, kind: .ocr, producer: o.producerKey("lines")) == nil)
@@ -131,7 +131,7 @@ struct TorrentContentCacheTests {
         let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
         let repo = EmbeddingCacheRepository(database: db)
         let inner = CountingEmbedder()
-        let texts = ["Payment of INR 10,000 to Dalmia Traders.", "Invoice INV-2041.", "Statement 7718, March."]
+        let texts = ["Payment of INR 10,000 to Dalvoria Traders.", "Invoice INV-2041.", "Statement 7718, March."]
         let a = CachedEmbedder(wrapping: inner, persistent: repo, modelID: "model-a")
         let v1 = await a.embedBatch(texts)
         #expect(inner.calls.count == 3)
@@ -723,9 +723,9 @@ struct TorrentSwarmTests {
         // 2. The shared files (already in the team folder) and the manifest.
         let evidence = folderURL.appendingPathComponent("evidence", isDirectory: true)
         try FileManager.default.createDirectory(at: evidence, withIntermediateDirectories: true)
-        let texts = ["Invoice INV-2041 from Dalmia Traders for INR 10,000, dated 3 March 2024.",
-                     "Bank statement 7718: 5 March 2024 debit INR 10,000 to Dalmia Traders, ref INV-2041.",
-                     "Bank statement 7718: 9 March 2024 debit INR 10,000 to Dalmia Traders, ref INV-2041 again.",
+        let texts = ["Invoice INV-2041 from Dalvoria Traders for INR 10,000, dated 3 March 2024.",
+                     "Bank statement 7718: 5 March 2024 debit INR 10,000 to Dalvoria Traders, ref INV-2041.",
+                     "Bank statement 7718: 9 March 2024 debit INR 10,000 to Dalvoria Traders, ref INV-2041 again.",
                      "Email from Ravi to Ada on 10 March 2024: the supplier says it was paid once only."]
         var files: [URL] = []
         for (i, t) in texts.enumerated() {
@@ -978,7 +978,7 @@ struct EmbedderLabelTests {
         let p = ScriptedEmbeddingProvider(dims: 8, failFirst: 2)
         let e = CapabilityResolvedEmbedder(capabilities: await Self.registry(p), primary: EmbeddingProducer(id: p.id, dimension: 8),
                                            batchTimeouts: [5, 5, 5], backoffBase: .milliseconds(1))
-        let r = await e.embedBatchLabelled(["Invoice 2041", "Payment to Dalmia"])
+        let r = await e.embedBatchLabelled(["Invoice 2041", "Payment to Dalvoria"])
         #expect(p.callCount == 3, "two failures, then the answer")
         #expect(!r.transientFailure && r.vectors.allSatisfy { $0.count == 8 })
         #expect(r.producers.allSatisfy { $0 == EmbeddingProducer(id: p.id, dimension: 8) })

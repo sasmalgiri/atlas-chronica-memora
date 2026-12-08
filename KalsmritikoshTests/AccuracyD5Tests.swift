@@ -51,8 +51,8 @@ struct AccuracyD5Tests {
     func inv104() {
         let prior = C.Passage(objectID: UUID(), text: "# Closed case 2025-17 — summary\nClosed: 14 November 2025\nA payment of INR 18,000 to account 8804 was disputed and later settled by a credit note.",
                               fileName: "inv104-prior-case-2025-17-summary.md")
-        let bank = C.Passage(objectID: UUID(), text: "Statement\n| 2026-03-06 | Transfer to Kestrel, a/c 8804 | INR 50,000 |", fileName: "bank.md")
-        let claims = [C.VerifiedClaim(text: "On 2026-03-06 INR 50,000 went to a/c 8804.", quote: "| 2026-03-06 | Transfer to Kestrel, a/c 8804 | INR 50,000 |", passage: 2)]
+        let bank = C.Passage(objectID: UUID(), text: "Statement\n| 2026-03-06 | Transfer to Kestrova, a/c 8804 | INR 50,000 |", fileName: "bank.md")
+        let claims = [C.VerifiedClaim(text: "On 2026-03-06 INR 50,000 went to a/c 8804.", quote: "| 2026-03-06 | Transfer to Kestrova, a/c 8804 | INR 50,000 |", passage: 2)]
         let passages = [bank, prior]
         #expect(C.conclusionWithheld("INR 50,000 went out; the INR 50,000 is not from closed case 2025-17.", claims: claims, arithmetic: [], passages: passages) == nil)
         #expect(C.conclusionWithheld("INR 50,000 went out; the INR 50,000 is not from closed case 2025-18.", claims: claims, arithmetic: [], passages: passages) != nil)

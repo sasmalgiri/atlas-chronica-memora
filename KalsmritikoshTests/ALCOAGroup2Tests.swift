@@ -25,7 +25,7 @@ struct ALCOAGroup2Tests {
         let r = try await AgentSplitX2Tests.rig(AgentSplitX2Tests.docs(), served: { _ in Self.served }, requested: Self.asked) { send in
             send.purpose == "case.picture" ? AgentSplitX2Tests.pictureReply(send) : AgentSplitX2Tests.questionReply(send)
         }
-        _ = try await r.service.answer(caseID: r.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted())
+        _ = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted())
         let runs = try await r.repo.runs(caseID: r.caseID)
         let picture = try #require(runs.first { $0.kind == "picture" }), question = try #require(runs.first { $0.kind == "question" })
         for run in [picture, question] {
@@ -74,7 +74,7 @@ struct ALCOAGroup2Tests {
         defer { try? FileManager.default.removeItem(at: f.temp) }
         let repo = CaseAIRecordRepository(database: f.db)
         let doc = UUID()
-        let a = CaseAIRecord(kind: .fact, text: "Kestrel was paid twice", quote: "debit INR 50,000 to Kestrel", document: doc, origin: "picture")
+        let a = CaseAIRecord(kind: .fact, text: "Kestrova was paid twice", quote: "debit INR 50,000 to Kestrova", document: doc, origin: "picture")
         let b = CaseAIRecord(kind: .fact, text: "Meera approved the amendment", quote: "Approved by Meera Iyer", document: doc, origin: "picture")
         let c = CaseAIRecord(kind: .fact, text: "The refund came on 18 March", quote: "19 Mar 2026: credit", document: doc, origin: "picture")
         try await repo.record(caseID: f.caseA, [a, b, c])
@@ -91,10 +91,10 @@ struct ALCOAGroup2Tests {
         #expect(try await repo.decisions(caseID: f.caseA).count == 4)
         #expect(try await repo.latestDecisions(caseID: f.caseA)[a.id]?.approver == "Ravi")
         let final = try await repo.reportRecords(caseID: f.caseA, final: true).map(\.text)
-        #expect(Set(final) == ["Kestrel was paid twice", "Meera approved the amendment", "The refund came on 19 March"])
+        #expect(Set(final) == ["Kestrova was paid twice", "Meera approved the amendment", "The refund came on 19 March"])
         try await repo.decide(caseID: f.caseA, recordID: a.id, .reject, reason: "on reflection, paid once", approver: "Ravi")
         let final2 = try await repo.reportRecords(caseID: f.caseA, final: true).map(\.text)
-        #expect(!final2.contains("Kestrel was paid twice"))
+        #expect(!final2.contains("Kestrova was paid twice"))
         #expect(try await repo.reportRecords(caseID: f.caseA, final: false).count == 3, "a draft lists every finding")
         let text = CaseAIRecordRepository.reportText(try await repo.reportRecords(caseID: f.caseA, final: true), final: true)
         #expect(text.hasPrefix("AI findings — final") && text.contains("approved"))
@@ -122,7 +122,7 @@ extension ALCOAGroup2Tests {
         let chain = try #require(await f.state.auditChain)
         let repo = CaseAIRecordRepository(database: f.db)
         let doc = UUID()
-        let rec = CaseAIRecord(kind: .fact, text: "Kestrel was paid", quote: "debit INR 50,000 to Kestrel", document: doc, origin: "picture")
+        let rec = CaseAIRecord(kind: .fact, text: "Kestrova was paid", quote: "debit INR 50,000 to Kestrova", document: doc, origin: "picture")
         try await repo.record(caseID: f.caseA, [rec])
         try await repo.decide(caseID: f.caseA, recordID: rec.id, .accept, reason: nil, approver: "Asha")
         let run = try await repo.openRun(caseID: f.caseA, .init(kind: .question, task: "q", provider: "anthropic", modelRequested: "m", requestedBy: "Asha",
@@ -140,14 +140,14 @@ extension ALCOAGroup2Tests {
         let kinds = Set(events.map(\.source))
         #expect(kinds.isSuperset(of: [.aiRecord, .aiRun, .aiDecision, .outbound, .sourceVersion, .recordRevision]), "\(kinds)")
         #expect(events.filter { $0.source == .aiRecord }.count == 2, "the record and its withdrawal")
-        #expect(!events.contains { $0.canonicalPayload.contains("case text") || $0.canonicalPayload.contains("Kestrel") }, "no content in a payload")
+        #expect(!events.contains { $0.canonicalPayload.contains("case text") || $0.canonicalPayload.contains("Kestrova") }, "no content in a payload")
         #expect(try await chain.seal() > 0)
         #expect(try await chain.verify().isIntact)
         // Editing a sealed AI record breaks the chain; putting it back restores it.
-        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrel was paid twice' WHERE id = ?;", [.uuid(rec.id)])
+        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrova was paid twice' WHERE id = ?;", [.uuid(rec.id)])
         let v = try await chain.verify()
         #expect(!v.isIntact, "\(v.statusLine)")
-        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrel was paid' WHERE id = ?;", [.uuid(rec.id)])
+        try await f.db.exec("UPDATE case_ai_records SET text = 'Kestrova was paid' WHERE id = ?;", [.uuid(rec.id)])
         #expect(try await chain.verify().isIntact)
         // An erasure register entry is an event too.
         _ = try await CaseEraser(database: f.db).erase(caseID: f.caseB, sourceVersionIDs: [], eraseExclusiveSources: false, reason: "test",
@@ -240,12 +240,12 @@ extension ALCOAGroup2Tests {
         let r = try await AgentSplitX2Tests.rig(AgentSplitX2Tests.docs(), served: { _ in Self.served }, requested: Self.asked) { send in
             send.purpose == "case.picture" ? AgentSplitX2Tests.pictureReply(send) : AgentSplitX2Tests.questionReply(send)
         }
-        let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
+        let a = try await r.service.answer(caseID: r.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
         #expect(a.body.contains("Answered by \(Self.served) (fallback; \(Self.asked) was asked for)"), "\(a.body)")
         let same = try await AgentSplitX2Tests.rig(AgentSplitX2Tests.docs(), served: { _ in Self.asked }, requested: Self.asked) { send in
             send.purpose == "case.picture" ? AgentSplitX2Tests.pictureReply(send) : AgentSplitX2Tests.questionReply(send)
         }
-        let b = try await same.service.answer(caseID: same.caseID, question: "Was Kestrel Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
+        let b = try await same.service.answer(caseID: same.caseID, question: "Was Kestrova Supplies paid twice for INV-104?", access: .testUnrestricted()).verified
         #expect(!b.body.contains("(fallback"))
     }
 

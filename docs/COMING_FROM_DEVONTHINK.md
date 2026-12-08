@@ -61,4 +61,4 @@ What does not come across:
 - It is not a document editor or a writing environment.
 - It does not sync between your devices.
 - It does not keep a group hierarchy.
-- It does not read PowerPoint 97–2003 or 7z/RAR contents yet; those files are kept but not read. Keynote text is read in part (with **More file types** on).
+- It reads ZIP, 7z and RAR (RAR4 and RAR5) archives member by member; a password-protected RAR5 member is named but not read. It does not read PowerPoint 97–2003 yet; those files are kept but not read. Keynote text is read in part (with **More file types** on).

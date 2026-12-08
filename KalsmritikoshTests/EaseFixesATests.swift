@@ -35,17 +35,17 @@ private enum EF {
 
     static let csv = """
     Date,Description,Reference,Debit,Credit
-    2026-03-06,"Transfer to Kestrel Supplies Pvt Ltd, a/c 8804",UTR KS-77120,"50,000",
-    2026-03-11,"Transfer to Kestrel Supplies Pvt Ltd, a/c 8804",UTR KS-77985,"50,000",
-    2026-03-19,"Refund from Kestrel Supplies Pvt Ltd, a/c 8804",UTR KS-78410,,"50,000"
+    2026-03-06,"Transfer to Kestrova Supplies Pvt Ltd, a/c 8804",UTR KS-77120,"50,000",
+    2026-03-11,"Transfer to Kestrova Supplies Pvt Ltd, a/c 8804",UTR KS-77985,"50,000",
+    2026-03-19,"Refund from Kestrova Supplies Pvt Ltd, a/c 8804",UTR KS-78410,,"50,000"
     """
     /// Row 1 good; row 2 both a debit and a credit; row 3 a closing balance line; row 4 dated outside March.
     static let badCSV = """
     Date,Description,Reference,Debit,Credit
-    2026-03-06,Transfer to Kestrel,UTR 1,"50,000",
+    2026-03-06,Transfer to Kestrova,UTR 1,"50,000",
     2026-03-08,Adjustment,UTR 2,100,100
     2026-03-31,Closing balance,,,"1,00,000"
-    2026-04-02,Transfer to Kestrel,UTR 3,"10,000",
+    2026-04-02,Transfer to Kestrova,UTR 3,"10,000",
     """
 }
 
@@ -58,7 +58,7 @@ struct EaseFixesATests {
     // Updated for AI-47/48 (owner 2026-11-23): verifies a retired rule path — run with the switches turned back on.
     @Test("Statement import happy path: a case document with the same bytes is found; account, statement and three rows are written; the figures follow", .ruleAnswering)
     func statementImportHappyPath() async throws {
-        let f = try await CaseFileTests.fixture(title: "Was Kestrel paid twice?")
+        let f = try await CaseFileTests.fixture(title: "Was Kestrova paid twice?")
         let seeded = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "statement-march.csv", text: EF.csv)
         try await LedgerGuards.stepAside(f.db)   // ALCOA ALC-07: this fixture edits a source version directly
         try await f.db.exec("UPDATE source_versions SET content_hash = ? WHERE id = ?;", [.text(EF.sha(EF.csv)), .uuid(seeded.version)])
@@ -73,7 +73,7 @@ struct EaseFixesATests {
         #expect(preview.rows[0].reading == "INR 50,000.00")
 
         var req = CaseMoneyStatementImport(accountID: nil, periodStart: "2026-03-01", periodEnd: "2026-03-31", currency: "inr", text: EF.csv, fileName: "statement-march.csv")
-        req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Western Coast Bank"
+        req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Wenmoor Coast Bank"
         req.fileSHA256 = EF.sha(EF.csv); req.sourceVersionID = match?.id
         let receipt = try await f.file.importStatement(caseID: f.caseID, req, actor: "Ada", at: EF.at)
         #expect(receipt.written && receipt.imported.count == 3 && receipt.refused.isEmpty && receipt.notRead == 0)
@@ -156,7 +156,7 @@ struct EaseFixesATests {
     func reclassifyWritesRevisionAndMovesTotals() async throws {
         let f = try await CaseFileTests.fixture()
         var input = CaseMoneyRecordInput(kind: .unclassified, amountText: "INR 50,000")
-        input.date = "2026-03-06"; input.payeeName = "Kestrel"
+        input.date = "2026-03-06"; input.payeeName = "Kestrova"
         let id = try await f.file.recordMoney(caseID: f.caseID, input, actor: "Ada", at: EF.at)
         var l = try await f.file.moneyLedger(caseID: f.caseID)
         #expect(l.unclassified.map(\.id) == [id])
@@ -271,7 +271,7 @@ struct EaseFixesATests {
             let discrepancy = try #require(key["discrepancy"] as? [String: Any])
             let witnessQuote = try #require(discrepancy["witness_quote"] as? String)
 
-            let f = try await CaseFileTests.fixture(title: "Was Kestrel Supplies paid twice for invoice INV-104?")
+            let f = try await CaseFileTests.fixture(title: "Was Kestrova Supplies paid twice for invoice INV-104?")
             var docs: [F.Document] = []
             var byName: [String: (version: UUID, object: UUID)] = [:]
             for name in SupplierINV104Fixture.documentNames {
@@ -282,12 +282,12 @@ struct EaseFixesATests {
             }
             let stmt = try #require(byName[SupplierINV104Fixture.bankStatement])
             let owner = try #require(byName["inv104-account-ownership-8804.md"])
-            let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Western Coast Bank", currency: "INR", sourceVersionID: owner.version, actor: "Priya Nair")
-            try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrel Supplies Pvt Ltd", relation: .holder, basis: .source,
-                                                   sourceVersionID: owner.version, quote: "Account holder: Kestrel Supplies Pvt Ltd", actor: "Priya Nair")
+            let a8804 = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR", sourceVersionID: owner.version, actor: "Priya Nair")
+            try await f.file.recordAccountRelation(caseID: f.caseID, accountID: a8804, holderName: "Kestrova Supplies Pvt Ltd", relation: .holder, basis: .source,
+                                                   sourceVersionID: owner.version, quote: "Account holder: Kestrova Supplies Pvt Ltd", actor: "Priya Nair")
             var req = CaseMoneyStatementImport(accountID: nil, periodStart: "2026-03-01", periodEnd: "2026-03-31", currency: "INR",
                                                text: try EF.text(SupplierINV104Fixture.bankStatement), fileName: SupplierINV104Fixture.bankStatement)
-            req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Western Coast Bank"; req.sourceVersionID = stmt.version
+            req.newAccountIdentifier = "3391"; req.newAccountInstitution = "Wenmoor Coast Bank"; req.sourceVersionID = stmt.version
             let receipt = try await f.file.importStatement(caseID: f.caseID, req, actor: "Priya Nair", at: EF.at)
             #expect(receipt.written && receipt.imported.count == 3)
 
@@ -301,7 +301,7 @@ struct EaseFixesATests {
             #expect(pair.valueA == "1 payment" && pair.valueB == "2 payments")
             #expect(pair.objectA == byName["inv104-witness-statement-meera-shah.md"]?.object && pair.objectB == stmt.object)
             #expect(pair.quoteB.contains("UTR KS-77120") && pair.quoteB.contains("UTR KS-77985") && !pair.quoteB.contains("KS-78410"))
-            #expect(pair.subject.contains("Kestrel"))
+            #expect(pair.subject.contains("Kestrova"))
             #expect(pair.description.contains("2026-03-06") && pair.description.contains("2026-03-11") && pair.description.contains("March"))
             let c = pair.contradiction()
             #expect(c.claimA == witnessQuote && c.evidenceA != nil && c.evidenceB != nil && c.evidenceA != c.evidenceB)
@@ -329,24 +329,24 @@ struct EaseFixesATests {
     @Test("Payment-count guards: the same count, a different currency, a negated count, a total that matches, an undated payment in a named month")
     func paymentCountGuards() {
         let v = UUID()
-        let stmt = F.Document(objectID: UUID(), sourceVersionID: v, text: "| 2026-03-06 | To Kestrel | R1 | INR 50,000 |\n| 2026-03-11 | To Kestrel | R2 | INR 50,000 |")
+        let stmt = F.Document(objectID: UUID(), sourceVersionID: v, text: "| 2026-03-06 | To Kestrova | R1 | INR 50,000 |\n| 2026-03-11 | To Kestrova | R2 | INR 50,000 |")
         func pay(_ day: String?, _ ref: String, _ cur: String = "INR") -> F.MoneyMovement {
-            F.MoneyMovement(kind: "payment", amount: 50_000, currency: cur, day: day, payee: ["Kestrel Supplies Pvt Ltd"],
+            F.MoneyMovement(kind: "payment", amount: 50_000, currency: cur, day: day, payee: ["Kestrova Supplies Pvt Ltd"],
                             sources: [.init(sourceVersionID: v, dateText: day, amountText: "INR 50,000", reference: ref, quote: nil)])
         }
         let two = [pay("2026-03-06", "R1"), pay("2026-03-11", "R2")]
         func found(_ sentence: String, _ m: [F.MoneyMovement] = two) -> [F.Finding] { F.moneyRecordFindings([EF.doc(sentence), stmt], movements: m) }
-        #expect(found("I approved two payments of INR 50,000 to Kestrel in March.").isEmpty)
-        #expect(found("I approved one payment of €50,000 to Kestrel in March.").isEmpty)
-        #expect(found("I did not approve one payment of INR 50,000 to Kestrel.").isEmpty)
-        #expect(found("We paid a total of INR 100,000 to Kestrel in March.").isEmpty)
-        #expect(found("We paid a total of INR 60,000 to Kestrel in March.").count == 1)
-        #expect(found("I approved one payment of INR 50,000 to Kestrel in March.", [pay(nil, "R1"), pay("2026-03-11", "R2")]).isEmpty)
-        #expect(found("I approved one payment of INR 50,000 to Kestrel in April.").isEmpty)
+        #expect(found("I approved two payments of INR 50,000 to Kestrova in March.").isEmpty)
+        #expect(found("I approved one payment of €50,000 to Kestrova in March.").isEmpty)
+        #expect(found("I did not approve one payment of INR 50,000 to Kestrova.").isEmpty)
+        #expect(found("We paid a total of INR 100,000 to Kestrova in March.").isEmpty)
+        #expect(found("We paid a total of INR 60,000 to Kestrova in March.").count == 1)
+        #expect(found("I approved one payment of INR 50,000 to Kestrova in March.", [pay(nil, "R1"), pay("2026-03-11", "R2")]).isEmpty)
+        #expect(found("I approved one payment of INR 50,000 to Kestrova in April.").isEmpty)
         #expect(found("I approved one payment of INR 50,000 to Northwind in March.").isEmpty)
-        #expect(found("I approved one payment of INR 50,000 to Kestrel in March.").count == 1)
+        #expect(found("I approved one payment of INR 50,000 to Kestrova in March.").count == 1)
         // The money records' own document saying it is not a pair with itself.
-        #expect(F.moneyRecordFindings([F.Document(objectID: stmt.objectID, sourceVersionID: v, text: "One payment of INR 50,000 to Kestrel was made in March.")], movements: two).isEmpty)
+        #expect(F.moneyRecordFindings([F.Document(objectID: stmt.objectID, sourceVersionID: v, text: "One payment of INR 50,000 to Kestrova was made in March.")], movements: two).isEmpty)
     }
 
     @Test("The case-check screen states what the rules compare and what they do not")

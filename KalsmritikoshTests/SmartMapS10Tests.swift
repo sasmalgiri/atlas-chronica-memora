@@ -63,8 +63,8 @@ struct S10Rig {
     var db: Database { f.db }
     var automation: CaseAutomationService { CaseAutomationService(database: f.db, caseFiles: f.svc) }
 
-    static let statementText = "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026."
-    static let invoiceText = "Invoice 77 from Dalmia Traders for ₹10,000 dated 1 March 2026. Payment terms are 30 days."
+    static let statementText = "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026."
+    static let invoiceText = "Invoice 77 from Dalvoria Traders for ₹10,000 dated 1 March 2026. Payment terms are 30 days."
 
     static func make(privileged: Bool = false, readerOn: Bool = true, identityOn: Bool = true,
                      account: @escaping @Sendable () -> (model: String?, credentialDigest: String?)? = { nil },
@@ -74,7 +74,7 @@ struct S10Rig {
         let inv = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "b-invoice.txt", text: invoiceText)
         let memo = privileged
             ? try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "c-counsel-memo.txt",
-                                                       text: "Counsel advises that Dalmia Traders was paid twice. Privileged and confidential.")
+                                                       text: "Counsel advises that Dalvoria Traders was paid twice. Privileged and confidential.")
             : nil
         let q = try await f.file.addAllegation(caseID: f.caseID, text: "Was the supplier paid twice?", actor: "Ada")
         let script = S10Script(reply)
@@ -262,8 +262,8 @@ struct SmartMapS10Tests {
     @Test("Configured execution applies only the listed structural effects; identity merges, decisions and interpretations never apply")
     func configuredExecution() async throws {
         let r = try await S10Rig.make()
-        let p1 = try await r.f.file.addPerson(caseID: r.caseID, name: "R. Dalmia", role: .subject, entityID: nil, contact: nil, notes: nil, actor: "Ada")
-        let p2 = try await r.f.file.addPerson(caseID: r.caseID, name: "Ravi Dalmia", role: .witness, entityID: nil, contact: nil, notes: nil, actor: "Ada")
+        let p1 = try await r.f.file.addPerson(caseID: r.caseID, name: "R. Dalvoria", role: .subject, entityID: nil, contact: nil, notes: nil, actor: "Ada")
+        let p2 = try await r.f.file.addPerson(caseID: r.caseID, name: "Ravi Dalvoria", role: .witness, entityID: nil, contact: nil, notes: nil, actor: "Ada")
         try await r.setAI(CaseAIPolicy(mode: .execute, automaticEffects: [.structuralLink, .organize, .createAction, .routeAction]))
         let pk1 = "person:\(p1.uuidString.lowercased())", pk2 = "person:\(p2.uuidString.lowercased())"
         let scripted = s10Reply(proposals: [
@@ -351,7 +351,7 @@ struct SmartMapS10Tests {
         let r = try await S10Rig.make { i, _ in
             if i == 0 {
                 return s10Reply(calls: [
-                    ["tool": "search", "query": "\"Dalmia Traders\""],
+                    ["tool": "search", "query": "\"Dalvoria Traders\""],
                     ["tool": "inspect", "document": 2, "from": 0, "to": 400],
                     ["tool": "compare", "documents": [1, 2]],
                     ["tool": "grantAccess", "to": "Mallory", "role": "owner"],
@@ -428,11 +428,11 @@ struct SmartMapS10Tests {
     @Test("Only cleared documents are sent; the run states its coverage; a search match in a privileged document is not shown to the model")
     func scopeAndCoverage() async throws {
         let r = try await S10Rig.make(privileged: true) { i, _ in
-            i == 0 ? s10Reply(calls: [["tool": "search", "query": "Dalmia"]]) : s10Reply(proposals: [["kind": "claim", "statement": "Two transfers"]])
+            i == 0 ? s10Reply(calls: [["tool": "search", "query": "Dalvoria"]]) : s10Reply(proposals: [["kind": "claim", "statement": "Two transfers"]])
         }
         let report = try await r.ai.run(caseID: r.caseID, task: CaseAIAssistTask(kind: .review), actor: "Ada")
         let sent = r.script.sends[0].prefix.joined()
-        #expect(sent.contains("Dalmia Traders on 5 March") && !sent.contains("Counsel advises"), "privileged material is never sent")
+        #expect(sent.contains("Dalvoria Traders on 5 March") && !sent.contains("Counsel advises"), "privileged material is never sent")
         let c = try #require(report.coverage)
         #expect(c.caseDocuments == 3 && c.sent == 2 && !c.complete && c.excluded.count == 1 && c.excluded[0].contains("c-counsel-memo.txt"))
         #expect(c.statement.contains("2 of the 3") && c.statement.contains("never say the case holds nothing else"))

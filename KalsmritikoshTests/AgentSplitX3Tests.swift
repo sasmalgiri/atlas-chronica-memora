@@ -16,9 +16,9 @@ import Testing
 @Suite("AI split X3 — archive agent, rule paths retired, AI understanding", .serialized)
 struct AgentSplitX3Tests {
 
-    static let bank = "Bank statement, March 2026. 05 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77120. 12 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77985."
-    static let refund = "Credit note. 19 Mar 2026: INR 50,000 refunded by Kestrel Supplies to the company."
-    static let privileged = "Privileged legal advice about Kestrel Supplies: counsel's view of the INR 50,000 payments."
+    static let bank = "Bank statement, March 2026. 05 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77120. 12 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77985."
+    static let refund = "Credit note. 19 Mar 2026: INR 50,000 refunded by Kestrova Supplies to the company."
+    static let privileged = "Privileged legal advice about Kestrova Supplies: counsel's view of the INR 50,000 payments."
 
     final class Sent: @unchecked Sendable {
         private let lock = NSLock()
@@ -63,9 +63,9 @@ struct AgentSplitX3Tests {
             ] as [[String: Any]]])
         }
         return json(["status": "answered", "answers_question": AgentSplitX2Tests.asked(prompt),
-                     "conclusion": "Kestrel Supplies kept INR 50,000 net: the debits less the refund.",
-                     "claims": [["text": "A debit of INR 50,000 went to Kestrel Supplies.", "quote": "debit INR 50,000 to Kestrel Supplies, ref KS-77120", "passage": 1],
-                                ["text": "INR 50,000 was refunded by Kestrel Supplies.", "quote": "INR 50,000 refunded by Kestrel Supplies", "passage": 2]],
+                     "conclusion": "Kestrova Supplies kept INR 50,000 net: the debits less the refund.",
+                     "claims": [["text": "A debit of INR 50,000 went to Kestrova Supplies.", "quote": "debit INR 50,000 to Kestrova Supplies, ref KS-77120", "passage": 1],
+                                ["text": "INR 50,000 was refunded by Kestrova Supplies.", "quote": "INR 50,000 refunded by Kestrova Supplies", "passage": 2]],
                      "answer": "Paid twice, one refunded."] as [String: Any])
     }
 
@@ -74,7 +74,7 @@ struct AgentSplitX3Tests {
     @Test func archiveAskRunsTheAgentLoop() async throws {
         let sent = Sent()
         let (agent, _) = Self.agent(sent, reply: Self.reader)
-        guard case .read(let a, let documents, let steps) = await agent.answer(question: "How much did Kestrel Supplies keep?") else {
+        guard case .read(let a, let documents, let steps) = await agent.answer(question: "How much did Kestrova Supplies keep?") else {
             Issue.record("the archive reading did not answer"); return
         }
         #expect(steps == 2)
@@ -92,10 +92,10 @@ struct AgentSplitX3Tests {
     @Test func archiveReadingUnconfirmedIsNotShownAsFound() async {
         let sent = Sent()
         let (agent, _) = Self.agent(sent) { _ in
-            Self.json(["status": "answered", "claims": [["text": "Kestrel was paid INR 90,000.", "quote": "paid INR 90,000 to Kestrel", "passage": 1]],
+            Self.json(["status": "answered", "claims": [["text": "Kestrova was paid INR 90,000.", "quote": "paid INR 90,000 to Kestrova", "passage": 1]],
                        "answer": "INR 90,000"] as [String: Any])
         }
-        guard case .read(let a, _, _) = await agent.answer(question: "How much was Kestrel paid?") else { Issue.record("no reading"); return }
+        guard case .read(let a, _, _) = await agent.answer(question: "How much was Kestrova paid?") else { Issue.record("no reading"); return }
         #expect(a.body.hasPrefix(CaseReader.unconfirmedLead))
         #expect(!a.body.contains("of this case"))
     }
@@ -166,14 +166,14 @@ struct AgentSplitX3Tests {
     static func records(_ doc: UUID) -> [CaseAIRecord] {
         let tools = CaseAgentTools(documents: [CaseReader.Document(objectID: doc, fileName: "bank.txt", text: bank + " " + refund)], origin: "picture")
         let calls: [[String: Any]] = [
-            ["tool": "record_money", "kind": "payment", "amount": "INR 50,000", "from": "the company", "to": "Kestrel Supplies", "date": "05 Mar 2026",
-             "reference": "KS-77120", "quote": "05 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77120", "document": 1],
-            ["tool": "record_money", "kind": "payment", "amount": "INR 50,000", "to": "Kestrel Supplies", "date": "12 Mar 2026",
-             "quote": "12 Mar 2026: debit INR 50,000 to Kestrel Supplies, ref KS-77985", "document": 1],
-            ["tool": "record_money", "kind": "refund", "amount": "INR 50,000", "from": "Kestrel Supplies", "date": "19 Mar 2026",
-             "quote": "19 Mar 2026: INR 50,000 refunded by Kestrel Supplies", "document": 1],
-            ["tool": "record_entity", "name": "Kestrel Supplies", "type": "organisation", "role": "supplier paid", "role_kind": "other",
-             "also_written_as": ["Kestrel"], "quote": "debit INR 50,000 to Kestrel Supplies, ref KS-77120", "document": 1],
+            ["tool": "record_money", "kind": "payment", "amount": "INR 50,000", "from": "the company", "to": "Kestrova Supplies", "date": "05 Mar 2026",
+             "reference": "KS-77120", "quote": "05 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77120", "document": 1],
+            ["tool": "record_money", "kind": "payment", "amount": "INR 50,000", "to": "Kestrova Supplies", "date": "12 Mar 2026",
+             "quote": "12 Mar 2026: debit INR 50,000 to Kestrova Supplies, ref KS-77985", "document": 1],
+            ["tool": "record_money", "kind": "refund", "amount": "INR 50,000", "from": "Kestrova Supplies", "date": "19 Mar 2026",
+             "quote": "19 Mar 2026: INR 50,000 refunded by Kestrova Supplies", "document": 1],
+            ["tool": "record_entity", "name": "Kestrova Supplies", "type": "organisation", "role": "supplier paid", "role_kind": "other",
+             "also_written_as": ["Kestrova"], "quote": "debit INR 50,000 to Kestrova Supplies, ref KS-77120", "document": 1],
         ]
         return calls.compactMap { o -> CaseAIRecord? in
             let call = CaseAgent.Call(tool: o["tool"] as? String ?? "", fields: o.filter { $0.key != "tool" }.mapValues(CaseAgent.Value.init))
@@ -202,10 +202,10 @@ struct AgentSplitX3Tests {
         // A bad classification is rejected with its reason.
         let tools = CaseAgentTools(documents: [CaseReader.Document(objectID: doc, text: Self.bank)])
         let bad = CaseAgent.Call(tool: "record_money", fields: ["kind": .string("theft"), "amount": .string("INR 50,000"),
-                                                                 "quote": .string("debit INR 50,000 to Kestrel Supplies"), "document": .number(1)])
+                                                                 "quote": .string("debit INR 50,000 to Kestrova Supplies"), "document": .number(1)])
         if case .failure(let r) = tools.verify(bad) { #expect(r.reason.hasPrefix("kind must be")) } else { Issue.record("accepted a bad kind") }
         // The statement import's description words only hint; the column decides (the AI classifies the rest).
-        let row = CaseMoneyStatementRow(row: 1, date: "2026-03-19", dateText: "2026-03-19", description: "Refund from Kestrel", reference: nil, debit: nil, credit: "50000")
+        let row = CaseMoneyStatementRow(row: 1, date: "2026-03-19", dateText: "2026-03-19", description: "Refund from Kestrova", reference: nil, debit: nil, credit: "50000")
         let off = CaseMoneyStatementParser.proposedKind(row)
         #expect(off.kind == .receipt && off.basis.contains("hint"))
         RetiredPaths.TestOverride.$paths.withValue([.ruleUnderstanding: true]) {
@@ -217,25 +217,25 @@ struct AgentSplitX3Tests {
         let doc = UUID()
         let recs = Self.records(doc)
         let orgs = CaseAIUnderstanding.organisations(recs)
-        #expect(orgs.map(\.name) == ["Kestrel Supplies"])
+        #expect(orgs.map(\.name) == ["Kestrova Supplies"])
         #expect(orgs.first?.roles == ["supplier paid"])
         #expect(orgs.first?.roleKinds == ["other"])
-        #expect(orgs.first?.alsoWrittenAs == ["Kestrel"])
+        #expect(orgs.first?.alsoWrittenAs == ["Kestrova"])
         #expect(CaseAIUnderstanding.status(of: recs[0], in: recs) == .foundByAI)
         // A role kind outside the vocabulary is rejected.
         let tools = CaseAgentTools(documents: [CaseReader.Document(objectID: doc, text: Self.bank)])
-        let bad = CaseAgent.Call(tool: "record_entity", fields: ["name": .string("Kestrel Supplies"), "type": .string("organisation"), "role_kind": .string("villain"),
-                                                                  "quote": .string("debit INR 50,000 to Kestrel Supplies"), "document": .number(1)])
+        let bad = CaseAgent.Call(tool: "record_entity", fields: ["name": .string("Kestrova Supplies"), "type": .string("organisation"), "role_kind": .string("villain"),
+                                                                  "quote": .string("debit INR 50,000 to Kestrova Supplies"), "document": .number(1)])
         if case .failure(let r) = tools.verify(bad) { #expect(r.reason.hasPrefix("role_kind must be")) } else { Issue.record("accepted a bad role kind") }
     }
 
     @Test func mergeIsDecidedByTheAIOnTheAppsCandidates() {
         let doc = UUID()
         let recs = Self.records(doc)
-        #expect(CaseAIUnderstanding.mergeDecision("Kestrel Supplies", "Kestrel", records: recs) == .same)
-        #expect(CaseAIUnderstanding.mergeDecision("Kestrel Supplies", "Kestral Supplies", records: recs) == .undecided)
-        let other = CaseAIRecord(kind: .entity, text: "Kestral Supplies", entityType: "organisation", quote: "q", document: doc)
-        #expect(CaseAIUnderstanding.mergeDecision("Kestrel Supplies", "Kestral Supplies", records: recs + [other]) == .different)
+        #expect(CaseAIUnderstanding.mergeDecision("Kestrova Supplies", "Kestrova", records: recs) == .same)
+        #expect(CaseAIUnderstanding.mergeDecision("Kestrova Supplies", "Kestrava Supplies", records: recs) == .undecided)
+        let other = CaseAIRecord(kind: .entity, text: "Kestrava Supplies", entityType: "organisation", quote: "q", document: doc)
+        #expect(CaseAIUnderstanding.mergeDecision("Kestrova Supplies", "Kestrava Supplies", records: recs + [other]) == .different)
         #expect(!CaseAIUnderstanding.rulesDecide)
     }
 

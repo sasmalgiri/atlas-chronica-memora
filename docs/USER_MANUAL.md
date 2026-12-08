@@ -57,7 +57,7 @@ Screen: **Everything else**.
 Every file ends in one recorded state: read, kept but not read, or failed with a reason. Nothing is silently skipped and nothing is invented for an unreadable file.
 
 1. Open Evidence ▸ Sources. The indicator reads “Ready” when the folder is fully processed; a line “could not be read — see Needs attention” counts the failures.
-2. Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT, RAR and 7z are kept but not read; DOC, XLS, MSG and PST are read), a scan with too little text for OCR, or a recording that could not be transcribed.
+2. Open Needs attention for the file’s reason: corrupt or password-protected file, an unsupported format (PPT is kept but not read; DOC, XLS, MSG, PST, RAR and 7z are read), a password-protected archive member (named as not read), a scan with too little text for OCR, or a recording that could not be transcribed.
 3. Scans: OCR quality follows scan quality. Tools ▸ Documents ▸ Improved text recognition lists weak scans and can save a searchable copy.
 4. Recordings: with “Transcribe audio & video” on (Settings ▸ Modules, the default) recordings are transcribed on your Mac while importing (Apple Speech, in the first language this Mac is set to use that it can transcribe on the Mac, otherwise English). With it off, recordings are catalogued and kept, and can be transcribed on demand in Transcripts. Transcripts are evidence of what the speech model heard, not a certified transcript.
 5. Fix the file (open it in its own app and re-save, remove the password, re-scan) and press “Read all folders”, or leave it: a failed file stays listed as failed so the gap is visible in the case.
@@ -1008,7 +1008,7 @@ Funds tracing, net worth, duplicate and refund analysis — the schedule behind 
 18. Run “Close the engagement”: Close or reopen the engagement by an explicit human decision.
 19. Review each result (“Open result”, decide the rows, “Save review”), choose what the report carries (“Include in report”), then export it from the case file (“Case file report…”) and reopen the file.
 
-A working day: open the engagement, import the new statements, search for a counterparty or amount (“Payments to Kestrel over 10,000”), ask “Was invoice INV-2041 paid twice?”, trace the money and record each finding with its schedule, then export the engagement report.
+A working day: open the engagement, import the new statements, search for a counterparty or amount (“Payments to Kestrova over 10,000”), ask “Was invoice INV-2041 paid twice?”, trace the money and record each finding with its schedule, then export the engagement report.
 
 Professional limits: A matching amount is a candidate, not a finding; the app never labels a transaction fraudulent. Amounts are not converted between currencies; balances follow only the rows you include.
 
@@ -1233,7 +1233,7 @@ Screen: **History**.
 
 ### Sources — what the library knows
 
-Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP archives are opened and read file by file within safety limits; RAR and 7z archives are kept but not opened. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked.
+Add folders and files here. Text extracts directly from PDF, Word, Excel/CSV, PowerPoint (PPTX), EPUB, email (EML, MBOX, Apple Mail, MSG, PST, NSF), HTML, Markdown, and text. ZIP, RAR and 7z archives are opened and read file by file within safety limits; a password-protected member is named, not read. Images and scans are read by OCR, so accuracy depends on the scan. With “Transcribe audio & video” on (the default), recordings are transcribed on-device while importing (Apple Speech, English). Reading is tuned for English: other languages are kept and keyword-searchable, but names, dates and facts in them may be missed. Every file is hashed, parsed into cited evidence, and indexed; duplicates are detected. Anything unreadable is recorded honestly — never faked.
 
 Screen: **Sources**.
 

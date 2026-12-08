@@ -35,7 +35,7 @@ struct CaseCheckShortlistTests {
     @Test("Two similar payments to different people are two checks")
     func differentTargetsNeverMerge() {
         let cands = [
-            CaseCheckCandidate(id: "a", title: "Trace INR 50,000", observation: "Bank record of INR 50,000 on 5 March", target: "Kestrel Supplies", origin: .method),
+            CaseCheckCandidate(id: "a", title: "Trace INR 50,000", observation: "Bank record of INR 50,000 on 5 March", target: "Kestrova Supplies", origin: .method),
             CaseCheckCandidate(id: "b", title: "Trace INR 50,000", observation: "Bank record of INR 50,000 on 5 March", target: "Northwind Ltd", origin: .method),
         ]
         #expect(CaseCheckShortlist.rank(cands, now: now).count == 2)

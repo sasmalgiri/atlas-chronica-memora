@@ -65,7 +65,7 @@ private struct S15Rig {
     static func make(title: String = "Supplier payments") async throws -> S15Rig {
         let f = try await CaseFileTests.fixture(title: title)
         let doc = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "bank-statement.txt",
-                                                            text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
+                                                            text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer of ₹10,000 followed on 9 March 2026.")
         let q = try await f.file.addAllegation(caseID: f.caseID, text: "Was the supplier paid twice?", actor: "Ada")
         let t = try await f.svc.createTypedAction(caseID: f.caseID,
                                                   CaseFileService.ChildAction(title: "Reconcile the two transfers", purpose: "Find out whether the second transfer is separate",
@@ -375,7 +375,7 @@ struct SmartMapS15Tests {
         let c = f.caseID
         let person = try await f.file.addPerson(caseID: c, name: "Meera Shah", role: .witness, entityID: nil, contact: nil, notes: nil, actor: "Ada")
         let q = try await f.file.addAllegation(caseID: c, text: "Was the supplier paid twice?", actor: "Ada")
-        let acct = try await f.file.addMoneyAccount(caseID: c, identifier: "3391", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
+        let acct = try await f.file.addMoneyAccount(caseID: c, identifier: "3391", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
         var i = CaseMoneyRecordInput(kind: .payment, amountText: "INR 10,000"); i.date = "2026-03-05"; i.payerAccountID = acct
         let rec = try await f.file.recordMoney(caseID: c, i, actor: "Ada")
         let pn = CaseMapNodeID(caseID: c, kind: .person, id: person), qn = CaseMapNodeID(caseID: c, kind: .allegation, id: q)
@@ -572,8 +572,8 @@ struct SmartMapS15ParityTests {
     func moneyParity() async throws {
         let f = try await CaseFileTests.fixture(title: "Paid twice?")
         _ = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: f.caseID, name: "statement.txt", text: "Two transfers of INR 50,000.")
-        let a = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "3391", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
-        let b = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Western Coast Bank", currency: "INR", actor: "Ada")
+        let a = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "3391", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
+        let b = try await f.file.addMoneyAccount(caseID: f.caseID, identifier: "8804", institution: "Wenmoor Coast Bank", currency: "INR", actor: "Ada")
         for (day, ref) in [("2026-03-06", "KS-1"), ("2026-03-09", "KS-2")] {
             var i = CaseMoneyRecordInput(kind: .payment, amountText: "INR 50,000"); i.date = day; i.reference = ref; i.payerAccountID = a; i.payeeAccountID = b
             _ = try await f.file.recordMoney(caseID: f.caseID, i, actor: "Ada")

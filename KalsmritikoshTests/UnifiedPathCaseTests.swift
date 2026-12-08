@@ -243,7 +243,7 @@ struct UnifiedPathCaseTests {
         await state.boot(databaseURL: temp.appendingPathComponent("ledger.sqlite"))
         let ingest = try #require(state.ingest), db = try #require(state.database)
         let file = temp.appendingPathComponent("statement.txt")
-        let text = "Statement of Asha Rao, 3 March 2026.\nAsha Rao said she approved invoice INV-2041 for Dalmia Traders on 3 March 2026."
+        let text = "Statement of Asha Rao, 3 March 2026.\nAsha Rao said she approved invoice INV-2041 for Dalvoria Traders on 3 March 2026."
         try Data(text.utf8).write(to: file)
         let r = try await ingest.ingest(fileAt: file)
         let id = r.object.id

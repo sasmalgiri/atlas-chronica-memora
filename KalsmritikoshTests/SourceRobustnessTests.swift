@@ -313,7 +313,7 @@ struct SourceRobustnessTests {
     func conversionKeepsOriginal() async throws {
         let r = try await Self.rig(ocrLines: ["Invoice 2290 total 4,500"])
         let url = r.dir.appendingPathComponent("invoice.pdf")
-        try Self.pdf(pages: ["Invoice 2290. Total 4,500 payable to Dalmia Traders."]).write(to: url)
+        try Self.pdf(pages: ["Invoice 2290. Total 4,500 payable to Dalvoria Traders."]).write(to: url)
         let original = try #require(try await r.c.ingest(fileAt: url).sourceVersionID)
         let store = EvidenceStore(database: r.db)
         let blocksBefore = try await store.blocks(forVersion: original)
@@ -333,7 +333,7 @@ struct SourceRobustnessTests {
         #expect(try Self.sha(url) == hashBefore)
         let blocksAfter = try await store.blocks(forVersion: original)
         #expect(blocksAfter.map(\.id) == blocksBefore.map(\.id) && blocksAfter.map(\.rawText) == blocksBefore.map(\.rawText))
-        #expect(blocksAfter.contains { $0.rawText.contains("Dalmia Traders") && $0.extractionMethod == .native })
+        #expect(blocksAfter.contains { $0.rawText.contains("Dalvoria Traders") && $0.extractionMethod == .native })
         #expect(try await r.db.query("SELECT sd.metadata FROM source_versions sv JOIN source_documents sd ON sd.id = sv.document_id WHERE sv.id = ?;",
                                      [.uuid(original)]).first?.string(0) == metaBefore)
         // The derived image: linked both ways with its method, read by recognition and marked uncertain.

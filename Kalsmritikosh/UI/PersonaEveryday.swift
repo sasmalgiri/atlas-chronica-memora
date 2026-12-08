@@ -15,7 +15,7 @@ import SwiftUI
 /// One example search in the person's words, with the case-search text that runs it and the plain words the library
 /// search (which reads words, not fields) uses for it.
 nonisolated struct PersonaSearchExample: Hashable, Sendable {
-    /// What the person would say ("Payments to Kestrel over 10,000").
+    /// What the person would say ("Payments to Kestrova over 10,000").
     let say: String
     /// The case search that finds it (each one parses: PersonaWalkEverydayTests).
     let caseQuery: String
@@ -52,7 +52,7 @@ nonisolated enum PersonaEveryday {
                     .init(say: "“Without prejudice” correspondence", caseQuery: "\"without prejudice\"", words: "\"without prejudice\""),
                     .init(say: "Letters about termination before 1 June 2024", caseQuery: "termination stated-before:2024-06-01", words: "termination")]
         case .forensicAccountant:
-            return [.init(say: "Payments to Kestrel over 10,000", caseQuery: "Kestrel amount:>=10000", words: "Kestrel payment"),
+            return [.init(say: "Payments to Kestrova over 10,000", caseQuery: "Kestrova amount:>=10000", words: "Kestrova payment"),
                     .init(say: "Invoice INV-2041 wherever it appears", caseQuery: "exact:INV-2041", words: "\"INV-2041\""),
                     .init(say: "Refunds and reversals", caseQuery: "refund OR reversal", words: "refund reversal")]
         case .journalist, .contentCreator:
@@ -103,7 +103,7 @@ nonisolated enum PersonaEveryday {
         switch p {
         case .investigator: return ["Who approved the change to the delivery date?", "What did each witness say about the 9 March meeting?", "Which documents mention the missing invoice?"]
         case .lawyer: return ["When was the notice of termination served, and by whom?", "Where do the witness statements disagree on dates?", "What did each party say about the delivery terms?"]
-        case .forensicAccountant: return ["Was invoice INV-2041 paid twice?", "Which transfers went to accounts not on the supplier list?", "How much was paid to Kestrel in all, and when?"]
+        case .forensicAccountant: return ["Was invoice INV-2041 paid twice?", "Which transfers went to accounts not on the supplier list?", "How much was paid to Kestrova in all, and when?"]
         case .journalist, .contentCreator: return ["Who first made the claim that the contract was cancelled?", "Do two independent sources confirm the meeting?", "What did the company say when asked for comment?"]
         case .researcher: return ["What sample size does each study report?", "Which sources date the treaty to 1857?", "Where do the papers disagree on the effect?"]
         case .siu: return ["What does the claimant say happened on the date of loss?", "Did the claimant mention any earlier claims?", "Where does the repair estimate differ from the statement?"]

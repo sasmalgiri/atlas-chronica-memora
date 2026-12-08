@@ -24,7 +24,7 @@ struct ALCOAGroup1Tests {
         let repo = CaseAIRecordRepository(database: f.db)
         let doc = UUID()
         func fact() -> CaseAIRecord {
-            CaseAIRecord(kind: .fact, text: "Kestrel was paid INR 50,000", quote: "debit INR 50,000 to Kestrel", document: doc,
+            CaseAIRecord(kind: .fact, text: "Kestrova was paid INR 50,000", quote: "debit INR 50,000 to Kestrova", document: doc,
                          origin: "picture", documentFingerprint: "fp1")
         }
         #expect(try await repo.record(caseID: f.caseA, [fact()]) == 1)
@@ -316,7 +316,7 @@ struct ALCOAGroup1Tests {
         #expect(C.valueMissing(claim: "The match is one hundred percent.", quote: "a one hundred percent match", passage: "") == nil)
         #expect(C.valueMissing(claim: "The match is 100 per cent.", quote: "a one hundred percent match", passage: "") == nil)
         #expect(!C.values(in: "(two INR 50,000 debits)", role: .claim).numbers.contains(2))
-        #expect(C.valueMissing(claim: "Kestrel received two INR 50,000 debits", quote: "debit INR 50,000 to Kestrel", passage: "") == nil)
+        #expect(C.valueMissing(claim: "Kestrova received two INR 50,000 debits", quote: "debit INR 50,000 to Kestrova", passage: "") == nil)
         #expect(C.values(in: "five dollars", role: .claim).numbers == [5], "a currency unit with no amount after it still counts")
     }
 

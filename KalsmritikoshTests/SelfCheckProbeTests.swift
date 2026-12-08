@@ -60,7 +60,7 @@ struct SelfCheckProbeTests {
 
         // A second document, added during the session, naming people the cache has not seen.
         let second = docs.appendingPathComponent("statement-2.txt")
-        try Data("Statement of Vikram Shah, 9 March 2026.\nVikram Shah said Dev Malhotra of Dalmia Traders received the second payment on 9 March 2026.".utf8).write(to: second)
+        try Data("Statement of Vikram Shah, 9 March 2026.\nVikram Shah said Dev Malhotra of Dalvoria Traders received the second payment on 9 March 2026.".utf8).write(to: second)
         _ = try await ingest.ingest(fileAt: second)
         let ledger = try await ledgerCounts()
         #expect(ledger.entities > before, "the ledger now holds the new names (\(ledger.entities) vs \(before))")

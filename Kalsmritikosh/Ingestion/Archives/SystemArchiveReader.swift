@@ -111,6 +111,32 @@ nonisolated enum SystemArchiveError: Error, Sendable, Equatable {
     case encrypted(String)
     case exceededCap
     case unwritable
+
+    /// Housekeeping 2026-12-08 (owner audit: whatever cannot be read is reported with a plain reason). The library's
+    /// message mentions encryption / a passphrase.
+    var isPasswordProblem: Bool {
+        switch self {
+        case .encrypted: return true
+        case .openFailed(let m), .headerFailed(let m), .readFailed(let m):
+            let lower = m.lowercased()
+            return lower.contains("encrypt") || lower.contains("passphrase") || lower.contains("password")
+        default: return false
+        }
+    }
+
+    /// What a person is told when an archive (or a member) could not be read.
+    var plainReason: String {
+        if isPasswordProblem { return RAR5HeaderScanner.protectedReason }
+        switch self {
+        case .libraryUnavailable: return "the Mac's archive reader is not available, not read"
+        case .openFailed(let m): return "the archive could not be opened (\(m)), not read"
+        case .headerFailed(let m): return "the archive is damaged or uses a feature this reader does not support (\(m)), not read"
+        case .readFailed(let m): return "this file's data could not be decoded (\(m)), not read"
+        case .encrypted: return RAR5HeaderScanner.protectedReason
+        case .exceededCap: return "larger than the size limit, not read"
+        case .unwritable: return "the temporary copy could not be written, not read"
+        }
+    }
 }
 
 nonisolated struct SystemArchiveMember: Sendable {

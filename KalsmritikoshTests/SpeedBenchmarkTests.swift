@@ -167,7 +167,7 @@ struct SpeedBenchmarkTests {
         "How much was paid for the site renovation?",
         "Who is Fatima Khan?",
         "What was the loan repayment amount to Redwood Capital?",
-        "When did Kestrel Construction receive payment?",
+        "When did Kestrova Construction receive payment?",
         "Who asked whether the consulting retainer was paid twice?",
         "What did Orchid Pharma pay for the equipment purchase?",
         "Summarise the dealings between Summit Advisory and Pioneer Freight.",

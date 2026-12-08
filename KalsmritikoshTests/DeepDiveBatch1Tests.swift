@@ -324,13 +324,13 @@ struct DeepDiveBatch1Tests {
         z.addFile(path: "[Content_Types].xml", text: #"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>"#)
         z.addFile(path: "word/document.xml", text: """
             <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>\
-            <w:p><w:r><w:t>Transfer to Dalmia Traders</w:t></w:r></w:p></w:body></w:document>
+            <w:p><w:r><w:t>Transfer to Dalvoria Traders</w:t></w:r></w:p></w:body></w:document>
             """)
         let docx = z.build()
         let parsedDocx = try await Task.detached {
             try await DocxStructuralParser().parse(data: docx, filename: "x.docx", type: .docx, logicalSourceID: UUID(), sourceVersionID: UUID())
         }.value
-        #expect(parsedDocx.blocks.contains { $0.normalizedText.contains("Dalmia Traders") })
+        #expect(parsedDocx.blocks.contains { $0.normalizedText.contains("Dalvoria Traders") })
     }
 
     // MARK: 8 — a failed boot can be retried and leaves one ledger open

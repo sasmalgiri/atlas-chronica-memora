@@ -382,7 +382,11 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
         defer { try? FileManager.default.removeItem(at: root) }
 
         // Pass 1 (synchronous; the libarchive handle never crosses a suspension point).
-        let pass = systemArchivePass(containerVersionID: containerVersionID, byteURL: byteURL, root: root, context: context)
+        let pass = systemArchivePass(containerVersionID: containerVersionID, containerType: containerType,
+                                     byteURL: byteURL, root: root, context: context)
+        // Housekeeping 2026-12-08: an archive whose list of files is password-protected is BLOCKED (named as such),
+        // not "failed".
+        if pass.blocked, pass.pending?.isEmpty ?? true { await record(.blocked, []); return }
         guard let pending = pass.pending else { await record(.failed, []); return }
         var sawProblem = pass.sawProblem
         var members: [ContainerMember] = []
@@ -452,19 +456,33 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
         await record(sawProblem ? .partial : .complete, members)
     }
 
-    /// The synchronous libarchive walk. `pending == nil` means the archive could not be opened at all.
-    private func systemArchivePass(containerVersionID: UUID, byteURL: URL, root: URL,
-                                   context: ContainerTraversalContext) -> (pending: [SystemArchivePending]?, sawProblem: Bool) {
-        let reader: SystemArchiveReader
-        // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. Later volumes only for the root archive (a nested
+    /// The synchronous libarchive walk. `pending == nil` means the archive could not be opened at all; `blocked` means
+    /// its list of files is password-protected (nothing in it can be listed or read).
+    private func systemArchivePass(containerVersionID: UUID, containerType: SourceType, byteURL: URL, root: URL,
+                                   context: ContainerTraversalContext) -> (pending: [SystemArchivePending]?, sawProblem: Bool, blocked: Bool) {
+        // Unified path IN-24 (owner 2026-11-22, round 2). Later volumes only for the root archive (a nested
         // member's siblings are not its volumes). Encrypted members are opened through the password-unlock flow instead.
-        do { reader = try SystemArchiveReader(url: byteURL, volumes: context.currentDepth == 0 ? nil : []) } catch {
+        let later = context.currentDepth == 0 ? (SystemArchiveReader.originalLocation.map(SystemArchiveReader.laterVolumes(of:)) ?? []) : []
+        // Housekeeping 2026-12-08 (owner audit: RAR coverage). A RAR5's headers are read first (RAR5HeaderScanner): the
+        // system library neither flags RAR5 password-protected members nor reads past one, so they are named here and
+        // never handed to it; and every member the headers declare is accounted for below, read or not.
+        let rar5 = containerType == .rar ? RAR5HeaderScanner.scan(volumes: [byteURL] + later) : nil
+        if let rar5, rar5.headersEncrypted {
+            KalsmritikoshLog.ingestion.info("ContainerProcessingCoordinator: RAR5 list of files is password-protected — not read")
+            return ([], true, true)
+        }
+        let protectedPaths = rar5?.encryptedPaths ?? []
+        let reader: SystemArchiveReader
+        do { reader = try SystemArchiveReader(url: byteURL, volumes: later) } catch {
             KalsmritikoshLog.ingestion.error("ContainerProcessingCoordinator: archive not opened — \(String(describing: error), privacy: .public)")
-            return (nil, true)
+            let passwordProblem = (error as? SystemArchiveError)?.isPasswordProblem ?? false
+            return (nil, true, passwordProblem)
         }
         let archiveBytes = max(Int64(1), (try? FileManager.default.attributesOfItem(atPath: byteURL.path)[.size] as? Int64) ?? 1)
         var out: [SystemArchivePending] = []
         var sawProblem = false
+        var stopReason: String?
+        var seenPaths = Set<String>()
         var expandedTotal: Int64 = 0
         var lastCompressed = reader.compressedBytesRead ?? 0
         while true {
@@ -472,9 +490,11 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
             do { header = try reader.next() } catch {
                 // A damaged header ends the walk; everything read so far stays, the manifest is partial.
                 KalsmritikoshLog.ingestion.error("ContainerProcessingCoordinator: archive header failed — \(String(describing: error), privacy: .public)")
+                stopReason = (error as? SystemArchiveError)?.plainReason ?? "the archive reader stopped, not read"
                 sawProblem = true; break
             }
             guard let e = header else { break }
+            seenPaths.insert(e.path)
             let declared = e.size ?? 0
             func member(_ normalized: String, _ disp: ContainerMemberDisposition, _ kind: ContainerEntryKind = .file,
                         size: Int64? = nil, compressed: Int64 = 0, detail: String? = nil) -> SystemArchivePending {
@@ -495,8 +515,8 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
             if e.ordinal >= policy.maxEntriesPerContainer {
                 sawProblem = true; out.append(member(normalized, .blockedEntryLimit, detail: "beyond per-container entry limit")); continue
             }
-            if e.isEncrypted {
-                sawProblem = true; out.append(member(normalized, .encrypted, detail: "encrypted member (no password is asked for)")); continue
+            if e.isEncrypted || protectedPaths.contains(e.path) {
+                sawProblem = true; out.append(member(normalized, .encrypted, detail: RAR5HeaderScanner.protectedReason)); continue
             }
             if declared > policy.maxSingleMemberBytes {
                 sawProblem = true; out.append(member(normalized, .blockedSizeLimit, detail: "size exceeds per-member cap")); continue
@@ -533,10 +553,12 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
                 out.append(member(normalized, ratioHit ? .blockedCompressionRatio : .blockedSizeLimit,
                                   detail: ratioHit ? "compression ratio exceeds cap" : "size exceeds per-member cap")); continue
             } catch SystemArchiveError.encrypted(let why) {
-                sawProblem = true; out.append(member(normalized, .encrypted, detail: why)); continue
+                KalsmritikoshLog.ingestion.info("ContainerProcessingCoordinator: archive member password-protected — \(why, privacy: .public)")
+                sawProblem = true; out.append(member(normalized, .encrypted, detail: RAR5HeaderScanner.protectedReason)); continue
             } catch {
                 KalsmritikoshLog.ingestion.error("ContainerProcessingCoordinator: archive member read failed — \(String(describing: error), privacy: .public)")
-                sawProblem = true; out.append(member(normalized, .failedExtraction, detail: "\(error)")); continue
+                let reason = (error as? SystemArchiveError)?.plainReason ?? "\(error)"
+                sawProblem = true; out.append(member(normalized, .failedExtraction, detail: reason)); continue
             }
             expandedTotal += written
             let compressedNow = reader.compressedBytesRead ?? lastCompressed
@@ -545,7 +567,32 @@ public nonisolated struct ContainerProcessingCoordinator: Sendable {
             let done = member(normalized, .admitted, size: written, compressed: compressed)
             out.append(SystemArchivePending(member: done.member, dest: dest))
         }
-        return (out, sawProblem)
+        // Housekeeping 2026-12-08: a RAR5 member the walk never reached (the reader stopped at a damaged or
+        // password-protected member before it) stays visible with its reason — never silently missing.
+        if let rar5 {
+            var ordinal = (out.map(\.member.ordinal).max() ?? -1) + 1
+            for entry in rar5.files where !seenPaths.contains(entry.path) {
+                seenPaths.insert(entry.path)
+                let normalized: String
+                var disposition: ContainerMemberDisposition = entry.isEncrypted ? .encrypted : .failedExtraction
+                var detail = entry.isEncrypted ? RAR5HeaderScanner.protectedReason
+                    : "not reached: the archive reader stopped before this file — \(stopReason ?? rar5.problem ?? "the archive ended early")"
+                switch ZIPContainerExtractor.classifyPath(entry.path) {
+                case .file(let n): normalized = n
+                case .directory: continue
+                case .unsafe(let why): normalized = entry.path; disposition = .blockedUnsafePath; detail = why
+                }
+                sawProblem = true
+                out.append(SystemArchivePending(member: ContainerMember(
+                    parentSourceVersionID: containerVersionID, ordinal: ordinal, memberPath: entry.path,
+                    normalizedMemberPath: normalized, entryKind: .file, compressedSize: entry.packedSize,
+                    uncompressedSize: entry.unpackedSize ?? 0,
+                    detectedType: SourceType.detect(from: URL(fileURLWithPath: normalized)),
+                    disposition: disposition, childSourceVersionID: nil, contentHash: nil, detail: detail), dest: nil))
+                ordinal += 1
+            }
+        }
+        return (out, sawProblem, false)
     }
 
     /// The container type to recurse into for an extracted member: a plain ZIP, a RAR or a 7z; nil otherwise.

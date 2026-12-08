@@ -215,7 +215,7 @@ struct SmartMapS18QATests {
             let f = try await CaseFileTests.fixture(title: "Supplier payments (\(mode.rawValue))")
             let c = f.caseID
             let st = try await CaseFileTestSources.seedPassage(f.db, cases: f.cases, caseID: c, name: "statement.txt",
-                                                               text: "Transfer to Dalmia Traders on 5 March 2026 for ₹10,000. A second transfer followed on 9 March 2026.")
+                                                               text: "Transfer to Dalvoria Traders on 5 March 2026 for ₹10,000. A second transfer followed on 9 March 2026.")
             let q = try await f.file.addAllegation(caseID: c, text: "Was the supplier paid twice?", actor: "Ada")
             let script = S18Script()
             let objects = KnowledgeObjectRepository(database: f.db)
