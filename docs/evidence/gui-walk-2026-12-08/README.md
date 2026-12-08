@@ -34,11 +34,20 @@ Pictures are cropped to the app window.
 
 Pinned by `PersonaWalkShellTests.guiWalkFixes`.
 
-## Seen, not changed yet
+## Later the same day (b57f2311 and after)
 
-- The case map's header row: its tool buttons are cut to "What…", "Hist…", "Read…", "Next…", "Retu…" at 1,100 pt, and it
-  still says "Search this case", "Case tools", "Case maps / Case sections".
-- The window cannot be made shorter than the screen's height by hand (847 pt here); it fits, but some content still
-  reports a large minimum height.
+7. The case map's nine header controls wrap onto a second line (were cut to "What…", "Hist…", "Next…").
+8. The sidebar's reading panel counts in everyday words (Opened, Passages, Searchable, Names, Dates, Links).
+9. The map's menus use the person's word: "Search this matter" / "Matter tools" (investigators keep "Search this case" /
+   "Case tools", the names Help quotes).
+10. Settings' self-check badge no longer says "passed" beside "13/16": it says "No blocking problem · 3 minor checks to
+    look at · 13 of 16 passed".
+11. Settings ▸ Online seen: Private / Online (your own key), with the plain line that Private sends nothing.
+
+The window can be resized by hand (846, 840, 800 and 600 pt all held once the chooser sheet was closed).
+
+## Still open
+
 - The four automated UI tests could not see the window: the test runner's Accessibility permission did not take effect
-  in this session. The same walk was done by hand above.
+  in this session. The walk above was done by hand instead.
+- The live accuracy run: the 4 December test key file is gone and the bench key is revoked (HTTP 401, nothing spent).

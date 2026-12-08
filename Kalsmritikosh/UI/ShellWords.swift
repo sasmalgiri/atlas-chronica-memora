@@ -57,6 +57,16 @@ public nonisolated struct ShellWords: Sendable, Equatable {
         caseWord == "case" ? "Auto-fill this case" : isOwnFile ? "Auto-fill my file" : "Auto-fill this \(caseWord)"
     }
 
+    /// The case map's search menu ("Search this case", "Search this matter", "Search my file") — GUI walk 2026-12-08.
+    public var searchMenuLabel: String {
+        caseWord == "case" ? "Search this case" : isOwnFile ? "Search my file" : "Search this \(caseWord)"
+    }
+
+    /// The case map's tools menu ("Case tools", "Matter tools", "My file's tools") — GUI walk 2026-12-08.
+    public var toolsMenuLabel: String {
+        caseWord == "case" ? "Case tools" : isOwnFile ? "My file's tools" : caseColumn + " tools"
+    }
+
     /// The list's first column ("Case", "Matter", "Research case", "My file").
     public var caseColumn: String { isOwnFile ? "My file" : caseWord.prefix(1).uppercased() + caseWord.dropFirst() }
 

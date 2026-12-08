@@ -245,7 +245,7 @@ struct CaseMapWorkspaceView: View {
                         .help("Finds items of this whole case on the map by their words, including collapsed groups. It does not look inside documents.")
                     Button(words.searchCaseLabel) { map.searchEvidenceRequested = true }
                         .help("Searches the text and recorded details of this case's documents, and says what it could not search.")
-                } label: { Label("Search this case", systemImage: "magnifyingglass") }
+                } label: { Label(words.searchMenuLabel, systemImage: "magnifyingglass") }
                     .fixedSize()
                     .help("Choose: find items on this map, or search the case's documents.")
                 Button { map.returnToOverview() } label: { Label("Return to overview", systemImage: "house") }
@@ -269,7 +269,7 @@ struct CaseMapWorkspaceView: View {
                             Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
                         }
                     }
-                } label: { Label("Case tools", systemImage: "wrench.and.screwdriver") }
+                } label: { Label(words.toolsMenuLabel, systemImage: "wrench.and.screwdriver") }
                     .fixedSize()
                     .caseMapControlHelp("Case tools")
                     .accessibilityIdentifier("case.map.tools")

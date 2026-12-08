@@ -275,9 +275,13 @@ public struct SettingsView: View {
                 HStack(spacing: 6) {
                     Image(systemName: ok ? "checkmark.seal.fill" : "exclamationmark.octagon.fill")
                         .foregroundStyle(ok ? .green : .red)
-                    Text(ok ? "Self-check passed" : "Self-check found issues")
+                    // GUI walk 2026-12-08: "Self-check passed 13/16" read as a contradiction — say that nothing blocking
+                    // failed and how many minor checks did not pass.
+                    let minor = r.checks.count - passed
+                    Text(!ok ? "Self-check found issues" : minor == 0 ? "Self-check passed" : "No blocking problem")
                         .font(.caption.weight(.semibold))
-                    Text("\(passed)/\(r.checks.count) checks · all formats")
+                    Text(minor == 0 || !ok ? "\(passed) of \(r.checks.count) checks · all formats"
+                                           : "\(minor) minor check\(minor == 1 ? "" : "s") to look at · \(passed) of \(r.checks.count) passed")
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                     if releaseReadinessRunning {
