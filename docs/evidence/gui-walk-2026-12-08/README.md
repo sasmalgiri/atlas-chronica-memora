@@ -58,6 +58,13 @@ Pictures in `automatic/`.
 Writing it found two more VoiceOver gaps, now fixed: the nine profession cards and Settings' group headers reached macOS
 accessibility with no name (VoiceOver read "button"); they now carry the profession / group name, a hint and an identifier.
 
+## Part 2 — first fifteen minutes, output routes, acceptance case (2026-12-09)
+
+`scripts/gui-walk-l1.sh` (AGENT walk): Read all folders → case from its question → Add documents → Ask about this case (cited
+answer) → case report PDF saved in 83 s; 15 file/clipboard/print routes; the acceptance case's steps. 42 passed, 4 failed (one
+defect: the Export timeline… receipt cannot be written in the sandbox), 2 stated AI-off limits. See `l1-and-routes/README.md`,
+`release/approvals/acceptance-case-ui.md` and `release/approvals/output-routes.md`.
+
 ## Still open
 
 - XCTest's own UI tests (KalsmritikoshUITests) still need macOS Automation Mode, which needs the owner's password once
