@@ -212,8 +212,14 @@ public enum SchemaMigrations {
     static func appliedVersionBySchema(_ database: Database, claimed: Int) async throws -> Int {
         let present = Set(try await database.query("SELECT name FROM sqlite_master WHERE type = 'table';", []).compactMap { $0.string(0)?.lowercased() })
         let everything = all.map(\.1).joined(separator: "\n")
-        for (version, _) in all where version <= claimed {
-            for table in createdTables(inMigration: version) where !present.contains(table.lowercased()) {
+        for (version, sql) in all where version <= claimed {
+            // A table of an idempotent migration from v119 on is recreated by `repairIdempotentMigrations`, which every
+            // pass to latest ends with — its absence does not mean the ledger stopped there. Replaying from before it would
+            // re-run every later rebuild against a schema that already holds the later triggers on the rebuilt tables
+            // (v157's audit_chain copy failed on v215's tombstone triggers, CI 2026-12-07).
+            let missing = createdTables(inMigration: version).filter { !present.contains($0.lowercased()) }
+            if missing.isEmpty || (version >= 119 && isIdempotent(sql)) { continue }
+            for table in missing {
                 let name = NSRegularExpression.escapedPattern(for: table)
                 let removed = everything.range(of: #"(?i)DROP\s+TABLE\s+(IF\s+EXISTS\s+)?"?"# + name + #"\b"#, options: .regularExpression) != nil
                     || everything.range(of: #"(?i)ALTER\s+TABLE\s+"?"# + name + #""?\s+RENAME\s+TO\b"#, options: .regularExpression) != nil
