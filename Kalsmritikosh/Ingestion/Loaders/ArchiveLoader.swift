@@ -60,33 +60,58 @@ public nonisolated struct ArchiveLoader: Ingestor {
 
     /// Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. Member list via the system libarchive.
     private func systemArchiveManifest(at url: URL, type: SourceType) -> KnowledgeObject? {
+        let label = type == .rar ? "RAR" : "7z"
+        let attrs = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
+        let size = (attrs[.size] as? Int64) ?? 0
+        func manifest(_ content: String, loader: String, files: Int, encrypted: Int) -> KnowledgeObject {
+            KnowledgeObject(
+                sourceFile: url,
+                sourceType: type,
+                content: content,
+                metadata: [
+                    "filename": AnyCodable(.string(url.lastPathComponent)),
+                    "binarySize": AnyCodable(.int(size)),
+                    "loader": AnyCodable(.string(loader)),
+                    "entryCount": AnyCodable(.int(Int64(files))),
+                    "encryptedCount": AnyCodable(.int(Int64(encrypted)))
+                ],
+                confidence: .medium
+            )
+        }
+        // Housekeeping 2026-12-08 (owner audit: RAR coverage). A RAR5's own headers say which members are
+        // password-protected (the system library does not) and whether the list of files itself is encrypted.
+        let rar5 = type == .rar ? RAR5HeaderScanner.scan(url: url) : nil
+        if let rar5, rar5.headersEncrypted {
+            return manifest("RAR archive — \(RAR5HeaderScanner.protectedReason) (even its list of files is encrypted).",
+                            loader: "rar5-header-scan", files: 0, encrypted: 0)
+        }
+        let protectedPaths = rar5?.encryptedPaths ?? []
         let members: [SystemArchiveMember]
         do { members = try SystemArchiveReader.listMembers(url: url, limit: Self.maxEntries) } catch {
             KalsmritikoshLog.ingestion.error("ArchiveLoader: archive not listed — \(String(describing: error), privacy: .public)")
-            return nil
+            let reason = (error as? SystemArchiveError)?.plainReason ?? "the archive could not be opened, not read"
+            // The RAR5 headers still name what is inside, so the list is kept with the reason.
+            if let rar5, !rar5.files.isEmpty {
+                let encrypted = rar5.files.filter(\.isEncrypted).count
+                let summary = rar5.files.prefix(80).map { e in
+                    "- \(e.path)" + (e.unpackedSize.map { " (\($0) bytes)" } ?? "")
+                        + (e.isEncrypted ? " [\(RAR5HeaderScanner.protectedReason)]" : "")
+                }.joined(separator: "\n")
+                return manifest("\(label) archive containing \(rar5.files.count) file(s) (from its headers); \(reason):\n\(summary)",
+                                loader: "rar5-header-scan", files: rar5.files.count, encrypted: encrypted)
+            }
+            return manifest("\(label) archive — \(reason).", loader: "system-libarchive-manifest", files: 0, encrypted: 0)
         }
         let files = members.filter { !$0.isDirectory }
-        let encrypted = files.filter(\.isEncrypted).count
+        func isProtected(_ m: SystemArchiveMember) -> Bool { m.isEncrypted || protectedPaths.contains(m.path) }
+        let encrypted = files.filter(isProtected).count
         let summary = files.prefix(80).map { m in
-            "- \(m.path)" + (m.size.map { " (\($0) bytes)" } ?? "") + (m.isEncrypted ? " [encrypted]" : "")
+            "- \(m.path)" + (m.size.map { " (\($0) bytes)" } ?? "")
+                + (isProtected(m) ? " [\(RAR5HeaderScanner.protectedReason)]" : "")
         }.joined(separator: "\n")
-        let attrs = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
-        let size = (attrs[.size] as? Int64) ?? 0
-        let label = type == .rar ? "RAR" : "7z"
-        return KnowledgeObject(
-            sourceFile: url,
-            sourceType: type,
-            content: "\(label) archive containing \(files.count) file(s)"
-                + (encrypted > 0 ? ", \(encrypted) encrypted" : "") + ":\n\(summary)",
-            metadata: [
-                "filename": AnyCodable(.string(url.lastPathComponent)),
-                "binarySize": AnyCodable(.int(size)),
-                "loader": AnyCodable(.string("system-libarchive-manifest")),
-                "entryCount": AnyCodable(.int(Int64(files.count))),
-                "encryptedCount": AnyCodable(.int(Int64(encrypted)))
-            ],
-            confidence: .medium
-        )
+        return manifest("\(label) archive containing \(files.count) file(s)"
+                            + (encrypted > 0 ? ", \(encrypted) \(RAR5HeaderScanner.protectedReason)" : "") + ":\n\(summary)",
+                        loader: "system-libarchive-manifest", files: files.count, encrypted: encrypted)
     }
 
     private func binaryStub(at url: URL, type: SourceType) -> KnowledgeObject {
