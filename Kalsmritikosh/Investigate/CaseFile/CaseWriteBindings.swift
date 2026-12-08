@@ -67,6 +67,25 @@ extension CaseFileService {
         }
     }
 
+    /// CHANGE-11 (audit 2026-12-08) — the map's "Record result…" through `contributeOrQueue`: when the case was closed while
+    /// the result was being written (by a teammate, or in another window), the result is not lost — it waits as late material
+    /// under Case tools ▸ Closing and reopening. Returns what to tell the person (nil: recorded and bound).
+    public func recordBoundResultOrQueue(caseID: UUID, taskID: UUID, kind: CaseResultKind, outcome: CaseResultOutcomeKind, summary: String,
+                                         inputs: [CaseExaminedInput], reportTitle: String?, projection: CaseMapProjection, actor: String,
+                                         at date: Date = Date()) async throws -> (outcome: CaseContributionOutcome, notice: String?) {
+        let problem = BindingNote()
+        let result = try await file.contributeOrQueue(caseID: caseID, kind: .result, sourceRef: "action:\(taskID.uuidString.lowercased())",
+                                                       description: "Result of an action: \(summary.prefix(200))", contributedBy: actor) {
+            let w = try await self.recordBoundResult(caseID: caseID, taskID: taskID, kind: kind, outcome: outcome, summary: summary, inputs: inputs,
+                                                     reportTitle: reportTitle, projection: projection, actor: actor, at: date)
+            problem.set(w.bindingProblem)
+        }
+        switch result {
+        case .applied: return (result, problem.value)
+        case .queued: return (result, "The case was closed before the result was saved. It was not lost: it waits under Case tools ▸ Closing and reopening.")
+        }
+    }
+
     /// An evidence request raised from a report point, bound to that point.
     @discardableResult
     public func requestEvidenceBound(caseID: UUID, fromPoint pointID: UUID, details: EvidenceRequestDetails, purpose: String,
@@ -83,4 +102,12 @@ extension CaseFileService {
             return CaseBoundWrite(value: id, bindingProblem: "The request is recorded, but it could not be tied to its point (\(error.localizedDescription)).")
         }
     }
+}
+
+/// The binding problem a queued-or-applied write reports back out of its closure.
+nonisolated private final class BindingNote: @unchecked Sendable {
+    private let lock = NSLock()
+    private var note: String?
+    func set(_ s: String?) { lock.lock(); note = s; lock.unlock() }
+    var value: String? { lock.lock(); defer { lock.unlock() }; return note }
 }

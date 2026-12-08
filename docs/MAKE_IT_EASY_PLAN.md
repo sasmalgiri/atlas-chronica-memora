@@ -77,8 +77,8 @@ suites that pin it.
 | Open | Speech and OCR are English-only by the owner's earlier decision (English-only v1) — owner to confirm or widen |
 | Next | P4 PST in parallel, P6 ZIP members extracted in parallel, P5 one hash per file in shard import; then A4–A12, Track B, Track C (automated UI check), Track D (release check-up) |
 | A4/A5 | done (c31d1a4b) — "People the AI found" with Add as… (roles in the AI's words, kept in notes); "Events the AI found" with Add to chronology |
-| A6 | covered by A4: who approved what is in the AI's roles for each person; a dedicated approver role would need a schema change, not made |
-| A7/A10/A12 | done (f82cba9d) — money and document dates in the report; report from the map; Link to allegation… in the viewer; help fixed. Page on citation chips not done: a chip is a document quoted on possibly several pages; opening it goes to the quoted place |
+| A6 | done (audit 2026-12-08, v228 `case_approvals`) — “Who approved it…” on each payment in Money and “Record who approved a decision…” (Money, People in the case): the approver as the document names them, their role and the date as written, and the exact words checked in a case document (the passage kept, so its page is cited); withdraw-only. The map shows it on the payment; the case report prints a “Who approved” table |
+| A7/A10/A12 | done (f82cba9d) — money and document dates in the report; report from the map; Link to allegation… in the viewer; help fixed. Page on citation chips: done (audit 2026-12-08) — a chip shows “p. 4” when the passage holding its quote records a page; “page not recorded” stays out of the chip |
 | LANG | done (c31d1a4b) — OCR English + the Mac's languages Vision supports (pinned); speech in the Mac's language when on-device, else English |
 | P4 | done (e354d4a1) — PST records in parallel groups |
 | P5/P6 | not done on purpose — inside custody code (one hash per file; ZIP extraction order), small gain, real risk |

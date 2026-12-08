@@ -30,6 +30,8 @@ struct CaseMapOriginsBlock: View {
     @State private var assumptions = ""
     @State private var decisions: [CaseInquiryDecision] = []
     @State private var decisionReason = ""
+    /// REASON-15 (audit 2026-12-08): the other explanations of the case this line can be merged into.
+    @State private var others: [CaseAlternativeExplanation] = []
 
     private var recordID: UUID? { UUID(uuidString: node.id.recordID) }
 
@@ -101,6 +103,15 @@ struct CaseMapOriginsBlock: View {
                 }
                 .disabled(closed || decisionReason.trimmingCharacters(in: .whitespaces).isEmpty)
             }
+            // REASON-15 (audit 2026-12-08): merge this line into another line of the case (reversible: Reopen undoes it).
+            Menu("Merge into…") {
+                ForEach(others) { o in
+                    Button(String(o.statement.prefix(80))) { Task { await decide(a, .merged, into: o.id) } }
+                }
+            }
+            .fixedSize()
+            .caseMapControlHelp("Merge into…")
+            .disabled(closed || others.isEmpty || decisionReason.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .controlSize(.small)
         if decisions.contains(where: { $0.hypothesisID == a.id }) {
@@ -122,10 +133,10 @@ struct CaseMapOriginsBlock: View {
         }
     }
 
-    private func decide(_ a: CaseAlternativeExplanation, _ k: CaseInquiryDecision.Kind) async {
+    private func decide(_ a: CaseAlternativeExplanation, _ k: CaseInquiryDecision.Kind, into target: UUID? = nil) async {
         guard let file = appState.caseFiles?.file else { return }
         do {
-            _ = try await file.decideInquiry(caseID: caseID, hypothesisID: a.id, decision: k, reason: decisionReason,
+            _ = try await file.decideInquiry(caseID: caseID, hypothesisID: a.id, decision: k, mergedInto: target, reason: decisionReason,
                                              basisFingerprint: fingerprint(a), actor: actor)
             decisionReason = ""
             decisions = try await file.inquiryDecisions(caseID: caseID)
@@ -142,7 +153,9 @@ struct CaseMapOriginsBlock: View {
             switch node.id.kind {
             case .allegation: origins = try await file.supportOrigins(caseID: caseID, allegationID: id)
             case .hypothesis:
-                alternative = try await file.alternatives(caseID: caseID).explanations.first { $0.id == id }
+                let all = try await file.alternatives(caseID: caseID).explanations
+                alternative = all.first { $0.id == id }
+                others = all.filter { $0.id != id }
                 decisions = try await file.inquiryDecisions(caseID: caseID)
                 if let line = try await file.inquiryLines(caseID: caseID).first(where: { $0.hypothesisID == id }) {
                     predictions = line.predictions; discriminator = line.discriminator; assumptions = line.assumptions

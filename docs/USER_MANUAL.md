@@ -861,6 +861,13 @@ Every case-map control added for the smart map, with its purpose and its consequ
 173. “Show in Finder” — Shows a file shared with a request in the Finder. Nothing is changed or recorded.
 174. “Submit files…” — Copies the files you choose into the shared folder as your answer to this request. They are announced only once every file is copied and checked; the receipt from the person asking appears here when their case has read the folder.
 175. “Finish the cut-off copy” — Finishes a submission whose copy stopped part-way (the folder went away or a file was not available). Files already copied intact are kept; the rest are copied, then the submission is announced once.
+176. “Open source” — Opens the document this money entry was recorded from, at the words it quotes. Nothing in the case changes; the version the entry cites opens, or its passage with the reason the file cannot.
+177. “Who approved it…” — Records who approved this payment, as the document names them, with the words that say so. The approval is shown on the payment, on the map and in the case report; the words are checked in the document first.
+178. “Record who approved a decision…” — Records who approved a key decision of the case, with the words that say so. The approval is listed here and in the case report; it is not a finding that the decision was proper.
+179. “Where it is said” — Chooses the document of the case that says who approved it. With no document the approval is kept as your own entry, and says so.
+180. “Record approval” — Records the approval with its approver, date as written and source. Nothing is recorded if the words are not found in the chosen document.
+181. “Withdraw…” — Withdraws a recorded approval, with your reason. It is kept, marked withdrawn, and leaves the money tool, the map and the report.
+182. “Merge into…” — Joins this line of inquiry into another line of the case, with your reason. It is kept, marked merged; “Reopen” undoes the merge.
 
 Screen: **Cases**.
 

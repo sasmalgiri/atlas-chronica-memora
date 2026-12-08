@@ -44,6 +44,30 @@ extension AppState {
         }
     }
 
+    /// Audit 2026-12-08 (A12) — the page a citation chip shows: the page of the passage holding the quote, as "p. 4"; nil
+    /// when the quote is not found or its passage has no recorded page (the chip then shows the name only).
+    public func citationChipPages(_ citations: [VerifiedAnswer.Citation]) async -> [UUID: String] {
+        guard let evidenceStore else { return [:] }
+        return await Self.citationChipPages(citations, store: evidenceStore)
+    }
+
+    nonisolated static func citationChipPages(_ citations: [VerifiedAnswer.Citation], store: EvidenceStore) async -> [UUID: String] {
+        var out: [UUID: String] = [:]
+        for c in citations where out[c.objectID] == nil {
+            let needle = c.snippet.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard needle.count >= 8 else { continue }
+            let probe = String(needle.prefix(120))
+            do {
+                let block = try await store.blocks(forObject: c.objectID)
+                    .first { $0.rawText.lowercased().contains(probe) || $0.normalizedText.lowercased().contains(probe) }
+                if let page = CitationChips.pageLabel(block?.locator) { out[c.objectID] = page }
+            } catch {
+                KalsmritikoshLog.ui.error("Citation chip: page not read: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return out
+    }
+
     /// Unified path AI-33 (owner 2026-11-22) — not tested yet. The live SourceLocationResolver
     /// every citation opening goes through: the quoted block's exact location, else the whole
     /// document (never nil).

@@ -311,3 +311,25 @@ extension ProofArgument: CaseBackedStudio {
         provenance = p
     }
 }
+
+// MARK: - REASON-13 (audit 2026-12-08) — Request evidence from the Reasoning Studio
+
+/// The Reasoning Studio's "Request evidence…": an evidence request of the analysis's case, through the same request service
+/// the map uses, naming the problem the analysis frames as its question. The app sends nothing; the request is recorded.
+public nonisolated enum StudioEvidenceRequest {
+    /// The request's details: what is asked for, with the analysis's problem statement as its question. nil when blank.
+    public static func details(asking: String, analysis rca: RootCauseAnalysis) -> EvidenceRequestDetails? {
+        let what = asking.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !what.isEmpty else { return nil }
+        let problem = rca.problemStatement.trimmingCharacters(in: .whitespacesAndNewlines)
+        return EvidenceRequestDetails(description: what, question: problem.isEmpty ? "Reasoning: \(rca.title)" : problem)
+    }
+
+    /// Record the request in the case. Throws when the text is blank or the case refuses it.
+    @discardableResult
+    public static func raise(_ service: InvestigationAnalysisService, caseID: UUID, asking: String, analysis rca: RootCauseAnalysis,
+                             actor: String, at date: Date = Date()) async throws -> EvidenceRequest {
+        guard let d = details(asking: asking, analysis: rca) else { throw CaseFileError.blank("What is asked for") }
+        return try await service.createEvidenceRequest(caseID: caseID, details: d, actor: actor, at: date)
+    }
+}

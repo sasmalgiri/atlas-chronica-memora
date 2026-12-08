@@ -456,6 +456,8 @@ public nonisolated enum CaseFileDocuments {
 
         // A7 (owner 2026-12-06): the case's money and the dates its documents state, in the report.
         if let money, !money.records.isEmpty { o += "\n" + CaseMoneyReport.markdown(money) + "\n" }
+        // A6 (owner audit 2026-12-08): who approved each payment or decision, with where it is said (and its page, when read).
+        if let money { o += CaseApprovals.reportSection(money, places: money.approvalPlaces) }
         if let named { o += documentDates(named, references: &refs) }
         if let named { o += namedInDocuments(named) }
         if !s.people.isEmpty {

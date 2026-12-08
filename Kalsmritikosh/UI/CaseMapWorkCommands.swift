@@ -249,9 +249,10 @@ struct CaseMapWorkCommands: View {
             CaseMapResultSheet(projection: projection) { kind, outcome, summary, inputs, reportTitle in
                 let p = projection, m = model.map
                 run { svc, caseID, actor in
-                    let w = try await svc.recordBoundResult(caseID: caseID, taskID: t, kind: kind, outcome: outcome, summary: summary, inputs: inputs,
-                                                            reportTitle: reportTitle, projection: p, actor: actor)
-                    if let problem = w.bindingProblem { await MainActor.run { m.notice = problem } }
+                    // CHANGE-11 (audit 2026-12-08): a case closed meanwhile queues the result as late material, never drops it.
+                    let w = try await svc.recordBoundResultOrQueue(caseID: caseID, taskID: t, kind: kind, outcome: outcome, summary: summary, inputs: inputs,
+                                                                   reportTitle: reportTitle, projection: p, actor: actor)
+                    if let notice = w.notice { await MainActor.run { m.notice = notice } }
                 }
             } close: { sheet = nil }
         case .reviseBrief(let t):

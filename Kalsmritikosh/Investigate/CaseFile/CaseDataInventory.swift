@@ -237,6 +237,9 @@ public nonisolated enum CaseDataInventory {
         // undone through the records' own withdraw). Both carry case_id: the generic pass of a case erasure deletes them.
         e("case_autofill_runs", "Derived and operational records", "CaseAutoFillRepository", .caseID, "Case ▸ Auto-fill this case: each run, what it added, and its undo"),
         e("case_autofill_items", "Historical/review references", "CaseAutoFillRepository", .caseID, "beside each auto-filled record: “Auto-filled · quote checked · not reviewed” until accepted"),
+        // v228 (owner audit 2026-12-08, A6) — who approved a payment or a decision, with its source. Carries case_id: the generic
+        // pass of a case erasure deletes it; a person erasure lists the approvals still naming the person.
+        e("case_approvals", "Financial objects", "CaseFileRepository (CaseApprovals)", .caseID, "Case tools ▸ Money: “Who approved it” on each payment and the decisions approved; in the case report"),
         e("case_ai_record_decisions", "Historical/review references", "CaseAIRecordRepository", .caseID, "Case tools ▸ Review AI findings: accept / reject / correct with approver and reason"),
         // Work and participants
         e("case_task_links", "Work and participants", "CaseFileRepository", .caseID, "task"),

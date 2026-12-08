@@ -509,6 +509,10 @@ struct CaseMoneyTool: View {
     /// Make it easy A2: the amounts found in the case documents, offered to bring in (nil = sheet closed).
     @State private var found: [CaseFoundAmount]?
     @State private var finding = false
+    /// A6 — the payment whose approver is being recorded.
+    @State private var approving: CaseApprovalDraft?
+    /// MONEY-13 — the entry's source being opened.
+    @State private var openingSource: CaseMoneySourceTarget?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -571,7 +575,32 @@ struct CaseMoneyTool: View {
                 if let message { notice = message; Task { await load() } }
             }
         }
+        .sheet(item: $approving) { d in
+            CaseApprovalSheet(caseID: caseID, actor: actor, draft: d, documents: documents) { message in
+                approving = nil
+                if let message { notice = message; Task { await load() } }
+            }
+        }
+        .sheet(item: $openingSource) { t in CaseMoneySourceSheet(target: t) { openingSource = nil } }
         .task { await load() }
+    }
+
+    /// MONEY-13 — open the entry's document (the cited version) at its words.
+    private func openSource(_ r: CaseMoneyRecord) {
+        guard let v = r.sourceVersionID else { return }
+        Task {
+            guard let file = appState.caseFiles?.file else { return }
+            do {
+                guard let object = try await file.moneySourceObjectID(caseID: caseID, sourceVersionID: v) else {
+                    notice = "This entry's document is no longer readable in the case; it cannot be opened."
+                    return
+                }
+                openingSource = CaseMoneySourceTarget(objectID: object, sourceVersionID: v, quote: r.quote, blockID: r.blockID)
+            } catch {
+                KalsmritikoshLog.ui.error("Money source not opened: \(error.localizedDescription, privacy: .public)")
+                notice = "The source could not be opened: \(error.localizedDescription)"
+            }
+        }
     }
 
     private var recordBlocked: String? {
@@ -627,12 +656,7 @@ struct CaseMoneyTool: View {
             ForEach(groups) { g in
                 DisclosureGroup {
                     ForEach(g.records, id: \.self) { id in
-                        if let r = l.record(id) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
-                                Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                        }
+                        if let r = l.record(id) { CaseMoneyEntryLine(record: r) { openSource($0) } }
                     }
                 } label: {
                     Text("\(g.amountText) — \(g.records.count) times, \(g.basis)" + (g.days.isEmpty ? "" : " (\(g.days.joined(separator: ", ")))"))
@@ -679,12 +703,8 @@ struct CaseMoneyTool: View {
                     .font(.callout.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
             } else {
                 DisclosureGroup {
-                    ForEach(entries) { r in
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
-                            Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                    }
+                    // MONEY-13 (audit 2026-12-08): each entry opens its source at the quoted words.
+                    ForEach(entries) { r in CaseMoneyEntryLine(record: r) { openSource($0) } }
                 } label: {
                     Text("\(f.figure.label): \(f.text) — \(entries.count) entr\(entries.count == 1 ? "y" : "ies")")
                         .font(.callout.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
@@ -707,16 +727,20 @@ struct CaseMoneyTool: View {
         Text("Records (\(current.count))").font(.headline)
         ForEach(current) { r in
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
-                    Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                }
-                Spacer()
+                CaseMoneyEntryLine(record: r) { openSource($0) }
+                Button("Who approved it…") { approving = CaseApprovalDraft(kind: .payment, record: r) }
+                    .controlSize(.small).caseMapControlHelp("Who approved it…")
                 Button("Change kind…") { reclassifying = r }.controlSize(.small).caseMapControlHelp("Change kind…")
+            }
+            ForEach(CaseApprovals.mapLines(l.approvals, record: r.id), id: \.self) { line in
+                Label(line, systemImage: "checkmark.seal").font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
         let replaced = l.amended.count
         if replaced > 0 { Text("\(replaced) record(s) replaced by a revision are kept and shown in the money report; they count in no figure.").font(.caption).foregroundStyle(.secondary) }
+        Divider()
+        // A6 (owner audit 2026-12-08): who approved each payment or decision, with its source.
+        CaseApprovalsBlock(caseID: caseID, actor: actor, ledger: l) { Task { await load() } }
         Divider()
         // QA-16 (2026-11-17): rates, account relationships and gaps (MONEY-08/09/11).
         CaseMoneyMoreBlock(caseID: caseID, actor: actor, ledger: l, documents: documents) { message in notice = message; Task { await load() } }
@@ -733,12 +757,7 @@ struct CaseMoneyTool: View {
             ForEach(flows) { f in
                 DisclosureGroup {
                     ForEach(f.records, id: \.self) { id in
-                        if let r = l.record(id) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(CaseMoneyTool.recordLine(r)).font(.caption).fixedSize(horizontal: false, vertical: true)
-                                Text(r.provenance).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                        }
+                        if let r = l.record(id) { CaseMoneyEntryLine(record: r) { openSource($0) } }
                     }
                 } label: {
                     Text(f.line).font(.callout.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
