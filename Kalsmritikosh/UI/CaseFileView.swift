@@ -563,6 +563,9 @@ public struct CaseFileView: View {
         self.onBack = onBack
     }
 
+    /// The words of this case's persona (the list's name, the stage, the case's own buttons).
+    private var caseWords: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
@@ -576,7 +579,7 @@ public struct CaseFileView: View {
                 if let s = model.snapshot {
                     Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
                         .help(s.caseHeader.title)
-                    StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage)
+                    StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
                 }
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
@@ -618,20 +621,22 @@ public struct CaseFileView: View {
                     .caseMapControlHelp("Add documents…")
                     .accessibilityIdentifier("case.addDocuments")
                 // Owner 2026-12-06: everything found in the case's documents goes where it belongs in one press.
-                Button { model.autoFill(appState) } label: { Label("Auto-fill this case", systemImage: "wand.and.stars") }
+                // Persona walk follow-up 2026-12-08 — the case's actions in the persona's word ("Auto-fill this matter",
+                // "Search the story's sources", "Ask about my file"); Help names the investigator's ones and says them so too.
+                Button { model.autoFill(appState) } label: { Label(caseWords.autoFillLabel, systemImage: "wand.and.stars") }
                     .buttonStyle(.borderless)
                     .fixedSize()
                     .disabled(model.busy)
                     .caseMapControlHelp("Auto-fill this case")
                     .accessibilityIdentifier("case.autoFill")
-                Button { searchingEvidence = true } label: { Label("Search case evidence", systemImage: "doc.text.magnifyingglass") }
+                Button { searchingEvidence = true } label: { Label(caseWords.searchCaseLabel, systemImage: "doc.text.magnifyingglass") }
                     .buttonStyle(.borderless)
                     .fixedSize()
                     .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
                     .accessibilityIdentifier("case.search.open")
                 // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
                 // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
-                Button { askingHere = true } label: { Label("Ask about this case", systemImage: "bubble.left.and.text.bubble.right") }
+                Button { askingHere = true } label: { Label(caseWords.askCaseLabel, systemImage: "bubble.left.and.text.bubble.right") }
                     .buttonStyle(.borderless)
                     .fixedSize()
                     .help("Asks a question about this case without leaving it: answers come only from this case's documents, each with its source.")
@@ -791,6 +796,24 @@ struct CaseSection<Content: View>: View {
     }
 }
 
+/// Persona walk follow-up 2026-12-08 — a part of the case that is daily work only for some professions: shown as it is when
+/// `open`, otherwise folded under `title` (one click away, nothing removed).
+struct FoldedUnless<Content: View>: View {
+    let open: Bool
+    let title: String
+    let id: String
+    @ViewBuilder let content: Content
+    var body: some View {
+        if open {
+            content
+        } else {
+            DisclosureGroup(title) { VStack(alignment: .leading, spacing: 0) { content } }
+                .padding(.vertical, 8)
+                .accessibilityIdentifier(id)
+        }
+    }
+}
+
 struct EvidencePicker: View {
     @Environment(CaseFileModel.self) private var model
     let title: String
@@ -863,12 +886,13 @@ struct CaseOverviewTab: View {
             CaseContradictionsSection(caseID: model.caseID, closed: closed)
                 .id(CaseFileModel.contradictionsAnchor)
             CaseDraftsSection(model: model, s: s, closed: closed)
-            CaseSection(title: "Stage", subtitle: "Move the case along. Closing is a recorded decision below.") {
+            let words = ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store))
+            CaseSection(title: "Stage", subtitle: "Move the \(words.caseWord) along. Closing is a recorded decision below.") {
                 HStack {
-                    StageChip(stage: closed ? .closed : s.profile.stage)
+                    StageChip(stage: closed ? .closed : s.profile.stage, words: words)
                     TextField("Reason (optional)", text: $stageReason).frame(maxWidth: 260)
                     ForEach(s.profile.stage.next) { next in
-                        Button("Move to \(next.label)") {
+                        Button("Move to \(words.stageLabel(next))") {
                             let r = opt(stageReason)
                             model.run(appState) { try await $0.file.moveStage(caseID: model.caseID, to: next, reason: r, actor: model.actor) }
                             stageReason = ""
@@ -876,8 +900,13 @@ struct CaseOverviewTab: View {
                     }
                 }
             }
-            CaseSection(title: "Triage", subtitle: "Rate it and decide whether to investigate. Declining or referring needs a reason.") {
-                Picker("Severity", selection: $triage.severity) {
+            // Persona walk follow-up 2026-12-08 — triage and intake are the daily work of those who take in reports. For a
+            // story, a project, a family question or one's own file they are worded as such and folded (one click away).
+            FoldedUnless(open: words.takesInReports, title: "Whether to take it on (optional)", id: "case.overview.triage") {
+            CaseSection(title: words.takesInReports ? "Triage" : "Whether to take it on",
+                        subtitle: words.takesInReports ? "Rate it and decide whether to investigate. Declining or referring needs a reason."
+                                                       : "Decide whether to take this \(words.caseWord) on, or set it aside with a reason. Optional.") {
+                Picker(words.severityTitle, selection: $triage.severity) {
                     Text("Not rated").tag(CaseSeverity?.none)
                     ForEach(CaseSeverity.allCases) { Text($0.label).tag(Optional($0)) }
                 }.frame(maxWidth: 300)
@@ -892,11 +921,12 @@ struct CaseOverviewTab: View {
                         Text("Decided by \(by) on \(CaseFileDocuments.d(s.profile.triage.decidedAt))").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Record triage") {
+                    Button(words.takesInReports ? "Record triage" : "Record decision") {
                         let t = triage
                         model.run(appState) { try await $0.file.recordTriage(caseID: model.caseID, t, actor: model.actor) }
                     }
                 }
+            }
             }
             if let binding = Binding($profile) {
                 CaseSection(title: "Who is working on it") {
@@ -904,7 +934,9 @@ struct CaseOverviewTab: View {
                     TextField("Team (comma-separated)", text: $teamText)
                     TextField("Reviewer", text: Binding(get: { binding.wrappedValue.reviewer ?? "" }, set: { binding.wrappedValue.reviewer = opt($0) }))
                 }
-                CaseSection(title: "Intake", subtitle: binding.wrappedValue.intake.anonymous ? "Anonymous intake: no identity is stored." : nil) {
+                FoldedUnless(open: words.takesInReports, title: "Where it started (optional)", id: "case.overview.intake") {
+                CaseSection(title: words.takesInReports ? "Intake" : "Where it started",
+                            subtitle: binding.wrappedValue.intake.anonymous ? "Anonymous intake: no identity is stored." : nil) {
                     DatePicker("Received", selection: Binding(get: { binding.wrappedValue.intake.receivedAt ?? s.caseHeader.createdAt },
                                                               set: { binding.wrappedValue.intake.receivedAt = $0 }), displayedComponents: .date)
                     Picker("Channel", selection: Binding(get: { binding.wrappedValue.intake.channel ?? .other }, set: { binding.wrappedValue.intake.channel = $0 })) {
@@ -919,6 +951,7 @@ struct CaseOverviewTab: View {
                     field("When it happened", binding.intake.incidentDate)
                     field("Where", binding.intake.incidentLocation)
                     field("People named", binding.intake.peopleNamed)
+                }
                 }
                 CaseSection(title: "Retention", subtitle: "When the review date passes the case shows in Cases for review. Nothing is deleted automatically.") {
                     field("Policy", binding.retentionPolicy)
@@ -1159,8 +1192,8 @@ struct CaseGlanceSection: View {
                        + (glance.contradictionsReopened > 0 ? " (\(glance.contradictionsReopened) reopened)" : "")
                        + (glance.contradictionsDeferred > 0 ? " (\(glance.contradictionsDeferred) deferred)" : ""),
                        go: .contradictions, hint: "Goes to the contradiction list below.")
-                metric("\(glance.resultRowsUndecided)", "result(s) from Professional Jobs not yet reviewed",
-                       go: .jobs, hint: "Opens Professional Jobs, where job results are reviewed.")
+                metric("\(glance.resultRowsUndecided)", "result(s) from \(ShellWords.for(persona).jobsTitle) not yet reviewed",
+                       go: .jobs, hint: "Opens \(ShellWords.for(persona).jobsTitle), where job results are reviewed.")
                 metric("\(glance.openRequests)", "open evidence request(s)"
                        + (glance.missingItems > 0 ? ", \(glance.missingItems) item(s) missing" : "")
                        + (glance.overdueRequests > 0 ? ", \(glance.overdueRequests) overdue" : ""),
@@ -2797,11 +2830,13 @@ struct CaseAutoFillPanel: View {
     let model: CaseFileModel
     @State private var onNewDocuments = false
 
+    private var words: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
+
     var body: some View {
         let pending = model.autoFillItems.filter { !$0.isAccepted }
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Button { model.autoFill(appState) } label: { Label("Auto-fill this case", systemImage: "wand.and.stars") }
+                Button { model.autoFill(appState) } label: { Label(words.autoFillLabel, systemImage: "wand.and.stars") }
                     .disabled(model.busy)
                     .caseMapControlHelp("Auto-fill this case")
                 Toggle("Auto-fill after every new document", isOn: $onNewDocuments)
@@ -2813,7 +2848,7 @@ struct CaseAutoFillPanel: View {
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if pending.isEmpty {
                 CaseToolStateView(state: .empty(what: model.autoFillRuns.isEmpty ? "Nothing has been auto-filled yet." : "Every auto-filled item is accepted.",
-                                                next: "Press “Auto-fill this case” after adding documents."))
+                                                next: "Press “\(words.autoFillLabel)” after adding documents."))
             } else {
                 HStack {
                     Text("Not reviewed yet: \(pending.count)").font(.headline)

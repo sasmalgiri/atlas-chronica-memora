@@ -169,7 +169,8 @@ public nonisolated enum CaseDateBasis: String, Sendable, CaseIterable, Codable {
     case target, external, reminder
     public var label: String {
         switch self {
-        case .target: return "Investigator's target (not a legal deadline)"
+        // Persona walk follow-up 2026-12-08: the same words for every profession (it read "Investigator's target").
+        case .target: return "Your target (not a legal deadline)"
         case .external: return "External deadline (confirmed, with its authority)"
         case .reminder: return "Reminder"
         }

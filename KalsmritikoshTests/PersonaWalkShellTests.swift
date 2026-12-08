@@ -97,6 +97,40 @@ struct PersonaWalkShellTests {
         for p in [WorkPersona.investigator, .siu, .compliance, .lawyer, .forensicAccountant] { #expect(ShellWords.for(p).takesInReports, "\(p)") }
     }
 
+    @Test("Follow-up 2026-12-08: the list's columns and stages, Professional Jobs and the lawyer's Home cards in the persona's words")
+    func listAndHomeWords() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func src(_ p: String) throws -> String { try String(contentsOf: root.appendingPathComponent(p), encoding: .utf8) }
+        // Columns: the persona's word for one case; severity is "Priority" where no reports are rated.
+        #expect(ShellWords.for(.investigator).caseColumn == "Case" && ShellWords.for(.lawyer).caseColumn == "Matter")
+        #expect(ShellWords.for(.genealogist).caseColumn == "Research case" && ShellWords.for(.individual).caseColumn == "My file")
+        #expect(ShellWords.for(.siu).severityTitle == "Severity" && ShellWords.for(.journalist).severityTitle == "Priority")
+        // Stages: intake and triage are said so only by those who take in reports; the stored stage is the same.
+        for p in WorkPersona.allCases {
+            let w = ShellWords.for(p)
+            for stage in CaseStage.allCases where ![.intake, .triage].contains(stage) { #expect(w.stageLabel(stage) == stage.label, "\(p) \(stage)") }
+            if w.takesInReports {
+                #expect(w.stageLabel(.intake) == "Intake" && w.stageLabel(.triage) == "Triage", "\(p)")
+            } else {
+                #expect(w.stageLabel(.intake) == "Just started" && w.stageLabel(.triage) == "Deciding", "\(p)")
+            }
+        }
+        let list = try src("Kalsmritikosh/UI/CasesView.swift")
+        #expect(list.contains("TableColumn(w.caseColumn)") && list.contains("TableColumn(w.severityTitle)") && list.contains("StageChip(stage: r.stage, words: w)"))
+        #expect(!list.contains("TableColumn(\"Case\")") && !list.contains("TableColumn(\"Severity\")"))
+        // Professional Jobs: "Guided steps" for someone with their own dispute; the destination is the same screen.
+        #expect(ShellWords.for(.individual).jobsTitle == "Guided steps" && ShellWords.for(.lawyer).jobsTitle == "Professional Jobs")
+        #expect(Destination.work.personaTitle(.for(.individual)) == "Guided steps" && Destination.work.title == "Professional Jobs")
+        #expect(Destination.cases.personaTitle(.for(.lawyer)) == "Matters" && Destination.timeline.personaTitle(.for(.individual)) == "Timeline")
+        let rootView = try src("Kalsmritikosh/UI/RootView.swift")
+        #expect(rootView.contains("labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil"))
+        #expect(PaletteCatalog.entries().first { $0.id == "go.work" }?.keywords.contains("guided steps") == true)
+        // The lawyer's Home cards: matters, not cases.
+        let legal = PersonaWorkCatalog.works(for: "legal").map(\.title)
+        #expect(legal.contains("Build a matter chronology") && legal.contains("Open a matter workspace") && legal.contains("Add matter documents"))
+        #expect(!legal.contains { $0.localizedCaseInsensitiveContains("case") }, "\(legal)")
+    }
+
     @Test("Sidebar and menus: the profession is not cut off; one thing is called Tools; menus use everyday words")
     func sidebarAndMenus() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

@@ -95,12 +95,20 @@ public enum PaletteCatalog {
         .freshness:    ["stale", "re-check"],
     ]
 
+    /// A screen's search words. Persona walk follow-up 2026-12-08: the everyday names Everything else shows are found too.
+    static func keywords(for dest: Destination) -> [String] {
+        var out: [String] = screenKeywords[dest] ?? []
+        if let plain = Destination.plainNames[dest] { out.append(plain.lowercased()) }
+        if dest == .work { out.append("guided steps") }
+        return out
+    }
+
     /// The complete catalog: screens + Settings anchors + actions.
     public static func entries() -> [PaletteEntry] {
         var out: [PaletteEntry] = Destination.allCases.map { dest in
             PaletteEntry(id: "go.\(dest.rawValue)", title: dest.title,
                          subtitle: dest.blurb, icon: dest.icon,
-                         keywords: screenKeywords[dest] ?? [],
+                         keywords: keywords(for: dest),
                          target: .screen(dest))
         }
         // Settings anchors (yourData is the deleteAllData action below —

@@ -135,8 +135,11 @@ public struct CasesView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
+                // Persona walk follow-up 2026-12-08: the columns and the stage in the person's words ("Matter", "Priority",
+                // "Deciding" for work that takes in no reports); the stored stage and severity are the same for everyone.
+                let w = words
                 Table(visible, selection: $selection) {
-                    TableColumn("Case") { r in
+                    TableColumn(w.caseColumn) { r in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.title).fontWeight(.medium)
                             if let k = CaseTemplate.template(id: r.kind) { Text(k.title).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
@@ -145,8 +148,8 @@ public struct CasesView: View {
                     // The case name is the column people read; the fixed columns beside it left it about 15 pt
                     // wide in a normal window, so every name showed as "…" (user evaluation 2026-11-02, M1).
                     .width(min: 200, ideal: 300)
-                    TableColumn("Stage") { r in StageChip(stage: r.stage) }.width(110)
-                    TableColumn("Severity") { r in Text(r.severity?.label ?? "—").foregroundStyle(severityColor(r.severity)) }.width(80)
+                    TableColumn("Stage") { r in StageChip(stage: r.stage, words: w) }.width(110)
+                    TableColumn(w.severityTitle) { r in Text(r.severity?.label ?? "—").foregroundStyle(severityColor(r.severity)) }.width(80)
                     TableColumn("Owner") { r in Text(r.owner ?? "—") }.width(min: 70, ideal: 110)
                     TableColumn("Next due") { r in
                         VStack(alignment: .leading, spacing: 2) {
@@ -230,13 +233,15 @@ public struct CasesView: View {
 
 struct StageChip: View {
     let stage: CaseStage
+    /// The persona's words for the stage ("Deciding" rather than "Triage" for a story or one's own file).
+    var words: ShellWords = .for(nil)
     var body: some View {
-        Text(stage.label)
+        Text(words.stageLabel(stage))
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(color.opacity(0.15), in: Capsule())
             .foregroundStyle(color)
-            .accessibilityLabel("Stage: \(stage.label)")
+            .accessibilityLabel("Stage: \(words.stageLabel(stage))")
     }
     private var color: Color {
         switch stage {

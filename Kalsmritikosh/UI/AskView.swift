@@ -305,12 +305,13 @@ public struct AskView: View {
             }
             InfoPopoverButton(
                 title: "How answers work",
-                message: "Ask in plain language. The engine retrieves evidence from your files, has domain experts analyse it, then composes an answer that cites its sources.",
+                // Persona walk follow-up 2026-12-08: plain words (it spoke of the engine and of experts).
+                message: "Ask in plain language. The app finds the parts of your documents that bear on the question, reads them, and writes an answer that names where each point comes from.",
                 systemImage: "sparkles",
                 bullets: [
-                    "Every claim comes from your documents",
-                    "Sources are listed under each answer",
-                    "Tune depth vs. speed in Settings → Answering intelligence"
+                    "Every point comes from your documents",
+                    "Where each point comes from is listed under the answer",
+                    "Choose quicker or more thorough answers in Settings ▸ Answering & modes"
                 ]
             )
             Spacer()

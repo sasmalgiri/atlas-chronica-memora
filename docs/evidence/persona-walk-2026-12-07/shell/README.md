@@ -22,7 +22,14 @@ each persona's own cases; the persona is chosen in the test host's own preferenc
 
 ## Still seen, not changed here
 
-- Home's work cards for the lawyer say "case chronology" and "case workspace".
-- The list's columns ("Case", "Severity") and the "Triage" stage chip are the same for every persona.
-- The sidebar's "Professional Jobs" reads oddly for someone with their own dispute.
-- The File menu keeps one "New case…" for everyone (menus are not per persona).
+- ~~Home's work cards for the lawyer say "case chronology" and "case workspace".~~ Fixed 2026-12-08: "Build a matter
+  chronology", "Open a matter workspace", "Add matter documents" (PersonaWorkCatalog).
+- ~~The list's columns ("Case", "Severity") and the "Triage" stage chip are the same for every persona.~~ Fixed
+  2026-12-08: the first column is the persona's word ("Matter", "Research case", "My file"); "Severity" is "Priority"
+  where no reports are rated; the Intake/Triage chip reads "Just started"/"Deciding" for the journalist, researcher,
+  genealogist and individual (ShellWords.caseColumn / severityTitle / stageLabel; the stored values are unchanged).
+  Picture: `followup-cases-individual.png` ("My file", "Priority", "Deciding").
+- ~~The sidebar's "Professional Jobs" reads oddly for someone with their own dispute.~~ Fixed 2026-12-08: it is
+  "Guided steps" for the individual (sidebar, window title, Everything else, help; ⌘K finds it by either name); the
+  destination is the same screen (ShellWords.jobsTitle, Destination.personaTitle).
+- The File menu keeps one "New case…" for everyone (menus are not per persona). Still so.

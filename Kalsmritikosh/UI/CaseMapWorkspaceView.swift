@@ -180,13 +180,16 @@ struct CaseMapWorkspaceView: View {
 
     // MARK: Header (stays visible)
 
+    /// Persona walk follow-up 2026-12-08 — the case's persona words (the stage, "Search matter evidence").
+    private var words: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
+
     private var header: some View {
         let counts = map.headerCounts
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "map").accessibilityHidden(true)
                 Text(s.caseHeader.title).font(.headline).lineLimit(1)
-                StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage)
+                StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: words)
                 Text("Preview").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(.quaternary, in: Capsule())
                     .help("The case map is a preview. The case sections stay available and hold the same records.")
@@ -238,7 +241,7 @@ struct CaseMapWorkspaceView: View {
                 Menu {
                     Button("Find on this map") { findFocused = true }
                         .help("Finds items of this whole case on the map by their words, including collapsed groups. It does not look inside documents.")
-                    Button("Search case evidence") { map.searchEvidenceRequested = true }
+                    Button(words.searchCaseLabel) { map.searchEvidenceRequested = true }
                         .help("Searches the text and recorded details of this case's documents, and says what it could not search.")
                 } label: { Label("Search this case", systemImage: "magnifyingglass") }
                     .fixedSize()

@@ -743,7 +743,7 @@ public struct RootView: View {
                     Divider()
                     detail
                 }
-                .navigationTitle(selection?.title ?? "Investigations Made Easy")
+                .navigationTitle(selection?.personaTitle(ShellWords.current()) ?? "Investigations Made Easy")
                 .toolbar {
                     // SHELL-001 — browser-style location Back/Forward, deliberately
                     // distinct from any workflow's Prev/Next stepping.
@@ -1011,7 +1011,9 @@ public struct RootView: View {
             .padding(.top, 12)
             .padding(.bottom, 2)
             ForEach(recentDestinations) { dest in
-                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS) {
+                // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
+                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
+                           labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }
@@ -1031,7 +1033,9 @@ public struct RootView: View {
             .padding(.horizontal, 8)
             .padding(.top, 8)
             ForEach(recentDestinations) { dest in
-                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS) {
+                // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
+                SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
+                           labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }

@@ -273,7 +273,9 @@ struct LovableProgramTests {
     @Test("L2: “Ask about this case” asks over the case (the case-scoped Ask in a panel), with the full screen one click away")
     func askInsideTheCase() throws {
         let view = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
-        #expect(view.contains("Button { askingHere = true } label: { Label(\"Ask about this case\""))
+        // Persona walk follow-up 2026-12-08: in the case's own word ("Ask about this matter"); "Ask about this case" for an investigator.
+        #expect(view.contains("Button { askingHere = true } label: { Label(caseWords.askCaseLabel"))
+        #expect(ShellWords.for(.investigator).askCaseLabel == "Ask about this case")
         #expect(view.contains("AskView(caseScope: AskCaseScope(caseID: s.caseHeader.id, workspaceID: s.caseHeader.workspaceID, title: s.caseHeader.title))"))
         #expect(view.contains("Button(\"Open in Search\") { askingHere = false; SurfaceOpener.open(.ask) }"))
     }

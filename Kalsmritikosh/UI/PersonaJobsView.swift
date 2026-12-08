@@ -746,7 +746,8 @@ public struct PersonaJobsView: View {
         if !showOtherProfessions, let mine, let p = model.personas.first(where: { $0.id == mine.applicationID }), model.selectedPersona == p.id {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("Your profession").font(.headline)
+                    // Persona walk follow-up 2026-12-08: someone sorting out their own dispute has no profession.
+                    Text(mine == .individual ? "Your work" : "Your profession").font(.headline)
                     Text(p.label).font(.callout.weight(.semibold)).foregroundStyle(Theme.brand)
                     Spacer()
                     Button("Other professions…") { showOtherProfessions = true }

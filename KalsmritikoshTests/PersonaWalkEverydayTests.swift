@@ -86,6 +86,44 @@ struct PersonaWalkEverydayTests {
         #expect(HelpRegistry.screenTopic(for: .work)?.summary.contains("“Other professions…”") == true)
     }
 
+    @Test("Follow-up 2026-12-08: Get started says the persona's own buttons; Help's buttons wrap; Ask in plain words; Everything else once each")
+    func followUpWords() throws {
+        // Get started (and every topic) in the persona's own button names; the investigator's help is unchanged.
+        let start = HelpRegistry.getStarted
+        #expect(start.steps[1].contains("Press “New case…”") && start.controls.contains("New case…"))
+        let lawyer = PersonaEveryday.personalised(start, .lawyer)
+        #expect(lawyer.steps[1].hasPrefix("Start a matter. Press “New matter…”"), "\(lawyer.steps[1])")
+        #expect(lawyer.steps[4].contains("“Ask about this matter”") && !lawyer.steps.joined().contains("“New case…”"))
+        #expect(lawyer.id == start.id && lawyer.controls == start.controls)
+        #expect(PersonaEveryday.personalised(start, .investigator) == start && PersonaEveryday.personalised(start, .compliance) == start)
+        let own = PersonaEveryday.personalised(start, .individual)
+        #expect(own.steps[1].hasPrefix("Start my file. Press “New file…”") && own.steps[1].contains("Guided steps") && !own.steps[1].contains("Professional Jobs"))
+        let fill = try #require(HelpRegistry.topic("task-case-auto-fill"))
+        #expect(PersonaEveryday.personalised(fill, .genealogist).steps.joined().contains("“Auto-fill this research case”"))
+        // Help's header: the buttons go onto two lines rather than being cut off.
+        let guide = try Self.src("Kalsmritikosh/UI/GuideView.swift")
+        #expect(guide.contains("ViewThatFits(in: .horizontal)") && guide.contains("PersonaEveryday.personalised(topic, persona)"))
+        // Ask's popover in plain words.
+        let ask = try Self.src("Kalsmritikosh/UI/AskView.swift")
+        #expect(!ask.contains("The engine retrieves") && !ask.contains("domain experts") && !ask.contains("Answering intelligence"))
+        // Everything else: plain names in the full list, and a screen already in "Your everyday tools" is not listed again.
+        for (dest, name) in MoreToolsView.plainNames {
+            #expect(EvidenceWords.engineWordsIn(name).isEmpty, "\(dest): \(name)")
+            #expect(PaletteCatalog.entries().first { $0.id == "go.\(dest.rawValue)" }?.keywords.contains(name.lowercased()) == true, "\(dest) not found by “\(name)”")
+        }
+        #expect(MoreToolsView.listName(.matrix, .for(.lawyer)) == "One question to every document" && MoreToolsView.listName(.work, .for(.individual)) == "Guided steps")
+        let all = Destination.Group.allCases.flatMap(\.items)
+        for p in WorkPersona.allCases {
+            let mine = Set(PersonaEveryday.dailyTools(p).map(\.destination))
+            let full = MoreToolsView.fullList(all, showAll: true, everyday: mine)
+            #expect(Set(full).isDisjoint(with: mine), "\(p)")
+            #expect(Set(full).union(mine) == Set(all), "\(p): a screen is neither in the everyday list nor the full list")
+        }
+        // Every screen is still one palette search away.
+        let palette = Set(PaletteCatalog.entries().map(\.id))
+        for d in Destination.allCases { #expect(palette.contains("go.\(d.rawValue)"), "\(d)") }
+    }
+
     @Test("The screens read the persona's words: Search, case search, Ask, Settings, Help, Everything else, Professional Jobs")
     func screensUseTheWords() throws {
         let search = try Self.src("Kalsmritikosh/UI/SearchView.swift")

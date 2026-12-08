@@ -29,7 +29,7 @@ struct PersonaWalkCaseTests {
     static let kept: [WorkPersona: Set<String>] = [
         .investigator: ["map", "overview"], .lawyer: ["overview", "log"], .journalist: ["evidence", "plan"],
         .researcher: ["chronology"], .siu: ["money"], .forensicAccountant: ["tools"], .compliance: ["people"],
-        .genealogist: ["plan", "log"], .individual: ["plan", "evidence"],
+        .genealogist: ["overview", "log"], .individual: ["plan", "evidence"],
     ]
 
     /// Draw `view` off-screen (as CaseScreensRenderTests.render does) and return its ink; when `attach`, the picture is
@@ -175,6 +175,46 @@ struct PersonaWalkCaseTests {
         #expect(plain.lowercased() == "\(lang.issue) added" && plain.first?.isUppercase == true, "\(p): \(plain)")
         #expect(CasePlanTab.planTitle(persona) != "Investigation plan" || [.investigator, .compliance, .siu].contains(persona))
         await rig.state.shutdown()
+    }
+
+    @Test("Follow-up 2026-12-08: the case's buttons, stage, triage and intake, task dates and Money in the persona's words and order")
+    func caseWordsFollowUp() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func src(_ p: String) throws -> String { try String(contentsOf: root.appendingPathComponent(p), encoding: .utf8) }
+        // The case's Search / Ask / Auto-fill say the persona's word; the investigator's are the names Help quotes.
+        let inv = ShellWords.for(.investigator)
+        #expect(inv.searchCaseLabel == "Search case evidence" && inv.askCaseLabel == "Ask about this case" && inv.autoFillLabel == "Auto-fill this case")
+        let lawyer = ShellWords.for(.lawyer)
+        #expect(lawyer.searchCaseLabel == "Search matter evidence" && lawyer.askCaseLabel == "Ask about this matter" && lawyer.autoFillLabel == "Auto-fill this matter")
+        #expect(ShellWords.for(.journalist).searchCaseLabel == "Search the story's sources")
+        #expect(ShellWords.for(.individual).askCaseLabel == "Ask about my file" && ShellWords.for(.individual).autoFillLabel == "Auto-fill my file")
+        for p in Self.personas {
+            let w = ShellWords.for(p)
+            for label in [w.searchCaseLabel, w.askCaseLabel, w.autoFillLabel] {
+                if !p.caseWord.contains("case") { #expect(!label.lowercased().contains("case"), "\(p): \(label)") }
+                #expect(EvidenceWords.engineWordsIn(label).isEmpty, "\(p): \(label)")
+            }
+        }
+        let view = try src("Kalsmritikosh/UI/CaseFileView.swift")
+        for used in ["Label(caseWords.autoFillLabel", "Label(caseWords.searchCaseLabel", "Label(caseWords.askCaseLabel", "Label(words.autoFillLabel",
+                     "StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)",
+                     "Button(\"Move to \\(words.stageLabel(next))\")"] {
+            #expect(view.contains(used), "\(used)")
+        }
+        // Triage and intake: as they are for work that takes in reports; worded and folded (still one click away) otherwise.
+        #expect(view.contains("FoldedUnless(open: words.takesInReports, title: \"Whether to take it on (optional)\""))
+        #expect(view.contains("FoldedUnless(open: words.takesInReports, title: \"Where it started (optional)\""))
+        #expect(view.contains("Picker(words.severityTitle, selection: $triage.severity)"))
+        #expect(try src("Kalsmritikosh/UI/CaseMapWorkspaceView.swift").contains("Button(words.searchCaseLabel) { map.searchEvidenceRequested = true }"))
+        // Task dates: the same neutral words for every profession.
+        #expect(CaseDateBasis.target.label == "Your target (not a legal deadline)")
+        // Money: the figures first, the entry form below them.
+        let tools = try src("Kalsmritikosh/UI/CaseMapToolsPanel.swift")
+        let money = try #require(tools.range(of: "struct CaseMoneyTool: View"))
+        let body = String(tools[money.lowerBound...].prefix(6_000))
+        let figures = try #require(body.range(of: "if let l = ledger { figures(l) }"))
+        let form = try #require(body.range(of: "Text(\"Record one amount\")"))
+        #expect(figures.lowerBound < form.lowerBound)
     }
 
     @Test("The case log shows each recorded action as words; the recorded code is kept for the export")

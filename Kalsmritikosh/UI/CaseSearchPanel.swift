@@ -48,7 +48,9 @@ struct CaseSearchPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Label("Search case evidence", systemImage: "doc.text.magnifyingglass").font(.headline)
+                // Persona walk follow-up 2026-12-08 — headed as the case's button says it ("Search matter evidence").
+                Label(ShellWords.for(personaOverride ?? WorkProfile.persona(forCase: caseID, AppDefaults.store)).searchCaseLabel,
+                      systemImage: "doc.text.magnifyingglass").font(.headline)
                 InfoPopoverButton(topic: "task-case-search")
                 Spacer()
                 if model.running {

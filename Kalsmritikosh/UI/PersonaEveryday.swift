@@ -211,6 +211,32 @@ nonisolated enum PersonaEveryday {
         }
     }
 
+    /// Persona walk follow-up 2026-12-08 — help in the person's own words. The registry (and the generated manual) quote
+    /// the investigator's control names; the screens show each persona its own ("New matter…", "Ask about this matter",
+    /// "Search my file's papers", "Guided steps"), so Help says those. Only quoted names change; an investigator's or
+    /// compliance investigator's help is unchanged.
+    static func personalised(_ text: String, _ p: WorkPersona) -> String {
+        let mine = ShellWords.for(p), base = ShellWords.for(.investigator)
+        guard mine.caseWord != base.caseWord || mine.jobsTitle != base.jobsTitle else { return text }
+        var t = text
+        let pairs: [(String, String)] = [
+            (base.newLabel, mine.newLabel), (base.askCaseLabel, mine.askCaseLabel),
+            (base.searchCaseLabel, mine.searchCaseLabel), (base.autoFillLabel, mine.autoFillLabel),
+        ]
+        for (from, to) in pairs where from != to { t = t.replacingOccurrences(of: "“\(from)”", with: "“\(to)”") }
+        // Get started's second step opens with what it does: "Start a case." → "Start a matter."
+        t = t.replacingOccurrences(of: "Start a case. ", with: "Start \(mine.oneCase). ")
+        if mine.jobsTitle != base.jobsTitle { t = t.replacingOccurrences(of: base.jobsTitle, with: mine.jobsTitle) }
+        return t
+    }
+
+    /// A help topic in the person's own words (title, summary, steps and notes; its id, controls and links are unchanged).
+    static func personalised(_ topic: HelpTopic, _ p: WorkPersona) -> HelpTopic {
+        HelpTopic(id: topic.id, kind: topic.kind, title: personalised(topic.title, p), summary: personalised(topic.summary, p),
+                  steps: topic.steps.map { personalised($0, p) }, notes: topic.notes.map { personalised($0, p) },
+                  controls: topic.controls, destination: topic.destination, keywords: topic.keywords, persona: topic.persona)
+    }
+
     /// The WorkPersona behind a help recipe's profession (HelpRegistry.personaOrder).
     static func persona(applicationID: ApplicationDefinitionID) -> WorkPersona? { WorkPersona(applicationID: applicationID) }
 

@@ -104,6 +104,22 @@ import Testing
         for name in names {
             #expect(Self.uiSources.contains("\"\(name)") || Self.uiSources.contains("\(name)\""), "control “\(name)” not found in UI sources")
         }
+        // Persona walk follow-up 2026-12-08: inside a case (and on Cases) the buttons say the persona's own word. Help quotes
+        // the investigator's names (the literals above, kept in ShellWords) and the Guide says each persona's — the names
+        // that persona's screens show, made by the same ShellWords the buttons use.
+        for p in WorkPersona.allCases {
+            let w = ShellWords.for(p)
+            let pairs: [(String, String)] = [("New case…", w.newLabel), ("Ask about this case", w.askCaseLabel),
+                                             ("Search case evidence", w.searchCaseLabel), ("Auto-fill this case", w.autoFillLabel)]
+            for (base, mine) in pairs {
+                #expect(names.contains(base), "help no longer quotes “\(base)”")
+                #expect(PersonaEveryday.personalised("Press “\(base)”.", p) == "Press “\(mine)”.", "\(p): \(base)")
+            }
+        }
+        for used in ["Label(words.newLabel", "Label(caseWords.autoFillLabel", "Label(caseWords.searchCaseLabel", "Label(caseWords.askCaseLabel",
+                     "Button(words.searchCaseLabel)", "Label(words.autoFillLabel"] {
+            #expect(Self.uiSources.contains(used), "\(used)")
+        }
     }
 
     @Test("No forbidden absolute claims in help, guide, onboarding or home text")

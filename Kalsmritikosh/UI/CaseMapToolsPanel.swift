@@ -519,6 +519,11 @@ struct CaseMoneyTool: View {
                     .disabled(reason: finding ? "Looking through the case documents…" : nil, remedy: "Wait a moment.")
                 if finding { ProgressView().controlSize(.small) }
             }
+            // Persona walk follow-up 2026-12-08: the figures come first (what the money shows), the entry form below them.
+            CaseToolStateView(state: state)
+            if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.money.notice") }
+            if let l = ledger { figures(l) }
+            Divider()
             Text("Record one amount").font(.headline)
             entryForm
             Button("Record money…") { Task { await record() } }
@@ -538,9 +543,6 @@ struct CaseMoneyTool: View {
                 Text("A CSV or tab-separated file, or a statement already in the case, whose header names a date column and debit/credit columns.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            CaseToolStateView(state: state)
-            if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.money.notice") }
-            if let l = ledger { figures(l) }
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText]) { result in
             if case .success(let url) = result { Task { await prepareImport(url) } }
