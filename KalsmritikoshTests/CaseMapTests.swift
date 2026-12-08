@@ -381,7 +381,10 @@ struct CaseMapWorkspaceTests {
         #expect(model.viewport() == CaseMapViewport(scale: 0.5, originX: 10, originY: 20))
         // The preference: identifiers and geometry only.
         let raw = String(decoding: try #require(defaults.data(forKey: CaseWorkspaceStore.key(rig.f.caseID))), as: UTF8.self)
-        for word in ["invoice", "Payment", "500", "dollars", "Supplier"] { #expect(!raw.contains(word), "“\(word)” in the preference: \(raw)") }
+        // Random identifiers can hold "500" ("3d005f89-8214-5004-…", CI 2026-12-08): look for words outside them.
+        let words = raw.replacingOccurrences(of: #"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}"#,
+                                             with: "<id>", options: .regularExpression)
+        for word in ["invoice", "Payment", "500", "dollars", "Supplier"] { #expect(!words.contains(word), "“\(word)” in the preference: \(raw)") }
         // The view's name and words are in the ledger.
         #expect(try await rig.f.db.query("SELECT COUNT(*) FROM case_map_views WHERE case_id = ? AND name = 'Payment authorisation';", [.uuid(rig.f.caseID)]).first?.int(0) == 1)
     }
