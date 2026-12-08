@@ -41,6 +41,7 @@ struct ReadingProgressView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Reading progress").font(Theme.display(28, .bold))
+                .accessibilityAddTraits(.isHeader)
             Text("How far the app has got reading your \(words.items).")
                 .font(.callout).foregroundStyle(.secondary)
         }
@@ -59,9 +60,12 @@ struct ReadingProgressView: View {
         if let p = progress, let s = summary {
             VStack(alignment: .leading, spacing: 12) {
                 Text(s.headline).font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                 countsRow(p)
                 if p.parsing {
                     ProgressView(value: Double(p.filesDone), total: Double(max(1, p.filesTotal))).tint(Theme.brand)
+                        .accessibilityLabel("Reading")
+                        .accessibilityValue("\(p.filesDone.formatted()) of \(p.filesTotal.formatted())")
                 }
                 Text(s.detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
@@ -76,6 +80,7 @@ struct ReadingProgressView: View {
             .cardSurface(cornerRadius: 12)
         } else {
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+                .accessibilityLabel("Counting your \(words.items)")
         }
     }
 
@@ -135,7 +140,7 @@ struct ReadingProgressView: View {
 
     private var maintenanceRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "wrench.and.screwdriver").foregroundStyle(.secondary)
+            Image(systemName: "wrench.and.screwdriver").foregroundStyle(.secondary).accessibilityHidden(true)
             Text(ReadingProgressSummary.maintenanceLine).font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

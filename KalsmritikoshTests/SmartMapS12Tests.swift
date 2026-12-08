@@ -167,7 +167,10 @@ struct SmartMapS12Tests {
         #expect(CaseMapCommand.tools.shortcut == "⌃⌘T" && CaseMapCommand.openFrame.shortcut == "⌃⌘↩")
         #expect(CaseMapKeyboard.lines.contains { $0.contains("⌃⌘T") })
         let view = s12Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
-        #expect(view.contains(".keyboardShortcut(\"t\", modifiers: [.command, .control])") && view.contains("ForEach(CaseMapTool.allCases)"))
+        // L2 (2026-12-08): the header's menu lists the case persona's everyday tools, the rest under "More tools" (every
+        // tool still listed: LovableProgramTests.l2SurfaceCounts pins everyday + more == all).
+        #expect(view.contains(".keyboardShortcut(\"t\", modifiers: [.command, .control])")
+                && view.contains("ForEach(CaseMapTool.everyday(for: persona))") && view.contains("ForEach(CaseMapTool.more(for: persona))"))
         let commands = s12Source("Kalsmritikosh/UI/CaseMapWorkCommands.swift")
         #expect(commands.contains(".keyboardShortcut(.return, modifiers: [.command, .control])"))
     }
@@ -211,7 +214,8 @@ struct SmartMapS12Tests {
         }
         let view = s12Source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
         let header = view.components(separatedBy: "private var header: some View").last?.components(separatedBy: "private func countButton").first ?? ""
-        #expect(header.contains("ForEach(CaseMapTool.allCases)"), "the tools are in the always-visible header")
+        #expect(header.contains("ForEach(CaseMapTool.everyday(for: persona))") && header.contains("ForEach(CaseMapTool.more(for: persona))"),
+                "the tools are in the always-visible header (everyday first, the rest under More tools)")
         #expect(HelpRegistry.search("case tools").contains { $0.id == "task-case-tools" })
     }
 

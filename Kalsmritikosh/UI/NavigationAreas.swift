@@ -344,17 +344,22 @@ struct MoreToolsView: View {
         showAll ? items : items.filter { !specialist.contains($0) }
     }
 
-    private var groups: [(group: Destination.Group, items: [Destination])] {
+    /// The groups and screens the list shows (L2 surface counts: LovableProgramTests.l2SurfaceCounts).
+    static func groups(showAll: Bool) -> [(group: Destination.Group, items: [Destination])] {
         Destination.Group.allCases.compactMap { g in
             let all = g == .system ? g.items.filter { ![.settings, .guide, .moreTools].contains($0) } : g.items
-            let items = Self.listed(all, showAll: showAll)
+            let items = listed(all, showAll: showAll)
             return (g.inMoreTools && !items.isEmpty) ? (g, items) : nil
         }
     }
 
-    private var hiddenCount: Int {
-        Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { Self.specialist.contains($0) }.count
+    /// How many screens wait under "Show all tools".
+    static var hiddenCount: Int {
+        Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { specialist.contains($0) }.count
     }
+
+    private var groups: [(group: Destination.Group, items: [Destination])] { Self.groups(showAll: showAll) }
+    private var hiddenCount: Int { Self.hiddenCount }
 
     var body: some View {
         ScrollView {

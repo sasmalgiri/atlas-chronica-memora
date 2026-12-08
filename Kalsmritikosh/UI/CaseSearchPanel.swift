@@ -152,15 +152,15 @@ struct CaseSearchPanel: View {
                 let persona = personaOverride ?? WorkProfile.persona(forCase: caseID, AppDefaults.store) ?? .investigator
                 VStack(alignment: .leading, spacing: 4) {
                     Text(PersonaEveryday.searchHint(persona)).font(.callout).fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
-                        Text("For example:").font(.caption).foregroundStyle(.secondary)
-                        ForEach(PersonaEveryday.searchExamples(persona), id: \.self) { ex in
-                            Button(ex.say) { model.text = ex.caseQuery }
-                                .controlSize(.small)
-                                .help("Puts “\(ex.caseQuery)” in the search text and shows what it will search. It runs only when you choose Search.")
-                        }
+                    // L8 (2026-12-08): in one row when they fit, else one under the other — never cut off at a larger
+                    // text size or in the narrow panel.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { examples(persona) }
+                        VStack(alignment: .leading, spacing: 4) { examples(persona) }
                     }
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Example searches")
                 .accessibilityIdentifier("caseSearch.examples")
                 Text("Type a search or use the rules. Operators are written in capitals: AND, OR, NOT, NEAR/5. Fields: person:, type:, file:, tag:, exact:, amounts such as amount:INR>=50000 or currency:USD, and dates such as stated-on:2024-03, modified-before:2024-01-31, event-after:2023.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -195,6 +195,16 @@ struct CaseSearchPanel: View {
     }
 
     // MARK: Results
+
+    /// The profession's own example searches; each one only fills the text (it runs on Search).
+    @ViewBuilder private func examples(_ persona: WorkPersona) -> some View {
+        Text("For example:").font(.caption).foregroundStyle(.secondary)
+        ForEach(PersonaEveryday.searchExamples(persona), id: \.self) { ex in
+            Button(ex.say) { model.text = ex.caseQuery }
+                .controlSize(.small)
+                .help("Puts “\(ex.caseQuery)” in the search text and shows what it will search. It runs only when you choose Search.")
+        }
+    }
 
     @ViewBuilder private var results: some View {
         switch model.outcome {

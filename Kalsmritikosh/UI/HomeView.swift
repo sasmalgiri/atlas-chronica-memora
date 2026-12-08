@@ -181,48 +181,11 @@ public struct HomeView: View {
             }
             // Investigator workflow review 2026-10-30, I9: the two ways into the work sit on the
             // main surface — start a matter, or go back to one — before anything else.
-            HStack(spacing: 10) {
-                Button {
-                    // Love programme L1 (2026-12-06): one way to start — the same "New case…" sheet as Cases and the menu.
-                    AppDefaults.store.set(true, forKey: FirstCaseEntry.pendingKey)
-                    onNavigate(.cases)
-                } label: {
-                    Label(words.startLabel, systemImage: "play.fill")
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.brand)
-                .help("Opens “\(words.newLabel)”: type the question the \(words.caseWord) is to answer (or a title), then add its documents.")
-                .accessibilityIdentifier("home.startInvestigation")
-
-                Button {
-                    onNavigate(.cases)
-                } label: {
-                    Label(words.resumeLabel, systemImage: "folder.badge.person.crop")
-                }
-                .buttonStyle(.bordered)
-                .help("Open \(words.casesTitle) with the ones you can return to — each opens where you left it.")
-                .accessibilityIdentifier("home.resumeCase")
-
-                Button {
-                    onNavigate(.sources)
-                } label: {
-                    Label("Add your documents", systemImage: "folder.badge.plus")
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    onNavigate(.ask)
-                } label: {
-                    Label("Ask a question", systemImage: "bubble.left.and.text.bubble.right")
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    onNavigate(.guide)
-                } label: {
-                    Label("Full guide", systemImage: "book")
-                }
-                .buttonStyle(.borderless)
+            // L8 (2026-12-08): in one row when they fit; stacked under each other at a larger text size or in a
+            // narrow window, so no button is cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { heroActions }
+                VStack(alignment: .leading, spacing: 8) { heroActions }
             }
             Text("Answers come only from the documents you add — the same for every profession.")
                 .font(.caption)
@@ -245,6 +208,52 @@ public struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .cardSurface(cornerRadius: 16, tint: Theme.brand)
+    }
+
+    /// Home's first buttons, in order: start, resume, add documents, ask, the guide (L2 surface counts:
+    /// LovableProgramTests.l2SurfaceCounts).
+    @ViewBuilder private var heroActions: some View {
+        Button {
+            // Love programme L1 (2026-12-06): one way to start — the same "New case…" sheet as Cases and the menu.
+            AppDefaults.store.set(true, forKey: FirstCaseEntry.pendingKey)
+            onNavigate(.cases)
+        } label: {
+            Label(words.startLabel, systemImage: "play.fill")
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Theme.brand)
+        .help("Opens “\(words.newLabel)”: type the question the \(words.caseWord) is to answer (or a title), then add its documents.")
+        .accessibilityIdentifier("home.startInvestigation")
+
+        Button {
+            onNavigate(.cases)
+        } label: {
+            Label(words.resumeLabel, systemImage: "folder.badge.person.crop")
+        }
+        .buttonStyle(.bordered)
+        .help("Open \(words.casesTitle) with the ones you can return to — each opens where you left it.")
+        .accessibilityIdentifier("home.resumeCase")
+
+        Button {
+            onNavigate(.sources)
+        } label: {
+            Label("Add your documents", systemImage: "folder.badge.plus")
+        }
+        .buttonStyle(.bordered)
+
+        Button {
+            onNavigate(.ask)
+        } label: {
+            Label("Ask a question", systemImage: "bubble.left.and.text.bubble.right")
+        }
+        .buttonStyle(.bordered)
+
+        Button {
+            onNavigate(.guide)
+        } label: {
+            Label("Full guide", systemImage: "book")
+        }
+        .buttonStyle(.borderless)
     }
 
     private func promise(_ icon: String, _ title: String, _ detail: String) -> some View {

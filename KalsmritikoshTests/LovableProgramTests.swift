@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 @testable import Kalsmritikosh
 
@@ -44,7 +45,7 @@ struct LovableProgramTests {
         #expect(!intro.contains("Text(\"What kalsmritikosh"), "one product name on the first screens")
     }
 
-    @Test("L2: a case's tools list five everyday tools first; every other tool stays one click away under More tools")
+    @Test("L2: a case's tools list its six everyday tools first (Found in the documents leads); every other tool stays one click away under More tools")
     func everydayToolsFirst() {
         #expect(CaseMapTool.everyday == [.found, .money, .casePeople, .aiReview, .briefings, .closing])
         #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.allCases), "nothing removed")
@@ -600,5 +601,168 @@ extension LovableProgramTests {
         // Persona walk 2026-12-07: the caption and the profession are on two lines, so a long title is not cut off.
         let root = try Self.source("Kalsmritikosh/UI/RootView.swift")
         #expect(root.contains("Text(\"YOUR WORK\")") && root.contains("Text(WorkProfile.persona(AppDefaults.store)?.title"))
+    }
+}
+
+// MARK: - L2 "simple by default": how much each everyday screen shows (2026-12-08)
+//
+// The counts come from the structures the screens draw from (CaseMapTool, Destination, NavHome, EvidenceSection,
+// MoreToolsView, PersonaEveryday, ShellWords, CaseFileTab); where a screen lists its buttons inline (Home), its source is
+// read. A change to any count is a change to what a person sees first — update the number here and the L2 row in
+// docs/LOVABLE_PROGRAM.md together.
+
+extension LovableProgramTests {
+    /// Every persona a case can work under today (the nine offered) and no persona chosen.
+    static let l2Personas: [WorkPersona?] = [nil] + WorkProfile.offered(contentCreator: false).map { Optional($0) }
+
+    @Test("L2: surface counts — case tools 6 + 13 for every profession, sidebar 4 + 3 (+2 shortcuts), Home 5 buttons (one prominent), Evidence 4 tabs, Everything else 20 + 23, case 7 tabs with the intake work folded for 4 professions")
+    @MainActor func l2SurfaceCounts() throws {
+        // A case's tools: six everyday tools ("Found in the documents" first) for every profession, the rest one step
+        // away; nothing removed. (Add documents… and Ask about this case are on the case's header; the report is under "Your outputs".)
+        #expect(CaseMapTool.allCases.count == 19)
+        for p in Self.l2Personas {
+            let everyday = CaseMapTool.everyday(for: p), more = CaseMapTool.more(for: p)
+            #expect(everyday.count == 6 && Set(everyday).count == 6, "\(String(describing: p)): \(everyday)")
+            #expect(more.count == 13, "\(String(describing: p))")
+            #expect(everyday.first == .found, "Found in the documents (with Auto-fill) leads for \(String(describing: p))")
+            #expect(Set(everyday + more) == Set(CaseMapTool.allCases) && Set(everyday).isDisjoint(with: more))
+        }
+        let panel = try Self.source("Kalsmritikosh/UI/CaseMapToolsPanel.swift")
+        #expect(panel.contains("@State private var showMore = false"), "More tools starts folded")
+        let mapHeader = try Self.source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
+        #expect(mapHeader.contains("ForEach(CaseMapTool.everyday(for: persona))") && mapHeader.contains("Menu(\"More tools\")"),
+                "the map header's Case tools menu has the same split")
+        #expect(!mapHeader.contains("ForEach(CaseMapTool.allCases)"), "no flat menu of every tool")
+        #expect(mapHeader.contains("tools = CaseMapTool.everyday(for: persona).first"), "⌃⌘T opens on an everyday tool")
+
+        // The sidebar: four areas, then Everything else, Settings and Help; two fixed shortcuts under the profession.
+        #expect(Destination.primaries.count == 4 && NavHome.primaries.count == 4)
+        #expect(Destination.utilities.count == 3)
+        #expect(NavigationCompat.personaShortcuts(permanent: Set(Destination.primaries + Destination.utilities)).count == 2)
+
+        // Home: five first buttons — start, resume, add documents, ask, the guide — and only "Start" is prominent.
+        let home = try Self.source("Kalsmritikosh/UI/HomeView.swift")
+        let start = try #require(home.range(of: "@ViewBuilder private var heroActions"))
+        let end = try #require(home.range(of: "private func promise", range: start.upperBound..<home.endIndex))
+        let hero = String(home[start.upperBound..<end.lowerBound])
+        #expect(Self.l8Matches(#"\bButton\s*\{"#, hero).count == 5, "Home's first buttons")
+        #expect(hero.components(separatedBy: ".borderedProminent").count - 1 == 1, "one main button")
+        let startAt = try #require(hero.range(of: "Label(words.startLabel")), resumeAt = try #require(hero.range(of: "Label(words.resumeLabel"))
+        #expect(startAt.lowerBound < resumeAt.lowerBound, "Start comes first")
+
+        // Evidence four tabs, Outputs four, Search two modes.
+        #expect(EvidenceSection.allCases.count == 4 && OutputsSection.allCases.count == 4 && SearchMode.allCases.count == 2)
+
+        // Everything else: 20 screens in 3 groups by default, 23 more on "Show all tools"; the profession's own 5–6 first.
+        let creator = ProductModuleFlags.isEnabled(.contentCreatorPersona) ? 1 : 0
+        let short = MoreToolsView.groups(showAll: false), all = MoreToolsView.groups(showAll: true)
+        #expect(short.map(\.group) == [.caseViews, .professional, .records], "\(short.map(\.group))")
+        #expect(short.flatMap(\.items).count == 20 + creator, "\(short.flatMap(\.items).count)")
+        #expect(MoreToolsView.hiddenCount == 23)
+        #expect(all.flatMap(\.items).count == short.flatMap(\.items).count + MoreToolsView.hiddenCount, "nothing removed")
+        let listed = Set(all.flatMap(\.items))
+        for p in WorkProfile.offered(contentCreator: false) {
+            let tools = PersonaEveryday.dailyTools(p)
+            #expect(tools.count == ([WorkPersona.investigator, .lawyer].contains(p) ? 6 : 5), "\(p): \(tools.count)")
+            for t in tools { #expect(listed.contains(t.destination), "\(p): \(t.destination) is also in the full list") }
+        }
+
+        // Inside a case: seven tabs; preservation, redaction and review batches open for the five professions that take
+        // in reports, folded until used for the other four.
+        #expect(CaseFileTab.allCases.count == 7)
+        let offered = WorkProfile.offered(contentCreator: false)
+        #expect(offered.filter { ShellWords.for($0).takesInReports }.count == 5)
+        #expect(offered.filter { !ShellWords.for($0).takesInReports }.count == 4)
+        let caseFile = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(caseFile.contains("DisclosureGroup(\"Preservation notices, redaction log and review batches\")"))
+    }
+
+    @Test("L2: AI is turned on from one sheet — after Ask answers with search results, the Online bar's one button opens the same setup sheet the window presents")
+    @MainActor func l2OneAISheet() throws {
+        let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
+        #expect(app.contains("OnlineStatusBar().environment(appState)"), "the Online bar sits above every screen, Ask included")
+        #expect(app.contains("AISetupSheet(kind: kind).environment(appState)"))
+        let online = try Self.source("Kalsmritikosh/UI/OnlineViews.swift")
+        #expect(online.contains("if let cause = setup.lastOfflineCause { AISetupPrompt(cause: cause) }"))
+        let setup = try Self.source("Kalsmritikosh/UI/AISetupViews.swift")
+        #expect(setup.contains("center.offer = AISetup.target(AISetup.snapshot()) ?? .included"), "the prompt's button opens that sheet")
+        // No other screen builds its own AI setup sheet (Settings ▸ Online presents the same one).
+        let presenters = Set(Self.l8UI.filter { $0.text.contains("AISetupSheet(kind:") }.map(\.path))
+        #expect(presenters.isSubset(of: ["Kalsmritikosh/UI/OnlineViews.swift", "Kalsmritikosh/UI/AISetupViews.swift"]), "\(presenters)")
+        #expect(AISetupCause.noPlanOrKey.actionTitle == "See plans")
+    }
+}
+
+// MARK: - L8 off-screen: text size, keyboard, VoiceOver on the persona-walk screens (2026-12-08)
+
+extension LovableProgramTests {
+    @Test("L8: text follows the person's text size — no fixed point size outside drawn map labels; empty states are never cut to one line; rows of buttons stack when they do not fit")
+    @MainActor func l8TextFollowsTextSize() throws {
+        var fixed: [String] = []
+        var custom: [String] = []
+        var cut: [String] = []
+        for file in Self.l8UI where file.path != "Kalsmritikosh/UI/Shared/DesignSystem.swift" {
+            let lines = file.text.components(separatedBy: "\n")
+            for (i, line) in lines.enumerated() where !Self.l8IsComment(line) {
+                // A label drawn on a zoomable canvas (the case map, the places map) follows the zoom, not the text size.
+                if line.contains("system(size:") && !line.contains("ctx.draw(") { fixed.append("\(file.path):\(i + 1)") }
+                if line.contains(".custom(") && line.contains("font") { custom.append("\(file.path):\(i + 1)") }
+                if line.range(of: #"Text\("(No|Nothing)\b"#, options: .regularExpression) != nil {
+                    var chain = line
+                    for next in lines[(i + 1)..<min(lines.count, i + 3)] where next.trimmingCharacters(in: .whitespaces).hasPrefix(".") { chain += next }
+                    if chain.contains(".lineLimit(1)") { cut.append("\(file.path):\(i + 1)") }
+                }
+            }
+        }
+        #expect(fixed.isEmpty, "fixed point sizes (use a text style, Theme.display or .scaledFont):\n\(fixed.joined(separator: "\n"))")
+        #expect(custom.isEmpty, "custom fonts: \(custom)")
+        #expect(cut.isEmpty, "empty states cut to one line: \(cut)")
+        // Theme.display is a text style, so the large titles scale too.
+        #expect(Theme.displayStyle(for: 28) == .largeTitle && Theme.displayStyle(for: 22) == .title && Theme.displayStyle(for: 12) == .headline)
+        // The rows of buttons the persona walk added stack when they do not fit (a larger text size, a narrow window).
+        #expect(try Self.source("Kalsmritikosh/UI/HomeView.swift").contains("VStack(alignment: .leading, spacing: 8) { heroActions }"))
+        #expect(try Self.source("Kalsmritikosh/UI/CaseSearchPanel.swift").contains("VStack(alignment: .leading, spacing: 4) { examples(persona) }"))
+        #expect(try Self.source("Kalsmritikosh/UI/CaseFileView.swift").contains("VStack(alignment: .leading, spacing: 4) { outputs(persona, s) }"))
+        // The scan is live: it reads the canvas labels it excuses.
+        #expect(Self.l8UI.contains { $0.text.contains("ctx.draw(Text(") && $0.text.contains("system(size:") })
+    }
+
+    @Test("L8: every everyday action is reachable from the keyboard — areas ⌘1–⌘4, New case ⇧⌘N, case tools ⌃⌘T, Esc closes the walk's sheets, nothing taken out of the focus order")
+    @MainActor func l8KeyboardReach() throws {
+        #expect(Destination.quickShortcuts.prefix(4).map { String($0.key.character) } == ["1", "2", "3", "4"])
+        #expect(Destination.quickShortcuts.prefix(4).map(\.dest) == Destination.primaries)
+        let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
+        #expect(app.contains("Button(\"New case…\") { FirstCaseEntry.requestNewCase() }\n                    .keyboardShortcut(\"n\", modifiers: [.command, .shift])"))
+        #expect(app.contains("Button(\"Add Folder…\")") && app.contains("Button(\"Read all folders\")"))
+        let map = try Self.source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
+        #expect(map.contains(".keyboardShortcut(\"t\", modifiers: [.command, .control])"))
+        let caseFile = try Self.source("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(caseFile.contains(".keyboardShortcut(\"[\", modifiers: [.command, .option])"), "back to the list")
+        #expect(caseFile.contains("Button(\"Done\") { showingProduction = false }.keyboardShortcut(.cancelAction)"))
+        #expect(try Self.source("Kalsmritikosh/UI/ReadingProgressView.swift").contains("Button(\"Done\") { showTechnical = false }.keyboardShortcut(.cancelAction)"))
+        #expect(try Self.source("Kalsmritikosh/UI/CaseMapToolsPanel.swift").contains("Button(\"Close\") { close() }.keyboardShortcut(.cancelAction)"))
+        // Home's first actions are buttons (Tab and Space reach them), not click-only shapes.
+        #expect(!(try Self.source("Kalsmritikosh/UI/HomeView.swift")).contains(".onTapGesture"))
+        // Nothing on a screen is taken out of the keyboard's reach.
+        let unfocusable = Self.l8UI.filter { $0.text.contains(".focusable(false)") }.map(\.path)
+        #expect(unfocusable.isEmpty, "\(unfocusable)")
+    }
+
+    @Test("L8: VoiceOver on the persona-walk screens — Reading progress has its heading, a named progress and no stray icon; the example searches and the case's outputs are named groups")
+    @MainActor func l8PersonaWalkVoiceOver() throws {
+        let reading = try Self.source("Kalsmritikosh/UI/ReadingProgressView.swift")
+        #expect(reading.contains("Text(\"Reading progress\").font(Theme.display(28, .bold))\n                .accessibilityAddTraits(.isHeader)"))
+        #expect(reading.contains(".accessibilityLabel(\"Reading\")") && reading.contains(".accessibilityValue("))
+        #expect(reading.contains(".accessibilityLabel(\"Counting your \\(words.items)\")"))
+        #expect(reading.contains("Image(systemName: \"wrench.and.screwdriver\").foregroundStyle(.secondary).accessibilityHidden(true)"))
+        #expect(reading.contains(".accessibilityElement(children: .combine)"), "each count tile is read as one: label and number")
+        #expect(try Self.source("Kalsmritikosh/UI/CaseSearchPanel.swift").contains(".accessibilityLabel(\"Example searches\")"))
+        #expect(try Self.source("Kalsmritikosh/UI/CaseFileView.swift").contains(".accessibilityLabel(\"Your outputs\")"))
+        // Everything else's everyday rows are buttons whose words are the profession's names for the screens.
+        #expect(try Self.source("Kalsmritikosh/UI/NavigationAreas.swift").contains("row(tool.destination, name: tool.name, what: tool.what"))
+        // What a screen reader speaks on those rows is plain (no engine words).
+        for p in WorkProfile.offered(contentCreator: false) {
+            for t in PersonaEveryday.dailyTools(p) { #expect(EvidenceWords.engineWordsIn(t.name + " " + t.what).isEmpty, "\(p): \(t.name)") }
+        }
     }
 }
