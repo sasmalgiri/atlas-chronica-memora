@@ -634,6 +634,7 @@ struct CaseMapWorkspaceView: View {
                 Button("Approve the reports and the package at this revision") { approveOutputs() }
             }
             .menuStyle(.borderlessButton).fixedSize()
+            .accessibilityIdentifier("case.map.export")
             .help("Exports what this view shows, with every link traced to its sources, through the app's export checks. A recorded state says which state it is.")
             .disabled(reason: map.result == nil ? "The map has not been read yet." : nil)
             Menu("Arrange") {

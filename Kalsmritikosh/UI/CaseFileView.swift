@@ -652,9 +652,11 @@ public struct CaseFileView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .padding(.horizontal, 20)
+                .accessibilityIdentifier("case.section")
             }
             if let e = model.error {
                 Text(e).foregroundStyle(.red).font(.callout).padding(.horizontal, 20).padding(.top, 8)
+                    .accessibilityIdentifier("case.output.error")
             } else if let n = model.outputNotice {
                 Text(n).foregroundStyle(.secondary).font(.callout).padding(.horizontal, 20).padding(.top, 8)
                     .accessibilityIdentifier("case.output.notice")
@@ -740,6 +742,7 @@ public struct CaseFileView: View {
                         Button("Open in Search") { askingHere = false; SurfaceOpener.open(.ask) }
                             .help("Opens Search ▸ Ask a question on this case, on the full screen.")
                         Button("Done") { askingHere = false }.keyboardShortcut(.cancelAction)
+                            .accessibilityIdentifier("case.ask.done")
                     }
                     .padding(12)
                     Divider()
@@ -2551,6 +2554,7 @@ struct CaseLogTab: View {
                             CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
                         }
                     }
+                    .accessibilityIdentifier("caseFile.export.caseFileReport")
                     // Ease fixes B — the same report as PDF or Word.
                     Menu("Report as PDF or Word…") {
                         Button("Case file report as PDF…") { exportReport(.pdf) }
@@ -2562,11 +2566,14 @@ struct CaseLogTab: View {
                     .caseMapControlHelp("Report as PDF or Word…")
                     .accessibilityIdentifier("caseFile.export.reportDocument")
                     Button("Case log…") { model.exportDocument(appState, kind: .caseLog, name: "Case log - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.actionLogCSV($0) } }
+                        .accessibilityIdentifier("caseFile.export.caseLog")
                     Button("Exhibit list…") { model.exportDocument(appState, kind: .exhibitList, name: "Exhibits - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.exhibitListCSV($0) } }
+                        .accessibilityIdentifier("caseFile.export.exhibitList")
                     Button("Custody report…") {
                         let actor = model.actor
                         model.exportDocument(appState, kind: .custodyReport, name: "Custody - \(s.caseHeader.title)", ext: "md") { CaseFileDocuments.custodyReport($0, by: actor) }
                     }
+                    .accessibilityIdentifier("caseFile.export.custodyReport")
                 }
             }
             CaseSection(title: "Personal data about someone", subtitle: "For a data-subject request: everything this case file records about one named person. Documents that mention them are found with Search and the person's dossier.") {
@@ -2802,6 +2809,7 @@ struct CaseReportPreviewSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("caseFile.reportPreview.cancel")
                 Button("Save…", action: onSave).keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("caseFile.reportPreview.save")
             }

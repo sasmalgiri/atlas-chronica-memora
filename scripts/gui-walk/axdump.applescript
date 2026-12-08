@@ -5,6 +5,8 @@ on run argv
 		tell (first process whose bundle identifier is "ecosanskritiinnovation.Kalsmritikosh")
 			if target is "sheet" then
 				set els to entire contents of sheet 1 of window 1
+			else if target is "sheet2" then
+				set els to entire contents of sheet 1 of sheet 1 of window 1
 			else
 				set els to entire contents of window 1
 			end if

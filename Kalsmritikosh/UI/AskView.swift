@@ -410,6 +410,7 @@ public struct AskView: View {
                 .padding(.leading, 16)
                 .padding(.vertical, 11)
                 .focused($inputFocused)
+                .accessibilityIdentifier("ask.question")
                 .onSubmit(submit)
                 // P2.7 — the person started typing: a question is seconds away,
                 // so load the on-device model now (Apple's prewarm guidance).
