@@ -123,7 +123,7 @@ struct PersonaWalkShellTests {
         #expect(Destination.work.personaTitle(.for(.individual)) == "Guided steps" && Destination.work.title == "Professional Jobs")
         #expect(Destination.cases.personaTitle(.for(.lawyer)) == "Matters" && Destination.timeline.personaTitle(.for(.individual)) == "Timeline")
         let rootView = try src("Kalsmritikosh/UI/RootView.swift")
-        #expect(rootView.contains("labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil"))
+        #expect(rootView.contains("labelOverride: dest == .work ? shellWords.jobsTitle : nil"))
         #expect(PaletteCatalog.entries().first { $0.id == "go.work" }?.keywords.contains("guided steps") == true)
         // The lawyer's Home cards: matters, not cases.
         let legal = PersonaWorkCatalog.works(for: "legal").map(\.title)
@@ -137,12 +137,38 @@ struct PersonaWalkShellTests {
         func src(_ p: String) throws -> String { try String(contentsOf: root.appendingPathComponent(p), encoding: .utf8) }
         #expect(Destination.moreTools.title == "Everything else")
         let rootView = try src("Kalsmritikosh/UI/RootView.swift")
-        #expect(rootView.contains("Text(\"YOUR WORK\")") && rootView.contains("labelOverride: dest == .cases ? ShellWords.current().casesTitle"))
+        #expect(rootView.contains("Text(\"YOUR WORK\")") && rootView.contains("labelOverride: dest == .cases ? shellWords.casesTitle"))
+        // GUI walk 2026-12-08: the window watches the chosen profession, so its title and rows change at once.
+        #expect(rootView.contains("@AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var workPersonaRaw")
+                && rootView.contains(".navigationTitle(selection?.personaTitle(shellWords)"))
         let app = try src("Kalsmritikosh/KalsmritikoshApp.swift")
         for gone in ["CommandMenu(\"Screens\")", "Button(\"Evidence Bar Chart", "Button(\"Claim Canvas", "Button(\"Graph Explorer", "Button(\"Table Workbench"] { #expect(!app.contains(gone), "\(gone)") }
         let review = try src("Kalsmritikosh/UI/CaseContradictionsSection.swift")
         #expect(review.contains("CommandMenu(\"Contradictions\")") && !review.contains("CommandMenu(\"Case Review\")"))
         #expect(!HelpRegistry.all.contains { $0.steps.joined().contains("Case Review menu") })
+    }
+
+    // MARK: - GUI walk 2026-12-08
+
+    @Test("GUI walk 2026-12-08: the window fits a laptop screen, every detail screen is pinned, and New matter never waits on the notification prompt")
+    func guiWalkFixes() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func src(_ p: String) throws -> String { try String(contentsOf: root.appendingPathComponent(p), encoding: .utf8) }
+        // The window grew to 1,909 pt on a 956 pt screen: the chooser sheet had no largest height, the clamp took SwiftUI's
+        // inflated contentMinSize as its floor, and Outputs was not pinned to the viewport.
+        #expect(try src("Kalsmritikosh/UI/WorkProfilePicker.swift").contains("idealHeight: 600, maxHeight: 680"))
+        let rootView = try src("Kalsmritikosh/UI/RootView.swift")
+        #expect(rootView.contains("ViewportPinned { detailStack }"))
+        #expect(rootView.contains("static let declaredMinimum = NSSize(width: 1040, height: 640)")
+                && !rootView.contains("size: window.contentMinSize"))
+        #expect(WindowFrameClamp.ClampView.declaredMinimum == NSSize(width: 1040, height: 640))
+        // Create matter waited for the answer to macOS's notification prompt: the sheet stayed open, its button grey.
+        let cases = try src("Kalsmritikosh/UI/CasesView.swift"), file = try src("Kalsmritikosh/UI/CaseFileView.swift")
+        #expect(!cases.contains("await CaseReminders.schedule(") && !file.contains("await CaseReminders.schedule("))
+        #expect(cases.contains("CaseReminders.scheduleSoon(svc: svc, caseID: c.id"))
+        // The sheet and the window title in the person's word; Outputs' Export on its own row; Ask's real place.
+        #expect(cases.contains(".navigationTitle(open?.title ?? words.casesTitle)") && !cases.contains("that is all a case needs"))
+        #expect(!(try src("Kalsmritikosh/UI/AnswersView.swift")).contains("in the Ask tab"))
     }
 
     // MARK: - Window clamp

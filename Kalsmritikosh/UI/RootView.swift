@@ -415,6 +415,10 @@ public struct RootView: View {
     /// Chosen persona (GuidePersona.id). Empty = not yet picked → first-run
     /// picker. Drives the "For you" sidebar section (persona's own screens).
     @AppStorage("kalsmritikosh.persona") private var personaID: String = ""
+    /// GUI walk 2026-12-08: the window's title and the sidebar's words follow the chosen profession at once ("Matters" for
+    /// a lawyer); read through ShellWords.current() alone, the title kept "Cases" until something else redrew the window.
+    @AppStorage(WorkProfile.personaKey, store: AppDefaults.store) private var workPersonaRaw: String = ""
+    private var shellWords: ShellWords { _ = workPersonaRaw; return .current() }
 
     /// The user's most recently visited screens (raw values, newest first).
     /// Drives the "For you" sidebar rows: the last 4 features actually used —
@@ -653,7 +657,10 @@ public struct RootView: View {
             // header buttons ("upper buttons not clickable when not full screen").
             // Watch the detail width and HIDE the docked sidebar instead of
             // letting it float; it reopens automatically when the window widens.
-            detailStack
+            // GUI walk 2026-12-08: every detail screen pinned to the viewport, not only the ones pinned one by one — an
+            // unpinned Outputs reported its narrow-probe height, the window held 1,909 pt on a 956 pt screen and Outputs'
+            // header and tabs were drawn under the toolbar.
+            ViewportPinned { detailStack }
                 .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { width in
                     if width < 760, columnVisibility != .detailOnly {
                         columnVisibility = .detailOnly
@@ -743,7 +750,7 @@ public struct RootView: View {
                     Divider()
                     detail
                 }
-                .navigationTitle(selection?.personaTitle(ShellWords.current()) ?? "Investigations Made Easy")
+                .navigationTitle(selection?.personaTitle(shellWords) ?? "Investigations Made Easy")
                 .toolbar {
                     // SHELL-001 — browser-style location Back/Forward, deliberately
                     // distinct from any workflow's Prev/Next stepping.
@@ -925,7 +932,7 @@ public struct RootView: View {
                         // Persona walk 2026-12-07: a lawyer's list is "Matters", a genealogist's "Research cases".
                         SidebarRow(dest: dest, isSelected: areaSelected(dest),
                                    namespace: sidebarNS,
-                                   labelOverride: dest == .cases ? ShellWords.current().casesTitle : nil) {
+                                   labelOverride: dest == .cases ? shellWords.casesTitle : nil) {
                             navigate(to: dest)
                         }
                     }
@@ -1013,7 +1020,7 @@ public struct RootView: View {
             ForEach(recentDestinations) { dest in
                 // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
                 SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
-                           labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil) {
+                           labelOverride: dest == .work ? shellWords.jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }
@@ -1035,7 +1042,7 @@ public struct RootView: View {
             ForEach(recentDestinations) { dest in
                 // Persona walk follow-up 2026-12-08: "Guided steps" for someone sorting out their own dispute (the same screen).
                 SidebarRow(dest: dest, isSelected: selection == dest, namespace: sidebarNS,
-                           labelOverride: dest == .work ? ShellWords.current().jobsTitle : nil) {
+                           labelOverride: dest == .work ? shellWords.jobsTitle : nil) {
                     navigate(to: dest)
                 }
             }
@@ -1933,14 +1940,24 @@ struct WindowFrameClamp: NSViewRepresentable {
         /// window's minimum size, and never re-entered from the resize it causes. On a screen smaller than the content's
         /// minimum (RootView asks for 1040 × 640) the fitted frame is pushed back to the minimum and the resize calls `fit`
         /// again; CI 2026-12-07 lost the test host while drawing RootView off-screen on the hosted runner's display.
+        /// The last frame `fit` set and when, per window: a window pushed straight back over the screen's edge is not
+        /// fitted again within a second (the CI loop), and is fitted again on a later, separate resize.
+        private static var lastFit: [ObjectIdentifier: (frame: NSRect, at: Date)] = [:]
+
+        /// GUI walk 2026-12-08: the window's own `contentMinSize` is not a floor — SwiftUI reported the whole content height
+        /// (1,909 pt on a 956 pt laptop screen) and the window, held to it, ran past the screen's bottom with Save off-screen.
+        /// The floor is the size the root content asks for (`.frame(minWidth: 1040, minHeight: 640)`).
+        static let declaredMinimum = NSSize(width: 1040, height: 640)
+
         static func fit(_ window: NSWindow) {
             guard !fitting, let screen = window.screen ?? NSScreen.main else { return }
             let visible = screen.visibleFrame
             var frame = window.frame
             guard frame.height > visible.height || frame.width > visible.width
                     || frame.minY < visible.minY || frame.maxY > visible.maxY else { return }
-            let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: window.contentMinSize)).size
-            let minimum = NSSize(width: max(content.width, window.minSize.width), height: max(content.height, window.minSize.height))
+            let key = ObjectIdentifier(window)
+            if let last = lastFit[key], Date().timeIntervalSince(last.at) < 1, frame != last.frame { return }
+            let minimum = window.frameRect(forContentRect: NSRect(origin: .zero, size: declaredMinimum)).size
             frame.size.height = max(min(frame.height, visible.height), min(frame.height, minimum.height))
             frame.size.width = max(min(frame.width, visible.width), min(frame.width, minimum.width))
             frame.origin.y = max(visible.minY, min(frame.origin.y, visible.maxY - frame.height))
@@ -1948,6 +1965,7 @@ struct WindowFrameClamp: NSViewRepresentable {
             guard frame != window.frame else { return }
             fitting = true
             defer { fitting = false }
+            lastFit[key] = (frame, Date())
             window.setFrame(frame, display: true, animate: false)
         }
     }

@@ -1521,7 +1521,7 @@ struct CaseTasksTab: View {
                         let title = s.caseHeader.title
                         model.run(appState) { svc in
                             try await svc.addTask(caseID: model.caseID, workspaceID: model.workspaceID, title: t, priority: p, assignee: a, due: d, actor: model.actor)
-                            await CaseReminders.schedule(svc: svc, caseID: model.caseID, caseTitle: title)
+                            CaseReminders.scheduleSoon(svc: svc, caseID: model.caseID, caseTitle: title)
                         }
                         self.title = ""
                     }.buttonStyle(.borderedProminent).disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -1567,7 +1567,7 @@ struct CaseTasksTab: View {
                             let title = s.caseHeader.title
                             model.run(appState) { svc in
                                 try await svc.setDue(caseID: model.caseID, taskID: id, due: when, actor: model.actor)
-                                await CaseReminders.schedule(svc: svc, caseID: model.caseID, caseTitle: title)
+                                CaseReminders.scheduleSoon(svc: svc, caseID: model.caseID, caseTitle: title)
                             }
                         }
                     }

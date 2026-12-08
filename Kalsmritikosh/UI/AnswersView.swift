@@ -68,7 +68,7 @@ public struct AnswersView: View {
                 .foregroundStyle(.secondary)
             Text("No answers recorded yet")
                 .font(.headline)
-            Text("Ask a question in the Ask tab — each answer is kept here with its sources, to check later.")
+            Text("Ask a question in Search ▸ Ask a question — each answer is kept here with its sources, to check later.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

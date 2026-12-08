@@ -83,7 +83,9 @@ struct WorkProfileSheet: View {
             }
         }
         .padding(18)
-        .frame(minWidth: 620, idealWidth: 700, minHeight: 520)
+        // 2026-12-08 GUI walk: without an ideal and a largest height the scrolling list asked for its whole height and the
+        // window grew to 1,909 points on a 956-point laptop screen — Save and Later were below the screen's edge.
+        .frame(minWidth: 620, idealWidth: 700, minHeight: 420, idealHeight: 600, maxHeight: 680)
     }
 }
 

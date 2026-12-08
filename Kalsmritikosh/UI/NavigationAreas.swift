@@ -172,9 +172,6 @@ struct OutputsAreaView: View {
                 HStack(spacing: 12) {
                     Text("Outputs").font(.title2.bold())
                     Spacer()
-                    Button { showExports = true } label: { Label("Export timeline, people or documents…", systemImage: "square.and.arrow.up") }
-                        .controlSize(.small)
-                        .help("CSV, Word and PDF, with a count first and a receipt beside the file. Case reports are exported from the case file.")
                     Picker("Section", selection: Binding(get: { current }, set: { pick($0) })) {
                         ForEach(OutputsSection.allCases) { Text($0.title).tag($0) }
                     }
@@ -183,6 +180,10 @@ struct OutputsAreaView: View {
                     .fixedSize()
                     .accessibilityIdentifier("nav.outputs.section")
                 }
+                // GUI walk 2026-12-08: on its own row — beside the title and the four tabs it was cut to "…or docu…".
+                Button { showExports = true } label: { Label("Export timeline, people or documents…", systemImage: "square.and.arrow.up") }
+                    .controlSize(.small)
+                    .help("CSV, Word and PDF, with a count first and a receipt beside the file. Case reports are exported from the case file.")
                 CaseContextBar(area: .outputs, model: context, onNavigate: onNavigate)
             }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)

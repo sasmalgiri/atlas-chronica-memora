@@ -57,7 +57,7 @@ public struct CasesView: View {
         }
         .onChange(of: search) { _, v in AppDefaults.store.set(v, forKey: Self.searchKey) }
         .onChange(of: showClosed) { _, v in AppDefaults.store.set(v, forKey: Self.showClosedKey) }
-        .navigationTitle(open?.title ?? "Cases")
+        .navigationTitle(open?.title ?? words.casesTitle)   // GUI walk 2026-12-08: "Matters" in the window title too
         .sheet(isPresented: $showNew) {
             NewCaseSheet { created in
                 showNew = false
@@ -290,8 +290,10 @@ struct NewCaseSheet: View {
     private var trimmedQuestion: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hasName: Bool { !trimmedQuestion.isEmpty || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var intro: String {
-        let lead = profession.map { "Opens a case for \($0.professionName). " } ?? ""
-        return lead + "Type the question the case is to answer; that is all a case needs to begin. Add documents, people and work when you are ready."
+        // GUI walk 2026-12-08: in the person's own word ("the matter", "the story") as the sheet's title already is.
+        let word = ShellWords.current().caseWord
+        let lead = profession.map { "Opens a \(word) for \($0.professionName). " } ?? ""
+        return lead + "Type the question the \(word) is to answer; that is all a \(word) needs to begin. Add documents, people and work when you are ready."
     }
     private var disabledReason: String? {
         if working { return "The case is being created." }
@@ -325,7 +327,7 @@ struct NewCaseSheet: View {
                         .lineLimit(2...4)
                     TextField("Title (optional when you type a question)", text: $title, prompt: Text(examples.title))
                     Picker("Workspace", selection: $workspaceID) {
-                        Text(profession == nil ? "New workspace for this case" : "General (created if needed)").tag(UUID?.none)
+                        Text(profession == nil ? "New workspace for this \(ShellWords.current().caseWord)" : "General (created if needed)").tag(UUID?.none)
                         ForEach(workspaces) { Text($0.title).tag(Optional($0.id)) }
                     }
                     if profession == nil, workspaceID != nil { Toggle("Bring the workspace's documents into the case", isOn: $bringDocuments) }
@@ -444,7 +446,7 @@ struct NewCaseSheet: View {
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage
             // The case works under the person's persona (its tools first, its words, its auto-fill steps).
             if let persona = WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
-            await CaseReminders.schedule(svc: svc, caseID: c.id, caseTitle: c.title)
+            CaseReminders.scheduleSoon(svc: svc, caseID: c.id, caseTitle: c.title)
             if team { CaseMapWorkspaceMemoryHint.openTools(.people, caseID: c.id) }
             done(c.id)
         } catch {
@@ -502,6 +504,13 @@ nonisolated enum CaseReminders {
 
     /// Where reminders are kept; tests bind their own.
     @TaskLocal static var center: any CaseReminderCenter = SystemCaseReminderCenter()
+
+    /// GUI walk 2026-12-08: started, never awaited, by the screens that save a case or a task. `schedule` waits for the
+    /// person's answer to macOS's notification prompt the first time; awaited, New matter's sheet stayed open with its
+    /// button greyed until the prompt was answered (it went unanswered in the corner for ten minutes).
+    static func scheduleSoon(svc: CaseFileService, caseID: UUID, caseTitle: String) {
+        Task { await schedule(svc: svc, caseID: caseID, caseTitle: caseTitle) }
+    }
 
     static func schedule(svc: CaseFileService, caseID: UUID, caseTitle _: String) async {
         let center = UNUserNotificationCenter.current()
