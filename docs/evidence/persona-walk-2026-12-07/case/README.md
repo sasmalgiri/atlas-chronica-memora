@@ -25,8 +25,18 @@ The persona is set for the test case only, in the test host's own preferences. 8
 
 ## Still seen, not changed here
 
-- The stage chip reads "Intake" and the Overview keeps Triage and Intake sections for every persona.
-- "Search case evidence", "Ask about this case" and "Auto-fill this case" keep "case" (Help and the guide refer to these names).
-- Tasks: the date basis reads "Investigator's target (not a legal deadline)" for everyone.
-- Money: the figures come after the entry form, also for the forensic accountant.
-- The map's own header repeats the title and keeps "Preview".
+- ~~The stage chip reads "Intake" and the Overview keeps Triage and Intake sections for every persona.~~ Fixed
+  2026-12-08: for work that takes in no reports (journalist, researcher, genealogist, individual) the chip reads "Just
+  started" / "Deciding", and the sections are "Whether to take it on" and "Where it started", folded (one click away;
+  nothing removed). Those who take in reports see them as before. Picture: `followup-genealogist-overview.png` ("Just
+  started", "Auto-fill this research case", "Search the research case's records", "Ask about this research case").
+- ~~"Search case evidence", "Ask about this case" and "Auto-fill this case" keep "case".~~ Fixed 2026-12-08: "Search
+  matter evidence", "Ask about this matter", "Auto-fill this matter" for a lawyer; "Search the story's sources",
+  "Search my file's papers", "Ask about my file" and so on (ShellWords; the case map's search and the search panel's
+  heading too). Help quotes the investigator's names and the Guide says each persona's (PersonaEveryday.personalised);
+  HelpRegistryTests.controlsExist checks both.
+- ~~Tasks: the date basis reads "Investigator's target (not a legal deadline)" for everyone.~~ Fixed 2026-12-08: "Your
+  target (not a legal deadline)".
+- ~~Money: the figures come after the entry form, also for the forensic accountant.~~ Fixed 2026-12-08: the figures
+  first, then "Record one amount" and the import. Picture: `followup-siu-money.png`.
+- The map's own header repeats the title and keeps "Preview". Still so.

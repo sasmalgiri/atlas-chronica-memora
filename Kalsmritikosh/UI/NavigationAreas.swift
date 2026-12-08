@@ -344,16 +344,35 @@ struct MoreToolsView: View {
         showAll ? items : items.filter { !specialist.contains($0) }
     }
 
+    /// Persona walk follow-up 2026-12-08: the full list leaves out the screens already listed under "Your everyday tools"
+    /// just above it, so no screen is listed twice ("Compare documents" and "Compare Documents"). Every screen stays
+    /// reachable: from the everyday list, the full list and the ⌘K palette.
+    static func fullList(_ items: [Destination], showAll: Bool, everyday: Set<Destination>) -> [Destination] {
+        listed(items, showAll: showAll).filter { !everyday.contains($0) }
+    }
+
+    /// The full list's names in everyday words (Destination.plainNames; the palette finds both names).
+    static var plainNames: [Destination: String] { Destination.plainNames }
+
+    /// The name the full list shows for a screen: its everyday name, the persona's name for it, else its own.
+    static func listName(_ dest: Destination, _ words: ShellWords) -> String {
+        plainNames[dest] ?? dest.personaTitle(words)
+    }
+
+    private var everydaySet: Set<Destination> { Set(PersonaEveryday.dailyTools(persona).map(\.destination)) }
+
     private var groups: [(group: Destination.Group, items: [Destination])] {
-        Destination.Group.allCases.compactMap { g in
+        let mine = everydaySet
+        return Destination.Group.allCases.compactMap { g in
             let all = g == .system ? g.items.filter { ![.settings, .guide, .moreTools].contains($0) } : g.items
-            let items = Self.listed(all, showAll: showAll)
+            let items = Self.fullList(all, showAll: showAll, everyday: mine)
             return (g.inMoreTools && !items.isEmpty) ? (g, items) : nil
         }
     }
 
     private var hiddenCount: Int {
-        Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { Self.specialist.contains($0) }.count
+        let mine = everydaySet
+        return Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { Self.specialist.contains($0) && !mine.contains($0) }.count
     }
 
     var body: some View {
@@ -392,7 +411,7 @@ struct MoreToolsView: View {
     private var everyday: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Your everyday tools").font(.headline)
-            Text("The screens your work uses most, named the way you would name them. Each is also in the full list below under its own name.")
+            Text("The screens your work uses most, named the way you would name them. The full list below holds the rest; every screen is also in the ⌘K palette.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
                 ForEach(PersonaEveryday.dailyTools(persona), id: \.self) { tool in
@@ -404,7 +423,7 @@ struct MoreToolsView: View {
     }
 
     private func row(_ dest: Destination, name: String? = nil, what: String? = nil, id: String? = nil) -> some View {
-        let title = name ?? dest.title, blurb = what ?? dest.blurb
+        let title = name ?? Self.listName(dest, words), blurb = what ?? dest.blurb
         return Button { onNavigate(dest) } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: dest.icon).foregroundStyle(Theme.brand).frame(width: 22)
@@ -424,7 +443,7 @@ struct MoreToolsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(name == nil ? "\(dest.title) — \(dest.blurb)" : "\(title) — opens \(dest.title). \(blurb)")
+        .help(title == dest.title ? "\(dest.title) — \(dest.blurb)" : "\(title) — opens \(dest.title). \(blurb)")
         .accessibilityIdentifier(id ?? "nav.moreTools.\(dest.rawValue)")
     }
 }

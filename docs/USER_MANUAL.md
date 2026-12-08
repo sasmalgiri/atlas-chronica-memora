@@ -22,6 +22,8 @@ Ten steps that take a folder of documents to a cited, reviewed, exported report.
 9. Export. In the case file’s “Log & exports” section press “Case file report…” (Markdown) or “Report as PDF or Word…” and choose where to save it. Each citation reads as the document's name and its page (or sheet and cell, slide, or time); where no page was recorded it says “page not recorded”, and the identifiers are listed in an appendix at the end. The report is checked once more against the current evidence as it is written, protected identities are kept out, and the export is recorded in the case log with its digest (the notice under the button says so). Reopen the exported file to confirm what the reader will see.
 10. Make a complete backup and keep the recovery key. Settings ▸ Your data: “Complete backup” writes the library and every original with its SHA-256; the recovery key shown there unlocks the backup on another Mac. Without the key an encrypted backup cannot be opened by anyone, including us.
 
+The buttons use your own word for a case (Settings ▸ Your work), and Help names them the same way: a lawyer sees “New matter…”, “Ask about this matter”, “Search matter evidence” and “Auto-fill this matter”; someone sorting out their own dispute sees “New file…”, “Ask about my file”, and “Guided steps” for the jobs screen. They do the same thing for everyone.
+
 Private mode is the default: the app opens no connection for your documents. Online AI is optional — an AI plan (credits) or your own Anthropic key (billed by Anthropic) — asks once per case before that case's documents go, then sends your questions in that case without a further prompt, and is never switched on by subscribing alone.
 
 Before a subscription, and after one ends, every case stays readable and exports, backups, recovery, Help and the privacy controls keep working; only creating, editing and analysing wait for a subscription.
@@ -1362,7 +1364,7 @@ Screen: **Outputs**.
 
 ### Everything else — every specialist screen
 
-Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every specialist screen: case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette.
+Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every other specialist screen, each listed once and named in everyday words with its own name in the tooltip (“One question to every document” is the Cross-Doc Matrix): case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette, under either name.
 
 Screen: **Everything else**.
 

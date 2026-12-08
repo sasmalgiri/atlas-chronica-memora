@@ -26,9 +26,18 @@ of each persona's own cases; the persona is chosen in the test host's own prefer
 
 ## Still seen, not changed here
 
-- Get started (Help) still says "Press “New case…” (in Cases, …)" for everyone, while the list's button is in the persona's word.
-- Help's header buttons are cut off at this width ("Replay the tutoria…").
-- Everything else's full list keeps engine names and a few doubles ("Compare Documents" under Case analysis and the everyday "Compare documents"; "Privilege Log" and "Privilege log").
-- Ask's header popover still says "The engine retrieves evidence … has domain experts analyse it".
+- ~~Get started (Help) still says "Press “New case…” (in Cases, …)" for everyone.~~ Fixed 2026-12-08: the Guide shows
+  every topic with the persona's own button names ("Start a matter. Press “New matter…”", "“Ask about my file”");
+  the generated manual keeps the investigator's names and a note lists the others.
+- ~~Help's header buttons are cut off at this width ("Replay the tutoria…").~~ Fixed 2026-12-08: they go onto two lines
+  when one line would cut them off (ViewThatFits). Picture: `followup-help-lawyer.png` (also "Start a matter. Press
+  “New matter…”" and "“Ask about this matter”" in Get started).
+- ~~Everything else's full list keeps engine names and a few doubles.~~ Fixed 2026-12-08: a screen already under "Your
+  everyday tools" is not listed again below; the full list uses everyday names ("One question to every document",
+  "Privilege log", "Custody and decision record"), the screen's own name in the tooltip; ⌘K finds either name.
+  Picture: `followup-tools-lawyer.png`.
+- ~~Ask's header popover still says "The engine retrieves evidence … has domain experts analyse it".~~ Fixed
+  2026-12-08: "The app finds the parts of your documents that bear on the question, reads them, and writes an answer
+  that names where each point comes from."
 - Settings' group names (Answering & modes, Modules, Background maintenance) are the same for everyone.
 - Professional Jobs' job cards keep their catalogue titles ("Damages ledger", "Party & alias resolution").

@@ -120,32 +120,47 @@ public struct GuideView: View {
             }
             .padding(10)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
-            HStack(spacing: 12) {
-                Button { HelpTutorial.replay() } label: { Label("Replay the tutorial (sample case)", systemImage: "graduationcap") }
-                    .help("Opens the isolated sample case and walks the path from documents to an exported report. Your own documents are not touched.")
-                    .accessibilityIdentifier("help.replayTutorial")
-                Button { HelpTutorial.replay(.caseMap) } label: { Label("Replay the case map tutorial", systemImage: "map") }
-                    .help("Opens the isolated sample case and walks the case map from the question to the report, one step at a time. Your own documents are not touched.")
-                    .accessibilityIdentifier("help.replayMapTutorial")
-                // S12 (HELP-02) — the first-case guide: report → point → question → action → result → deeper point, with brief,
-                // search, money and history; manual steps, replayable, in the sample case only.
-                Button { HelpTutorial.replay(.smartMap) } label: { Label("Replay the Smart Map Guide", systemImage: "point.3.connected.trianglepath.dotted") }
-                    .caseMapControlHelp("Replay the Smart Map Guide")
-                    .accessibilityIdentifier("help.replaySmartMapGuide")
-                Button { SurfaceOpener.openHelp("task-case-map-keyboard") } label: { Label("Case map keyboard shortcuts", systemImage: "keyboard") }
-                    .help("The keys of the case map and how the list does everything the map does.")
-                    .accessibilityIdentifier("help.caseMapKeyboard")
-                Button { SurfaceOpener.replayOnboarding() } label: { Label("Replay the introduction", systemImage: "hand.wave") }
-                    .help("Shows the first-run introduction again. It changes nothing unless you choose to.")
-                    .accessibilityIdentifier("help.replayIntro")
-                Link(destination: HelpLinks.support) { Label("Support", systemImage: "lifepreserver") }
-                    .help("The support page: what to include in a report without sending any document.")
+            // Persona walk follow-up 2026-12-08: the buttons go onto two lines when one line would cut them off
+            // ("Replay the tutoria…" in a window 860 pt wide).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { tutorialButtons; otherButtons }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 12) { tutorialButtons }
+                    HStack(spacing: 12) { otherButtons }
+                }
             }
             .controlSize(.small)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .cardSurface(cornerRadius: 16, tint: Theme.brand)
+    }
+
+    /// The three tutorials, each replayed in the isolated sample case.
+    @ViewBuilder private var tutorialButtons: some View {
+        Button { HelpTutorial.replay() } label: { Label("Replay the tutorial (sample case)", systemImage: "graduationcap") }
+            .help("Opens the isolated sample case and walks the path from documents to an exported report. Your own documents are not touched.")
+            .accessibilityIdentifier("help.replayTutorial")
+        Button { HelpTutorial.replay(.caseMap) } label: { Label("Replay the case map tutorial", systemImage: "map") }
+            .help("Opens the isolated sample case and walks the case map from the question to the report, one step at a time. Your own documents are not touched.")
+            .accessibilityIdentifier("help.replayMapTutorial")
+        // S12 (HELP-02) — the first-case guide: report → point → question → action → result → deeper point, with brief,
+        // search, money and history; manual steps, replayable, in the sample case only.
+        Button { HelpTutorial.replay(.smartMap) } label: { Label("Replay the Smart Map Guide", systemImage: "point.3.connected.trianglepath.dotted") }
+            .caseMapControlHelp("Replay the Smart Map Guide")
+            .accessibilityIdentifier("help.replaySmartMapGuide")
+    }
+
+    /// The keyboard list, the introduction and the support page.
+    @ViewBuilder private var otherButtons: some View {
+        Button { SurfaceOpener.openHelp("task-case-map-keyboard") } label: { Label("Case map keyboard shortcuts", systemImage: "keyboard") }
+            .help("The keys of the case map and how the list does everything the map does.")
+            .accessibilityIdentifier("help.caseMapKeyboard")
+        Button { SurfaceOpener.replayOnboarding() } label: { Label("Replay the introduction", systemImage: "hand.wave") }
+            .help("Shows the first-run introduction again. It changes nothing unless you choose to.")
+            .accessibilityIdentifier("help.replayIntro")
+        Link(destination: HelpLinks.support) { Label("Support", systemImage: "lifepreserver") }
+            .help("The support page: what to include in a report without sending any document.")
     }
 
     // MARK: - Sections
@@ -157,7 +172,7 @@ public struct GuideView: View {
                 Text("Try another word, or the screen’s name. The support page explains how to ask for help without sending your documents.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            ForEach(results) { topic in topicRow(topic, forceExpanded: true) }
+            ForEach(results) { topic in topicRow(PersonaEveryday.personalised(topic, persona), forceExpanded: true) }
         }
     }
 
@@ -168,7 +183,8 @@ public struct GuideView: View {
                 Text("Each recipe is derived from the jobs the profession ships with and their documentation: prerequisites, steps, the work product, what you review, and the professional limits.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            ForEach(topics) { topic in topicRow(topic, forceExpanded: false) }
+            // Persona walk follow-up 2026-12-08: the controls under the names this person's screens show ("New matter…").
+            ForEach(topics) { topic in topicRow(PersonaEveryday.personalised(topic, persona), forceExpanded: false) }
         }
     }
 
