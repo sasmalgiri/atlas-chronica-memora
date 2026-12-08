@@ -59,8 +59,21 @@ Totals: head 4d591495 — 6 PASS, 0 FAIL, 12 OPEN; candidate 992afe17 — 8 PASS
   need a person at the Mac (or a recorded agent GUI walk) on the re-frozen candidate; doing them on today's head would
   have to be repeated.
 - **Owner-only gates** (Distribution build and its persona journeys, archive and upload, TestFlight, real StoreKit,
-  legal/privacy approval with LN21, the publisher decision) and the owner wording items of L8 (the paywall's lead and the
-  legal notice's "nine personas").
+  legal/privacy approval with LN21, the publisher decision).
+
+## Later on 2026-12-08 (after this check-up)
+
+- **L1 GUI walk done** on the owner's Mac, with screenshots: `docs/evidence/gui-walk-2026-12-08/` (commits 6aa46d0f,
+  b57f2311, 93569e99 — window taller than the screen, Outputs under the toolbar, Create matter hanging on the
+  notification prompt, wording and cut-off controls, all fixed). The path is now also walked automatically by
+  `bash scripts/gui-walk.sh` (044d6a20): 16 of 16 checks passed. This is the persona-path walk on the branch head; the
+  release gates `acceptance-case-ui`, `ui-consent-and-plans` and `output-routes` still need their own records on the
+  re-frozen candidate.
+- **L8 owner wording items decided and done** (2d7fa870): the plans screen says "four ways to pay"; the legal notice says
+  "All nine professions". What is left of L8 is a live VoiceOver / keyboard / largest-text check by a person.
+- **Public site updated on `main`** (d9b40a81): privacy policy, terms 1.15, support, home, per-profession and
+  verification pages as of 7 December 2026 (the live pages still said 18 October, "fully on-device, no data
+  collection"). Pages only; no app code changed on `main`.
 
 ## Re-running this check-up
 

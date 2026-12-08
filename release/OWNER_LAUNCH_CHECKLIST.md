@@ -103,14 +103,15 @@ curl https://kals-ai-relay.kalsmritikosh-ai-relay.workers.dev/v1/sellable   # ex
 
 ## 6. Put the relay host into the app
 
-The host (without `https://`, e.g. `kals-ai-relay.kalsmritikosh-ai-relay.workers.dev`) is written in **two** places, which must match:
+**Already done — nothing to fill in** (checked 2026-12-08). The host `kals-ai-relay.kalsmritikosh-ai-relay.workers.dev`
+(the relay deployed 2026-12-04) is set in code in the **two** places, which match:
 
-- `Kalsmritikosh/Routing/Providers/Online/AIIncludedRelay.swift` — `public static let host = ""`
-- `KalsmritikoshNetworkHelper/KalsmritikoshNetworkHelper.swift` — `static let relayHost = ""`
+- `Kalsmritikosh/Routing/Providers/Online/AIIncludedRelay.swift` — `public static let host = "kals-ai-relay.kalsmritikosh-ai-relay.workers.dev"`
+- `KalsmritikoshNetworkHelper/KalsmritikoshNetworkHelper.swift` — `static let relayHost = "kals-ai-relay.kalsmritikosh-ai-relay.workers.dev"`
 
-Either give the address to the agent, or edit both lines yourself, then run `bash ci/guards/relay-host-match.sh` (expect
-`ok: relay host identical …`) and commit. This is a product-code change: it makes a **new candidate** (step 9 re-runs the
-checks on it). Then replace `<RELAY HOST>` in the review notes of `release/APP_STORE_LISTING.md`.
+`bash ci/guards/relay-host-match.sh` checks they agree (the release check-up of 2026-12-08 records it passing), and the
+review notes in `release/APP_STORE_LISTING.md` already name this host. If the relay ever moves to another address, change
+both lines, re-run that guard and commit — a product-code change, so a **new candidate** (step 9 re-runs the checks on it).
 
 ## 7. Host the privacy policy, terms and support pages (GitHub Pages)
 
@@ -189,3 +190,20 @@ App Store Connect ▸ the app ▸ macOS App ▸ version **1.0**:
   prepared and reviewed by agents, not counsel (`docs/agent-reviews/legal-privacy.md`). A lawyer's review is not required to
   submit, but is recommended before the first paid subscription is sold — especially the India tax/GST position, the AI-provider
   disclosures (App Review 5.1.2(i)) and the "not linked" privacy-label reading (`release/APP_PRIVACY_LABEL.md`, owner decision 1).
+
+## Decisions for the owner
+
+- **Video files the app keeps but does not read: `.mkv`, `.avi`, `.webm` (also `.wmv`, `.flv`)** — you asked on 2026-11-29 to
+  be told about file types the app does not read. Checked in the code 2026-12-08: these extensions have no reader
+  (`SourceType.detect` in `Kalsmritikosh/Core/Models/SourceType.swift` sends them to `unknown`; they are not in the attachable
+  list there, ~line 501, nor in the recordings the transcriber takes, `Ingestion/ASR/PiecedTranscriber.swift:159`), and
+  the reading progress bar leaves them out (`App/AppState.swift:611`). The file stays where it is and is named as not read
+  ("Kept, not read"); nothing is transcribed from it (`docs/MAKE_IT_EASY_PLAN.md` R3). `.mp4`, `.m4v` and `.mov` are read.
+  The trade-off:
+  - **Leave as is** — no new code or dependency; a person with such a recording sees it named as not read and has to
+    convert it themselves (e.g. to `.mp4`) before it can be transcribed.
+  - **Read them** — Apple's AVFoundation, which the app uses for audio and video, does not open these containers, so the app
+    would need a bundled decoder (a third-party dependency such as FFmpeg/libav, with its licence and App Store review
+    weight, and more code that touches untrusted files), or
+  - **Offer a conversion step** — which itself needs a decoder for these containers, so it is the same dependency question.
+  Nothing has been decided; the app does the first today.
