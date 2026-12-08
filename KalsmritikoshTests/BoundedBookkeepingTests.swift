@@ -31,10 +31,14 @@ struct BoundedBookkeepingTests {
             try? await Task.sleep(nanoseconds: 30_000_000)
             await log.append("end \(level.description)")
         }
-        async let a: Void = governor.report(.critical)
-        async let b: Void = governor.report(.warning)
-        async let c: Void = governor.report(.normal)
-        _ = await (a, b, c)
+        // Reported in a fixed order while the first level's responder is suspended (three `async let`s reach the
+        // actor in no set order — on CI `.normal` arrived first and `.critical` was legitimately applied last).
+        let first = Task { await governor.report(.critical) }
+        var waited = 0
+        while await log.events.isEmpty, waited < 500 { try? await Task.sleep(nanoseconds: 2_000_000); waited += 1 }
+        await governor.report(.warning)   // queued behind the running critical
+        await governor.report(.normal)    // supersedes the queued warning
+        await first.value
         try? await Task.sleep(nanoseconds: 200_000_000)
         let events = await log.events
         // Never interleaved: every begin is followed by its own end before the next begin.

@@ -490,9 +490,9 @@ struct DevonthinkPackageTests {
         let read = Set(p.files.filter { $0.pathExtension != "txt" && $0.pathExtension != "html" }.map { $0.standardizedFileURL.path })
         let a = p.accounting(ledgerPaths: read.union(["/elsewhere/other.pdf"]))
         #expect(a == .init(total: 4, inLedger: 2, missing: ["Clipped page.html", "plain.txt"]))
-        #expect(a.summary.hasPrefix("2 of 4 stored documents are in the ledger. Not yet read (2): Clipped page.html, plain.txt"))
+        #expect(a.summary.hasPrefix("2 of 4 stored documents are in the library. Not yet read (2): Clipped page.html, plain.txt"))
         let all = p.accounting(ledgerPaths: Set(p.files.map { $0.standardizedFileURL.path }))
-        #expect(all.summary == "All 4 stored documents are in the ledger.")
+        #expect(all.summary == "All 4 stored documents are in the library.")
     }
 }
 
