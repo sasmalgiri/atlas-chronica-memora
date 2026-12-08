@@ -241,22 +241,31 @@ public enum SchemaMigrations {
     static func repairSkippedColumns(_ database: Database, appliedThrough current: Int, neededBy pendingSQL: String) async throws {
         guard let re = try? NSRegularExpression(pattern: #"ALTER\s+TABLE\s+"?([A-Za-z_][A-Za-z0-9_]*)"?\s+ADD\s+COLUMN\s+([^;]+);"#,
                                                 options: [.caseInsensitive]) else { return }
+        // The cheap facts first, read once per table (2026-12-08): on a sound ledger every column is there, so the
+        // search of the pending SQL below (megabytes when many migrations are pending) never runs. Searching it first for
+        // every column every applied migration added kept the migration suites' threads busy for minutes and starved
+        // a time-limited test beside them.
+        let present = Set(try await database.query("SELECT name FROM sqlite_master WHERE type = 'table';", []).compactMap { $0.string(0)?.lowercased() })
+        var columnsByTable: [String: Set<String>] = [:]
         for (version, sql) in all where version <= current {
             let ns = sql as NSString
             for m in re.matches(in: sql, range: NSRange(location: 0, length: ns.length)) {
                 let table = ns.substring(with: m.range(at: 1))
                 let definition = ns.substring(with: m.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !table.hasSuffix("__new"), !table.contains("__v"),
+                guard !table.hasSuffix("__new"), !table.contains("__v"), present.contains(table.lowercased()),
                       let column = definition.split(whereSeparator: { $0 == " " || $0 == "\n" }).first.map({ String($0).trimmingCharacters(in: CharacterSet(charactersIn: "\"")) })
                 else { continue }
+                let key = table.lowercased()
+                if columnsByTable[key] == nil {
+                    columnsByTable[key] = Set(try await database.query("PRAGMA table_info(\(table));", []).compactMap { $0.string(1)?.lowercased() })
+                }
+                guard columnsByTable[key]?.contains(column.lowercased()) == false else { continue }
                 // Only a column a pending migration uses — never one a later migration removed on purpose.
-                guard pendingSQL.range(of: "\\b\(NSRegularExpression.escapedPattern(for: column))\\b", options: [.regularExpression, .caseInsensitive]) != nil,
-                      pendingSQL.range(of: table, options: .caseInsensitive) != nil else { continue }
-                let exists = try await database.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;", [.text(table)])
-                guard !exists.isEmpty else { continue }
-                let columns = try await database.query("PRAGMA table_info(\(table));", []).compactMap { $0.string(1) }
-                guard !columns.contains(where: { $0.caseInsensitiveCompare(column) == .orderedSame }) else { continue }
+                guard pendingSQL.range(of: table, options: .caseInsensitive) != nil,
+                      pendingSQL.range(of: "\\b\(NSRegularExpression.escapedPattern(for: column))\\b", options: [.regularExpression, .caseInsensitive]) != nil
+                else { continue }
                 try await database.exec("ALTER TABLE \(table) ADD COLUMN \(definition);")
+                columnsByTable[key]?.insert(column.lowercased())
                 KalsmritikoshLog.storage.error("Schema repair: v\(version)'s column \(table).\(column, privacy: .public) was missing and has been added")
             }
         }
