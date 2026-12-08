@@ -1415,6 +1415,7 @@ private struct AnswerBadgeChip: View {
         case .notFound:           return (.secondary, "questionmark.circle")
         case .twinVerified:       return (.green, "checkmark.shield")
         case .aiReadingDiffered:  return (.orange, "arrow.triangle.branch")
+        case .unconfirmed:        return (.purple, "exclamationmark.magnifyingglass")
         }
     }
 

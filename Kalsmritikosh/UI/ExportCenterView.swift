@@ -142,7 +142,7 @@ struct ExportCenterView: View {
             }
             if let preflight { Text(preflight.summary).font(.callout) }
             if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("exportCenter.status") }
-            Text("A signed receipt (.receipt.json) is written beside every export, one entry per row, so anyone can check the file was not changed.")
+            Text("A signed receipt (.receipt.json) is kept for every export, one entry per row, so anyone can check the file was not changed — beside the file when macOS allows it, otherwise in the app's Export receipts folder.")
                 .font(.caption2).foregroundStyle(.secondary)
             Spacer()
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
@@ -152,6 +152,32 @@ struct ExportCenterView: View {
         .onChange(of: subject) { _, _ in preflight = nil; table = nil; if subject != .sources && format.needsOriginals { format = .csv } }
         .onChange(of: format) { _, _ in preflight = nil }
         .onChange(of: query) { _, _ in preflight = nil }
+    }
+
+    /// The export's receipt beside the file when the sandbox allows it; otherwise in the app's own "Export receipts" folder.
+    /// GUI walk 2026-12-09 (route 19): macOS lets the app write only the file the person chose in the save panel, so the
+    /// receipt beside it was refused and the status said "Export failed" although the export had been written.
+    /// Returns the sentence that says where the receipt is.
+    static func writeReceipt(_ data: Data, besideExport url: URL) -> String {
+        let beside = url.appendingPathExtension("receipt.json")
+        do {
+            try data.write(to: beside, options: .atomic)
+            return "Its receipt is beside it (\(beside.lastPathComponent))."
+        } catch {
+            KalsmritikoshLog.app.info("Export receipt not allowed beside the file: \(error.localizedDescription, privacy: .public)")
+        }
+        do {
+            let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            let folder = base.appendingPathComponent("Export receipts", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            let kept = folder.appendingPathComponent("\(url.lastPathComponent) \(stamp).receipt.json")
+            try data.write(to: kept, options: .atomic)
+            return "macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (\(kept.lastPathComponent))."
+        } catch {
+            KalsmritikoshLog.app.error("Export receipt could not be kept: \(error.localizedDescription, privacy: .public)")
+            return "Its receipt could not be written (\(error.localizedDescription)); the export itself is complete."
+        }
     }
 
     private func check() async {
@@ -180,9 +206,9 @@ struct ExportCenterView: View {
             let (written, missing) = try result.get()
             guard written > 0 || table.rows.isEmpty else { status = "Nothing could be written in this format."; return }
             let sealed = VerifiableReceipt.seal(title: "Export: \(table.title) (\(fmt.label))", drafts: LedgerExportRenderer.receiptDrafts(table).filter { !Set(missing).contains($0.source) })
-            try Data(ReceiptSigner.exportJSON(sealed).utf8).write(to: url.appendingPathExtension("receipt.json"), options: .atomic)
+            let receiptPlace = Self.writeReceipt(Data(ReceiptSigner.exportJSON(sealed).utf8), besideExport: url)
             TrustedTimestamps.stampReceiptIfEnabled(appState.database, seal: sealed.seal)   // ALCOA ALC-12 (off by default)
-            status = "Exported \(table.rows.count - missing.count) of \(table.rows.count) rows to \(url.lastPathComponent), with a receipt."
+            status = "Exported \(table.rows.count - missing.count) of \(table.rows.count) rows to \(url.lastPathComponent). " + receiptPlace
                 + (missing.isEmpty ? "" : " Not exported (no readable original email): \(missing.prefix(5).joined(separator: ", "))\(missing.count > 5 ? " and \(missing.count - 5) more" : "").")
         } catch {
             KalsmritikoshLog.app.error("Export failed: \(error.localizedDescription, privacy: .public)")

@@ -120,4 +120,27 @@ struct AnswerPresentationTests {
         #expect(split.evidence.text.contains("About: Acme Corp"))
         #expect(split.evidence.text.contains("Contradictions"))
     }
+
+    // — GUI walk 2026-12-09: an answer composed by the app's own rules is not badged "AI reading", and an answer with
+    //   sources is never told "no source is attached" —
+
+    @Test func rulesAnswerIsNotCalledAnAIReading() {
+        let rules = ReasoningTrace(pathTaken: "case rules", intent: "who", llmPurposes: [])
+        let cited = VerifiedAnswer(body: "Ravi approved it.", answerText: "Ravi approved it.",
+                                   citations: [.init(objectID: UUID(), snippet: "approved by Ravi")],
+                                   confidence: Confidence(0.6), refused: false, report: nil,
+                                   reasoningTrace: rules, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: cited) == .unconfirmed)
+        #expect(!AnswerBadge.unconfirmed.label.contains("AI"))
+        guard case .failed(let reason) = AnswerPresentation.evidenceState(for: cited) else {
+            Issue.record("an unconfirmed answer still grades its evidence as failed"); return
+        }
+        #expect(!reason.contains("no source is attached") && reason.contains("sources below"))
+        // With an AI call in the trace, or no trace at all, the AI wording stays.
+        let ai = ReasoningTrace(pathTaken: "case reader", intent: "who", llmPurposes: ["caseRead"])
+        let aiAnswer = VerifiedAnswer(body: "x", answerText: "x", citations: [], confidence: Confidence(0.6), refused: false,
+                                      report: nil, reasoningTrace: ai, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: aiAnswer) == .unverified)
+        #expect(AnswerPresentation.badge(for: makeAnswer(body: "b", answerText: "b", state: .unverified)) == .unverified)
+    }
 }

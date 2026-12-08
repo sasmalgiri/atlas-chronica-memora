@@ -355,8 +355,10 @@ public nonisolated enum CaseFileDocuments {
 
         o += "\n## \(lang.findingsHeading)\n"
         o += "_Established, disputed and unknown are kept apart: a finding rests on the documentary passages linked below; an investigator's note is the investigator's own entry; a pending \(lang.issue) is unresolved._\n"
-        if s.allegations.isEmpty { o += "No \(lang.issues) recorded.\n" }
-        for a in s.allegations {
+        let writtenIssues = s.allegations.filter { !isUnwrittenTemplateIssue($0, in: s) }
+        if writtenIssues.isEmpty { o += "No \(lang.issues) recorded.\n" }
+        o += unwrittenTemplateNote(s, lang: lang)
+        for a in writtenIssues {
             let ev = s.grid.filter { $0.allegationID == a.id }
             let documentary = ev.filter { $0.isDocumentary && $0.stance == .supports }.count
             o += "\n### \(a.label). \(a.text)\n\n**\(lang.outcome(a.disposition))**" + (a.decidedBy.map { " — decided by \($0) on \(d(a.decidedAt))" } ?? "")
@@ -441,7 +443,7 @@ public nonisolated enum CaseFileDocuments {
             o += "\n## Material excluded from this report\n" + lines.joined(separator: "\n") + "\n"
         }
         o += conflictingEvidence(s, references: &refs)
-        let unresolved = s.allegations.filter { $0.disposition == .pending }
+        let unresolved = s.allegations.filter { $0.disposition == .pending && !isUnwrittenTemplateIssue($0, in: s) }
         o += "\n## Unresolved questions and limitations\n"
         o += unresolved.isEmpty ? "- Every \(lang.issue) has a recorded \(lang == .investigation ? "disposition" : "outcome").\n" : unresolved.map { "- \($0.label) \($0.text) — unresolved" }.joined(separator: "\n") + "\n"
         let noResponse = s.allegations.filter { $0.disposition == .substantiated && $0.response == nil }
@@ -501,17 +503,33 @@ public nonisolated enum CaseFileDocuments {
 
     /// One line per allegation: its disposition and how many documentary passages support or contradict it, then what is
     /// still open. Counts only — the findings themselves, with their quotes, follow.
+    /// GUI walk 2026-12-09: a template's starter issue never written over ("[Person] [did what] between [date] and [date]")
+    /// is not a finding — it was printed in the signed report with its brackets. Left out only while it is still the
+    /// template's own words, undecided and with nothing linked to it; the report says how many are waiting.
+    static func isUnwrittenTemplateIssue(_ a: CaseAllegation, in s: CaseFileSnapshot) -> Bool {
+        a.disposition == .pending && !s.grid.contains { $0.allegationID == a.id }
+            && CaseTemplate.all.contains { $0.allegationPrompts.contains(a.text) }
+    }
+
+    static func unwrittenTemplateNote(_ s: CaseFileSnapshot, lang: PersonaLanguage) -> String {
+        let n = s.allegations.filter { isUnwrittenTemplateIssue($0, in: s) }.count
+        guard n > 0 else { return "" }
+        return "\n_\(n) \(n == 1 ? lang.issue : lang.issues) from the template not yet written (still the template's wording) — left out of this report until filled in under Plan._\n"
+    }
+
     static func summaryOfFindings(_ s: CaseFileSnapshot, lang: PersonaLanguage = .investigation) -> String {
         var o = "## Summary of findings\n"
-        guard !s.allegations.isEmpty else { return o + "No \(lang.issues) recorded yet; the material reviewed is set out below.\n\n" }
-        for a in s.allegations {
+        let written = s.allegations.filter { !isUnwrittenTemplateIssue($0, in: s) }
+        guard !written.isEmpty else { return o + "No \(lang.issues) recorded yet; the material reviewed is set out below.\n" + unwrittenTemplateNote(s, lang: lang) + "\n" }
+        for a in written {
             let ev = s.grid.filter { $0.allegationID == a.id && $0.isDocumentary }
             let pro = ev.filter { $0.stance == .supports }.count, con = ev.filter { $0.stance == .contradicts }.count
             let basis = pro + con == 0 ? "no documentary passage linked"
                 : "\(pro) supporting and \(con) contrary documentary passage\(pro + con == 1 ? "" : "s")"
             o += "- **\(a.label). \(a.disposition == .pending ? "Unresolved" : lang.outcome(a.disposition))** — \(a.text) (\(basis))\n"
         }
-        let open = s.allegations.filter { $0.disposition == .pending }.count
+        let open = written.filter { $0.disposition == .pending }.count
+        o += unwrittenTemplateNote(s, lang: lang)
         o += open == 0 ? "\nEvery \(lang.issue) has a recorded \(lang == .investigation ? "disposition" : "outcome").\n\n"
             : "\n\(open) \(open == 1 ? lang.issue + " is" : lang.issues + " are") still unresolved.\n\n"
         return o

@@ -339,6 +339,33 @@ struct LovableReportTests {
         #expect(!EB.hasUUID(body))
     }
 
+    @Test("GUI walk 2026-12-09 (route 19): an export's receipt goes beside the file when allowed, otherwise into the app's Export receipts folder — the export never reports failure because of its receipt")
+    @MainActor func exportReceiptFallsBack() throws {
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("receipt-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let besideSentence = ExportCenterView.writeReceipt(Data("{}".utf8), besideExport: temp.appendingPathComponent("people.csv"))
+        #expect(besideSentence.contains("beside it") && FileManager.default.fileExists(atPath: temp.appendingPathComponent("people.csv.receipt.json").path))
+        // A place the app may not write (the sandbox refused the folder beside a chosen file in the GUI walk).
+        let refused = URL(fileURLWithPath: "/System/kalsmritikosh-test-\(UUID().uuidString).csv")
+        let fallback = ExportCenterView.writeReceipt(Data("{}".utf8), besideExport: refused)
+        #expect(fallback.contains("Export receipts folder") && !fallback.lowercased().contains("failed"), "\(fallback)")
+    }
+
+    @Test("GUI walk 2026-12-09: a template's starter issue never written over is left out of the signed report, which says how many are waiting")
+    func unwrittenTemplateIssueLeftOut() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let prompt = try #require(CaseTemplate.all.flatMap(\.allegationPrompts).first { $0.contains("[Person]") })
+        _ = try await rig.f.file.addAllegation(caseID: rig.f.caseID, text: prompt, actor: "Ada")
+        let (out, temp) = try EB.outputs(rig.f)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let pkg = try await out.prepare(caseID: rig.f.caseID, kind: .caseFileReport, route: .file, actor: "Ada", render: EB.render)
+        let body = CaseCitationText.visibleBody(pkg.text)
+        #expect(!body.contains("[Person]") && !body.contains("[did what]"), "\(body.prefix(1200))")
+        #expect(body.contains("from the template not yet written"))
+        #expect(body.contains("The supplier was paid twice"), "a written issue is still reported")
+    }
+
     @Test("L3: PDF has the title at the head of later pages and “Page N of M” on every page; Letter or A4; Word has a header and page-number footer and nothing else active")
     func pagesAndPaper() throws {
         let long = "# Supplier payments\n\n" + (1...160).map { "- Finding line \($0) with enough words to wrap across the page width of the report." }.joined(separator: "\n")
