@@ -10,8 +10,9 @@ set -u
 BID="ecosanskritiinnovation.Kalsmritikosh"
 OUT="${OUT:-/tmp/gui-walk-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$OUT"
-APP=$(ls -d ~/Library/Developer/Xcode/DerivedData/Kalsmritikosh-*/Build/Products/Debug/Kalsmritikosh.app 2>/dev/null | head -1)
-[ -n "$APP" ] || { echo "FAIL no Debug build found — build the Kalsmritikosh scheme first"; exit 2; }
+# APP=/path/to/Kalsmritikosh.app picks the build (default: the Debug app Xcode last made in DerivedData).
+APP="${APP:-$(ls -d ~/Library/Developer/Xcode/DerivedData/Kalsmritikosh-*/Build/Products/Debug/Kalsmritikosh.app 2>/dev/null | head -1)}"
+[ -n "$APP" ] && [ -d "$APP" ] || { echo "FAIL no Debug build found — build the Kalsmritikosh scheme first (or set APP=)"; exit 2; }
 PROC="tell application \"System Events\" to tell (first process whose bundle identifier is \"$BID\")"
 fails=0
 pass() { echo "PASS $1"; }

@@ -224,6 +224,7 @@ public struct SourcesView: View {
                 }
             }
             .disabled(ingesting || appState.bookmarks.roots.isEmpty)
+            .accessibilityIdentifier("sources.readAll")
             Button(action: pickFolder) {
                 Label("Add Folder…", systemImage: "plus")
             }

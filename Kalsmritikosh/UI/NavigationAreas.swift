@@ -184,6 +184,7 @@ struct OutputsAreaView: View {
                 Button { showExports = true } label: { Label("Export timeline, people or documents…", systemImage: "square.and.arrow.up") }
                     .controlSize(.small)
                     .help("CSV, Word and PDF, with a count first and a receipt beside the file. Case reports are exported from the case file.")
+                    .accessibilityIdentifier("outputs.exportCenter")
                 CaseContextBar(area: .outputs, model: context, onNavigate: onNavigate)
             }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)

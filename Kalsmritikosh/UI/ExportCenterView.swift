@@ -118,13 +118,16 @@ struct ExportCenterView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Export").font(.title3.bold())
             Picker("What", selection: $subject) { ForEach(LedgerExportSubject.allCases) { Text($0.label).tag($0) } }
+                .accessibilityIdentifier("exportCenter.subject")
             if subject == .sources {
                 TextField("Search (e.g. type:email org:acme) or #tag", text: $query)
+                    .accessibilityIdentifier("exportCenter.query")
             }
             Picker("Format", selection: $format) {
                 ForEach(LedgerExportFormat.offered(specialistOn: ProductModuleFlags.isEnabled(.exportFormats))
                     .filter { !$0.needsOriginals || subject == .sources }) { Text($0.label).tag($0) }
             }
+            .accessibilityIdentifier("exportCenter.format")
             if !ProductModuleFlags.isEnabled(.exportFormats) {
                 Text("PDF, Word and CSV are always available. mbox, EML, TIFF, Excel, Markdown, JSON and HTML come with “More export formats” in Settings ▸ Modules. Case reports are exported from the case file.")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -132,11 +135,13 @@ struct ExportCenterView: View {
             HStack {
                 Button("Check") { Task { await check() } }
                     .disabled(working || (subject == .sources && query.trimmingCharacters(in: .whitespaces).isEmpty))
+                    .accessibilityIdentifier("exportCenter.check")
                 Button("Export…") { Task { await export() } }
                     .disabled(working || preflight == nil)
+                    .accessibilityIdentifier("exportCenter.export")
             }
             if let preflight { Text(preflight.summary).font(.callout) }
-            if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if let status { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("exportCenter.status") }
             Text("A signed receipt (.receipt.json) is written beside every export, one entry per row, so anyone can check the file was not changed.")
                 .font(.caption2).foregroundStyle(.secondary)
             Spacer()
