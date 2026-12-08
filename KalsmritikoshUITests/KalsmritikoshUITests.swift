@@ -115,7 +115,9 @@ final class KalsmritikoshUITests: XCTestCase {
         let app = launch()
         dismissSheets(app)
         app.typeKey(",", modifierFlags: .command)
-        XCTAssertTrue(app.staticTexts["Online"].firstMatch.waitForExistence(timeout: 15), "Settings ▸ Online is a real group")
+        // The group headers are found by identifier (2026-12-08: their label reached accessibility only once named).
+        XCTAssertTrue(app.descendants(matching: .any)["settings.group.online"].firstMatch.waitForExistence(timeout: 15),
+                      "Settings ▸ Online is a real group")
         shot(app, "settings")
     }
 }

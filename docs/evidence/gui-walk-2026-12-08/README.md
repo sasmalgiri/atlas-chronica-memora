@@ -46,8 +46,21 @@ Pinned by `PersonaWalkShellTests.guiWalkFixes`.
 
 The window can be resized by hand (846, 840, 800 and 600 pt all held once the chooser sheet was closed).
 
+## Automatic walk (no Automation Mode needed)
+
+`bash scripts/gui-walk.sh` drives the same four journeys as KalsmritikoshUITests through System Events (which needs no
+password, unlike XCTest's Automation Mode), checks each step and keeps window-only screenshots. Run 2026-12-08 20:27:
+**16 of 16 checks passed** — the window fits; the profession chooser shows with no whole-window paywall; the lawyer card is
+chosen by its identifier; ⌘1–⌘4 open Matters, Evidence, Search and Outputs; New case… opens, Create closes it within 10 s and
+the case opens under its question; ⌘9 opens Settings and its Online group opens with "Everything happens on this Mac".
+Pictures in `automatic/`.
+
+Writing it found two more VoiceOver gaps, now fixed: the nine profession cards and Settings' group headers reached macOS
+accessibility with no name (VoiceOver read "button"); they now carry the profession / group name, a hint and an identifier.
+
 ## Still open
 
-- The four automated UI tests could not see the window: the test runner's Accessibility permission did not take effect
-  in this session. The walk above was done by hand instead.
+- XCTest's own UI tests (KalsmritikoshUITests) still need macOS Automation Mode, which needs the owner's password once
+  (`sudo automationmodetool enable-automationmode-without-authentication`); the automatic walk above covers the same
+  journeys meanwhile.
 - The live accuracy run: the 4 December test key file is gone and the bench key is revoked (HTTP 401, nothing spent).

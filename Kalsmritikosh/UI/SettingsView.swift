@@ -1775,8 +1775,13 @@ public struct SettingsView: View {
         )) {
             content().padding(.top, 6).padding(.leading, 2)
         } label: {
+            // GUI walk 2026-12-08: the group headers reached macOS's accessibility as unnamed elements — VoiceOver could
+            // not say "Online" or "Privacy". Named, and identified for the automatic GUI walk.
             Label(title, systemImage: icon).font(.headline)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
         }
+        .accessibilityIdentifier("settings.group.\(anchor)")
         .padding(.vertical, 3)
         .padding(.horizontal, 6)
         .background(

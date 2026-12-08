@@ -169,6 +169,13 @@ struct PersonaWalkShellTests {
         // The sheet and the window title in the person's word; Outputs' Export on its own row; Ask's real place.
         #expect(cases.contains(".navigationTitle(open?.title ?? words.casesTitle)") && !cases.contains("that is all a case needs"))
         #expect(!(try src("Kalsmritikosh/UI/AnswersView.swift")).contains("in the Ask tab"))
+        // macOS reported the profession cards and Settings' group headers as unnamed elements (VoiceOver read "button").
+        let picker = try src("Kalsmritikosh/UI/WorkProfilePicker.swift"), settings = try src("Kalsmritikosh/UI/SettingsView.swift")
+        #expect(picker.contains(".accessibilityLabel(p.title)") && picker.contains(".accessibilityHint(p.everyday)"))
+        #expect(settings.contains(".accessibilityLabel(title)") && settings.contains(".accessibilityIdentifier(\"settings.group.\\(anchor)\")"))
+        // The automatic GUI walk (no Automation Mode needed) finds them by those identifiers.
+        let walk = try src("scripts/gui-walk.sh")
+        #expect(walk.contains("click_id workProfile.persona.lawyer") && walk.contains("click_id settings.group.online"))
     }
 
     // MARK: - Window clamp

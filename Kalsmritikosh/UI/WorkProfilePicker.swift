@@ -28,6 +28,11 @@ struct WorkProfilePicker: View {
                         card(title: p.title, detail: p.everyday, chosen: persona == p)
                     }
                     .buttonStyle(.plain)
+                    // GUI walk 2026-12-08: macOS reported these cards as nine unnamed buttons — VoiceOver now reads the
+                    // profession, what it covers, and whether it is the chosen one.
+                    .accessibilityLabel(p.title)
+                    .accessibilityHint(p.everyday)
+                    .accessibilityAddTraits(persona == p ? .isSelected : [])
                     .accessibilityIdentifier("workProfile.persona.\(p.rawValue)")
                 }
             }
@@ -72,7 +77,7 @@ struct WorkProfileSheet: View {
             ScrollView { WorkProfilePicker(persona: $persona, subject: $subject).padding(.trailing, 6) }
             HStack {
                 Spacer()
-                Button("Later") { onDone() }.keyboardShortcut(.cancelAction)
+                Button("Later") { onDone() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("workProfile.later")
                 Button("Save") {
                     if let persona { WorkProfile.choose(persona: persona, subject: subject, AppDefaults.store); ModulePreset.apply(persona: persona.sidebarFocus) }
                     onDone()
