@@ -5621,8 +5621,8 @@
       "CM-2026-11-16",
       "\u00a7A row 6, \u00a7D.1"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: ideas, fishbone causes, Why answers and the conclusion carry optional citations (StudioEvidenceRef, counted only once quoted) and an explicit assumption, through RCASupportEditor (Link source\u2026 from the case scope manifest, quote field, Record assumption); old records decode unchanged (tested); the old free-text field is relabelled as the investigator note and printed as not checked.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: ideas, fishbone causes, Why answers and the conclusion carry optional citations (StudioEvidenceRef, counted only once quoted) and an explicit assumption, through RCASupportEditor (Link source\u2026 from the case scope manifest, quote field, Record assumption); old records decode unchanged (tested); the old free-text field is relabelled as the investigator note and printed as not checked. Audit 2026-12-08 (0c69bcc3): the Reasoning Studio (Conclude stage) has \"Request evidence\u2026\" when the analysis belongs to a case: StudioEvidenceRequest.raise records an evidence request of that case through the same request service the map uses, with the problem statement as its question.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -5635,18 +5635,19 @@
       "Kalsmritikosh/Investigate/StudioCasePrefill.swift",
       "Kalsmritikosh/UI/RCASupportEditor.swift"
     ],
-    "commit_sha": "uncommitted on 873ed3b7",
+    "commit_sha": "0c69bcc3",
     "migration": null,
     "automated_evidence": [
-      "RootCauseHonestReportTests"
+      "RootCauseHonestReportTests",
+      "AuditOpenItemsTests/studioRequest()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "No Request evidence action from the Studio yet; citations are checked at export and approval, not live in the editor; not walked in the running app.",
+    "remaining_limit": "Citations are checked at export and approval, not live in the editor; not walked in the running app.",
     "blocker": null,
-    "next_action": "Add Request evidence (reuse the map request flow); live verification badge as ACH has."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "REASON-14",
@@ -5696,8 +5697,8 @@
       "CM-2026-11-16",
       "\u00a7C line of inquiry, \u00a7D.4"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: v193 adds case_inquiry_lines (beside an explanation: predictions, the observation that would tell it apart, assumptions, originating methods; revision counted) and case_inquiry_decisions (append-only pursued / deferred / rejected / merged-into-another-line / reopened, each with its reason and the fingerprint of the material it was decided on; never edited). CaseInquiryState: the decision in force; a set-aside line is never offered again on unchanged material, and is offered again with the exact reason when its material changed. Inspector: Save the line, Pursue / Defer / Set aside / Reopen with a reason, the history and the resurfacing note. Explanation statuses in investigation_hypotheses are unchanged. CaseInquiryTests 2/2; migration matrix (every milestone to v193), store inventory, erasure and backup round-trip suites 61/61; help 25/25 after manual regeneration.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: v193 adds case_inquiry_lines (beside an explanation: predictions, the observation that would tell it apart, assumptions, originating methods; revision counted) and case_inquiry_decisions (append-only pursued / deferred / rejected / merged-into-another-line / reopened, each with its reason and the fingerprint of the material it was decided on; never edited). CaseInquiryState: the decision in force; a set-aside line is never offered again on unchanged material, and is offered again with the exact reason when its material changed. Inspector: Save the line, Pursue / Defer / Set aside / Reopen with a reason, the history and the resurfacing note. Explanation statuses in investigation_hypotheses are unchanged. CaseInquiryTests 2/2; migration matrix (every milestone to v193), store inventory, erasure and backup round-trip suites 61/61; help 25/25 after manual regeneration. Audit 2026-12-08 (0c69bcc3): a \"Merge into\u2026\" menu in the inspector of an explanation lists the case's other explanations and records decision .merged with mergedInto (reason required); \"Reopen\" undoes it. Help entry added.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -5712,19 +5713,20 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseInquiry.swift",
       "Kalsmritikosh/UI/CaseMapOriginsBlock.swift"
     ],
-    "commit_sha": "uncommitted on 55f34652",
+    "commit_sha": "0c69bcc3",
     "migration": "v193 (case_inquiry_lines, case_inquiry_decisions)",
     "automated_evidence": [
       "CaseInquiryTests",
-      "MigrationMatrixTests"
+      "MigrationMatrixTests",
+      "AuditOpenItemsTests/mergeLine()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Merge has no UI button yet (the repository accepts it; reopening undoes it); originating methods are recorded only when passed (the method review does not yet create lines); not walked in the running app.",
+    "remaining_limit": "Originating methods are recorded only when passed (the method review does not yet create lines); not walked in the running app.",
     "blocker": null,
-    "next_action": "Create a line from a method review suggestion; a Merge into\u2026 control."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "REASON-16",
@@ -6614,7 +6616,7 @@
       "\u00a7D.6"
     ],
     "status": "AUTOMATED_VERIFIED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: v194 rebuilds case_derivation_inputs with the new derived kinds (methodReview, inquiryLine, claimCheck, request, actionResult; every row, both indexes and the never-edited guard kept). A claim check is recorded against its item and bound to it; after a source amendment it is stale with the reason and the walk from the document reaches it; a line of inquiry bound to its question and document goes stale the same way. CaseChangeNewKindsTests 1/1; S6 change suite, migration matrix (to v194), inventory, backup round trip 41/41 + 5/5. 2026-11-17: a brief revised from an accepted result is bound to its action (goes stale with it). 2026-11-17 (partly reachable rows): Action results (recordBoundResult) and evidence requests raised from a point (requestEvidenceBound) are bound to their inputs when written; the late-contribution queue has a screen (Case tools \u25b8 Closing and reopening). Defect fixed: bindDerivation lowercased the whole input key, so every two-word kind (reportPoint, reportItem) was refused as not in the map \u2014 only the id is lowercased now. 2026-11-17: the offline method review is computed when it is opened (no stored record to bind); an AI method review is kept as a fixed record (v195). 2026-11-17: Automatic arrivals (trusted-source intake, refused automation work) are queued for a closed case instead of being lost or applied. 2026-11-17: an AI assistant reply that arrives after its case was closed is kept once as a late contribution (\"aiRun:<id>\"); nothing is stored as proposals or applied.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: v194 rebuilds case_derivation_inputs with the new derived kinds (methodReview, inquiryLine, claimCheck, request, actionResult; every row, both indexes and the never-edited guard kept). A claim check is recorded against its item and bound to it; after a source amendment it is stale with the reason and the walk from the document reaches it; a line of inquiry bound to its question and document goes stale the same way. CaseChangeNewKindsTests 1/1; S6 change suite, migration matrix (to v194), inventory, backup round trip 41/41 + 5/5. 2026-11-17: a brief revised from an accepted result is bound to its action (goes stale with it). 2026-11-17 (partly reachable rows): Action results (recordBoundResult) and evidence requests raised from a point (requestEvidenceBound) are bound to their inputs when written; the late-contribution queue has a screen (Case tools \u25b8 Closing and reopening). Defect fixed: bindDerivation lowercased the whole input key, so every two-word kind (reportPoint, reportItem) was refused as not in the map \u2014 only the id is lowercased now. 2026-11-17: the offline method review is computed when it is opened (no stored record to bind); an AI method review is kept as a fixed record (v195). 2026-11-17: Automatic arrivals (trusted-source intake, refused automation work) are queued for a closed case instead of being lost or applied. 2026-11-17: an AI assistant reply that arrives after its case was closed is kept once as a late contribution (\"aiRun:<id>\"); nothing is stored as proposals or applied. Audit 2026-12-08 (0c69bcc3): contributeOrQueue now has a caller: the map's \"Record result\u2026\" goes through recordBoundResultOrQueue \u2014 a case closed while the result was being written queues it as late material (Case tools \u25b8 Closing and reopening) instead of losing it; on an open case it is recorded and bound as before.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -6627,12 +6629,13 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseChangeImpact.swift",
       "Kalsmritikosh/Investigate/CaseFile/CaseWriteBindings.swift"
     ],
-    "commit_sha": "uncommitted on 00698c8b",
+    "commit_sha": "0c69bcc3",
     "migration": null,
     "automated_evidence": [
       "CaseChangeNewKindsTests",
       "CasePartialRowsTests",
-      "CaseAIMethodReviewRunTests"
+      "CaseAIMethodReviewRunTests",
+      "AuditOpenItemsTests/resultQueuedWhenClosed()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
@@ -6640,7 +6643,7 @@
     "benefit_evidence": "NOT_MEASURED",
     "remaining_limit": "Method reviews computed on opening are not bound (no stored record); not walked in the running app.",
     "blocker": null,
-    "next_action": "Walk the late-contribution queue in the running app (UI evidence)."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "PEOPLE-01",
@@ -7649,8 +7652,8 @@
       "CM-2026-11-16",
       "\u00a7D.3"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the money tool opens each figure to every entry it counts with its provenance (CaseMoneyLedger.records(for:), over drill), and lists the look-alike pairs counted once until decided (undecidedPairs) with Same payment\u2026 / Two payments\u2026 sheets that require a reason and call decideMoneyIdentity (append-only). Help entries added; USER_MANUAL regenerated. SmartMapS7MoneyTests.inv104AcrossSurfaces extended (pairs listed before the decision, gone after; gross entries are exactly the gross figure records; net rests on none); 130/131 money and help suites then HelpRegistryTests 13/13 after regeneration.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the money tool opens each figure to every entry it counts with its provenance (CaseMoneyLedger.records(for:), over drill), and lists the look-alike pairs counted once until decided (undecidedPairs) with Same payment\u2026 / Two payments\u2026 sheets that require a reason and call decideMoneyIdentity (append-only). Help entries added; USER_MANUAL regenerated. SmartMapS7MoneyTests.inv104AcrossSurfaces extended (pairs listed before the decision, gone after; gross entries are exactly the gross figure records; net rests on none); 130/131 money and help suites then HelpRegistryTests 13/13 after regeneration. Audit 2026-12-08 (0c69bcc3): every money entry with a document (figure drill-down, who paid whom, repeats, records list) has \"Open source\": moneySourceObjectID resolves the cited version to its document in the case and the pinned source view opens it at the quoted words.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -7660,20 +7663,23 @@
     ],
     "implementation_paths": [
       "Kalsmritikosh/Investigate/CaseFile/CaseMoneyModel.swift",
-      "Kalsmritikosh/UI/CaseMapToolsPanel.swift"
+      "Kalsmritikosh/UI/CaseMapToolsPanel.swift",
+      "Kalsmritikosh/Investigate/CaseFile/CaseApprovals.swift",
+      "Kalsmritikosh/UI/CaseApprovalViews.swift"
     ],
-    "commit_sha": "uncommitted on 27109603",
+    "commit_sha": "0c69bcc3",
     "migration": null,
     "automated_evidence": [
-      "SmartMapS7Tests"
+      "SmartMapS7Tests",
+      "AuditOpenItemsTests/moneyOpenSource()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not walked in the running app; entries list provenance text but have no Open source button yet.",
+    "remaining_limit": "Not walked in the running app.",
     "blocker": null,
-    "next_action": "Add Open source on each entry; UI walk with the INV-104 fixture."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "HISTORY-01",
@@ -8363,7 +8369,7 @@
       "TODO \u00a717 line 325"
     ],
     "status": "AUTOMATED_VERIFIED",
-    "status_note": "Smart-map S8 2026-11-09: service-level tests ran for real on this Mac (SmartMapS8 14/14 \u2014 7 ACTION, 7 AUTO \u2014 after fixing one test setup; 204 suites referencing a changed type or the schema version in three batches: 472 passed + 1 expected failure + 2 skipped with 13 not run after a 5-minute time-out (DiagnosticEndToEndTests) killed the host; 632 passed + 2 skipped + 1 failure (ManagedFileProtectionTests.sealedCache: the .completeFileProtection write fails while this Mac's screen is locked; untouched code); 525 passed with 11 not run after a time-out (ScopeCoreTests.baseJourneyWithPacksOff); re-runs: the not-run and timed-out suites 63/65 (sealedCache again; HelpRegistry before the help docs were regenerated), then HelpRegistry + NavigationMerge 24/24 and ScopeCore + DiagnosticEndToEnd 10/10); no \"hung before\" in any console log. Not observed in the UI (no GUI in this slice; the automation has no screen yet). 2026-11-15 reachability audit (owner: all tracker features active): the service works but no screen calls it yet \u2014 no UI entry point; not reachable by a person until one is built (status unchanged: it records the automated level only). 2026-11-17 (partly reachable rows): The map's Record result\u2026 sheet records a result version (kind, explicit outcome incl. inconclusive, summary, the documents and questions examined), optionally with its result report, through CaseFileService.recordBoundResult. Not walked in the running app.",
+    "status_note": "Smart-map S8 2026-11-09: service-level tests ran for real on this Mac (SmartMapS8 14/14 \u2014 7 ACTION, 7 AUTO \u2014 after fixing one test setup; 204 suites referencing a changed type or the schema version in three batches: 472 passed + 1 expected failure + 2 skipped with 13 not run after a 5-minute time-out (DiagnosticEndToEndTests) killed the host; 632 passed + 2 skipped + 1 failure (ManagedFileProtectionTests.sealedCache: the .completeFileProtection write fails while this Mac's screen is locked; untouched code); 525 passed with 11 not run after a time-out (ScopeCoreTests.baseJourneyWithPacksOff); re-runs: the not-run and timed-out suites 63/65 (sealedCache again; HelpRegistry before the help docs were regenerated), then HelpRegistry + NavigationMerge 24/24 and ScopeCore + DiagnosticEndToEnd 10/10); no \"hung before\" in any console log. Not observed in the UI (no GUI in this slice; the automation has no screen yet). 2026-11-15 reachability audit (owner: all tracker features active): the service works but no screen calls it yet \u2014 no UI entry point; not reachable by a person until one is built (status unchanged: it records the automated level only). 2026-11-17 (partly reachable rows): The map's Record result\u2026 sheet records a result version (kind, explicit outcome incl. inconclusive, summary, the documents and questions examined), optionally with its result report, through CaseFileService.recordBoundResult. Not walked in the running app. Audit 2026-12-08 (0c69bcc3): recordActionResult is reached from the map (Record result\u2026 \u2192 recordBoundResult[OrQueue]); the screen call is pinned by a test.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -8385,19 +8391,20 @@
       "Kalsmritikosh/UI/CaseMapWorkCommands.swift",
       "Kalsmritikosh/Investigate/CaseFile/CaseWriteBindings.swift"
     ],
-    "commit_sha": "uncommitted working tree on d36d8900",
+    "commit_sha": "0c69bcc3",
     "migration": "v184",
     "automated_evidence": [
       "EvidenceRequestFollowThroughTests.threeMonthlyStatements",
       "JobResultWorkflowTests.resultLifecycle",
       "SmartMapS8ActionTests.datesResultsAndReviews",
-      "CasePartialRowsTests"
+      "CasePartialRowsTests",
+      "AuditOpenItemsTests/resultScreensPinned()"
     ],
     "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: 4 request receipts partial",
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "case_action_results: append-only revisions with kind (report, record, observation, no result), outcome kind (successful, partial, unsuccessful, inconclusive), summary, optional result report and the inputs examined (source versions in the case's scope or case records \u2014 checked in the write; none only for 'no result'); each is returned to every branch the action serves or came from and to its parent (case_action_result_branches). Superseded/cancelled actions refuse late results.",
+    "remaining_limit": "Not walked in the running app.",
     "blocker": null,
     "next_action": "Walk it in the running app (UI evidence)."
   },
@@ -8618,7 +8625,7 @@
       "\u00a7D.3"
     ],
     "status": "AUTOMATED_VERIFIED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 step 1: the map's Accept result / Return for more work open a rationale sheet and go through CaseMapWorkCommands.reviewResult: the versioned review (reviewActionResult at the latest result revision; a later revision needs review again) whenever the action has a recorded result version, else the action review with the rationale as its note. CaseMapResultReviewTests 2/2; contracts, action, frames, report, INV-104 and the \u00a7G journey suites 37/37. 2026-11-17 step 2: an accepted result offers Add to a revised brief\u2026 \u2014 reviseBrief writes a new case-brief version with the result added to the latest position (the earlier versions stay as written) and binds the brief to the action, so it is marked for review when the result changes. With step 1 (Accept/Return through the versioned review) the map now goes action \u2192 reviewed result \u2192 revised brief. CaseInvestigationJourneyTests (three brief versions kept; the binding names the task); brief versions suite; help 14/14 after manual regeneration. 2026-11-17 (partly reachable rows): Record result on the map now records a result version naming the examined inputs (and binds it, CHANGE-11); Accept / Return pin that version.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 step 1: the map's Accept result / Return for more work open a rationale sheet and go through CaseMapWorkCommands.reviewResult: the versioned review (reviewActionResult at the latest result revision; a later revision needs review again) whenever the action has a recorded result version, else the action review with the rationale as its note. CaseMapResultReviewTests 2/2; contracts, action, frames, report, INV-104 and the \u00a7G journey suites 37/37. 2026-11-17 step 2: an accepted result offers Add to a revised brief\u2026 \u2014 reviseBrief writes a new case-brief version with the result added to the latest position (the earlier versions stay as written) and binds the brief to the action, so it is marked for review when the result changes. With step 1 (Accept/Return through the versioned review) the map now goes action \u2192 reviewed result \u2192 revised brief. CaseInvestigationJourneyTests (three brief versions kept; the binding names the task); brief versions suite; help 14/14 after manual regeneration. 2026-11-17 (partly reachable rows): Record result on the map now records a result version naming the examined inputs (and binds it, CHANGE-11); Accept / Return pin that version. Audit 2026-12-08 (0c69bcc3): the versioned review (reviewActionResult on the latest revision), \"Add to a revised brief\u2026\" (reviseBrief) and applyGeneratedBrief are reached from the map; pinned by a test.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -8633,12 +8640,13 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseBriefs.swift",
       "Kalsmritikosh/Investigate/CaseFile/CaseWriteBindings.swift"
     ],
-    "commit_sha": "uncommitted on 0197a803",
+    "commit_sha": "0c69bcc3",
     "migration": null,
     "automated_evidence": [
       "CaseMapResultReviewTests",
       "CaseInvestigationJourneyTests",
-      "CasePartialRowsTests"
+      "CasePartialRowsTests",
+      "AuditOpenItemsTests/resultScreensPinned()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
@@ -16489,28 +16497,30 @@
       "UP-2026-11-22",
       "\u00a72.19"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
       "Kalsmritikosh/Shell/Routing/ShellRouter.swift",
       "Kalsmritikosh/Knowledge/Ontology/PersonaPolicy.swift"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/personaPolicyAndRouter()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). ARCH-11 PersonaPolicyRegistry drives the export citation style and review warnings, ShellRouter supplies suggested screens in the workspace template card; ShellRouter is not the sidebar's navigation authority (its entries use persona context ids RootView cannot replay). OUTPUT-11 the blueprint is composed and validated beside the export (a status note), it does not produce the exported file. ADAPT-11 sensitivity gates Data Lab export (dataset + active scenario); the surface projector only logs element/drill counts; projection invariant is a soft ReleaseReadiness check. MAP-14 chart + claim board in Answer Journal, link explorer from Connections, report editor from hand-off, table workbench via earlier-format data sets; a Screens menu opens the screen that hosts each (R2-D 5271fa5d), not the inner view itself (a claim canvas still needs an answer chosen). ARCH-12 connected: WorkProductValidationRecord (Check sources), CaseExternalRecipient, CaseChangeObligations (count banner), CaseMapSharedWork, CaseAuditOrdering, StudioExportError, CooperativeBackgroundLoop, TypingCursor, CapabilityInventoryDocument; removed: ForensicSignalsPolicy (never read; honouring it would switch email forensics off) and FlowLayout (the header icon strip it laid out is switched off). QA-20 panel under Settings > Diagnostics > More tools; RetrievalEval scores the keyword layer only.",
+    "remaining_limit": "ShellRouter is not the sidebar's navigation authority; not walked in the running app.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "ARCH",
     "milestone": "M0",
-    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the wiring is in WorkspacesView (template card, export citation style)."
+    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the wiring is in WorkspacesView (template card, export citation style). Audit 2026-12-08 (0c69bcc3): tested: the persona policy's citation style and review warnings and the router's suggested screens per template, and their wiring in WorkspacesView."
   },
   {
     "id": "OUTPUT-11",
@@ -16519,27 +16529,29 @@
       "UP-2026-11-22",
       "\u00a72.20"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
       "Kalsmritikosh/Export/PersonaWorkProductComposer.swift"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/workProductBeside()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). ARCH-11 PersonaPolicyRegistry drives the export citation style and review warnings, ShellRouter supplies suggested screens in the workspace template card; ShellRouter is not the sidebar's navigation authority (its entries use persona context ids RootView cannot replay). OUTPUT-11 the blueprint is composed and validated beside the export (a status note), it does not produce the exported file. ADAPT-11 sensitivity gates Data Lab export (dataset + active scenario); the surface projector only logs element/drill counts; projection invariant is a soft ReleaseReadiness check. MAP-14 chart + claim board in Answer Journal, link explorer from Connections, report editor from hand-off, table workbench via earlier-format data sets; a Screens menu opens the screen that hosts each (R2-D 5271fa5d), not the inner view itself (a claim canvas still needs an answer chosen). ARCH-12 connected: WorkProductValidationRecord (Check sources), CaseExternalRecipient, CaseChangeObligations (count banner), CaseMapSharedWork, CaseAuditOrdering, StudioExportError, CooperativeBackgroundLoop, TypingCursor, CapabilityInventoryDocument; removed: ForensicSignalsPolicy (never read; honouring it would switch email forensics off) and FlowLayout (the header icon strip it laid out is switched off). QA-20 panel under Settings > Diagnostics > More tools; RetrievalEval scores the keyword layer only.",
+    "remaining_limit": "The blueprint does not produce the exported file (a status note beside it); not walked in the running app.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "OUTPUT",
     "milestone": "M5",
-    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the blueprint note is composed inside WorkspacesView's export."
+    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the blueprint note is composed inside WorkspacesView's export. Audit 2026-12-08 (0c69bcc3): tested: the blueprint is composed and validated (sections without cited material named; a no-evidence section is not a violation) and the note beside the export is wired."
   },
   {
     "id": "ADAPT-11",
@@ -16548,7 +16560,7 @@
       "UP-2026-11-22",
       "\u00a72.21"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
@@ -16557,21 +16569,23 @@
       "Kalsmritikosh/Workbench/Visual/WorkbenchSurfaceProjector.swift",
       "Kalsmritikosh/Storage/EvidenceProjectionInvariant.swift"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/sensitivityAndProjection()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). ARCH-11 PersonaPolicyRegistry drives the export citation style and review warnings, ShellRouter supplies suggested screens in the workspace template card; ShellRouter is not the sidebar's navigation authority (its entries use persona context ids RootView cannot replay). OUTPUT-11 the blueprint is composed and validated beside the export (a status note), it does not produce the exported file. ADAPT-11 sensitivity gates Data Lab export (dataset + active scenario); the surface projector only logs element/drill counts; projection invariant is a soft ReleaseReadiness check. MAP-14 chart + claim board in Answer Journal, link explorer from Connections, report editor from hand-off, table workbench via earlier-format data sets; a Screens menu opens the screen that hosts each (R2-D 5271fa5d), not the inner view itself (a claim canvas still needs an answer chosen). ARCH-12 connected: WorkProductValidationRecord (Check sources), CaseExternalRecipient, CaseChangeObligations (count banner), CaseMapSharedWork, CaseAuditOrdering, StudioExportError, CooperativeBackgroundLoop, TypingCursor, CapabilityInventoryDocument; removed: ForensicSignalsPolicy (never read; honouring it would switch email forensics off) and FlowLayout (the header icon strip it laid out is switched off). QA-20 panel under Settings > Diagnostics > More tools; RetrievalEval scores the keyword layer only.",
+    "remaining_limit": "The surface projector only logs counts; the projection check is soft (not a blocker); not walked in the running app.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "ADAPT",
     "milestone": "M4",
-    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the sensitivity gate and surface projector run inside DataLabView's export."
+    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: the sensitivity gate and surface projector run inside DataLabView's export. Audit 2026-12-08 (0c69bcc3): tested: the projection invariant's counts and status lines, its ReleaseReadiness check, and the Data Lab export gate by data-set and scenario sensitivity and the surface projector call."
   },
   {
     "id": "MAP-14",
@@ -16580,7 +16594,7 @@
       "UP-2026-11-22",
       "\u00a72.22"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
@@ -16591,21 +16605,23 @@
       "Kalsmritikosh/UI/TableWorkbenchView.swift",
       "Kalsmritikosh/ContentView.swift"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/builtScreensReachable()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). ARCH-11 PersonaPolicyRegistry drives the export citation style and review warnings, ShellRouter supplies suggested screens in the workspace template card; ShellRouter is not the sidebar's navigation authority (its entries use persona context ids RootView cannot replay). OUTPUT-11 the blueprint is composed and validated beside the export (a status note), it does not produce the exported file. ADAPT-11 sensitivity gates Data Lab export (dataset + active scenario); the surface projector only logs element/drill counts; projection invariant is a soft ReleaseReadiness check. MAP-14 chart + claim board in Answer Journal, link explorer from Connections, report editor from hand-off, table workbench via earlier-format data sets; a Screens menu opens the screen that hosts each (R2-D 5271fa5d), not the inner view itself (a claim canvas still needs an answer chosen). ARCH-12 connected: WorkProductValidationRecord (Check sources), CaseExternalRecipient, CaseChangeObligations (count banner), CaseMapSharedWork, CaseAuditOrdering, StudioExportError, CooperativeBackgroundLoop, TypingCursor, CapabilityInventoryDocument; removed: ForensicSignalsPolicy (never read; honouring it would switch email forensics off) and FlowLayout (the header icon strip it laid out is switched off). QA-20 panel under Settings > Diagnostics > More tools; RetrievalEval scores the keyword layer only.",
+    "remaining_limit": "The Go menu opens the hosting screen, not the inner view; not walked in the running app.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "MAP",
     "milestone": "M5",
-    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: screens opened from menus."
+    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: screens opened from menus. Audit 2026-12-08 (0c69bcc3): tested: the claim board summary, the Go menu entries for the hosting screens, and that the chart, claim board, link explorer, report editor and table are opened from their screens; ContentView stays removed."
   },
   {
     "id": "ARCH-12",
@@ -16614,27 +16630,29 @@
       "UP-2026-11-22",
       "\u00a72.23"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
       "Kalsmritikosh/"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/smallTypesConnected()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). ARCH-11 PersonaPolicyRegistry drives the export citation style and review warnings, ShellRouter supplies suggested screens in the workspace template card; ShellRouter is not the sidebar's navigation authority (its entries use persona context ids RootView cannot replay). OUTPUT-11 the blueprint is composed and validated beside the export (a status note), it does not produce the exported file. ADAPT-11 sensitivity gates Data Lab export (dataset + active scenario); the surface projector only logs element/drill counts; projection invariant is a soft ReleaseReadiness check. MAP-14 chart + claim board in Answer Journal, link explorer from Connections, report editor from hand-off, table workbench via earlier-format data sets; a Screens menu opens the screen that hosts each (R2-D 5271fa5d), not the inner view itself (a claim canvas still needs an answer chosen). ARCH-12 connected: WorkProductValidationRecord (Check sources), CaseExternalRecipient, CaseChangeObligations (count banner), CaseMapSharedWork, CaseAuditOrdering, StudioExportError, CooperativeBackgroundLoop, TypingCursor, CapabilityInventoryDocument; removed: ForensicSignalsPolicy (never read; honouring it would switch email forensics off) and FlowLayout (the header icon strip it laid out is switched off). QA-20 panel under Settings > Diagnostics > More tools; RetrievalEval scores the keyword layer only.",
+    "remaining_limit": "Not walked in the running app.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "ARCH",
     "milestone": "M0",
-    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: most connected types are UI (Check sources, banners, cursor); the removals are code structure."
+    "status_note": "Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: most connected types are UI (Check sources, banners, cursor); the removals are code structure. Audit 2026-12-08 (0c69bcc3): tested: WorkProductValidationRecord validity, StudioExportError wording, and each connected type's screen call; ForensicSignalsPolicy and FlowLayout stay removed."
   },
   {
     "id": "QA-20",
@@ -17483,13 +17501,13 @@
       "UP-2026-11-22",
       "\u00a76.8"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
       "Kalsmritikosh/"
     ],
-    "commit_sha": "9dafb35a",
+    "commit_sha": "0c69bcc3",
     "migration": null,
     "automated_evidence": [
       "UnifiedPathStoryTests/tableQuestions()",
@@ -17504,20 +17522,21 @@
       "UnifiedPathWiringTests/missionVerdictActs()",
       "UnifiedPathNewFeatureTests/undatedOrder()",
       "UnifiedPathNewFeatureTests/deeperLinks()",
-      "UnifiedPathNewFeatureTests/referenceShelf()"
+      "UnifiedPathNewFeatureTests/referenceShelf()",
+      "UnifiedPathS3RowTests/needsReviewLive()"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "T3: tested \u2014 spreadsheet answers across sheets and in a case; history 'what changed' across sessions; logistics tables (image path); merges audited with undo; data-set steps saved; scope ledger stale; mission assessor acts; undated order; story subjects by name; case-map search deeper; Shimcache decoding; reference shelf read by the AI tools and cleared by a person erasure. NOT tested: 'Needs review' live in Ask and the Screens menu (GUI walk), the scanned-PDF logistics path, the idle re-read of already-imported hives (needs a whole hive), the archive Timeline's undated section on screen. R2-D (87d86cb7, 5271fa5d, 9dafb35a; erasure e5eaf4c9): Needs review live in Ask; spreadsheet answers across several sheets (each listed) and inside cases; history 'what changed' against the saved history of an earlier session; a Screens menu for the five screens (opens the hosting screen); logistics tables in scanned PDFs; OCR-variant folds and hand merges in the reconciliation audit with an Automatic merges undo screen; data-set view steps saved (v203); scope ledger records methods, data sets and work products with a Stale badge (Case tools > Scope check); mission assessor downgrades/refuses; undated order-only section in the archive Timeline; story subjects by exact entity name; case-map 'Search deeper'; Shimcache (and other bumped readers) re-read from already-imported files in idle maintenance; reference shelf readable by the AI tools and cleared by case/person erasure. Limits: see each round-1 row (native-text PDF tables not table-detected; scope artifacts recorded when first seen, not at creation; name subjects need an exact match; the Screens menu does not open the inner view directly).",
+    "remaining_limit": "NOT tested: the Needs review badge and the Go menu seen on screen (GUI walk), the scanned-PDF logistics path, the idle re-read of already-imported hives, the archive Timeline's undated section on screen.",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "QA",
     "milestone": "M6",
-    "status_note": "Unified-path program: list items tested (test phase T3) except the GUI ones; stays IMPLEMENTED"
+    "status_note": "Unified-path program: list items tested (test phase T3) except the GUI ones; stays IMPLEMENTED Audit 2026-12-08 (0c69bcc3): added: Needs-review flags read back oldest first for the shown answer and Ask's live poll wiring."
   },
   {
     "id": "AI-39",
@@ -17559,27 +17578,34 @@
       "UP-2026-11-22",
       "\u00a76.10"
     ],
-    "status": "IMPLEMENTED",
+    "status": "AUTOMATED_VERIFIED",
     "owner": "agent",
     "dependencies": [],
     "implementation_paths": [
       "docs/"
     ],
-    "commit_sha": "328bb307",
+    "commit_sha": "0c69bcc3",
     "migration": null,
-    "automated_evidence": [],
+    "automated_evidence": [
+      "UnifiedPathS3RowTests/generatedDocsChecked()",
+      "HelpRegistryTests/generatedDocsMatch()",
+      "AllDomainSyntheticMatrixTests/capabilityMatrixIsMeasured()",
+      "ModuleMatrixDriftTests/committedMatrixMatchesTheCode()",
+      "ScopeInventoryDriftTests/committedInventoryMatchesTheCode()",
+      "FeatureSwitchDefaultsTests/committedSwitchListMatchesTheCode()"
+    ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not tested (owner 2026-11-22: implement now, test later). Regenerated; verified by HelpRegistryTests/generatedDocsMatch + beginnerGuideAndInteropMatch, AllDomainSyntheticMatrixTests/capabilityMatrixIsMeasured, ModuleMatrixDriftTests/committedMatrixMatchesTheCode, ScopeInventoryDriftTests/committedInventoryMatchesTheCode, FeatureSwitchDefaultsTests/committedSwitchListMatchesTheCode \u2014 all pass at 328bb307; the committed docs already equalled the code, nothing differed (docs/evidence/test-phase-2026-11-22/T1.md).",
+    "remaining_limit": "None (generated documents are checked by their drift tests).",
     "blocker": null,
-    "next_action": "Write and run its tests; then a GUI walk where it has a screen.",
+    "next_action": "Walk it in the running app (UI evidence).",
     "needs": "a",
     "needs_label": "local code only",
     "area": "QA",
     "milestone": "M6",
-    "status_note": "Unified-path program 2026-11-22: implemented, NOT tested."
+    "status_note": "Unified-path program 2026-11-22: implemented, NOT tested. Audit 2026-12-08 (0c69bcc3): the drift tests that keep each generated document equal to the code are named as its evidence; USER_MANUAL regenerated for the new help entries."
   },
   {
     "id": "QA-23",
