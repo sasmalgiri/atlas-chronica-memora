@@ -141,13 +141,15 @@ struct LiveActivityPanel: View {
     private static let stageOrder: [PipelineMetrics.Stage] =
         [.parse, .chunked, .embedded, .entities, .events, .relationships]
 
+    /// GUI walk 2026-12-08: everyday words in the sidebar (it showed "Parse · Chunk · Embed · Entities"); the engine's own
+    /// names stay in Evidence ▸ Reading progress ▸ Technical details.
     private func shortLabel(_ s: PipelineMetrics.Stage) -> String {
         switch s {
-        case .parse:         return "Parse"
-        case .chunked:       return "Chunk"
-        case .embedded:      return "Embed"
-        case .entities:      return "Entities"
-        case .events:        return "Events"
+        case .parse:         return "Opened"
+        case .chunked:       return "Passages"
+        case .embedded:      return "Searchable"
+        case .entities:      return "Names"
+        case .events:        return "Dates"
         case .relationships: return "Links"
         default:             return s.rawValue.capitalized
         }

@@ -225,7 +225,9 @@ struct CaseMapWorkspaceView: View {
                 countButton(counts.overdueActions, "overdue action(s)", .overdue, "exclamationmark.circle")
                 Spacer()
             }
-            HStack(spacing: 10) {
+            // GUI walk 2026-12-08: the nine controls wrap onto a second line instead of being cut to "What…", "Hist…",
+            // "Read…", "Next…" and "Retu…" in a 1,100 pt window.
+            CaseMapWrappingRow(spacing: 8, lineSpacing: 6) {
                 Button { showChanges = true } label: {
                     Label("What changed" + (map.feed.map { f in f.newChanges.isEmpty ? "" : " (\(f.newChanges.count))" } ?? ""), systemImage: "clock.arrow.circlepath")
                 }
@@ -276,7 +278,6 @@ struct CaseMapWorkspaceView: View {
                 Button("Open case tools") { tools = CaseMapTool.everyday(for: persona).first ?? .found }
                     .keyboardShortcut("t", modifiers: [.command, .control])
                     .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
-                Spacer()
             }
             .buttonStyle(.bordered).controlSize(.small)
         }
@@ -854,5 +855,51 @@ struct CaseMapCoveragePopover: View {
                 Text("Reading the case's stores…").font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+
+/// A row that places its controls left to right at their own size and starts a new line when the next one does not fit —
+/// so a control is never cut short (GUI walk 2026-12-08, the case map's header).
+struct CaseMapWrappingRow: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let lines = Self.lines(subviews, width: width, spacing: spacing)
+        let height = lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, lines.count - 1))
+        let used = lines.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? used, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for line in Self.lines(subviews, width: bounds.width, spacing: spacing) {
+            var x = bounds.minX
+            for (index, size) in line.items {
+                subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2), proposal: ProposedViewSize(size))
+                x += size.width + (size.width > 0 ? spacing : 0)
+            }
+            y += line.height + lineSpacing
+        }
+    }
+
+    private struct Line { var items: [(Int, CGSize)] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private static func lines(_ subviews: Subviews, width: CGFloat, spacing: CGFloat) -> [Line] {
+        var lines: [Line] = [], current = Line()
+        for (index, subview) in subviews.enumerated() {
+            let size = subview.sizeThatFits(.unspecified)
+            let gap: CGFloat = current.items.isEmpty || size.width == 0 ? 0 : spacing
+            if !current.items.isEmpty, current.width + gap + size.width > width {
+                lines.append(current); current = Line()
+            }
+            current.width += (current.items.isEmpty ? 0 : gap) + size.width
+            current.height = max(current.height, size.height)
+            current.items.append((index, size))
+        }
+        if !current.items.isEmpty { lines.append(current) }
+        return lines
     }
 }
