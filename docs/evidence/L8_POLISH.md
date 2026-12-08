@@ -79,18 +79,55 @@ Counts
 Generated documents regenerated from the registry: `docs/USER_MANUAL.md`, `docs/HELP_COVERAGE_MATRIX.md`,
 `docs/BEGINNER_GUIDE.md`; `docs/FEATURE_SWITCHES.md` rows follow the renamed Settings group and switch.
 
+## Second pass, off-screen (2026-12-08): what a test can check without a screen
+
+What the GUI walk checklist below asks that code can show, checked in `KalsmritikoshTests/LovableProgramTests.swift`
+(extension "L8 off-screen"). The screens added by the persona walk (Reading progress, the words from ShellWords /
+EvidenceWords / PersonaEveryday, "Your outputs") were read for VoiceOver, keyboard and text size.
+
+| Check | Test | What it found, what was fixed |
+|---|---|---|
+| Text follows the person's text size | `l8TextFollowsTextSize`: no `.system(size:)` in `Kalsmritikosh/UI` except labels drawn on a zoomable canvas (`ctx.draw(Text(…))` in the case map and the places map, which follow the zoom) and the `.scaledFont` helper itself (a `@ScaledMetric`); no custom fonts; `Theme.display` resolves to text styles (28 pt → Large Title); no bare "No … / Nothing …" empty state is cut to one line | Already clean (the 8 fixed sizes are all canvas labels). Three rows of buttons could be cut off at a larger text size or in a narrow window — Home's five first buttons, a case search's three example searches, a case's "Your outputs" — and now stack one under the other when they do not fit (`ViewThatFits`; `HomeView.swift` `heroActions`, `CaseSearchPanel.swift` `examples(_:)`, `CaseFileView.swift` `CaseOutputsRow.outputs`) |
+| Every everyday action from the keyboard | `l8KeyboardReach`: the four areas on ⌘1–⌘4; File ▸ New case… on ⇧⌘N, Add Folder… and Read all folders in the File menu; case tools on ⌃⌘T; back to the list on ⌥⌘[; Esc closes the sheets the walk added (Technical details…, Production set, Case tools); Home's first actions are buttons, not click-only shapes; nothing in the UI is `.focusable(false)` | ⌃⌘T opened the case tools on Automation, a "More tools" tool, which unfolded the whole list of 19; it now opens on the profession's first everyday tool (`CaseMapWorkspaceView.swift`). (Every screen in the ⌘K palette and every click-only row with an accessibility action stay checked by `SimpleModeSidebarTests` and `l8TapRowsReachable`.) |
+| VoiceOver on the persona-walk screens | `l8PersonaWalkVoiceOver` | Reading progress: its title and the status headline are headings; the reading bar is named "Reading" with "N of M" as its value; the waiting spinner says "Counting your …"; the maintenance line's wrench icon is no longer read as a symbol name; each count tile stays one element (label and number). A case search's examples are a group named "Example searches"; a case's output buttons are a group named "Your outputs". Everything else's everyday rows are buttons whose spoken words are the profession's own names for the screens, with no engine word |
+
+The L2 counts the same pass pinned (case tools, sidebar, Home, Evidence, Everything else, the case's tabs) are in
+`LovableProgramTests.l2SurfaceCounts`, the AI sheet path in `l2OneAISheet`.
+
+Runs (2026-12-08, this Mac, `xcodebuild test-without-building`, Debug test host): LovableProgramTests,
+PersonaWalkEverydayTests, PersonaWalkEvidenceTests, PersonaWalkShellTests, PersonaWalkCaseTests (every persona's case,
+Home and everyday screens drawn with the changed views), NavigationMergeTests, SimpleModeSidebarTests and SmartMapS12Tests —
+80 of 82 passed; the two failures were SmartMapS12 pins on the old flat "Case tools" menu (`ForEach(CaseMapTool.allCases)`),
+updated to the everyday / More tools split; then LovableProgramTests + SmartMapS12Tests 50 of 50.
+`bash ci/guards/run-all.sh`: all clean.
+
 ## What still needs a person at the Mac (GUI walk checklist)
+
+Status 2026-12-08: what the tests above cover is marked; the rest needs the walk.
 
 1. VoiceOver (⌘F5) on Home → Cases → a case → Ask → Sources → Settings: every control is read by a name, not a symbol
    name ("chevron.backward"); the sidebar header icons read their screen; the "YOUR WORK · …" label names the profession.
+   *Covered in code:* icon-only buttons carry labels (`l8IconButtonsLabelled`), the persona-walk screens' headings, groups
+   and progress are named (`l8PersonaWalkVoiceOver`). *Needs the person:* hearing the order and the words VoiceOver
+   actually speaks — a source scan cannot hear an SF Symbol name read out where SwiftUI chose one.
 2. Full Keyboard Access (System Settings ▸ Accessibility ▸ Keyboard) and Tab: reach and open a past conversation, a recent
    document in Sources, a timeline row, an answer's evidence step, a Work Center document, a table cell — the
    accessibility actions added here are what these use; a plain Tab ring on the rows is not drawn by SwiftUI and needs
-   the walk to confirm it is acceptable.
+   the walk to confirm it is acceptable. *Covered in code:* the shortcuts, menu commands, Esc on the sheets and the absence
+   of click-only rows and unfocusable controls (`l8KeyboardReach`, `l8TapRowsReachable`). *Needs the person:* the Tab order
+   and the visible focus ring.
 3. Home on a fresh install (no profession chosen): the nine-profession chooser shows, choosing one switches Home to the
-   workbench at once, and the sidebar label follows.
-4. Text size: the larger text sizes on the changed empty states (longer sentences) wrap and do not truncate.
+   workbench at once, and the sidebar label follows. *Covered in code:* Home draws the same chooser (`l8ProfessionCountsAgree`).
+   *Needs the person:* the switch happening at once.
+4. Text size: the larger text sizes on the changed empty states (longer sentences) wrap and do not truncate. *Covered in
+   code:* no fixed point sizes, no empty state cut to one line, the three button rows stack (`l8TextFollowsTextSize`).
+   *Needs the person:* System Settings ▸ Accessibility ▸ Display ▸ Text size at its largest on Home, a case and Evidence.
 5. The paywall's lead names Workbench, credit packs, AI Included and AI Pro but not Highest Precision, and its title
-   says "three ways to pay": pricing copy for the owner to confirm (not changed here).
+   says "three ways to pay": pricing copy for the owner to confirm (not changed here). **Owner.**
 6. `Core/LegalNotice.swift` says "All nine personas" in the legal notice: counsel-reviewed text, left as written (the
-   count is right; the word is the owner's or counsel's call).
+   count is right; the word is the owner's or counsel's call). **Owner / counsel.**
+
+Seen while checking, not changed here (owned elsewhere): the case map's keyboard help line
+(`CaseMapAccessibility.swift:101`, copied into `docs/USER_MANUAL.md`) lists the case tools as "automation, AI assistant,
+money, people and roles, patterns, history set, briefings, exchange files" — the S12 list, before "Found in the documents",
+AI review and the persona's everyday split. The help text and the generated manual belong to the help owner.

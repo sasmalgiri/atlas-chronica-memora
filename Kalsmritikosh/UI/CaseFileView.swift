@@ -2899,14 +2899,14 @@ struct CaseOutputsRow: View {
 
     var body: some View {
         if let persona = WorkProfile.persona(forCase: model.caseID), let s = model.snapshot {
-            HStack(spacing: 8) {
-                Text("Your outputs:").font(.caption.weight(.semibold))
-                ForEach(persona.outputs, id: \.self) { o in
-                    Button(o.label(for: persona)) { export(o, persona: persona, s) }
-                        .controlSize(.small)
-                        .accessibilityIdentifier("\(idPrefix).\(o.rawValue)")
-                }
+            // L8 (2026-12-08): in one row when they fit, else one under the other (a larger text size, a narrow
+            // window); VoiceOver reads the buttons as the group "Your outputs".
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { outputs(persona, s) }
+                VStack(alignment: .leading, spacing: 4) { outputs(persona, s) }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Your outputs")
             .sheet(isPresented: $showingProduction) {
                 VStack(spacing: 0) {
                     HStack { Text("Production set").font(.headline); Spacer(); Button("Done") { showingProduction = false }.keyboardShortcut(.cancelAction) }
@@ -2916,6 +2916,15 @@ struct CaseOutputsRow: View {
                 }
                 .frame(minWidth: 820, minHeight: 620)
             }
+        }
+    }
+
+    @ViewBuilder private func outputs(_ persona: WorkPersona, _ s: CaseFileSnapshot) -> some View {
+        Text("Your outputs:").font(.caption.weight(.semibold))
+        ForEach(persona.outputs, id: \.self) { o in
+            Button(o.label(for: persona)) { export(o, persona: persona, s) }
+                .controlSize(.small)
+                .accessibilityIdentifier("\(idPrefix).\(o.rawValue)")
         }
     }
 

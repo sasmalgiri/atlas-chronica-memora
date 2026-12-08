@@ -254,15 +254,26 @@ struct CaseMapWorkspaceView: View {
                     .caseMapControlHelp("What haven't we considered?")
                     .accessibilityIdentifier("case.map.methodReview")
                 // S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T) and VoiceOver.
+                // L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under
+                // "More tools" — the same split as the tools sheet's list (it showed all nineteen in one flat menu).
+                let persona = WorkProfile.persona(forCase: model.caseID)
                 Menu {
-                    ForEach(CaseMapTool.allCases) { t in
+                    ForEach(CaseMapTool.everyday(for: persona)) { t in
                         Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
+                    }
+                    Divider()
+                    Menu("More tools") {
+                        ForEach(CaseMapTool.more(for: persona)) { t in
+                            Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
+                        }
                     }
                 } label: { Label("Case tools", systemImage: "wrench.and.screwdriver") }
                     .fixedSize()
                     .caseMapControlHelp("Case tools")
                     .accessibilityIdentifier("case.map.tools")
-                Button("Open case tools") { tools = .automation }
+                // ⌃⌘T opens on the first everyday tool, so the sheet's "More tools" stays folded (it opened on
+                // Automation, a More tool, which unfolded the whole list).
+                Button("Open case tools") { tools = CaseMapTool.everyday(for: persona).first ?? .found }
                     .keyboardShortcut("t", modifiers: [.command, .control])
                     .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
                 Spacer()

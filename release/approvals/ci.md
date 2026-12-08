@@ -24,8 +24,7 @@ final candidate — frozen again when the relay address is set — needs its own
 
 ## Earlier record (kept)
 
-
-Candidate: 59874d589bcdacaffc873778cd29fe7a852c114f
+Earlier candidate line: 59874d589bcdacaffc873778cd29fe7a852c114f
 Recorded by: agent (Claude), 2026-11-18, from `gh run view 44262553857` (read from GitHub, not from console text).
 
 Run: https://github.com/sasmalgiri/kalsmritikosh/actions/runs/44262553857 — workflow "Build + Guards", head SHA

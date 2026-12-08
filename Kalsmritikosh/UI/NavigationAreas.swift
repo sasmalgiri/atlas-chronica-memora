@@ -361,19 +361,22 @@ struct MoreToolsView: View {
 
     private var everydaySet: Set<Destination> { Set(PersonaEveryday.dailyTools(persona).map(\.destination)) }
 
-    private var groups: [(group: Destination.Group, items: [Destination])] {
-        let mine = everydaySet
-        return Destination.Group.allCases.compactMap { g in
+    /// The groups and screens the list shows, leaving out `everyday` (L2 surface counts: LovableProgramTests.l2SurfaceCounts).
+    static func groups(showAll: Bool, everyday: Set<Destination> = []) -> [(group: Destination.Group, items: [Destination])] {
+        Destination.Group.allCases.compactMap { g in
             let all = g == .system ? g.items.filter { ![.settings, .guide, .moreTools].contains($0) } : g.items
-            let items = Self.fullList(all, showAll: showAll, everyday: mine)
+            let items = fullList(all, showAll: showAll, everyday: everyday)
             return (g.inMoreTools && !items.isEmpty) ? (g, items) : nil
         }
     }
 
-    private var hiddenCount: Int {
-        let mine = everydaySet
-        return Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { Self.specialist.contains($0) && !mine.contains($0) }.count
+    /// How many screens wait under "Show all tools", leaving out `everyday`.
+    static func hiddenCount(everyday: Set<Destination> = []) -> Int {
+        Destination.Group.allCases.filter(\.inMoreTools).flatMap(\.items).filter { specialist.contains($0) && !everyday.contains($0) }.count
     }
+
+    private var groups: [(group: Destination.Group, items: [Destination])] { Self.groups(showAll: showAll, everyday: everydaySet) }
+    private var hiddenCount: Int { Self.hiddenCount(everyday: everydaySet) }
 
     var body: some View {
         ScrollView {
