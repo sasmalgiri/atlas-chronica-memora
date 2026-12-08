@@ -1922,17 +1922,28 @@ struct WindowFrameClamp: NSViewRepresentable {
             resizeObserver.map { NotificationCenter.default.removeObserver($0) }
         }
 
-        /// Fit `window` inside its screen's visible frame when it is taller or wider than that frame.
+        /// True while `fit` is setting a frame: `setFrame` posts didResize synchronously, which calls `fit` again.
+        private static var fitting = false
+
+        /// Fit `window` inside its screen's visible frame when it is taller or wider than that frame — never below the
+        /// window's minimum size, and never re-entered from the resize it causes. On a screen smaller than the content's
+        /// minimum (RootView asks for 1040 × 640) the fitted frame is pushed back to the minimum and the resize calls `fit`
+        /// again; CI 2026-12-07 lost the test host while drawing RootView off-screen on the hosted runner's display.
         static func fit(_ window: NSWindow) {
-            guard let screen = window.screen ?? NSScreen.main else { return }
+            guard !fitting, let screen = window.screen ?? NSScreen.main else { return }
             let visible = screen.visibleFrame
             var frame = window.frame
             guard frame.height > visible.height || frame.width > visible.width
                     || frame.minY < visible.minY || frame.maxY > visible.maxY else { return }
-            frame.size.height = min(frame.height, visible.height)
-            frame.size.width = min(frame.width, visible.width)
+            let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: window.contentMinSize)).size
+            let minimum = NSSize(width: max(content.width, window.minSize.width), height: max(content.height, window.minSize.height))
+            frame.size.height = max(min(frame.height, visible.height), min(frame.height, minimum.height))
+            frame.size.width = max(min(frame.width, visible.width), min(frame.width, minimum.width))
             frame.origin.y = max(visible.minY, min(frame.origin.y, visible.maxY - frame.height))
             frame.origin.x = max(visible.minX, min(frame.origin.x, visible.maxX - frame.width))
+            guard frame != window.frame else { return }
+            fitting = true
+            defer { fitting = false }
             window.setFrame(frame, display: true, animate: false)
         }
     }

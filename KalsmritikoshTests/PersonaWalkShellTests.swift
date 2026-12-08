@@ -111,6 +111,32 @@ struct PersonaWalkShellTests {
         #expect(!HelpRegistry.all.contains { $0.steps.joined().contains("Case Review menu") })
     }
 
+    // MARK: - Window clamp
+
+    @Test("A window whose minimum is larger than the screen is fitted once, never below its minimum (CI lost the host drawing RootView)")
+    func clampStopsAtTheMinimum() async throws {
+        let visible = try #require(NSScreen.main?.visibleFrame)
+        let minimum = NSSize(width: visible.width + 200, height: visible.height + 120)
+        let content = NavigationSplitView { List { Text("Home") } } detail: { Color.clear }
+            .frame(minWidth: minimum.width, minHeight: minimum.height)
+            .background(WindowFrameClamp())
+        let host = NSHostingView(rootView: content)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: minimum.width + 100, height: minimum.height + 100),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        for _ in 0..<6 {
+            host.layoutSubtreeIfNeeded()
+            WindowFrameClamp.ClampView.fit(window)
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        // Before the fix the host died here ("needing another Update Constraints in Window pass") — fit shrank the
+        // window to the screen, the split view pushed it back to its minimum, and the resize fitted it again.
+        #expect(window.frame.width >= minimum.width && window.frame.height >= minimum.height, "\(window.frame)")
+        window.contentView = nil
+        window.close()
+    }
+
     // MARK: - Pictures
 
     @Test("Each persona's window, Home, list and New case, drawn with their own cases", arguments: WorkProfile.offered(contentCreator: false))
