@@ -193,7 +193,7 @@ public nonisolated enum LegalNotice {
 
     /// Payment terms (owner decisions 2026-11-04; pay as you go 2026-11-15): one subscription group, four levels (Highest Precision 2026-11-30); credit packs.
     public static let subscriptionStatement = """
-    All nine personas, sold through the Mac App Store as one auto-renewable subscription at four \
+    All nine professions, sold through the Mac App Store as one auto-renewable subscription at four \
     levels, each monthly or yearly at the price shown for your storefront: Workbench (no AI of ours; \
     Online AI with your own Anthropic key, billed by Anthropic), AI Included (2,000 AI credits a month), AI Pro \
     (6,000 AI credits a month, 5,400 a month on the yearly plan, and larger whole-case reads) and Highest Precision \

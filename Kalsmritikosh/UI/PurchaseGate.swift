@@ -292,7 +292,7 @@ struct PurchaseScreen: View {
         switch store.entitlement {
         case .lapsed, .billingRetry: return "Your work is safe and readable — subscribe to keep editing"
         default: return AIRegion.sellsAIProducts && AIIncludedRelay.isConfigured
-            ? "Investigations Made Easy — all nine professions, three ways to pay"
+            ? "Investigations Made Easy — all nine professions, four ways to pay"
             : "Investigations Made Easy — all nine professions"
         }
     }
@@ -306,7 +306,7 @@ struct PurchaseScreen: View {
                 return "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access."
             }
             return AIIncludedRelay.isConfigured && AIRegion.sellsAIProducts
-                ? "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); pay as you go with AI credit packs and no subscription; or AI Included and AI Pro for monthly AI credits with no AI account of your own. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two."
+                ? "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two."
                 : "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access."
         }
     }

@@ -88,7 +88,9 @@ jobs:
     # 2026-11-13: build ~11 min + tests now up to 100 min, so the job allows 125.
     # 2026-11-25 (run 45438080976): 6,788 tests — build-for-testing ~15 min + ten batches of 8–12 min passed 100 min in
     # batch 9 (no test hung); the test step allows 135 and the job 165.
-    timeout-minutes: 165
+    # 2026-12-08 (run 47908925090): 7,057 tests — build-for-testing ~19 min + batches of 10–21 min need ~140–150 min;
+    # the test step allows 180 and the job 210 (owner decision: one job, no split).
+    timeout-minutes: 210
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -140,7 +142,8 @@ jobs:
         # 2026-11-13: ten batches of ~6,300 tests took 75 min 13 s and the 75-minute limit cut the merge off
         # after every batch had passed; 100 leaves room for growth.
         # 2026-11-25: 100 cut batch 9 off at 18:22 with batches 1–8 done (see the job comment); 135.
-        timeout-minutes: 135
+        # 2026-12-08: 135 cut batch 8 off (run 47908925090); 180.
+        timeout-minutes: 180
         env:
           NSUnbufferedIO: YES
           # The hosted runner does not service StoreKit test sessions: PurchaseStoreKitTests hung batch 9
