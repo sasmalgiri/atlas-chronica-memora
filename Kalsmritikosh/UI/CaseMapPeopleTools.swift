@@ -88,6 +88,9 @@ struct CasePeopleInCaseTool: View {
                 .accessibilityIdentifier("case.people.row")
             }
             if let p = profile { profileSection(p) }
+            Divider()
+            // A6 (owner audit 2026-12-08): who approved a payment or a key decision, with its source.
+            CaseApprovalsBlock(caseID: caseID, actor: actor)
         }
         .sheet(item: $correcting) { item in correctionSheet(item) }
         .task { await load() }

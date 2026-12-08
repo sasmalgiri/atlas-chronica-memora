@@ -417,6 +417,10 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
     public var decisions: [CaseMoneyIdentityDecision] = []
     public var conversions: [CaseMoneyConversion] = []
     public var proposals: [CaseMoneyGapProposal] = []
+    /// v228 (owner audit 2026-12-08, A6) — who approved a payment or a decision of the case, with its source.
+    public var approvals: [CaseApproval] = []
+    /// The page (or other place) of each approval's quoted passage, in words ("p. 4"), keyed by the passage.
+    public var approvalPlaces: [UUID: String] = [:]
     public init(caseID: UUID) { self.caseID = caseID }
 
     static let dayFormatter: DateFormatter = {
@@ -1996,6 +2000,8 @@ extension CaseFileRepository {
             return CaseMoneyGapProposal(id: id, key: key, kind: k, accountID: r.uuid(3), periodStart: s, periodEnd: e, deliverable: d, reason: why, state: st,
                                         taskID: r.uuid(9), decidedBy: r.string(10), decidedAt: r.date(11), decisionReason: r.string(12))
         }
+        l.approvals = try await approvals(caseID: caseID)
+        l.approvalPlaces = try await approvalPlaces(l.approvals)
         return l
     }
 }

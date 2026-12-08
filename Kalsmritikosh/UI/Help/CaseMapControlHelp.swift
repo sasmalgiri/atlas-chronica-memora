@@ -355,6 +355,21 @@ nonisolated enum CaseMapControlHelp {
               consequence: "They are announced only once every file is copied and checked; the receipt from the person asking appears here when their case has read the folder."),
         Entry(control: "Finish the cut-off copy", purpose: "Finishes a submission whose copy stopped part-way (the folder went away or a file was not available).",
               consequence: "Files already copied intact are kept; the rest are copied, then the submission is announced once."),
+        // Owner audit 2026-12-08 — who approved (A6), a money entry's source (MONEY-13), merging lines of inquiry (REASON-15).
+        Entry(control: "Open source", purpose: "Opens the document this money entry was recorded from, at the words it quotes.",
+              consequence: "Nothing in the case changes; the version the entry cites opens, or its passage with the reason the file cannot."),
+        Entry(control: "Who approved it…", purpose: "Records who approved this payment, as the document names them, with the words that say so.",
+              consequence: "The approval is shown on the payment, on the map and in the case report; the words are checked in the document first."),
+        Entry(control: "Record who approved a decision…", purpose: "Records who approved a key decision of the case, with the words that say so.",
+              consequence: "The approval is listed here and in the case report; it is not a finding that the decision was proper."),
+        Entry(control: "Where it is said", purpose: "Chooses the document of the case that says who approved it.",
+              consequence: "With no document the approval is kept as your own entry, and says so."),
+        Entry(control: "Record approval", purpose: "Records the approval with its approver, date as written and source.",
+              consequence: "Nothing is recorded if the words are not found in the chosen document."),
+        Entry(control: "Withdraw…", purpose: "Withdraws a recorded approval, with your reason.",
+              consequence: "It is kept, marked withdrawn, and leaves the money tool, the map and the report."),
+        Entry(control: "Merge into…", purpose: "Joins this line of inquiry into another line of the case, with your reason.",
+              consequence: "It is kept, marked merged; “Reopen” undoes the merge."),
     ]
 
     static func entry(_ control: String) -> Entry? { entries.first { $0.control == control } }

@@ -1391,7 +1391,9 @@ public nonisolated enum CaseMapProjector {
                                        title: "\(r.display) — \(r.kind.label)",
                                        wording: ["Amount as written: \(r.amountText) (\(r.amountBasis))", r.date.map { "Day: \($0)" } ?? r.dateText.map { "Date as written: \($0)" },
                                                  r.reference.map { "Reference: \($0)" }, r.description, r.isDisputed ? "Disputed: \(r.disputeNote ?? "")" : nil,
-                                                 r.amendReason.map { "Amends an earlier record: \($0)" }, "Source: \(r.provenance)"].compactMap { $0 }.joined(separator: "\n"),
+                                                 r.amendReason.map { "Amends an earlier record: \($0)" }, "Source: \(r.provenance)"].compactMap { $0 }
+                                                 // A6 (owner audit 2026-12-08): who approved this payment, with where it is said.
+                                                 .joined(separator: "\n") + CaseApprovals.mapLines(ml.approvals, record: r.id).map { "\n" + $0 }.joined(),
                                        status: st, review: (t?.basis == .unresolved || r.kind == .unclassified) ? .unreviewed : .notApplicable,
                                        sources: r.sourceVersionID.map { [CaseMapSourceRef(sourceVersionID: $0, objectID: objectForVersion[$0], blockID: r.blockID, documentName: nameForVersion[$0] ?? r.sourceName, quote: r.quote)] } ?? [],
                                        author: .investigator(r.recordedBy), recordedAt: r.recordedAt, eventDate: r.date.flatMap(CaseMoneyLedger.date), history: [],

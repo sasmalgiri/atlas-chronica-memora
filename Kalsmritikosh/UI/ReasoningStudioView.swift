@@ -52,6 +52,9 @@ public struct ReasoningStudioView: View {
     /// Case plan 2026-11-16 (REASON-13): the source versions the open analysis may cite (its case's scope), and for which.
     @State private var citationChoices: [(id: UUID, label: String)] = []
     @State private var citationChoicesFor: UUID?
+    /// REASON-13 (audit 2026-12-08): the analysis an evidence request is being raised from, and what happened.
+    @State private var requestingFor: RootCauseAnalysis?
+    @State private var requestNote: String?
 
     public init() {}
 
@@ -67,6 +70,12 @@ public struct ReasoningStudioView: View {
         }
         .onAppear(perform: load)
         .task(id: activeID) { await loadCitationChoices() }
+        .sheet(item: $requestingFor) { rca in
+            CaseMapTextSheet(title: "Request evidence", hint: "What is asked for (e.g. The shift log for 9 March)",
+                             note: "Added to the case's evidence requests with this analysis's problem as its question. The app sends nothing; record when you send it.") { text in
+                Task { await raiseRequest(rca, asking: text) }
+            } close: { requestingFor = nil }
+        }
         .studioStorageBanner(storage)
         .fileExporter(isPresented: $showExporter,
                       document: RCAMarkdownDocument(text: exportPackage?.text ?? ""),
@@ -496,6 +505,16 @@ public struct ReasoningStudioView: View {
             Text(RCAReportRenderer.basisLine(rca.wrappedValue)).font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             RCASupportEditor(citations: rca.conclusion.citations, assumption: .constant(""), choices: citationChoices, showsAssumption: false)
+            // REASON-13 (audit 2026-12-08): ask for what the conclusion still lacks, as an evidence request of the case.
+            if storage.caseOf[rca.wrappedValue.id] != nil {
+                HStack {
+                    Button("Request evidence…") { requestingFor = rca.wrappedValue }
+                        .help("Adds an evidence request to this analysis's case, naming the problem as its question. The app sends nothing; record when you send it.")
+                        .accessibilityHint("Adds an evidence request to this analysis's case. The app sends nothing.")
+                        .accessibilityIdentifier("rca.requestEvidence")
+                    if let requestNote { Text(requestNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
 
             Text("Why it wasn't caught sooner — escape cause (optional)").font(.callout.weight(.semibold))
             TextEditor(text: rca.conclusion.escapeRootCause)
@@ -803,6 +822,22 @@ public struct ReasoningStudioView: View {
     private func exportAuthorisation(_ v: RootCauseAnalysis) -> StudioStorage.ExportAuthorisation {
         let gate = v.citationGate
         return StudioStorage.ExportAuthorisation(provenance: gate.provenance, values: gate.values, privileged: false)
+    }
+
+    /// REASON-13 — the request goes through the case's evidence request service (the one the map uses).
+    private func raiseRequest(_ rca: RootCauseAnalysis, asking: String) async {
+        requestingFor = nil
+        guard let caseID = storage.caseOf[rca.id], let service = appState.investigationAnalysis else {
+            requestNote = "Not requested: this analysis has no case open in the app."
+            return
+        }
+        do {
+            _ = try await StudioEvidenceRequest.raise(service, caseID: caseID, asking: asking, analysis: rca, actor: InvestigatorProfile.name)
+            requestNote = "Requested — it is listed in the case's evidence requests."
+        } catch {
+            KalsmritikoshLog.ui.error("Studio evidence request failed: \(error.localizedDescription, privacy: .public)")
+            requestNote = "Not requested: \(error.localizedDescription)"
+        }
     }
 
     /// The exact source versions in the open analysis's case scope, labelled. An analysis with no case offers none.

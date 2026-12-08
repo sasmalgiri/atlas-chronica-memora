@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 227   // Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 228   // Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -965,7 +965,8 @@ public enum SchemaMigrations {
         (224, v224),  // Owner 2026-11-30: ai_page_readings — what the AI read from each page image, beside the Mac's own text.
         (225, v225),  // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
         (226, v226),  // Owner 2026-12-07: answer_feedback — "This answer is wrong", kept on this Mac, exportable by the person.
-        (227, v227)   // Owner 2026-12-07: case_profiles.references_json — claim / policy / court numbers in the persona's labels.
+        (227, v227),  // Owner 2026-12-07: case_profiles.references_json — claim / policy / court numbers in the persona's labels.
+        (228, v228)   // Owner 2026-12-08 (audit A6): case_approvals — who approved a payment or a decision, with its source.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12692,6 +12693,50 @@ public enum SchemaMigrations {
     BEGIN SELECT RAISE(ABORT, 'retention_rules is append-only'); END;
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
+    """
+
+    // MARK: - v228 — owner audit 2026-12-08 (A6): who approved it
+    //
+    // `case_approvals`: who approved a payment (a money record of the case) or a key decision of the case — the approver as
+    // the source names them (and their role there, optional), the date as written, and where it is said: a document of the
+    // case, the exact words (checked in the document when recorded) and the passage they were found in (its page, when the
+    // reading recorded one). An investigator's own entry with no source is kept and said so. Withdraw-only: a withdrawal is
+    // set once, with who and why; nothing is ever edited. Removed with its case (case erasure) or a full erase; a person
+    // erasure lists the approvals that still name the person. No CHECKs, so a backup round-trip restores any row unchanged.
+    private static let v228: String = """
+    CREATE TABLE IF NOT EXISTS case_approvals (
+        id                 TEXT PRIMARY KEY NOT NULL,
+        case_id            TEXT NOT NULL,
+        subject_kind       TEXT NOT NULL,
+        money_record_id    TEXT,
+        subject            TEXT NOT NULL,
+        approver           TEXT NOT NULL,
+        approver_role      TEXT,
+        approved_text      TEXT,
+        source_version_id  TEXT,
+        source_name        TEXT,
+        block_id           TEXT,
+        quote              TEXT,
+        recorded_by        TEXT NOT NULL,
+        recorded_at        REAL NOT NULL,
+        withdrawn_at       REAL,
+        withdrawn_by       TEXT,
+        withdraw_reason    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_approvals_case ON case_approvals(case_id, recorded_at);
+    CREATE INDEX IF NOT EXISTS idx_case_approvals_money ON case_approvals(case_id, money_record_id);
+    CREATE TRIGGER IF NOT EXISTS case_approvals_case_v228 BEFORE INSERT ON case_approvals
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_approvals: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_approvals_fixed_v228 BEFORE UPDATE ON case_approvals
+    WHEN NEW.id IS NOT OLD.id OR NEW.case_id IS NOT OLD.case_id OR NEW.subject_kind IS NOT OLD.subject_kind
+      OR NEW.money_record_id IS NOT OLD.money_record_id OR NEW.subject IS NOT OLD.subject OR NEW.approver IS NOT OLD.approver
+      OR NEW.approver_role IS NOT OLD.approver_role OR NEW.approved_text IS NOT OLD.approved_text
+      OR NEW.source_version_id IS NOT OLD.source_version_id OR NEW.source_name IS NOT OLD.source_name OR NEW.block_id IS NOT OLD.block_id
+      OR NEW.quote IS NOT OLD.quote OR NEW.recorded_by IS NOT OLD.recorded_by OR NEW.recorded_at IS NOT OLD.recorded_at
+      OR (OLD.withdrawn_at IS NOT NULL AND (NEW.withdrawn_at IS NOT OLD.withdrawn_at OR NEW.withdrawn_by IS NOT OLD.withdrawn_by
+          OR NEW.withdraw_reason IS NOT OLD.withdraw_reason))
+    BEGIN SELECT RAISE(ABORT, 'case_approvals: an approval is fixed; a withdrawal is set once'); END;
     """
 
     // MARK: - v227 — owner decision 2026-12-07 (persona walk): a case's labelled reference numbers

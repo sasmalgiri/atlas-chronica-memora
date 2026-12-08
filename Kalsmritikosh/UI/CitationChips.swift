@@ -41,6 +41,8 @@ public struct CitationChips: View {
 
     @Environment(AppState.self) private var appState
     @State private var names: [UUID: String] = [:]
+    /// Audit 2026-12-08 (A12) — "p. 4" per source, when the quoted passage has a recorded page.
+    @State private var pages: [UUID: String] = [:]
     /// G1 — the passage being added to a case chronology from a chip's menu.
     @State private var chronologyPassage: ChronologyPassage?
 
@@ -57,6 +59,17 @@ public struct CitationChips: View {
         return citations.filter { seen.insert($0.objectID).inserted }
     }
 
+    /// "p. 4" when the locator records a page; nil otherwise ("page not recorded" stays out of the chip — it is kept short).
+    nonisolated static func pageLabel(_ l: SourceLocator?) -> String? {
+        guard let p = l?.page, p >= 1 else { return nil }
+        return "p. \(p)"
+    }
+
+    /// The chip's words: the document name, and its page when known ("invoice.pdf · p. 4").
+    nonisolated static func chipTitle(name: String, page: String?) -> String {
+        page.map { "\(name) · \($0)" } ?? name
+    }
+
     public var body: some View {
         let sources = Self.distinctSources(citations)
         if !sources.isEmpty {
@@ -64,13 +77,14 @@ public struct CitationChips: View {
                 HStack(spacing: 6) {
                     ForEach(Array(sources.enumerated()), id: \.offset) { index, citation in
                         let name = names[citation.objectID] ?? "Source"
+                        let title = Self.chipTitle(name: name, page: pages[citation.objectID])
                         Button {
                             onOpen(citation)
                         } label: {
                             HStack(spacing: 4) {
                                 Text("\(index + 1)")
                                     .font(.caption2.monospacedDigit().weight(.bold))
-                                Text(name)
+                                Text(title)
                                     .font(.caption)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
@@ -83,7 +97,7 @@ public struct CitationChips: View {
                         .buttonStyle(.plain)
                         .frame(maxWidth: 220)
                         .help(citation.snippet.isEmpty ? name : String(citation.snippet.prefix(200)))
-                        .accessibilityLabel("Source \(index + 1): \(name). Opens at the quoted passage.")
+                        .accessibilityLabel("Source \(index + 1): \(name)\(pages[citation.objectID].map { ", \($0)" } ?? ""). Opens at the quoted passage.")
                         .contextMenu {
                             // W1-5 — a link that reopens this exact passage from any app.
                             if ProductModuleFlags.isEnabled(.deepLinks) {
@@ -105,6 +119,7 @@ public struct CitationChips: View {
             .task(id: sources.map(\.objectID)) {
                 let ids = Set(sources.map(\.objectID))
                 names = (try? await appState.objects?.sourceFilenames(for: ids)) ?? [:]
+                pages = await appState.citationChipPages(sources)
             }
             .sheet(item: $chronologyPassage) { p in
                 AddPassageToChronologySheet(passage: p) { chronologyPassage = nil }

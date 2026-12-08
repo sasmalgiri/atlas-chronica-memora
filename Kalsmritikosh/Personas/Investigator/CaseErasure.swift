@@ -824,6 +824,8 @@ public actor CaseEraser {
                                             // findings and cross-case reference purposes. Kept and listed for the person.
                                             ("money records", "case_money_records", ["payer_name", "payee_name", "description", "quote", "dispute_note", "amend_reason"], nil),
                                             ("account relations", "case_money_ownership", ["holder_name", "via_text", "quote", "supplied_by"], nil),
+                                            // v228 — who approved a payment or a decision (kept and listed for the person).
+                                            ("approvals", "case_approvals", ["subject", "approver", "approver_role", "quote", "withdraw_reason"], nil),
                                             ("review findings", "case_review_findings", ["finding_text"], nil),
                                             ("cross-case references", "case_cross_references", ["purpose"], nil),
                                             ("intake records", "case_intake_items", ["label", "provenance", "supplied_by", "entered_by", "claimed_author", "captured_text"], nil)]
