@@ -1342,8 +1342,11 @@ public actor CaseAIAssistService {
             guard let t = p.payload["type"].flatMap(CaseMapLinkType.init(rawValue:)), let f = p.payload["from"], let to = p.payload["to"] else {
                 throw CaseAIAssistError.wrongState("The proposal is unreadable.")
             }
+            // Map story P4 — the link keeps the passage the case's verifier found for it (its first verified citation), so the
+            // accepted line shows where it is said; a proposal with no verified passage becomes a link with no source.
             let id = try await CaseMapRepository(database: database).addLink(caseID: caseID, type: t, from: try node(f), to: try node(to),
-                                                                            rationale: "\(provenance): \(p.payload["reason"] ?? "")", actor: actor, at: now)
+                                                                            rationale: "\(provenance): \(p.payload["reason"] ?? "")",
+                                                                            source: Self.linkSource(p), actor: actor, at: now)
             return ("mapLink", id.uuidString)
         case .organize:
             guard let item = p.payload["item"], let frame = p.payload["frame"] else { throw CaseAIAssistError.wrongState("The proposal is unreadable.") }
@@ -1370,6 +1373,18 @@ public actor CaseAIAssistService {
         case .claim, .summary, .identityMerge, .findingDecision:
             throw CaseAIAssistError.decisionOnly("This kind of proposal is never applied automatically.")
         }
+    }
+
+    /// Map story P4 — the passage a link proposal rests on: its first citation the case's verifier found (with its version),
+    /// as a map source. Nil when none verified (a model hypothesis is never given a source).
+    nonisolated static func linkSource(_ p: CaseAIProposal) -> CaseMapSourceRef? {
+        guard p.grounding == .cited, let c = p.citations.first(where: { $0.verified && $0.sourceVersionID != nil }) else { return nil }
+        return CaseMapSourceRef(sourceVersionID: c.sourceVersionID, objectID: c.objectID, blockID: c.blockID, documentName: nil, quote: c.quote)
+    }
+
+    /// Map story P5 — every verified citation of a proposal as map sources (what its suggested line shows in its card).
+    nonisolated static func mapSources(_ p: CaseAIProposal) -> [CaseMapSourceRef] {
+        p.citations.filter(\.verified).map { CaseMapSourceRef(sourceVersionID: $0.sourceVersionID, objectID: $0.objectID, blockID: $0.blockID, documentName: nil, quote: $0.quote) }
     }
 
     // MARK: Revalidation (AI-13)

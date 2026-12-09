@@ -337,6 +337,15 @@ public actor CaseMapService {
         let hypotheses = await part(.hypotheses, sources.hypotheses)
         let requests = await part(.requests, sources.requests)
         let links = await part(.investigatorLinks, { [map = sources.map] id in try await map.links(caseID: id) })
+        // Map story P4 — the automatic lines the person dismissed, read with their own links (a failed read is that part not
+        // loaded: no dismissed line is drawn again as if it had never been dismissed — the part's banner says so).
+        var dismissals: [CaseMapLinkDismissal] = []
+        if parts[.investigatorLinks]?.isLoaded == true {
+            do { dismissals = try await sources.map.dismissals(caseID: caseID) } catch {
+                KalsmritikoshLog.app.error("Case map dismissed lines read failed: \(error.localizedDescription, privacy: .public)")
+                parts[.investigatorLinks] = .failed("The automatic lines you dismissed could not be read: \(error.localizedDescription)")
+            }
+        }
         lap("contradictions, explanations, requests and links")
         // S3 (MAP-06): money movements in the case's own documents. A failed read is a part not loaded, never "no money".
         var money: [FundsTransaction] = []
@@ -400,6 +409,7 @@ public actor CaseMapService {
         input.moneyLedger = moneyLedger
         input.ledger = ledgerFacts
         input.personAttributes = attributes
+        input.dismissals = dismissals
         let built = CaseMapProjector.project(input,
                                              reusing: memo?.caseID == caseID ? memo : nil)
         let projection = built.projection

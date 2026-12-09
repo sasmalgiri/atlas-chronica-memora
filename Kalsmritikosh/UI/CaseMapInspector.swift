@@ -42,6 +42,8 @@ struct CaseMapInspector: View {
     @State private var withdrawingDecision: CaseMapLink?
     @State private var removingPlacement: CaseMapLink?
     @State private var history: [CaseMapInvestigatorLink] = []
+    /// Map story P4 — "This automatic line is wrong…" (the line being dismissed).
+    @State private var dismissing: CaseMapLink?
     @State private var omitted: [CaseMapOmittedStore: CaseMapOmittedPage] = [:]
     @State private var omittedError: String?
 
@@ -66,6 +68,15 @@ struct CaseMapInspector: View {
         }
         .accessibilityIdentifier("case.map.inspector")
         .sheet(isPresented: $linking) { if case .node(let id)? = map.selection { linkSheet(from: id) } }
+        .sheet(item: $dismissing) { l in reasonSheet("This automatic line is wrong", CaseMapRuleLineWords.dismissExplanation(l, in: projection), "Hide this line") { why in
+            guard let repository else { return }
+            let caseID = model.caseID, actor = model.actor
+            let described = CaseMapSpoken.linkLabel(l, in: projection)
+            await perform("The line is hidden and counted under the map (“automatic lines you dismissed”). The record it comes from is unchanged — " + CaseMapRuleLineWords.whereToCorrect(l, in: projection)) {
+                _ = try await repository.dismissLine(caseID: caseID, l, described: described, reason: why, actor: actor)
+                await MainActor.run { map.select(nil, recordBack: false) }
+            }
+        } }
         .sheet(item: $withdrawing) { l in withdrawSheet(l) }
         .sheet(isPresented: $creatingRequest) { requestSheet }
         .sheet(isPresented: $placing) { if case .node(let id)? = map.selection { placeSheet(id) } }
@@ -313,6 +324,21 @@ struct CaseMapInspector: View {
             Button("Withdraw decision…") { withdrawingDecision = l }.controlSize(.small).disabled(reason: closed ? "The case is closed." : nil)
         } else if l.origins.first?.kind == .frameMember {
             Button("Remove from this branch…") { removingPlacement = l }.controlSize(.small).disabled(reason: closed ? "The case is closed." : nil)
+        } else if case .rule = l.assertedBy {
+            // Map story P4 — a line the app draws from the records: not a record, so it is dismissed (hidden and counted), and the
+            // person is told where the record itself is corrected.
+            Text(CaseMapRuleLineWords.whereToCorrect(l, in: projection))
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if let end = CaseMapRuleLineWords.recordEnd(l, in: projection) {
+                    Button("Open the record it comes from") { map.select(.node(end)) }
+                        .help("Selects the record this line is read from; correct it there and the line follows.")
+                }
+                Button("This automatic line is wrong…") { dismissing = l }
+                    .disabled(reason: closed ? "The case is closed." : nil, remedy: closed ? "Reopen the case to change its lines." : nil)
+                    .caseMapControlHelp("This automatic line is wrong…")
+            }
+            .controlSize(.small)
         } else {
             // GRAPH-08 — a link that comes from a record is changed where that record is.
             Text("This link comes from the record named under “Comes from”. Change or withdraw it there (open the item at either end); the link follows.")
@@ -615,21 +641,13 @@ struct CaseMapInspector: View {
 
     // MARK: Sheets
 
+    /// "Link to another item…" — the keyboard path to the link editor: choose the other item from a list, then the same
+    /// editor as dragging the ○ (map story P4).
     private func linkSheet(from id: CaseMapNodeID) -> some View {
-        CaseMapLinkSheet(projection: projection, from: id) { target, type, rationale, certainty, validity in
-            guard let repository else { return }
-            guard PurchaseCenter.shared.allowPaidAction("edit the case file") else { return }
-            let caseID = model.caseID, actor = model.actor
+        CaseMapLinkEditor(projection: projection, caseID: model.caseID, request: CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: id))) { draft in
+            let actor = model.actor
             Task {
-                do {
-                    _ = try await repository.addLink(caseID: caseID, type: type, from: id, to: target, rationale: rationale,
-                                                     certainty: certainty, validity: validity, actor: actor)
-                    map.error = nil
-                    map.notice = "Link recorded with your reason."
-                } catch {
-                    KalsmritikoshLog.ui.error("Case map link not recorded: \(error.localizedDescription, privacy: .public)")
-                    map.error = "Not recorded: \(error.localizedDescription)"
-                }
+                await map.recordLink(draft, repository: repository, actor: actor)
                 await reload()
             }
         } cancel: { linking = false }
@@ -652,10 +670,10 @@ struct CaseMapInspector: View {
         CaseMapReviseSheet(link: l) { type, rationale, certainty, validity, why in
             guard let repository, let o = l.origins.first, let id = UUID(uuidString: o.recordID) else { return }
             let caseID = model.caseID, actor = model.actor
-            Task { await perform("Revised. The earlier link is kept, withdrawn with your reason.") {
-                _ = try await repository.reviseLink(caseID: caseID, id: id, type: type, rationale: rationale, certainty: certainty,
-                                                    validity: validity, reason: why, actor: actor)
-                await MainActor.run { map.select(nil, recordBack: false) }
+            Task { await perform("Revised. The earlier link is kept, withdrawn with your reason. Undo puts it back.") {
+                let revision = try await repository.reviseLink(caseID: caseID, id: id, type: type, rationale: rationale, certainty: certainty,
+                                                               validity: validity, reason: why, actor: actor)
+                await MainActor.run { map.noteLinkRevised(revision); map.select(nil, recordBack: false) }
             } }
         } cancel: { revising = nil }
     }
@@ -674,14 +692,14 @@ struct CaseMapInspector: View {
 
     private func reasonSheet(_ title: String, _ explanation: String, _ action: String, _ run: @escaping (String) async -> Void) -> some View {
         CaseMapReasonSheet(title: title, explanation: explanation, action: action, run: run) {
-            deciding = nil; withdrawingDecision = nil; removingPlacement = nil
+            deciding = nil; withdrawingDecision = nil; removingPlacement = nil; dismissing = nil
         }
     }
 
     private func withdrawSheet(_ l: CaseMapLink) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Withdraw this link").font(.headline)
-            Text("The link stays in the case record, marked withdrawn with your reason. Neither item changes.")
+            Text("The link stays in the case record, marked withdrawn with your reason, and is counted as withdrawn under the map. Neither item changes.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextField("Why it is withdrawn", text: $withdrawReason)
             HStack {

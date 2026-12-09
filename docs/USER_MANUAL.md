@@ -309,6 +309,20 @@ Screen: **Cases**.
 
 Screen: **Cases**.
 
+### Draw, correct and undo lines on the case map
+
+You can draw a line between two items of a case by hand, say where it is said (a passage of the case) or that it is your own judgement, withdraw it with a reason, and undo it. A line the app drew from the records can be hidden when it is wrong; the record it comes from is not changed.
+
+1. Rest the pointer on a card (or select it): a small link handle appears on its right edge. Drag from it to another card and let go. With the keyboard, select the item and press L (or choose “Link to another item…” in the details) and pick the other item from the list.
+2. In the editor choose the kind of line — only kinds that fit the two items are offered, each with its line and verb — and, if you like, your own words on the line (up to 80 characters), how certain it is and when it holds.
+3. Under “Where is this said?” type words from the passage and choose Find, then pick the passage; or choose “None — my own judgement”, and the line is drawn dotted as “Your link — no source cited”. Give your reason and choose “Record link”.
+4. “Withdraw link…” in the details withdraws one of your lines with your reason; it stays in the case record, counted as withdrawn. Undo (⌃⌘Z) withdraws a line you just drew with the reason “Undone”, or puts back the link you just revised.
+5. On a line the app drew from the records, choose “This automatic line is wrong…” and give your reason: the line is hidden and counted under the map (“automatic lines you dismissed”), and the details say where to correct the record itself. Choose the count to show a line again.
+
+A line records a stated connection and your reasoning. It is not evidence and it decides nothing.
+
+Screen: **Cases**.
+
 ### What changed in a case since you last looked
 
 The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.
@@ -386,14 +400,15 @@ Everything the map does can be done from the list with the keyboard: the list, t
 2. ⌃⌘← and ⌃⌘→: previous and next view in the strip. ⌃⌘[: Back to the previous view and selection.
 3. In the list, ↑ and ↓ select an item or a link; the inspector shows it. Space or Return on a collapsed group opens it.
 4. ⌃⌘I: show or hide the details drawer when the window is narrow.
-5. ⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange.
-6. ⌘⎋: Return to current from a recorded state.
-7. ⌃⌘U: What haven't we considered? — the method review for the whole case.
-8. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
-9. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
-10. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
-11. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
-12. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
+5. ⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange, or a link you just drew or revised.
+6. L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).
+7. ⌘⎋: Return to current from a recorded state.
+8. ⌃⌘U: What haven't we considered? — the method review for the whole case.
+9. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
+10. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
+11. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
+12. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
+13. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
 
 The map path and the list path run the same commands: review — inspector; link — inspector; request — inspector; chronology — inspector; report — inspector; openSource — inspector; viewStrip — view strip (⌃⌘← / ⌃⌘→); back — view strip (⌃⌘[); resetView — footer; history — header; returnToCurrent — history banner (⌘⎋); pin — inspector; hide — inspector; select — list (↑ ↓ in the list); searchEvidence — header; export — footer; showDetails — content (⌃⌘I); create — inspector; assign — inspector; openFrame — inspector (⌃⌘↩); upFrame — frame bar (⌃⌘↑); tools — header (⌃⌘T).
 
@@ -872,6 +887,11 @@ Every case-map control added for the smart map, with its purpose and its consequ
 180. “Record approval” — Records the approval with its approver, date as written and source. Nothing is recorded if the words are not found in the chosen document.
 181. “Withdraw…” — Withdraws a recorded approval, with your reason. It is kept, marked withdrawn, and leaves the money tool, the map and the report.
 182. “Merge into…” — Joins this line of inquiry into another line of the case, with your reason. It is kept, marked merged; “Reopen” undoes the merge.
+183. “Record link” — Records the line you drew between the two items, with its kind, your reason and where it is said. It is drawn at once; Undo withdraws it with the reason “Undone”, and it stays in the case record.
+184. “Words on the line” — Your own short words written on the line (up to 80 characters), instead of the kind's verb. They are kept with the link and cannot be changed later except by revising the link.
+185. “Where is this said?” — Chooses the passage of the case that says what the line shows, found by searching the case's documents and records. With a passage the line shows it in its card; with “None — my own judgement” it is drawn dotted and never counts as documentary support.
+186. “This automatic line is wrong…” — Hides a line the app drew from the records, with your reason. The line is counted under the map as dismissed and can be shown again; the record it comes from is not changed — the card says where to correct it.
+187. “Automatic lines you dismissed” — Lists the lines the app drew from the records that you hid, each with “Show again”. Showing one again records that too; nothing is ever deleted.
 
 Screen: **Cases**.
 

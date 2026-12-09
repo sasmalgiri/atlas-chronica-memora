@@ -213,11 +213,12 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     /// A link with an explicit direction (all of them except a possible-same-person pairing, and an item's place in the case).
     public var directed: Bool { ![.possibleSamePerson, .samePersonDecided, .partOfCase, .memberOf].contains(self) }
     /// Types an investigator draws as a map link (case_map_links). A frame membership is recorded with "Place in
-    /// frame", and a possible-same-person pairing comes from the identity review, not from the link tool. The map-story
-    /// types are drawn only from records until the link table accepts them (P4).
+    /// frame", and a possible-same-person pairing comes from the identity review, not from the link tool. Map story P4
+    /// (v229): approved, communicated, memberOf, relatedAs and involvedIn may be drawn by hand too; an item's place in the
+    /// case stays structure the records give.
     public var drawable: Bool {
         ![.possibleSamePerson, .placedIn, .moneyFrom, .moneyTo, .samePersonDecided, .relevanceUnassessed, .accountRelation,
-          .partOfCase, .approved, .involvedIn, .communicated, .relatedAs, .memberOf].contains(self)
+          .partOfCase].contains(self)
     }
     /// GRAPH-04 — what kind of relationship it is: evidence, identity, event, work, financial or arrangement. None of them
     /// implies causation; there is deliberately no "caused" type (a cause is a finding, argued on evidence, not a line).
@@ -608,7 +609,42 @@ public nonisolated struct CaseMapInvestigatorLink: Identifiable, Hashable, Senda
     public var certainty: CaseMapCertainty = .notStated
     public var validity: CaseMapValidity? = nil
     public var revisesLinkID: UUID? = nil
+    /// v229 (map story P4) — the passage the link rests on ("Where is this said?"); nil: the person's own judgement, never
+    /// documentary support. And the person's own short words on the line (at most 80 characters).
+    public var source: CaseMapSourceRef? = nil
+    public var label: String? = nil
     public var isActive: Bool { withdrawnAt == nil }
+}
+
+/// v229 (map story P4) — "This automatic line is wrong…": a person's dismissal of a line the app draws from the records (or
+/// its restoring), by the line's stable identity. The latest row for a line holds; the record the line comes from is unchanged.
+public nonisolated struct CaseMapLinkDismissal: Identifiable, Hashable, Sendable {
+    public enum Action: String, Sendable { case dismissed, restored }
+    public let id: UUID
+    public let caseID: UUID
+    public let linkID: String
+    public let action: Action
+    public let type: CaseMapLinkType?
+    public let fromKey: String
+    public let toKey: String
+    /// The line as it read when it was dismissed ("Vikram Rao — approved → Second payment").
+    public let described: String
+    public let reason: String
+    public let recordedBy: String
+    public let recordedAt: Date
+    public init(id: UUID, caseID: UUID, linkID: String, action: Action, type: CaseMapLinkType?, fromKey: String, toKey: String,
+                described: String, reason: String, recordedBy: String, recordedAt: Date) {
+        self.id = id; self.caseID = caseID; self.linkID = linkID; self.action = action; self.type = type
+        self.fromKey = fromKey; self.toKey = toKey; self.described = described; self.reason = reason
+        self.recordedBy = recordedBy; self.recordedAt = recordedAt
+    }
+
+    /// The lines dismissed now: the latest row per line, where it is a dismissal (in recorded order).
+    public static func active(_ rows: [CaseMapLinkDismissal]) -> [CaseMapLinkDismissal] {
+        var latest: [String: CaseMapLinkDismissal] = [:]
+        for r in rows.sorted(by: { ($0.recordedAt, $0.id.uuidString) < ($1.recordedAt, $1.id.uuidString) }) { latest[r.linkID] = r }
+        return latest.values.filter { $0.action == .dismissed }.sorted { ($0.recordedAt, $0.linkID) < ($1.recordedAt, $1.linkID) }
+    }
 }
 
 /// Everything the projection reads. A nil part was not read (its state says why).
@@ -629,6 +665,9 @@ public nonisolated struct CaseMapInput: Sendable {
     public var ledger: CaseMapLedgerFacts? = nil
     /// Map story P2 — the case people's recorded profile lines (organisations among them). Read with `ledger`.
     public var personAttributes: [CasePersonAttribute] = []
+    /// v229 (map story P4) — the case's dismissals of automatic lines (every row; the latest per line holds). Read with the
+    /// investigator's links.
+    public var dismissals: [CaseMapLinkDismissal] = []
     public var parts: [CaseMapPart: CaseMapPartState]
     public init(snapshot: CaseFileSnapshot, documents: [CaseMapDocument] = [], contradictions: [CaseContradictionReviewItem] = [],
                 hypotheses: [CaseMapHypothesis] = [], requests: [EvidenceRequestFile] = [], investigatorLinks: [CaseMapInvestigatorLink] = [],
@@ -664,6 +703,9 @@ public nonisolated struct CaseMapProjection: Sendable {
     public internal(set) var foundNamesDrawn: Int = 0
     /// Map story P2 — what the bounded reads of the documents left out (stated, never silently dropped).
     public internal(set) var ledgerNotes: [String] = []
+    /// Map story P4 — automatic lines the person dismissed: hidden from the map, counted ("2 automatic lines you dismissed"),
+    /// each restorable. The records they come from are unchanged.
+    public internal(set) var dismissedLines: [CaseMapLinkDismissal] = []
     private let index: [CaseMapNodeID: Int]
     /// M9 (§13.3): link id → position, and each item's links by position, so a lookup is not a scan of every
     /// link (the stress case holds tens of thousands).
@@ -1488,16 +1530,34 @@ public nonisolated enum CaseMapProjector {
                                                     objectForVersion: objectForVersion, nameForVersion: nameForVersion)
         CaseMapStoryRules.applyCaseRules(input, ruleContext, nodes: &nodes, links: &links)
         let story = CaseMapStoryRules.applyLedgerRules(input, ruleContext, nodes: &nodes, links: &links)
+        // Map story P4 — automatic lines the person dismissed are hidden and counted; the records they come from are unchanged.
+        // Only a line drawn by a rule can be dismissed (a person's own link is withdrawn; a record's link is changed at the record).
+        let dismissedNow = CaseMapLinkDismissal.active(input.dismissals.filter { $0.caseID == caseID })
+        var dismissedShown: [CaseMapLinkDismissal] = []
+        for d in dismissedNow {
+            guard let l = links[d.linkID], case .rule = l.assertedBy else { continue }
+            links[d.linkID] = nil
+            dismissedShown.append(d)
+        }
 
-        // The investigator's own links: drawn only between items in this case; others are counted.
+        // The investigator's own links: drawn only between items in this case; others are counted. Map story P4 — a link with
+        // the passage it rests on carries it as its source; one without is the person's own judgement (drawn dotted, never
+        // documentary support).
         var dangling = 0
         var withdrawn = 0
         for l in input.investigatorLinks where l.caseID == caseID {
             guard l.isActive else { withdrawn += 1; continue }
             guard nodes[l.from] != nil, nodes[l.to] != nil else { dangling += 1; continue }
-            if var made = link(l.type, l.from, l.to, origins: [CaseMapOrigin(.investigatorLink, l.id.uuidString)], sources: [],
-                               by: .investigator(l.createdBy), review: .notApplicable, status: .recorded("Drawn by \(l.createdBy)"), basis: l.rationale) {
+            let src: [CaseMapSourceRef] = l.source.map { s in
+                [CaseMapSourceRef(sourceVersionID: s.sourceVersionID, objectID: s.objectID ?? s.sourceVersionID.flatMap { objectForVersion[$0] },
+                                  blockID: s.blockID, documentName: s.documentName ?? s.sourceVersionID.flatMap { nameForVersion[$0] }, quote: s.quote)]
+            } ?? []
+            let status: CaseMapStatus = src.isEmpty ? .recorded("\(CaseMapStyle.ownJudgementText) (drawn by \(l.createdBy))")
+                                                    : .recorded("Drawn by \(l.createdBy) — cites a passage")
+            if var made = link(l.type, l.from, l.to, origins: [CaseMapOrigin(.investigatorLink, l.id.uuidString)], sources: src,
+                               by: .investigator(l.createdBy), review: .notApplicable, status: status, basis: l.rationale) {
                 made.certainty = l.certainty; made.validity = l.validity; made.recordedAt = l.createdAt; made.revisesLinkID = l.revisesLinkID
+                if let label = l.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty { made.verb = label }
                 links[made.id] = made
             }
         }
@@ -1526,6 +1586,7 @@ public nonisolated enum CaseMapProjector {
         projection.foundNamesTotal = story.foundNamesTotal
         projection.foundNamesDrawn = story.foundNamesDrawn
         projection.ledgerNotes = story.notes
+        projection.dismissedLines = dismissedShown
         return (projection, CaseMapProjectionMemo(caseID: caseID, documents: input.documents, journal: nextJournal, previous: projection,
                                                          reusedEntries: reusedEntries))
     }

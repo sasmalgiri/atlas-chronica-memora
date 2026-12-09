@@ -75,6 +75,8 @@ public nonisolated enum CaseDataInventory {
         e("case_map_views", "Frames and appearances", "CaseMapRepository", .caseID, "saved view (strip)"),
         e("case_map_layout", "Frames and appearances", "CaseMapRepository", .caseID, "position per frame"),
         e("case_map_links", "Frames and appearances", "CaseMapRepository", .caseID, "investigatorLink"),
+        // v229 (map story P4) — automatic lines a person dismissed (or restored), with the reason; append-only.
+        e("case_map_link_dismissals", "Frames and appearances", "CaseMapRepository", .caseID, "not shown: dismissed automatic lines (counted under the map)"),
         e("case_frame_members", "Frames and appearances", "CaseFileRepository (CaseRecordContracts)", .caseID, "frameMember (placed here)"),
         // v179 (BRIEF-02/05/08) — the investigator's versioned briefs, brief relevance decisions and briefings (live or frozen).
         e("case_briefs", "Frames and appearances", "CaseFileRepository (CaseBriefs)", .caseID, "not shown as an item: case and branch brief (Brief)"),

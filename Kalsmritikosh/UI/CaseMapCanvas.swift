@@ -32,12 +32,17 @@ struct CaseMapCanvas: View {
     let actor: String
     /// Map story P2 — "Add to the case" for a name found in the documents (one click; nil: not offered here).
     var addFoundName: ((CaseMapNodeID) -> Void)? = nil
+    /// Map story P4 — read the case again after a line is drawn, dismissed or shown again (nil: not offered here).
+    var reload: (() async -> Void)? = nil
 
     static let drawCap = 400
     @State private var size: CGSize = .zero
     @State private var dragNode: CaseMapNodeID?
     @State private var dragOffset: CGSize = .zero
     @State private var panStart: CaseMapViewport?
+    /// Map story P4 — a line being drawn from a card's link handle: where it starts, and where the pointer is.
+    @State private var linkDragFrom: CaseMapNodeID?
+    @State private var linkDragAt: CGPoint = .zero
     @State private var zoomStart: CaseMapViewport?
     /// Map story P3 — the dwell before a card shows (300 ms).
     @State private var dwell: Task<Void, Never>?
@@ -99,6 +104,7 @@ struct CaseMapCanvas: View {
                     .focused($focused)
                     .focusEffectDisabled()
                     .onKeyPress(.space) { quickLook() }
+                    .onKeyPress("l") { linkFromKeyboard(vp: vp) }
                     .onKeyPress(.escape) {
                         guard map.cardTarget != nil else { return .ignored }
                         map.hideCard(); return .handled
@@ -125,6 +131,19 @@ struct CaseMapCanvas: View {
                         .task(id: target) { await map.loadPlaces(for: sources(of: target), database: repository?.database) }
                 }
                 controls(vp: vp, geo: geo.size, cull: cull)
+                // Map story P4 — the link editor, beside where the line was dropped (or the selected card, from the keyboard).
+                Color.clear.frame(width: 1, height: 1)
+                    .offset(x: map.linkEditor?.anchor?.x ?? geo.size.width / 2, y: map.linkEditor?.anchor?.y ?? geo.size.height / 3)
+                    .popover(item: Binding(get: { map.linkEditor }, set: { map.linkEditor = $0 }), arrowEdge: .trailing) { request in
+                        CaseMapLinkEditor(projection: projection, caseID: map.caseID, request: request) { draft in
+                            let mode = request.mode
+                            Task {
+                                await map.saveFromEditor(draft, mode: mode, repository: repository, actor: actor)
+                                await reload?()
+                            }
+                        } cancel: { map.linkEditor = nil }
+                    }
+                    .accessibilityHidden(true)
                 CaseMapReplayBar(map: map, reduceMotion: reduceMotion)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                     .padding(8)
@@ -206,13 +225,14 @@ struct CaseMapCanvas: View {
             let touched = isSel || selected == .node(l.from) || selected == .node(l.to) || focus?.links.contains(l.id) == true
             let dim = focus.map { !$0.links.contains(l.id) } ?? false
             let base = CaseMapPalette.color(st.color)
-            let opacity = dim ? 0.35 : (st.quiet && !touched ? 0.55 : 1)
+            // Map story P5 — a suggestion is drawn over its type at 70 % (it is not settled).
+            let opacity = (dim ? 0.35 : (st.quiet && !touched ? 0.55 : 1)) * (CaseMapStyle.isSuggestion(l) && !touched ? 0.7 : 1)
             let colour: Color = isSel ? .accentColor : base.opacity(opacity)
             var path = Path()
             path.move(to: CGPoint(x: c.start.x, y: c.start.y))
             path.addQuadCurve(to: CGPoint(x: c.end.x, y: c.end.y), control: CGPoint(x: c.control.x, y: c.control.y))
             let width = CaseMapStyle.width(l, in: projection, largest: largest, selected: isSel) + (focus?.links.contains(l.id) == true ? 0.75 : 0)
-            ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: width, lineCap: .round, dash: CaseMapVisual.dash(l.type).map { CGFloat($0) }))
+            ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: width, lineCap: .round, dash: CaseMapStyle.dash(l).map { CGFloat($0) }))
             if st.arrowhead != .none, detail > .outline {
                 let size = (st.arrowhead == .filled ? 11.0 : 8.0) * arrowScale + (CaseMapStyle.isMoney(l.type) ? width / 2 : 0)
                 let pts = CaseMapEdgeGeometry.arrowhead(c, length: size, halfWidth: size * 0.5)
@@ -228,7 +248,12 @@ struct CaseMapCanvas: View {
                 ctx.fill(disc, with: .color(Color(nsColor: .controlBackgroundColor)))
                 ctx.stroke(disc, with: .color(colour), lineWidth: 1.5)
                 var mark = Path()
-                if st.marker == .cross {
+                if st.marker == .sparkle {
+                    // Map story P5 — a suggestion's sparkle (the words "suggested" are on the line and in its card).
+                    var img = ctx.resolve(Image(systemName: "sparkles"))
+                    img.shading = .color(colour)
+                    ctx.draw(img, in: CGRect(x: m.x - r * 0.75, y: m.y - r * 0.75, width: r * 1.5, height: r * 1.5))
+                } else if st.marker == .cross {
                     mark.move(to: CGPoint(x: m.x - r * 0.45, y: m.y - r * 0.45)); mark.addLine(to: CGPoint(x: m.x + r * 0.45, y: m.y + r * 0.45))
                     mark.move(to: CGPoint(x: m.x + r * 0.45, y: m.y - r * 0.45)); mark.addLine(to: CGPoint(x: m.x - r * 0.45, y: m.y + r * 0.45))
                 } else {
@@ -369,6 +394,21 @@ struct CaseMapCanvas: View {
             t.stroke(Path(roundedRect: pill, cornerRadius: 4), with: .color(label.color.opacity(0.4)), lineWidth: 0.5)
             t.draw(resolved, at: CGPoint(x: at.x, y: at.y))
         }
+        // Map story P4 — the link handle on the hovered or selected card, and the line being drawn from it.
+        if let from = linkDragFrom, let a = handleCentre(from, vp: vp) {
+            var band = Path(); band.move(to: a); band.addLine(to: linkDragAt)
+            ctx.stroke(band, with: .color(.accentColor), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 4]))
+        }
+        for id in handleItems(drawn) {
+            guard let c = handleCentre(id, vp: vp) else { continue }
+            let r = Self.handleRadius
+            let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            ctx.fill(disc, with: .color(Color(nsColor: .controlBackgroundColor)))
+            ctx.stroke(disc, with: .color(.accentColor), lineWidth: 1.5)
+            var img = ctx.resolve(Image(systemName: "link"))
+            img.shading = .color(.accentColor)
+            ctx.draw(img, in: CGRect(x: c.x - r * 0.6, y: c.y - r * 0.6, width: r * 1.2, height: r * 1.2))
+        }
         // Collapsed groups: one card each, at the centre of what they hold, with the count.
         for (g, p) in groups {
             let c = vp.toScreen(p)
@@ -382,6 +422,43 @@ struct CaseMapCanvas: View {
                          in: CGRect(x: box.minX + 24 * vp.scale, y: box.minY + 6 * vp.scale, width: w - 30 * vp.scale, height: h - 10 * vp.scale))
             }
         }
+    }
+
+    // MARK: Map story P4: the link handle
+
+    static let handleRadius: CGFloat = 8
+
+    /// The items that show the link handle: the hovered or selected item, when a line can be drawn from it by hand.
+    private func handleItems(_ drawn: [CaseMapNodeID]) -> [CaseMapNodeID] {
+        guard !map.isHistorical, map.replay == nil, !projection.isClosed else { return [] }
+        var out: [CaseMapNodeID] = []
+        for case .node(let id)? in [map.hovered, map.selection] where CaseMapRecordKind.linkable.contains(id.kind) && drawn.contains(id) && !out.contains(id) {
+            out.append(id)
+        }
+        if let from = linkDragFrom, !out.contains(from) { out.append(from) }
+        return out
+    }
+
+    /// The handle's centre: on the card's right edge, in screen points.
+    private func handleCentre(_ id: CaseMapNodeID, vp: CaseMapViewport) -> CGPoint? {
+        guard let p = position(id) else { return nil }
+        let c = vp.toScreen(p)
+        return CGPoint(x: c.x + cardSize.width / 2 * vp.scale, y: c.y)
+    }
+
+    /// The item whose handle is under the point (nil: none).
+    private func handle(at location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID]) -> CaseMapNodeID? {
+        handleItems(drawn).first { id in
+            guard let c = handleCentre(id, vp: vp) else { return false }
+            return hypot(c.x - location.x, c.y - location.y) <= Self.handleRadius + 4
+        }
+    }
+
+    /// L — the keyboard path: the link editor for the selected item, choosing the other item from a list.
+    private func linkFromKeyboard(vp: CaseMapViewport) -> KeyPress.Result {
+        guard case .node(let id)? = map.selection, CaseMapRecordKind.linkable.contains(id.kind), !map.isHistorical, !projection.isClosed else { return .ignored }
+        map.linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: id), anchor: handleCentre(id, vp: vp))
+        return .handled
     }
 
     // MARK: Map story P6: the Story's lanes, slots and timeline
@@ -705,11 +782,17 @@ struct CaseMapCanvas: View {
     private func dragGesture(vp: CaseMapViewport, drawn: [CaseMapNodeID]) -> some Gesture {
         DragGesture(minimumDistance: 3)
             .onChanged { v in
-                if dragNode == nil && panStart == nil {
-                    map.hideCard()
-                    let w = vp.toWorld(x: v.startLocation.x, y: v.startLocation.y)
-                    if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) { dragNode = hit } else { panStart = vp }
+                if dragNode == nil && panStart == nil && linkDragFrom == nil {
+                    // Map story P4 — a drag that starts on a card's link handle draws a line to another card.
+                    if let from = handle(at: v.startLocation, vp: vp, drawn: drawn) {
+                        linkDragFrom = from
+                    } else {
+                        map.hideCard()
+                        let w = vp.toWorld(x: v.startLocation.x, y: v.startLocation.y)
+                        if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) { dragNode = hit } else { panStart = vp }
+                    }
                 }
+                if linkDragFrom != nil { linkDragAt = v.location; return }
                 if dragNode != nil { dragOffset = v.translation }
                 else if let start = panStart {
                     var n = start
@@ -719,6 +802,15 @@ struct CaseMapCanvas: View {
                 }
             }
             .onEnded { v in
+                if let from = linkDragFrom {
+                    linkDragFrom = nil
+                    let w = vp.toWorld(x: v.location.x, y: v.location.y)
+                    if let to = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize), to != from {
+                        map.hideCard()
+                        map.linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: from, to: to), anchor: v.location)
+                    }
+                    return
+                }
                 if let id = dragNode, let p = map.displayPlacements[id]?.point {
                     let target = CaseMapPoint(x: (p.x + v.translation.width / vp.scale).rounded(), y: (p.y + v.translation.height / vp.scale).rounded())
                     Task { await map.move(id, to: target, repository: repository) }
@@ -830,9 +922,26 @@ struct CaseMapCanvas: View {
             ForEach(projection.ledgerNotes, id: \.self) { note in
                 Text(note).font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
             }
+            // Map story P4 — automatic lines the person dismissed: counted, each can be shown again (the record is unchanged).
+            if !projection.dismissedLines.isEmpty {
+                Menu {
+                    ForEach(projection.dismissedLines) { d in
+                        Button("Show again: \(d.described)") { Task { await map.restoreLine(d, repository: repository, actor: actor); await reload?() } }
+                    }
+                } label: {
+                    Text(Self.dismissedLine(projection.dismissedLines.count)).font(.caption2)
+                }
+                .menuStyle(.borderlessButton).fixedSize()
+                .padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                .caseMapControlHelp("Automatic lines you dismissed")
+                .accessibilityIdentifier("case.map.dismissedLines")
+            }
         }
         .padding(8)
     }
+
+    /// "2 automatic lines you dismissed" (map story P4).
+    static func dismissedLine(_ n: Int) -> String { "\(n) automatic line\(n == 1 ? "" : "s") you dismissed" }
 
     /// "14 other names in the documents are not people of this case — 12 are drawn faded; select one to add it."
     static func foundNamesLine(total: Int, drawn: Int, caseWord: String) -> String {

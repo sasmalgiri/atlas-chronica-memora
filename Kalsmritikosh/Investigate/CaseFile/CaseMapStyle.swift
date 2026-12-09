@@ -52,7 +52,7 @@ public nonisolated struct CaseMapNodeStyle: Sendable, Equatable {
 }
 
 public nonisolated enum CaseMapArrowhead: String, Sendable { case none, filled, open }
-public nonisolated enum CaseMapMidMarker: String, Sendable { case none, cross, check }
+public nonisolated enum CaseMapMidMarker: String, Sendable { case none, cross, check, sparkle }
 
 /// MAP-11: widths by link type only (hairline 0.75, regular 1.5, heavy 3.0 — money); the selection adds 1.5.
 public nonisolated enum CaseMapWidthClass: String, Sendable, CaseIterable {
@@ -154,7 +154,20 @@ public nonisolated enum CaseMapStyle {
 
     // MARK: Lines
 
-    /// The style of a line. A contradiction's sides (contradiction → document) are red and dotted with a ✕.
+    /// Map story P4 — what a person's own link with no passage says about itself (drawn with the note's dotted line).
+    public static let ownJudgementText = "Your link — no source cited"
+
+    /// A person's own link with no passage cited ("None — my own judgement"): never documentary support, drawn dotted.
+    public static func isOwnJudgement(_ l: CaseMapLink) -> Bool {
+        guard case .investigator = l.assertedBy, l.origins.first?.kind == .investigatorLink else { return false }
+        return l.sources.isEmpty
+    }
+
+    /// Map story P5 — an AI suggestion still waiting for the person (drawn violet and dashed, with a sparkle).
+    public static func isSuggestion(_ l: CaseMapLink) -> Bool { CaseMapMotionPlan.isSuggestion(l) }
+
+    /// The style of a line. A contradiction's sides (contradiction → document) are red and dotted with a ✕. A person's own link
+    /// without a source is dotted (the note's line); an AI suggestion keeps its type's arrowhead, in violet and dashed.
     public static func link(_ l: CaseMapLink) -> CaseMapLinkStyle {
         if l.type == .derivedFrom, l.from.kind == .contradiction {
             return CaseMapLinkStyle(color: .red, width: .regular, stroke: .dotted, arrowhead: .none, marker: .cross, verb: "side of a contradiction", quiet: false)
@@ -163,7 +176,22 @@ public nonisolated enum CaseMapStyle {
         if let v = l.verb, !v.isEmpty {
             st = CaseMapLinkStyle(color: st.color, width: st.width, stroke: st.stroke, arrowhead: st.arrowhead, marker: st.marker, verb: v, quiet: st.quiet)
         }
+        if isSuggestion(l) {
+            st = CaseMapLinkStyle(color: .violet, width: st.width, stroke: .dashed, arrowhead: st.arrowhead, marker: .sparkle,
+                                  verb: st.verb + " (suggested)", quiet: false)
+        } else if isOwnJudgement(l) {
+            st = CaseMapLinkStyle(color: st.color, width: st.width, stroke: .dotted, arrowhead: st.arrowhead, marker: st.marker, verb: st.verb, quiet: st.quiet)
+        }
         return st
+    }
+
+    /// The dash a line is drawn with (its style's stroke: solid, dashed or dotted).
+    public static func dash(_ l: CaseMapLink) -> [Double] {
+        switch link(l).stroke {
+        case .solid: return []
+        case .dashed: return [8, 5]
+        case .dotted: return [2, 4]
+        }
     }
 
     public static func link(type t: CaseMapLinkType) -> CaseMapLinkStyle {

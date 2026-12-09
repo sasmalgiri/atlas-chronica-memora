@@ -48,8 +48,10 @@ struct CaseMapStyleTests {
         #expect(CaseMapStyle.link(type: .communicated).color == .cyan && CaseMapStyle.link(type: .communicated).stroke == .dotted)
         #expect(CaseMapStyle.link(type: .partOfCase).quiet && CaseMapStyle.link(type: .partOfCase).width == .hairline)
         #expect(!CaseMapLinkType.allCases.contains { $0.rawValue.lowercased().contains("cause") }, "no causation type")
-        // None of the map-story types can be drawn by hand yet (P4 widens the link table first).
-        for t in [CaseMapLinkType.partOfCase, .approved, .involvedIn, .communicated, .relatedAs, .memberOf] { #expect(!t.drawable) }
+        // Map story P4 (v229) widened the link table: approvals, emails, memberships, relationships and "named in" may be drawn by
+        // hand; an item's place in the case stays the records' own structure.
+        for t in [CaseMapLinkType.approved, .involvedIn, .communicated, .relatedAs, .memberOf] { #expect(t.drawable) }
+        #expect(!CaseMapLinkType.partOfCase.drawable)
     }
 
     @Test("MAP-11: width by type only, never certainty; money by amount — monotonic, capped, per currency")

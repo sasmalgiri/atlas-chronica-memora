@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 228   // Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 229   // Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -966,7 +966,8 @@ public enum SchemaMigrations {
         (225, v225),  // Owner 2026-12-06: case_autofill_runs + case_autofill_items — "Auto-fill this case", each item marked, undoable.
         (226, v226),  // Owner 2026-12-07: answer_feedback — "This answer is wrong", kept on this Mac, exportable by the person.
         (227, v227),  // Owner 2026-12-07: case_profiles.references_json — claim / policy / court numbers in the persona's labels.
-        (228, v228)   // Owner 2026-12-08 (audit A6): case_approvals — who approved a payment or a decision, with its source.
+        (228, v228),  // Owner 2026-12-08 (audit A6): case_approvals — who approved a payment or a decision, with its source.
+        (229, v229)   // Map story P4 (2026-12-10): hand-drawn links with a source + the wider link types; dismissed automatic lines.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -12694,6 +12695,103 @@ public enum SchemaMigrations {
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('retention_rules', 221, 'removed only by a full erase');
     """
+
+    // MARK: - v229 — map story P4 (docs/MAP_STORY_DESIGN_2026-12-09.md): links drawn by hand, with where they are said
+    //
+    // `case_map_links` is rebuilt (every row, index and guard kept; the v181 pattern) so that:
+    //  • the link types a person may now draw by hand are accepted — approved, communicated, memberOf, relatedAs, involvedIn
+    //    (each was drawn only from records until now); an unknown type is still refused;
+    //  • a link may carry the passage it rests on: the source version, the document read from it, the passage (block) and the
+    //    exact words (all nullable: a link without them is the person's own judgement, shown so, never documentary support);
+    //  • a short label of the person's own words on the line (optional, up to 80 characters).
+    // The passage and the label are fixed once written, like the rest of a link (a revision is a new link). The table is in the
+    // audit chain ('mapLink'): its seal-tombstone trigger, case-existence guard and both update guards are made again after the
+    // rebuild. Rows written before v229 have none of the new values, so their sealed payload is unchanged.
+    // `case_map_link_dismissals`: "This automatic line is wrong…" — a person's dismissal of a line the app draws from the records
+    // (or its restoring), by the line's stable identity, with the reason, who and when. Append-only: the latest row for a line
+    // holds. The record the line comes from is never changed by it. Removed only with its case (case erasure), a person erasure
+    // or a full erase.
+    private static let v229: String = """
+    DROP TRIGGER IF EXISTS audit_seal_tombstone_case_map_links;
+    CREATE TABLE case_map_links__v229 (
+        id                TEXT PRIMARY KEY NOT NULL,
+        case_id           TEXT NOT NULL,
+        link_type         TEXT NOT NULL CHECK (link_type IN ('supports','challenges','mentions','qualifies','attributedTo','occurredBefore','occurredAfter','possibleSamePerson','dependsOn','requestsEvidenceFor','receivedInResponseTo','derivedFrom','supersedes','selectedForReport','approved','communicated','memberOf','relatedAs','involvedIn')),
+        from_kind         TEXT NOT NULL,
+        from_id           TEXT NOT NULL,
+        to_kind           TEXT NOT NULL,
+        to_id             TEXT NOT NULL,
+        rationale         TEXT NOT NULL CHECK (length(trim(rationale)) > 0),
+        created_by        TEXT NOT NULL CHECK (length(trim(created_by)) > 0),
+        created_at        REAL NOT NULL,
+        withdrawn_by      TEXT,
+        withdrawn_at      REAL,
+        withdrawn_reason  TEXT,
+        certainty         TEXT CHECK (certainty IS NULL OR certainty IN ('notStated','statedBySource','probable','possible','doubtful')),
+        valid_from        REAL,
+        valid_to          REAL,
+        valid_text        TEXT,
+        revises_link_id   TEXT,
+        source_version_id TEXT,
+        object_id         TEXT,
+        block_id          TEXT,
+        quote             TEXT,
+        label             TEXT CHECK (label IS NULL OR length(label) <= 80),
+        CHECK (NOT (from_kind = to_kind AND from_id = to_id)),
+        CHECK ((withdrawn_at IS NULL) = (withdrawn_by IS NULL)),
+        CHECK (withdrawn_at IS NULL OR length(trim(coalesce(withdrawn_reason,''))) > 0)
+    );
+    INSERT INTO case_map_links__v229 (id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at, withdrawn_by, withdrawn_at,
+                                      withdrawn_reason, certainty, valid_from, valid_to, valid_text, revises_link_id)
+        SELECT id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at, withdrawn_by, withdrawn_at,
+               withdrawn_reason, certainty, valid_from, valid_to, valid_text, revises_link_id FROM case_map_links;
+    DROP TABLE case_map_links;
+    ALTER TABLE case_map_links__v229 RENAME TO case_map_links;
+    CREATE INDEX IF NOT EXISTS idx_case_map_links_case ON case_map_links(case_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_case_map_links_from ON case_map_links(case_id, from_kind, from_id);
+    CREATE INDEX IF NOT EXISTS idx_case_map_links_to ON case_map_links(case_id, to_kind, to_id);
+    CREATE INDEX IF NOT EXISTS idx_case_map_links_revises ON case_map_links(revises_link_id) WHERE revises_link_id IS NOT NULL;
+    CREATE TRIGGER IF NOT EXISTS case_map_links_fixed BEFORE UPDATE ON case_map_links
+    WHEN OLD.withdrawn_at IS NOT NULL OR NEW.id <> OLD.id OR NEW.case_id <> OLD.case_id OR NEW.link_type <> OLD.link_type
+      OR NEW.from_kind <> OLD.from_kind OR NEW.from_id <> OLD.from_id OR NEW.to_kind <> OLD.to_kind OR NEW.to_id <> OLD.to_id
+      OR NEW.rationale <> OLD.rationale OR NEW.created_by <> OLD.created_by OR NEW.created_at <> OLD.created_at
+    BEGIN SELECT RAISE(ABORT, 'case_map_links: a link is withdrawn with a reason, never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_links_v179_fixed BEFORE UPDATE ON case_map_links
+    WHEN NEW.certainty IS NOT OLD.certainty OR NEW.valid_from IS NOT OLD.valid_from OR NEW.valid_to IS NOT OLD.valid_to
+      OR NEW.valid_text IS NOT OLD.valid_text OR NEW.revises_link_id IS NOT OLD.revises_link_id
+    BEGIN SELECT RAISE(ABORT, 'case_map_links: certainty, validity and revision are fixed; revise the link instead'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_links_v229_fixed BEFORE UPDATE ON case_map_links
+    WHEN NEW.source_version_id IS NOT OLD.source_version_id OR NEW.object_id IS NOT OLD.object_id OR NEW.block_id IS NOT OLD.block_id
+      OR NEW.quote IS NOT OLD.quote OR NEW.label IS NOT OLD.label
+    BEGIN SELECT RAISE(ABORT, 'case_map_links: the passage and the label are fixed; revise the link instead'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_links_case_v190 BEFORE INSERT ON case_map_links
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_map_links: the case does not exist'); END;
+    CREATE TABLE IF NOT EXISTS case_map_link_dismissals (
+        id           TEXT PRIMARY KEY NOT NULL,
+        case_id      TEXT NOT NULL,
+        link_id      TEXT NOT NULL,
+        action       TEXT NOT NULL CHECK (action IN ('dismissed','restored')),
+        link_type    TEXT NOT NULL,
+        from_key     TEXT NOT NULL,
+        to_key       TEXT NOT NULL,
+        described    TEXT NOT NULL,
+        reason       TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+        recorded_by  TEXT NOT NULL CHECK (length(trim(recorded_by)) > 0),
+        recorded_at  REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_map_link_dismissals_case ON case_map_link_dismissals(case_id, link_id, recorded_at);
+    CREATE TRIGGER IF NOT EXISTS case_map_link_dismissals_case BEFORE INSERT ON case_map_link_dismissals
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_map_link_dismissals: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_link_dismissals_fixed BEFORE UPDATE ON case_map_link_dismissals
+    BEGIN SELECT RAISE(ABORT, 'case_map_link_dismissals is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_link_dismissals_kept BEFORE DELETE ON case_map_link_dismissals
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase) AND NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_map_link_dismissals is append-only'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('case_map_link_dismissals', 229, 'removed only by a full erase, a case erasure or a person erasure');
+    """ + auditSealTombstoneTrigger(table: "case_map_links", source: "mapLink")
 
     // MARK: - v228 — owner audit 2026-12-08 (A6): who approved it
     //

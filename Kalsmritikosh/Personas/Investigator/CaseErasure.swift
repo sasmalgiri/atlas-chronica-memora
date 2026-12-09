@@ -719,6 +719,20 @@ public actor CaseEraser {
             steps.append(("generic_facts", "id IN (\(theirFacts.map { _ in "?" }.joined(separator: ",")))", theirFacts.map { .text($0) }))
         }
         steps.append(("entities", "id IN (\(marks))", binds))
+        // v229 — dismissals of automatic map lines that end at one of the person's case rows (map keys "person:<id>"): the
+        // append-only guard stands aside only while this erasure's marker is held, so the marker is set around this one delete.
+        if tables.contains("case_map_link_dismissals"), tables.contains("ledger_person_erase") {
+            let rows = "SELECT 'person:' || lower(id) FROM case_people WHERE entity_id IN (\(marks))"
+            let w = "from_key IN (\(rows)) OR to_key IN (\(rows))"
+            let n = try count(db, "SELECT COUNT(*) FROM case_map_link_dismissals WHERE \(w);", binds + binds)
+            if n > 0 {
+                let marker = UUID()
+                try db.exec("INSERT INTO ledger_person_erase (erasure_id) VALUES (?);", [.uuid(marker)])
+                try db.exec("DELETE FROM case_map_link_dismissals WHERE \(w);", binds + binds)
+                try db.exec("DELETE FROM ledger_person_erase WHERE erasure_id = ?;", [.uuid(marker)])
+                counts["case_map_link_dismissals", default: 0] += n
+            }
+        }
         for (t, w, b) in steps where tables.contains(t) {
             let n = try count(db, "SELECT COUNT(*) FROM \"\(t)\" WHERE \(w);", b)
             try db.exec("DELETE FROM \"\(t)\" WHERE \(w);", b)
@@ -781,7 +795,9 @@ public actor CaseEraser {
         // LS19 — free text the erasure keeps by design and reports: the reasons on map links between other
         // records (a link is withdrawn with a reason, never edited), and the names of recorded states already
         // erased before (a stub is never edited again).
-        for (kind, table, cols, filter) in [("case map link reasons", "case_map_links", ["rationale", "withdrawn_reason"], nil as String?),
+        for (kind, table, cols, filter) in [("case map link reasons", "case_map_links", ["rationale", "withdrawn_reason", "quote", "label"], nil as String?),
+                                            // v229 — reasons given for dismissing an automatic line, and the line's words.
+                                            ("dismissed automatic lines", "case_map_link_dismissals", ["reason", "described"], nil),
                                             ("erased recorded-state names", "case_checkpoints", ["name"], "erased_at IS NOT NULL"),
                                             // LS25 — derived contradictions quote both documents; a rescan rebuilds them.
                                             ("contradiction quotes", "contradictions", ["claim_a", "claim_b", "description"], nil),

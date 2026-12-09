@@ -48,8 +48,15 @@ final class CaseMapWorkspaceModel {
     var awaitingOnly = false
     /// The kinds a header count narrowed the view to (in memory; cleared when the view changes).
     var kindFocus: Set<CaseMapNodeKind>?
-    /// Earlier positions, for Undo of moves, pins and Arrange.
-    private(set) var undoStack: [[CaseMapNodeID: CaseMapPlacement]] = []
+    /// What Undo puts back, newest last: earlier positions (moves, pins and Arrange), and — map story P4 — a link the person
+    /// drew (Undo withdraws it with the reason "Undone") or revised (Undo withdraws the revision and draws the earlier link
+    /// again). Nothing is ever deleted.
+    enum UndoStep: Equatable {
+        case placements([CaseMapNodeID: CaseMapPlacement])
+        case linkCreated(UUID)
+        case linkRevised(UUID)
+    }
+    private(set) var undoStack: [UndoStep] = []
     /// Set after the case is erased or the screen is locked: nothing late is shown or written.
     private(set) var closedOut = false
 
@@ -595,7 +602,7 @@ final class CaseMapWorkspaceModel {
         var after: [CaseMapNodeID: CaseMapPlacement] = [:]
         for id in ids.sorted() { guard var p = placements[id], p.pinned != pinned else { continue }; before[id] = p; p.pinned = pinned; after[id] = p }
         guard !after.isEmpty else { return }
-        undoStack.append(before)
+        undoStack.append(.placements(before))
         for (id, p) in after { placements[id] = p }
         noteStory(after)
         await store(after, repository: repository)
@@ -1089,7 +1096,7 @@ final class CaseMapWorkspaceModel {
     func move(_ id: CaseMapNodeID, to point: CaseMapPoint, repository: CaseMapRepository?) async {
         if refuseInHistory() { return }
         guard var p = placements[id] else { return }
-        undoStack.append([id: p])
+        undoStack.append(.placements([id: p]))
         p.point = point
         placements[id] = p
         noteStory([id: p])
@@ -1099,7 +1106,7 @@ final class CaseMapWorkspaceModel {
     func togglePin(_ id: CaseMapNodeID, repository: CaseMapRepository?) async {
         if refuseInHistory() { return }
         guard var p = placements[id] else { return }
-        undoStack.append([id: p])
+        undoStack.append(.placements([id: p]))
         p.pinned.toggle()
         placements[id] = p
         noteStory([id: p])
@@ -1139,7 +1146,7 @@ final class CaseMapWorkspaceModel {
             before[id] = old
             after[id] = CaseMapPlacement(point: point, pinned: old.pinned)
         }
-        undoStack.append(before)
+        undoStack.append(.placements(before))
         for (id, p) in after { placements[id] = p }
         noteStory(after)
         await store(after, repository: repository)
@@ -1149,12 +1156,57 @@ final class CaseMapWorkspaceModel {
 
     var canUndo: Bool { !undoStack.isEmpty }
 
-    func undo(repository: CaseMapRepository?) async {
+    /// Map story P4 — the link editor open on the map (dragged from a card's link handle, or L for the selected item).
+    var linkEditor: CaseMapLinkEditorRequest?
+
+    /// Map story P4 — a link the person just drew or revised can be undone like a move.
+    func noteLinkCreated(_ id: UUID) { undoStack.append(.linkCreated(id)) }
+    func noteLinkRevised(_ revision: UUID) { undoStack.append(.linkRevised(revision)) }
+
+    /// Whether the next Undo changes a link (the case is read again after it).
+    var undoChangesLink: Bool {
+        switch undoStack.last { case .linkCreated?, .linkRevised?: return true; default: return false }
+    }
+
+    /// What the next Undo does, in words (the footer's tooltip).
+    var undoDescription: String {
+        switch undoStack.last {
+        case .placements?: return "Puts the last move, pin or arrangement back."
+        case .linkCreated?: return "Withdraws the link you just drew, with the reason “Undone”. It stays in the case record."
+        case .linkRevised?: return "Withdraws your last revision of a link and draws the earlier link again. Both stay in the case record."
+        case nil: return "Nothing to undo."
+        }
+    }
+
+    func undo(repository: CaseMapRepository?, actor: String = InvestigatorProfile.name) async {
         if refuseInHistory() { return }
         guard let last = undoStack.popLast() else { return }
-        for (id, p) in last { placements[id] = p }
-        noteStory(last)
-        await store(last, repository: repository)
+        switch last {
+        case .placements(let positions):
+            for (id, p) in positions { placements[id] = p }
+            noteStory(positions)
+            await store(positions, repository: repository)
+        case .linkCreated(let id):
+            guard let repository else { return }
+            do {
+                try await repository.withdrawLink(caseID: caseID, id: id, reason: CaseMapRepository.undoneReason, actor: actor)
+                select(nil, recordBack: false)
+                notice = "Undone: the link is withdrawn with the reason “Undone”. It stays in the case record, counted as withdrawn."
+            } catch {
+                KalsmritikoshLog.ui.error("Case map link not undone: \(error.localizedDescription, privacy: .public)")
+                self.error = "Not undone: \(error.localizedDescription)"
+            }
+        case .linkRevised(let revision):
+            guard let repository else { return }
+            do {
+                _ = try await repository.undoRevision(caseID: caseID, revision: revision, actor: actor)
+                select(nil, recordBack: false)
+                notice = "Undone: your revision is withdrawn (“Undone”) and the earlier link is drawn again. Both stay in the case record."
+            } catch {
+                KalsmritikoshLog.ui.error("Case map revision not undone: \(error.localizedDescription, privacy: .public)")
+                self.error = "Not undone: \(error.localizedDescription)"
+            }
+        }
     }
 
     /// "Reset view": this view's geometry and filters, and the case's stored positions and pins — never

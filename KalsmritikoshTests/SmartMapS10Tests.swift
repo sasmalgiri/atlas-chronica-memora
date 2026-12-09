@@ -677,6 +677,38 @@ struct SmartMapS10Tests {
         #expect(try await s10Count(r.db, "SELECT COUNT(*) FROM case_ai_runs;") == 0)
         #expect(try await s10Count(r.db, "SELECT COUNT(*) FROM case_ai_proposals;") == 0)
     }
+
+    // MARK: Map story P4 — the accepted line keeps its passage
+
+    @Test("Map story P4: accepting a link proposal writes the link WITH its verified citation as the link's source; a hypothesis gets none")
+    func acceptKeepsCitation() async throws {
+        let r = try await S10Rig.make { _, _ in
+            s10Reply(proposals: [
+                ["kind": "link", "type": "derivedFrom", "from": "doc:1", "to": "doc:2", "reason": "The statement pays invoice 77",
+                 "citations": [["document": 1, "quote": "A second transfer of ₹10,000 followed on 9 March 2026"]]],
+                ["kind": "link", "type": "receivedInResponseTo", "from": "doc:2", "to": "doc:1", "reason": "A guess"],
+            ])
+        }
+        let run = try await r.ai.run(caseID: r.caseID, task: CaseAIAssistTask(kind: .links), actor: "Ada")
+        #expect(run.proposals.count == 2, "\(run.invalid)")
+        let ps = try await r.ai.proposals(caseID: r.caseID)
+        let cited = try #require(ps.first { $0.payload["type"] == "derivedFrom" })
+        let guess = try #require(ps.first { $0.payload["type"] == "receivedInResponseTo" })
+        #expect(cited.grounding == .cited && guess.grounding == .hypothesis)
+        let accepted = try await r.ai.accept(caseID: r.caseID, proposalID: cited.id, actor: "Ada")
+        let linkID = try #require(accepted.appliedID.flatMap(UUID.init(uuidString:)))
+        let link = try #require(try await CaseMapRepository(database: r.db).links(caseID: r.caseID).first { $0.id == linkID })
+        #expect(link.source?.sourceVersionID == r.statement.version)
+        #expect(link.source?.quote == "A second transfer of ₹10,000 followed on 9 March 2026")
+        #expect(link.source?.blockID == cited.citations.first?.blockID && link.source?.blockID != nil)
+        let p = try #require(await caseMapLoad(r.f).projection)
+        let line = try #require(p.links.first { $0.origins.first?.recordID == linkID.uuidString.lowercased() })
+        #expect(line.sources.first?.quote == link.source?.quote && !CaseMapStyle.isOwnJudgement(line))
+        let hypothesisLink = try await r.ai.accept(caseID: r.caseID, proposalID: guess.id, actor: "Ada")
+        let hid = try #require(hypothesisLink.appliedID.flatMap(UUID.init(uuidString:)))
+        #expect(try await CaseMapRepository(database: r.db).links(caseID: r.caseID).first { $0.id == hid }?.source == nil,
+                "a model hypothesis is never given a passage")
+    }
 }
 
 /// A tiny lock box for test closures.

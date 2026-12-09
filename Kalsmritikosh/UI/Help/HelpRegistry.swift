@@ -446,6 +446,20 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["reset", "layout", "positions", "start again", "messy"]),
         HelpTopic(
+            id: "task-case-map-draw-lines", kind: .task, title: "Draw, correct and undo lines on the case map",
+            summary: "You can draw a line between two items of a case by hand, say where it is said (a passage of the case) or that it is your own judgement, withdraw it with a reason, and undo it. A line the app drew from the records can be hidden when it is wrong; the record it comes from is not changed.",
+            steps: [
+                "Rest the pointer on a card (or select it): a small link handle appears on its right edge. Drag from it to another card and let go. With the keyboard, select the item and press L (or choose “Link to another item…” in the details) and pick the other item from the list.",
+                "In the editor choose the kind of line — only kinds that fit the two items are offered, each with its line and verb — and, if you like, your own words on the line (up to 80 characters), how certain it is and when it holds.",
+                "Under “Where is this said?” type words from the passage and choose Find, then pick the passage; or choose “None — my own judgement”, and the line is drawn dotted as “Your link — no source cited”. Give your reason and choose “Record link”.",
+                "“Withdraw link…” in the details withdraws one of your lines with your reason; it stays in the case record, counted as withdrawn. Undo (⌃⌘Z) withdraws a line you just drew with the reason “Undone”, or puts back the link you just revised.",
+                "On a line the app drew from the records, choose “This automatic line is wrong…” and give your reason: the line is hidden and counted under the map (“automatic lines you dismissed”), and the details say where to correct the record itself. Choose the count to show a line again."
+            ],
+            notes: ["A line records a stated connection and your reasoning. It is not evidence and it decides nothing."],
+            controls: ["Link to another item…", "Record link", "Where is this said?", "Withdraw link…", "This automatic line is wrong…", "Undo"],
+            destination: .cases,
+            keywords: ["draw", "line", "link", "connect", "drag", "handle", "source", "passage", "own judgement", "withdraw", "undo", "dismiss", "wrong line"]),
+        HelpTopic(
             id: "task-case-changes", kind: .task, title: "What changed in a case since you last looked",
             summary: "The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.",
             steps: [

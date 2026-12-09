@@ -382,6 +382,10 @@ let s17TruncationInventory: [String: String] = [
     "Kalsmritikosh/UI/CaseMapWorkspaceModel.swift|prefix(depth)": "returning to a level of the frame breadcrumb (navigation, not a result set)",
     // Map story P2–P3 (2026-12-09).
     "Kalsmritikosh/Investigate/CaseFile/CaseMapHoverCard.swift|prefix(sourcesShown)": "the hover card names two sources and says \"+n more\" with the total",
+    // Map story P4 — the link editor's "Where is this said?" lists passages to choose from (a picker, not a result set): at most
+    // 12 documents, 3 passages each, and 12 case records; the person narrows the words to find another, or writes their own.
+    "Kalsmritikosh/UI/CaseMapLinkEditor.swift|prefix(documentLimit)": "a passage picker; the person refines the words (a choice list, not a result set)",
+    "Kalsmritikosh/UI/CaseMapLinkEditor.swift|prefix(perDocument)": "a passage picker; at most 3 passages a document are offered to choose from",
     "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(sourcesPerLine)": "a merged line lists 5 sources; its origins keep every record and the card says how many (\"Comes from n record(s)\")",
     "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(ledgerEventCap)": "200 dated events from the documents drawn; the map states how many were left out (projection.ledgerNotes)",
     "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(foundNamesCap)": "12 names found in the documents drawn faded; the map states the total and how many are counted, not drawn",

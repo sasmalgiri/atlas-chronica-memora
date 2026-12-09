@@ -26,9 +26,18 @@ public nonisolated enum CaseMapError: Error, Equatable, LocalizedError {
     case alreadyWithdrawn
     case notDrawable(String)
     case badPeriod
+    /// Map story P4 (v229).
+    case labelTooLong(Int)
+    case sourceNotInCase
+    case notAutomatic
+    case notDismissed
 
     public var errorDescription: String? {
         switch self {
+        case .labelTooLong(let n): return "The words on the line can be at most \(n) characters."
+        case .sourceNotInCase: return "That passage is not in one of this case's documents. Choose a passage of the case, or “None — my own judgement”."
+        case .notAutomatic: return "Only a line the app draws from the records can be dismissed here; withdraw your own link with a reason, or change the record a line comes from."
+        case .notDismissed: return "That line is not dismissed."
         case .blank(let what): return "\(what) can't be empty."
         case .caseNotFound: return "The case was not found."
         case .caseClosed: return "The case is closed. Reopen it to change its links."
@@ -190,7 +199,7 @@ public actor CaseMapRepository {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         return try await database.query("""
             SELECT id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at, withdrawn_by, withdrawn_at, withdrawn_reason,
-                   certainty, valid_from, valid_to, valid_text, revises_link_id
+                   certainty, valid_from, valid_to, valid_text, revises_link_id, source_version_id, object_id, block_id, quote, label
             FROM case_map_links WHERE case_id = ? ORDER BY created_at ASC, rowid ASC;
             """, [.uuid(caseID)]).compactMap { r in
             guard let id = r.uuid(0), let c = r.uuid(1), let type = r.string(2).flatMap(CaseMapLinkType.init(rawValue:)),
@@ -205,15 +214,48 @@ public actor CaseMapRepository {
             let validity = CaseMapValidity(from: r.date(14), to: r.date(15), text: r.string(16))
             link.validity = validity.isRecorded ? validity : nil
             link.revisesLinkID = r.uuid(17)
+            // v229 — the passage it rests on (none: the person's own judgement) and the person's own words on the line.
+            if !r.isNull(18) || !r.isNull(19) || !r.isNull(20) || !r.isNull(21) {
+                link.source = CaseMapSourceRef(sourceVersionID: r.uuid(18), objectID: r.uuid(19), blockID: r.uuid(20), documentName: nil, quote: r.string(21))
+            }
+            link.label = r.string(22)
             return link
         }
     }
 
+    /// The most characters a link's label may hold (v229 CHECK).
+    public nonisolated static let labelLimit = 80
+
+    /// v229 — a source and a label checked before a write: the label is trimmed and at most 80 characters (nil when blank); a
+    /// source names a version of this case's documents (checked inside the write) and some words or a passage.
+    nonisolated static func cleaned(label: String?) throws -> String? {
+        guard let t = label?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
+        guard t.count <= labelLimit else { throw CaseMapError.labelTooLong(labelLimit) }
+        return t
+    }
+
+    static func checkSource(_ db: isolated Database, _ source: CaseMapSourceRef?, caseID: UUID) throws {
+        guard let s = source else { return }
+        guard let v = s.sourceVersionID else { throw CaseMapError.sourceNotInCase }
+        guard try CaseFileRepository.versionInCase(db, v, caseID: caseID) else { throw CaseMapError.sourceNotInCase }
+        guard s.positionAvailable else { throw CaseMapError.blank("The words where it is said") }
+    }
+
+    static func sourceBinds(_ source: CaseMapSourceRef?) -> [SQLValue] {
+        guard let s = source else { return [.null, .null, .null, .null] }
+        let quote = s.quote?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [s.sourceVersionID.map { .uuid($0) } ?? .null, s.objectID.map { .uuid($0) } ?? .null, s.blockID.map { .uuid($0) } ?? .null,
+                quote.flatMap { $0.isEmpty ? nil : SQLValue.text($0) } ?? .null]
+    }
+
     /// Draw a typed link between two items of the case, with the reason. Checked inside the write: the case
-    /// exists and is open, both ends are linkable records that belong to this case.
+    /// exists and is open, both ends are linkable records that belong to this case. Map story P4 (v229): `source` is where it
+    /// is said — a passage of one of this case's documents ("None — my own judgement": nil); `label` the person's own words
+    /// on the line (at most 80 characters).
     @discardableResult
     public func addLink(caseID: UUID, type: CaseMapLinkType, from: CaseMapNodeID, to: CaseMapNodeID, rationale: String,
                         certainty: CaseMapCertainty = .notStated, validity: CaseMapValidity? = nil,
+                        source: CaseMapSourceRef? = nil, label: String? = nil,
                         actor: String, at date: Date = Date()) async throws -> UUID {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
         let why = rationale.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -227,6 +269,7 @@ public actor CaseMapRepository {
             guard CaseMapRecordKind.linkable.contains(end.kind) else { throw CaseMapError.notLinkable(end.kind.rawValue) }
         }
         if let v = validity, let a = v.from, let b = v.to, b < a { throw CaseMapError.badPeriod }
+        let label = try Self.cleaned(label: label)
         let id = UUID()
         let valid = validity?.isRecorded == true ? validity : nil
         try await database.withSavepoint("cmlink_\(id.uuidString.prefix(8))") { db in
@@ -237,6 +280,20 @@ public actor CaseMapRepository {
             // S16 (ARCH-09) — an AI effect applying this link is checked again inside the link's own savepoint.
             try CaseApplyRecheck.run(db, caseID: caseID)
             for end in [from, to] { guard try Self.belongs(db, end, caseID: caseID) else { throw CaseMapError.notInCase(end.kind.rawValue) } }
+            try Self.checkSource(db, source, caseID: caseID)
+            if source != nil || label != nil {
+                try db.exec("""
+                    INSERT INTO case_map_links (id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at,
+                                                certainty, valid_from, valid_to, valid_text, source_version_id, object_id, block_id, quote, label)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                    """, [.uuid(id), .uuid(caseID), .text(type.rawValue), .text(from.kind.rawValue), .text(from.recordID),
+                          .text(to.kind.rawValue), .text(to.recordID), .text(why), .text(who), .date(date),
+                          certainty == .notStated && valid == nil ? .null : .text(certainty.rawValue),
+                          valid?.from.map { .date($0) } ?? .null, valid?.to.map { .date($0) } ?? .null,
+                          valid?.text.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : SQLValue.text($0) } ?? .null]
+                          + Self.sourceBinds(source) + [label.map { .text($0) } ?? .null])
+                return
+            }
             // A link with no stated certainty or period is the v171 row (its v179 columns stay NULL: "not stated").
             if certainty == .notStated && valid == nil {
                 try db.exec("""
@@ -261,9 +318,12 @@ public actor CaseMapRepository {
     /// GRAPH-08 — revise an investigator link: a NEW link (its type, reason, certainty or period changed) that names the
     /// one it revises, and the earlier link withdrawn with the reason — in one savepoint, so both happen or neither. The
     /// earlier link stays in the ledger; the chain is the link's history. The ends stay the same records.
+    /// Map story P4 — a revision keeps the passage and the label of the link it revises unless `keepsSourceAndLabel` is false,
+    /// when `source` and `label` are the revision's own (nil: none).
     @discardableResult
     public func reviseLink(caseID: UUID, id old: UUID, type: CaseMapLinkType, rationale: String, certainty: CaseMapCertainty,
-                           validity: CaseMapValidity?, reason: String, actor: String, at date: Date = Date()) async throws -> UUID {
+                           validity: CaseMapValidity?, reason: String, source: CaseMapSourceRef? = nil, label: String? = nil,
+                           keepsSourceAndLabel: Bool = true, actor: String, at date: Date = Date()) async throws -> UUID {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
         let why = rationale.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !why.isEmpty else { throw CaseMapError.blank("The reason for the link") }
@@ -273,31 +333,83 @@ public actor CaseMapRepository {
         guard !who.isEmpty else { throw CaseMapError.blank("Who revised it") }
         guard type.drawable else { throw CaseMapError.notDrawable(type.label) }
         if let v = validity, let a = v.from, let b = v.to, b < a { throw CaseMapError.badPeriod }
+        let newLabel = keepsSourceAndLabel ? nil : try Self.cleaned(label: label)
         let valid = validity?.isRecorded == true ? validity : nil
         let id = UUID()
         try await database.withSavepoint("cmrev_\(id.uuidString.prefix(8))") { db in
             guard let status = try db.query("SELECT status FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first?.string(0) else { throw CaseMapError.caseNotFound }
             guard status != InvestigationCaseStatus.closed.rawValue else { throw CaseMapError.caseClosed }
-            guard let r = try db.query("SELECT from_kind, from_id, to_kind, to_id, withdrawn_at FROM case_map_links WHERE id = ? AND case_id = ?;",
-                                       [.uuid(old), .uuid(caseID)]).first,
+            guard let r = try db.query("""
+                SELECT from_kind, from_id, to_kind, to_id, withdrawn_at, source_version_id, object_id, block_id, quote, label
+                FROM case_map_links WHERE id = ? AND case_id = ?;
+                """, [.uuid(old), .uuid(caseID)]).first,
                   let fk = r.string(0).flatMap(CaseMapRecordKind.init(rawValue:)), let fid = r.string(1),
                   let tk = r.string(2).flatMap(CaseMapRecordKind.init(rawValue:)), let tid = r.string(3) else { throw CaseMapError.linkNotFound }
             guard r.isNull(4) else { throw CaseMapError.alreadyWithdrawn }
             let from = CaseMapNodeID(caseID: caseID, kind: fk, recordID: fid), to = CaseMapNodeID(caseID: caseID, kind: tk, recordID: tid)
             for end in [from, to] { guard try Self.belongs(db, end, caseID: caseID) else { throw CaseMapError.notInCase(end.kind.rawValue) } }
+            let sourceBinds: [SQLValue]
+            let labelBind: SQLValue
+            if keepsSourceAndLabel {
+                sourceBinds = [Self.col(r, 5), Self.col(r, 6), Self.col(r, 7), Self.col(r, 8)]
+                labelBind = Self.col(r, 9)
+            } else {
+                try Self.checkSource(db, source, caseID: caseID)
+                sourceBinds = Self.sourceBinds(source)
+                labelBind = newLabel.map { .text($0) } ?? .null
+            }
             try db.exec("UPDATE case_map_links SET withdrawn_by = ?, withdrawn_at = ?, withdrawn_reason = ? WHERE id = ?;",
                         [.text(who), .date(date), .text("Revised: " + because), .uuid(old)])
             try db.exec("""
                 INSERT INTO case_map_links (id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at,
-                                            certainty, valid_from, valid_to, valid_text, revises_link_id)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                                            certainty, valid_from, valid_to, valid_text, revises_link_id, source_version_id, object_id, block_id, quote, label)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
                 """, [.uuid(id), .uuid(caseID), .text(type.rawValue), .text(from.kind.rawValue), .text(from.recordID), .text(to.kind.rawValue),
                       .text(to.recordID), .text(why), .text(who), .date(date), .text(certainty.rawValue),
                       valid?.from.map { .date($0) } ?? .null, valid?.to.map { .date($0) } ?? .null,
-                      valid?.text.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : SQLValue.text($0) } ?? .null, .uuid(old)])
+                      valid?.text.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : SQLValue.text($0) } ?? .null, .uuid(old)]
+                      + sourceBinds + [labelBind])
         }
         return id
     }
+
+    /// Map story P4 — Undo of a revision: the revision is withdrawn with the reason "Undone" and the link it revised is drawn
+    /// again as a new link with exactly its type, reason, certainty, period, passage and label (it names the undone revision,
+    /// so the chain stays readable). Nothing is edited or deleted. Returns the restored link's id.
+    @discardableResult
+    public func undoRevision(caseID: UUID, revision: UUID, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !who.isEmpty else { throw CaseMapError.blank("Who undid it") }
+        let id = UUID()
+        try await database.withSavepoint("cmundo_\(id.uuidString.prefix(8))") { db in
+            guard let status = try db.query("SELECT status FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first?.string(0) else { throw CaseMapError.caseNotFound }
+            guard status != InvestigationCaseStatus.closed.rawValue else { throw CaseMapError.caseClosed }
+            guard let rev = try db.query("SELECT withdrawn_at, revises_link_id FROM case_map_links WHERE id = ? AND case_id = ?;", [.uuid(revision), .uuid(caseID)]).first
+            else { throw CaseMapError.linkNotFound }
+            guard rev.isNull(0) else { throw CaseMapError.alreadyWithdrawn }
+            guard let prior = rev.uuid(1), let p = try db.query("""
+                SELECT link_type, from_kind, from_id, to_kind, to_id, rationale, certainty, valid_from, valid_to, valid_text,
+                       source_version_id, object_id, block_id, quote, label
+                FROM case_map_links WHERE id = ? AND case_id = ?;
+                """, [.uuid(prior), .uuid(caseID)]).first else { throw CaseMapError.linkNotFound }
+            try db.exec("UPDATE case_map_links SET withdrawn_by = ?, withdrawn_at = ?, withdrawn_reason = ? WHERE id = ?;",
+                        [.text(who), .date(date), .text(Self.undoneReason), .uuid(revision)])
+            try db.exec("""
+                INSERT INTO case_map_links (id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at,
+                                            certainty, valid_from, valid_to, valid_text, revises_link_id, source_version_id, object_id, block_id, quote, label)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                """, [.uuid(id), .uuid(caseID), Self.col(p, 0), Self.col(p, 1), Self.col(p, 2), Self.col(p, 3), Self.col(p, 4), Self.col(p, 5), .text(who), .date(date),
+                      Self.col(p, 6), Self.col(p, 7), Self.col(p, 8), Self.col(p, 9), .uuid(revision), Self.col(p, 10), Self.col(p, 11), Self.col(p, 12), Self.col(p, 13), Self.col(p, 14)])
+        }
+        return id
+    }
+
+    /// A column's stored value as it is (NULL past the row's end), to copy a row's values unchanged.
+    nonisolated static func col(_ r: SQLRow, _ i: Int) -> SQLValue { i < r.values.count ? r.values[i] : .null }
+
+    /// The reason Undo writes on what it withdraws.
+    public nonisolated static let undoneReason = "Undone"
 
     /// GRAPH-08 — a link's revision chain, newest first (the link itself, then each link it revised), from the ledger.
     public func linkHistory(caseID: UUID, id: UUID) async throws -> [CaseMapInvestigatorLink] {
@@ -327,6 +439,70 @@ public actor CaseMapRepository {
             }
             try db.exec("UPDATE case_map_links SET withdrawn_by = ?, withdrawn_at = ?, withdrawn_reason = ? WHERE id = ?;",
                         [.text(who), .date(date), .text(why), .uuid(id)])
+        }
+    }
+
+    // MARK: Map story P4 — automatic lines dismissed (v229 case_map_link_dismissals)
+
+    /// Every dismissal and restoring of the case's automatic lines, oldest first (the latest per line holds).
+    public func dismissals(caseID: UUID) async throws -> [CaseMapLinkDismissal] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return try await database.query("""
+            SELECT id, case_id, link_id, action, link_type, from_key, to_key, described, reason, recorded_by, recorded_at
+            FROM case_map_link_dismissals WHERE case_id = ? ORDER BY recorded_at ASC, rowid ASC;
+            """, [.uuid(caseID)]).compactMap { r in
+            guard let id = r.uuid(0), let c = r.uuid(1), let lid = r.string(2), let a = r.string(3).flatMap(CaseMapLinkDismissal.Action.init(rawValue:)),
+                  let from = r.string(5), let to = r.string(6), let described = r.string(7), let why = r.string(8), let by = r.string(9), let at = r.date(10)
+            else { return nil }
+            return CaseMapLinkDismissal(id: id, caseID: c, linkID: lid, action: a, type: r.string(4).flatMap(CaseMapLinkType.init(rawValue:)),
+                                        fromKey: from, toKey: to, described: described, reason: why, recordedBy: by, recordedAt: at)
+        }
+    }
+
+    /// "This automatic line is wrong…" — hide a line the app draws from the records, with the reason. Only a rule line can be
+    /// dismissed (`link.assertedBy` is a rule); the record it comes from is not changed. Kept for ever (append-only).
+    @discardableResult
+    public func dismissLine(caseID: UUID, _ link: CaseMapLink, described: String, reason: String, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        guard case .rule = link.assertedBy else { throw CaseMapError.notAutomatic }
+        return try await writeDismissal(caseID: caseID, link: link, action: .dismissed, described: described, reason: reason, actor: actor, at: date)
+    }
+
+    /// Show a dismissed automatic line again, with the reason (the dismissal stays in the record).
+    @discardableResult
+    public func restoreLine(caseID: UUID, _ d: CaseMapLinkDismissal, reason: String, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        guard CaseMapLinkDismissal.active(try await dismissals(caseID: caseID)).contains(where: { $0.linkID == d.linkID }) else { throw CaseMapError.notDismissed }
+        let id = UUID()
+        try await insertDismissal(id: id, caseID: caseID, linkID: d.linkID, action: .restored, type: d.type?.rawValue ?? "", from: d.fromKey, to: d.toKey,
+                                  described: d.described, reason: reason, actor: actor, at: date)
+        return id
+    }
+
+    private func writeDismissal(caseID: UUID, link: CaseMapLink, action: CaseMapLinkDismissal.Action, described: String, reason: String,
+                                actor: String, at date: Date) async throws -> UUID {
+        guard link.caseID == caseID else { throw CaseMapError.notInCase("line") }
+        let id = UUID()
+        try await insertDismissal(id: id, caseID: caseID, linkID: link.id, action: action, type: link.type.rawValue, from: link.from.key, to: link.to.key,
+                                  described: described, reason: reason, actor: actor, at: date)
+        return id
+    }
+
+    private func insertDismissal(id: UUID, caseID: UUID, linkID: String, action: CaseMapLinkDismissal.Action, type: String, from: String, to: String,
+                                 described: String, reason: String, actor: String, at date: Date) async throws {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !why.isEmpty else { throw CaseMapError.blank("The reason") }
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !who.isEmpty else { throw CaseMapError.blank("Who did it") }
+        try await database.withSavepoint("cmdis_\(id.uuidString.prefix(8))") { db in
+            guard let status = try db.query("SELECT status FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first?.string(0) else { throw CaseMapError.caseNotFound }
+            guard status != InvestigationCaseStatus.closed.rawValue else { throw CaseMapError.caseClosed }
+            try db.exec("""
+                INSERT INTO case_map_link_dismissals (id, case_id, link_id, action, link_type, from_key, to_key, described, reason, recorded_by, recorded_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?);
+                """, [.uuid(id), .uuid(caseID), .text(linkID), .text(action.rawValue), .text(type), .text(from), .text(to),
+                      .text(String(described.prefix(300))), .text(why), .text(who), .date(date)])
         }
     }
 
@@ -491,6 +667,12 @@ public actor CaseMapRepository {
         for (sql, binds) in parts {
             let row = try db.query(sql, binds).first
             text += (row?.values.map { "\($0)" }.joined(separator: ",") ?? "-") + ";"
+        }
+        // v229 (map story P4) — automatic lines dismissed or restored change what the map draws. Added only once a case has
+        // any, so the fence of every case without one (and every output approved at it) is exactly what it was.
+        if let r = try db.query("SELECT COUNT(*), coalesce(MAX(recorded_at), 0) FROM case_map_link_dismissals WHERE case_id = ?;", [c]).first,
+           (r.int(0) ?? 0) > 0 {
+            text += "dismissals:" + r.values.map { "\($0)" }.joined(separator: ",") + ";"
         }
         return CaseFileHash.sha256(text)
     }

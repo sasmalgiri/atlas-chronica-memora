@@ -370,6 +370,17 @@ nonisolated enum CaseMapControlHelp {
               consequence: "It is kept, marked withdrawn, and leaves the money tool, the map and the report."),
         Entry(control: "Merge into…", purpose: "Joins this line of inquiry into another line of the case, with your reason.",
               consequence: "It is kept, marked merged; “Reopen” undoes the merge."),
+        // Map story P4 (2026-12-10): drawing, correcting and undoing lines by hand.
+        Entry(control: "Record link", purpose: "Records the line you drew between the two items, with its kind, your reason and where it is said.",
+              consequence: "It is drawn at once; Undo withdraws it with the reason “Undone”, and it stays in the case record."),
+        Entry(control: "Words on the line", purpose: "Your own short words written on the line (up to 80 characters), instead of the kind's verb.",
+              consequence: "They are kept with the link and cannot be changed later except by revising the link."),
+        Entry(control: "Where is this said?", purpose: "Chooses the passage of the case that says what the line shows, found by searching the case's documents and records.",
+              consequence: "With a passage the line shows it in its card; with “None — my own judgement” it is drawn dotted and never counts as documentary support."),
+        Entry(control: "This automatic line is wrong…", purpose: "Hides a line the app drew from the records, with your reason.",
+              consequence: "The line is counted under the map as dismissed and can be shown again; the record it comes from is not changed — the card says where to correct it."),
+        Entry(control: "Automatic lines you dismissed", purpose: "Lists the lines the app drew from the records that you hid, each with “Show again”.",
+              consequence: "Showing one again records that too; nothing is ever deleted."),
     ]
 
     static func entry(_ control: String) -> Entry? { entries.first { $0.control == control } }

@@ -444,13 +444,20 @@ public nonisolated enum CaseAuditSources {
     public static func events(_ database: Database) async throws -> [AuditChainEvent] {
         var out: [AuditChainEvent] = []
         for r in try await database.query("""
-            SELECT id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at, certainty, valid_from, valid_to, valid_text, revises_link_id
+            SELECT id, case_id, link_type, from_kind, from_id, to_kind, to_id, rationale, created_by, created_at, certainty, valid_from, valid_to, valid_text, revises_link_id,
+                   source_version_id, object_id, block_id, quote, label
             FROM case_map_links ORDER BY created_at, id;
             """, []) {
             guard let id = r.uuid(0), let c = r.string(1), let t = r.string(2), let by = r.string(8), let at = r.date(9) else { continue }
-            let payload = "caseID=\(c.lowercased());certainty=\(r.string(10) ?? "");createdAt=\(at.timeIntervalSince1970);createdBy=\(by);"
+            var payload = "caseID=\(c.lowercased());certainty=\(r.string(10) ?? "");createdAt=\(at.timeIntervalSince1970);createdBy=\(by);"
                 + "from=\(r.string(3) ?? ""):\(r.string(4) ?? "");rationaleDigest=\(CaseFileHash.sha256(r.string(7) ?? ""));revises=\(r.string(14) ?? "");"
                 + "to=\(r.string(5) ?? ""):\(r.string(6) ?? "");type=\(t);valid=\(r.double(11).map { "\($0)" } ?? "")..\(r.double(12).map { "\($0)" } ?? ""):\(CaseFileHash.sha256(r.string(13) ?? ""))"
+            // v229 (map story P4) — the passage a hand-drawn link rests on, and its label, enter the seal only when recorded, so
+            // every row sealed before v229 keeps exactly the payload it was sealed with.
+            if !r.isNull(15) || !r.isNull(16) || !r.isNull(17) || !r.isNull(18) {
+                payload += ";source=\(r.string(15)?.lowercased() ?? ""):\(r.string(16)?.lowercased() ?? ""):\(r.string(17)?.lowercased() ?? ""):\(CaseFileHash.sha256(r.string(18) ?? ""))"
+            }
+            if let label = r.string(19) { payload += ";labelDigest=\(CaseFileHash.sha256(label))" }
             out.append(AuditChainEvent(source: .mapLink, eventID: id, occurredAt: at, canonicalPayload: payload))
         }
         for r in try await database.query("""

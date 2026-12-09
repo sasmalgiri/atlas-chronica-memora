@@ -506,7 +506,7 @@ struct CaseMapWorkspaceView: View {
                 CaseMapTimeline(map: map, projection: p, result: result)
             case .map:
                 CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
-                              addFoundName: { id in addFoundName(id, in: p) })
+                              addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
             }
         }
     }
@@ -648,8 +648,15 @@ struct CaseMapWorkspaceView: View {
             Button("Reset view") { Task { await map.resetView(repository: repository, service: service) } }
                 .buttonStyle(.borderless)
                 .help("Puts this view's zoom, filters, hidden items and the map's positions back to their starting state. No case record is changed or removed.")
-            Button("Undo") { Task { await map.undo(repository: repository) } }
+            Button("Undo") {
+                Task {
+                    let link = map.undoChangesLink
+                    await map.undo(repository: repository, actor: model.actor)
+                    if link { await reload() }
+                }
+            }
                 .buttonStyle(.borderless)
+                .help(map.undoDescription)
                 .disabled(reason: map.canUndo ? nil : "Nothing to undo.")
                 .keyboardShortcut("z", modifiers: [.command, .control])
             Menu("Export") {
@@ -858,6 +865,17 @@ struct CaseMapLegend: View {
                         }
                     }
                 }
+                // Map story P4 — a person's own link with no passage cited: the note's dotted line.
+                HStack(alignment: .firstTextBaseline) {
+                    CaseMapLegendLine(style: CaseMapStyle.link(type: .supports), dash: [2, 4])
+                        .frame(width: 60, height: 14)
+                        .accessibilityLabel("dotted line")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(CaseMapStyle.ownJudgementText).font(.caption.weight(.medium))
+                        Text("A line you drew with “None — my own judgement”: drawn dotted, never documentary support.")
+                            .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Text("States").font(.caption.weight(.semibold))
                 ForEach(CaseMapStatus.Kind.allCases, id: \.self) { k in
                     VStack(alignment: .leading, spacing: 1) {
@@ -936,7 +954,7 @@ struct CaseMapLegendLine: View {
                 let disc = Path(ellipseIn: CGRect(x: m.x - 5, y: m.y - 5, width: 10, height: 10))
                 ctx.fill(disc, with: .color(Color(nsColor: .controlBackgroundColor)))
                 ctx.stroke(disc, with: .color(colour), lineWidth: 1)
-                ctx.draw(Text(style.marker == .cross ? "✕" : "✓").font(.caption2).foregroundStyle(colour), at: m)
+                ctx.draw(Text(style.marker == .cross ? "✕" : style.marker == .sparkle ? "✦" : "✓").font(.caption2).foregroundStyle(colour), at: m)
             }
         }
     }
