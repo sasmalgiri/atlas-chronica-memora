@@ -481,13 +481,36 @@ struct CaseMapWorkspaceView: View {
             switch map.presentation {
             case .list:
                 CaseMapList(map: map, projection: p, result: result, repository: repository, actor: model.actor,
-                            openFrame: { id in Task { await map.openFrame(id, service: service) } })
+                            openFrame: { id in Task { await map.openFrame(id, service: service) } },
+                            addFoundName: { id in addFoundName(id, in: p) })
             case .table:
                 CaseMapTable(map: map, projection: p, result: result)
             case .timeline:
                 CaseMapTimeline(map: map, projection: p, result: result)
             case .map:
-                CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor)
+                CaseMapCanvas(map: map, projection: p, result: result, repository: repository, actor: model.actor,
+                              addFoundName: { id in addFoundName(id, in: p) })
+            }
+        }
+    }
+
+    /// Map story P2 — a name found in the documents becomes a person of the case, linked to that name (one click; recorded
+    /// in the case log like any person added by hand).
+    private func addFoundName(_ id: CaseMapNodeID, in p: CaseMapProjection) {
+        guard let file = appState.caseFiles?.file, let n = p.node(id), let entity = UUID(uuidString: id.recordID) else {
+            exportStatus = "The library isn't open yet; nobody was added."; return
+        }
+        let caseID = model.caseID, actor = model.actor, name = n.title
+        Task {
+            do {
+                _ = try await file.addPerson(caseID: caseID, name: name, role: .other, entityID: entity, contact: nil,
+                                             notes: "Added from the map: the name was found in the case's documents.", actor: actor)
+                map.select(nil)
+                await reload()
+                exportStatus = "\(name) is now a person of this \(words.caseWord); their lines from the documents are drawn."
+            } catch {
+                KalsmritikoshLog.ui.error("Case map: adding a found name failed: \(error.localizedDescription, privacy: .public)")
+                exportStatus = error.localizedDescription
             }
         }
     }
@@ -778,18 +801,39 @@ struct CaseMapWorkspaceView: View {
     }
 }
 
-/// The legend: every kind's icon, every line style, every state — always available.
+/// The legend: every kind's icon, every line style, every state — always available. Map story P1: generated from
+/// CaseMapStyle, so each sample is drawn exactly as the map draws it (colour, shape, dash, arrowhead, marker).
 struct CaseMapLegend: View {
+    @AppStorage(CaseMapPictureStyle.key, store: AppDefaults.store) private var pictureStyle = CaseMapPictureStyle.symbols.rawValue
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Legend").font(.headline)
+                Picker("Pictures on the map", selection: $pictureStyle) {
+                    ForEach(CaseMapPictureStyle.allCases) { Text($0.label).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented).fixedSize().font(.caption)
                 Text("Items").font(.caption.weight(.semibold))
-                ForEach(CaseMapNodeKind.allCases) { k in Label(k.label, systemImage: k.symbol).font(.caption) }
-                Text("Links (the arrow points from the item to what it relates to)").font(.caption.weight(.semibold))
+                ForEach(CaseMapNodeKind.allCases) { k in
+                    HStack(spacing: 8) {
+                        CaseMapLegendCard(style: CaseMapStyle.node(kind: k), emoji: pictureStyle == CaseMapPictureStyle.emoji.rawValue)
+                        Text(k.label).font(.caption)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                HStack(spacing: 8) {
+                    CaseMapLegendCard(style: CaseMapNodeStyle(color: .teal, shape: .capsule, symbol: CaseMapNodeKind.person.symbol, emoji: "👤", dashed: true, faded: true),
+                                      emoji: pictureStyle == CaseMapPictureStyle.emoji.rawValue)
+                    Text("Found in documents — a name the documents mention that is not a person of this case; faded until you add it")
+                        .font(.caption).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Text("Lines (the arrow points from the item to what it relates to, and ends on that item's edge)").font(.caption.weight(.semibold))
                 ForEach(CaseMapLinkType.allCases) { t in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(t.stroke == .solid ? "———" : t.stroke == .dashed ? "– – –" : "· · · ·").font(.caption.monospaced()).frame(width: 52, alignment: .leading)
+                        CaseMapLegendLine(style: CaseMapStyle.link(type: t), dash: CaseMapVisual.dash(t), money: CaseMapStyle.isMoney(t))
+                            .frame(width: 60, height: 14)
                             .accessibilityLabel("\(t.stroke.rawValue) line" + (t.directed ? " with an arrow" : ""))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(t.label).font(.caption.weight(.medium))
@@ -820,12 +864,64 @@ struct CaseMapLegend: View {
                 ForEach(CaseMapKeyboard.lines, id: \.self) { Text($0).font(.caption2).fixedSize(horizontal: false, vertical: true) }
                 Text("Zoom changes how much of each item is shown — at close zoom a card adds its state, date, amount, sources and first line — never the records or their states. A folded branch shows how many items it holds and how many are new, blocked or waiting for review.")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Text("Every item has the same size and every line the same width, whatever its certainty. Size, position, the number of links and how tidy the map looks say nothing about whether something is proved. A pin keeps an item where you put it. Hiding an item removes it from this view only.")
+                Text(CaseMapLegendExtras.widthRule)
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxHeight: 460)
+    }
+}
+
+/// A small card drawn as the map draws that kind (colour, shape, picture).
+struct CaseMapLegendCard: View {
+    let style: CaseMapNodeStyle
+    let emoji: Bool
+    var body: some View {
+        ZStack {
+            Canvas { ctx, size in
+                let box = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
+                let path = CaseMapCanvas.outline(style.shape, box, scale: 0.5)
+                ctx.opacity = style.faded ? 0.6 : 1
+                ctx.fill(path, with: .color(CaseMapPalette.cardFill(style.color)))
+                ctx.stroke(path, with: .color(CaseMapPalette.color(style.color)),
+                           style: StrokeStyle(lineWidth: style.shape == .titleCard ? 2 : 1, dash: style.dashed ? [3, 2] : []))
+            }
+            if emoji { Text(style.emoji).font(.caption) } else { Image(systemName: style.symbol).font(.caption).foregroundStyle(CaseMapPalette.color(style.color)) }
+        }
+        .frame(width: 44, height: 20)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A short line drawn as the map draws that kind of line (colour, width, dash, arrowhead, marker).
+struct CaseMapLegendLine: View {
+    let style: CaseMapLinkStyle
+    let dash: [Double]
+    var money = false
+    var body: some View {
+        Canvas { ctx, size in
+            let y = size.height / 2
+            let c = CaseMapCurve(start: CaseMapPoint(x: 2, y: y), control: CaseMapPoint(x: size.width / 2, y: y), end: CaseMapPoint(x: size.width - 2, y: y))
+            var path = Path()
+            path.move(to: CGPoint(x: c.start.x, y: y)); path.addLine(to: CGPoint(x: c.end.x, y: y))
+            let colour = CaseMapPalette.color(style.color)
+            ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: money ? CaseMapStyle.moneyMinWidth + 2 : style.width.width, dash: dash.map { CGFloat($0) }))
+            if style.arrowhead != .none {
+                let pts = CaseMapEdgeGeometry.arrowhead(c, length: 8, halfWidth: 4)
+                var head = Path()
+                head.move(to: CGPoint(x: pts[0].x, y: pts[0].y)); head.addLine(to: CGPoint(x: pts[1].x, y: pts[1].y)); head.addLine(to: CGPoint(x: pts[2].x, y: pts[2].y))
+                head.closeSubpath()
+                ctx.fill(head, with: .color(colour))
+            }
+            if style.marker != .none {
+                let m = CGPoint(x: size.width / 2, y: y)
+                let disc = Path(ellipseIn: CGRect(x: m.x - 5, y: m.y - 5, width: 10, height: 10))
+                ctx.fill(disc, with: .color(Color(nsColor: .controlBackgroundColor)))
+                ctx.stroke(disc, with: .color(colour), lineWidth: 1)
+                ctx.draw(Text(style.marker == .cross ? "✕" : "✓").font(.caption2).foregroundStyle(colour), at: m)
+            }
+        }
     }
 }
 

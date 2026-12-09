@@ -1,0 +1,88 @@
+//
+//  CaseMapHoverCardTests.swift
+//  KalsmritikoshTests
+//
+//  Map story P3 (docs/MAP_STORY_DESIGN_2026-12-09.md §3.5): the hover card's lines for every kind of item and line — the
+//  kind in plain words, a summary, the sources with document name and page, state and review, who recorded it and when;
+//  "Hint" on a rule line, "not a decision" on an AI line; no emoji in the words (they are VoiceOver's too); the canvas
+//  wires hover, Escape, Space and the arrow keys, and gives VoiceOver the same lines.
+//
+
+import Foundation
+import Testing
+@testable import Kalsmritikosh
+
+@MainActor
+@Suite("Map story P3 — hover cards", .serialized)
+struct CaseMapHoverCardTests {
+
+    /// Any emoji the map can draw, or any character shown as an emoji by default.
+    static func hasEmoji(_ s: String) -> Bool {
+        let mapEmoji = CaseMapNodeKind.allCases.flatMap { k in [false, true].map { CaseMapStyle.node(kind: k, lawyer: $0).emoji } }
+        return mapEmoji.contains { s.contains($0) } || s.unicodeScalars.contains { $0.properties.isEmojiPresentation }
+    }
+
+    @Test("Every item and line in a real case has a card: kind, state, review, sources, who and when; plain words, no emoji")
+    func everyCard() async throws {
+        let rig = try await CaseMapRig.make()
+        let p = try #require(await caseMapLoad(rig.f).projection)
+        #expect(!p.nodes.isEmpty && !p.links.isEmpty)
+        for n in p.nodes {
+            let card = CaseMapHoverCard.node(n, in: p)
+            for title in ["Kind", "State", "Review", "Sources", "Recorded"] { #expect(card.line(title) != nil, "\(n.kind) \(title)") }
+            #expect(card.heading.hasPrefix(n.kind.label + ": "))
+            #expect(!Self.hasEmoji(card.text), "\(card.text)")
+            #expect(LovableProgramTests.l8Matches(LovableProgramTests.l8Jargon, card.text, options: .caseInsensitive).isEmpty, "\(card.text)")
+        }
+        for l in p.links {
+            let card = CaseMapHoverCard.link(l, in: p)
+            for title in ["Kind", "Why", "Sources", "Comes from", "Asserted", "State", "Review", "Certainty"] { #expect(card.line(title) != nil, "\(l.type) \(title)") }
+            #expect(!Self.hasEmoji(card.text))
+            switch l.assertedBy {
+            case .rule: #expect(card.line("Asserted")?.contains(AIFindingLabels.hint) == true && card.hint.contains("hint"))
+            case .model: #expect(card.line("Asserted")?.contains("not a decision") == true)
+            case .investigator: #expect(card.line("Asserted")?.hasPrefix("Recorded by") == true)
+            }
+        }
+    }
+
+    @Test("A source names its document and its page; a passage with no page says so; more than two sources say how many more")
+    func sourcesWithPages() {
+        let block = UUID(), other = UUID()
+        let s = CaseMapSourceRef(sourceVersionID: UUID(), objectID: UUID(), blockID: block, documentName: "board-minutes.pdf", quote: "Vikram Rao approved the second payment")
+        #expect(CaseMapHoverCard.sourceLine(s, places: [block: "p. 4"]) == "board-minutes.pdf, p. 4 — “Vikram Rao approved the second payment”")
+        let unpaged = CaseMapSourceRef(sourceVersionID: nil, objectID: nil, blockID: other, documentName: nil, quote: nil)
+        #expect(CaseMapHoverCard.sourceLine(unpaged, places: [:]) == "A document of this case, page not recorded")
+        let many = CaseMapHoverCard.sourcesText([s, s, s, s], places: [block: "p. 4"])
+        #expect(many.hasPrefix("4 — ") && many.hasSuffix("+2 more"))
+        #expect(CaseMapHoverCard.sourcesText([], places: [:]) == "None recorded")
+    }
+
+    @Test("A name found in the documents says so and how to add it; the case word follows the profession")
+    func foundNameCard() {
+        let c = UUID()
+        let n = CaseMapNode(id: CaseMapNodeID(caseID: c, kind: .ledgerEntity, id: UUID()), revision: nil, kind: .person, title: "Carla Ruiz",
+                            wording: "Named in 2 document(s) of this case, 3 time(s).", status: CaseMapStatus(.unassessed, CaseMapStoryRules.foundText),
+                            review: .pendingReview, sources: [], author: .rule("names read from the documents"), recordedAt: nil, eventDate: nil,
+                            history: [], changedSourceWarning: nil, isDocumentary: false)
+        let p = CaseMapProjection(caseID: c, title: "t", stage: .intake, isClosed: false, question: nil, nodes: [n], links: [], groups: [], parts: [:],
+                                  danglingLinks: 0, withdrawnLinks: 0)
+        let card = CaseMapHoverCard.node(n, in: p, caseWord: "matter")
+        #expect(card.heading == "Name found in the documents: Carla Ruiz")
+        #expect(card.hint.contains("add it to this matter") && card.hint.contains("never added on its own"))
+        #expect(card.line("Marks")?.contains("needs review") == true)
+    }
+
+    @Test("The canvas wires the card: hover with a dwell, Escape, Space for Quick look, arrow keys, VoiceOver custom content, Reduce Transparency")
+    func canvasWiring() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let canvas = try String(contentsOf: root.appendingPathComponent("Kalsmritikosh/UI/CaseMapCanvas.swift"), encoding: .utf8)
+        for needle in [".onContinuousHover(coordinateSpace: .local)", "Task.sleep(for: .milliseconds(300))", ".onKeyPress(.escape)", ".onKeyPress(.space)",
+                       ".onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow])", "CaseMapCardContent(card:", "accessibilityCustomContent(Text(line.title), Text(line.text))",
+                       "opaque: reduceTransparency", "CaseMapMotion.animation(reduceMotion: reduceMotion)", "CaseMapEdgeGeometry.arrowhead(", "dim ? 0.35"] {
+            #expect(canvas.contains(needle), "\(needle)")
+        }
+        // The old arrowhead (30 units from the centre, under the card) is gone.
+        #expect(!canvas.contains("cos(angle) * 30 * vp.scale"))
+    }
+}

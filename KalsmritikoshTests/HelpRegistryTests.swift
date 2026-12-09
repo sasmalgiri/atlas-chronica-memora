@@ -247,8 +247,16 @@ import Testing
         // The sandboxed test host cannot write into the repository (and its container is not readable
         // from a shell), so a differing rendering is printed to the console between markers; the
         // regeneration script `scripts/help-docs-from-console.py` cuts it out and writes docs/.
-        if onDiskManual != manual { print("===HELP_DOCS_BEGIN USER_MANUAL.md===\n" + manual + "===HELP_DOCS_END===") }
-        if onDiskMatrix != matrix { print("===HELP_DOCS_BEGIN HELP_COVERAGE_MATRIX.md===\n" + matrix + "===HELP_DOCS_END===") }
+        // xcodebuild does not stream the test host's console: the rendering is also attached to the result
+        // (`xcrun xcresulttool export attachments`), named as the file it replaces.
+        if onDiskManual != manual {
+            print("===HELP_DOCS_BEGIN USER_MANUAL.md===\n" + manual + "===HELP_DOCS_END===")
+            Attachment.record(Data(manual.utf8), named: "USER_MANUAL.md")
+        }
+        if onDiskMatrix != matrix {
+            print("===HELP_DOCS_BEGIN HELP_COVERAGE_MATRIX.md===\n" + matrix + "===HELP_DOCS_END===")
+            Attachment.record(Data(matrix.utf8), named: "HELP_COVERAGE_MATRIX.md")
+        }
         #expect(onDiskManual == manual, "docs/USER_MANUAL.md differs from the registry rendering; run scripts/help-docs-from-console.py on this run's console log")
         #expect(onDiskMatrix == matrix, "docs/HELP_COVERAGE_MATRIX.md differs from the registry rendering; run scripts/help-docs-from-console.py on this run's console log")
         #expect(manual.contains("# Investigations Made Easy — user manual") && !manual.lowercased().contains("team review"))
@@ -262,7 +270,10 @@ import Testing
         let interop = InteropContracts.markdown()
         for (name, text) in [("BEGINNER_GUIDE.md", guide), ("INTEROP_CONTRACTS.md", interop)] {
             let onDisk = (try? String(contentsOf: Self.repoRoot.appendingPathComponent("docs/" + name), encoding: .utf8)) ?? ""
-            if onDisk != text { print("===HELP_DOCS_BEGIN \(name)===\n" + text + "===HELP_DOCS_END===") }
+            if onDisk != text {
+                print("===HELP_DOCS_BEGIN \(name)===\n" + text + "===HELP_DOCS_END===")
+                Attachment.record(Data(text.utf8), named: name)
+            }
             #expect(onDisk == text, "docs/\(name) differs from its rendering; run scripts/help-docs-from-console.py on this run's console log")
         }
         #expect(guide.count < HelpDocsRenderer.manual().count / 2, "the beginner guide is the short path")

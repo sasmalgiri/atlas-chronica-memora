@@ -171,9 +171,11 @@ public nonisolated enum CaseMapZoomDetail: Int, Sendable, Comparable, CaseIterab
 // MARK: - MAP-11 visual rules
 
 public nonisolated enum CaseMapVisual {
-    /// Every link is drawn with the same width, whatever its certainty, review or how many links an item has; only the
-    /// person's selection is wider. Thickness never encodes certainty or guilt.
-    public static func lineWidth(_ l: CaseMapLink, selected: Bool) -> Double { selected ? 2.5 : 1.2 }
+    /// A link's width comes from its TYPE only (map story P1: hairline, regular, heavy — CaseMapStyle), whatever its
+    /// certainty, review or how many links an item has; the person's selection is wider. Thickness never encodes certainty
+    /// or guilt. The one exception (owner decision 2026-12-09) is a money line, drawn thicker for a bigger payment in its own
+    /// currency, capped, with the amount written on it (CaseMapStyle.width / moneyWidth).
+    public static func lineWidth(_ l: CaseMapLink, selected: Bool) -> Double { CaseMapStyle.link(l).width.width + (selected ? 1.5 : 0) }
     /// Every card has the same size.
     public static func cardSize(_ n: CaseMapNode) -> (width: Double, height: Double) { (CaseMapLayout.nodeWidth, CaseMapLayout.nodeHeight) }
     /// Dash pattern from the link type only.

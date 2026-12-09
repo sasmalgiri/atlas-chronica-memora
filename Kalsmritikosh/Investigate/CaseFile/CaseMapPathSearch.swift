@@ -206,6 +206,9 @@ public nonisolated enum CaseMapPathSearch {
                     if l.from == here { forward = true; other = l.to } else if l.to == here { forward = false; other = l.from } else { continue }
                     if l.status.kind == .unavailable { notFollowed["withdrawn or unavailable", default: 0] += 1; continue }
                     if !types.isEmpty, !types.contains(l.type) { notFollowed["another link type", default: 0] += 1; continue }
+                    // Map story P1: "belongs to this case" is the case's structure, not a connection — every item would meet
+                    // every other through the case card. It is followed only when asked for by name.
+                    if types.isEmpty, l.type == .partOfCase { notFollowed["belongs to the case (structure, not a connection)", default: 0] += 1; continue }
                     if l.directed {
                         if q.direction == .forward && !forward { notFollowed["against the chosen direction", default: 0] += 1; continue }
                         if q.direction == .backward && forward { notFollowed["against the chosen direction", default: 0] += 1; continue }

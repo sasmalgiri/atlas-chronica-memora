@@ -216,7 +216,8 @@ struct CaseMapProjectionTests {
         let notes = p.nodes.filter { $0.kind == .note }
         #expect(notes.count == 2)
         #expect(notes.allSatisfy { !$0.isDocumentary && $0.status.kind == .unsupported })
-        let link = try #require(p.links.first { $0.to == CaseMapNodeID(caseID: f.caseID, kind: .allegation, id: allegation) })
+        // (Map story P1: the allegation also belongs to the case — that structure line is not the evidence row.)
+        let link = try #require(p.links.first { $0.to == CaseMapNodeID(caseID: f.caseID, kind: .allegation, id: allegation) && $0.type != .partOfCase })
         #expect(link.type == .supports && link.status.kind == .unsupported && link.status.text.contains("not documentary"))
         #expect(!p.nodes.contains { $0.kind == .note && $0.status.kind == .recorded })
         let bare = CaseMapSourceRef(sourceVersionID: UUID(), objectID: UUID(), documentName: "x.pdf", quote: nil)

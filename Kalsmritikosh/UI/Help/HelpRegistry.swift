@@ -420,10 +420,10 @@ public nonisolated enum HelpRegistry {
                        "limitation", "child action", "result", "outcome", "self-review", "solo", "amendment", "supplement"]),
         HelpTopic(
             id: "concept-case-map-legend", kind: .concept, title: "Case map legend: icons, lines and states",
-            summary: "“Legend” at the foot of the map is always available. Each kind of item has its own icon; each kind of link its own line — solid, dashed or dotted — with an arrow for its direction; each state its own symbol. Every item has the same size: size, position, the number of links and how tidy the map looks say nothing about whether something is proved. Ten citations of one source are not ten sources.",
+            summary: "“Legend” at the foot of the map is always available. Each kind of item has its own colour, shape and icon (or emoji, if you choose them under Settings ▸ Your work ▸ Pictures on the map); each kind of link its own colour and line — solid, dashed or dotted — with an arrow that ends on the item it points to, a ✕ where something challenges or contradicts, and a ✓ on an approval; each state its own symbol. Every item has the same size, and a line's width comes from its kind — except money lines, which are thicker for a bigger payment (up to a limit, within one currency) and carry the amount in words. Size, position, colour, the number of links and how tidy the map looks say nothing about whether something is proved. Ten citations of one source are not ten sources. Rest the pointer on an item or a line to see its card: what it is, its sources with their pages, its state, and who recorded it; Space shows the same card for the selected item.",
             controls: ["Legend"],
             destination: .cases,
-            keywords: ["legend", "icons", "lines", "dashed", "dotted", "arrow", "states", "colour", "color"]),
+            keywords: ["legend", "icons", "lines", "dashed", "dotted", "arrow", "states", "colour", "color", "emoji", "hover", "card", "found in documents"]),
         HelpTopic(
             id: "concept-source-words-and-copies", kind: .concept, title: "Original words, recognized text, your statement — and copies of one source",
             summary: "Every cited passage says what kind of text it is, so the source's own wording is never confused with a reading of it or with your summary of it. Copies of one document count as one source.",
@@ -1182,6 +1182,12 @@ public nonisolated enum HelpRegistry {
         case .relevanceUnassessed: return "An evidence row is linked to the question, but nobody has said whether it supports, challenges, mentions or qualifies it. A link alone is not support."
         case .accountRelation: return "The account is recorded as held, signed for, owned or controlled by this person or organisation, with the period and where that comes from. A relationship to an account does not by itself mean authorising any payment from it, or being liable for one."
         case .samePersonDecided: return "You recorded that these two rows are the same person, with your reason. The rows are not merged — each keeps its statements, links and history — and withdrawing the decision puts the pair back to pending."
+        case .partOfCase: return "The item is recorded in this case's file — a question, a hypothesis, a task with no question named yet, or an approval of a decision. It is the case's structure, drawn faint; it says nothing about whether the item is true."
+        case .approved: return "An approval recorded in the case: who approved the payment, as the source states it, with the passage it comes from. An approval is not a finding that the payment was proper."
+        case .involvedIn: return "A dated event read from one of the case's documents names this person. It was read, not checked, and being named in an event is not taking part in it."
+        case .communicated: return "Emails in this case's documents went from one case person to the other (From to To or Cc), counted per pair. Read from the message headers; blind copies are never shown."
+        case .relatedAs: return "One of the case's documents states this relationship between two case people, in its own words (\"manages\", \"paid\", \"works with\"). What a document states is not checked here."
+        case .memberOf: return "An organisation recorded on the person's profile from a source, with the quoted words. It is the profile's record, not a finding about the person."
         }
     }
 

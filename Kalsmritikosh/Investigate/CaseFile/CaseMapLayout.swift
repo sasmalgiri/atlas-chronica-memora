@@ -290,6 +290,31 @@ public nonisolated enum CaseMapLayout {
         }
     }
 
+    /// Map story P3 — the arrow keys on the map: the nearest item in that direction (within 45° of it), preferring items
+    /// straight ahead; nil when there is none. Deterministic (ties by identity).
+    public enum Direction: Sendable { case up, down, left, right }
+    public static func neighbour(of id: CaseMapNodeID, direction: Direction, ids: [CaseMapNodeID],
+                                 positions: [CaseMapNodeID: CaseMapPlacement]) -> CaseMapNodeID? {
+        guard let from = positions[id]?.point else { return nil }
+        var best: (score: Double, id: CaseMapNodeID)?
+        for other in ids where other != id {
+            guard let p = positions[other]?.point else { continue }
+            let dx = p.x - from.x, dy = p.y - from.y
+            let (along, across): (Double, Double)
+            switch direction {
+            case .right: (along, across) = (dx, abs(dy))
+            case .left: (along, across) = (-dx, abs(dy))
+            case .down: (along, across) = (dy, abs(dx))
+            case .up: (along, across) = (-dy, abs(dx))
+            }
+            guard along > 0, across <= along else { continue }
+            let score = along + 2 * across
+            if let b = best, score > b.score || (score == b.score && !(other < b.id)) { continue }
+            best = (score, other)
+        }
+        return best?.id
+    }
+
     /// The item under a world point (topmost = last in draw order), if any.
     public static func hit(_ point: CaseMapPoint, ids: [CaseMapNodeID], positions: [CaseMapNodeID: CaseMapPlacement]) -> CaseMapNodeID? {
         ids.reversed().first { id in

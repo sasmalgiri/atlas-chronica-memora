@@ -379,7 +379,12 @@ let s17TruncationInventory: [String: String] = [
     "Kalsmritikosh/Investigate/CaseFile/CaseSourceDependence.swift|prefix(occurrenceLimit)": "CaseMapSourceDependence.occurrenceTotal counts every citing record",
     "Kalsmritikosh/Retrieval/CaseSearchService.swift|prefix(options.maxDocuments)": "documents beyond the cap are listed as notReached with stoppedEarly; the run continues by resume",
     "Kalsmritikosh/UI/CaseMapAccessibility.swift|prefix(n)": "CaseMapListPaging.visible returns remaining; the list offers Show more",
-    "Kalsmritikosh/UI/CaseMapWorkspaceModel.swift|prefix(depth)": "returning to a level of the frame breadcrumb (navigation, not a result set)"
+    "Kalsmritikosh/UI/CaseMapWorkspaceModel.swift|prefix(depth)": "returning to a level of the frame breadcrumb (navigation, not a result set)",
+    // Map story P2–P3 (2026-12-09).
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapHoverCard.swift|prefix(sourcesShown)": "the hover card names two sources and says \"+n more\" with the total",
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(sourcesPerLine)": "a merged line lists 5 sources; its origins keep every record and the card says how many (\"Comes from n record(s)\")",
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(ledgerEventCap)": "200 dated events from the documents drawn; the map states how many were left out (projection.ledgerNotes)",
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(foundNamesCap)": "12 names found in the documents drawn faded; the map states the total and how many are counted, not drawn"
 ]
 
 /// Literal SQL row caps of 100 rows or more across the app (`LIMIT n`), as found by S17. Outside the case map these were

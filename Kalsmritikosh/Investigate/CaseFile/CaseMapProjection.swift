@@ -43,6 +43,14 @@ public nonisolated enum CaseMapRecordKind: String, Codable, Sendable, CaseIterab
     /// S7 (MONEY-01, v183): the case's canonical financial records — an account and one money record (movement, invoice,
     /// claim, balance, allegation, estimate, asset or statement row) — and an account holder/owner/controller assertion (origin).
     case moneyAccount, moneyRecord, accountRelation
+    /// Map story P1 (2026-12-09): a recorded approval (v228 case_approvals) drawn as its own card.
+    case approval
+    /// Map story P2: an organisation recorded on a case person's profile (one card per organisation name, from the person
+    /// attributes), a dated event read from a case document, and a name found in the case's documents that is not a person
+    /// of this case (shown faded, never added on its own).
+    case personAttribute, ledgerEvent, ledgerEntity
+    /// Map story P2 origins: a name's mention in a document, a relationship read from a document, one email message.
+    case entityMention, ledgerRelationship, emailMessage
 
     /// Kinds an investigator's own map link may point at: each has a case-owned table the write checks.
     public static let linkable: Set<CaseMapRecordKind> = [.caseFile, .allegation, .person, .document, .exhibit, .interview,
@@ -78,9 +86,13 @@ public nonisolated enum CaseMapNodeKind: String, Codable, Sendable, CaseIterable
     case question, person, event, evidence, statement, hypothesis, contradiction, action, finding, note, group
     /// S3 (MAP-06): a money movement — payer, payee, amount and currency as the documents record them.
     case money
+    /// Map story P1: who approved a payment or a decision, as recorded. P2: an organisation named on a person's profile.
+    case approval, organisation
     public var id: String { rawValue }
     public var label: String {
         switch self {
+        case .approval: return "Approval"
+        case .organisation: return "Organisation"
         case .question: return "Question"
         case .person: return "Person or organisation"
         case .event: return "Event"
@@ -109,11 +121,15 @@ public nonisolated enum CaseMapNodeKind: String, Codable, Sendable, CaseIterable
         case .note: return "Notes"
         case .group: return "Groups"
         case .money: return "Money movements"
+        case .approval: return "Approvals"
+        case .organisation: return "Organisations"
         }
     }
     /// An SF Symbol: every kind has its own icon, so the map never relies on colour alone.
     public var symbol: String {
         switch self {
+        case .approval: return "signature"
+        case .organisation: return "building.2"
         case .question: return "questionmark.circle"
         case .person: return "person.crop.circle"
         case .event: return "calendar"
@@ -146,9 +162,22 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     /// S7 (MONEY-09): an account → the person or organisation recorded as its holder, signatory, owner or controller, with the
     /// period and basis. A relationship to the account — never an authorisation of its payments or a liability.
     case accountRelation
+    /// Map story P1 (2026-12-09), drawn by rules from what the case records — never by hand in this version, never a finding:
+    /// an item that belongs to the case (structure, not story), and an approval of a payment as the source states it.
+    case partOfCase, approved
+    /// Map story P2, read from the case's documents: a person named in a dated event, emails between two case people
+    /// (merged per sender and recipient), a relationship the documents state (with its own verb), and a person's
+    /// organisation recorded on their profile.
+    case involvedIn, communicated, relatedAs, memberOf
     public var id: String { rawValue }
     public var label: String {
         switch self {
+        case .partOfCase: return "belongs to this case"
+        case .approved: return "approved (as recorded)"
+        case .involvedIn: return "named in this event (read from the document)"
+        case .communicated: return "emailed (from the message headers)"
+        case .relatedAs: return "related as the documents state"
+        case .memberOf: return "works for or belongs to (as recorded)"
         case .supports: return "supports"
         case .challenges: return "challenges"
         case .mentions: return "mentions"
@@ -176,26 +205,33 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     public var stroke: Stroke {
         switch self {
         case .supports, .attributedTo, .receivedInResponseTo, .selectedForReport, .derivedFrom, .moneyFrom, .moneyTo, .samePersonDecided, .accountRelation: return .solid
-        case .challenges, .supersedes, .occurredBefore, .occurredAfter, .qualifies: return .dashed
-        case .mentions, .possibleSamePerson, .dependsOn, .requestsEvidenceFor, .placedIn, .relevanceUnassessed: return .dotted
+        case .approved, .relatedAs, .memberOf: return .solid
+        case .challenges, .supersedes, .occurredBefore, .occurredAfter, .qualifies, .involvedIn: return .dashed
+        case .mentions, .possibleSamePerson, .dependsOn, .requestsEvidenceFor, .placedIn, .relevanceUnassessed, .partOfCase, .communicated: return .dotted
         }
     }
-    /// A link with an explicit direction (all of them except a possible-same-person pairing).
-    public var directed: Bool { self != .possibleSamePerson && self != .samePersonDecided }
+    /// A link with an explicit direction (all of them except a possible-same-person pairing, and an item's place in the case).
+    public var directed: Bool { ![.possibleSamePerson, .samePersonDecided, .partOfCase, .memberOf].contains(self) }
     /// Types an investigator draws as a map link (case_map_links). A frame membership is recorded with "Place in
-    /// frame", and a possible-same-person pairing comes from the identity review, not from the link tool.
-    public var drawable: Bool { ![.possibleSamePerson, .placedIn, .moneyFrom, .moneyTo, .samePersonDecided, .relevanceUnassessed, .accountRelation].contains(self) }
+    /// frame", and a possible-same-person pairing comes from the identity review, not from the link tool. The map-story
+    /// types are drawn only from records until the link table accepts them (P4).
+    public var drawable: Bool {
+        ![.possibleSamePerson, .placedIn, .moneyFrom, .moneyTo, .samePersonDecided, .relevanceUnassessed, .accountRelation,
+          .partOfCase, .approved, .involvedIn, .communicated, .relatedAs, .memberOf].contains(self)
+    }
     /// GRAPH-04 — what kind of relationship it is: evidence, identity, event, work, financial or arrangement. None of them
     /// implies causation; there is deliberately no "caused" type (a cause is a finding, argued on evidence, not a line).
-    public enum Family: String, Sendable, CaseIterable { case evidence, identity, event, work, financial, arrangement }
+    /// Map story P2 adds `people`: a connection between people or with an organisation, as the documents or the profile record it.
+    public enum Family: String, Sendable, CaseIterable { case evidence, identity, event, work, financial, arrangement, people }
     public var family: Family {
         switch self {
         case .supports, .challenges, .mentions, .attributedTo, .derivedFrom, .supersedes, .selectedForReport, .qualifies, .relevanceUnassessed: return .evidence
         case .possibleSamePerson, .samePersonDecided: return .identity
-        case .occurredBefore, .occurredAfter: return .event
-        case .dependsOn, .requestsEvidenceFor, .receivedInResponseTo: return .work
+        case .communicated, .relatedAs, .memberOf: return .people
+        case .occurredBefore, .occurredAfter, .involvedIn: return .event
+        case .dependsOn, .requestsEvidenceFor, .receivedInResponseTo, .approved: return .work
         case .moneyFrom, .moneyTo, .accountRelation: return .financial
-        case .placedIn: return .arrangement
+        case .placedIn, .partOfCase: return .arrangement
         }
     }
 }
@@ -455,6 +491,8 @@ public nonisolated struct CaseMapLink: Identifiable, Hashable, Sendable {
     public var validity: CaseMapValidity? = nil
     public var recordedAt: Date? = nil
     public var revisesLinkID: UUID? = nil
+    /// Map story P2 — the relation's own verb as the document states it ("manages", "paid"), for a `relatedAs` link.
+    public var verb: String? = nil
     public var directed: Bool { type.directed }
 
     static func makeID(type: CaseMapLinkType, from: CaseMapNodeID, to: CaseMapNodeID, origins: [CaseMapOrigin]) -> String {
@@ -485,8 +523,11 @@ public nonisolated struct CaseMapGroup: Identifiable, Hashable, Sendable {
 /// The parts of a case the map reads; each loads or fails on its own.
 public nonisolated enum CaseMapPart: String, Sendable, CaseIterable, Hashable {
     case caseFile, documents, contradictions, hypotheses, requests, investigatorLinks, reports, money
+    /// Map story P2 — people, events, emails and relationships read from the case's documents, and people's organisations.
+    case ledgerLinks
     public var label: String {
         switch self {
+        case .ledgerLinks: return "people in the documents"
         case .money: return "money movements"
         case .reports: return "reports, points and action contracts"
         case .caseFile: return "the case file"
@@ -584,6 +625,10 @@ public nonisolated struct CaseMapInput: Sendable {
     public var money: [FundsTransaction] = []
     /// S7 (MONEY-01) — the case's canonical financial records (accounts, holders, money records). Nil: not read.
     public var moneyLedger: CaseMoneyLedger? = nil
+    /// Map story P2 — what the case's documents say about people (mentions, dated events, emails, relationships). Nil: not read.
+    public var ledger: CaseMapLedgerFacts? = nil
+    /// Map story P2 — the case people's recorded profile lines (organisations among them). Read with `ledger`.
+    public var personAttributes: [CasePersonAttribute] = []
     public var parts: [CaseMapPart: CaseMapPartState]
     public init(snapshot: CaseFileSnapshot, documents: [CaseMapDocument] = [], contradictions: [CaseContradictionReviewItem] = [],
                 hypotheses: [CaseMapHypothesis] = [], requests: [EvidenceRequestFile] = [], investigatorLinks: [CaseMapInvestigatorLink] = [],
@@ -613,6 +658,12 @@ public nonisolated struct CaseMapProjection: Sendable {
     /// S15 (ARCH-10) — the case's money figures as the ONE money service computes them (CaseMoneyLedger.figures()): the map
     /// shows these lines, never its own sum of the items it draws. Empty when no money ledger was loaded.
     public internal(set) var moneyFigures: [CaseMoneyFigureLine] = []
+    /// Map story P2 — names found in the case's documents that are not people of this case: how many there are, and how
+    /// many of them are drawn as faded "found in documents" cards (the rest are counted only).
+    public internal(set) var foundNamesTotal: Int = 0
+    public internal(set) var foundNamesDrawn: Int = 0
+    /// Map story P2 — what the bounded reads of the documents left out (stated, never silently dropped).
+    public internal(set) var ledgerNotes: [String] = []
     private let index: [CaseMapNodeID: Int]
     /// M9 (§13.3): link id → position, and each item's links by position, so a lookup is not a scan of every
     /// link (the stress case holds tens of thousands).
@@ -1431,6 +1482,13 @@ public nonisolated enum CaseMapProjector {
                  basis: "Placed in this branch" + (m.purpose.map { " — \($0)" } ?? "") + ".")
         }
 
+        // Map story P1–P2 (CaseMapStoryRules): the lines the records already prove — the case's own structure, approvals, and
+        // what the case's documents say about its people. Hints read from the records, each with its origin; never a finding.
+        let ruleContext = CaseMapStoryRules.Context(caseID: caseID, caseNode: caseNode, docForObject: docForObject,
+                                                    objectForVersion: objectForVersion, nameForVersion: nameForVersion)
+        CaseMapStoryRules.applyCaseRules(input, ruleContext, nodes: &nodes, links: &links)
+        let story = CaseMapStoryRules.applyLedgerRules(input, ruleContext, nodes: &nodes, links: &links)
+
         // The investigator's own links: drawn only between items in this case; others are counted.
         var dangling = 0
         var withdrawn = 0
@@ -1465,6 +1523,9 @@ public nonisolated enum CaseMapProjector {
                                            isClosed: s.caseHeader.status == .closed, question: question, nodes: sortedNodes, links: sortedLinks,
                                            groups: groups, parts: parts, danglingLinks: dangling, withdrawnLinks: withdrawn)
         if let ml = input.moneyLedger, ml.caseID == caseID { projection.moneyFigures = ml.figures() }
+        projection.foundNamesTotal = story.foundNamesTotal
+        projection.foundNamesDrawn = story.foundNamesDrawn
+        projection.ledgerNotes = story.notes
         return (projection, CaseMapProjectionMemo(caseID: caseID, documents: input.documents, journal: nextJournal, previous: projection,
                                                          reusedEntries: reusedEntries))
     }

@@ -35,6 +35,10 @@ public nonisolated struct CaseMapSources: Sendable {
     public var money: (@Sendable (UUID, Set<UUID>) async throws -> [FundsTransaction])? = nil
     /// S7 (MONEY-01) — the case's canonical financial records. Nil: not available.
     public var moneyLedger: (@Sendable (UUID) async throws -> CaseMoneyLedger)? = nil
+    /// Map story P2 — what the case's documents (their records in the library) say about people, for the entities the case's
+    /// people are linked to; and the case people's profile lines. Nil: not available.
+    public var ledger: (@Sendable (UUID, Set<UUID>, Set<UUID>) async throws -> CaseMapLedgerFacts)? = nil
+    public var personAttributes: (@Sendable (UUID) async throws -> [CasePersonAttribute])? = nil
     /// Deep dive batch 5 — the stored positions of one frame ("" — the case map) and the saved views. Nil: read from `map`
     /// (tests pass a failing read to prove a failed read never overwrites what is stored).
     public var layoutRead: (@Sendable (UUID, String) async throws -> [CaseMapNodeID: CaseMapPlacement])? = nil
@@ -96,6 +100,16 @@ public nonisolated struct CaseMapSources: Sendable {
             map: CaseMapRepository(database: database))
             .withMoney(database: database)
             .withMoneyLedger(caseFiles.file)
+            .withLedgerLinks(database: database, file: caseFiles.file)
+    }
+
+    /// Map story P2 — people, events, emails and relationships read from the case's documents, and people's organisations.
+    func withLedgerLinks(database: Database, file: CaseFileRepository) -> CaseMapSources {
+        var s = self
+        let repo = CaseMapLedgerRepository(database: database)
+        s.ledger = { _, objects, persons in try await repo.facts(objectIDs: objects, personEntities: persons) }
+        s.personAttributes = { id in try await file.personAttributes(caseID: id) }
+        return s
     }
 
     /// S7 (MONEY-01) — the money source over the case's own financial records.
@@ -358,12 +372,34 @@ public actor CaseMapService {
         }
 
         lap("reports")
+        // Map story P2: what the case's documents say about its people. A failed read is a part not loaded, never "no links".
+        var ledgerFacts: CaseMapLedgerFacts? = nil
+        var attributes: [CasePersonAttribute] = []
+        if let read = sources.ledger {
+            if parts[.documents]?.isLoaded == true {
+                do {
+                    attributes = try await sources.personAttributes?(caseID) ?? []
+                    ledgerFacts = try await read(caseID, Set(documents.compactMap(\.objectID)), Set(snapshot.people.compactMap(\.entityID)))
+                    parts[.ledgerLinks] = .loaded
+                } catch {
+                    KalsmritikoshLog.app.error("Case map people-in-documents read failed: \(error.localizedDescription, privacy: .public)")
+                    parts[.ledgerLinks] = .failed(error.localizedDescription)
+                }
+            } else {
+                parts[.ledgerLinks] = .unavailable("The case's documents could not be read, so what they say about people could not be either.")
+            }
+        } else {
+            parts[.ledgerLinks] = .unavailable("People in the documents are not available in this build.")
+        }
+        lap("people in the documents")
         // M9 (§13.3): chronology entries unchanged since the last projection of this case are reused, not rebuilt.
         var input = CaseMapInput(snapshot: snapshot, documents: documents, contradictions: contradictions,
                                  hypotheses: hypotheses, requests: requests, investigatorLinks: links,
                                  reportLedger: reportLedger, parts: parts)
         input.money = money
         input.moneyLedger = moneyLedger
+        input.ledger = ledgerFacts
+        input.personAttributes = attributes
         let built = CaseMapProjector.project(input,
                                              reusing: memo?.caseID == caseID ? memo : nil)
         let projection = built.projection

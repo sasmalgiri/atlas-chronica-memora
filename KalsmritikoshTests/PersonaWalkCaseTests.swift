@@ -159,6 +159,11 @@ struct PersonaWalkCaseTests {
                                                state: rig.state, height: 600, attach: keep.contains("money"))
         }
         for (name, n) in ink { #expect(n > 2_000, "\(p) \(name) drew almost nothing (\(n))") }
+        // Map story P1 (2026-12-09): the map draws lines for this case — the issue and the task belong to it, the chronology
+        // and the exhibit come from their documents, the payments from their account.
+        let mapLoad = await CaseMapServiceFactory.map(rig.state)?.load(caseID: rig.caseID, generation: 1)
+        let lines = mapLoad?.projection?.links ?? []
+        #expect(lines.contains { $0.type == .partOfCase } && lines.count >= 5, "\(p): the map draws \(lines.count) line(s)")
 
         // The words, where they are made, for this case's persona.
         let lang = PersonaLanguage.for(persona)

@@ -98,6 +98,7 @@ nonisolated enum CaseMapKeyboard {
         "⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange.",
         "⌘⎋: Return to current from a recorded state.",
         "⌃⌘U: What haven't we considered? — the method review for the whole case.",
+        "On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.",
         "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.",
         "Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does."
     ]
@@ -203,6 +204,11 @@ nonisolated enum CaseMapEmptyState {
 
 /// S12 (HELP-03) — the legend's entries for collapsed groups (folds), what changed and certainty: the same words as Help.
 nonisolated enum CaseMapLegendExtras {
+    /// Map story P1 — what a line's width and a card's look say (and do not say).
+    static let widthRule = "Every item of one kind has the same size and look, and a line's width comes from its kind, whatever its certainty. "
+        + "Money lines are the one exception: a bigger payment draws a thicker line (up to a limit, only against payments in the same currency), "
+        + "and the amount is written on the line. Size, position, colour, the number of lines and how tidy the map looks say nothing about whether "
+        + "something is proved. A pin keeps an item where you put it. Hiding an item removes it from this view only."
     struct Line: Sendable { let title: String; let symbol: String; let text: String }
     static let lines: [Line] = [
         Line(title: "Collapsed group", symbol: "rectangle.stack",

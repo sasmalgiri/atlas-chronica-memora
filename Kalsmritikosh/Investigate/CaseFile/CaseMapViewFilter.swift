@@ -60,9 +60,9 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
         switch self {
         case .overview: return Set(CaseMapNodeKind.allCases).subtracting([.group])
         case .questions: return [.question, .hypothesis, .evidence, .statement, .contradiction, .action, .note]
-        case .people: return [.person, .statement, .event, .evidence]
+        case .people: return [.person, .organisation, .statement, .event, .evidence]
         case .evidence: return [.evidence, .statement, .finding, .note]
-        case .money: return [.money, .person, .evidence]
+        case .money: return [.money, .approval, .person, .organisation, .evidence]
         case .work: return [.action, .question, .hypothesis, .evidence]
         case .chronology: return [.event, .evidence, .statement]
         case .findings: return [.finding, .question, .evidence, .contradiction]
@@ -72,7 +72,9 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
     /// Groups collapsed until the person opens them (the overview starts small).
     public var collapsedByDefault: Set<String> {
         switch self {
-        case .overview: return ["group:evidence", "group:event", "group:note", "group:statement", "group:person", CaseMapGroup.unlinkedID]
+        // Map story P2 (2026-12-09): people stay open in the overview — their lines are the story (the case's own people and
+        // at most a dozen names found in the documents, so it stays small).
+        case .overview: return ["group:evidence", "group:event", "group:note", "group:statement", CaseMapGroup.unlinkedID]
         default: return []
         }
     }

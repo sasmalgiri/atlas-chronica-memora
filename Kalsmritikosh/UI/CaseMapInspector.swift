@@ -295,7 +295,7 @@ struct CaseMapInspector: View {
                     .help("Withdraws the link with your reason. It stays in the case record, marked withdrawn.")
             }
             .controlSize(.small)
-        } else if l.type == .possibleSamePerson, l.origins.first?.kind == .rule {
+        } else if l.type == .possibleSamePerson, l.origins.first?.kind == .rule, l.from.kind == .person, l.to.kind == .person {
             // GRAPH-09 — a recorded, reversible decision; nothing is merged.
             HStack {
                 Button("Record as the same person…") { decisionReason = ""; deciding = (l, .samePerson) }

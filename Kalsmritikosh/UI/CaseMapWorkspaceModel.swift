@@ -16,6 +16,7 @@
 //  inspector's content, the feed and any recorded state are cleared and late loads are dropped.
 //
 
+import CoreGraphics
 import Foundation
 import Observation
 import os
@@ -492,6 +493,34 @@ final class CaseMapWorkspaceModel {
         case nil: m.selectedNode = nil; m.selectedLink = nil
         }
         memory = m
+    }
+
+    // MARK: - Map story P3: hover, Quick look and the cited places
+
+    /// The item or line the pointer rests on (after a short dwell); nil: none. Memory only.
+    var hovered: Selection?
+    /// Where the pointer is on the map (local points), for the card beside it.
+    var hoverPoint: CGPoint = .zero
+    /// Space on the selection: the same card, pinned beside the selected item until Escape or Space again.
+    var quickLook = false
+    /// Cited passage → its place in words ("p. 4"), read when a card shows a source with a passage.
+    private(set) var sourcePlaces: [UUID: String] = [:]
+
+    /// The card shown now: Quick look for the selection, else the hovered item or line.
+    var cardTarget: Selection? { quickLook ? selection : hovered }
+
+    func hideCard() { hovered = nil; quickLook = false }
+
+    /// Read the places (pages) of the passages these sources cite, once each.
+    func loadPlaces(for sources: [CaseMapSourceRef], database: Database?) async {
+        let blocks = Set(sources.compactMap(\.blockID)).subtracting(sourcePlaces.keys)
+        guard let database, !blocks.isEmpty else { return }
+        do {
+            let read = try await CaseCitationText.read(database, versions: [], objects: [], blocks: blocks)
+            for b in blocks { sourcePlaces[b] = CaseCitationText.place(read.locators[b]) }
+        } catch {
+            KalsmritikoshLog.ui.error("Case map card: the passages' places could not be read: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     var listMode: Bool {

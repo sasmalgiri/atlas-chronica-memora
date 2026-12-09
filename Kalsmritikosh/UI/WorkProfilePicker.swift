@@ -98,11 +98,22 @@ struct WorkProfileSheet: View {
 struct YourWorkSection: View {
     @State private var persona: WorkPersona? = WorkProfile.persona(AppDefaults.store)
     @State private var subject: String = WorkProfile.subject(AppDefaults.store) ?? "internal"
+    /// Map story P1 (owner 2026-12-09): Apple symbols by default; emoji on request. VoiceOver reads the kind's words either way.
+    @AppStorage(CaseMapPictureStyle.key, store: AppDefaults.store) private var mapPictures = CaseMapPictureStyle.symbols.rawValue
 
     var body: some View {
-        WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
-            .onChange(of: persona) { _, p in save(p) }
-            .onChange(of: subject) { _, _ in save(persona) }
+        VStack(alignment: .leading, spacing: 12) {
+            WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
+                .onChange(of: persona) { _, p in save(p) }
+                .onChange(of: subject) { _, _ in save(persona) }
+            Picker("Pictures on the map", selection: $mapPictures) {
+                ForEach(CaseMapPictureStyle.allCases) { Text($0.label).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .help("How each kind of item is marked on the case map: Apple's symbols, or emoji. The words and the list are the same either way.")
+            .accessibilityIdentifier("settings.map.pictures")
+        }
     }
 
     private func save(_ p: WorkPersona?) {

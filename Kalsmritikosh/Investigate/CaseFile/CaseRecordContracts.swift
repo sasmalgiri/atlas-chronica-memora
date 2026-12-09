@@ -410,14 +410,14 @@ public extension CaseMapRecordKind {
     nonisolated var semanticRole: CaseSemanticRole {
         switch self {
         case .document, .exhibit, .report: return .source
-        case .moneyTransaction: return .extractedText
-        case .interview, .addendum, .journal, .reportPoint, .reportItem, .moneyRecord: return .assertion
+        case .moneyTransaction, .ledgerEvent, .ledgerEntity, .entityMention, .ledgerRelationship, .emailMessage: return .extractedText
+        case .interview, .addendum, .journal, .reportPoint, .reportItem, .moneyRecord, .approval: return .assertion
         case .hypothesis, .hypothesisEvidence: return .hypothesis
         case .contradiction, .investigatorLink, .rule, .qualification, .allegationEvidence, .accountRelation: return .interpretation
         case .reviewDecision, .identityDecision: return .review
         case .allegation: return .finding
         case .task, .request, .requestReceipt, .workLink, .actionContract, .actionDependency: return .work
-        case .caseFile, .person, .moneyAccount, .frameMember: return .record
+        case .caseFile, .person, .moneyAccount, .frameMember, .personAttribute: return .record
         }
     }
 }

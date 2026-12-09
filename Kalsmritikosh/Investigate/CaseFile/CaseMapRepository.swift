@@ -360,7 +360,8 @@ public actor CaseMapRepository {
         case .moneyAccount: return try exists("SELECT 1 FROM case_money_accounts WHERE case_id = ? AND withdrawn_at IS NULL AND id IN (?, ?);", [c, r, upper])
         case .moneyRecord: return try exists("SELECT 1 FROM case_money_records WHERE case_id = ? AND withdrawn_at IS NULL AND id IN (?, ?);", [c, r, upper])
         case .contradiction, .allegationEvidence, .hypothesisEvidence, .requestReceipt, .reviewDecision, .investigatorLink, .rule,
-             .workLink, .qualification, .actionContract, .frameMember, .actionDependency, .moneyTransaction, .identityDecision, .accountRelation:
+             .workLink, .qualification, .actionContract, .frameMember, .actionDependency, .moneyTransaction, .identityDecision, .accountRelation,
+             .approval, .personAttribute, .ledgerEvent, .ledgerEntity, .entityMention, .ledgerRelationship, .emailMessage:
             return false
         }
     }
