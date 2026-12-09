@@ -167,7 +167,10 @@ struct ExportCenterView: View {
             KalsmritikoshLog.app.info("Export receipt not allowed beside the file: \(error.localizedDescription, privacy: .public)")
         }
         do {
-            let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            // The unit-test host is this app in the same container: it keeps its receipts in its own temporary folder (QA-14).
+            let base = TestHost.isActive
+                ? FileManager.default.temporaryDirectory.appendingPathComponent("test-host-export-receipts", isDirectory: true)
+                : try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
             let folder = base.appendingPathComponent("Export receipts", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")

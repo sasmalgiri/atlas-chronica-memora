@@ -73,6 +73,8 @@ extension CaseFileService {
     public func recordBoundResultOrQueue(caseID: UUID, taskID: UUID, kind: CaseResultKind, outcome: CaseResultOutcomeKind, summary: String,
                                          inputs: [CaseExaminedInput], reportTitle: String?, projection: CaseMapProjection, actor: String,
                                          at date: Date = Date()) async throws -> (outcome: CaseContributionOutcome, notice: String?) {
+        // Checked before anything is written or queued (SmartMapS9: every mutating entry point calls the policy check).
+        try await CaseAccessPolicy.requireChange(file.database, caseID: caseID, actor: actor, .work)
         let problem = BindingNote()
         let result = try await file.contributeOrQueue(caseID: caseID, kind: .result, sourceRef: "action:\(taskID.uuidString.lowercased())",
                                                        description: "Result of an action: \(summary.prefix(200))", contributedBy: actor) {
