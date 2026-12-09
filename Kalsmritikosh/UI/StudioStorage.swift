@@ -397,20 +397,31 @@ final class StudioStorage {
     /// Record an export that completed: the file at `url` is read back and must hold exactly the
     /// package's bytes; then those bytes are recorded against the frozen revision.
     func exported(_ pkg: StudioExportPackage, format: String, writtenTo url: URL?, app: AppState?) {
-        if let url {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let written = try? Data(contentsOf: url), StudioRecordRepository.sha256(written) == pkg.digest else {
-                problem = "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again."
-                return
-            }
-        }
-        guard let repo = repository(app) else { return }
-        let who = actor, previous = chain
+        let repo = repository(app)
+        guard url != nil || repo != nil else { return }
+        let who = actor, previous = chain, attempts = readBackAttempts
         let outputs = pkg.caseOutput == nil ? nil : caseOutputs(app)
         let route: CaseOutputRoute = format == "clipboard" ? .clipboard : (format == "print" ? .print : .file)
         chain = Task { [weak self] in
             await previous?.value
+            if let url {
+                // GUI walk 2026-12-09 (5): the file exporter reports success while its write may still be landing (a
+                // replaced file read back as the previous export's bytes, a new one not there yet), so the read-back
+                // waits for the write (coordinated read) and looks again briefly before it says the file differs.
+                let scoped = url.startAccessingSecurityScopedResource()
+                let check = await Self.readBack(url, expectedSHA256: pkg.digest, attempts: attempts)
+                if scoped { url.stopAccessingSecurityScopedResource() }
+                switch check {
+                case .matches: break
+                case .differs:
+                    self?.problem = "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again."
+                    return
+                case .unreadable:
+                    self?.problem = "The saved file could not be read back to check it, so it was not recorded as an export. Export again."
+                    return
+                }
+            }
+            guard let repo else { return }
             do { try await repo.recordExport(recordID: pkg.recordID, format: format, text: pkg.text, revision: pkg.revision, scopeFingerprint: pkg.scopeFingerprint, actor: who) } catch {
                 KalsmritikoshLog.storage.error("Studio export record failed: \(error.localizedDescription, privacy: .public)")
                 self?.problem = "The export was written, but its record could not be saved: \(error.localizedDescription)"
@@ -421,6 +432,33 @@ final class StudioStorage {
                 if receipt.status == .failed || receipt.status == .refused { self?.problem = receipt.summary }
             }
         }
+    }
+
+    /// How many times the written file is read before it is called different (about 3 s in all); tests lower it.
+    var readBackAttempts = 12
+
+    enum ReadBack: Equatable, Sendable { case matches, differs, unreadable }
+
+    /// Read `url` (coordinated — a writer that coordinates finishes first) until it holds the bytes whose SHA-256 is
+    /// `expectedSHA256`, at most `attempts` times, 250 ms apart. Only a file that never held them is `.differs`.
+    nonisolated static func readBack(_ url: URL, expectedSHA256: String, attempts: Int,
+                                     pause: Duration = .milliseconds(250)) async -> ReadBack {
+        var last = ReadBack.unreadable
+        for attempt in 0..<max(1, attempts) {
+            if attempt > 0 { try? await Task.sleep(for: pause) }
+            var data: Data?
+            var coordinationError: NSError?
+            NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &coordinationError) { u in
+                data = try? Data(contentsOf: u)
+            }
+            if let coordinationError {
+                KalsmritikoshLog.storage.error("Studio export read-back: \(coordinationError.localizedDescription, privacy: .public)")
+            }
+            guard let data else { last = .unreadable; continue }
+            if StudioRecordRepository.sha256(data) == expectedSHA256 { return .matches }
+            last = .differs
+        }
+        return last
     }
 
     /// Approve the exact current content of `model`. Refused (with the reason) unless every stage is

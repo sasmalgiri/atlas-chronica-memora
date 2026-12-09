@@ -79,6 +79,38 @@ public nonisolated enum StudioExportGate {
         values.keys.sorted().filter { status(of: values[$0] ?? "", provenance: provenance?[$0]) == .unsupported }
     }
 
+    /// GUI walk 2026-12-09 (4) — a field as the person knows it, for the gate's question. The alert listed internal paths
+    /// ("evidence.2F00C625-….date"); a row's field is named by its list and the row's own words (its name, description,
+    /// question …), e.g. `Evidence "Leave record for the respondent" — date`; a top-level field by its words ("Methodology
+    /// note"). `values` are the draft's gate values (the row's words are read from them).
+    public static func fieldName(_ path: String, values: [String: String]) -> String {
+        let parts = path.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 3, UUID(uuidString: parts[1]) != nil else { return sentence(words(path)) }
+        let row = parts[0] + "." + parts[1] + "."
+        let own = ["name", "title", "question", "descriptionText", "description", "person", "text", "source", "bates", "sourceDoc"]
+        func shown(_ key: String) -> String? {
+            guard let v = values[row + key]?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty else { return nil }
+            return v.count > 48 ? String(v.prefix(47)) + "…" : v
+        }
+        // The row's own words; a row with none but this field is named by this field's value.
+        let label = own.lazy.filter { $0 != parts[2] }.compactMap(shown).first ?? shown(parts[2])
+        let list = sentence(words(parts[0]))
+        return (label.map { "\(list) \u{201C}\($0)\u{201D}" } ?? list) + " — " + words(parts[2])
+    }
+
+    /// "methodologyNote" → "methodology note"; "sourceDoc" → "source document".
+    static func words(_ key: String) -> String {
+        var out = ""
+        for ch in key {
+            if ch.isUppercase, !out.isEmpty { out.append(" ") }
+            out.append(contentsOf: ch.lowercased())
+        }
+        return out.replacingOccurrences(of: "doc type", with: "document type")
+            .replacingOccurrences(of: "source doc", with: "source document")
+            .replacingOccurrences(of: "description text", with: "description")
+    }
+    private static func sentence(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+
     /// Mark every unsupported field as an investigator entry (the investigator vouches for them);
     /// returns the paths marked, for the audit trail.
     @discardableResult
@@ -159,6 +191,21 @@ public nonisolated enum StudioExportError: Error, Sendable, Equatable, Localized
             return "\(f.count) field(s) have neither a source in the case nor an investigator-entry mark: "
                 + f.prefix(8).joined(separator: ", ")
         }
+    }
+}
+
+/// GUI walk 2026-12-09 (4) — the person's "Mark as my entries and continue", remembered for this session, per draft and
+/// per field. The gate asked again on every Copy, Export and Print of the same draft. A field already accepted for this
+/// draft is marked again without a second question — it is still printed as the investigator's entry (never as
+/// documentary evidence), the audit records it, and approval stays blocked for a field whose cited source failed. A field
+/// not accepted before (a new row, another draft) asks as before. Nothing is saved: a new session asks again.
+public nonisolated struct StudioGateDecisions: Sendable, Equatable {
+    private var accepted: [UUID: Set<String>] = [:]
+    public init() {}
+    public mutating func record(_ paths: [String], for draft: UUID) { accepted[draft, default: []].formUnion(paths) }
+    /// True when every field the gate stopped on was already accepted for this draft in this session.
+    public func covers(_ paths: [String], for draft: UUID) -> Bool {
+        !paths.isEmpty && Set(paths).isSubset(of: accepted[draft] ?? [])
     }
 }
 

@@ -37,6 +37,8 @@ public struct ReviewView: View {
     @State private var decisionByTarget: [String: String] = [:]
     /// Review queue position (nil = browsing the list).
     @State private var queuePosition: Int? = nil
+    /// GUI walk 2026-12-09 (8) — documents read into the library (nil until counted), for the empty state's words.
+    @State private var documentsRead: Int?
 
     public init() {}
 
@@ -274,13 +276,16 @@ public struct ReviewView: View {
             Text(text).font(.title3.weight(.medium)).foregroundStyle(.secondary)
             // A green tick on an EMPTY archive would be a false all-clear —
             // say what has to happen before this screen means anything.
-            Text("Contradictions and gaps are found as your files are read and questions are asked — an empty archive has nothing to disagree yet.")
+            let note = Self.emptyNote(documentsRead: documentsRead)
+            Text(note.text)
                 .font(.caption)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
-            Button("Add your files") { SurfaceOpener.open(.sources) }
-                .controlSize(.small)
+            if note.offersAddFiles {
+                Button("Add your files") { SurfaceOpener.open(.sources) }
+                    .controlSize(.small)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -405,9 +410,21 @@ public struct ReviewView: View {
         .cardSurface(cornerRadius: 12)
     }
 
+    /// GUI walk 2026-12-09 (8) — the words under an empty list. It said "an empty archive has nothing to disagree yet —
+    /// Add your files" on a library of 10 read documents: only a library with no document read (or not counted yet) is
+    /// told to add files; otherwise the screen says how many documents were read and checked.
+    nonisolated static func emptyNote(documentsRead: Int?) -> (text: String, offersAddFiles: Bool) {
+        guard let n = documentsRead, n > 0 else {
+            return ("Contradictions and gaps are found as your files are read and questions are asked — an empty archive has nothing to disagree yet.", true)
+        }
+        return ("Nothing found to disagree in the \(n) document\(n == 1 ? "" : "s") read so far. New contradictions and gaps appear here as more files are read and questions are asked.", false)
+    }
+
     // MARK: - I/O
 
     private func reload() async {
+        let progress = await appState.ingestProgress()
+        documentsRead = max(0, progress.filesDone - progress.filesFailed)
         let cs = await appState.contradictions?.all() ?? []
         let gs = await appState.gapNodes?.all(includeDismissed: true) ?? []
         var map: [String: String] = [:]

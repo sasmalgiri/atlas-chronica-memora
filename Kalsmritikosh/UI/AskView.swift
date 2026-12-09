@@ -225,29 +225,8 @@ public struct AskView: View {
     }
 
     private func apply(update: InvestigationUpdate) {
-        switch update {
-        case .planReady(let plan):
-            activeInvestigation = plan
-        case .stepStarted:
-            // No-op — UI reads each step's `answer == nil` to render
-            // an "in progress" row; nothing to flip explicitly.
-            break
-        case .stepCompleted(let stepID, let answer):
-            guard var inv = activeInvestigation,
-                  let idx = inv.steps.firstIndex(where: { $0.id == stepID }) else { return }
-            inv.steps[idx].answer = answer
-            activeInvestigation = inv
-        case .synthesizing:
-            // Sheet shows the synthesizing label when synthesis is nil
-            // and all steps are done. No state change required.
-            break
-        case .finished(let finalInv):
-            activeInvestigation = finalInv
-            investigationInFlight = false
-        case .failed(let reason):
-            investigationError = reason
-            investigationInFlight = false
-        }
+        InvestigationProgress.apply(update, investigation: &activeInvestigation, inFlight: &investigationInFlight,
+                                    error: &investigationError)
     }
 
     /// Insert the synthesis as an assistant turn so it lands in the
@@ -1576,7 +1555,7 @@ private struct InvestigationSheet: View {
                 Text("Investigation")
                     .font(.headline)
                 Spacer()
-                if inFlight {
+                if InvestigationProgress.phase(of: investigation, inFlight: inFlight, error: error).isWorking {
                     ProgressView().controlSize(.small)
                 }
                 Button("Close", action: onDismiss)
@@ -1586,16 +1565,23 @@ private struct InvestigationSheet: View {
                 .font(.title3.weight(.medium))
                 .textSelection(.enabled)
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .padding(8)
-                    .background(Color.orange.opacity(0.08))
-                    .cornerRadius(8)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    Text(InvestigationProgress.nextStepAfterFailure)
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(8)
+                .background(Color.orange.opacity(0.08))
+                .cornerRadius(8)
+                .accessibilityIdentifier("ask.investigation.failure")
             }
             Divider()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    if investigation.steps.isEmpty {
+                    // GUI walk 2026-12-09 (3): spins only while planning — never under a failure.
+                    if InvestigationProgress.phase(of: investigation, inFlight: inFlight, error: error) == .planning {
                         HStack {
                             ProgressView().controlSize(.small)
                             Text("Planning sub-questions…")

@@ -143,4 +143,25 @@ struct AnswerPresentationTests {
         #expect(AnswerPresentation.badge(for: aiAnswer) == .unverified)
         #expect(AnswerPresentation.badge(for: makeAnswer(body: "b", answerText: "b", state: .unverified)) == .unverified)
     }
+
+    // — GUI walk 2026-12-09 (2): the AI-off search results Ask and Ask about this case show carry no trace from the
+    //   search; the composer marks them as its own, so the honest badge applies —
+
+    @Test func offlineSearchResultsAreBadgedAsRules() {
+        let found = VerifiedAnswer(body: "search", answerText: nil,
+                                   citations: [.init(objectID: UUID(), snippet: "Payment approved by Ravi on 3 March")],
+                                   confidence: Confidence(0.4), refused: false, report: nil,
+                                   reasoningTrace: nil, answerState: .unverified)
+        #expect(AnswerPresentation.badge(for: found) == .unverified, "the untraced input reads as an AI reading")
+        let shown = OfflineSearchResults.present(found, question: "Who approved the payment?", reason: "No AI reading was used")
+        #expect(shown.intentKind == OfflineSearchResults.searchKind)
+        #expect(shown.reasoningTrace?.llmPurposes == [])
+        #expect(AnswerPresentation.isRulesAnswer(shown))
+        #expect(AnswerPresentation.badge(for: shown) == .unconfirmed)
+        // A trace that lists an AI call is kept as recorded.
+        let ai = ReasoningTrace(pathTaken: "case reader", intent: "who", llmPurposes: ["caseRead"])
+        let traced = VerifiedAnswer(body: "search", answerText: nil, citations: found.citations, confidence: Confidence(0.4),
+                                    refused: false, report: nil, reasoningTrace: ai, answerState: .unverified)
+        #expect(OfflineSearchResults.present(traced, question: "Who approved the payment?").reasoningTrace == ai)
+    }
 }

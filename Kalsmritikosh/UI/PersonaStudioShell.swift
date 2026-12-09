@@ -111,6 +111,10 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
     @State private var gatedFields: [String] = []
     /// Field path → why its cited source did not resolve (final brief §3.2).
     @State private var gatedReasons: [String: String] = [:]
+    /// The draft's gate values when it was stopped — the alert names each field by its row's own words (GUI walk 2026-12-09 (4)).
+    @State private var gatedValues: [String: String] = [:]
+    /// GUI walk 2026-12-09 (4) — "Mark as my entries and continue", remembered for this session per draft and field.
+    @State private var gateDecisions = StudioGateDecisions()
 
     public init(config: StudioConfig<M>,
                 @ViewBuilder stageContent: @escaping (Binding<M>, M.Stage, @escaping (M.Stage) -> Void) -> StageContent) {
@@ -134,8 +138,8 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             Button("Cancel", role: .cancel) { gatedAction = nil }
         } message: {
             Text(gatedReasons.isEmpty
-                 ? "\(gatedFields.count) filled field(s) are neither taken from the case's documents nor marked as your own entry: \(gatedFields.prefix(6).joined(separator: ", "))\(gatedFields.count > 6 ? " …" : ""). A report that leaves the app must say, for every line, which it is."
-                 : "\(gatedFields.count) field(s) need a decision. Some cite a source that does not check out — \(gatedReasons.keys.sorted().prefix(4).map { "\($0): \(gatedReasons[$0] ?? "")" }.joined(separator: "; ")). Marking them as your entries prints them as yours, not as documentary evidence.")
+                 ? "\(gatedFields.count) filled field(s) are neither taken from the case's documents nor marked as your own entry: \(gatedFields.prefix(6).map(gatedName).joined(separator: ", "))\(gatedFields.count > 6 ? " …" : ""). A report that leaves the app must say, for every line, which it is."
+                 : "\(gatedFields.count) field(s) need a decision. Some cite a source that does not check out — \(gatedReasons.keys.sorted().prefix(4).map { "\(gatedName($0)): \(gatedReasons[$0] ?? "")" }.joined(separator: "; ")). Marking them as your entries prints them as yours, not as documentary evidence.")
         }
         .fileExporter(isPresented: $showExporter,
                       document: RCAMarkdownDocument(text: exportPackage?.text ?? ""),
@@ -429,7 +433,10 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             guard missing.isEmpty && unresolved.isEmpty else {
                 gatedFields = (missing + unresolved.keys.sorted()).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
                 gatedReasons = unresolved
+                gatedValues = values
                 gatedAction = action
+                // Already marked by the person for this draft in this session: marked again and recorded, not asked again.
+                if gateDecisions.covers(gatedFields, for: id) { releaseGate(earlier: true) }
                 return
             }
             // The exact value that was checked is the one exported (the package refuses if the
@@ -438,16 +445,20 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
         }
     }
 
-    private func releaseGate() {
+    private func gatedName(_ path: String) -> String { StudioExportGate.fieldName(path, values: gatedValues) }
+
+    private func releaseGate(earlier: Bool = false) {
         guard let action = gatedAction, let m = activeBinding else { return }
         gatedAction = nil
         if var cb = m.wrappedValue as? any CaseBackedStudio {
             var p = cb.provenance
             let marked = gatedFields
+            gateDecisions.record(marked, for: m.wrappedValue.id)
             StudioExportGate.markAsInvestigatorEntries(marked, unresolved: Set(gatedReasons.keys), provenance: &p)
             cb.provenance = p
             if var updated = cb as? M {
-                StudioAudit.record(&updated.history, "Marked \(marked.count) field(s) as investigator entries (\(gatedReasons.count) whose cited source did not resolve)")
+                StudioAudit.record(&updated.history, "Marked \(marked.count) field(s) as investigator entries (\(gatedReasons.count) whose cited source did not resolve)"
+                                   + (earlier ? " — as decided earlier in this session" : ""))
                 m.wrappedValue = updated
             }
         }

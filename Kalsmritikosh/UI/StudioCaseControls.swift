@@ -114,6 +114,11 @@ final class StudioProvenanceGate {
     /// Set by the screen: resolves a draft's evidenced fields against its own case (draft id, values,
     /// provenance, privileged sources allowed). Unset, every evidenced field counts as unchecked.
     var resolve: ((UUID, [String: String], StudioProvenance?, Bool) async -> [String: String])?
+    /// GUI walk 2026-12-09 (4) — "Mark as my entries and continue", remembered for this session per draft and field.
+    private(set) var decisions = StudioGateDecisions()
+    private var pendingDraft: UUID?
+    /// The draft's gate values when it was stopped — the alert names each field by its row's own words.
+    private var pendingValues: [String: String] = [:]
 
     /// Run `action` with the EXACT value that was validated, once every filled field is either
     /// resolved to a source in the draft's case or marked as the investigator's entry; otherwise ask
@@ -140,18 +145,30 @@ final class StudioProvenanceGate {
                 return
             }
             guard !missing.isEmpty || !unresolved.isEmpty else { action(m); return }
-            fields = (missing + unresolved.keys.sorted()).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-            reasons = unresolved
-            let paths = fields, failed = Set(unresolved.keys)
-            pending = { action(model.wrappedValue) }
-            markAll = {
+            let stopped = (missing + unresolved.keys.sorted()).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            let failed = Set(unresolved.keys)
+            @MainActor func mark(earlier: Bool) {
                 var m = model.wrappedValue
                 var p = m.provenance
-                StudioExportGate.markAsInvestigatorEntries(paths, unresolved: failed, provenance: &p)
+                StudioExportGate.markAsInvestigatorEntries(stopped, unresolved: failed, provenance: &p)
                 m.provenance = p
-                StudioAudit.record(&m.history, "Marked \(paths.count) field(s) as investigator entries (\(failed.count) whose cited source did not resolve)")
+                StudioAudit.record(&m.history, "Marked \(stopped.count) field(s) as investigator entries (\(failed.count) whose cited source did not resolve)"
+                                   + (earlier ? " — as decided earlier in this session" : ""))
                 model.wrappedValue = m
             }
+            // The person already marked exactly these fields of this draft in this session: marked again (printed as
+            // their entries, recorded), not asked again.
+            if decisions.covers(stopped, for: m.id) {
+                mark(earlier: true)
+                action(model.wrappedValue)
+                return
+            }
+            fields = stopped
+            reasons = unresolved
+            pendingDraft = m.id
+            pendingValues = m.gateValues
+            pending = { action(model.wrappedValue) }
+            markAll = { mark(earlier: false) }
             isPresented = true
         }
     }
@@ -159,18 +176,27 @@ final class StudioProvenanceGate {
     /// A message shown instead of the field list (the draft changed during the check).
     var notice: String?
 
-    func confirm() { markAll?(); pending?(); clear() }
-    func clear() { pending = nil; markAll = nil; fields = []; reasons = [:]; notice = nil; isPresented = false }
+    func confirm() {
+        if let pendingDraft, markAll != nil { decisions.record(fields, for: pendingDraft) }
+        markAll?(); pending?(); clear()
+    }
+    func clear() {
+        pending = nil; markAll = nil; fields = []; reasons = [:]; notice = nil; isPresented = false
+        pendingDraft = nil; pendingValues = [:]
+    }
+
+    /// A field as the person knows it (GUI walk 2026-12-09 (4): the alert listed "evidence.<UUID>.date").
+    func name(_ path: String) -> String { StudioExportGate.fieldName(path, values: pendingValues) }
 
     /// The alert's explanation: unsupported fields, then each unresolved source with its reason.
     var explanation: String {
         if let notice { return notice }
-        let plain = fields.filter { reasons[$0] == nil }
+        let plain = fields.filter { reasons[$0] == nil }.map(name)
         var parts: [String] = []
         // Unified path ARCH-12 (owner 2026-11-22) — not tested yet: the export error's own wording, with the field names.
         if !plain.isEmpty { parts.append(StudioExportError.unsupportedFields(plain).localizedDescription) }
         if !reasons.isEmpty {
-            let shown = reasons.keys.sorted().prefix(4).map { "\($0): \(reasons[$0] ?? "")" }
+            let shown = reasons.keys.sorted().prefix(4).map { "\(name($0)): \(reasons[$0] ?? "")" }
             parts.append("\(reasons.count) field(s) cite a source that does not check out — \(shown.joined(separator: "; "))\(reasons.count > 4 ? " …" : "").")
         }
         parts.append("A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.")

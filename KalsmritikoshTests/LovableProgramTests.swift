@@ -693,7 +693,11 @@ extension LovableProgramTests {
     @Test("L2: AI is turned on from one sheet — after Ask answers with search results, the Online bar's one button opens the same setup sheet the window presents")
     @MainActor func l2OneAISheet() throws {
         let app = try Self.source("Kalsmritikosh/KalsmritikoshApp.swift")
-        #expect(app.contains("OnlineStatusBar().environment(appState)"), "the Online bar sits above every screen, Ask included")
+        // GUI walk 2026-12-09 (1): the bar is the first row of the detail's stack (as a window inset the headers were
+        // drawn under it) — still above every screen, Ask included.
+        let root = try Self.source("Kalsmritikosh/UI/RootView.swift")
+        #expect(root.contains("OnlineStatusBar().environment(appState)") && !app.contains("OnlineStatusBar()"),
+                "the Online bar sits above every screen, Ask included")
         #expect(app.contains("AISetupSheet(kind: kind).environment(appState)"))
         let online = try Self.source("Kalsmritikosh/UI/OnlineViews.swift")
         #expect(online.contains("if let cause = setup.lastOfflineCause { AISetupPrompt(cause: cause) }"))

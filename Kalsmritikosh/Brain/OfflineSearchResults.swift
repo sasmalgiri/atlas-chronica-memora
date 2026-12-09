@@ -123,10 +123,18 @@ public nonisolated enum OfflineSearchResults {
         var out = VerifiedAnswer(body: body, answerText: answerText, intentKind: kind, citations: citations,
                                  confidence: refused ? .zero : a.confidence, contradictions: [], refused: refused,
                                  refusalReason: refused ? (a.refusalReason ?? "No matching passage was found.") : nil,
-                                 report: nil, walkSteps: [], source: a.source, reasoningTrace: a.reasoningTrace,
+                                 report: nil, walkSteps: [], source: a.source, reasoningTrace: rulesTrace(a.reasoningTrace, kind: kind),
                                  answerState: refused ? .notFound : a.answerState, ledgerAnswerID: a.ledgerAnswerID)
         out.ledgerState = a.ledgerState
         out.resolvedQuestion = a.resolvedQuestion
         return out
+    }
+
+    /// GUI walk 2026-12-09 — these results are composed by the app's own rules; the answer says so in its trace (a trace
+    /// with no AI call), so AnswerPresentation badges it "Unverified — the evidence check could not confirm it", not
+    /// "AI reading". The case and archive searches hand over answers with no trace at all, which the badge reads as an AI
+    /// reading. A trace the answer already carries is kept as recorded (any AI call it lists did happen).
+    static func rulesTrace(_ trace: ReasoningTrace?, kind: String) -> ReasoningTrace {
+        trace ?? ReasoningTrace(pathTaken: "offline search results", intent: kind, llmPurposes: [])
     }
 }

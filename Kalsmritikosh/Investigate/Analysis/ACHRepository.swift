@@ -46,6 +46,31 @@ public actor ACHRepository {
     /// never written or removed.
     public static let legacyAppStorageKey = "kalsmritikosh.ach.store"
 
+    /// GUI walk 2026-12-09 (7) — the old on-device store is the person's own install's: a throwaway ledger (the Debug-only
+    /// UI-test and acceptance-case launches) or the unit-test host (the app itself, in the same container) never reads it,
+    /// so the owner's old analyses are not copied into a walk's or a test's ledger ("Moved 1 analysis from this Mac's old
+    /// store"). A Release build has no throwaway launch; only the test host is refused there.
+    public static func mayReadLegacyStore(arguments: [String] = CommandLine.arguments,
+                                          isTestHost: Bool = AppDefaults.isTestHost) -> Bool {
+        if isTestHost { return false }
+        #if DEBUG
+        if arguments.contains(where: throwawayLedgerArguments.contains) { return false }
+        #endif
+        return true
+    }
+
+    #if DEBUG
+    /// The launches whose ledger is disposable (UITestIsolation, AcceptanceCaseFixture).
+    static let throwawayLedgerArguments: Set<String> = ["--ui-test", "--acceptance-case"]
+    #endif
+
+    /// The old store's blob, read only where `mayReadLegacyStore` allows (nil otherwise). Never written or removed.
+    public static func legacyStoreBlob(arguments: [String] = CommandLine.arguments, isTestHost: Bool = AppDefaults.isTestHost,
+                                       defaults: UserDefaults = .standard) -> String? {
+        guard mayReadLegacyStore(arguments: arguments, isTestHost: isTestHost) else { return nil }
+        return defaults.string(forKey: legacyAppStorageKey) ?? ""
+    }
+
     private let database: Database
 
     public init(database: Database) { self.database = database }

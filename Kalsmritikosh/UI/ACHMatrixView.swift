@@ -24,8 +24,8 @@ import AppKit
 public struct ACHMatrixView: View {
     @Environment(AppState.self) private var appState
 
-    /// The old on-device store — read ONCE for the import into the ledger, never written.
-    @AppStorage(ACHRepository.legacyAppStorageKey) private var legacyStoreBlob = ""
+    // The old on-device store is read ONCE for the import into the ledger, never written — and never by a throwaway
+    // ledger's launch or the test host (ACHRepository.legacyStoreBlob; GUI walk 2026-12-09 (7)).
     @State private var analyses: [ACHAnalysis] = []
     @State private var scopes: [UUID: UUID] = [:]          // analysis id → case id (when scoped to a case)
     @State private var loaded = false
@@ -86,8 +86,10 @@ public struct ACHMatrixView: View {
     /// can't be decoded is left as it is, reported, and the import is not marked done.
     private func importLegacyIfNeeded(_ repo: ACHRepository) async {
         do {
+            // A throwaway or test ledger takes nothing from this Mac's old store (and records no import, so the person's
+            // own ledger still imports it).
+            guard let blob = ACHRepository.legacyStoreBlob() else { return }
             guard try await !repo.hasImportedLegacy() else { return }
-            let blob = legacyStoreBlob
             var decoded: [ACHAnalysis] = []
             if !blob.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 guard let data = blob.data(using: .utf8) else { return }

@@ -68,8 +68,9 @@ struct KalsmritikoshApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                // O-3/O-7 — Online badge with one-click return to Private, and failure banner.
-                .safeAreaInset(edge: .top, spacing: 0) { OnlineStatusBar().environment(appState) }
+                // O-3/O-7 — the Online badge with one-click return to Private, and the failure banner, sit at the top of
+                // the split view's detail column (RootView.main): GUI walk 2026-12-09 — as a window-level safeAreaInset the
+                // split view's columns ignored it and every screen's header was drawn under the bar.
                 // O-5, plan A, AI-36 — the three permission sheets (kept in one modifier: the long chain
                 // timed out the CI type-checker on Xcode 26).
                 .modifier(ConsentSheets())

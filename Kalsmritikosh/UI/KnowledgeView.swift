@@ -40,8 +40,14 @@ public struct KnowledgeView: View {
 
     public init() {}
 
+    /// GUI walk 2026-12-09 (6) — the list of kinds beside the chosen list. This was a NavigationSplitView inside the
+    /// window's own split view: on screen its detail drew the people list in a narrow column at its right edge (names
+    /// cut to "Asha", "Bill"; pinning that detail to its column did not change it). A plain row of two columns: the kinds
+    /// at a fixed width, the chosen list filling the rest.
+    static let kindsColumnWidth: CGFloat = 230
+
     public var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             List {
                 Text("Browse the entities extracted from your files — people, companies, projects — with their mentions and export.")
                     .font(.caption)
@@ -65,17 +71,20 @@ public struct KnowledgeView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .navigationTitle("Knowledge")
-            .frame(minWidth: 220)
-        } detail: {
-            switch selection {
-            case .people: KnowledgeListView(kind: .person)
-            case .companies: KnowledgeListView(kind: .organization)
-            case .projects: KnowledgeListView(kind: .project)
-            case .killer: KillerFeaturesView()
-            case .merges: AutomaticMergesView()
+            .frame(width: Self.kindsColumnWidth)
+            Divider()
+            Group {
+                switch selection {
+                case .people: KnowledgeListView(kind: .person)
+                case .companies: KnowledgeListView(kind: .organization)
+                case .projects: KnowledgeListView(kind: .project)
+                case .killer: KillerFeaturesView()
+                case .merges: AutomaticMergesView()
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .navigationTitle("Knowledge")
         .background(AuroraBackdrop(intensity: 0.5))
     }
 }
@@ -101,6 +110,9 @@ private struct KnowledgeListView: View {
     @State private var eraseStatus: String?
     /// SEC-07 — the last person erasure's outcome (its earlier backups can be deleted on an explicit choice).
     @State private var eraseOutcome: AppState.ErasureOutcome?
+
+    /// GUI walk 2026-12-09 (6) — the list's width: wide enough for a full name, its badge and the AI picture above it.
+    static let listMinWidth: CGFloat = 360, listIdealWidth: CGFloat = 560
 
     var body: some View {
         VStack {
@@ -141,6 +153,7 @@ private struct KnowledgeListView: View {
                 .listStyle(.inset)
             }
         }
+        .frame(minWidth: Self.listMinWidth, idealWidth: Self.listIdealWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle(kind.rawValue.capitalized)
         .safeAreaInset(edge: .bottom) {
             if let eraseStatus {
@@ -225,7 +238,8 @@ private struct KnowledgeListView: View {
     private func entityRow(_ row: EntitySummaryRow) -> some View {
         HStack {
             EntityChip(row.value, kind: kind)
-            Spacer()
+                .layoutPriority(1)   // the name before the space beside it
+            Spacer(minLength: 8)
             ConfidenceBadge(row.confidence)
         }
         .contextMenu {

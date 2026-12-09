@@ -746,10 +746,19 @@ public struct RootView: View {
     private var detailStack: some View {
             NavigationStack {
                 VStack(spacing: 0) {
+                    // O-3/O-7 — the Online bar (AI setup prompt, Online badge, failure banner) above every screen, as the
+                    // first row of the detail's own stack. GUI walk 2026-12-09: as a safe-area inset (on the window, then
+                    // on the detail column) the split view's column and this NavigationStack took only the toolbar's safe
+                    // area from AppKit, so every header was drawn over or under the bar. In the stack, it pushes them down.
+                    OnlineStatusBar().environment(appState)
                     appHeader
                     Divider()
                     detail
                 }
+                // GUI walk 2026-12-09 (1), measured on screen: this stack's top sat at the WINDOW's top, under the
+                // toolbar (the Online bar's button at 6 pt, the header search field cut by the toolbar). It starts
+                // where AppKit's content layout rect starts.
+                .modifier(BelowWindowToolbar())
                 .navigationTitle(selection?.personaTitle(shellWords) ?? "Investigations Made Easy")
                 .toolbar {
                     // SHELL-001 — browser-style location Back/Forward, deliberately
@@ -1599,6 +1608,64 @@ struct ViewportPinned<Content: View>: View {
     }
 }
 
+
+// MARK: - Below the toolbar
+
+/// GUI walk 2026-12-09 (1) — on macOS 26 the split view's detail column laid its stack from the window's top edge, under
+/// the toolbar: whatever was first (the "Online mode is off" bar, the header search field, a merged screen's name and part
+/// picker) was drawn under it. This pads the view's top by exactly how far it starts above the window's content layout
+/// rect (AppKit's area below the title bar and toolbar) — 0 when it already starts below, so nothing moves twice.
+struct BelowWindowToolbar: ViewModifier {
+    @State private var overlap: CGFloat = 0
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, overlap)
+            // Measured on the padded view: its top does not move with the padding, so the measure is stable.
+            .background(ToolbarOverlapReader(overlap: $overlap))
+    }
+
+    /// How far a view whose top is at `viewTop` (window coordinates, origin bottom-left) starts above `layoutTop`.
+    nonisolated static func overlap(viewTop: CGFloat, layoutTop: CGFloat) -> CGFloat {
+        max(0, (viewTop - layoutTop).rounded())
+    }
+}
+
+private struct ToolbarOverlapReader: NSViewRepresentable {
+    @Binding var overlap: CGFloat
+    func makeNSView(context: Context) -> ReaderView {
+        let v = ReaderView()
+        v.report = { value in if overlap != value { overlap = value } }
+        return v
+    }
+    func updateNSView(_ nsView: ReaderView, context: Context) {
+        nsView.report = { value in if overlap != value { overlap = value } }
+        nsView.measure()
+    }
+
+    final class ReaderView: NSView {
+        var report: ((CGFloat) -> Void)?
+        private var observers: [NSObjectProtocol] = []
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach { NotificationCenter.default.removeObserver($0) }
+            observers = []
+            guard let window else { return }
+            for name in [NSWindow.didResizeNotification, NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.measure() }
+                })
+            }
+            measure()
+        }
+        override func layout() { super.layout(); measure() }
+        func measure() {
+            guard let window else { return }
+            let value = BelowWindowToolbar.overlap(viewTop: convert(bounds, to: nil).maxY, layoutTop: window.contentLayoutRect.maxY)
+            DispatchQueue.main.async { [weak self] in self?.report?(value) }
+        }
+        deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
+    }
+}
 
 // MARK: - Sidebar row
 
