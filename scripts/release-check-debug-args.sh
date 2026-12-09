@@ -9,7 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 DEBUG_ARGS_ROOT="${1:-Kalsmritikosh}" python3 - <<'PY'
 import os, re, sys
-patterns = ["--acceptance-case", "AcceptanceCaseFixture", "AcceptanceCaseGUIFixture", "--ui-walk-dummy-relay",
+patterns = ["--acceptance-case", "AcceptanceCaseFixture", "AcceptanceCaseGUIFixture", "--ui-walk-dummy-relay", "--ui-walk-seed-notebook",
             "--ui-walk-simulated-plan", "UIWalkSimulatedPlan"]
 problems = []
 for root, _, files in os.walk(os.environ["DEBUG_ARGS_ROOT"]):

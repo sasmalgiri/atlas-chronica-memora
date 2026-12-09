@@ -361,6 +361,9 @@ struct MergedScreenView: View {
             Divider()
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        // GUI walk 2026-12-09: `.contain` keeps the parts' own identifiers (the picker's nav.merged.<screen>.part was
+        // overwritten by this container's identifier, so a walk could not find it).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nav.merged.\(screen.rawValue)")
     }
 

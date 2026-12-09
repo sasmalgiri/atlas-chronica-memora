@@ -176,6 +176,23 @@ enum AcceptanceCaseGUIFixture {
             KalsmritikoshLog.app.error("Acceptance case: could not prepare the documents: \(error.localizedDescription, privacy: .public)")
         }
         await appState.boot(databaseURL: databaseURL)
+        await seedNotebookIfRequested(appState)
+    }
+
+    /// GUI walk 2026-12-09 (output route 33): `--ui-walk-seed-notebook` saves one investigation in the throwaway ledger's
+    /// notebook, so Outputs ▸ Notebook ▸ Export report… can be walked without an AI (an investigation is otherwise made
+    /// only by the AI planner). Its text says plainly that it is a walk fixture, not an answer.
+    static let seedNotebookArgument = "--ui-walk-seed-notebook"
+    static func seedNotebookIfRequested(_ appState: AppState) async {
+        guard CommandLine.arguments.contains(seedNotebookArgument), let repo = appState.investigations else { return }
+        let walk = Investigation(
+            question: "Was invoice INV-2041 paid twice? (GUI walk fixture)",
+            steps: [InvestigationStep(question: "Which bank debits name invoice INV-2041? (GUI walk fixture)")],
+            synthesis: "GUI walk fixture: saved by the --ui-walk-seed-notebook launch argument of a Debug build so the notebook's "
+                + "export can be walked without an AI. It is not an answer and cites nothing.")
+        do { try await repo.save(walk) } catch {
+            KalsmritikoshLog.app.error("Acceptance case: the walk notebook entry was not saved: \(error.localizedDescription, privacy: .public)")
+        }
     }
 }
 #endif

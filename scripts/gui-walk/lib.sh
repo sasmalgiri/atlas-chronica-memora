@@ -57,6 +57,13 @@ menu_id() {   # menu_id <identifier> <item title>
   if [ -n "$AXQ" ]; then r=$("$AXQ" menu "$1" "$2" 2>/dev/null); else r=$(osascript "$GW_HERE/axmenu.applescript" "$@" 2>/dev/null); fi
   [ "$r" = "chosen" ] || { echo "  (menu $1: $r)"; return 1; }
 }
+# Controls without an identifier (axq only): by exact title / description; the n-th when several share it.
+press() { front; [ "$("$AXQ" press "$@" 2>/dev/null)" = "clicked" ]; }                 # press <id|label> [n]
+ctx() { front; local r; r=$("$AXQ" ctx "$1" "$2" 2>/dev/null); [ "$r" = chosen ] || { echo "  (ctx $1: $r)"; keycode 53 0.5; return 1; }; }
+menut() { front; local r; r=$("$AXQ" menut "$1" "$2" 2>/dev/null); [ "$r" = chosen ] || { echo "  (menu $1: $r)"; return 1; }; }
+field() { front; [ "$("$AXQ" field "$@" 2>/dev/null)" = "focused" ]; }                 # field <id|placeholder> [n]
+fill() { field "$1" ${3:-} && { typed "$2"; return 0; }; echo "  (no field $1)"; return 1; }   # fill <field> <text> [n]
+mouse() { front; [ "$("$AXQ" mouse "$@" 2>/dev/null)" = "clicked" ]; }                 # mouse <id|label> [right]
 wait_text() {   # wait_text <regex> <seconds>
   local i; for i in $(seq 1 "$2"); do texts | grep -Eq "$1" && return 0; sleep 1; done; return 1
 }
@@ -88,13 +95,16 @@ launch_app() {   # always the throwaway ledger: never launch without --ui-test -
     sleep 2
   done
   [ -n "$(osascript -e "tell application \"System Events\" to get unix id of every process whose bundle identifier is \"$BID\"" 2>/dev/null)" ] && { echo "FAIL another copy of the app is running — not launching"; exit 3; }
-  open -n "$APP" --args --ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded
+  # LAUNCH_EXTRA: more arguments, e.g. preference overrides for one run (`-kalsmritikosh.product.studioOutputs YES`)
+  open -n "$APP" --args --ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded ${LAUNCH_EXTRA:-}
   local i; for i in $(seq 1 30); do [ "$(windows)" -ge 1 ] 2>/dev/null && break; sleep 1; done
   sleep 6
 }
 # The save panel (NSSavePanel.runModal, a window of its own): go to the folder, keep the suggested name, Save.
 # save_into <folder> → 0 when a panel was there and closed.
-save_panel_open() { ax "get name of every window" | grep -q "Save\|Export\|Untitled" || [ "$(ax 'count (windows whose subrole is "AXDialog")')" -ge 1 ] 2>/dev/null; }
+# (a SwiftUI .fileExporter's panel is a sheet of the window: its identifier is "save-panel")
+save_panel_open() { ax "get name of every window" | grep -q "Save\|Export\|Untitled" || [ "$(ax 'count (windows whose subrole is "AXDialog")')" -ge 1 ] 2>/dev/null \
+  || { [ -n "$AXQ" ] && "$AXQ" dump sheet 2>/dev/null | grep -q "|save-panel$"; }; }
 save_into() {
   local dir="$1" i
   for i in $(seq 1 15); do save_panel_open && break; sleep 1; done

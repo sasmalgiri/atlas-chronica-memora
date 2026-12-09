@@ -643,6 +643,7 @@ public struct AskView: View {
                             .buttonStyle(.borderless)
                             .foregroundStyle(.secondary)
                             .help("Copy this answer")
+                            .accessibilityIdentifier("ask.answer.copy")
                             // M2: saving an answer was only a right-click "receipt" in JSON; a plain save is here.
                             Button {
                                 saveAnswerText(for: turn)
@@ -651,6 +652,7 @@ public struct AskView: View {
                             .buttonStyle(.borderless)
                             .foregroundStyle(.secondary)
                             .help("Save this answer, with its sources, as a text file")
+                            .accessibilityIdentifier("ask.answer.save")
                         }
                     }
                     // U-1 — ANSWER/EVIDENCE SEPARATION. The Answer section
@@ -871,11 +873,13 @@ public struct AskView: View {
                         } label: {
                             Label("Save answer as text…", systemImage: "square.and.arrow.down")
                         }
+                        .accessibilityIdentifier("ask.answer.menu.saveText")
                         Button {
                             exportAnswerReceipt(for: turn)
                         } label: {
                             Label("Export verifiable receipt (for checking later)…", systemImage: "checkmark.seal")
                         }
+                        .accessibilityIdentifier("ask.answer.menu.receipt")
                         // W3-2 — hand the answer to DEVONthink with links back to each passage.
                         if ProductModuleFlags.isEnabled(.sendToDevonthink), let verified = verifiedAnswers[turn.id] {
                             Button {
@@ -888,6 +892,7 @@ public struct AskView: View {
                             } label: {
                                 Label("Send to DEVONthink", systemImage: "square.and.arrow.up.on.square")
                             }
+                            .accessibilityIdentifier("ask.answer.menu.devonthink")
                         }
                         // A6 / A7 — Online AI reviews of this answer from its own passages.
                         if let verified = verifiedAnswers[turn.id], OnlineSettings.cloudAllowed {
@@ -898,11 +903,13 @@ public struct AskView: View {
                             } label: {
                                 Label("Challenge this answer with AI…", systemImage: "exclamationmark.bubble")
                             }
+                            .accessibilityIdentifier("ask.answer.menu.challengeAI")
                             Button {
                                 runAIReview(verified, question: q, draft: true)
                             } label: {
                                 Label("Draft a report paragraph with AI…", systemImage: "doc.text")
                             }
+                            .accessibilityIdentifier("ask.answer.menu.draftAI")
                         }
                         // I-1 — a bundle anyone can verify without this app.
                         if ProductModuleFlags.isEnabled(.proofBundles) {
@@ -911,6 +918,7 @@ public struct AskView: View {
                             } label: {
                                 Label("Export proof bundle…", systemImage: "seal")
                             }
+                            .accessibilityIdentifier("ask.answer.menu.proofBundle")
                         }
                     }
                 }
