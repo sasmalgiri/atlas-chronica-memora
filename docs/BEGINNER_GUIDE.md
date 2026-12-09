@@ -10,7 +10,7 @@ A case can start from the question it is to answer, from a folder of documents, 
 1. From a question: press “New case…” (in Cases, in the File menu, or on the first screen). Type the question; the title is taken from it unless you type one. Choose a kind of investigation only if you want its starter tasks, and whether you work alone or with a team; the intake details are folded and optional. Press “Create case”.
 2. From documents: the first screen's “Start with my documents” asks what you investigate and the first folder to read; then press “New case…” in Professional Jobs. Open the case and press “Add documents…” to bring more files straight into it.
 3. Where you left off: “Resume a case” opens Cases with the cases you can return to.
-4. Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ People and roles so you can give roles.
+4. Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ Access so you can give roles.
 
 ## 2. Get started: from documents to an exported report
 
@@ -45,7 +45,7 @@ A case can start from the question it is to answer, from a folder of documents, 
 A case worked alone needs no setup. Giving a person a role makes it a team case on this Mac; the same records, the same evidence checks and the same action rules apply either way.
 
 1. Alone: you hold owner, investigator and reviewer. Your review of your own work is recorded as self-review, and approvals as self-approved.
-2. As a team: Case tools ▸ People and roles ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.
+2. As a team: Case tools ▸ Access ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.
 3. Assign work with “Create action…” ▸ “Responsible (a name; optional)”; routing explains who was chosen and why.
 4. A reviewer accepts or returns one exact version of a result; a later version needs a new decision.
 5. Findings record who built them. Approving findings you built yourself is shown as self-approved beside the approval; if the case's policy requires independent review, your own approval is refused and the findings wait for another reviewer. Findings built before this version show “who built these findings was not recorded”.

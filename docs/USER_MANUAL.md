@@ -389,7 +389,7 @@ Everything the map does can be done from the list with the keyboard: the list, t
 5. ⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange.
 6. ⌘⎋: Return to current from a recorded state.
 7. ⌃⌘U: What haven't we considered? — the method review for the whole case.
-8. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, AI assistant, money, people and roles, patterns, history set, briefings, exchange files); ↑ and ↓ choose a tool.
+8. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
 9. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
 
 The map path and the list path run the same commands: review — inspector; link — inspector; request — inspector; chronology — inspector; report — inspector; openSource — inspector; viewStrip — view strip (⌃⌘← / ⌃⌘→); back — view strip (⌃⌘[); resetView — footer; history — header; returnToCurrent — history banner (⌘⎋); pin — inspector; hide — inspector; select — list (↑ ↓ in the list); searchEvidence — header; export — footer; showDetails — content (⌃⌘I); create — inspector; assign — inspector; openFrame — inspector (⌃⌘↩); upFrame — frame bar (⌃⌘↑); tools — header (⌃⌘T).
@@ -613,7 +613,7 @@ A case can start from the question it is to answer, from a folder of documents, 
 1. From a question: press “New case…” (in Cases, in the File menu, or on the first screen). Type the question; the title is taken from it unless you type one. Choose a kind of investigation only if you want its starter tasks, and whether you work alone or with a team; the intake details are folded and optional. Press “Create case”.
 2. From documents: the first screen's “Start with my documents” asks what you investigate and the first folder to read; then press “New case…” in Professional Jobs. Open the case and press “Add documents…” to bring more files straight into it.
 3. Where you left off: “Resume a case” opens Cases with the cases you can return to.
-4. Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ People and roles so you can give roles.
+4. Working alone needs no setup: you hold every role. With a team, the case opens on Case tools ▸ Access so you can give roles.
 
 Screen: **Cases**.
 
@@ -636,18 +636,19 @@ A guided walk of the case map in the isolated sample case, one step at a time, n
 
 Screen: **Guide**.
 
-### Case tools: automation, AI assistant, money, people and roles, patterns, history set, briefings, exchange files
+### Case tools: automation, money, people, access, patterns, history set, briefings, AI findings, exchange files
 
 The case map's “Case tools” (⌃⌘T) holds the parts of a case that live beside the map. Each tool says what it is for above its controls, and names one next action when it is empty or something fails.
 
 1. Automation: choose Manual, Suggestions or Configured execution with “Set automation mode”; see queued and held work; “Resume held work” or “Cancel queued work”. The mode is never permission to send documents to an AI.
-2. AI assistant: choose its mode with “Set assistant mode”, and decide each waiting proposal with “Accept proposal”, “Reject proposal” or “Defer proposal” (a reason is needed to reject or defer). This screen never runs the AI.
-3. Money: choose the kind, then “Record money…” keeps the amount exactly as written, with its day, reference, parties and (optionally) its “Source document (optional)” and page. “Import bank statement…” reads a statement file, previews every row and its kind, and “Import all rows” records them all or none, with a receipt. “Change kind…” changes a record's kind as a kept revision. Entries with no kind are shown as “not counted” until you choose one.
-4. People and roles: “Give a role…” and “Remove role…”, each with a reason kept in the access history.
-5. Relationship patterns: choose two items and “Find paths”; “Save pattern” keeps it under a name.
-6. History set: “Add to history set…” with the other case, a purpose and a scope. Nothing is copied.
-7. Briefings: “Create briefing” and “Export this briefing…”. Add items to a briefing from the Brief.
-8. Exchange files: “Export structured exchange (JSON)…” and “Import structured exchange (JSON)…” (see Moving records between cases and tools).
+2. Review AI findings holds everything the AI did in the case, in four parts chosen at its top: AI findings (accept, reject or correct each one), Suggestions (the leads and gaps it suggested), Assistant and Study deeper. Before this change the last three were tools of their own; asking for one of them opens its part here.
+3. Assistant (in Review AI findings): choose its mode with “Set assistant mode”, and decide each waiting proposal with “Accept proposal”, “Reject proposal” or “Defer proposal” (a reason is needed to reject or defer). This screen never runs the AI.
+4. Money: choose the kind, then “Record money…” keeps the amount exactly as written, with its day, reference, parties and (optionally) its “Source document (optional)” and page. “Import bank statement…” reads a statement file, previews every row and its kind, and “Import all rows” records them all or none, with a receipt. “Change kind…” changes a record's kind as a kept revision. Entries with no kind are shown as “not counted” until you choose one.
+5. Access (who may do what): “Give a role…” and “Remove role…”, each with a reason kept in the access history.
+6. Relationship patterns: choose two items and “Find paths”; “Save pattern” keeps it under a name.
+7. History set: “Add to history set…” with the other case, a purpose and a scope. Nothing is copied.
+8. Briefings: “Create briefing” and “Export this briefing…”. Add items to a briefing from the Brief. Its second part, “Still current?” (once a tool called Scope check), lists every answer, method and work product made in the case with the scope it was made under; one marked Stale was made before the case's documents or scope changed.
+9. Exchange files: “Export structured exchange (JSON)…” and “Import structured exchange (JSON)…” (see Moving records between cases and tools).
 
 Every change is checked by the case's services against the roles recorded, the case being open, and erasure — not only by the buttons shown.
 
@@ -658,7 +659,7 @@ Screen: **Cases**.
 A case worked alone needs no setup. Giving a person a role makes it a team case on this Mac; the same records, the same evidence checks and the same action rules apply either way.
 
 1. Alone: you hold owner, investigator and reviewer. Your review of your own work is recorded as self-review, and approvals as self-approved.
-2. As a team: Case tools ▸ People and roles ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.
+2. As a team: Case tools ▸ Access ▸ “Give a role…” with the person's name, the role and the reason. You become the owner.
 3. Assign work with “Create action…” ▸ “Responsible (a name; optional)”; routing explains who was chosen and why.
 4. A reviewer accepts or returns one exact version of a result; a later version needs a new decision.
 5. Findings record who built them. Approving findings you built yourself is shown as self-approved beside the approval; if the case's policy requires independent review, your own approval is refused and the findings wait for another reviewer. Findings built before this version show “who built these findings was not recorded”.
@@ -716,7 +717,7 @@ Every case-map control added for the smart map, with its purpose and its consequ
 28. “Export the money report…” — Writes the case's money figures and records to a file. It goes through the export checks and is recorded.
 29. “Export the case package (read-only, whole case)…” — Writes the whole case as one read-only page that opens in any browser. It runs no script and fetches nothing; the export is checked and recorded.
 30. “Approve the reports and the package at this revision” — Records a reviewer's approval of the case's reports exactly as they are now. Any later change makes them drafts again; working alone the approval is labelled self-approved.
-31. “Case tools” — Opens this case's automation, AI assistant, money, people and roles, relationship patterns, history set, briefings and exchange files. Opening it changes nothing.
+31. “Case tools” — Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files. Opening it changes nothing.
 32. “Accept this AI finding” — Records that you checked this AI finding and accept it. A decision is added with your name and the time; it can be changed later by a new decision, never edited.
 33. “Reject this AI finding” — Records that this AI finding is wrong or not usable, with your reason. It stays in the case, marked rejected, and is left out of a final report.
 34. “Correct this AI finding” — Records your corrected wording of this AI finding, with your reason. The AI's wording is kept; a final report uses your correction.
@@ -1221,13 +1222,13 @@ Screen: **Ask**.
 
 ### Findings — every fact by status
 
-Four tabs: Timeline (events labelled by how they are known, with accept/reject review), Evidence (extracted claims with citations), Contradictions (where sources disagree — both sides kept), and Missing Proof (what the record does not establish).
+Four tabs: Timeline (events labelled by how they are known, with accept/reject review), Evidence (extracted claims with citations), Contradictions (where sources disagree — both sides kept), and Missing Proof (what the record does not establish). This is now a part of Needs attention (Everything else ▸ Needs attention ▸ “Facts by status”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Findings**.
 
 ### History — the evidence-backed narrative
 
-A readable reconstruction of what happened, composed from the dated events in your library, with every claim traceable to its source.
+A readable reconstruction of what happened, composed from the dated events in your library, with every claim traceable to its source. This is now a part of Timeline (Everything else ▸ Timeline ▸ “What happened”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **History**.
 
@@ -1239,7 +1240,7 @@ Screen: **Sources**.
 
 ### Timeline — your documents as dated events
 
-Every dated fact extracted from your sources, in order. Filter by date range, entity, or event kind. Open an event to see its participants, source document, and causal links.
+Every dated fact extracted from your sources, in order. Filter by date range, entity, or event kind. Open an event to see its participants, source document, and causal links. Timeline is one screen with 3 parts, chosen at its top: “Dated events”, “What happened”, “A subject's story”. Until December 2026 they were separate screens; each old name (in ⌘K, recent screens and saved history) opens its part here.
 
 Screen: **Timeline**.
 
@@ -1251,19 +1252,19 @@ Screen: **Search**.
 
 ### Explore — the connection graph
 
-Pick a person or organization and see who and what it is connected to. Select any node to re-center on it.
+Pick a person or organization and see who and what it is connected to. Select any node to re-center on it. This is now a part of People (Everything else ▸ People ▸ “Who connects”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Explore**.
 
 ### Dossier — everything about one entity
 
-Search for a person or organization to get its full profile: timeline of events, relationships, aliases, distilled memory, and when it first and last appears in your sources.
+Search for a person or organization to get its full profile: timeline of events, relationships, aliases, distilled memory, and when it first and last appears in your sources. People is one screen with 3 parts, chosen at its top: “One person”, “Who connects”, “Chain between two”. Until December 2026 they were separate screens; each old name (in ⌘K, recent screens and saved history) opens its part here.
 
 Screen: **Dossier**.
 
 ### Insights — gaps, contradictions and patterns
 
-Auto-surfaced signals the library found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look.
+Auto-surfaced signals the library found: missing-evidence gaps, conflicts between sources, and recurring patterns worth a look. This is now a part of Needs attention (Everything else ▸ Needs attention ▸ “Gaps and patterns”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Insights**.
 
@@ -1275,7 +1276,7 @@ Screen: **Knowledge**.
 
 ### Assertions — claims with their evidence
 
-Extracted subject-predicate-object claims, each carrying the specific evidence that backs it.
+Extracted subject-predicate-object claims, each carrying the specific evidence that backs it. This is now a part of Needs attention (Everything else ▸ Needs attention ▸ “Statements found”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Assertions**.
 
@@ -1299,19 +1300,19 @@ Screen: **Convert**.
 
 ### Professional Jobs — the matter, its documents and the jobs
 
-Your profession comes first (the one chosen in Your work; “Other professions…” lists the rest), then start a case with “New case…” — in your own word, such as “New matter…” — (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log.
+Your profession comes first (the one chosen in Your work; “Other professions…” lists the rest), then start a case with “New case…” — in your own word, such as “New matter…” — (or resume one), bring documents into it with “Add documents…” on the case (or “Review new documents”), then run the jobs in their phases. Each card says what the job needs, what it produces, and — when it cannot run — why and what to do. Progress counts reviewed results and blockers, not clicks. Every run, review and document decision is in the work log. Professional Jobs is one screen with 3 parts, chosen at its top: “Jobs”, “Guided workflows”, “Logs”. Until December 2026 they were separate screens; each old name (in ⌘K, recent screens and saved history) opens its part here.
 
 Screen: **Professional Jobs**.
 
 ### Work Center — guided workflows
 
-Step-by-step workflows for the jobs, with the fields each step needs and the work product at the end. The same jobs as Professional Jobs, laid out as a walkthrough.
+Step-by-step workflows for the jobs, with the fields each step needs and the work product at the end. The same jobs as Professional Jobs, laid out as a walkthrough. This is now a part of Professional Jobs (Everything else ▸ Professional Jobs ▸ “Guided workflows”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Work Center**.
 
 ### Logs & Trackers — the registers
 
-The case’s structured registers: tasks, custody, exhibits, holds and the other trackers, each row cited to its source.
+The case’s structured registers: tasks, custody, exhibits, holds and the other trackers, each row cited to its source. This is now a part of Professional Jobs (Everything else ▸ Professional Jobs ▸ “Logs”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Logs & Trackers**.
 
@@ -1335,7 +1336,7 @@ Screen: **Competing Hypotheses**.
 
 ### Review — what waits for your decision
 
-Results, links and documents that need a human decision before they count.
+Results, links and documents that need a human decision before they count. Needs attention is one screen with 5 parts, chosen at its top: “To resolve”, “Gaps and patterns”, “What changed”, “Facts by status”, “Statements found”. Until December 2026 they were separate screens; each old name (in ⌘K, recent screens and saved history) opens its part here.
 
 Screen: **Review**.
 
@@ -1347,7 +1348,7 @@ Screen: **Transcripts**.
 
 ### What Changed — differences between versions
 
-What a later version of a document, result or account added, removed or changed.
+What a later version of a document, result or account added, removed or changed. This is now a part of Needs attention (Everything else ▸ Needs attention ▸ “What changed”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **What Changed**.
 
@@ -1371,7 +1372,7 @@ Screen: **Outputs**.
 
 ### Everything else — every specialist screen
 
-Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every other specialist screen, each listed once and named in everyday words with its own name in the tooltip (“One question to every document” is the Cross-Doc Matrix): case analysis views (timeline, dossier, connections, findings, comparisons — these read the whole library), professional workspaces (Professional Jobs, Work Center, registers, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette, under either name.
+Your everyday tools first: the screens your profession opens most, named the way you name them (a lawyer sees “Privilege log” and “Chronology”, a forensic accountant “Where the money went”). Then every other specialist screen, each listed once and named in everyday words with its own name in the tooltip (“One question to every document” is the Cross-Doc Matrix): case analysis views (Timeline, People, Needs attention, comparisons — these read the whole library), professional workspaces (Professional Jobs with its guided workflows and logs, DataLab and the profession studios), records and checks (audit, receipts, authenticity, citations, redaction, conversion) and archive analysis (knowledge, trends, freshness, query). None is needed for an ordinary case; every one is also in the ⌘K palette, under either name. Screens that showed the same idea are one screen each, with the former screens as parts chosen at its top: Timeline (dated events, what happened, a subject's story), People (one person, who connects, the chain between two), Needs attention (to resolve, gaps and patterns, what changed, facts by status, statements found) and Professional Jobs (jobs, guided workflows, logs).
 
 Screen: **Everything else**.
 
@@ -1425,13 +1426,13 @@ Screen: **Notebook**.
 
 ### Case Story — The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps
 
-The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps
+The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps This is now a part of Timeline (Everything else ▸ Timeline ▸ “A subject's story”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Case Story**.
 
 ### Connections — Find the shortest chain of relationships linking two people or organizations
 
-Find the shortest chain of relationships linking two people or organizations
+Find the shortest chain of relationships linking two people or organizations This is now a part of People (Everything else ▸ People ▸ “Chain between two”); its old name in ⌘K, recent screens and saved history opens it there.
 
 Screen: **Connections**.
 

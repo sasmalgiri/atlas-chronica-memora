@@ -108,8 +108,8 @@
       "R12",
       "TODO \u00a701 line 74"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Smart-map S1 2026-11-08: service-level tests ran for real on this Mac (SmartMapContractsTests 11/11, SupplierINV104AcceptanceTests 1/1, regression 190/191 then help docs regenerated and HelpRegistryTests 12/12, 58/58 journeys); no 'hung before' in any console log. Not observed in the UI.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Smart-map S1 2026-11-08: service-level tests ran for real on this Mac (SmartMapContractsTests 11/11, SupplierINV104AcceptanceTests 1/1, regression 190/191 then help docs regenerated and HelpRegistryTests 12/12, 58/58 journeys); no 'hung before' in any console log. Not observed in the UI. Case-methods rows 2026-12-09 (d3363252): the inventory registers every migrated table and an unregistered one fails the check (SmartMapContractsTests.inventory) \u2014 omitted record classes are explicit; a developer inventory with no screen of its own (used by the map's count reconciliation and case record search). Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -122,18 +122,19 @@
       "docs/SMART_MAP_M0_BASELINE.md",
       "KalsmritikoshTests/SmartMapContractsTests.swift"
     ],
-    "commit_sha": "uncommitted working tree on dd44c70e",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
-      "SmartMapContractsTests.inventory"
+      "SmartMapContractsTests.inventory",
+      "ALCOAGroup3Tests"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "CaseDataInventory registers every case store (81 tables: family, owner, erasure lifecycle, map representation), checked against the migrated schema; the baseline page lists the classes outside the ledger tables (library documents, vault copies, vector cache, preferences, reminders, queued work, financial objects inside drafts, action types) with their open track. No permission column: there is no permission model yet (ACCESS).",
+    "remaining_limit": "No per-family permission column yet (CaseAccessPolicy's action classes exist since ACCESS-03).",
     "blocker": null,
-    "next_action": "Add the permission model per family when ACCESS lands"
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "BASE-05",
@@ -1792,7 +1793,7 @@
       "\u00a7D.7 field capture (plan IN-13\u201317)"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: photos, recordings and videos dropped into Capture wait in a pending inbox (CapturePendingInbox: originals and a manifest in the app container, never read as a source) until the person chooses Add to archive or Discard; the same bytes are refused while pending or once added; pending items and their edits survive a restart; discarding adds nothing; Add to archive saves the original byte for byte with its custody line. CapturePendingTests 2/2; help 14/14 after manual regeneration.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: photos, recordings and videos dropped into Capture wait in a pending inbox (CapturePendingInbox: originals and a manifest in the app container, never read as a source) until the person chooses Add to archive or Discard; the same bytes are refused while pending or once added; pending items and their edits survive a restart; discarding adds nothing; Add to archive saves the original byte for byte with its custody line. CapturePendingTests 2/2; help 14/14 after manual regeneration. Case-methods rows 2026-12-09: reviewed, not moved \u2014 restart, delayed admission, cancel and duplicates are tested (CapturePendingTests); case closure \u2014 named in the Accept clause \u2014 has no test of the capture path, and in-app camera/microphone capture needs entitlements only the owner can add; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -1827,8 +1828,8 @@
       "CM-2026-11-16",
       "\u00a7D.7 field capture (plan IN-13\u201317)"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the pending item is previewed on this Mac \u2014 recognised text line by line with the image region it came from (VisionOCR.recognizeLines), or transcript lines with their times (SpeechTranscriber.transcribeSegments) \u2014 each line editable and keep/leave-out, uncertain lines marked; on admission the checked text is saved beside the original as a separate file that lists every correction (recognised \u2192 corrected) and how many lines were left out; the original is never edited. CapturePendingTests (a wrong digit and an uncertain speaker corrected).",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the pending item is previewed on this Mac \u2014 recognised text line by line with the image region it came from (VisionOCR.recognizeLines), or transcript lines with their times (SpeechTranscriber.transcribeSegments) \u2014 each line editable and keep/leave-out, uncertain lines marked; on admission the checked text is saved beside the original as a separate file that lists every correction (recognised \u2192 corrected) and how many lines were left out; the original is never edited. CapturePendingTests (a wrong digit and an uncertain speaker corrected). Case-methods rows 2026-12-09 (d3363252): a wrong digit (\u201c5O,000\u201d \u2192 \u201c50,000\u201d) and an uncertain speaker corrected, each correction recorded beside the unchanged original (CapturePendingTests.photoCorrectedAndAdmitted, recordingAndDiscard); UI: Tools \u25b8 Bring in \u25b8 Capture, each pending line editable with keep / leave out. Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -1839,7 +1840,7 @@
       "Kalsmritikosh/UI/CaptureView.swift",
       "Kalsmritikosh/App/CapturePending.swift"
     ],
-    "commit_sha": "uncommitted on 3d637edf",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
       "CapturePendingTests"
@@ -1848,9 +1849,9 @@
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "The recognisers themselves are not run in the test host (preview lines are given); no image crop view of the region; not walked in the running app.",
+    "remaining_limit": "The preview shows each line's region or time as text, not the image crop or playback; the recognisers themselves are not run in the test host (Vision stalls on CI); not walked in the running app.",
     "blocker": null,
-    "next_action": "Show the image region and play the timestamp beside each line in the preview."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "SRC-01",
@@ -3317,7 +3318,7 @@
       "CM-2026-11-16 (cross-ref)"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Unified-path program: simulation not run in test phase T3 (window-journeys.sh needs Accessibility); stays IMPLEMENTED",
+    "status_note": "Unified-path program: simulation not run in test phase T3 (window-journeys.sh needs Accessibility); stays IMPLEMENTED Case-methods rows 2026-12-09: reviewed, not moved \u2014 needs interaction on a real window (dense maps, small windows, several displays): window-journeys.sh with Accessibility permission or a GUI walk; model-level tests only (CaseMapAccessibilityTests); stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -3757,8 +3758,8 @@
       "CM-2026-11-16",
       "\u00a7D.3"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the brief adds Rests on an assumption (decided items with no cited source; material resting on a note or an unverified passage) and Not checked yet (questions with no supporting or challenging material; material not assessed), beside the existing position, unresolved, alternatives, changes, next work and the scope that names unread documents. CaseBriefHandoverTests 2/2; brief, QA, workplace and \u00a7G journey suites 34/34.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the brief adds Rests on an assumption (decided items with no cited source; material resting on a note or an unverified passage) and Not checked yet (questions with no supporting or challenging material; material not assessed), beside the existing position, unresolved, alternatives, changes, next work and the scope that names unread documents. CaseBriefHandoverTests 2/2; brief, QA, workplace and \u00a7G journey suites 34/34. Case-methods rows 2026-12-09 (d3363252): the brief's \u201cRests on an assumption\u201d and \u201cNot checked yet\u201d sections (CaseBriefHandoverTests.sectionsAndOutcome, inconclusive) and the scope naming a document that could not be read (SmartMapS14Tests.workplaceCaseWithoutMoney); UI entry points: the map header's Brief and the inspector's \u201cBrief of this branch\u201d. Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -3771,18 +3772,19 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseBriefs.swift",
       "Kalsmritikosh/UI/CaseMapBriefPanel.swift"
     ],
-    "commit_sha": "uncommitted on bee663df",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
-      "CaseBriefHandoverTests"
+      "CaseBriefHandoverTests",
+      "SmartMapS14Tests.workplaceCaseWithoutMoney"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "The comparison/search receipts are not cited in the brief yet (SEARCH-13); not walked in the running app.",
+    "remaining_limit": "The brief does not yet cite the latest saved search or comparison receipt (SEARCH-13 records them); not walked in the running app.",
     "blocker": null,
-    "next_action": "Cite the latest comparison and search receipts in the scope once SEARCH-13 records them."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "BRIEF-10",
@@ -4466,8 +4468,8 @@
       "CM-2026-11-16",
       "\u00a7A row 7, \u00a7D.3, \u00a7D.7 advanced search"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: Check this claim\u2026 in the inspector of points, questions, documents, contradictions, explanations, requests and money records builds two editable case-search queries from the item's words (CaseClaimCheck: subject names/words, and the amounts written with a currency incl. INR and lakh/crore): supporting (subject AND figure) and contrary (same subject NOT that figure, labelled as candidates to read, not contradictions); shown and explained before anything runs; the chosen one is handed to the case search (searchSeed), which runs it with its receipt. CaseClaimCheckTests 3/3 (valid queries, deterministic, no-figure and nothing-distinctive cases); search, method, help and map suites 46/46 after manual regeneration. 2026-11-17: each Check this claim run is now recorded against its item (case_claim_checks, v194, append-only) and bound to it, so the check goes stale when the item changes.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: Check this claim\u2026 in the inspector of points, questions, documents, contradictions, explanations, requests and money records builds two editable case-search queries from the item's words (CaseClaimCheck: subject names/words, and the amounts written with a currency incl. INR and lakh/crore): supporting (subject AND figure) and contrary (same subject NOT that figure, labelled as candidates to read, not contradictions); shown and explained before anything runs; the chosen one is handed to the case search (searchSeed), which runs it with its receipt. CaseClaimCheckTests 3/3 (valid queries, deterministic, no-figure and nothing-distinctive cases); search, method, help and map suites 46/46 after manual regeneration. 2026-11-17: each Check this claim run is now recorded against its item (case_claim_checks, v194, append-only) and bound to it, so the check goes stale when the item changes. Case-methods rows 2026-12-09 (d3363252): the recorded check is reproducible: its stored supporting and contrary queries, run twice from the record with AI off, give the same documents, the same receipt (what was not searched and why), scope fingerprint and index revision; the supporting query finds the statement, the contrary one only the witness (a candidate to read, not a contradiction). CaseMethodsRowsTests.claimCheckIsReproducible. Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4484,18 +4486,21 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseClaimCheck.swift",
       "Kalsmritikosh/UI/CaseClaimCheckSheet.swift"
     ],
-    "commit_sha": "uncommitted on bb0efa7e",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
-      "CaseClaimCheckTests"
+      "CaseClaimCheckTests",
+      "CaseMethodsRowsTests.claimCheckIsReproducible",
+      "SmartMapS6Tests.newKindsGoStale",
+      "CaseInvestigationJourneyTests.journey"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Dates are not turned into clauses; the receipt keeps the queries and the item, while the search run itself is kept only when the person saves it; not walked in the running app.",
+    "remaining_limit": "The saved search receipt is not linked to the item it checked (needs a column \u2014 migration); no date clauses; not walked in the running app.",
     "blocker": null,
-    "next_action": "Link the saved search receipt to the item it checked; add date clauses."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "REPORT-01",
@@ -4980,8 +4985,8 @@
       "CM-2026-11-16",
       "\u00a7D.1"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the fixed sentence is gone; the report states an Evidence line (cited / assumed / notes-only counts) and a separate Review line (draft / pending / returned / approved, self-approval labelled, approval does not establish the cause); explicit outcome Inconclusive on the available evidence (complete without a root cause; leading candidate labelled not established); Basis line from the record. Export, copy and print pass every quoted citation to the K5 re-check (authorise); approval resolves them too. RootCauseHonestReportTests 6/6 + RootCauseAnalysisTests, RCADualRootCauseTests, ReportDisclaimerTests, PersonaDeliverables2Tests, JobOutcomeMatrixTests 25/25 ran on this Mac.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the fixed sentence is gone; the report states an Evidence line (cited / assumed / notes-only counts) and a separate Review line (draft / pending / returned / approved, self-approval labelled, approval does not establish the cause); explicit outcome Inconclusive on the available evidence (complete without a root cause; leading candidate labelled not established); Basis line from the record. Export, copy and print pass every quoted citation to the K5 re-check (authorise); approval resolves them too. RootCauseHonestReportTests 6/6 + RootCauseAnalysisTests, RCADualRootCauseTests, ReportDisclaimerTests, PersonaDeliverables2Tests, JobOutcomeMatrixTests 25/25 ran on this Mac. Case-methods rows 2026-12-09 (d3363252): no fixed confirmation sentence; Evidence and Review lines apart; an inconclusive outcome exports honestly (RootCauseHonestReportTests.notesOnlyDraftIsHonest, approvedAndCitedNamesBasis, inconclusiveExportsHonestly, selfApprovalLabelled, onlyQuotedCitationsCount, olderRecordsDecode); preview, copy, Markdown and print share RCAReportRenderer.markdown (Reasoning Studio). Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4995,7 +5000,7 @@
       "Kalsmritikosh/UI/StudioStorage.swift",
       "Kalsmritikosh/UI/RCASupportEditor.swift"
     ],
-    "commit_sha": "uncommitted on 873ed3b7",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
       "RootCauseHonestReportTests"
@@ -5004,9 +5009,9 @@
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Not walked in the running app. The re-check through StudioStorage.package(authorise:) is the shared path other studios use; it is not exercised by an RCA-specific storage test. Case-package output does not read studio records (unchanged).",
+    "remaining_limit": "The case's own report package does not include root-cause studio records yet; not walked in the running app.",
     "blocker": null,
-    "next_action": "UI walk: a draft with a starred cause exports without any confirmation claim; an inconclusive conclusion exports."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "REASON-01",
@@ -5659,7 +5664,7 @@
       "\u00a7B, \u00a7C method assessment, \u00a7D.4"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 step 1: the deterministic offline engine CaseMethodReview (Investigate/CaseFile/CaseMethodReview.swift) gives every registered method version exactly one outcome \u2014 useful now / already covered / needs an input / useful later / not applicable \u2014 with a plain reason and the question it contributes (plan \u00a7B), or not assessed when this build has no guidance; a completed run at the same version is reused (already covered), an unfinished run is continued, superseded/cancelled/other-version runs are ignored; it never creates or completes a MethodRun. CaseMethodReviewTests 4/4 ran (all 16 accounted for with no contradiction; deterministic). 2026-11-16 step 2: the review is fed from the case (AppState.caseMethodReview \u2192 CaseMethodReviewInput.from: custody, snapshot people and dated chronology, coverage, contradictions awaiting review, money movements and undecided pairs, open hypotheses, open requests with outstanding items and due dates, the case-linked method runs via MethodRunRepository.runs(caseID:)); a part that cannot be read is named as a problem, never counted as zero. Reachable from the map header and the inspector (MAP-13); Start this method creates a draft run through InvestigationMethodService.startMethod (never completes one). CaseMethodReviewTests 5/5 (incl. a real case fixture with a linked run); method/help/map suites 96/97 then HelpRegistryTests 13/13 after manual regeneration.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 step 1: the deterministic offline engine CaseMethodReview (Investigate/CaseFile/CaseMethodReview.swift) gives every registered method version exactly one outcome \u2014 useful now / already covered / needs an input / useful later / not applicable \u2014 with a plain reason and the question it contributes (plan \u00a7B), or not assessed when this build has no guidance; a completed run at the same version is reused (already covered), an unfinished run is continued, superseded/cancelled/other-version runs are ignored; it never creates or completes a MethodRun. CaseMethodReviewTests 4/4 ran (all 16 accounted for with no contradiction; deterministic). 2026-11-16 step 2: the review is fed from the case (AppState.caseMethodReview \u2192 CaseMethodReviewInput.from: custody, snapshot people and dated chronology, coverage, contradictions awaiting review, money movements and undecided pairs, open hypotheses, open requests with outstanding items and due dates, the case-linked method runs via MethodRunRepository.runs(caseID:)); a part that cannot be read is named as a problem, never counted as zero. Reachable from the map header and the inspector (MAP-13); Start this method creates a draft run through InvestigationMethodService.startMethod (never completes one). CaseMethodReviewTests 5/5 (incl. a real case fixture with a linked run); method/help/map suites 96/97 then HelpRegistryTests 13/13 after manual regeneration. Case-methods rows 2026-12-09: reviewed, not moved \u2014 the sixteen-method review is tested (CaseMethodReviewTests.allSixteenWithoutAContradiction), but the root-cause state it reads (rootCauseStated / rootCauseReviewed) is never filled from the Reasoning Studio records, so a case's finished root-cause work is not seen; storing the review with its case revision needs a migration; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -5738,7 +5743,7 @@
       "\u00a7A row 8, \u00a7D.4"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the inspector of a question shows how many evidential origins its supporting material rests on (supportOrigins: shared wording and copies are one origin until reviewed \u2014 independence not assessed), lists each unreviewed pair with Independent / One origin and a reason (reviewDependence, append-only); an explanation shows its recorded status and what is cited for and against it (alternatives), kept beside the others and never ranked. The services keep their tests (SmartMapS5ReasonTests 9/9); help entries; HelpRegistryTests 13/13 after manual regeneration.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the inspector of a question shows how many evidential origins its supporting material rests on (supportOrigins: shared wording and copies are one origin until reviewed \u2014 independence not assessed), lists each unreviewed pair with Independent / One origin and a reason (reviewDependence, append-only); an explanation shows its recorded status and what is cited for and against it (alternatives), kept beside the others and never ranked. The services keep their tests (SmartMapS5ReasonTests 9/9); help entries; HelpRegistryTests 13/13 after manual regeneration. Case-methods rows 2026-12-09: reviewed, not moved \u2014 the origins block is tested (SmartMapS5ReasonTests.dependence), but the requirement's wiring of the origin count into the contradiction and AI-conflict paths (CaseContradictionsSection) is not built; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -6447,8 +6452,8 @@
       "TODO \u00a713 line 264",
       "CM-2026-11-16 (cross-ref)"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Smart-map S6 2026-11-09: service-level tests ran for real on this Mac (SmartMapS6 15/15; 191 suites referencing a changed type or the schema version run in two batches: 615+629 passed, 4 per-test 5-minute time-outs (DiagnosticEndToEndTests, NavigationMergeTests) killed the host and left 183 not run; those suites were re-run 143/143 and 456/456, and the two timed-out suites alone 19/19); no \"hung before\" in any console log. Not observed in the UI (no GUI run in this slice). 2026-11-15 reachability audit (owner: all tracker features active): the service works but no screen calls it yet \u2014 no UI entry point; not reachable by a person until one is built (status unchanged: it records the automated level only). Case-methods review 2026-11-16 (code read at e4516f23, nothing run): the late-contribution queue has no UI. See CHANGE-11. 2026-11-17 (QA-16): UI entry point added \u2014 Case tools \u25b8 Closing and reopening: \u201cRecord late material\u201d, \u201cAdmit material\u201d / \u201cDecline material\u201d / \u201cAsk to reopen\u201d. Pinned by CaseEntryPointsTests (every service call has a screen); not walked in the running app (needs an unlocked Mac), so the status stays at its automated level. 2026-11-17: Defect fixed: a trusted-source intake policy still added newly arrived documents to a case closed in its case file (closing sets case_profiles.stage; the intake checked only the case record's status). Now a closed case receives nothing: each arrival waits once as a late contribution (kind document, its source version) and the policy includes it after reopening. Automation work refused because the case is closed is also kept once as a late contribution (\"outbox:<id>\") and its refusal says where it waits. 2026-11-18: drawn off-screen with real records (CaseScreensRenderTests; docs/evidence/case-screens-2026-11-18/) \u2014 renders, not an interactive walk.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Smart-map S6 2026-11-09: service-level tests ran for real on this Mac (SmartMapS6 15/15; 191 suites referencing a changed type or the schema version run in two batches: 615+629 passed, 4 per-test 5-minute time-outs (DiagnosticEndToEndTests, NavigationMergeTests) killed the host and left 183 not run; those suites were re-run 143/143 and 456/456, and the two timed-out suites alone 19/19); no \"hung before\" in any console log. Not observed in the UI (no GUI run in this slice). 2026-11-15 reachability audit (owner: all tracker features active): the service works but no screen calls it yet \u2014 no UI entry point; not reachable by a person until one is built (status unchanged: it records the automated level only). Case-methods review 2026-11-16 (code read at e4516f23, nothing run): the late-contribution queue has no UI. See CHANGE-11. 2026-11-17 (QA-16): UI entry point added \u2014 Case tools \u25b8 Closing and reopening: \u201cRecord late material\u201d, \u201cAdmit material\u201d / \u201cDecline material\u201d / \u201cAsk to reopen\u201d. Pinned by CaseEntryPointsTests (every service call has a screen); not walked in the running app (needs an unlocked Mac), so the status stays at its automated level. 2026-11-17: Defect fixed: a trusted-source intake policy still added newly arrived documents to a case closed in its case file (closing sets case_profiles.stage; the intake checked only the case record's status). Now a closed case receives nothing: each arrival waits once as a late contribution (kind document, its source version) and the policy includes it after reopening. Automation work refused because the case is closed is also kept once as a late contribution (\"outbox:<id>\") and its refusal says where it waits. 2026-11-18: drawn off-screen with real records (CaseScreensRenderTests; docs/evidence/case-screens-2026-11-18/) \u2014 renders, not an interactive walk. Case-methods rows 2026-12-09 (d3363252): the last background writer that bypassed the queue is closed: a job run that finishes for a closed case (PersonaJobService.persist \u2192 JobResultRepository.saveOrQueue) no longer supersedes the case's current result \u2014 it waits as a late contribution (kind result) under Case tools \u25b8 Closing and reopening, and the run's summary says so; reopened, the next run is saved. CaseMethodsRowsTests.closedCaseJobRunIsQueued (open saved; closed queued with the current result unchanged; reopened saved; the job service writes through it). Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -6467,7 +6472,7 @@
       "Kalsmritikosh/Personas/Investigator/InvestigationWorkspaceIntake.swift",
       "Kalsmritikosh/Investigate/CaseFile/CaseAutomation.swift"
     ],
-    "commit_sha": "uncommitted working tree on a7fd4568",
+    "commit_sha": "d3363252",
     "migration": "v182",
     "automated_evidence": [
       "SmartMapS6ChangeTests.closedCaseQueuesLateContributions",
@@ -6476,15 +6481,16 @@
       "CaseEntryPointsTests",
       "IntakeContractTests",
       "SmartMapS15Tests",
-      "CaseScreensRenderTests"
+      "CaseScreensRenderTests",
+      "CaseMethodsRowsTests.closedCaseJobRunIsQueued"
     ],
     "ui_evidence": null,
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "case_late_contributions (v182): queueLateContribution (closed cases only), contributeOrQueue for background work (applies, or queues on caseClosed \u2014 nothing changes the closed case, nothing is dropped), decideLateContribution: admit only after a recorded reopen, decline with a reason (kept), or ask to reopen (the case stays closed). Decided entries are final (database guard); queued items appear in What changed; a late generated result is queued too. Limit: existing background producers (imports, job results) do not yet route through contributeOrQueue; no queue UI.",
+    "remaining_limit": "Not walked in the running app.",
     "blocker": null,
-    "next_action": "Route import/job-result writers through contributeOrQueue; add the queue to the closed-case screen."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "CHANGE-08",
@@ -8666,7 +8672,7 @@
       "\u00a7C evidence check, \u00a7D.4"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: CaseCheckShortlist.merge \u2014 one check per observation and target (normalised, function words ignored): proposals asking for the same thing from the same target become one check that keeps every explanation and every merged proposal id; different targets never merge. CaseCheckShortlistTests (three methods \u2192 one certificate request; two similar payments to different people stay two).",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: CaseCheckShortlist.merge \u2014 one check per observation and target (normalised, function words ignored): proposals asking for the same thing from the same target become one check that keeps every explanation and every merged proposal id; different targets never merge. CaseCheckShortlistTests (three methods \u2192 one certificate request; two similar payments to different people stay two). Case-methods rows 2026-12-09: reviewed, not moved \u2014 the Accept clause's two scenarios are tested (CaseCheckShortlistTests), but the requirement's reversible merge DECISION and one request serving several explanations are computed only \u2014 storing them needs a migration (a merge-decision table and a request\u2194explanations link); stays built only until then.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -8703,8 +8709,8 @@
       "CM-2026-11-16",
       "\u00a7A row 4, \u00a7B, \u00a7D.4"
     ],
-    "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: Checks to do next in the method review sheet, apart from the case's ordinary next steps: open requests, contradictions awaiting a decision and methods useful now, ranked by explainable rules \u2014 a deadline with a recorded source first, then the open explanations a check bears on, then known effort; unknown deadline/effort said so; stable ties; best three plus Show all; Move to the top\u2026 with a reason (written to the case log). Each check says why it sits where it does and that the order is for work, not a measure of what is true. CaseCheckShortlistTests 4/4; method/help/map suites 41/41.",
+    "status": "AUTOMATED_VERIFIED",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: Checks to do next in the method review sheet, apart from the case's ordinary next steps: open requests, contradictions awaiting a decision and methods useful now, ranked by explainable rules \u2014 a deadline with a recorded source first, then the open explanations a check bears on, then known effort; unknown deadline/effort said so; stable ties; best three plus Show all; Move to the top\u2026 with a reason (written to the case log). Each check says why it sits where it does and that the order is for work, not a measure of what is true. CaseCheckShortlistTests 4/4; method/help/map suites 41/41. Case-methods rows 2026-12-09 (d3363252): the ranking rules (sourced deadline first, then the explanations a check bears on, then known effort; ties stable; unknown said so) and Move to the top with a reason are checked by CaseCheckShortlistTests.deadlineFirst and discriminationEffortTiesOverride; UI entry point: \u201cWhat haven't we considered?\u201d \u25b8 Checks to do next (CaseMethodReviewSheet). Moved to the automated level after the suites ran on this Mac (see the commit message for the counts); not walked in the running app.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -8719,7 +8725,7 @@
       "Kalsmritikosh/Investigate/CaseFile/CaseCheckShortlist.swift",
       "Kalsmritikosh/UI/CaseMethodReviewSheet.swift"
     ],
-    "commit_sha": "uncommitted on 517a6ccf",
+    "commit_sha": "d3363252",
     "migration": null,
     "automated_evidence": [
       "CaseCheckShortlistTests"
@@ -8728,9 +8734,9 @@
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
-    "remaining_limit": "Overrides apply for the open sheet and are logged, not restored next time; deadlines come only from requests (no preservation-deadline record type yet); effort is never recorded by the app yet (always unknown); not walked in the running app.",
+    "remaining_limit": "An override is written to the case log but not read back when the sheet opens again; a preservation deadline with its source on a request item needs a column (migration); effort is never recorded, so it shows as unknown; not walked in the running app.",
     "blocker": null,
-    "next_action": "Persist overrides with the case; a preservation deadline with its source on a request item."
+    "next_action": "Walk it in the running app (UI evidence)."
   },
   {
     "id": "AUTO-01",
@@ -12831,7 +12837,7 @@
       "TODO \u00a725 line 457"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Smart-map S17 2026-11-13: real runs on this Mac (Debug test host, HEAD 8ba832e1 + the S17 working tree, schema v190) \u2014 SmartMapS17Tests 9/9 ungated (2 CASE_MAP_PERF-gated); fullS17Normal twice (before and after the main-thread fix), CaseMapPerfHarnessTests fullMeasurementNormal + fullMeasurementStress (load 1-min 3.3\u20136.7 on 10 cores); every suite referencing a changed type (176 suites, 1,327 tests): 1,315 passed, 4 skipped (CASE_MAP_PERF-gated), 8 failed only because the owner's real archive is not on this Mac (RealArchivePipelineTests/FactCorrectness/MboxAccounting); 2 failures caused by the fix (URL resource-value cache) fixed and re-run 30/30; no 'hung before' in any console log. Not observed in the UI.",
+    "status_note": "Smart-map S17 2026-11-13: real runs on this Mac (Debug test host, HEAD 8ba832e1 + the S17 working tree, schema v190) \u2014 SmartMapS17Tests 9/9 ungated (2 CASE_MAP_PERF-gated); fullS17Normal twice (before and after the main-thread fix), CaseMapPerfHarnessTests fullMeasurementNormal + fullMeasurementStress (load 1-min 3.3\u20136.7 on 10 cores); every suite referencing a changed type (176 suites, 1,327 tests): 1,315 passed, 4 skipped (CASE_MAP_PERF-gated), 8 failed only because the owner's real archive is not on this Mac (RealArchivePipelineTests/FactCorrectness/MboxAccounting); 2 failures caused by the fix (URL resource-value cache) fixed and re-run 30/30; no 'hung before' in any console log. Not observed in the UI. Case-methods rows 2026-12-09: reviewed, not moved \u2014 one 1.6 s main-thread hold during import is still unexplained; tracing it needs signposts or Instruments in the running app during a real import; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -13165,7 +13171,7 @@
       "\u00a7D.7 reachability and performance"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the loader times each stage (CaseMapLoad.stageTimings) and the stress harness prints a cold-load-by-stage table. Stress fixture (5,000 documents, 54,803 records, 61,999 links), Debug build, Mac16,12 Apple M4: cold 9,752 ms = projection build 6,529 ms (67%) + first layout placed and stored 2,133 ms (22%) + every ledger read together under 0.8 s (custody and case file 519, documents 106, the rest under 50 each). The time is the in-memory projection and the first layout, not the database. Overview switch p50 72 ms, local filter p50 379 ms, selection 0.3 ms, culling 19 ms.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-17: the loader times each stage (CaseMapLoad.stageTimings) and the stress harness prints a cold-load-by-stage table. Stress fixture (5,000 documents, 54,803 records, 61,999 links), Debug build, Mac16,12 Apple M4: cold 9,752 ms = projection build 6,529 ms (67%) + first layout placed and stored 2,133 ms (22%) + every ledger read together under 0.8 s (custody and case file 519, documents 106, the rest under 50 each). The time is the in-memory projection and the first layout, not the database. Overview switch p50 72 ms, local filter p50 379 ms, selection 0.3 ms, culling 19 ms. Case-methods rows 2026-12-09: reviewed, not moved \u2014 the Accept clause asks for a trace on named hardware: a Release Instruments trace of the projection stage plus cancellation and input-to-screen timings in the running app; only the Debug harness exists; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -14526,7 +14532,7 @@
       "TODO \u00a728 line 512"
     ],
     "status": "IMPLEMENTED",
-    "status_note": "Unified-path program: simulation not run in test phase T3 (window-journeys.sh needs Accessibility); stays IMPLEMENTED",
+    "status_note": "Unified-path program: simulation not run in test phase T3 (window-journeys.sh needs Accessibility); stays IMPLEMENTED Case-methods rows 2026-12-09: reviewed, not moved \u2014 the Accept clause requires evidence from interaction (VoiceOver, keyboard, small window) in the running app; the tests are model-level; stays built only.",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",

@@ -187,7 +187,10 @@ struct LovableProgramTests {
         let listed = MoreToolsView.listed(all, showAll: false)
         #expect(!listed.contains(.story) && !listed.contains(.sopBoard) && !listed.contains(.gnStudio))
         #expect(listed.contains(.timeline) && listed.contains(.fundFlow) && listed.contains(.hrStudio) && listed.contains(.siuStudio))
-        #expect(MoreToolsView.listed(all, showAll: true) == all, "nothing removed")
+        // Track B merges (2026-12-09): a merged screen is listed once, as its host; nothing is removed — every screen is
+        // listed itself or reached as a part of the listed screen it was merged into.
+        let everything = Set(MoreToolsView.listed(all, showAll: true))
+        for d in all { #expect(MoreToolsView.reachable(d, in: everything), "\(d.rawValue) reachable from Show all tools") }
         let palette = Set(PaletteCatalog.entries().map(\.id))
         for d in MoreToolsView.specialist { #expect(palette.contains("go.\(d.rawValue)"), "\(d.rawValue) still in the palette") }
     }
