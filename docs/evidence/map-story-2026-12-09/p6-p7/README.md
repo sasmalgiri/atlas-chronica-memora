@@ -12,29 +12,34 @@ They are **off-screen renders** of the real `CaseMapCanvas`, made by `CaseMapSto
 service in the view the case opens on (the Story). Each picture is 860 × 700 px on white. They are not on-screen
 screenshots.
 
-**Caveat:** these come from the first full test run (2026-12-10, about 02:05). After that run, three layout changes were made
-and have not yet been run again, because free disk stayed at about 6 GB and the build lock refuses to start below 8 GB:
+**Regenerated 2026-12-10, about 03:20**, on merge commit af928df0, after the last layout changes. Source:
+`xcodebuild test-without-building … -only-testing:KalsmritikoshTests/CaseMapStoryRenderTests -resultBundlePath …`, then
+`xcresulttool export attachments`. All 5 tests passed. Each `.txt` beside a picture holds that run's counts.
 
-- In the Story layout, documents and work share the right-hand column.
-- The gap between money columns grows from 170 to 240, and story cards from 64 to 76 high, so the title fits on two lines.
-- On the Timeline, the "No date to place" tray moves under the timeline.
-- The fitted view leaves room for the map's buttons (above) and the Replay bar (below).
+The layout changes are now visible in the pictures:
 
-The investigator and lawyer pictures therefore still show one-line titles, the question card partly under the top notes,
-and only some amounts written on the money lines. The genealogist's Timeline is too wide to read. The changes target exactly
-these problems.
+- Documents and work share the right-hand column.
+- Story cards are two lines high.
+- The question card sits clear of the notes at the top.
+- All three money amounts are written on their lines. The lawyer's layout has no money lane, so its count is 0 of 3.
+- "No date to place" sits under the Timeline.
+- The Replay bar has room below the map.
+
+**Still weak (recorded, not fixed):** in the genealogist's Timeline, the seven items not tied to a person share one lane.
+Their money lines cross that lane to the account in the "No date to place" tray, so the lower half reads busy. The family
+tree is P8; this lane's arrangement is noted for it.
 
 | File | What it shows |
 |---|---|
 | `map-story-p6-investigator.png` | The investigator's **Story**. The question is on top with A1 beneath it. Below sit the lanes "People and organisations", "Money — who paid, the payment, who received it (left to right)", "Documents and evidence" and "Work". Then "Events, in date order", above the **Timeline** spine with dated marks, a "≈ 9 months" break and the date ticks. Money reads left to right: receipt → account → payments. The approval sits above the payment it approves, and one amount is written on two short lines ("INR 10,000.00 / 12 Mar 2026"). |
 | `map-story-p6-lawyer.png` | The lawyer's **Issues and proof**: the question, then A1 with dashed slots ("Nothing recorded in support yet" / "Nothing recorded against it yet"; this matter has no evidence rows yet), then "Not tied to an issue yet", then the timeline. |
 | `map-story-p6-forensicAccountant.png` | The forensic accountant's **Money trail**: receipt → INR 2,000 → account → INR 10,000 payments, with the approval above the second payment and the amounts on the lines. "Also in this case" is on the right, and the timeline is below. |
-| `map-story-p6-genealogist.png` | The genealogist's **Timeline** (one lane per person; the family tree is P8). This run's layout is too wide, so the cards are drawn at outline zoom with no words. The tray change above fixes that, but has not been rendered yet. |
+| `map-story-p6-genealogist.png` | The genealogist's **Timeline** (one lane per person; the family tree is P8). Lanes are Asha Rao, Vikram Rao (with the approval event on his lane), Dalvoria Traders (found in documents, faded) and "Not tied to a person". The timeline spine has the "≈ 9 months" break, and "No date to place" is underneath. The cards are readable; the lower half is busy (see above). |
 | `map-story-p7-replay-midpoint.png` | **Replay the story**, step 4 of 7 (19 Mar 2026), with Reduce Motion on, so it is a step-through. Only the stage (question, issues, people, the account) and items dated on or before 19 Mar are drawn. The step's receipt is lit, and the blue playhead stands on its date. The bar shows Previous, Next, the scrubber and the caption "Step 4 of 7 — 19 Mar 2026 — Money: INR 2,000.00 — Receipt (money in)". The view did not move. |
 
-Counts from that run (the test's attachments):
+Counts from this run (the test's attachments, the `.txt` files):
 
-- investigator: layout Story; 18 items. Lanes: People and organisations (3), Money (5), Documents and evidence (4), Work (1), Events, in date order (3). 8 timeline marks.
-- forensicAccountant: layout Money trail; 18 items. Lanes: Money trail (5), Also in this case (12).
+- investigator: layout Story; 18 items. Lanes: People and organisations (3), Money (5), Documents and evidence (4), Work (1), Events, in date order (3). Money amounts with room: 3 of 3. 8 timeline marks.
+- forensicAccountant: layout Money trail; 18 items. Lanes: Money trail (5), Also in this case (12). Money amounts with room: 3 of 3.
 - lawyer: layout Issues and proof; 18 items. Lanes: Supports (left) and challenges (right) (1), Not tied to an issue yet (16).
 - genealogist: layout Timeline; 18 items. Lanes: Asha Rao (1), Vikram Rao (2), Dalvoria Traders (1), Not tied to a person (7), No date to place (6).
