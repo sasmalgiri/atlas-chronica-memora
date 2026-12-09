@@ -369,6 +369,7 @@ struct CaseMapWorkspaceView: View {
                     .help("Only items not reviewed yet, deferred, reopened or pending.")
             }
             if !map.frameStack.isEmpty { frameBar }
+            else if map.isStoryView { storyLayoutRow }
             else { Text(map.baseKind.emphasis).font(.caption2).foregroundStyle(.secondary) }
             let held = map.collapsedMatches
             if !held.isEmpty {
@@ -381,6 +382,22 @@ struct CaseMapWorkspaceView: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
+    }
+
+    /// Map story P6 — the Story's layout, in the professions' own words (each profession opens on its own; the choice is kept
+    /// for this case). Choosing one never moves the view by itself.
+    private var storyLayoutRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Picker("Layout", selection: Binding(get: { map.storyKind }, set: { k in Task { await map.setStoryKind(k, service: service) } })) {
+                ForEach(CaseMapStoryLayout.Kind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
+            }
+            .pickerStyle(.menu).fixedSize()
+            .accessibilityLabel("Story layout")
+            .accessibilityValue(map.storyKind.title)
+            .accessibilityIdentifier("case.map.storyLayout")
+            .help("How the Story is laid out: Story, Money trail, Issues and proof, Claims and sources, Timeline, or Why it happened. Your own moves in each layout are kept apart from the other views.")
+            Text(map.storyKind.explanation).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Smart-map M1 — the frame breadcrumb: the case map, then each frame opened; any level returns exactly to how it was.

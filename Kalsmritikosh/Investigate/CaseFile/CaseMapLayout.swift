@@ -202,11 +202,12 @@ public nonisolated enum CaseMapLayout {
         return arrange(movable, in: p, around: centre, fixed: fixed)
     }
 
-    public static func bounds(of points: [CaseMapPoint]) -> CaseMapRect? {
+    /// Map story P6: `size` — the cards' size (the Story's are wider).
+    public static func bounds(of points: [CaseMapPoint], size: CaseMapCardSize = .standard) -> CaseMapRect? {
         guard let first = points.first else { return nil }
         var r = CaseMapRect(minX: first.x, minY: first.y, maxX: first.x, maxY: first.y)
         for p in points.dropFirst() { r.minX = min(r.minX, p.x); r.minY = min(r.minY, p.y); r.maxX = max(r.maxX, p.x); r.maxY = max(r.maxY, p.y) }
-        return CaseMapRect(minX: r.minX - nodeWidth / 2, minY: r.minY - nodeHeight / 2, maxX: r.maxX + nodeWidth / 2, maxY: r.maxY + nodeHeight / 2)
+        return CaseMapRect(minX: r.minX - size.width / 2, minY: r.minY - size.height / 2, maxX: r.maxX + size.width / 2, maxY: r.maxY + size.height / 2)
     }
 
     /// Where a collapsed group's card is drawn: the first spot, nearest the group's centre, whose card would not
@@ -257,8 +258,8 @@ public nonisolated enum CaseMapLayout {
     /// Bounded rendering: the items inside the visible world rectangle, at most `cap` of them (identity
     /// order), and how many visible items the cap held back. The caller says so on screen.
     public static func cull(_ ids: [CaseMapNodeID], positions: [CaseMapNodeID: CaseMapPlacement], in rect: CaseMapRect,
-                            cap: Int) -> (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int) {
-        let margin = rect.insetBy(nodeWidth)
+                            cap: Int, size: CaseMapCardSize = .standard) -> (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int) {
+        let margin = rect.insetBy(size.width)
         var inside: [CaseMapNodeID] = []
         var off = 0
         for id in ids {
@@ -316,10 +317,11 @@ public nonisolated enum CaseMapLayout {
     }
 
     /// The item under a world point (topmost = last in draw order), if any.
-    public static func hit(_ point: CaseMapPoint, ids: [CaseMapNodeID], positions: [CaseMapNodeID: CaseMapPlacement]) -> CaseMapNodeID? {
+    public static func hit(_ point: CaseMapPoint, ids: [CaseMapNodeID], positions: [CaseMapNodeID: CaseMapPlacement],
+                           size: CaseMapCardSize = .standard) -> CaseMapNodeID? {
         ids.reversed().first { id in
             guard let c = positions[id]?.point else { return false }
-            return abs(point.x - c.x) <= nodeWidth / 2 && abs(point.y - c.y) <= nodeHeight / 2
+            return abs(point.x - c.x) <= size.width / 2 && abs(point.y - c.y) <= size.height / 2
         }
     }
 }

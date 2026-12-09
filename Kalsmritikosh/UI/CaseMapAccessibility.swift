@@ -99,6 +99,8 @@ nonisolated enum CaseMapKeyboard {
         "⌘⎋: Return to current from a recorded state.",
         "⌃⌘U: What haven't we considered? — the method review for the whole case.",
         "On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.",
+        "The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.",
+        "⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.",
         "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.",
         "Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does."
     ]

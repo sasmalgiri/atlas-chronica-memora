@@ -493,6 +493,13 @@ public actor CaseMapService {
     /// (a recorded state is shown read-only) nothing is written.
     /// Deep dive batch 5 — when the frame's stored positions cannot be read, its items are placed for now and NOTHING is
     /// saved (every item looked new, so the saved positions and pins were written over); `problem` says so.
+    /// Map story P6 — the person's own moves and pins in one story layout (frame key "story:<layout>"). Nothing is placed or
+    /// written here: the story layout is computed from the records each time, and only the person's own changes are stored.
+    public func storyLayout(caseID: UUID, frameKey: String) async throws -> [CaseMapNodeID: CaseMapPlacement] {
+        try await CaseAccessPolicy.requireRead(sources.map.database, caseID: caseID)
+        return try await sources.readLayout(caseID, frame: frameKey)
+    }
+
     public func openFrame(caseID: UUID, anchor: CaseMapNodeID, in projection: CaseMapProjection,
                           store: Bool = true) async -> (frame: CaseMapFrame, placements: [CaseMapNodeID: CaseMapPlacement], problem: String?)? {
         guard projection.caseID == caseID, let frame = CaseMapFrames.frame(of: anchor, in: projection) else { return nil }

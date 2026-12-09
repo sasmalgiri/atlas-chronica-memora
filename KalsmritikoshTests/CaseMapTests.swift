@@ -335,6 +335,7 @@ struct CaseMapWorkspaceTests {
     func selectionAcrossMapAndList() async throws {
         let rig = try await CaseMapRig.make()
         let model = CaseMapWorkspaceModel(caseID: rig.f.caseID, workspace: CaseWorkspaceHolder(caseID: rig.f.caseID, defaults: mapDefaults()))
+        model.startOnOverview()   // map story P6: a case opens on its Story; this test walks from the Overview
         await model.refresh(CaseMapService(sources: caseMapSources(rig.f)))
         let c = rig.node(.contradiction, rig.contradictionID)
         model.select(.node(c))
@@ -352,8 +353,10 @@ struct CaseMapWorkspaceTests {
         model.goBack()
         #expect(model.view == .builtIn(.overview) && model.selection == nil && !model.canGoBack)
         model.step(-1)
-        #expect(model.view == .builtIn(.overview))
-        for _ in 0..<10 { model.step(1) }
+        #expect(model.view == .builtIn(.story), "the Story leads the strip")
+        model.step(-1)
+        #expect(model.view == .builtIn(.story), "Previous stops at the first view")
+        for _ in 0..<12 { model.step(1) }
         #expect(model.view == .builtIn(.changes))
         #expect(model.breadcrumb.first == "Changes")
     }
@@ -364,6 +367,7 @@ struct CaseMapWorkspaceTests {
         let defaults = mapDefaults()
         let service = CaseMapService(sources: caseMapSources(rig.f))
         var model = CaseMapWorkspaceModel(caseID: rig.f.caseID, workspace: CaseWorkspaceHolder(caseID: rig.f.caseID, defaults: defaults))
+        model.startOnOverview()   // the hand layout (map story P6: a case opens on its Story)
         await model.refresh(service)
         let c = rig.node(.contradiction, rig.contradictionID)
         await model.move(c, to: CaseMapPoint(x: 1234, y: -567), repository: service.repository)
@@ -396,6 +400,7 @@ struct CaseMapWorkspaceTests {
         let f = rig.f
         let service = CaseMapService(sources: caseMapSources(f))
         let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: mapDefaults()))
+        model.startOnOverview()   // the hand layout (map story P6: a case opens on its Story)
         await model.refresh(service)
         let first = model.placements
         let c = rig.node(.contradiction, rig.contradictionID)

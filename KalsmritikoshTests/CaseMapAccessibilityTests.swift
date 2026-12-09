@@ -70,6 +70,7 @@ struct CaseMapAccessibilityTests {
         let service = CaseMapService(sources: caseMapSources(f))
         let history = CaseHistoryService(database: f.db, map: service)
         let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: a11yDefaults()))
+        model.startOnOverview()   // the hand layout and the strip from the Overview (map story P6: a case opens on its Story)
         await model.refresh(service)
         model.listMode = true
         let c = rig.node(.contradiction, rig.contradictionID)
@@ -104,6 +105,7 @@ struct CaseMapAccessibilityTests {
                                                                  to: rig.node(.allegation, allegation), rationale: "She reported it", actor: "Ada")
         let service = CaseMapService(sources: caseMapSources(f))
         let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: a11yDefaults()))
+        model.startOnOverview()   // the hand layout and the strip from the Overview (map story P6: a case opens on its Story)
         await model.refresh(service)
         _ = await model.saveCurrentView(named: "Payments", repository: service.repository, actor: "Ada")
         model.go(to: .builtIn(.overview))
@@ -219,6 +221,7 @@ struct CaseMapAccessibilityTests {
         let f = rig.f
         let service = CaseMapService(sources: caseMapSources(f))
         let model = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: a11yDefaults()))
+        model.startOnOverview()   // the hand layout and the strip from the Overview (map story P6: a case opens on its Story)
         await model.refresh(service)
         let c = rig.node(.contradiction, rig.contradictionID)
         // A repository for a case that is not in the ledger refuses the write (the same refusal a late write after an erase gets).

@@ -124,6 +124,34 @@ public nonisolated enum CaseMapStyle {
         }
     }
 
+    /// Map story P6 — the short word on a card beside its picture (the kind's full name is in the hover card, the list and
+    /// VoiceOver): "Person", not "Person or organisation", so it is never cut short.
+    public static func shortWord(_ k: CaseMapNodeKind, account: Bool = false) -> String {
+        switch k {
+        case .question: return "Question"
+        case .person: return "Person"
+        case .organisation: return "Organisation"
+        case .event: return "Event"
+        case .evidence: return "Document"
+        case .statement: return "Statement"
+        case .hypothesis: return "Lead"
+        case .contradiction: return "Contradiction"
+        case .action: return "Task"
+        case .finding: return "Finding"
+        case .note: return "Note"
+        case .group: return "Group"
+        case .money: return account ? "Account" : "Money"
+        case .approval: return "Approval"
+        }
+    }
+
+    /// The card's kind word: the profession's own word when it has one that fits ("Issue" for a lawyer), else the short word.
+    public static func cardWord(_ n: CaseMapNode, professionWord: String) -> String {
+        let own = professionWord.replacingOccurrences(of: " or report item", with: "")
+        if own != n.kind.label, !own.isEmpty, own.count <= 14 { return own }
+        return shortWord(n.kind, account: n.id.kind == .moneyAccount)
+    }
+
     // MARK: Lines
 
     /// The style of a line. A contradiction's sides (contradiction → document) are red and dotted with a ✕.

@@ -78,8 +78,12 @@ final class CaseMapWorkspaceModel {
     /// The scope the live case was read under.
     var liveScopeFingerprint: String? { current?.scopeFingerprint }
     var loadState: CaseMapLoadState? { history != nil ? .complete : current?.state }
-    /// Positions to draw: a recorded state's own layout while it is open.
-    var displayPlacements: [CaseMapNodeID: CaseMapPlacement] { history?.placements ?? placements }
+    /// Positions to draw: the story layout in the Story view (map story P6), else a recorded state's own layout while it is
+    /// open, else the hand layout (or the open frame's).
+    var displayPlacements: [CaseMapNodeID: CaseMapPlacement] {
+        if isStoryView, let story { return story.placements }
+        return history?.placements ?? placements
+    }
     /// History is read-only.
     var isHistorical: Bool { history != nil }
 
@@ -120,7 +124,7 @@ final class CaseMapWorkspaceModel {
             let valid = Array(stack.prefix { p.node($0.anchor) != nil })
             if valid.count != stack.count { var m = memory; m.frames = valid.isEmpty ? nil : valid; memory = m }
         }
-        if frameStack.isEmpty { placements = load.placements }
+        if frameStack.isEmpty, placementsMode == "" { placements = load.placements }
         // A selection whose item is gone (erased, out of scope) is dropped, not shown empty — unless a recorded
         // state is open (its selection is of that state's items).
         if !isHistorical, let p = load.projection {
@@ -128,10 +132,11 @@ final class CaseMapWorkspaceModel {
             if let n = m.selectedNode, p.node(n) == nil { m.selectedNode = nil }
             if let l = m.selectedLink, p.link(l) == nil { m.selectedLink = nil }
             if load.viewsProblem == nil, case .saved(let id)? = ViewRef(m.view), !savedViews.contains(where: { $0.id == id }) {
-                m.view = CaseMapViewKind.overview.rawValue
+                m.view = CaseMapViewKind.story.rawValue
             }
             if m != memory { memory = m }
         }
+        syncStory()
         runPendingReveal()
         return true
     }
@@ -140,6 +145,7 @@ final class CaseMapWorkspaceModel {
         let g = beginLoad()
         let load = await service.load(caseID: caseID, generation: g)
         if apply(load), !frameStack.isEmpty { await loadFramePlacements(service) }
+        if isStoryView { await loadStoryStored(service) }
     }
 
     /// The screen went away or switched case: whatever is still loading is dropped when it arrives.
@@ -243,6 +249,7 @@ final class CaseMapWorkspaceModel {
         history = view
         undoStack = []
         notice = nil
+        syncStory()
     }
 
     /// Back to the live case, as it was left.
@@ -255,6 +262,7 @@ final class CaseMapWorkspaceModel {
             if let l = m.selectedLink, p.link(l) == nil { m.selectedLink = nil }
         }
         if m != memory { memory = m }
+        syncStory()
     }
 
     // MARK: - Views
@@ -280,7 +288,8 @@ final class CaseMapWorkspaceModel {
     var strip: [ViewRef] { CaseMapViewKind.allCases.map(ViewRef.builtIn) + savedViews.map { .saved($0.id) } }
 
     var view: ViewRef {
-        get { ViewRef(memory.view) ?? .builtIn(.overview) }
+        // Map story P6 (owner decision 3, 2026-12-09): a case opens on its Story.
+        get { ViewRef(memory.view) ?? .builtIn(.story) }
         set { go(to: newValue) }
     }
 
@@ -302,7 +311,7 @@ final class CaseMapWorkspaceModel {
     var baseKind: CaseMapViewKind {
         switch view {
         case .builtIn(let k): return k
-        case .saved: return savedView?.base ?? .overview
+        case .saved: return savedView?.base ?? .story
         }
     }
 
@@ -320,14 +329,16 @@ final class CaseMapWorkspaceModel {
             if let last = valid.last { m.selectedNode = last; m.selectedLink = nil }
         }
         // Deep dive batch 5 — Undo holds positions of the level that was shown; once the frames change they belong elsewhere.
-        if m.frames != memory.frames { undoStack = [] }
+        // Map story P6: so do positions of the Story's own layout.
+        if m.frames != memory.frames || (ref == .builtIn(.story)) != (view == .builtIn(.story)) { undoStack = []; endReplay() }
         memory = m
+        syncStory()
     }
 
     /// Previous / Next through the strip, stopping at either end.
     func step(_ delta: Int) {
         let list = strip
-        guard let i = list.firstIndex(of: view) else { go(to: .builtIn(.overview)); return }
+        guard let i = list.firstIndex(of: view) else { go(to: .builtIn(.story)); return }
         let j = max(0, min(list.count - 1, i + delta))
         if j != i { go(to: list[j]) }
     }
@@ -441,8 +452,11 @@ final class CaseMapWorkspaceModel {
         f.kinds = f.kinds ?? baseKind.kinds
         f.collapsed = f.collapsed ?? Array(baseKind.collapsedByDefault).sorted()
         f.frames = frameStack.isEmpty ? nil : frameStack.map(\.anchor)
+        // Map story P6 — a saved view keeps what is shown (kinds, filters, groups); the Story is a layout, so a view saved
+        // from it is based on the Overview's items (the saved-view store knows the strip's original views).
+        let base: CaseMapViewKind = baseKind == .story ? .overview : baseKind
         do {
-            let id = try await repository.saveView(caseID: caseID, name: name, base: baseKind, filter: f, actor: actor)
+            let id = try await repository.saveView(caseID: caseID, name: name, base: base, filter: f, actor: actor)
             savedViews = try await repository.views(caseID: caseID)
             search = ""; awaitingOnly = false
             go(to: .saved(id))
@@ -462,7 +476,7 @@ final class CaseMapWorkspaceModel {
         do {
             try await repository.deleteView(caseID: caseID, id: id)
             savedViews.removeAll { $0.id == id }
-            if case .saved(id) = view { var m = memory; m.view = CaseMapViewKind.overview.rawValue; memory = m }
+            if case .saved(id) = view { var m = memory; m.view = CaseMapViewKind.story.rawValue; memory = m; syncStory() }
         } catch {
             KalsmritikoshLog.ui.error("Case map view not removed: \(error.localizedDescription, privacy: .public)")
             self.error = "The view was not removed: \(error.localizedDescription). It is still in the strip; choose Refresh, then remove it again."
@@ -583,6 +597,7 @@ final class CaseMapWorkspaceModel {
         guard !after.isEmpty else { return }
         undoStack.append(before)
         for (id, p) in after { placements[id] = p }
+        noteStory(after)
         await store(after, repository: repository)
         notice = (pinned ? "Pinned" : "Unpinned") + " \(after.count) item(s). Undo puts them back."
     }
@@ -647,6 +662,7 @@ final class CaseMapWorkspaceModel {
         m.selectedLink = last.link
         if let pr = last.presentation { m.presentation = pr; m.listMode = pr == Presentation.list.rawValue }
         memory = m
+        syncStory()
     }
 
     var canGoForward: Bool { !(memory.forward ?? []).isEmpty }
@@ -665,6 +681,7 @@ final class CaseMapWorkspaceModel {
         m.selectedLink = next.link
         if let pr = next.presentation { m.presentation = pr; m.listMode = pr == Presentation.list.rawValue }
         memory = m
+        syncStory()
     }
 
     /// "Overview › Payment authorization › Approval email"; in a frame, "Overview › Report — … › Finding — …".
@@ -713,7 +730,8 @@ final class CaseMapWorkspaceModel {
     /// The open frames, outermost first. No depth limit.
     var frameStack: [CaseMapFrameLevel] { memory.frames ?? [] }
     /// The key the active frame's positions are stored under ("" — the case map itself).
-    var activeFrameKey: String { frameStack.last.map { CaseMapFrames.key($0.anchor) } ?? "" }
+    /// Map story P6: in the Story, its layout's own key ("story:<layout>"), so a move there never moves the hand layout.
+    var activeFrameKey: String { frameStack.last.map { CaseMapFrames.key($0.anchor) } ?? (isStoryView ? storyKind.frameKey : "") }
     /// The frame shown now (nil: the case map). A projection over canonical records — never a copy of one.
     var frame: CaseMapFrame? {
         guard let a = frameStack.last?.anchor, let p = projection else { return nil }
@@ -742,6 +760,8 @@ final class CaseMapWorkspaceModel {
         m.selectedLink = nil
         memory = m
         undoStack = []
+        endReplay()
+        syncStory()
         await loadFramePlacements(service)
     }
 
@@ -761,20 +781,21 @@ final class CaseMapWorkspaceModel {
         m.viewports = vps
         memory = m
         undoStack = []
-        if depth == 0 { placements = rootPlacements } else { await loadFramePlacements(service) }
+        if depth == 0 { syncStory(); if isStoryView { await loadStoryStored(service) } } else { await loadFramePlacements(service) }
     }
 
     /// S3: after the frames changed without a frame command (a saved view opened into its frames), put the right positions up.
     func syncFramePlacements(_ service: CaseMapService?) async {
-        if frameStack.isEmpty { placements = rootPlacements } else { await loadFramePlacements(service) }
+        syncStory()
+        if frameStack.isEmpty { if isStoryView { await loadStoryStored(service) } } else { await loadFramePlacements(service) }
     }
 
     /// Leave every frame for the case map (nothing restored — used by "Return to overview" and reveal).
     func leaveFrames() {
         guard !frameStack.isEmpty else { return }
         var m = memory; m.frames = nil; memory = m
-        placements = rootPlacements
         undoStack = []
+        syncStory()
     }
 
     /// The active frame's positions: stored ones, new members placed around the anchor (and stored, unless a recorded
@@ -921,6 +942,148 @@ final class CaseMapWorkspaceModel {
         memory = m
     }
 
+    // MARK: - Map story P6: the Story view and its layouts
+
+    /// The Story view at the case level (not inside a frame).
+    var isStoryView: Bool { frameStack.isEmpty && baseKind == .story }
+
+    /// The layout the Story uses: the person's choice for this case, else their profession's own (owner decision 3).
+    var storyKind: CaseMapStoryLayout.Kind {
+        memory.storyLayout.flatMap(CaseMapStoryLayout.Kind.init(rawValue:))
+            ?? CaseMapStoryLayout.defaultKind(for: WorkProfile.persona(forCase: caseID, AppDefaults.store))
+    }
+
+    /// The Story's arrangement now (nil outside the Story): positions, lanes, slots and the timeline.
+    private(set) var story: CaseMapStoryLayout.Result?
+    /// The person's own moves and pins per story layout (frame key to positions), read from the encrypted records.
+    private(set) var storyStored: [String: [CaseMapNodeID: CaseMapPlacement]] = [:]
+    /// Which positions `placements` holds: "" the hand layout, "story:<layout>", or "frame".
+    private var placementsMode = ""
+    /// The time zone story days are read in (the reader's; tests fix it).
+    var storyTimeZone: TimeZone = .current
+
+    /// The card size drawn: the Story's wider cards, else the hand layout's.
+    var cardSize: CaseMapCardSize { isStoryView ? .story : .standard }
+
+    /// Choose the Story's layout for this case. The view stays where it is (no automatic pan); the person's hand layout and
+    /// the other layouts' positions are kept.
+    func setStoryKind(_ kind: CaseMapStoryLayout.Kind, service: CaseMapService?) async {
+        guard kind != storyKind || memory.storyLayout == nil else { return }
+        var m = memory
+        m.storyLayout = kind.rawValue
+        memory = m
+        undoStack = []
+        endReplay()
+        syncStory()
+        await loadStoryStored(service)
+    }
+
+    /// Keep `placements` on the positions of the level shown: the hand layout, the Story's layout, or the open frame's.
+    func syncStory() {
+        let mode = !frameStack.isEmpty ? "frame" : (baseKind == .story ? storyKind.frameKey : "")
+        if mode != placementsMode {
+            if placementsMode == "" { rootPlacements = placements }   // the hand layout's moves since the load stay
+            placementsMode = mode
+            if mode == "" { placements = rootPlacements }
+            // Undo holds positions of the level that was shown, and a replay belongs to the Story it was started in.
+            undoStack = []
+            if replay != nil, !mode.hasPrefix("story:") { replay = nil }
+        }
+        if isStoryView { rebuildStory() } else if story != nil { story = nil }
+    }
+
+    /// Lay the Story out again from the records and the person's own story positions (none while a recorded state shows).
+    func rebuildStory() {
+        guard isStoryView, let p = projection else { story = nil; return }
+        let stored = isHistorical ? [:] : (storyStored[storyKind.frameKey] ?? [:])
+        let r = CaseMapStoryLayout.layout(p, kind: storyKind, stored: stored, timeZone: storyTimeZone)
+        story = r
+        if !isHistorical { placements = r.placements }
+        if let old = replay {
+            replay = CaseMapReplay.make(p, ids: result?.shown ?? [], spine: r.spine, reduceMotion: old.reduceMotion, timeZone: storyTimeZone).resumed(from: old)
+        }
+    }
+
+    /// Read the person's own positions for the Story's layout (a failed read is said; the computed layout shows meanwhile).
+    func loadStoryStored(_ service: CaseMapService?) async {
+        guard let service, isStoryView, !isHistorical, !closedOut else { return }
+        let key = storyKind.frameKey
+        do {
+            let stored = try await service.storyLayout(caseID: caseID, frameKey: key)
+            guard isStoryView, storyKind.frameKey == key, !closedOut else { return }
+            if storyStored[key] != stored { storyStored[key] = stored; rebuildStory() }
+        } catch {
+            KalsmritikoshLog.ui.error("Case map story positions not read: \(error.localizedDescription, privacy: .public)")
+            self.error = "Your own positions in this layout could not be read: \(error.localizedDescription). The layout is shown as the app lays it out; nothing was saved over your positions — choose Refresh."
+        }
+    }
+
+    /// A change of positions in the Story is the person's own: kept for this layout, and the rest laid around it.
+    private func noteStory(_ changes: [CaseMapNodeID: CaseMapPlacement]) {
+        guard isStoryView, !isHistorical else { return }
+        let key = storyKind.frameKey
+        var s = storyStored[key] ?? [:]
+        for (id, p) in changes { s[id] = p }
+        storyStored[key] = s
+        rebuildStory()
+    }
+
+    /// Arrange in the Story: the scope (minus pinned items) goes back to the places the layout gives it.
+    private func storyArrange(_ scope: Set<CaseMapNodeID>, in p: CaseMapProjection) -> [CaseMapNodeID: CaseMapPoint] {
+        let movable = scope.filter { placements[$0]?.pinned != true && p.node($0) != nil }
+        guard !movable.isEmpty else { return [:] }
+        var stored = storyStored[storyKind.frameKey] ?? [:]
+        for id in movable { stored[id] = nil }
+        let fresh = CaseMapStoryLayout.layout(p, kind: storyKind, stored: stored, timeZone: storyTimeZone)
+        var out: [CaseMapNodeID: CaseMapPoint] = [:]
+        for id in movable { if let c = fresh.placements[id]?.point, c != placements[id]?.point { out[id] = c } }
+        return out
+    }
+
+    // MARK: - Map story P7: Replay the story, and lines drawing in
+
+    /// "Replay the story" (nil: not replaying). Memory only; it changes no record and never moves the view.
+    var replay: CaseMapReplay?
+
+    /// Start a replay of what this view shows, at the stage (before the first date). Under Reduce Motion it waits for Next.
+    func startReplay(reduceMotion: Bool) {
+        guard let p = projection, let r = result else { return }
+        hideCard()
+        var rp = CaseMapReplay.make(p, ids: r.shown, spine: story?.spine, reduceMotion: reduceMotion, timeZone: storyTimeZone)
+        if !reduceMotion { rp.play() }
+        replay = rp
+    }
+
+    func endReplay() { if replay != nil { replay = nil } }
+
+    /// Lines that have drawn themselves in this session (each draws in once).
+    private(set) var drawnIn: Set<String> = []
+    /// Lines drawing in now, and when they started.
+    private(set) var drawingIn: Set<String> = []
+    private(set) var drawInStarted: Date?
+
+    /// New lines since the person last looked (from the case's change feed) that have not drawn in yet: they start now.
+    func beginDrawIn(_ ids: Set<String>, at now: Date = Date()) {
+        let fresh = ids.subtracting(drawnIn).subtracting(drawingIn)
+        guard !fresh.isEmpty else { return }
+        drawingIn.formUnion(fresh.sorted().prefix(CaseMapMotionPlan.maxDrawIns))
+        drawInStarted = now
+    }
+
+    /// The draw-in is over: those lines are drawn as usual from now on.
+    func finishDrawIn() {
+        drawnIn.formUnion(drawingIn)
+        drawingIn = []
+        drawInStarted = nil
+    }
+
+    /// Lines touching an item new or changed since the person's seen position (the candidates to draw in).
+    var freshLinks: Set<String> {
+        let changed = changedRecords
+        guard !changed.isEmpty, let r = result, let p = projection else { return [] }
+        return Set(r.links.filter { lid in p.link(lid).map { changed.contains($0.from) || changed.contains($0.to) } ?? false })
+    }
+
     // MARK: - Layout (ledger), with Undo
 
     func move(_ id: CaseMapNodeID, to point: CaseMapPoint, repository: CaseMapRepository?) async {
@@ -929,6 +1092,7 @@ final class CaseMapWorkspaceModel {
         undoStack.append([id: p])
         p.point = point
         placements[id] = p
+        noteStory([id: p])
         await store([id: p], repository: repository)
     }
 
@@ -938,6 +1102,7 @@ final class CaseMapWorkspaceModel {
         undoStack.append([id: p])
         p.pinned.toggle()
         placements[id] = p
+        noteStory([id: p])
         await store([id: p], repository: repository)
     }
 
@@ -964,7 +1129,8 @@ final class CaseMapWorkspaceModel {
     func arrange(_ scope: ArrangeScope, repository: CaseMapRepository?) async -> Int {
         if refuseInHistory() { return 0 }
         guard let p = projection else { return 0 }
-        let moved = CaseMapLayout.arrangeScope(arrangeScope(scope), in: p, current: placements)
+        // Map story P6 — in the Story, Arrange puts the scope back in its story places (pinned items stay).
+        let moved = isStoryView ? storyArrange(arrangeScope(scope), in: p) : CaseMapLayout.arrangeScope(arrangeScope(scope), in: p, current: placements)
         guard !moved.isEmpty else { return 0 }
         var before: [CaseMapNodeID: CaseMapPlacement] = [:]
         var after: [CaseMapNodeID: CaseMapPlacement] = [:]
@@ -975,6 +1141,7 @@ final class CaseMapWorkspaceModel {
         }
         undoStack.append(before)
         for (id, p) in after { placements[id] = p }
+        noteStory(after)
         await store(after, repository: repository)
         notice = "Arranged \(after.count) item(s). Pinned items stayed. Undo puts them back."
         return after.count
@@ -986,6 +1153,7 @@ final class CaseMapWorkspaceModel {
         if refuseInHistory() { return }
         guard let last = undoStack.popLast() else { return }
         for (id, p) in last { placements[id] = p }
+        noteStory(last)
         await store(last, repository: repository)
     }
 
@@ -1005,8 +1173,10 @@ final class CaseMapWorkspaceModel {
         undoStack = []
         if let repository {
             do {
-                // In a frame: that frame's positions only; on the case map: every frame's.
-                try await repository.resetLayout(caseID: caseID, frame: frameStack.isEmpty ? nil : activeFrameKey)
+                // In a frame: that frame's positions only; in the Story: that layout's only (the hand layout is never touched
+                // from the Story); on the case map: every frame's.
+                try await repository.resetLayout(caseID: caseID, frame: frameStack.isEmpty && !isStoryView ? nil : activeFrameKey)
+                if isStoryView { storyStored[storyKind.frameKey] = nil; rebuildStory() }
                 if retry == .resetLayout { retry = nil; self.error = nil }
             } catch {
                 KalsmritikoshLog.ui.error("Case map reset failed: \(error.localizedDescription, privacy: .public)")

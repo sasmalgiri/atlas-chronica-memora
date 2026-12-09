@@ -15,6 +15,11 @@
 //  from the lines it shares two cards with (CaseMapEdgeGeometry). Hovering an item or a line shows its card
 //  (CaseMapHoverCard) and dims what is not connected to it; Space shows the same card for the selection, the arrow keys
 //  move the selection, and VoiceOver reads the same lines. Reduce Motion: the dimming changes at once.
+//  Map story P6–P7: in the Story the cards are wider (a short kind word and the title on two lines), drawn over their
+//  labelled lanes, with the timeline spine, its marks at their precision, drop lines and each person's thread; words on a
+//  line go where they cover no card. The motion layer (CaseMapMotionLayer) moves money, pulses unreviewed contradictions and
+//  draws new lines in — only while something moves, the window is in front and nobody is panning; Replay the story shows
+//  the case in date order (Reduce Motion: a step-through with Next and Previous). Nothing here moves the view by itself.
 //
 
 import SwiftUI
@@ -41,10 +46,23 @@ struct CaseMapCanvas: View {
     @State private var cardHeight: CGFloat = 260
     @FocusState private var focused: Bool
     @AppStorage(CaseMapPictureStyle.key, store: AppDefaults.store) private var pictureStyle = CaseMapPictureStyle.symbols.rawValue
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    /// Map story P7 — drawn as with Reduce Motion on (the off-screen pictures of a step-through); the system setting always wins.
+    var stillPicture = false
+    private var reduceMotion: Bool { systemReduceMotion || stillPicture }
+    /// Map story P7 — the motion layer runs only while the window is in front.
+    @Environment(\.controlActiveState) private var controlActive
 
     private var viewport: CaseMapViewport { map.viewport(default: fitAll(size) ?? CaseMapViewport()) }
+    /// The cards' size: the Story's wider cards, else the hand layout's.
+    private var cardSize: CaseMapCardSize { map.cardSize }
+    /// What is drawn: during a replay, only what has happened by its step (the stage, then each date in turn).
+    private var shownNow: [CaseMapNodeID] {
+        guard let r = map.replay else { return result.shown }
+        let v = r.visible
+        return result.shown.filter { v.contains($0) }
+    }
     private var persona: WorkPersona? { WorkProfile.persona(forCase: map.caseID, AppDefaults.store) }
     private var caseWord: String { persona?.caseWord ?? "case" }
 
@@ -58,12 +76,15 @@ struct CaseMapCanvas: View {
         GeometryReader { geo in
             let vp = viewport
             let rect = vp.worldRect(width: geo.size.width, height: geo.size.height)
-            let cull = CaseMapLayout.cull(result.shown, positions: map.displayPlacements, in: rect, cap: Self.drawCap)
+            let cull = CaseMapLayout.cull(shownNow, positions: map.displayPlacements, in: rect, cap: Self.drawCap, size: cardSize)
             let groups = groupCards
             let lines = drawnLinks(vp: vp, drawn: cull.drawn)
             let focus = focusSet(map.hovered)
+            let motion = motionPlan(lines: lines, drawn: cull.drawn, vp: vp, size: geo.size)
+            let running = CaseMapMotionPlan.clockRuns(plan: motion, replayPlaying: map.replay?.playing == true, windowActive: controlActive != .inactive,
+                                                      interacting: dragNode != nil || panStart != nil || zoomStart != nil, reduceMotion: reduceMotion)
             ZStack(alignment: .topLeading) {
-                Canvas { ctx, _ in draw(&ctx, vp: vp, drawn: cull.drawn, lines: lines, groups: groups, focus: focus) }
+                Canvas { ctx, _ in draw(&ctx, vp: vp, drawn: cull.drawn, lines: lines, groups: groups, focus: focus, drawingIn: running ? map.drawingIn : []) }
                     .contentShape(Rectangle())
                     .gesture(dragGesture(vp: vp, drawn: cull.drawn))
                     .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location, vp: vp, drawn: cull.drawn, lines: lines, groups: groups) })
@@ -86,6 +107,14 @@ struct CaseMapCanvas: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Case map: \(cull.drawn.count) items drawn. The list shows the same items for the keyboard and VoiceOver.")
                     .accessibilityChildren { accessibilityItems(drawn: cull.drawn, groups: groups) }
+                if !reduceMotion {
+                    CaseMapMotionLayer(map: map, plan: motion, curves: Dictionary(lines.map { ($0.link.id, $0.curve) }, uniquingKeysWith: { a, _ in a }),
+                                       backward: Set(lines.filter { CaseMapMotionPlan.flowsBackward($0.link) }.map(\.link.id)),
+                                       cards: cardRects(cull.drawn, vp: vp), running: running, replayPlaying: map.replay?.playing == true,
+                                       playhead: playheadTrack(vp: vp))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
                 if let target = map.cardTarget, let card = card(for: target) {
                     CaseMapHoverCardView(card: card, opaque: reduceTransparency)
                         .fixedSize(horizontal: false, vertical: true)
@@ -96,8 +125,20 @@ struct CaseMapCanvas: View {
                         .task(id: target) { await map.loadPlaces(for: sources(of: target), database: repository?.database) }
                 }
                 controls(vp: vp, geo: geo.size, cull: cull)
+                CaseMapReplayBar(map: map, reduceMotion: reduceMotion)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(8)
             }
             .animation(CaseMapMotion.animation(reduceMotion: reduceMotion), value: map.hovered)
+            // Map story P7 — lines new since the person last looked draw themselves in, once each this session.
+            .onChange(of: map.freshLinks, initial: true) { _, fresh in
+                guard !reduceMotion, !fresh.isEmpty else { return }
+                map.beginDrawIn(fresh)
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(Int(CaseMapMotionPlan.drawInDuration * 1000) + 100))
+                    map.finishDrawIn()
+                }
+            }
             .onAppear { size = geo.size; map.canvasSize = (geo.size.width, geo.size.height) }
             .onChange(of: geo.size) { _, new in size = new; map.canvasSize = (new.width, new.height) }
             .clipped()
@@ -123,7 +164,7 @@ struct CaseMapCanvas: View {
         let drawnSet = Set(drawn)
         let links = result.links.compactMap { projection.link($0) }.filter { drawnSet.contains($0.from) && drawnSet.contains($0.to) }
         let offsets = CaseMapEdgeGeometry.parallelOffsets(links)
-        let hw = CaseMapLayout.nodeWidth / 2 * vp.scale, hh = CaseMapLayout.nodeHeight / 2 * vp.scale
+        let hw = cardSize.width / 2 * vp.scale, hh = cardSize.height / 2 * vp.scale
         let bend = max(0.5, min(1.5, vp.scale))
         return links.compactMap { l in
             guard let a = position(l.from), let b = position(l.to) else { return nil }
@@ -148,15 +189,17 @@ struct CaseMapCanvas: View {
     // MARK: Drawing
 
     private func draw(_ ctx: inout GraphicsContext, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink],
-                      groups: [(CaseMapGroup, CaseMapPoint)], focus: (nodes: Set<CaseMapNodeID>, links: Set<String>)?) {
+                      groups: [(CaseMapGroup, CaseMapPoint)], focus: (nodes: Set<CaseMapNodeID>, links: Set<String>)?,
+                      drawingIn: Set<String> = []) {
         let selected = map.selection
         let detail = CaseMapZoomDetail.level(vp.scale)
         let largest = CaseMapStyle.largestAmounts(projection)
         let arrowScale = max(0.7, min(1.3, vp.scale))
-        var labels: [(text: String, at: CaseMapPoint, money: Bool, color: Color, dim: Bool, room: Double, force: Bool)] = []
-        var placedLabels: [CaseMapPoint] = []
+        var labels: [(text: String, curve: CaseMapCurve, money: Bool, color: Color, dim: Bool, force: Bool)] = []
+        // Map story P6 — the Story's lanes, slots and timeline, behind everything.
+        if let story = map.isStoryView ? map.story : nil { drawStory(&ctx, story, vp: vp, drawn: drawn, focus: focus) }
         // Lines first (under the cards); each ends ON its target card's edge, where its arrowhead is.
-        for d in lines {
+        for d in lines where !drawingIn.contains(d.link.id) {
             let l = d.link, c = d.curve
             let st = CaseMapStyle.link(l)
             let isSel = selected == .link(l.id)
@@ -197,14 +240,15 @@ struct CaseMapCanvas: View {
             // Words on the line: always the amount on money; the verb at standard zoom; structure lines only when touched.
             let money = CaseMapStyle.isMoney(l.type)
             if (detail.showsLinkLabels && (!st.quiet || touched)) || (money && detail > .outline) || isSel {
-                let anchor = CaseMapEdgeGeometry.labelAnchor(c, avoiding: placedLabels, minDistance: 16)
-                placedLabels.append(anchor.point)
-                labels.append((CaseMapHoverCard.worded(CaseMapStyle.label(l, in: projection), caseWord: caseWord), anchor.point, money, base, dim,
-                               c.start.distance(to: c.end), isSel || focus?.links.contains(l.id) == true))
+                var words = CaseMapHoverCard.worded(CaseMapStyle.label(l, in: projection), caseWord: caseWord)
+                // In the Story the amount and its day stand on two short lines, so they fit between the money columns.
+                if money, map.isStoryView { words = words.replacingOccurrences(of: " · ", with: "\n") }
+                labels.append((words, c, money, base, dim, isSel || focus?.links.contains(l.id) == true))
             }
         }
         // Cards: the kind's colour, shape and picture; the state symbol; the title.
-        let w = CaseMapLayout.nodeWidth * vp.scale, h = CaseMapLayout.nodeHeight * vp.scale
+        let w = cardSize.width * vp.scale, h = cardSize.height * vp.scale
+        let lit = map.replay?.lit ?? []
         let lawyer = persona == .lawyer
         let emoji = pictureStyle == CaseMapPictureStyle.emoji.rawValue
         let cardBoxes: [CGRect] = drawn.compactMap { id in
@@ -265,15 +309,34 @@ struct CaseMapCanvas: View {
             if map.displayPlacements[id]?.pinned == true {
                 ctx.draw(Image(systemName: "pin.fill"), in: CGRect(x: box.maxX - 36 * vp.scale, y: box.minY + 6 * vp.scale, width: 11 * vp.scale, height: 11 * vp.scale))
             }
-            let kindWord = st.faded ? "Found in documents" : CaseMapPersonaLabels.label(n.kind, persona: persona?.applicationID)
-            ctx.draw(Text(kindWord).font(.system(size: fs * 0.8)).foregroundStyle(kindColour),
+            // Map story P6 — a short kind word beside the picture ("Person", not "Person or…"); the full name is in the card.
+            let kindWord = st.faded ? "Found in documents"
+                : CaseMapStyle.cardWord(n, professionWord: CaseMapPersonaLabels.label(n.kind, persona: persona?.applicationID))
+            ctx.draw(Text(kindWord).font(.system(size: fs * 0.8, weight: .medium)).foregroundStyle(kindColour),
                      in: CGRect(x: box.minX + 26 * vp.scale, y: box.minY + 5 * vp.scale, width: w - 64 * vp.scale, height: fs * 1.15))
             // MAP-02 — at close zoom the card shows more of the same record (state, date, amount, sources, first line).
             let extra = CaseMapZoomDetail.cardLines(n, at: detail)
             let fold = result.folds[id]
             let reserved = (extra.isEmpty ? 0 : 0.45) + (fold == nil ? 0 : 0.18)
+            // The title on up to two lines (the Story's cards are tall enough for both).
+            let titleHeight = min((h - 24 * vp.scale) * (1 - reserved), fs * 2.6)
             ctx.draw(Text(n.title).font(.system(size: fs, weight: st.shape == .titleCard ? .semibold : .medium)),
-                       in: CGRect(x: box.minX + 8 * vp.scale, y: box.minY + 22 * vp.scale, width: w - 16 * vp.scale, height: (h - 24 * vp.scale) * (1 - reserved)))
+                       in: CGRect(x: box.minX + 8 * vp.scale, y: box.minY + 21 * vp.scale, width: w - 16 * vp.scale, height: titleHeight))
+            // Map story P6 — a word the layout puts on the card ("One source"); P7 — a contradiction waiting for review says so
+            // in words when nothing pulses (Reduce Motion).
+            let badge = map.isStoryView ? map.story?.badges[id] : nil
+            let needsReview = reduceMotion && CaseMapMotionPlan.awaitsReview(n) ? "Needs review" : nil
+            if let word = needsReview ?? badge {
+                let t = ctx.resolve(Text(word).font(.caption2.weight(.semibold)).foregroundStyle(needsReview != nil ? CaseMapPalette.color(.red) : .secondary))
+                let sz = t.measure(in: CGSize(width: w, height: 30))
+                let pill = CGRect(x: box.maxX - sz.width - 10 * vp.scale, y: box.maxY - sz.height - 3, width: sz.width + 6, height: sz.height + 2)
+                ctx.fill(Path(roundedRect: pill, cornerRadius: pill.height / 2), with: .color(Color(nsColor: .windowBackgroundColor).opacity(0.9)))
+                ctx.draw(t, at: CGPoint(x: pill.midX, y: pill.midY))
+            }
+            // Map story P7 — what this replay step brings lights up.
+            if lit.contains(id) {
+                ctx.stroke(Self.outline(st.shape, box.insetBy(dx: -3, dy: -3), scale: vp.scale), with: .color(.accentColor.opacity(0.85)), lineWidth: 3)
+            }
             if !extra.isEmpty {
                 ctx.draw(Text(extra.joined(separator: "\n")).font(.system(size: max(7, 7 * vp.scale))).foregroundStyle(.secondary),
                            in: CGRect(x: box.minX + 8 * vp.scale, y: box.minY + h * 0.5, width: w - 16 * vp.scale, height: h * 0.32))
@@ -284,20 +347,27 @@ struct CaseMapCanvas: View {
                            in: CGRect(x: box.minX + 8 * vp.scale, y: box.maxY - 14 * vp.scale, width: w - 16 * vp.scale, height: 12 * vp.scale))
             }
         }
-        // Words on the lines, over everything, on a pill so they read over lines and cards.
-        for label in labels {
+        // Words on the lines, over everything, on a pill so they read over lines and cards. Map story P6: each goes where it
+        // covers no card and no other words — the middle of its line, further along it, or just above or below it; a line
+        // with nowhere free keeps its words for hover or selection (the card and the list say the same words). Money first.
+        let cardRects = cardBoxes.map { CaseMapRect(minX: $0.minX, minY: $0.minY, maxX: $0.maxX, maxY: $0.maxY) }
+        var placed: [CaseMapRect] = []
+        for label in labels.sorted(by: { ($0.force ? 0 : $0.money ? 1 : 2) < ($1.force ? 0 : $1.money ? 1 : 2) }) {
             var t = ctx
             t.opacity = label.dim ? 0.35 : 1
             let text = Text(label.text).font(label.money ? .caption.weight(.semibold) : .caption2).foregroundStyle(label.money ? label.color : .primary)
             let resolved = t.resolve(text)
-            let sz = resolved.measure(in: CGSize(width: 260, height: 40))
-            let pill = CGRect(x: label.at.x - sz.width / 2 - 4, y: label.at.y - sz.height / 2 - 1, width: sz.width + 8, height: sz.height + 2)
-            // A label wider than the visible line would cover the cards: it waits for hover or selection (the card and the
-            // list say the same words).
-            if !label.force, pill.width > label.room - 6 || cardBoxes.contains(where: { $0.intersects(pill) }) { continue }
+            let sz = resolved.measure(in: CGSize(width: 260, height: 60))
+            let pw = sz.width + 8, ph = sz.height + 2
+            let at: CaseMapPoint
+            if let free = CaseMapEdgeGeometry.labelPlacement(label.curve, width: pw, height: ph, avoiding: cardRects, labels: placed) { at = free }
+            else if label.force { at = label.curve.point(0.5) }
+            else { continue }
+            let pill = CGRect(x: at.x - pw / 2, y: at.y - ph / 2, width: pw, height: ph)
+            placed.append(CaseMapRect(minX: pill.minX, minY: pill.minY, maxX: pill.maxX, maxY: pill.maxY))
             t.fill(Path(roundedRect: pill, cornerRadius: 4), with: .color(Color(nsColor: .windowBackgroundColor).opacity(0.9)))
             t.stroke(Path(roundedRect: pill, cornerRadius: 4), with: .color(label.color.opacity(0.4)), lineWidth: 0.5)
-            t.draw(resolved, at: CGPoint(x: label.at.x, y: label.at.y))
+            t.draw(resolved, at: CGPoint(x: at.x, y: at.y))
         }
         // Collapsed groups: one card each, at the centre of what they hold, with the count.
         for (g, p) in groups {
@@ -312,6 +382,150 @@ struct CaseMapCanvas: View {
                          in: CGRect(x: box.minX + 24 * vp.scale, y: box.minY + 6 * vp.scale, width: w - 30 * vp.scale, height: h - 10 * vp.scale))
             }
         }
+    }
+
+    // MARK: Map story P6: the Story's lanes, slots and timeline
+
+    private func rect(_ r: CaseMapRect, _ vp: CaseMapViewport) -> CGRect {
+        let a = vp.toScreen(CaseMapPoint(x: r.minX, y: r.minY)), b = vp.toScreen(CaseMapPoint(x: r.maxX, y: r.maxY))
+        return CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y)
+    }
+
+    private func drawStory(_ ctx: inout GraphicsContext, _ story: CaseMapStoryLayout.Result, vp: CaseMapViewport, drawn: [CaseMapNodeID],
+                           focus: (nodes: Set<CaseMapNodeID>, links: Set<String>)?) {
+        let s = vp.scale
+        let ink = Color.secondary
+        // Lanes: a soft area with its name at the top left (a visual group — it states nothing).
+        for lane in story.lanes {
+            let r = rect(lane.rect, vp)
+            let shape = Path(roundedRect: r, cornerRadius: 12 * s)
+            switch lane.style {
+            case .bone: ctx.fill(shape, with: .color(CaseMapPalette.color(.orange).opacity(0.05)))
+            case .tray: ctx.fill(shape, with: .color(ink.opacity(0.03)))
+            case .band, .events: ctx.fill(shape, with: .color(ink.opacity(0.06)))
+            }
+            ctx.stroke(shape, with: .color(ink.opacity(0.28)), style: StrokeStyle(lineWidth: 1, dash: lane.style == .tray ? [5, 4] : []))
+            ctx.draw(Text(lane.title).font(.system(size: max(8, 12 * s), weight: .semibold)).foregroundStyle(ink), at: CGPoint(x: r.minX + 10 * s, y: r.minY + 15 * s), anchor: .leading)
+        }
+        // Empty slots: nothing is recorded here yet.
+        for slot in story.slots {
+            let r = rect(slot.rect, vp)
+            ctx.stroke(Path(roundedRect: r, cornerRadius: 8 * s), with: .color(ink.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            ctx.draw(Text(slot.text).font(.system(size: max(7, 10 * s))).foregroundStyle(ink), in: r.insetBy(dx: 8 * s, dy: 8 * s))
+        }
+        // The fishbone's spine, to the head.
+        if let f = story.fishSpine {
+            let a = vp.toScreen(f.from), b = vp.toScreen(f.to)
+            var p = Path(); p.move(to: CGPoint(x: a.x, y: a.y)); p.addLine(to: CGPoint(x: b.x, y: b.y))
+            ctx.stroke(p, with: .color(ink.opacity(0.6)), lineWidth: 3)
+        }
+        guard let spine = story.spine else { return }
+        let y = vp.toScreen(CaseMapPoint(x: 0, y: spine.y)).y
+        let x0 = vp.toScreen(CaseMapPoint(x: spine.minX, y: 0)).x, x1 = vp.toScreen(CaseMapPoint(x: spine.maxX, y: 0)).x
+        // Drop lines: each dated card to its mark (faint; bright for what is hovered, selected or lit in a replay).
+        let lit = map.replay?.lit ?? []
+        let drawnSet = Set(drawn)
+        for m in spine.marks where drawnSet.contains(m.id) {
+            guard let c = map.displayPlacements[m.id]?.point else { continue }
+            let top = vp.toScreen(CaseMapPoint(x: c.x, y: c.y + cardSize.height / 2))
+            let mx = vp.toScreen(CaseMapPoint(x: m.x, y: 0)).x
+            var p = Path(); p.move(to: CGPoint(x: top.x, y: top.y)); p.addLine(to: CGPoint(x: mx, y: y - 4))
+            let bright = focus?.nodes.contains(m.id) == true || map.selection == .node(m.id) || lit.contains(m.id)
+            ctx.stroke(p, with: .color(ink.opacity(bright ? 0.7 : 0.16)), style: StrokeStyle(lineWidth: bright ? 1.2 : 0.75, dash: [2, 3]))
+        }
+        var axis = Path(); axis.move(to: CGPoint(x: x0, y: y)); axis.addLine(to: CGPoint(x: x1, y: y))
+        ctx.stroke(axis, with: .color(ink.opacity(0.7)), lineWidth: 2)
+        ctx.draw(Text("Timeline").font(.system(size: max(8, 11 * s), weight: .semibold)).foregroundStyle(ink), at: CGPoint(x: x0, y: y - 12 * s), anchor: .leading)
+        // Marks at their recorded precision: a day is a dot, a month, a year or a range a bar, an approximate date a soft bar.
+        for m in spine.marks {
+            let mx = vp.toScreen(CaseMapPoint(x: m.x, y: 0)).x, ex = vp.toScreen(CaseMapPoint(x: m.endX, y: 0)).x
+            let colour = CaseMapPalette.color(projection.node(m.id).map { CaseMapStyle.node($0).color } ?? .secondary)
+            let on = drawnSet.contains(m.id)
+            switch m.shape {
+            case .dot:
+                ctx.fill(Path(ellipseIn: CGRect(x: mx - 4.5, y: y - 4.5, width: 9, height: 9)), with: .color(colour.opacity(on ? 1 : 0.35)))
+            case .bar:
+                ctx.fill(Path(roundedRect: CGRect(x: mx, y: y - 3.5, width: max(4, ex - mx), height: 7), cornerRadius: 3.5), with: .color(colour.opacity(on ? 0.85 : 0.3)))
+            case .fuzzy:
+                ctx.fill(Path(roundedRect: CGRect(x: mx, y: y - 3.5, width: max(10, ex - mx), height: 7), cornerRadius: 3.5),
+                         with: .linearGradient(Gradient(colors: [colour.opacity(on ? 0.85 : 0.3), colour.opacity(0.05)]),
+                                               startPoint: CGPoint(x: mx, y: y), endPoint: CGPoint(x: max(mx + 10, ex), y: y)))
+            }
+        }
+        // Dates written under the spine, and the breaks where a long gap was shortened.
+        for t in spine.ticks {
+            let tx = vp.toScreen(CaseMapPoint(x: t.x, y: 0)).x
+            var p = Path(); p.move(to: CGPoint(x: tx, y: y + 5)); p.addLine(to: CGPoint(x: tx, y: y + 9))
+            ctx.stroke(p, with: .color(ink), lineWidth: 1)
+            ctx.draw(Text(t.label).font(.system(size: max(7, 10 * s))).foregroundStyle(ink), at: CGPoint(x: tx, y: y + 17 * max(0.7, s)))
+        }
+        for b in spine.breaks {
+            let bx = vp.toScreen(CaseMapPoint(x: b.x, y: 0)).x
+            var p = Path()
+            p.move(to: CGPoint(x: bx - 5, y: y + 6)); p.addLine(to: CGPoint(x: bx - 1, y: y - 6))
+            p.move(to: CGPoint(x: bx + 1, y: y + 6)); p.addLine(to: CGPoint(x: bx + 5, y: y - 6))
+            ctx.stroke(p, with: .color(ink), lineWidth: 1.5)
+            ctx.draw(Text(b.label).font(.system(size: max(7, 9 * s))).foregroundStyle(ink), at: CGPoint(x: bx, y: y - 13 * max(0.7, s)))
+        }
+        // R10 — each person's thread: their dated items joined in date order, under the spine.
+        for th in spine.threads {
+            let ty = vp.toScreen(CaseMapPoint(x: 0, y: th.y)).y
+            let xs = th.xs.map { vp.toScreen(CaseMapPoint(x: $0, y: 0)).x }
+            guard let first = xs.first, let last = xs.last else { continue }
+            let teal = CaseMapPalette.color(.teal)
+            let bright = focus?.nodes.contains(th.person) == true || map.selection == .node(th.person)
+            var p = Path(); p.move(to: CGPoint(x: first, y: ty)); p.addLine(to: CGPoint(x: last, y: ty))
+            ctx.stroke(p, with: .color(teal.opacity(bright ? 0.9 : 0.45)), lineWidth: bright ? 2 : 1.2)
+            for x in xs {
+                var chevron = Path()
+                chevron.move(to: CGPoint(x: x - 3, y: ty - 3)); chevron.addLine(to: CGPoint(x: x + 1, y: ty)); chevron.addLine(to: CGPoint(x: x - 3, y: ty + 3))
+                ctx.stroke(chevron, with: .color(teal), lineWidth: 1.2)
+            }
+            ctx.draw(Text(th.title).font(.system(size: max(7, 9 * s))).foregroundStyle(teal), at: CGPoint(x: first - 6, y: ty), anchor: .trailing)
+        }
+        if !spine.undated.isEmpty {
+            ctx.draw(Text("No date: \(spine.undated.count)").font(.system(size: max(7, 10 * s))).foregroundStyle(ink), at: CGPoint(x: x1 + 10, y: y), anchor: .leading)
+        }
+        // Map story P7 — the replay's playhead stands at the step's date.
+        if let r = map.replay, let px = r.current?.x {
+            let hx = vp.toScreen(CaseMapPoint(x: px, y: 0)).x
+            var p = Path(); p.move(to: CGPoint(x: hx, y: y - 22)); p.addLine(to: CGPoint(x: hx, y: y + 10))
+            ctx.stroke(p, with: .color(.accentColor), lineWidth: 2.5)
+            ctx.fill(Path(ellipseIn: CGRect(x: hx - 5, y: y - 27, width: 10, height: 10)), with: .color(.accentColor))
+        }
+    }
+
+    // MARK: Map story P7: what moves
+
+    /// The motion plan for what is drawn: money on its lines, unreviewed contradictions, lines drawing in, suggestions.
+    private func motionPlan(lines: [DrawnLink], drawn: [CaseMapNodeID], vp: CaseMapViewport, size: CGSize) -> CaseMapMotionPlan.Plan {
+        let centre = vp.toWorld(x: size.width / 2, y: size.height / 2)
+        var onlyMoney: Set<String>?
+        if let r = map.replay {
+            let lit = r.lit
+            onlyMoney = Set(lines.filter { lit.contains($0.link.from) || lit.contains($0.link.to) }.map(\.link.id))
+        }
+        return CaseMapMotionPlan.plan(projection, links: lines.map(\.link.id), nodes: drawn, positions: map.displayPlacements, centre: centre,
+                                      fresh: map.drawingIn, onlyMoney: onlyMoney, reduceMotion: reduceMotion)
+    }
+
+    /// Each drawn card's box in screen points (the motion layer pulses some of them).
+    private func cardRects(_ drawn: [CaseMapNodeID], vp: CaseMapViewport) -> [CaseMapNodeID: CGRect] {
+        let w = cardSize.width * vp.scale, h = cardSize.height * vp.scale
+        var out: [CaseMapNodeID: CGRect] = [:]
+        for id in drawn { if let p = map.displayPlacements[id]?.point { let c = vp.toScreen(p); out[id] = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h) } }
+        return out
+    }
+
+    /// While a replay plays: the playhead travels from this step's date towards the next one's (screen points, on the spine).
+    private func playheadTrack(vp: CaseMapViewport) -> CaseMapMotionLayer.Playhead? {
+        guard let r = map.replay, r.playing, map.isStoryView, let spine = map.story?.spine else { return nil }
+        let steps = r.steps
+        let from = r.current?.x ?? spine.minX
+        let to = steps.indices.contains(r.index + 1) ? (steps[r.index + 1].x ?? from) : from
+        let y = vp.toScreen(CaseMapPoint(x: 0, y: spine.y)).y
+        return CaseMapMotionLayer.Playhead(fromX: vp.toScreen(CaseMapPoint(x: from, y: 0)).x, toX: vp.toScreen(CaseMapPoint(x: to, y: 0)).x, y: y,
+                                           seconds: r.seconds(for: r.index), step: r.index)
     }
 
     /// The outline of a card of this shape.
@@ -355,7 +569,7 @@ struct CaseMapCanvas: View {
 
     private func target(at location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink]) -> CaseMapWorkspaceModel.Selection? {
         let w = vp.toWorld(x: location.x, y: location.y)
-        if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements) { return .node(hit) }
+        if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) { return .node(hit) }
         let p = CaseMapPoint(x: location.x, y: location.y)
         let near = lines.map { ($0, CaseMapEdgeGeometry.distance(p, to: $0.curve)) }.filter { $0.1 <= 6 }.min { $0.1 < $1.1 }
         return near.map { .link($0.0.link.id) }
@@ -426,7 +640,7 @@ struct CaseMapCanvas: View {
             case .node(let id):
                 if let p = map.displayPlacements[id]?.point {
                     let s = vp.toScreen(p)
-                    anchor = CGPoint(x: s.x + CaseMapLayout.nodeWidth / 2 * vp.scale, y: s.y)
+                    anchor = CGPoint(x: s.x + cardSize.width / 2 * vp.scale, y: s.y)
                 }
             case .link(let lid):
                 if let l = projection.link(lid), let a = map.displayPlacements[l.from]?.point, let b = map.displayPlacements[l.to]?.point {
@@ -469,6 +683,15 @@ struct CaseMapCanvas: View {
                     .modifier(CaseMapCardContent(card: card(for: .link(lid))))
             }
         }
+        // Map story P6 — each lane of the Story is named, with how many items it holds; the timeline says its span.
+        if map.isStoryView, let story = map.story {
+            ForEach(story.lanes) { lane in
+                Rectangle().accessibilityLabel(CaseMapStorySpoken.lane(lane))
+            }
+            if let spine = story.spine {
+                Rectangle().accessibilityLabel(CaseMapStorySpoken.spine(spine))
+            }
+        }
         ForEach(groups, id: \.0.id) { g, _ in
             Rectangle().accessibilityLabel("\(g.title): \(g.members.count) item(s), collapsed")
                 .accessibilityAddTraits(.isButton)
@@ -485,7 +708,7 @@ struct CaseMapCanvas: View {
                 if dragNode == nil && panStart == nil {
                     map.hideCard()
                     let w = vp.toWorld(x: v.startLocation.x, y: v.startLocation.y)
-                    if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements) { dragNode = hit } else { panStart = vp }
+                    if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) { dragNode = hit } else { panStart = vp }
                 }
                 if dragNode != nil { dragOffset = v.translation }
                 else if let start = panStart {
@@ -507,12 +730,12 @@ struct CaseMapCanvas: View {
     private func tap(_ location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink], groups: [(CaseMapGroup, CaseMapPoint)]) {
         focused = true
         let w = vp.toWorld(x: location.x, y: location.y)
-        if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements) {
+        if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) {
             // MAP-09 — ⌘-click chooses items together (for Arrange, Pin and Unpin); a plain click selects one.
             if NSEvent.modifierFlags.contains(.command) { map.toggleMulti(hit) } else { map.select(.node(hit)) }
             return
         }
-        if let g = groups.first(where: { abs($0.1.x - w.x) <= CaseMapLayout.nodeWidth / 2 && abs($0.1.y - w.y) <= CaseMapLayout.nodeHeight / 2 }) {
+        if let g = groups.first(where: { abs($0.1.x - w.x) <= cardSize.width / 2 && abs($0.1.y - w.y) <= cardSize.height / 2 }) {
             Task { await map.toggleCollapse(g.0.id, repository: repository, actor: actor) }
             return
         }
@@ -532,8 +755,25 @@ struct CaseMapCanvas: View {
     }
 
     private func fitAll(_ size: CGSize) -> CaseMapViewport? {
-        guard size.width > 0, let b = CaseMapLayout.bounds(of: result.shown.compactMap { map.displayPlacements[$0]?.point }) else { return nil }
-        return CaseMapLayout.fit(b, width: size.width, height: size.height)
+        guard size.width > 0 else { return nil }
+        return Self.fitAll(map, result: result, width: size.width, height: size.height)
+    }
+
+    /// Fit everything shown — in the Story, its lanes and timeline too.
+    static func fitAll(_ map: CaseMapWorkspaceModel, result: CaseMapViewResult, width: Double, height: Double) -> CaseMapViewport? {
+        guard var b = CaseMapLayout.bounds(of: result.shown.compactMap { map.displayPlacements[$0]?.point }, size: map.cardSize) else { return nil }
+        if map.isStoryView, let s = map.story {
+            for l in s.lanes { b = CaseMapRect(minX: min(b.minX, l.rect.minX), minY: min(b.minY, l.rect.minY), maxX: max(b.maxX, l.rect.maxX), maxY: max(b.maxY, l.rect.maxY)) }
+            if let sp = s.spine {
+                let bottom = sp.y + 30 + Double(sp.threads.count) * 16
+                // The "No date: n" words at the spine's right end are part of the picture too.
+                let right = sp.maxX + (sp.undated.isEmpty ? 0 : 90)
+                b = CaseMapRect(minX: min(b.minX, sp.minX), minY: b.minY, maxX: max(b.maxX, right), maxY: max(b.maxY, bottom))
+            }
+            // Room above for the map's own buttons and notes, and below for Replay the story, so neither covers a card.
+            b = CaseMapRect(minX: b.minX, minY: b.minY - 90, maxX: b.maxX, maxY: b.maxY + 70)
+        }
+        return CaseMapLayout.fit(b, width: width, height: height, margin: map.isStoryView ? 24 : 40)
     }
 
     @ViewBuilder private func controls(vp: CaseMapViewport, geo: CGSize, cull: (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int)) -> some View {
@@ -548,7 +788,7 @@ struct CaseMapCanvas: View {
                 Button {
                     guard case .node(let id)? = map.selection else { return }
                     let pts = ([id] + projection.links(of: id).map { $0.from == id ? $0.to : $0.from }).compactMap { map.displayPlacements[$0]?.point }
-                    if let b = CaseMapLayout.bounds(of: pts) { map.setViewport(CaseMapLayout.fit(b, width: geo.width, height: geo.height)) }
+                    if let b = CaseMapLayout.bounds(of: pts, size: cardSize) { map.setViewport(CaseMapLayout.fit(b, width: geo.width, height: geo.height)) }
                 } label: { Label("Fit selection", systemImage: "scope") }
                     .help("Fit the selected item and what links to it")
                 if case .node(let id)? = map.selection {

@@ -384,7 +384,12 @@ let s17TruncationInventory: [String: String] = [
     "Kalsmritikosh/Investigate/CaseFile/CaseMapHoverCard.swift|prefix(sourcesShown)": "the hover card names two sources and says \"+n more\" with the total",
     "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(sourcesPerLine)": "a merged line lists 5 sources; its origins keep every record and the card says how many (\"Comes from n record(s)\")",
     "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(ledgerEventCap)": "200 dated events from the documents drawn; the map states how many were left out (projection.ledgerNotes)",
-    "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(foundNamesCap)": "12 names found in the documents drawn faded; the map states the total and how many are counted, not drawn"
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift|prefix(foundNamesCap)": "12 names found in the documents drawn faded; the map states the total and how many are counted, not drawn",
+    // Map story P7 (2026-12-10): motion budgets. Nothing is hidden by them — every line and card is still drawn; only the motion is limited.
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapMotionPlan.swift|prefix(maxMoneyLines)": "money dots move on the 60 money lines nearest the middle of the view; every money line is drawn with its arrow and amount",
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapMotionPlan.swift|prefix(maxPulses)": "20 unreviewed contradictions pulse at a time; every one is drawn with its ✕ (and \"Needs review\" under Reduce Motion)",
+    "Kalsmritikosh/Investigate/CaseFile/CaseMapMotionPlan.swift|prefix(maxDrawIns)": "40 new lines draw themselves in at a time; the rest are drawn at once",
+    "Kalsmritikosh/UI/CaseMapWorkspaceModel.swift|prefix(CaseMapMotionPlan.maxDrawIns)": "the same draw-in budget, where the new lines are chosen; the rest are drawn at once"
 ]
 
 /// Literal SQL row caps of 100 rows or more across the app (`LIMIT n`), as found by S17. Outside the case map these were
@@ -612,6 +617,7 @@ struct SmartMapS17Tests {
         let c = try await CaseMapPerf.seed(.smoke)
         let service = CaseMapService(sources: caseMapSources(c.f))
         let model = CaseMapWorkspaceModel(caseID: c.f.caseID, workspace: CaseWorkspaceHolder(caseID: c.f.caseID, defaults: s17Defaults()))
+        model.startOnOverview()   // the stored hand layout (map story P6: the Story is computed, its own moves kept apart)
         await model.refresh(service)
         let days = try await S17.grow(c, model: model, service: service, days: 3, journal: 8, people: 2, grid: 4, actions: 1, money: 2)
         for d in days {

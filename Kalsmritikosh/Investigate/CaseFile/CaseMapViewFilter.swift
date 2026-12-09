@@ -14,10 +14,13 @@ import Foundation
 /// The built-in views of the strip, in order. The strip never advances on its own.
 public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable, Identifiable {
     /// S3 (MAP-06): Evidence, Money and Work join the strip (SM-03: Questions, People, Evidence, Money, Time, Work, Changes).
-    case overview, questions, people, evidence, money, chronology, work, findings, changes
+    /// Map story P6 (owner decision 3, 2026-12-09): Story leads the strip and is where every case opens — the whole case laid
+    /// out in the person's profession's own shape (CaseMapStoryLayout), its own positions kept apart from the hand layout.
+    case story, overview, questions, people, evidence, money, chronology, work, findings, changes
     public var id: String { rawValue }
     public var title: String {
         switch self {
+        case .story: return "Story"
         case .overview: return "Overview"
         case .questions: return "Questions"
         case .people: return "People"
@@ -31,6 +34,7 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
     }
     public var symbol: String {
         switch self {
+        case .story: return "book.pages"
         case .overview: return "map"
         case .questions: return "questionmark.bubble"
         case .people: return "person.2"
@@ -44,6 +48,7 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
     }
     public var emphasis: String {
         switch self {
+        case .story: return "The whole case at a glance, laid out the way your work reads it. Choose the layout beside the strip; your own moves here never change the other views."
         case .overview: return "The main question, its issue groups, what is unresolved and the next actions."
         case .questions: return "Each question or allegation with supporting, challenging and missing material."
         case .people: return "People and organisations, their statements, events, documents and recorded connections."
@@ -58,7 +63,7 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
     /// The kinds the view shows by default.
     public var kinds: Set<CaseMapNodeKind> {
         switch self {
-        case .overview: return Set(CaseMapNodeKind.allCases).subtracting([.group])
+        case .story, .overview: return Set(CaseMapNodeKind.allCases).subtracting([.group])
         case .questions: return [.question, .hypothesis, .evidence, .statement, .contradiction, .action, .note]
         case .people: return [.person, .organisation, .statement, .event, .evidence]
         case .evidence: return [.evidence, .statement, .finding, .note]

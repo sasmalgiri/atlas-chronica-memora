@@ -100,6 +100,30 @@ public nonisolated enum CaseMapEdgeGeometry {
         return (c.point(0.5), 0.5)
     }
 
+    /// Map story P6 — where a label of this size sits on a line so it covers no card and no earlier label: on the line near
+    /// its middle, then further along it, then just above or below it. Nil when nowhere is free: the words wait for hover or
+    /// selection (the hover card, the list and VoiceOver say them).
+    public static func labelPlacement(_ c: CaseMapCurve, width: Double, height: Double, avoiding cards: [CaseMapRect],
+                                      labels: [CaseMapRect]) -> CaseMapPoint? {
+        let near = cards.filter { r in
+            let lo = CaseMapPoint(x: min(c.start.x, c.end.x, c.control.x) - width, y: min(c.start.y, c.end.y, c.control.y) - height * 2)
+            let hi = CaseMapPoint(x: max(c.start.x, c.end.x, c.control.x) + width, y: max(c.start.y, c.end.y, c.control.y) + height * 2)
+            return r.maxX >= lo.x && r.minX <= hi.x && r.maxY >= lo.y && r.minY <= hi.y
+        }
+        for t in [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74] {
+            let p = c.point(t)
+            for dy in [0, -(height / 2 + 4), height / 2 + 4] {
+                let r = CaseMapRect(minX: p.x - width / 2, minY: p.y + dy - height / 2, maxX: p.x + width / 2, maxY: p.y + dy + height / 2)
+                if !near.contains(where: { intersects($0, r) }) && !labels.contains(where: { intersects($0, r) }) { return CaseMapPoint(x: p.x, y: p.y + dy) }
+            }
+        }
+        return nil
+    }
+
+    public static func intersects(_ a: CaseMapRect, _ b: CaseMapRect) -> Bool {
+        a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY
+    }
+
     /// The closest distance from `p` to the curve.
     public static func distance(_ p: CaseMapPoint, to c: CaseMapCurve) -> Double {
         let s = c.samples()

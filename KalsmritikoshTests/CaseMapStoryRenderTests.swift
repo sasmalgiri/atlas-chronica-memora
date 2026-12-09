@@ -23,11 +23,14 @@ struct CaseMapStoryRenderTests {
 
     static let width: CGFloat = 860, height: CGFloat = 620
 
-    /// The canvas drawn at 860 × 620, composited on white, attached as NAME.png; returns the flattened bitmap.
-    static func draw(_ name: String, _ model: CaseMapWorkspaceModel, state: AppState) async throws -> NSBitmapImageRep {
+    /// The canvas drawn at 860 × `height`, composited on white, attached as NAME.png; returns the flattened bitmap.
+    /// `reduceMotion`: drawn as a person with Reduce Motion on sees it.
+    static func draw(_ name: String, _ model: CaseMapWorkspaceModel, state: AppState, height: CGFloat = height,
+                     reduceMotion: Bool = false) async throws -> NSBitmapImageRep {
         let p = try #require(model.projection), r = try #require(model.result)
-        let view = CaseMapCanvas(map: model, projection: p, result: r, repository: nil, actor: "Ada")
-            .defaultAppStorage(AppDefaults.store).environment(state).frame(width: width, height: height)
+        var canvas = CaseMapCanvas(map: model, projection: p, result: r, repository: nil, actor: "Ada")
+        canvas.stillPicture = reduceMotion
+        let view = canvas.defaultAppStorage(AppDefaults.store).environment(state).frame(width: width, height: height)
         let host = NSHostingView(rootView: view)
         let frame = NSRect(x: 0, y: 0, width: width, height: height)
         let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -82,7 +85,7 @@ struct CaseMapStoryRenderTests {
         let vp = model.viewport()
         let sa = vp.toScreen(a), sb = vp.toScreen(b)
         let c = CaseMapEdgeGeometry.curve(from: CaseMapPoint(x: sa.x, y: sa.y), to: CaseMapPoint(x: sb.x, y: sb.y),
-                                          halfWidth: CaseMapLayout.nodeWidth / 2 * vp.scale, halfHeight: CaseMapLayout.nodeHeight / 2 * vp.scale)
+                                          halfWidth: model.cardSize.width / 2 * vp.scale, halfHeight: model.cardSize.height / 2 * vp.scale)
         var hits = 0
         for t in [0.15, 0.22, 0.29, 0.36, 0.64, 0.71, 0.78, 0.85] {
             let p = c.point(t)
@@ -91,15 +94,17 @@ struct CaseMapStoryRenderTests {
         return hits
     }
 
-    /// The map model for a case, loaded through the live service, in the Overview, fitted to the picture.
-    static func model(_ state: AppState, caseID: UUID) async throws -> CaseMapWorkspaceModel {
+    /// The map model for a case, loaded through the live service, fitted to the picture: in the Overview (the P1–P3 pictures,
+    /// kept as they were), or in the Story the case opens on (P6–P7).
+    static func model(_ state: AppState, caseID: UUID, story: Bool = false, height: CGFloat = height) async throws -> CaseMapWorkspaceModel {
         let defaults = try #require(UserDefaults(suiteName: "map-story-render-\(UUID().uuidString)"))
         let model = CaseMapWorkspaceModel(caseID: caseID, workspace: CaseWorkspaceHolder(caseID: caseID, defaults: defaults))
+        if !story { model.startOnOverview() }
         let service = try #require(CaseMapServiceFactory.map(state))
         await model.refresh(service)
         let r = try #require(model.result)
-        let b = try #require(CaseMapLayout.bounds(of: r.shown.compactMap { model.displayPlacements[$0]?.point }))
-        model.setViewport(CaseMapLayout.fit(b, width: Double(width), height: Double(height)))
+        let fit = try #require(CaseMapCanvas.fitAll(model, result: r, width: Double(width), height: Double(height)))
+        model.setViewport(fit)
         return model
     }
 
@@ -228,5 +233,111 @@ struct CaseMapStoryRenderTests {
         }
         #expect(text > 150, "the card's words are drawn beside the item (\(text) dark pixels)")
         await rig.state.shutdown()
+    }
+
+    // MARK: Map story P6–P7 — the Story each profession opens on, and a replay half-way
+
+    static let storyHeight: CGFloat = 700
+
+    /// For each money line drawn, whether its amount finds a free place (covering no card) at the picture's zoom.
+    static func moneyLabelsPlaced(_ model: CaseMapWorkspaceModel) -> (placed: Int, lines: Int) {
+        guard let p = model.projection, let r = model.result else { return (0, 0) }
+        let vp = model.viewport()
+        let w = model.cardSize.width * vp.scale, h = model.cardSize.height * vp.scale
+        let cards: [CaseMapRect] = r.shown.compactMap { id in
+            model.displayPlacements[id].map { let c = vp.toScreen($0.point); return CaseMapRect(minX: c.x - w / 2, minY: c.y - h / 2, maxX: c.x + w / 2, maxY: c.y + h / 2) }
+        }
+        var placed: [CaseMapRect] = []
+        var lines = 0
+        for lid in r.links {
+            guard let l = p.link(lid), CaseMapStyle.isMoney(l.type), let a = model.displayPlacements[l.from]?.point, let b = model.displayPlacements[l.to]?.point else { continue }
+            lines += 1
+            let sa = vp.toScreen(a), sb = vp.toScreen(b)
+            let c = CaseMapEdgeGeometry.curve(from: CaseMapPoint(x: sa.x, y: sa.y), to: CaseMapPoint(x: sb.x, y: sb.y), halfWidth: w / 2, halfHeight: h / 2)
+            // "INR 10,000.00" over "12 Mar 2026": about 90 × 30 points in the caption style.
+            if let at = CaseMapEdgeGeometry.labelPlacement(c, width: 92, height: 30, avoiding: cards, labels: placed) {
+                placed.append(CaseMapRect(minX: at.x - 46, minY: at.y - 15, maxX: at.x + 46, maxY: at.y + 15))
+            }
+        }
+        return (placed.count, lines)
+    }
+
+    @Test("P6: the Story each profession opens on — investigator, lawyer, forensic accountant, genealogist — laid out without overlap, lanes named, amounts with room")
+    func storyPerProfession() async throws {
+        let expected: [WorkPersona: CaseMapStoryLayout.Kind] = [.investigator: .storyAtAGlance, .lawyer: .issueTree,
+                                                                 .forensicAccountant: .moneyFlow, .genealogist: .chronology]
+        for persona in [WorkPersona.investigator, .lawyer, .forensicAccountant, .genealogist] {
+            let rig = try await PersonaWalkCaseTests.makeCase(persona)
+            defer { PersonaWalkCaseTests.forget(rig.caseID); try? FileManager.default.removeItem(at: rig.temp) }
+            try await Self.addDocumentPeople(rig)
+            let model = try await Self.model(rig.state, caseID: rig.caseID, story: true, height: Self.storyHeight)
+            #expect(model.view == .builtIn(.story) && model.isStoryView, "\(persona): the case opens on its Story")
+            #expect(model.storyKind == expected[persona], "\(persona): its own layout")
+            let story = try #require(model.story)
+            let p = try #require(model.projection), r = try #require(model.result)
+            // Every shown item has a story place; no card lies on another.
+            #expect(r.shown.allSatisfy { story.placements[$0] != nil })
+            let pts = r.shown.compactMap { story.placements[$0]?.point }
+            var overlaps = 0
+            for i in pts.indices { for j in pts.indices where j > i && CaseMapStoryLayout.overlaps(pts[i], pts[j], margin: 0) { overlaps += 1 } }
+            #expect(overlaps == 0, "\(persona): \(overlaps) overlapping card(s)")
+            #expect(!story.lanes.isEmpty && story.lanes.allSatisfy { !$0.title.isEmpty })
+            #expect(story.spine != nil || persona == .lawyer, "\(persona): the dated items are on the timeline")
+            let money = Self.moneyLabelsPlaced(model)
+            if persona == .investigator || persona == .forensicAccountant {
+                #expect(money.lines > 0 && money.placed * 3 >= money.lines * 2, "\(persona): \(money.placed) of \(money.lines) amounts have room")
+            }
+            let rep = try await Self.draw("map-story-p6-\(persona.rawValue)", model, state: rig.state, height: Self.storyHeight)
+            #expect(Self.colouredPixels(rep) > 800, "\(persona): colour")
+            let drawn = p.links.filter { r.links.contains($0.id) && !CaseMapStyle.link($0).quiet }
+            let withInk = drawn.filter { Self.linePixels(rep, model: model, $0) >= 3 }
+            #expect(withInk.count * 2 >= drawn.count, "\(persona): \(withInk.count) of \(drawn.count) probed lines have ink")
+            let words = "\(persona.rawValue): layout \(model.storyKind.title); \(r.shown.count) items; lanes "
+                + story.lanes.map { "\($0.title) (\($0.members.count))" }.joined(separator: ", ")
+                + "; money amounts with room \(money.placed) of \(money.lines); timeline marks \(story.spine?.marks.count ?? 0)"
+            print("MAP-STORY-P6 \(words)")
+            Attachment.record(Data(words.utf8), named: "map-story-p6-\(persona.rawValue).txt")
+            await rig.state.shutdown()
+        }
+    }
+
+    @Test("P7: Replay the story half-way — only what has happened by that date is drawn, the step's items lit, the playhead on its date")
+    func replayMidpoint() async throws {
+        let rig = try await PersonaWalkCaseTests.makeCase(.investigator)
+        defer { PersonaWalkCaseTests.forget(rig.caseID); try? FileManager.default.removeItem(at: rig.temp) }
+        try await Self.addDocumentPeople(rig)
+        let model = try await Self.model(rig.state, caseID: rig.caseID, story: true, height: Self.storyHeight)
+        let viewport = model.viewport()
+        // As a person with Reduce Motion on gets it: a step-through, never playing by itself.
+        model.startReplay(reduceMotion: true)
+        var replay = try #require(model.replay)
+        #expect(!replay.playing && replay.index == -1)
+        let dated = replay.steps.filter { $0.day != nil }.count
+        #expect(dated >= 3, "the case has dated steps to replay (\(dated))")
+        let middle = max(0, dated / 2)
+        for _ in 0...middle { model.replay?.next() }
+        replay = try #require(model.replay)
+        #expect(replay.index == middle)
+        let now = try #require(replay.current?.day)
+        let marks = Dictionary(uniqueKeysWithValues: (model.story?.spine?.marks ?? []).map { ($0.id, $0.day) })
+        for id in replay.visible.subtracting(replay.stage) { #expect((marks[id] ?? .max) <= now, "\(id.key) is not from the future") }
+        #expect(model.viewport() == viewport, "replaying never moved the view")
+        let rep = try await Self.draw("map-story-p7-replay-midpoint", model, state: rig.state, height: Self.storyHeight, reduceMotion: true)
+        #expect(Self.colouredPixels(rep) > 400)
+        let caption = replay.caption
+        print("MAP-STORY-P7 \(caption)")
+        Attachment.record(Data(caption.utf8), named: "map-story-p7-replay-midpoint.txt")
+        await rig.state.shutdown()
+    }
+}
+
+extension CaseMapWorkspaceModel {
+    /// Tests that exercise the hand layout open the case on the Overview (the Story is the default since map story P6),
+    /// without a Back step.
+    func startOnOverview() {
+        var m = memory
+        m.view = CaseMapViewKind.overview.rawValue
+        memory = m
+        syncStory()
     }
 }

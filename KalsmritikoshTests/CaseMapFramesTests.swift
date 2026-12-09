@@ -46,7 +46,10 @@ struct CaseFramesRig {
     func node(_ kind: CaseMapRecordKind, _ id: UUID) -> CaseMapNodeID { CaseMapNodeID(caseID: f.caseID, kind: kind, id: id) }
     func projection() async throws -> CaseMapProjection { try #require(await caseMapLoad(f).projection) }
     @MainActor func model(_ defaults: UserDefaults) -> CaseMapWorkspaceModel {
-        CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: defaults))
+        // Map story P6: a case opens on its Story; the frame tests work from the hand layout of the Overview.
+        let m = CaseMapWorkspaceModel(caseID: f.caseID, workspace: CaseWorkspaceHolder(caseID: f.caseID, defaults: defaults))
+        m.startOnOverview()
+        return m
     }
 }
 

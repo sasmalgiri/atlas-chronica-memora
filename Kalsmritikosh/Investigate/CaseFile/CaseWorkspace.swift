@@ -105,6 +105,8 @@ public nonisolated struct CaseMapWorkspaceMemory: Codable, Sendable, Equatable {
     public var presentation: String?
     public var drawerOpen: Bool?
     public var folded: [String: [CaseMapNodeID]]?
+    /// Map story P6 — the story layout the person chose for this case (nil: their profession's own default).
+    public var storyLayout: String?
     public init() {}
 }
 
