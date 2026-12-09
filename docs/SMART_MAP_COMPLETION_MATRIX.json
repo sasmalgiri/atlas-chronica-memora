@@ -3840,7 +3840,7 @@
       "TODO \u00a709 line 194"
     ],
     "status": "AUTOMATED_VERIFIED",
-    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice).",
+    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): partly seen: docs/evidence/gui-walk-2026-12-09/t01-case-search.png (partial): the case search also counts the case's own records \u2014 \"Case records: 6 matching of 25 searched\"; the per-class list and the named unindexed stores were not opened on screen",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -3865,7 +3865,7 @@
       "CaseSearchTests.textSemantics",
       "SmartMapS4SearchTests.records"
     ],
-    "ui_evidence": null,
+    "ui_evidence": "docs/evidence/gui-walk-2026-12-09/t01-case-search.png (partial): the case search also counts the case's own records \u2014 \"Case records: 6 matching of 25 searched\"; the per-class list and the named unindexed stores were not opened on screen",
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
@@ -3982,8 +3982,8 @@
       "SM-07",
       "TODO \u00a709 line 197"
     ],
-    "status": "AUTOMATED_VERIFIED",
-    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice).",
+    "status": "UI_VERIFIED",
+    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): seen working on screen (an agent walk, not a person); docs/evidence/gui-walk-2026-12-09/t01-case-search.png: Search \u25b8 This case \u25b8 \"invoice\": the scope banner above the counts \u2014 \"Mother case: Was the supplier paid twice\u2026 only its 10 authorised source versions (9 documents) are read\", \"Prior cases: none \u2014 a case search never reads another case's material, nor its names or counts\", the matching rules, dates in Asia/Kolkata and the run's limits",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4005,13 +4005,13 @@
       "CaseSearchTests.twoCaseIsolation",
       "SmartMapS4SearchTests.basisScopeLocatorCopies"
     ],
-    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 search defaults to this case and Whole library is explicit",
-    "candidate_build": null,
+    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 search defaults to this case and Whole library is explicit; re-walked 2026-12-09: docs/evidence/gui-walk-2026-12-09/t01-case-search.png: Search \u25b8 This case \u25b8 \"invoice\": the scope banner above the counts \u2014 \"Mother case: Was the supplier paid twice\u2026 only its 10 authorised source versions (9 documents) are read\", \"Prior cases: none \u2014 a case search never reads another case's material, nor its names or counts\", the matching rules, dates in Asia/Kolkata and the run's limits",
+    "candidate_build": "ccbb008b1563eabf79df9ecea7a44ac80b40d286",
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
     "remaining_limit": "Every run carries an active-scope banner shown above the counts and stored in saved results: the mother case's title and authorised version/document counts, 'Prior cases: none \u2014 a case search never reads another case's material, nor its names or counts', excluded count, the meaning of each date clause with its time zone, the matching options and the run's limits. Another case's names never appear. Limit: there is no permitted historical (prior-case) selection to show yet (HISTORY area); not observed in the UI.",
     "blocker": null,
-    "next_action": "Walk it in the running app (UI evidence), then close the listed limits."
+    "next_action": "Close the listed limits."
   },
   {
     "id": "SEARCH-05",
@@ -4027,7 +4027,7 @@
       "TODO \u00a709 line 198"
     ],
     "status": "UI_VERIFIED",
-    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). GUI walk 2026-11-13 on c179485f (Debug, --acceptance-case, agent run; README in docs/evidence/gui-walk-2026-11-13/): observed with AI off. Attachment context not exercised (no attachment matched).",
+    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). GUI walk 2026-11-13 on c179485f (Debug, --acceptance-case, agent run; README in docs/evidence/gui-walk-2026-11-13/): observed with AI off. Attachment context not exercised (no attachment matched). GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): seen working on screen (an agent walk, not a person); docs/evidence/gui-walk-2026-12-09/t01-case-search.png: each result shows the passage with the matched word highlighted, the condition line (\"contain the word invoice\"), the locator (passage 1 \u00b7 version F20C880D \u00b7 characters 96\u2013103 of the searched text) and Open source",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4051,13 +4051,13 @@
       "SmartMapS4SearchTests.basisScopeLocatorCopies",
       "SmartMapS4SearchTests.independentFixtures"
     ],
-    "ui_evidence": "docs/evidence/gui-walk-2026-11-13/s25-search-results.jpg, s25b-search-results2.jpg: every result shows the matched passage with the words highlighted, one line per condition (contain / in this order / do not contain), the locator (passage, version 8E7886A8, characters 90-97 of the searched text) and Open source",
-    "candidate_build": null,
+    "ui_evidence": "docs/evidence/gui-walk-2026-11-13/s25-search-results.jpg, s25b-search-results2.jpg: every result shows the matched passage with the words highlighted, one line per condition (contain / in this order / do not contain), the locator (passage, version 8E7886A8, characters 90-97 of the searched text) and Open source; re-walked 2026-12-09: docs/evidence/gui-walk-2026-12-09/t01-case-search.png: each result shows the passage with the matched word highlighted, the condition line (\"contain the word invoice\"), the locator (passage 1 \u00b7 version F20C880D \u00b7 characters 96\u2013103 of the searched text) and Open source",
+    "candidate_build": "ccbb008b1563eabf79df9ecea7a44ac80b40d286",
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
     "remaining_limit": "A hit's exact locator (version, passage, page, UTF-16 characters of the searched text and the attachment/archive nesting chain, e.g. 'attachment of \u201cmail.eml\u201d \u203a member of \u201cbundle.zip\u201d') is computed and shown with each witness; the test reproduces the match from the range. Limit: 'Open source' still opens the cited version with the quote \u2014 the viewer does not select the exact character range.",
     "blocker": null,
-    "next_action": "Walk it in the running app (UI evidence), then close the listed limits."
+    "next_action": "Close the listed limits."
   },
   {
     "id": "SEARCH-06",
@@ -4073,8 +4073,8 @@
       "TODO \u00a709 line 199",
       "CM-2026-11-16 (cross-ref)"
     ],
-    "status": "AUTOMATED_VERIFIED",
-    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). Case-methods review 2026-11-16 (code read at e4516f23, nothing run): withheld is not distinct from excluded; the continuation is not Codable (lost on restart); the 20,000-document cap gives no continuation. Comparison has no receipt at all. See SEARCH-13.",
+    "status": "UI_VERIFIED",
+    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). Case-methods review 2026-11-16 (code read at e4516f23, nothing run): withheld is not distinct from excluded; the continuation is not Codable (lost on restart); the 20,000-document cap gives no continuation. Comparison has no receipt at all. See SEARCH-13. GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): seen working on screen (an agent walk, not a person); docs/evidence/gui-walk-2026-12-09/t01-case-search.png: \"incomplete: see what was not searched\" and \"What was searched \u2014 Searched 9 documents of this case in full. 1 not searched.\" (the unreadable scan)",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4096,13 +4096,13 @@
       "CaseSearchTests.receipt",
       "SmartMapS4SearchTests.receiptCategoriesAndResume"
     ],
-    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 receipt \"Searched 8 documents of this case in full\"",
-    "candidate_build": null,
+    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 receipt \"Searched 8 documents of this case in full\"; re-walked 2026-12-09: docs/evidence/gui-walk-2026-12-09/t01-case-search.png: \"incomplete: see what was not searched\" and \"What was searched \u2014 Searched 9 documents of this case in full. 1 not searched.\" (the unreadable scan)",
+    "candidate_build": "ccbb008b1563eabf79df9ecea7a44ac80b40d286",
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
     "remaining_limit": "The receipt adds 'still waiting to be read' and 'a file type this app cannot read' categories (from the reading record's reason) and lists the source version ids on each line; the zero-match statement still names what was not searched. Limit: pending is derived from the coverage reason text, tested at the classification level rather than with a live ingestion queue.",
     "blocker": null,
-    "next_action": "Walk it in the running app (UI evidence), then close the listed limits."
+    "next_action": "Close the listed limits."
   },
   {
     "id": "SEARCH-07",
@@ -4117,8 +4117,8 @@
       "SM-07",
       "TODO \u00a709 line 200"
     ],
-    "status": "AUTOMATED_VERIFIED",
-    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice).",
+    "status": "UI_VERIFIED",
+    "status_note": "Smart-map S4 2026-11-08: service-level tests ran for real on this Mac (SmartMapS4 14/14; regression over every suite referencing a changed type 356/360 then the 2 load-timeout/no-result suites re-run 21/21, 2 perf skipped; HelpRegistry 12/12 after doc regeneration); no 'hung before' in any console log. Not observed in the UI (no GUI run in this slice). GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): seen working on screen (an agent walk, not a person); docs/evidence/gui-walk-2026-12-09/t01-case-search.png: \"6 matching documents \u00b7 11 occurrences \u00b7 6 passages\" and \"Matches 1\u20136 of 6 \u00b7 page 1 of 1\" with Previous / Next page",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -4141,13 +4141,13 @@
       "CaseSearchTests.paging",
       "SmartMapS4SearchTests.basisScopeLocatorCopies"
     ],
-    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 \"3 matching documents \u00b7 9 occurrences \u00b7 3 passages \u00b7 every match is listed\"",
-    "candidate_build": null,
+    "ui_evidence": "docs/evidence/ui-walk-2026-11-07/JOURNEYS.md: JOURNEYS #5 \"3 matching documents \u00b7 9 occurrences \u00b7 3 passages \u00b7 every match is listed\"; re-walked 2026-12-09: docs/evidence/gui-walk-2026-12-09/t01-case-search.png: \"6 matching documents \u00b7 11 occurrences \u00b7 6 passages\" and \"Matches 1\u20136 of 6 \u00b7 page 1 of 1\" with Previous / Next page",
+    "candidate_build": "ccbb008b1563eabf79df9ecea7a44ac80b40d286",
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",
     "remaining_limit": "Counts keep documents, occurrences and passages apart and now add distinct texts / repeated copies (matching documents with the same normalised-text digest, v178) and the canonical entities matched by person clauses; pages are complete and caps disclosed. Limit: copies are detected only where a text digest was recorded.",
     "blocker": null,
-    "next_action": "Walk it in the running app (UI evidence), then close the listed limits."
+    "next_action": "Close the listed limits."
   },
   {
     "id": "SEARCH-08",
@@ -7659,7 +7659,7 @@
       "\u00a7D.3"
     ],
     "status": "AUTOMATED_VERIFIED",
-    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the money tool opens each figure to every entry it counts with its provenance (CaseMoneyLedger.records(for:), over drill), and lists the look-alike pairs counted once until decided (undecidedPairs) with Same payment\u2026 / Two payments\u2026 sheets that require a reason and call decideMoneyIdentity (append-only). Help entries added; USER_MANUAL regenerated. SmartMapS7MoneyTests.inv104AcrossSurfaces extended (pairs listed before the decision, gone after; gross entries are exactly the gross figure records; net rests on none); 130/131 money and help suites then HelpRegistryTests 13/13 after regeneration. Audit 2026-12-08 (0c69bcc3): every money entry with a document (figure drill-down, who paid whom, repeats, records list) has \"Open source\": moneySourceObjectID resolves the cited version to its document in the case and the pinned source view opens it at the quoted words.",
+    "status_note": "Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16 implemented: the money tool opens each figure to every entry it counts with its provenance (CaseMoneyLedger.records(for:), over drill), and lists the look-alike pairs counted once until decided (undecidedPairs) with Same payment\u2026 / Two payments\u2026 sheets that require a reason and call decideMoneyIdentity (append-only). Help entries added; USER_MANUAL regenerated. SmartMapS7MoneyTests.inv104AcrossSurfaces extended (pairs listed before the decision, gone after; gross entries are exactly the gross figure records; net rests on none); 130/131 money and help suites then HelpRegistryTests 13/13 after regeneration. Audit 2026-12-08 (0c69bcc3): every money entry with a document (figure drill-down, who paid whom, repeats, records list) has \"Open source\": moneySourceObjectID resolves the cited version to its document in the case and the pinned source view opens it at the quoted words. GUI walk 2026-12-09 (AGENT, scripts/gui-walk-routes.sh on the Debug build of ccbb008b, throwaway acceptance-case ledger): partly seen: docs/evidence/gui-walk-2026-12-09/x-money-open-source.png (partial, exploration on the 749d641d build): Case tools \u25b8 Money \u25b8 a record's \"Open source\" opens its document (statement-vikram-rao.md, the record's cited version) in the source viewer; the figure drill-down and the same-payment identity decision were not walked",
     "needs": "a",
     "needs_label": "local code only",
     "owner": "agent",
@@ -7679,7 +7679,7 @@
       "SmartMapS7Tests",
       "AuditOpenItemsTests/moneyOpenSource()"
     ],
-    "ui_evidence": null,
+    "ui_evidence": "docs/evidence/gui-walk-2026-12-09/x-money-open-source.png (partial, exploration on the 749d641d build): Case tools \u25b8 Money \u25b8 a record's \"Open source\" opens its document (statement-vikram-rao.md, the record's cited version) in the source viewer; the figure drill-down and the same-payment identity decision were not walked",
     "candidate_build": null,
     "performance_evidence": null,
     "benefit_evidence": "NOT_MEASURED",

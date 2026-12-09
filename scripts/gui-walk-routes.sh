@@ -45,6 +45,9 @@ print_route() {  # print_route <n> <what> <shot> — after a Print action: the a
     title | grep -q "^Print preview" && ax 'click button "Close" of window 1' >/dev/null 2>&1; sleep 1
   else route "$1" FAIL "$2" "no print preview window (front window: $(title))"; fi
 }
+# ONLY=a,b,… walks only those sections (after the setup): tools approval sections ask jobs story ach matrix legal work
+# datalab studio knowledge convert notebook
+want() { [ -z "${ONLY:-}" ] || echo ",$ONLY," | grep -q ",$1,"; }
 close_sheets() { local i; for i in 1 2 3; do [ "$(sheets)" = "0" ] && return; keycode 53 1; done; }
 palette() { key k 1.5; typed "$1" 1.5; keycode 36 3; }   # ⌘K, a screen's name, Return
 alert_ok() { [ "$(sheets)" = 1 ] && texts | grep -q "|action-button-1" && click_id action-button-1 && sleep 2; return 0; }
@@ -68,6 +71,7 @@ typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
 wait_text "document\(s\) added to the case" 60 && pass "case made and its documents added" || fail "case made and its documents added"
 
 # ---------- Case tools: Briefings (51, "Still current?"), Exchange files (52) ----------
+if want tools; then
 menu_id case.map.tools "Briefings"; sleep 3
 fill "Title (e.g. For the director)" "For the director"; press "Create briefing"; sleep 3
 marker; press "Export this briefing…" && file_route 51 "Case tools ▸ Briefings ▸ Create briefing ▸ Export this briefing…" ".md" r51-briefing
@@ -78,8 +82,11 @@ press "Close"; sleep 2; close_sheets
 menu_id case.map.tools "Exchange files"; sleep 3
 marker; press "Export structured exchange (JSON)…" && file_route 52 "Case tools ▸ Exchange files ▸ Export structured exchange (JSON)…" ".json" r52-exchange
 
+fi
+
 # ---------- Who approved (A6): Money tool, a payment, People tool, the map, the report ----------
-mouse "Tool: Money"; sleep 3
+if want approval; then
+close_sheets; for _ in 1 2 3; do [ "$(sheets)" -ge 1 ] && break; menu_id case.map.tools "Money"; sleep 3; done
 press "Record who approved a decision…"; sleep 3
 texts | grep -q "The decision (e.g. moving the delivery date)" || { press "Record who approved a decision…"; sleep 3; }
 fill "The decision (e.g. moving the delivery date)" "the payment to Dalvoria Traders"
@@ -95,13 +102,16 @@ texts | grep -q "Recorded: Asha Rao approved it." && texts | grep -q "Approved b
 press "Close"; sleep 2; close_sheets
 click_id case.autoFill; sleep 20; wait_text "case.autoFill.panel" 60; keycode 53 1; close_sheets
 texts | grep -q "Money movement" && pass "Auto-fill this case found the payment (a money movement on the map)" || fail "Auto-fill found the payment"
-menu_id case.map.tools "Money"; sleep 3
+for _ in 1 2 3; do [ "$(sheets)" -ge 1 ] && break; keycode 53 0.5; menu_id case.map.tools "Money"; sleep 3; done
 press "Who approved it…"; sleep 3
 # the form is a sheet on the tools sheet; a first press can land while the list is still loading
 for _ in 1 2; do texts | grep -q "Who approved this payment" && break; press "Who approved it…"; sleep 3; done
 fill "Who approved it, as the document names them" "Vikram Rao"
 fill "Their role there, optional (e.g. director)" "accounts manager"
-menut "No document — my own entry" "statement-vikram-rao.md"; sleep 1
+# the form starts on the payment's own document when it has one (which Auto-fill found decides): choose Vikram Rao's statement
+for d in "No document — my own entry" bank-statement-7718-march.md statement-vikram-rao.md invoice-INV-2041.md email-invoice-resend-1.eml; do
+  "$AXQ" menut "$d" "statement-vikram-rao.md" >/dev/null 2>&1 && break; keycode 53 0.3
+done; sleep 1
 fill "The words that say so, exactly as the document writes them" "the approval came after the payment had already gone out"
 shot n03-who-approved-payment-form
 press "Record approval"; sleep 3
@@ -121,7 +131,10 @@ pass "NEW the map's payment item selected (its details show \"Approved by …\" 
 marker; menu_id case.map.export "Export the selected branch as a package…" && file_route 48 "Case map ▸ select an item (the payment) ▸ Export ▸ Export the selected branch as a package…" ".html" r48-branch
 f=$(new_file .html); [ -n "$f" ] && grep -q "Vikram Rao" "$f" && pass "NEW the branch package carries who approved the payment" || fail "NEW the branch package carries who approved the payment"
 
+fi
+
 # ---------- Case sections: People & interviews (6), Log & exports (5, report table), Evidence (7, 8) ----------
+if want sections; then
 click_id case.map.switch; sleep 2
 segment_id case.section "People"; sleep 2
 fill "Name" "Asha Rao"; press "Add"; sleep 3
@@ -142,14 +155,18 @@ for n in 2 3 4; do "$AXQ" menut "None" "EX-001 — bank-statement-7718-march.md"
 fill "Where (page, paragraph)" "line 4"; fill "Reason (e.g. personal data, privilege)" "personal data"; press "Log"; sleep 3
 marker; press "Export redaction log…" && file_route 8 "Case sections ▸ Evidence ▸ Redaction log ▸ Log ▸ Export redaction log…" ".csv" r08-redaction-log
 
+fi
+
 # ---------- Ask about this case (37) and Search ▸ Ask (20, 39, 26, 38, 40) ----------
+if want ask; then
 click_id case.ask.open; sleep 3; mouse ask.question; focus_id ask.question; typed "Who approved the payment to Dalvoria Traders?"; keycode 36 2
 wait_text "Confidence:|nothing sent|best matching passages" 120; sleep 3
 pbcopy </dev/null; click_id ask.answer.copy && clip_route 37 "Case ▸ Ask about this case ▸ the answer's Copy (ask.answer.copy)"
 shot r37-case-answer-copy
 click_id case.ask.done || keycode 53 1; sleep 2; close_sheets
 key 5 3
-focus_id ask.question; typed "Was invoice INV-2041 paid twice?"; keycode 36 2
+press "New"; sleep 2   # a new conversation: the case's answer is not in it, so the answer's menu is this answer's
+mouse ask.question; focus_id ask.question; typed "Was invoice INV-2041 paid twice?"; keycode 36 2
 wait_text "Confidence:|nothing sent|best matching passages" 120; sleep 3
 pbcopy </dev/null; click_id ask.answer.copy && clip_route 20 "Search ▸ Ask ▸ the answer's Copy (ask.answer.copy)"
 shot r20-ask-answer
@@ -172,7 +189,10 @@ else route 40 FAIL "Send to DEVONthink" "no note written — $(texts | grep -o '
 osascript -e 'tell application "Finder" to close window "kalsmritikosh-devonthink"' >/dev/null 2>&1
 alert_ok
 
+fi
+
 # ---------- Professional Jobs (12, 17) and the merged screens ----------
+if want jobs; then
 press "Professional Jobs"; sleep 3; press "Open"; sleep 4
 press "Run" 2; sleep 8
 press "Open result"; sleep 4
@@ -205,20 +225,29 @@ if [ -n "$bb" ] && [ -n "$y" ]; then
     || fail "MERGED the header is drawn under the \"Online mode is off\" banner (picker top $y < banner button bottom $bbot)"
 fi
 
+fi
+
 # ---------- Timeline ▸ A subject's story (28) ----------
+if want story; then
 palette "Case Story"
 fill "e.g. the patent number, or a party's name…" "Dalvoria Traders"; press "Build the story"; sleep 15
 marker; menut "Export" "Markdown (.md)" && file_route 28 "Timeline ▸ A subject's story ▸ Build the story ▸ Export ▸ Markdown (.md)" ".md" r28-case-story
 marker; menut "Export" "Verifiable receipt (.json)" && file_route 28 "Timeline ▸ A subject's story ▸ Export ▸ Verifiable receipt (.json)" ".json" r28-case-story-receipt
 
+fi
+
 # ---------- Weigh explanations (9, 10, 11) ----------
+if want ach; then
 key 6 2; click_id nav.moreTools.hypotheses; sleep 3
 press "Load a worked example"; sleep 3; press "Open"; sleep 3
 marker; press "Export Markdown" && file_route 9 "Everything else ▸ Weigh explanations ▸ worked example ▸ Export Markdown" ".md" r09-ach-export
 pbcopy </dev/null; press "Copy report" && clip_route 10 "Everything else ▸ Weigh explanations ▸ Copy report"
 marker; press "Print" && print_route 11 "Everything else ▸ Weigh explanations ▸ Print" r11-ach-print-preview
 
+fi
+
 # ---------- One question to every document (30, 31), Compare documents (34), Workspaces (35, 36) ----------
+if want matrix; then
 key 6 2; click_id nav.moreTools.matrix; sleep 3
 fill "e.g. termination clause, payment terms, non-disclosure…" "invoice payment"; press "Search all"; sleep 12
 marker; menut "Export" "Markdown table" && file_route 30 "Everything else ▸ One question to every document ▸ Search all ▸ Export ▸ Markdown table" ".md" r30-matrix
@@ -231,7 +260,10 @@ palette "Workspaces"
 marker; press "Compose & Export…" && file_route 35 "Workspaces (palette) ▸ the case's workspace ▸ Compose & Export…" ".md" r35-workspace-report
 marker; press "Verifiable receipt…" && file_route 36 "Workspaces ▸ Verifiable receipt…" ".json" r36-workspace-receipt
 
+fi
+
 # ---------- Tools ▸ Legal review: issue chronology (27); Search: Copy link (23), Tag → signed slice (29) ----------
+if want legal; then
 keycode 53 0.5; menut "Tools" "Legal review"; sleep 3; press "Issues and chronology"; sleep 3
 marker; press "Export statement of facts…" && file_route 27 "Tools ▸ Legal review ▸ Issues and chronology ▸ Export statement of facts…" ".md" r27-chronology
 marker; press "Export deposition outline…" && file_route 27 "Tools ▸ Legal review ▸ Issues and chronology ▸ Export deposition outline…" ".md" r27-deposition
@@ -253,7 +285,10 @@ keycode 53 0.5; menut "Tools" "Legal review"; sleep 3; press "Signed case slices
 marker; press "Export slice…" && file_route 29 "Search ▸ Tag a result \"share\" ▸ Tools ▸ Legal review ▸ Signed case slices ▸ Export slice…" ".json" r29-slice
 press "Done"; sleep 1
 
+fi
+
 # ---------- Outputs ▸ Work products: certificate (15), findings (14) ----------
+if want work; then
 key 4 3; segment_id nav.outputs.section "Work products"; sleep 3
 menut "Choose…" "Was the supplier paid twice, and who approved it" 1; sleep 2
 menut "Choose…" "Was the supplier paid twice, and who approved it" 1; sleep 3
@@ -262,7 +297,10 @@ shot r15-certificate
 menut "Standard of proof" "Balance of probabilities"; sleep 1; press "Build findings"; sleep 8
 marker; press "Export…" && file_route 14 "Outputs ▸ Work products ▸ Build findings ▸ Export… (PDF)" ".pdf" r14-findings
 
+fi
+
 # ---------- Result tables / Data Lab (16) ----------
+if want datalab; then
 key 6 2; texts | grep -q "|Show all tools" && click_id nav.moreTools.showAll; sleep 2; click_id nav.moreTools.dataLab; sleep 3
 menut "Build from evidence" "Timeline — from dated events"; sleep 6
 for spec in "CSV — spreadsheet interchange:.csv:csv" "Excel workbook (.xlsx):.xlsx:xlsx" "Word report (.docx):.docx:docx" "PDF report:.pdf:pdf"; do
@@ -270,7 +308,10 @@ for spec in "CSV — spreadsheet interchange:.csv:csv" "Excel workbook (.xlsx):.
   marker; menut "Export" "$item" && file_route 16 "Everything else ▸ Result tables ▸ Build from evidence ▸ Timeline ▸ Export ▸ $item" "$ext" "r16-datalab-$tag"
 done
 
+fi
+
 # ---------- A persona studio (13): HR Investigation ----------
+if want studio; then
 key 6 2; click_id nav.moreTools.hrStudio; sleep 3; press "Load a worked example"; sleep 4
 pbcopy </dev/null; press "Copy"; sleep 2; shot r13-studio-gate; alert_ok; clip_route 13 "Everything else ▸ HR Investigation ▸ worked example ▸ Copy (after \"Mark as my entries and continue\")"
 marker; press "Export Markdown"; sleep 2; alert_ok
@@ -279,19 +320,27 @@ st=$(texts | grep -o "The saved file does not match the report that was prepared
 [ -n "$st" ] && route 13 FAIL "HR Investigation ▸ Export Markdown — the app's read-back" "the file was written but: $st"
 marker; press "Print / Save as PDF"; sleep 2; alert_ok; print_route 13 "HR Investigation ▸ Print / Save as PDF" r13-studio-print
 
+fi
+
 # ---------- Knowledge: a person's dossier (32) — the context menu chosen by the keyboard, as a person would ----------
+if want knowledge; then
 # (pressing the menu item through the AX API runs the save panel inside the AX call: the panel then takes no input)
 palette "Knowledge"; sleep 2
 marker; mouse "Asha Rao" right; sleep 1.5; typed "E" 0.5; keycode 36 3
 file_route 32 "Knowledge (palette) ▸ People ▸ right-click Asha Rao ▸ Export dossier…" ".md" r32-dossier
 
+fi
+
 # ---------- Convert (21), Query and Redaction (22) ----------
+if want convert; then
 palette "Convert"; press "Add file(s)…"; sleep 3
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 2
 typed "$CASEDOCS/invoice-INV-2041.md"; keycode 36 2; keycode 36 3
 press "Convert"; sleep 5
 pbcopy </dev/null; press "Copy" && clip_route 21 "Convert (palette) ▸ Add file(s)… invoice-INV-2041.md ▸ Convert ▸ Copy"
-marker; press "Save as…" && file_route 21 "Convert ▸ Save as…" ".txt" r21-convert
+marker; sleep 1
+if press "Save as…" || { sleep 2; press "Save as…"; }; then file_route 21 "Convert ▸ Save as…" ".txt" r21-convert
+else route 21 FAIL "Convert ▸ Save as…" "no Save as… button found"; fi
 palette "Query"; press "Documents"; sleep 1; press "Run"; sleep 5
 marker; press "Export CSV" && file_route 22 "Query (palette) ▸ Documents ▸ Run ▸ Export CSV (file exporter)" ".csv" r22-query-csv
 PDF="$OUT/statement-asha-rao.pdf"; cupsfilter "$(cd "$(dirname "$0")/.." && pwd)/Kalsmritikosh/Resources/Fixtures/AcceptanceSupplierPayment/statement-asha-rao.md" > "$PDF" 2>/dev/null
@@ -305,10 +354,15 @@ tf=$("$AXQ" frame "Terms to remove"); tx=$(( $(echo "$tf" | cut -d, -f1) + 200 )
 marker; press "Save redacted PDF…" && file_route 22 "Redact a PDF ▸ Choose PDF… ▸ terms \"Asha Rao\" ▸ Redact ▸ Save redacted PDF… (file exporter)" ".pdf" r22-redaction
 f=$(new_file .pdf); [ -n "$f" ] && { [ "$(strings "$f" | grep -c 'Asha Rao')" = 0 ] && pass "the redacted PDF holds no \"Asha Rao\" in its bytes" || fail "the redacted PDF still holds \"Asha Rao\""; }
 
+fi
+
 # ---------- Outputs ▸ Notebook (33): the investigation saved by --ui-walk-seed-notebook ----------
+if want notebook; then
 key 4 3; segment_id nav.outputs.section "Notebook"; sleep 3
 mouse "Was invoice INV-2041 paid twice? (GUI walk fixture)"; sleep 2
 marker; press "Export report…" && file_route 33 "Outputs ▸ Notebook ▸ the saved investigation (a walk fixture: --ui-walk-seed-notebook) ▸ Export report…" ".md" r33-notebook
+
+fi
 
 quit_app
 echo "exports: $EXPORTS"; echo "screenshots: $OUT"

@@ -173,10 +173,8 @@ case "press", "ctx", "menut", "mouse", "frame", "field":
     case "frame":
         let f = frame(e); print("\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width)),\(Int(f.height))")
     case "mouse":
-        // off screen in a lazy list: scroll it into view first
-        if frame(e).width == 0 || frame(e).minY > 2000 {
-            AXUIElementPerformAction(e, "AXScrollToVisible" as CFString); usleep(600_000)
-        }
+        // off screen (a lazy list, a long answer scrolled under a header): scroll it into view first
+        if AXUIElementPerformAction(e, "AXScrollToVisible" as CFString) == .success { usleep(600_000) }
         let f = frame(e)
         click(CGPoint(x: f.midX, y: f.midY), right: args.count > 3 && args[3] == "right")
         print("clicked")
