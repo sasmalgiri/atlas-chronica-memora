@@ -328,5 +328,19 @@
  "procedure.withdraw": "वापस लें…",
  "procedure.withdraw.reason": "ग़लती से दर्ज किया गया",
  "procedure.reason.available": "इस संयोजन के लिए %1$@ (संस्करण %2$@) उपलब्ध है, लेकिन यह मामला उसके बिना दर्ज किया गया था। इसका उपयोग करने के लिए मामले का संदर्भ बदलें: बदलाव पहले दिखाया जाता है।",
- "context.preview.country": "कोई देश-विशिष्ट प्रक्रिया लागू नहीं होती; किसी अन्य देश के नियम या समय-सीमाएँ नहीं अपनाई जातीं।"
+ "context.preview.country": "कोई देश-विशिष्ट प्रक्रिया लागू नहीं होती; किसी अन्य देश के नियम या समय-सीमाएँ नहीं अपनाई जातीं।",
+ "completion.notStarted": "शुरू नहीं हुआ",
+ "completion.ran": "चलाया गया — अभी कुछ तैयार नहीं हुआ",
+ "completion.notApplicable": "लागू नहीं — %@",
+ "completion.answered": "केस के दायरे में उत्तर दिया गया (संशोधन %lld)",
+ "completion.noResult": "खोजा गया — कोई परिणाम नहीं, खोज दर्ज (संशोधन %lld)",
+ "completion.waiting": "%@ तैयार करने के लिए साक्ष्य की प्रतीक्षा",
+ "completion.ready": "%@ तैयार करने के लिए तैयार",
+ "completion.draft": "मसौदा: %@ (संशोधन %lld)",
+ "completion.reconcile": "मिलान आवश्यक — %lld खुले अपवाद",
+ "completion.blocked": "रुका हुआ — %@",
+ "completion.reviewed": "समीक्षित: %1$@ (संशोधन %2$lld), %3$@ द्वारा",
+ "completion.decisionPending": "निर्णय अभी दर्ज नहीं हुआ",
+ "completion.decided": "%@ द्वारा निर्णय",
+ "completion.blockedDefault": "केस ने इस कार्य को काम के लिए कुछ नहीं दिया"
 }

@@ -328,5 +328,19 @@
  "procedure.withdraw": "撤回…",
  "procedure.withdraw.reason": "误输入",
  "procedure.reason.available": "此组合有 %1$@（版本 %2$@），但此案件记录时未使用它。如需使用，请更改案件的专业背景：更改会先预览。",
- "context.preview.country": "不适用任何国家特定的程序；不会借用其他国家的规则或期限。"
+ "context.preview.country": "不适用任何国家特定的程序；不会借用其他国家的规则或期限。",
+ "completion.notStarted": "未开始",
+ "completion.ran": "已运行 — 尚未产出任何内容",
+ "completion.notApplicable": "不适用 — %@",
+ "completion.answered": "已在案件范围内回答（修订 %lld）",
+ "completion.noResult": "已搜索 — 无结果，搜索已记录（修订 %lld）",
+ "completion.waiting": "等待证据以准备：%@",
+ "completion.ready": "可以准备：%@",
+ "completion.draft": "草稿：%@（修订 %lld）",
+ "completion.reconcile": "需要核对 — %lld 个未解决的例外",
+ "completion.blocked": "受阻 — %@",
+ "completion.reviewed": "已审阅：%1$@（修订 %2$lld），审阅人 %3$@",
+ "completion.decisionPending": "尚未记录决定",
+ "completion.decided": "由 %@ 决定",
+ "completion.blockedDefault": "案件没有为此任务提供任何材料"
 }

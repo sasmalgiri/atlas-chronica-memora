@@ -328,5 +328,19 @@
  "procedure.withdraw": "Retirer…",
  "procedure.withdraw.reason": "Saisi par erreur",
  "procedure.reason.available": "%1$@ (édition %2$@) existe pour cette combinaison, mais ce dossier a été enregistré sans elle. Pour l’utiliser, modifiez le contexte du dossier : la modification est d’abord présentée.",
- "context.preview.country": "Aucune procédure propre à un pays n’est appliquée ; aucune règle ni aucun délai d’un autre pays n’est repris."
+ "context.preview.country": "Aucune procédure propre à un pays n’est appliquée ; aucune règle ni aucun délai d’un autre pays n’est repris.",
+ "completion.notStarted": "Non commencé",
+ "completion.ran": "Exécuté — rien n'a encore été produit",
+ "completion.notApplicable": "Sans objet — %@",
+ "completion.answered": "Réponse dans le périmètre du dossier (révision %lld)",
+ "completion.noResult": "Recherché — aucun résultat, recherche documentée (révision %lld)",
+ "completion.waiting": "En attente de pièces pour préparer : %@",
+ "completion.ready": "Prêt à préparer : %@",
+ "completion.draft": "Brouillon : %@ (révision %lld)",
+ "completion.reconcile": "Rapprochement nécessaire — %lld exception(s) ouverte(s)",
+ "completion.blocked": "Bloqué — %@",
+ "completion.reviewed": "Revu : %1$@ (révision %2$lld) par %3$@",
+ "completion.decisionPending": "Décision pas encore consignée",
+ "completion.decided": "Décidé par %@",
+ "completion.blockedDefault": "le dossier n'a rien fourni à cette tâche"
 }

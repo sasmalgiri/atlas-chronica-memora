@@ -328,5 +328,19 @@
  "procedure.withdraw": "撤回…",
  "procedure.withdraw.reason": "誤植",
  "procedure.reason.available": "此組合有 %1$@（版本 %2$@），但此案件記錄時未使用。如需使用，請變更案件的專業背景：變更會先預覽。",
- "context.preview.country": "不套用任何國家特定的程序；不會沿用其他國家的規則或期限。"
+ "context.preview.country": "不套用任何國家特定的程序；不會沿用其他國家的規則或期限。",
+ "completion.notStarted": "未開始",
+ "completion.ran": "已執行 — 尚未產出任何內容",
+ "completion.notApplicable": "不適用 — %@",
+ "completion.answered": "已在案件範圍內回答（修訂 %lld）",
+ "completion.noResult": "已搜尋 — 無結果，搜尋已記錄（修訂 %lld）",
+ "completion.waiting": "等待證據以準備：%@",
+ "completion.ready": "可以準備：%@",
+ "completion.draft": "草稿：%@（修訂 %lld）",
+ "completion.reconcile": "需要核對 — %lld 個未解決的例外",
+ "completion.blocked": "受阻 — %@",
+ "completion.reviewed": "已審閱：%1$@（修訂 %2$lld），審閱人 %3$@",
+ "completion.decisionPending": "尚未記錄決定",
+ "completion.decided": "由 %@ 決定",
+ "completion.blockedDefault": "案件沒有為此任務提供任何材料"
 }

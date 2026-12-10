@@ -328,5 +328,19 @@
  "procedure.withdraw": "Zurückziehen…",
  "procedure.withdraw.reason": "Versehentlich eingegeben",
  "procedure.reason.available": "%1$@ (Ausgabe %2$@) gibt es für diese Kombination, aber dieser Fall wurde ohne sie erfasst. Um sie zu verwenden, ändere den Kontext des Falls: Die Änderung wird zuerst angezeigt.",
- "context.preview.country": "Es wird kein länderspezifisches Verfahren angewendet; Regeln oder Fristen anderer Länder werden nicht übernommen."
+ "context.preview.country": "Es wird kein länderspezifisches Verfahren angewendet; Regeln oder Fristen anderer Länder werden nicht übernommen.",
+ "completion.notStarted": "Nicht begonnen",
+ "completion.ran": "Ausgeführt — noch nichts erstellt",
+ "completion.notApplicable": "Nicht anwendbar — %@",
+ "completion.answered": "Im Umfang des Falls beantwortet (Revision %lld)",
+ "completion.noResult": "Gesucht — kein Ergebnis, Suche dokumentiert (Revision %lld)",
+ "completion.waiting": "Wartet auf Beweismaterial für: %@",
+ "completion.ready": "Bereit zur Erstellung: %@",
+ "completion.draft": "Entwurf: %@ (Revision %lld)",
+ "completion.reconcile": "Abgleich nötig — %lld offene Ausnahme(n)",
+ "completion.blocked": "Blockiert — %@",
+ "completion.reviewed": "Geprüft: %1$@ (Revision %2$lld) von %3$@",
+ "completion.decisionPending": "Entscheidung noch nicht erfasst",
+ "completion.decided": "Entschieden von %@",
+ "completion.blockedDefault": "der Fall hat dieser Aufgabe nichts zum Arbeiten gegeben"
 }

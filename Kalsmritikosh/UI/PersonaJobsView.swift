@@ -273,10 +273,28 @@ public final class PersonaJobsModel {
 
     /// A1 — reload every job's current result for the active matter.
     public func reloadResults() async {
-        guard let caseID = activeCaseID, let resultsRepository else { results = [:]; return }
+        guard let caseID = activeCaseID, let resultsRepository else { results = [:]; resultRevisions = [:]; return }
         let loaded = (try? await resultsRepository.latestByJob(caseID: caseID)) ?? [:]
+        // CS5 §6 — the revision number of each current product (its position in the job's history in this case).
+        var revs: [String: Int] = [:]
+        for jobID in loaded.keys {
+            do { revs[jobID] = try await resultsRepository.history(caseID: caseID, jobID: jobID).count }
+            catch { KalsmritikoshLog.ui.error("Result history failed: \(error.localizedDescription, privacy: .public)") }
+        }
         // A reload that finishes after a matter switch is dropped (the newer matter's reload wins).
-        if caseID == activeCaseID { results = loaded }
+        if caseID == activeCaseID { results = loaded; resultRevisions = revs }
+    }
+
+    /// CS5 §6 — each current result's revision number in the open matter.
+    public private(set) var resultRevisions: [String: Int] = [:]
+
+    /// CS5 §6 — the job's completion against its declared rule: the specific product (id, revision, case) for a
+    /// work-product job, a scoped answer or documented no-result search for a lookup. The ran marker is activity only.
+    public func completion(of job: PersonaJob) -> JobCompletionStatus? {
+        guard let caseID = activeCaseID, let rule = JobCompletionRules.rule(forJob: job.id) else { return nil }
+        return JobCompletionResolver.resolve(jobID: job.id, caseID: caseID, rule: rule, current: results[job.id],
+                                             revision: resultRevisions[job.id] ?? 1, ran: ranJobs.contains(job.id),
+                                             eligibleSources: scopePreview?.inScope, notApplicable: notApplicable[job.id])
     }
 
     /// I1 — a saved result produced before the case's scope last changed.
@@ -1275,6 +1293,13 @@ public struct PersonaJobsView: View {
                                     }
                                 }())
                                 .fixedSize(horizontal: false, vertical: true)
+                        }
+                        // CS5 §6 — what the job must produce, against that product (ran ≠ produced ≠ reviewed).
+                        if let completion = model.completion(of: job) {
+                            Text(completion.label).font(.caption2)
+                                .foregroundStyle(completion.isFinished ? Color.green : Color.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("jobs.completion.\(job.id)")
                         }
                         if job.kind == .ask, model.activeCaseID != nil {
                             TextField("Question for this case", text: Binding(get: { model.questions[job.id] ?? "" },

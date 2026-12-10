@@ -328,5 +328,19 @@
  "procedure.withdraw": "取り下げ…",
  "procedure.withdraw.reason": "誤って入力",
  "procedure.reason.available": "この組み合わせには %1$@（版 %2$@）がありますが、このケースはそれを使わずに記録されました。使うには、ケースの業務コンテキストを変更してください。変更内容が先に表示されます。",
- "context.preview.country": "国別の手続きは適用されません。他国の規則や期限は流用しません。"
+ "context.preview.country": "国別の手続きは適用されません。他国の規則や期限は流用しません。",
+ "completion.notStarted": "未着手",
+ "completion.ran": "実行済み — まだ何も作成されていません",
+ "completion.notApplicable": "該当なし — %@",
+ "completion.answered": "案件の範囲内で回答済み（改訂 %lld）",
+ "completion.noResult": "検索済み — 該当なし、検索を記録（改訂 %lld）",
+ "completion.waiting": "%@ の作成に必要な証拠を待っています",
+ "completion.ready": "%@ を作成できます",
+ "completion.draft": "下書き：%@（改訂 %lld）",
+ "completion.reconcile": "照合が必要 — 未解決の例外 %lld 件",
+ "completion.blocked": "ブロック中 — %@",
+ "completion.reviewed": "レビュー済み：%1$@（改訂 %2$lld）、%3$@",
+ "completion.decisionPending": "決定はまだ記録されていません",
+ "completion.decided": "%@ が決定",
+ "completion.blockedDefault": "案件にこの作業の材料がありません"
 }

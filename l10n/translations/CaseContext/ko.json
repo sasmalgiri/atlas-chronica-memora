@@ -328,5 +328,19 @@
  "procedure.withdraw": "철회…",
  "procedure.withdraw.reason": "실수로 입력됨",
  "procedure.reason.available": "이 조합에는 %1$@(판 %2$@)이(가) 있지만 이 사건은 그것 없이 기록되었습니다. 사용하려면 사건의 전문 맥락을 변경하세요. 변경 내용이 먼저 표시됩니다.",
- "context.preview.country": "국가별 절차는 적용되지 않으며 다른 나라의 규칙이나 기한을 가져오지 않습니다."
+ "context.preview.country": "국가별 절차는 적용되지 않으며 다른 나라의 규칙이나 기한을 가져오지 않습니다.",
+ "completion.notStarted": "시작 전",
+ "completion.ran": "실행됨 — 아직 만든 결과물 없음",
+ "completion.notApplicable": "해당 없음 — %@",
+ "completion.answered": "사건 범위 안에서 답변됨(개정 %lld)",
+ "completion.noResult": "검색함 — 결과 없음, 검색 기록됨(개정 %lld)",
+ "completion.waiting": "%@ 작성에 필요한 증거를 기다리는 중",
+ "completion.ready": "%@ 작성 준비됨",
+ "completion.draft": "초안: %@(개정 %lld)",
+ "completion.reconcile": "대사 필요 — 미해결 예외 %lld건",
+ "completion.blocked": "차단됨 — %@",
+ "completion.reviewed": "검토됨: %1$@(개정 %2$lld), 검토자 %3$@",
+ "completion.decisionPending": "결정이 아직 기록되지 않음",
+ "completion.decided": "%@ 결정",
+ "completion.blockedDefault": "사건에 이 작업에 쓸 자료가 없음"
 }

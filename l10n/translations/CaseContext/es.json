@@ -328,5 +328,19 @@
  "procedure.withdraw": "Retirar…",
  "procedure.withdraw.reason": "Introducido por error",
  "procedure.reason.available": "%1$@ (edición %2$@) existe para esta combinación, pero este caso se registró sin ella. Para usarla, cambia el contexto del caso: primero verás qué cambia.",
- "context.preview.country": "No se aplica ningún procedimiento específico de un país; no se toman reglas ni plazos de otro país."
+ "context.preview.country": "No se aplica ningún procedimiento específico de un país; no se toman reglas ni plazos de otro país.",
+ "completion.notStarted": "No iniciado",
+ "completion.ran": "Ejecutado — aún no se ha producido nada",
+ "completion.notApplicable": "No aplicable — %@",
+ "completion.answered": "Respondido dentro del alcance del caso (revisión %lld)",
+ "completion.noResult": "Buscado — sin resultado, búsqueda documentada (revisión %lld)",
+ "completion.waiting": "Esperando pruebas para preparar: %@",
+ "completion.ready": "Listo para preparar: %@",
+ "completion.draft": "Borrador: %@ (revisión %lld)",
+ "completion.reconcile": "Requiere conciliación — %lld excepción(es) abierta(s)",
+ "completion.blocked": "Bloqueado — %@",
+ "completion.reviewed": "Revisado: %1$@ (revisión %2$lld) por %3$@",
+ "completion.decisionPending": "Decisión aún no registrada",
+ "completion.decided": "Decidido por %@",
+ "completion.blockedDefault": "el caso no dio a esta tarea nada con qué trabajar"
 }
