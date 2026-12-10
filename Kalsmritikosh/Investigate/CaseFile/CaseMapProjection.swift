@@ -177,6 +177,9 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     /// (merged per sender and recipient), a relationship the documents state (with its own verb), and a person's
     /// organisation recorded on their profile.
     case involvedIn, communicated, relatedAs, memberOf
+    /// Map story P8 (v230) — a family line between two people, drawn by hand with where it is said (the genealogist's family
+    /// tree): a parent of a child, and two people recorded as married or partners. Never inferred from a shared surname.
+    case parentOf, spouseOf
     public var id: String { rawValue }
     public var label: String {
         switch self {
@@ -186,6 +189,8 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
         case .communicated: return "emailed (from the message headers)"
         case .relatedAs: return "related as the documents state"
         case .memberOf: return "works for or belongs to (as recorded)"
+        case .parentOf: return "parent of (as the source states)"
+        case .spouseOf: return "married to or partner of (as the source states)"
         case .supports: return "supports"
         case .challenges: return "challenges"
         case .mentions: return "mentions"
@@ -213,17 +218,17 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     public var stroke: Stroke {
         switch self {
         case .supports, .attributedTo, .receivedInResponseTo, .selectedForReport, .derivedFrom, .moneyFrom, .moneyTo, .samePersonDecided, .accountRelation: return .solid
-        case .approved, .relatedAs, .memberOf: return .solid
+        case .approved, .relatedAs, .memberOf, .parentOf, .spouseOf: return .solid
         case .challenges, .supersedes, .occurredBefore, .occurredAfter, .qualifies, .involvedIn: return .dashed
         case .mentions, .possibleSamePerson, .dependsOn, .requestsEvidenceFor, .placedIn, .relevanceUnassessed, .partOfCase, .communicated: return .dotted
         }
     }
     /// A link with an explicit direction (all of them except a possible-same-person pairing, and an item's place in the case).
-    public var directed: Bool { ![.possibleSamePerson, .samePersonDecided, .partOfCase, .memberOf].contains(self) }
+    public var directed: Bool { ![.possibleSamePerson, .samePersonDecided, .partOfCase, .memberOf, .spouseOf].contains(self) }
     /// Types an investigator draws as a map link (case_map_links). A frame membership is recorded with "Place in
     /// frame", and a possible-same-person pairing comes from the identity review, not from the link tool. Map story P4
     /// (v229): approved, communicated, memberOf, relatedAs and involvedIn may be drawn by hand too; an item's place in the
-    /// case stays structure the records give.
+    /// case stays structure the records give. Map story P8 (v230): parentOf and spouseOf are drawn by hand too.
     public var drawable: Bool {
         ![.possibleSamePerson, .placedIn, .moneyFrom, .moneyTo, .samePersonDecided, .relevanceUnassessed, .accountRelation,
           .partOfCase].contains(self)
@@ -236,7 +241,7 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
         switch self {
         case .supports, .challenges, .mentions, .attributedTo, .derivedFrom, .supersedes, .selectedForReport, .qualifies, .relevanceUnassessed: return .evidence
         case .possibleSamePerson, .samePersonDecided: return .identity
-        case .communicated, .relatedAs, .memberOf: return .people
+        case .communicated, .relatedAs, .memberOf, .parentOf, .spouseOf: return .people
         case .occurredBefore, .occurredAfter, .involvedIn: return .event
         case .dependsOn, .requestsEvidenceFor, .receivedInResponseTo, .approved: return .work
         case .moneyFrom, .moneyTo, .accountRelation: return .financial

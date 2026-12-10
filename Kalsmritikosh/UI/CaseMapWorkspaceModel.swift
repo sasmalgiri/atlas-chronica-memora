@@ -432,8 +432,19 @@ final class CaseMapWorkspaceModel {
         }
     }
 
-    /// Collapse or expand a group in this view.
+    /// Map story P8 — cluster bubbles ("people ×37") the person opened in this session (a bubble only forms with more than
+    /// 400 items in view; opening one brings its cards back). Memory only: nothing about the case changes.
+    private(set) var expandedClusters: Set<String> = []
+
+    /// Map story P8 — each line's curve in world units, reused while panning and emptied for an item when it moves (§3.7).
+    @ObservationIgnored let edgeCache = CaseMapEdgeCache()
+
+    /// Collapse or expand a group in this view. Map story P8: a cluster bubble opens (or closes again) the same way.
     func toggleCollapse(_ groupID: String, repository: CaseMapRepository?, actor: String) async {
+        if groupID.hasPrefix(CaseMapScale.clusterPrefix) {
+            if expandedClusters.contains(groupID) { expandedClusters.remove(groupID) } else { expandedClusters.insert(groupID) }
+            return
+        }
         if savedView != nil, refuseInHistory() { return }
         var set = Set(filter.collapsed ?? Array(baseKind.collapsedByDefault))
         if set.contains(groupID) { set.remove(groupID) } else { set.insert(groupID) }
@@ -1108,6 +1119,7 @@ final class CaseMapWorkspaceModel {
         undoStack.append(.placements([id: p]))
         p.point = point
         placements[id] = p
+        edgeCache.invalidate(id)
         noteStory([id: p])
         await store([id: p], repository: repository)
     }

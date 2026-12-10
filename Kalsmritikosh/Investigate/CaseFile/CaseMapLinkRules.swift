@@ -56,6 +56,9 @@ public nonisolated enum CaseMapLinkRules {
         .memberOf: Ends([.person], [.person]),
         .relatedAs: Ends([.person], [.person]),
         .involvedIn: Ends([.person], [.event, .money, .statement, .work]),
+        // Map story P8 (v230) — the family tree: a parent of a child, two people married or partners.
+        .parentOf: Ends([.person], [.person]),
+        .spouseOf: Ends([.person], [.person]),
     ]
 
     /// The kinds of line a person may draw from `from` to `to`, in the order the editor lists them. Empty when the two ends

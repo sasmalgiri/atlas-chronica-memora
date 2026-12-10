@@ -265,7 +265,7 @@ struct CaseMapStoryRenderTests {
     @Test("P6: the Story each profession opens on — investigator, lawyer, forensic accountant, genealogist — laid out without overlap, lanes named, amounts with room")
     func storyPerProfession() async throws {
         let expected: [WorkPersona: CaseMapStoryLayout.Kind] = [.investigator: .storyAtAGlance, .lawyer: .issueTree,
-                                                                 .forensicAccountant: .moneyFlow, .genealogist: .chronology]
+                                                                 .forensicAccountant: .moneyFlow, .genealogist: .familyTree]
         for persona in [WorkPersona.investigator, .lawyer, .forensicAccountant, .genealogist] {
             let rig = try await PersonaWalkCaseTests.makeCase(persona)
             defer { PersonaWalkCaseTests.forget(rig.caseID); try? FileManager.default.removeItem(at: rig.temp) }

@@ -225,6 +225,8 @@ public nonisolated enum CaseMapStyle {
         case .communicated: return s(.cyan, .regular, .open, "emailed")
         case .relatedAs: return s(.teal, .hairline, .filled, "related")
         case .memberOf: return s(.teal, .regular, .none, "works for (as recorded)")
+        case .parentOf: return s(.indigo, .regular, .filled, "parent of")
+        case .spouseOf: return s(.indigo, .regular, .none, "married to")
         }
     }
 

@@ -1218,6 +1218,8 @@ public nonisolated enum HelpRegistry {
         case .communicated: return "Emails in this case's documents went from one case person to the other (From to To or Cc), counted per pair. Read from the message headers; blind copies are never shown."
         case .relatedAs: return "One of the case's documents states this relationship between two case people, in its own words (\"manages\", \"paid\", \"works with\"). What a document states is not checked here."
         case .memberOf: return "An organisation recorded on the person's profile from a source, with the quoted words. It is the profile's record, not a finding about the person."
+        case .parentOf: return "You drew this line: the person at the start is a parent of the person the arrow points to, as the source you cited states it (a baptism, birth or census record). The family tree puts the child one row below. A line with no source says so; two sources naming different parents are both shown, never settled by the app."
+        case .spouseOf: return "You drew this line: the two people are married or partners, as the source you cited states it (a marriage record, a census). The family tree puts them side by side. A line with no source says so."
         }
     }
 

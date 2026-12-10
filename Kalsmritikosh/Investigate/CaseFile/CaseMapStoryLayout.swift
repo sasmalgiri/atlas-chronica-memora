@@ -19,7 +19,10 @@
 //    says so.
 //  • Timeline: one lane per person (their dated items along it), the spine at the bottom.
 //  • Why it happened (fishbone): four labelled bones and a tray. The app places nothing on a bone — a cause is a finding,
-//    so only the person drags items there.
+//    so only the person drags items there; an item the person put on a bone is that bone's (map story P8).
+//  • Family tree (map story P8, the genealogist): generations as rows from the parent and spouse lines the person drew with
+//    their sources — parents above their children, spouses side by side. Every relationship cites its source (GPS); where the
+//    records name more than two parents for a child both are shown, with a red ✕, never settled by the app.
 //  The spine is precision-aware (a day is a dot; a month, a year or a range is a bar; an approximate date is a fuzzy bar),
 //  compresses a gap more than ten times the median gap into a "≈ 2 years" break, and puts each day in the zone it was
 //  recorded in (a money day is that day's UTC midnight — the batch 3 rule). Undated items are counted at its right end.
@@ -43,6 +46,8 @@ public nonisolated enum CaseMapStoryLayout {
 
     public enum Kind: String, Codable, Sendable, CaseIterable, Identifiable {
         case storyAtAGlance, moneyFlow, issueTree, claimToSource, chronology, fishbone
+        /// Map story P8 — generations as rows from the parent and spouse lines (needs the v230 link types).
+        case familyTree
         public var id: String { rawValue }
         /// The picker's words (the professions' own shapes).
         public var title: String {
@@ -53,6 +58,7 @@ public nonisolated enum CaseMapStoryLayout {
             case .claimToSource: return "Claims and sources"
             case .chronology: return "Timeline"
             case .fishbone: return "Why it happened"
+            case .familyTree: return "Family tree"
             }
         }
         public var symbol: String {
@@ -63,6 +69,7 @@ public nonisolated enum CaseMapStoryLayout {
             case .claimToSource: return "text.quote"
             case .chronology: return "calendar.day.timeline.left"
             case .fishbone: return "arrow.left.and.right.square"
+            case .familyTree: return "person.3"
             }
         }
         /// One line under the strip: what this layout shows and where.
@@ -80,20 +87,23 @@ public nonisolated enum CaseMapStoryLayout {
                 return "One lane per person with their dated items along it, and the timeline at the bottom. Items with no date wait at the right end."
             case .fishbone:
                 return "The question at the head and four bones — People, Process, Policy, Place and systems. The app puts nothing on a bone: drag an item there when you have found it is a cause."
+            case .familyTree:
+                return CaseMapStoryLayout.familyRule + " Parents sit above their children and spouses side by side, from the parent and spouse lines you draw with their source."
             }
         }
         /// Where the person's own moves and pins in this layout are kept (never the hand layout's key).
         public var frameKey: String { "story:" + rawValue }
     }
 
-    /// Owner decision 3 (2026-12-09): each profession opens on its own best layout. The genealogist's family tree needs the
-    /// parent and spouse lines of P8, so until then they open on the Timeline (one lifeline per person).
+    /// Owner decision 3 (2026-12-09): each profession opens on its own best layout. Map story P8: the genealogist opens on
+    /// the Family tree (their profession's own shape, now that parent and spouse lines can be drawn); a research case with no
+    /// family lines yet shows its people waiting under the tree with how to draw one, and the Timeline is one click away.
     public static func defaultKind(for persona: WorkPersona?) -> Kind {
         switch persona {
         case .forensicAccountant?: return .moneyFlow
         case .lawyer?: return .issueTree
         case .journalist?, .researcher?, .contentCreator?: return .claimToSource
-        case .genealogist?: return .chronology
+        case .genealogist?: return .familyTree
         case .investigator?, .siu?, .compliance?, .individual?, nil: return .storyAtAGlance
         }
     }
@@ -101,6 +111,9 @@ public nonisolated enum CaseMapStoryLayout {
     // MARK: Result
 
     public enum LaneStyle: String, Sendable { case band, bone, tray, events }
+
+    /// The Genealogical Proof Standard as the family tree states it (map story P8).
+    public static let familyRule = "Every relationship cites its source; conflicts are shown, not resolved by the app."
 
     /// A labelled area behind cards. It is a visual group; it states nothing.
     public struct Lane: Identifiable, Equatable, Sendable {
@@ -165,9 +178,13 @@ public nonisolated enum CaseMapStoryLayout {
         public let badges: [CaseMapNodeID: String]
         /// The fishbone's spine, from the bones to the head.
         public let fishSpine: (from: CaseMapPoint, to: CaseMapPoint)?
+        /// Map story P8 — where a red ✕ marks recorded alternatives the app does not settle (the family tree: a child with more
+        /// than two parents recorded), each with the item it concerns.
+        public var conflicts: [(at: CaseMapPoint, item: CaseMapNodeID)] = []
         public static func == (a: Result, b: Result) -> Bool {
             a.kind == b.kind && a.placements == b.placements && a.lanes == b.lanes && a.slots == b.slots && a.spine == b.spine
                 && a.badges == b.badges && a.fishSpine?.from == b.fishSpine?.from && a.fishSpine?.to == b.fishSpine?.to
+                && a.conflicts.map(\.at) == b.conflicts.map(\.at) && a.conflicts.map(\.item) == b.conflicts.map(\.item)
         }
     }
 
@@ -193,6 +210,7 @@ public nonisolated enum CaseMapStoryLayout {
                               stored: [CaseMapNodeID: CaseMapPlacement] = [:], timeZone: TimeZone = .current) -> Result {
         let all = (ids ?? p.nodes.map(\.id)).filter { p.node($0).map { $0.kind != .group } ?? false }.sorted()
         var b = Builder(p: p, ids: all, timeZone: timeZone)
+        b.stored = stored
         switch kind {
         case .storyAtAGlance: b.storyAtAGlance()
         case .moneyFlow: b.moneyFlow()
@@ -200,9 +218,12 @@ public nonisolated enum CaseMapStoryLayout {
         case .claimToSource: b.claimToSource()
         case .chronology: b.chronology()
         case .fishbone: b.fishbone()
+        case .familyTree: b.familyTree()
         }
         let placements = resolve(computed: b.points, order: b.order, stored: stored)
-        return Result(kind: kind, placements: placements, lanes: b.lanes, slots: b.slots, spine: b.spine, badges: b.badges, fishSpine: b.fishSpine)
+        var r = Result(kind: kind, placements: placements, lanes: b.lanes, slots: b.slots, spine: b.spine, badges: b.badges, fishSpine: b.fishSpine)
+        r.conflicts = b.conflicts
+        return r
     }
 
     /// Stored positions win; a computed card that would overlap a stored one (or an earlier moved card) steps down its column
@@ -377,6 +398,9 @@ public nonisolated enum CaseMapStoryLayout {
         var spine: Spine?
         var badges: [CaseMapNodeID: String] = [:]
         var fishSpine: (from: CaseMapPoint, to: CaseMapPoint)?
+        var conflicts: [(at: CaseMapPoint, item: CaseMapNodeID)] = []
+        /// The person's own positions in this layout (the fishbone reads which bone an item was put on).
+        var stored: [CaseMapNodeID: CaseMapPlacement] = [:]
 
         init(p: CaseMapProjection, ids: [CaseMapNodeID], timeZone: TimeZone) { self.p = p; self.ids = ids; self.timeZone = timeZone }
 
@@ -871,7 +895,7 @@ public nonisolated enum CaseMapStoryLayout {
         mutating func chronology() {
             let people = peopleOrder(ids.filter { [.person, .organisation].contains(kind($0) ?? .note) })
             let dated = ids.filter { p.node($0)?.eventDate != nil && $0.kind != .caseFile && ![.person, .organisation].contains(kind($0) ?? .note) }
-            let rest = ids.filter { p.node($0)?.eventDate == nil && ![.person, .organisation].contains(kind($0) ?? .note) && $0.kind != .caseFile }
+            let restAll = ids.filter { p.node($0)?.eventDate == nil && ![.person, .organisation].contains(kind($0) ?? .note) && $0.kind != .caseFile }
             let width = max(3 * (W + gapX), min(Double(max(dated.count, 1)), 6) * (W + gapX))
             let x0 = W + 60
             var probe = Builder(p: p, ids: ids, timeZone: timeZone)
@@ -883,7 +907,14 @@ public nonisolated enum CaseMapStoryLayout {
                 if let o = linked.min(by: { (rankOf[$0] ?? .max) < (rankOf[$1] ?? .max) }) { owner[id] = o }
             }
             var y = 0.0
-            func row(_ title: String, laneID: String, head: CaseMapNodeID?, items: [CaseMapNodeID]) {
+            // Map story P8 (the P6–P7 weak point): an account with no date whose payments are not tied to a person heads the
+            // "Not tied to a person" lane, beside its payments, instead of waiting in the tray below the timeline (its money lines
+            // no longer cross the lane and the timeline to reach it).
+            let looseSet = Set(dated.filter { owner[$0] == nil })
+            let looseHeads = byTitle(restAll.filter { id in
+                id.kind == .moneyAccount && p.links(of: id).contains { l in looseSet.contains(l.from == id ? l.to : l.from) }
+            }, p)
+            func row(_ title: String, laneID: String, head: CaseMapNodeID?, items: [CaseMapNodeID], heads: [CaseMapNodeID] = []) {
                 var rowsRight: [Double] = []
                 var placed: [(CaseMapNodeID, CaseMapPoint)] = []
                 for id in byDateTitle(items, p) {
@@ -895,10 +926,11 @@ public nonisolated enum CaseMapStoryLayout {
                     placed.append((id, CaseMapPoint(x: cx, y: y + H / 2 + Double(r) * (H + gapY))))
                 }
                 if let head { put(head, CaseMapPoint(x: W / 2, y: y + H / 2)) }
+                for (k, h) in heads.enumerated() { put(h, CaseMapPoint(x: W / 2, y: y + H / 2 + Double(k) * (H + gapY))) }
                 for (id, c) in placed { put(id, c) }
-                let rows = max(1, rowsRight.count)
+                let rows = max(1, rowsRight.count, heads.count)
                 let h = Double(rows) * H + Double(rows - 1) * gapY
-                lane(laneID, title, x0: 0, y0: y, w: x0 + width, h: h, members: (head.map { [$0] } ?? []) + placed.map(\.0))
+                lane(laneID, title, x0: 0, y0: y, w: x0 + width, h: h, members: (head.map { [$0] } ?? []) + heads + placed.map(\.0))
                 y += h + pad + titleH + 14
             }
             if let q = caseCard { put(q, CaseMapPoint(x: W / 2, y: y + H / 2)); y += H + laneGap + titleH }
@@ -906,10 +938,12 @@ public nonisolated enum CaseMapStoryLayout {
                 row(p.node(person)?.title ?? "Person", laneID: "lane:person:\(person.key)", head: person, items: dated.filter { owner[$0] == person })
             }
             let loose = dated.filter { owner[$0] == nil }
-            if !loose.isEmpty { row("Not tied to a person", laneID: "lane:loose", head: nil, items: loose) }
+            if !loose.isEmpty { row("Not tied to a person", laneID: "lane:loose", head: nil, items: loose, heads: looseHeads) }
             let spineY = y + 10
             spine = makeSpine(minX: x0, maxX: x0 + width, y: spineY)
             // Items with no date wait in a tray under the timeline (its threads first), as wide as the lanes.
+            let headSet = loose.isEmpty ? [] : Set(looseHeads)
+            let rest = restAll.filter { !headSet.contains($0) }
             if !rest.isEmpty {
                 let ty = spineY + 50 + Double(spine?.threads.count ?? 0) * 16 + titleH
                 let restSet = Set(rest), issueSet = Set(issues)
@@ -926,19 +960,29 @@ public nonisolated enum CaseMapStoryLayout {
         mutating func fishbone() {
             let boneW = 2 * W + gapX, boneH = 2 * H + gapY
             let bones = [("People", 0), ("Process", 1), ("Policy", 2), ("Place and systems", 3)]
+            // Map story P8 — an item the person dragged onto a bone (their own position, kept under "story:fishbone") is that
+            // bone's: it is named with the bone, and leaves the tray. The app still places nothing on a bone itself.
+            var onBones = Set<CaseMapNodeID>()
             for (title, i) in bones {
                 let x0 = Double(i % 2) * (boneW + laneGap + 2 * pad)
                 let y0 = i < 2 ? 0.0 : boneH + 2 * laneGap + 2 * titleH
-                lane("bone:\(title.lowercased())", title, x0: x0, y0: y0, w: boneW, h: boneH, members: [], style: .bone)
-                slots.append(Slot(rect: CaseMapRect(minX: x0, minY: y0, maxX: x0 + boneW, maxY: y0 + boneH),
-                                  text: "Drag an item here when you have found it is a cause"))
+                let area = CaseMapRect(minX: x0 - pad, minY: y0 - titleH, maxX: x0 + boneW + pad, maxY: y0 + boneH + pad)
+                let mine = ids.filter { $0.kind != .caseFile && !onBones.contains($0) && (stored[$0].map { area.contains($0.point) } ?? false) }
+                onBones.formUnion(mine)
+                // Its place is the person's own (kept under the layout's frame key, which wins over any computed place).
+                for m in mine { if let at = stored[m]?.point { put(m, at) } }
+                lane("bone:\(title.lowercased())", title, x0: x0, y0: y0, w: boneW, h: boneH, members: byTitle(mine, p), style: .bone)
+                if mine.isEmpty {
+                    slots.append(Slot(rect: CaseMapRect(minX: x0, minY: y0, maxX: x0 + boneW, maxY: y0 + boneH),
+                                      text: "Drag an item here when you have found it is a cause"))
+                }
             }
             let spineY = boneH + laneGap + titleH / 2
             let headX = 2 * (boneW + laneGap + 2 * pad) + W / 2
             if let q = caseCard { put(q, CaseMapPoint(x: headX, y: spineY)) }
             fishSpine = (CaseMapPoint(x: -pad, y: spineY), CaseMapPoint(x: headX - W / 2, y: spineY))
             let trayTop = 2 * boneH + 3 * laneGap + 3 * titleH
-            let rest = ids.filter { $0.kind != .caseFile }
+            let rest = ids.filter { $0.kind != .caseFile && !onBones.contains($0) }
             let ordered = issues + docsOrder(rest.filter { [.finding, .contradiction, .statement, .evidence, .note].contains(kind($0) ?? .group) })
                 + peopleOrder(rest.filter { [.person, .organisation].contains(kind($0) ?? .note) })
                 + byDateTitle(rest.filter { [.money, .approval, .event, .action].contains(kind($0) ?? .note) }, p)
@@ -946,6 +990,163 @@ public nonisolated enum CaseMapStoryLayout {
                 let sz = grid(ordered, cols: 4, x0: 0, y0: trayTop)
                 lane("lane:tray", "Not placed on a bone yet", x0: 0, y0: trayTop, w: sz.w, h: sz.h, members: ordered, style: .tray)
             }
+        }
+
+        // MARK: Family tree (map story P8)
+
+        /// Generations as rows from the parent and spouse lines (suggestions are drawn but never shape the tree): parents above
+        /// their children, spouses side by side, each row ordered under its parents. A child with more than two parents
+        /// recorded gets a red ✕ above it and the words "Parents conflict — both shown": the app does not choose between sources.
+        mutating func familyTree() {
+            let set = Set(ids)
+            let persons = Set(ids.filter { kind($0) == .person })
+            var parentEdges: [(from: CaseMapNodeID, to: CaseMapNodeID)] = []
+            var spouses: [(CaseMapNodeID, CaseMapNodeID)] = []
+            var unsourced = Set<CaseMapNodeID>()
+            for l in p.links where l.suggestion == nil && set.contains(l.from) && set.contains(l.to) && persons.contains(l.from) && persons.contains(l.to) {
+                switch l.type {
+                case .parentOf:
+                    parentEdges.append((l.from, l.to))
+                    if l.sources.isEmpty { unsourced.insert(l.to) }
+                case .spouseOf:
+                    spouses.append(l.from < l.to ? (l.from, l.to) : (l.to, l.from))
+                    if l.sources.isEmpty { unsourced.insert(l.from); unsourced.insert(l.to) }
+                default: break
+                }
+            }
+            parentEdges.sort { $0.from != $1.from ? $0.from < $1.from : $0.to < $1.to }
+            spouses.sort { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1 < $1.1 }
+            let tree = Array(Set(parentEdges.flatMap { [$0.from, $0.to] } + spouses.flatMap { [$0.0, $0.1] })).sorted()
+            let treeSet = Set(tree)
+            // Generations: the longest line of parents above (a circle in the records is broken where the walk closes it); then
+            // spouses share the lower of their two rows and children always sit below their parents (bounded passes).
+            var gen = hops(tree, edges: parentEdges)
+            for _ in 0...max(1, tree.count) {
+                var changed = false
+                for (a, b) in spouses {
+                    let g = max(gen[a] ?? 0, gen[b] ?? 0)
+                    if gen[a] != g || gen[b] != g { gen[a] = g; gen[b] = g; changed = true }
+                }
+                for e in parentEdges where (gen[e.to] ?? 0) <= (gen[e.from] ?? 0) && (gen[e.from] ?? 0) < tree.count {
+                    gen[e.to] = (gen[e.from] ?? 0) + 1
+                    changed = true
+                }
+                if !changed { break }
+            }
+            var parentsOf: [CaseMapNodeID: [CaseMapNodeID]] = [:]
+            for e in parentEdges where !(parentsOf[e.to] ?? []).contains(e.from) { parentsOf[e.to, default: []].append(e.from) }
+            // A parent with no parents recorded sits one row above their nearest child (not up with the oldest generation),
+            // unless a spouse holds them lower. Deterministic: the persons in identity order.
+            func nearestChild(_ id: CaseMapNodeID) -> Int? { parentEdges.filter { $0.from == id }.compactMap { gen[$0.to] }.min() }
+            for id in tree where (parentsOf[id] ?? []).isEmpty {
+                guard let nearest = nearestChild(id), nearest - 1 > (gen[id] ?? 0) else { continue }
+                let target = nearest - 1
+                // Spouses move with them only when they too have no parents and every child of theirs stays below.
+                let partners = spouses.filter { $0.0 == id || $0.1 == id }.map { $0.0 == id ? $0.1 : $0.0 }
+                let movable = partners.allSatisfy { o in
+                    gen[o] == target || ((parentsOf[o] ?? []).isEmpty && (nearestChild(o) ?? .max) > target)
+                }
+                guard movable else { continue }
+                gen[id] = target
+                for o in partners { gen[o] = target }
+            }
+            var spouseOf: [CaseMapNodeID: [CaseMapNodeID]] = [:]
+            for (a, b) in spouses { spouseOf[a, default: []].append(b); spouseOf[b, default: []].append(a) }
+            let rowGap = 70.0
+            var rows: [Int: [CaseMapNodeID]] = [:]
+            for id in tree { rows[gen[id] ?? 0, default: []].append(id) }
+            var xOf: [CaseMapNodeID: Double] = [:]
+            var rowWidths: [Int: Double] = [:]
+            var ordered: [Int: [CaseMapNodeID]] = [:]
+            for g in rows.keys.sorted() {
+                // Under their parents (the mean of the parents' places in the rows above), then by name.
+                func key(_ id: CaseMapNodeID) -> Double {
+                    let xs = (parentsOf[id] ?? []).compactMap { xOf[$0] }
+                    return xs.isEmpty ? .infinity : xs.reduce(0, +) / Double(xs.count)
+                }
+                let first = (rows[g] ?? []).sorted { a, b in
+                    let ka = key(a), kb = key(b)
+                    if ka != kb { return ka < kb }
+                    let ta = p.node(a).map(titleKey) ?? "", tb = p.node(b).map(titleKey) ?? ""
+                    return ta != tb ? ta < tb : a < b
+                }
+                // Spouses side by side: each person, then their spouses in this row not placed yet.
+                var line: [CaseMapNodeID] = []
+                var seen = Set<CaseMapNodeID>()
+                let inRow = Set(first)
+                for id in first where !seen.contains(id) {
+                    line.append(id); seen.insert(id)
+                    for s in byTitle(spouseOf[id] ?? [], p) where inRow.contains(s) && !seen.contains(s) { line.append(s); seen.insert(s) }
+                }
+                ordered[g] = line
+                for (i, id) in line.enumerated() { xOf[id] = Double(i) * (W + gapX) + W / 2 }
+                rowWidths[g] = Double(line.count) * W + Double(max(0, line.count - 1)) * gapX
+            }
+            // At least three cards wide, so the lane's title (with the GPS rule) is never cut by the lane beside it.
+            let minW = 3 * W + 2 * gapX
+            let treeW = max(minW, rowWidths.values.max() ?? 0)
+            var bottom = 0.0
+            if !tree.isEmpty {
+                let gens = ordered.keys.sorted()
+                for (r, g) in gens.enumerated() {
+                    let line = ordered[g] ?? []
+                    let x0 = (treeW - (rowWidths[g] ?? 0)) / 2
+                    for (i, id) in line.enumerated() {
+                        put(id, CaseMapPoint(x: x0 + W / 2 + Double(i) * (W + gapX), y: H / 2 + Double(r) * (H + rowGap)))
+                    }
+                }
+                let treeBottom = Double(gens.count) * H + Double(max(0, gens.count - 1)) * rowGap
+                lane("lane:family", "Family tree — " + familyRule, x0: 0, y0: 0, w: treeW, h: treeBottom, members: gens.flatMap { ordered[$0] ?? [] })
+                bottom = treeBottom
+                // Recorded alternatives: more than two parents for one child — a red ✕ above the child, never a choice.
+                for child in tree where (parentsOf[child]?.count ?? 0) > 2 {
+                    badges[child] = "Parents conflict — both shown"
+                    if let c = points[child] { conflicts.append((CaseMapPoint(x: c.x, y: c.y - H / 2 - 24), child)) }
+                }
+                for id in tree where badges[id] == nil && unsourced.contains(id) { badges[id] = "No source cited" }
+            } else {
+                slots.append(Slot(rect: CaseMapRect(minX: 0, minY: 0, maxX: minW, maxY: H),
+                                  text: "No family lines yet — drag from a person’s ○ to another person and choose “parent of” or “married to”, with the record that says so."))
+                lane("lane:family", "Family tree — " + familyRule, x0: 0, y0: 0, w: minW, h: H, members: [])
+                bottom = H
+            }
+            var width = treeW
+            // People of the case not in the tree yet, under it.
+            let waiting = peopleOrder(ids.filter { [.person, .organisation].contains(kind($0) ?? .note) && !treeSet.contains($0) })
+            let waitingSet = Set(waiting)
+            if !waiting.isEmpty {
+                let y0 = bottom + laneGap + titleH
+                let fit = max(1, Int((width + gapX) / (W + gapX)))
+                let sz = grid(waiting, cols: max(min(fit, waiting.count), Self.columns(waiting.count)), x0: 0, y0: y0)
+                lane("lane:notInTree", "People not in the tree yet", x0: 0, y0: y0, w: sz.w, h: sz.h, members: waiting)
+                bottom = y0 + sz.h
+                width = max(width, sz.w)
+            }
+            // The records the relationships rest on (certificates, registers, censuses), and everything else, on the right.
+            let others = ids.filter { $0.kind != .caseFile && !treeSet.contains($0) && !waitingSet.contains($0) }
+            if !others.isEmpty {
+                let issueSet = Set(issues)
+                let docKinds: Set<CaseMapNodeKind> = [.evidence, .statement, .finding, .contradiction, .note]
+                let datedKinds: Set<CaseMapNodeKind> = [.event, .money, .approval]
+                let list = issues.filter { others.contains($0) }
+                    + docsOrder(others.filter { !issueSet.contains($0) && docKinds.contains(kind($0) ?? .group) })
+                    + byDateTitle(others.filter { datedKinds.contains(kind($0) ?? .group) }, p)
+                    + byTitle(others.filter { !issueSet.contains($0) && !docKinds.contains(kind($0) ?? .group) && !datedKinds.contains(kind($0) ?? .group) }, p)
+                let x0 = width + laneGap + 2 * pad
+                let sz = grid(list, cols: Self.columns(list.count, max: 2), x0: x0, y0: 0)
+                lane("lane:records", "Records and sources", x0: x0, y0: 0, w: sz.w, h: sz.h, members: list)
+                width = x0 + sz.w
+                bottom = max(bottom, sz.h)
+            }
+            var top = Builder(p: p, ids: ids, timeZone: timeZone)
+            let band = top.topBand(minX: 0, maxX: max(W, width), y: 0, issuesToo: false)
+            let shift = top.points.isEmpty ? 0 : band + laneGap + titleH
+            if shift > 0 {
+                move(by: shift)
+                conflicts = conflicts.map { (CaseMapPoint(x: $0.at.x, y: $0.at.y + shift), $0.item) }
+            }
+            for id in top.order { if let c = top.points[id] { put(id, c) } }
+            spine = makeSpine(minX: 0, maxX: max(W, width), y: bottom + shift + laneGap + 20)
         }
     }
 }

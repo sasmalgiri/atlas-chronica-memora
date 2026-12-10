@@ -20,6 +20,10 @@
 //  line go where they cover no card. The motion layer (CaseMapMotionLayer) moves money, pulses unreviewed contradictions and
 //  draws new lines in — only while something moves, the window is in front and nobody is panning; Replay the story shows
 //  the case in date order (Reduce Motion: a step-through with Next and Previous). Nothing here moves the view by itself.
+//  Map story P8 (§3.7): at most 1,500 lines are drawn in view, the most important first (CaseMapScale), and the map says how
+//  many were held back; zoomed right out, lines between areas are drawn as one bundle with "×n"; at the compact zoom lines of
+//  one kind between two cards merge into one; with more than 400 items in view, cards of one kind in one area become a
+//  bubble ("people ×37") that opens on a click. Curves come from the model's cache; hovering asks a grid index of the curves.
 //
 
 import SwiftUI
@@ -36,6 +40,8 @@ struct CaseMapCanvas: View {
     var reload: (() async -> Void)? = nil
 
     static let drawCap = 400
+    /// Map story P8 — at most this many lines are drawn in the visible area (§3.7).
+    static let linkDrawCap = CaseMapScale.linkDrawCap
     @State private var size: CGSize = .zero
     @State private var dragNode: CaseMapNodeID?
     @State private var dragOffset: CGSize = .zero
@@ -77,29 +83,45 @@ struct CaseMapCanvas: View {
         let curve: CaseMapCurve
     }
 
+    /// Map story P8 — one bundle drawn for several lines (between areas when zoomed right out, or to a bubble), in screen points.
+    struct DrawnBundle {
+        let bundle: CaseMapBundle
+        let curve: CaseMapCurve
+    }
+
+    /// Map story P8 — what one drawing holds: the cards, bubbles, lines and bundles in view, and the hit-test index.
+    struct Frame {
+        var cull: (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int)
+        var clusters: [CaseMapClusterCard]
+        var scene: CaseMapLinkScene
+        var lines: [DrawnLink]
+        var bundles: [DrawnBundle]
+        var index: CaseMapEdgeIndex
+    }
+
     var body: some View {
         GeometryReader { geo in
             let vp = viewport
-            let rect = vp.worldRect(width: geo.size.width, height: geo.size.height)
-            let cull = CaseMapLayout.cull(shownNow, positions: map.displayPlacements, in: rect, cap: Self.drawCap, size: cardSize)
             let groups = groupCards
-            let lines = drawnLinks(vp: vp, drawn: cull.drawn)
+            let frame = makeFrame(vp: vp, size: geo.size, groups: groups)
+            let cull = frame.cull
+            let lines = frame.lines
             let focus = focusSet(map.hovered)
             let motion = motionPlan(lines: lines, drawn: cull.drawn, vp: vp, size: geo.size)
             let running = CaseMapMotionPlan.clockRuns(plan: motion, replayPlaying: map.replay?.playing == true, windowActive: controlActive != .inactive,
                                                       interacting: dragNode != nil || panStart != nil || zoomStart != nil, reduceMotion: reduceMotion)
             ZStack(alignment: .topLeading) {
-                Canvas { ctx, _ in draw(&ctx, vp: vp, drawn: cull.drawn, lines: lines, groups: groups, focus: focus, drawingIn: running ? map.drawingIn : []) }
+                Canvas { ctx, _ in draw(&ctx, vp: vp, drawn: cull.drawn, lines: lines, groups: groups, focus: focus, drawingIn: running ? map.drawingIn : [], frame: frame) }
                     .contentShape(Rectangle())
                     .gesture(dragGesture(vp: vp, drawn: cull.drawn))
-                    .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location, vp: vp, drawn: cull.drawn, lines: lines, groups: groups) })
+                    .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location, vp: vp, drawn: cull.drawn, index: frame.index, groups: groups, clusters: frame.clusters) })
                     .simultaneousGesture(MagnifyGesture().onChanged { v in
                         map.hideCard()
                         let start = zoomStart ?? vp
                         if zoomStart == nil { zoomStart = vp }
                         zoom(to: start.scale * v.magnification, around: v.startLocation, from: start)
                     }.onEnded { _ in zoomStart = nil })
-                    .onContinuousHover(coordinateSpace: .local) { phase in hover(phase, vp: vp, drawn: cull.drawn, lines: lines) }
+                    .onContinuousHover(coordinateSpace: .local) { phase in hover(phase, vp: vp, drawn: cull.drawn, index: frame.index) }
                     .focusable()
                     .focused($focused)
                     .focusEffectDisabled()
@@ -112,7 +134,7 @@ struct CaseMapCanvas: View {
                     .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in arrow(press.key, drawn: cull.drawn) }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Case map: \(cull.drawn.count) items drawn. The list shows the same items for the keyboard and VoiceOver.")
-                    .accessibilityChildren { accessibilityItems(drawn: cull.drawn, groups: groups) }
+                    .accessibilityChildren { accessibilityItems(drawn: cull.drawn, groups: groups, clusters: frame.clusters) }
                 if !reduceMotion {
                     CaseMapMotionLayer(map: map, plan: motion, curves: Dictionary(lines.map { ($0.link.id, $0.curve) }, uniquingKeysWith: { a, _ in a }),
                                        backward: Set(lines.filter { CaseMapMotionPlan.flowsBackward($0.link) }.map(\.link.id)),
@@ -143,7 +165,7 @@ struct CaseMapCanvas: View {
                 CaseMapSuggestionReviewBar(map: map, projection: projection, actor: actor, reload: { await reload?() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(10)
-                controls(vp: vp, geo: geo.size, cull: cull)
+                controls(vp: vp, geo: geo.size, cull: cull, frame: frame)
                 // Map story P4 — the link editor, beside where the line was dropped (or the selected card, from the keyboard).
                 Color.clear.frame(width: 1, height: 1)
                     .offset(x: map.linkEditor?.anchor?.x ?? geo.size.width / 2, y: map.linkEditor?.anchor?.y ?? geo.size.height / 3)
@@ -190,18 +212,91 @@ struct CaseMapCanvas: View {
         return CaseMapPoint(x: s.x, y: s.y)
     }
 
+    /// Map story P8 — one drawing's cards, bubbles, lines and bundles. Cards in view (more than 400: cards of one kind in one
+    /// area become a bubble, then at most `drawCap` cards); the lines between what is drawn at this zoom's level of detail, at
+    /// most `linkDrawCap`; and a grid index over the drawn curves for hover and click.
+    private func makeFrame(vp: CaseMapViewport, size: CGSize, groups: [(CaseMapGroup, CaseMapPoint)]) -> Frame {
+        let rect = vp.worldRect(width: size.width, height: size.height)
+        let positions = map.displayPlacements
+        let inside = CaseMapLayout.cull(shownNow, positions: positions, in: rect, cap: .max, size: cardSize)
+        let laneOf = storyLaneOf
+        var keep = map.multiSelection
+        for case .node(let id)? in [map.selection, map.hovered] { keep.insert(id) }
+        let clustered = CaseMapScale.clusters(inside.drawn, in: projection, positions: positions, area: laneOf, keep: keep, expanded: map.expandedClusters)
+        let capped = CaseMapLayout.cull(clustered.shown, positions: positions, in: rect, cap: Self.drawCap, size: cardSize)
+        let cull = (drawn: capped.drawn, offScreen: inside.offScreen, overCap: capped.overCap)
+        var clusterOf: [CaseMapNodeID: String] = [:]
+        for c in clustered.clusters { for m in c.group.members { clusterOf[m] = c.id } }
+        let detail = CaseMapZoomDetail.level(vp.scale)
+        // Zoomed right out, the members of collapsed groups are reached by bundles to their group's card too.
+        var groupOf: [CaseMapNodeID: String] = [:]
+        if detail == .outline { for (g, _) in groups { for m in g.members { groupOf[m] = g.id } } }
+        let drawnSet = Set(cull.drawn)
+        let links = result.links.compactMap { projection.link($0) }.filter { l in
+            func there(_ id: CaseMapNodeID) -> Bool { drawnSet.contains(id) || clusterOf[id] != nil || groupOf[id] != nil }
+            return there(l.from) && there(l.to)
+        }
+        var focusLinks = Set<String>()
+        if case .link(let lid)? = map.selection { focusLinks.insert(lid) }
+        if case .link(let lid)? = map.hovered { focusLinks.insert(lid) }
+        for case .node(let id)? in [map.selection, map.hovered] { for l in projection.links(of: id) { focusLinks.insert(l.id) } }
+        let scene = CaseMapScale.scene(links, detail: detail, clusterOf: clusterOf.merging(groupOf) { a, _ in a }, area: { id in
+            if let lane = laneOf[id] { return lane }
+            if map.isStoryView { return "item:" + id.key }
+            return positions[id].map { CaseMapScale.gridArea($0.point) }
+        }, focus: focusLinks, cap: Self.linkDrawCap)
+        let lines = drawnLinks(vp: vp, links: scene.lines.filter { drawnSet.contains($0.from) && drawnSet.contains($0.to) })
+        let bundles = drawnBundles(scene.bundles, vp: vp, drawn: cull.drawn, clusters: clustered.clusters, groups: groups)
+        let index = CaseMapEdgeIndex(lines.map { (id: $0.link.id, curve: $0.curve) })
+        return Frame(cull: cull, clusters: clustered.clusters, scene: scene, lines: lines, bundles: bundles, index: index)
+    }
+
+    /// In the Story, the lane each item is in (its area for bubbles and bundles).
+    private var storyLaneOf: [CaseMapNodeID: String] {
+        guard map.isStoryView, let story = map.story else { return [:] }
+        var out: [CaseMapNodeID: String] = [:]
+        for lane in story.lanes { for m in lane.members where out[m] == nil { out[m] = lane.id } }
+        return out
+    }
+
     /// The lines between drawn items, each a curve from card edge to card edge in screen points, bent apart from the lines
-    /// it shares two cards with.
-    private func drawnLinks(vp: CaseMapViewport, drawn: [CaseMapNodeID]) -> [DrawnLink] {
-        let drawnSet = Set(drawn)
-        let links = result.links.compactMap { projection.link($0) }.filter { drawnSet.contains($0.from) && drawnSet.contains($0.to) }
+    /// it shares two cards with. Map story P8: each curve is kept in world units in the model's cache (panning reuses it).
+    private func drawnLinks(vp: CaseMapViewport, links: [CaseMapLink]) -> [DrawnLink] {
         let offsets = CaseMapEdgeGeometry.parallelOffsets(links)
-        let hw = cardSize.width / 2 * vp.scale, hh = cardSize.height / 2 * vp.scale
+        let hw = cardSize.width / 2, hh = cardSize.height / 2
         let bend = max(0.5, min(1.5, vp.scale))
         return links.compactMap { l in
             guard let a = position(l.from), let b = position(l.to) else { return nil }
-            let c = CaseMapEdgeGeometry.curve(from: screen(a, vp), to: screen(b, vp), halfWidth: hw, halfHeight: hh, offset: (offsets[l.id] ?? 0) * bend)
-            return DrawnLink(link: l, curve: c)
+            let offset = (offsets[l.id] ?? 0) * bend / max(vp.scale, 0.01)
+            let w = (l.from == dragNode || l.to == dragNode)
+                ? CaseMapEdgeGeometry.curve(from: a, to: b, halfWidth: hw, halfHeight: hh, offset: offset)
+                : map.edgeCache.curve(l, from: a, to: b, halfWidth: hw, halfHeight: hh, offset: offset)
+            return DrawnLink(link: l, curve: CaseMapCurve(start: screen(w.start, vp), control: screen(w.control, vp), end: screen(w.end, vp)))
+        }
+    }
+
+    /// Where each bundle runs: between the middles of its two areas (a lane, a bubble, a collapsed group's card, a stretch of
+    /// the map, or one card), in screen points.
+    private func drawnBundles(_ bundles: [CaseMapBundle], vp: CaseMapViewport, drawn: [CaseMapNodeID], clusters: [CaseMapClusterCard],
+                              groups: [(CaseMapGroup, CaseMapPoint)]) -> [DrawnBundle] {
+        guard !bundles.isEmpty else { return [] }
+        var anchor: [String: CaseMapPoint] = [:]
+        for c in clusters { anchor[c.id] = c.at }
+        for (g, p) in groups { anchor[g.id] = p }
+        if let story = map.isStoryView ? map.story : nil { for lane in story.lanes { anchor[lane.id] = lane.rect.center } }
+        var near: [String: (x: Double, y: Double, n: Double)] = [:]
+        for id in drawn {
+            guard let p = position(id) else { continue }
+            anchor["item:" + id.key] = p
+            let k = CaseMapScale.gridArea(p)
+            let e = near[k] ?? (0, 0, 0)
+            near[k] = (e.x + p.x, e.y + p.y, e.n + 1)
+        }
+        for (k, e) in near where anchor[k] == nil && e.n > 0 { anchor[k] = CaseMapPoint(x: e.x / e.n, y: e.y / e.n) }
+        let hw = cardSize.width / 2 * vp.scale, hh = cardSize.height / 2 * vp.scale
+        return bundles.compactMap { b in
+            guard let a = anchor[b.from], let z = anchor[b.to] else { return nil }
+            return DrawnBundle(bundle: b, curve: CaseMapEdgeGeometry.curve(from: screen(a, vp), to: screen(z, vp), halfWidth: hw, halfHeight: hh))
         }
     }
 
@@ -222,7 +317,7 @@ struct CaseMapCanvas: View {
 
     private func draw(_ ctx: inout GraphicsContext, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink],
                       groups: [(CaseMapGroup, CaseMapPoint)], focus: (nodes: Set<CaseMapNodeID>, links: Set<String>)?,
-                      drawingIn: Set<String> = []) {
+                      drawingIn: Set<String> = [], frame: Frame) {
         let selected = map.selection
         let detail = CaseMapZoomDetail.level(vp.scale)
         let largest = CaseMapStyle.largestAmounts(projection)
@@ -230,6 +325,16 @@ struct CaseMapCanvas: View {
         var labels: [(text: String, curve: CaseMapCurve, money: Bool, color: Color, dim: Bool, force: Bool)] = []
         // Map story P6 — the Story's lanes, slots and timeline, behind everything.
         if let story = map.isStoryView ? map.story : nil { drawStory(&ctx, story, vp: vp, drawn: drawn, focus: focus) }
+        // Map story P8 — bundles (zoomed right out, or to a bubble): one line with "×n" for the lines it stands for.
+        for b in frame.bundles {
+            let c = b.curve
+            var path = Path()
+            path.move(to: CGPoint(x: c.start.x, y: c.start.y))
+            path.addQuadCurve(to: CGPoint(x: c.end.x, y: c.end.y), control: CGPoint(x: c.control.x, y: c.control.y))
+            let width = 1.25 + min(4, log2(Double(max(1, b.bundle.count))))
+            ctx.stroke(path, with: .color(Color.secondary.opacity(focus == nil ? 0.7 : 0.35)), style: StrokeStyle(lineWidth: width, lineCap: .round))
+            labels.append((b.bundle.label, c, false, .secondary, focus != nil, true))
+        }
         // Lines first (under the cards); each ends ON its target card's edge, where its arrowhead is.
         for d in lines where !drawingIn.contains(d.link.id) {
             let l = d.link, c = d.curve
@@ -246,7 +351,8 @@ struct CaseMapCanvas: View {
             path.addQuadCurve(to: CGPoint(x: c.end.x, y: c.end.y), control: CGPoint(x: c.control.x, y: c.control.y))
             let width = CaseMapStyle.width(l, in: projection, largest: largest, selected: isSel) + (focus?.links.contains(l.id) == true ? 0.75 : 0)
             ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: width, lineCap: .round, dash: CaseMapStyle.dash(l).map { CGFloat($0) }))
-            if st.arrowhead != .none, detail > .outline {
+            // Map story P8 — arrowheads from the standard zoom (money keeps its direction at the compact zoom too).
+            if st.arrowhead != .none, detail >= .standard || (detail > .outline && CaseMapStyle.isMoney(l.type)) {
                 let size = (st.arrowhead == .filled ? 11.0 : 8.0) * arrowScale + (CaseMapStyle.isMoney(l.type) ? width / 2 : 0)
                 let pts = CaseMapEdgeGeometry.arrowhead(c, length: size, halfWidth: size * 0.5)
                 var head = Path()
@@ -276,8 +382,12 @@ struct CaseMapCanvas: View {
                 ctx.stroke(mark, with: .color(colour), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
             }
             // Words on the line: always the amount on money; the verb at standard zoom; structure lines only when touched.
+            // Map story P8: at the compact zoom a merged line says how many it stands for ("×3"; money "3 payments").
             let money = CaseMapStyle.isMoney(l.type)
-            if (detail.showsLinkLabels && (!st.quiet || touched)) || (money && detail > .outline) || isSel {
+            let mergedCount = frame.scene.merged[l.id]
+            if let n = mergedCount, detail == .compact, !isSel {
+                labels.append((money ? "\(n) payments" : "×\(n)", c, money, base, dim, focus?.links.contains(l.id) == true))
+            } else if (detail.showsLinkLabels && (!st.quiet || touched)) || (money && detail > .outline) || isSel {
                 var words = CaseMapHoverCard.worded(CaseMapStyle.label(l, in: projection), caseWord: caseWord)
                 // In the Story the amount and its day stand on two short lines, so they fit between the money columns.
                 if money, map.isStoryView { words = words.replacingOccurrences(of: " · ", with: "\n") }
@@ -435,6 +545,22 @@ struct CaseMapCanvas: View {
                          in: CGRect(x: box.minX + 24 * vp.scale, y: box.minY + 6 * vp.scale, width: w - 30 * vp.scale, height: h - 10 * vp.scale))
             }
         }
+        // Map story P8 — bubbles: cards of one kind in one area, one card with the count; a click opens it.
+        for cl in frame.clusters {
+            let c = vp.toScreen(cl.at)
+            let box = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h)
+            let kindColour = CaseMapPalette.color(cl.group.kind.map { CaseMapStyle.node(kind: $0).color } ?? .secondary)
+            let shape = Path(roundedRect: box, cornerRadius: h / 2)
+            ctx.fill(shape, with: .color(kindColour.opacity(0.16)))
+            ctx.stroke(shape, with: .color(kindColour), style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+            let fs = max(8, 12 * vp.scale)
+            if let k = cl.group.kind {
+                var img = ctx.resolve(Image(systemName: k.symbol))
+                img.shading = .color(kindColour)
+                ctx.draw(img, in: CGRect(x: box.minX + 10 * vp.scale, y: c.y - 7 * vp.scale, width: 14 * vp.scale, height: 14 * vp.scale))
+            }
+            ctx.draw(Text(cl.group.title).font(.system(size: fs, weight: .semibold)), at: CGPoint(x: c.x + 8 * vp.scale, y: c.y), anchor: .center)
+        }
     }
 
     // MARK: Map story P4: the link handle
@@ -502,6 +628,18 @@ struct CaseMapCanvas: View {
             let r = rect(slot.rect, vp)
             ctx.stroke(Path(roundedRect: r, cornerRadius: 8 * s), with: .color(ink.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ctx.draw(Text(slot.text).font(.system(size: max(7, 10 * s))).foregroundStyle(ink), in: r.insetBy(dx: 8 * s, dy: 8 * s))
+        }
+        // Map story P8 — a red ✕ where the records name alternatives the app does not settle (a child with more than two parents).
+        for cf in story.conflicts {
+            let c = vp.toScreen(cf.at)
+            let r = max(7, 10 * s)
+            let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            ctx.fill(disc, with: .color(Color(nsColor: .controlBackgroundColor)))
+            ctx.stroke(disc, with: .color(CaseMapPalette.color(.red)), lineWidth: 1.5)
+            var mark = Path()
+            mark.move(to: CGPoint(x: c.x - r * 0.45, y: c.y - r * 0.45)); mark.addLine(to: CGPoint(x: c.x + r * 0.45, y: c.y + r * 0.45))
+            mark.move(to: CGPoint(x: c.x + r * 0.45, y: c.y - r * 0.45)); mark.addLine(to: CGPoint(x: c.x - r * 0.45, y: c.y + r * 0.45))
+            ctx.stroke(mark, with: .color(CaseMapPalette.color(.red)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         // The fishbone's spine, to the head.
         if let f = story.fishSpine {
@@ -657,19 +795,18 @@ struct CaseMapCanvas: View {
 
     // MARK: Hover, Quick look and the card
 
-    private func target(at location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink]) -> CaseMapWorkspaceModel.Selection? {
+    /// The card under the point, else the nearest line within 6 points (map story P8: from the grid index of the drawn curves).
+    private func target(at location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], index: CaseMapEdgeIndex) -> CaseMapWorkspaceModel.Selection? {
         let w = vp.toWorld(x: location.x, y: location.y)
         if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) { return .node(hit) }
-        let p = CaseMapPoint(x: location.x, y: location.y)
-        let near = lines.map { ($0, CaseMapEdgeGeometry.distance(p, to: $0.curve)) }.filter { $0.1 <= 6 }.min { $0.1 < $1.1 }
-        return near.map { .link($0.0.link.id) }
+        return index.nearest(CaseMapPoint(x: location.x, y: location.y), tolerance: 6).map { .link($0) }
     }
 
-    private func hover(_ phase: HoverPhase, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink]) {
+    private func hover(_ phase: HoverPhase, vp: CaseMapViewport, drawn: [CaseMapNodeID], index: CaseMapEdgeIndex) {
         switch phase {
         case .active(let location):
             guard dragNode == nil, panStart == nil, zoomStart == nil else { map.hovered = nil; return }
-            let t = target(at: location, vp: vp, drawn: drawn, lines: lines)
+            let t = target(at: location, vp: vp, drawn: drawn, index: index)
             if t == map.hovered, t != nil { map.hoverPoint = location; return }
             guard t != pendingHover else { return }
             pendingHover = t
@@ -748,14 +885,16 @@ struct CaseMapCanvas: View {
 
     // MARK: VoiceOver
 
-    @ViewBuilder private func accessibilityItems(drawn: [CaseMapNodeID], groups: [(CaseMapGroup, CaseMapPoint)]) -> some View {
+    @ViewBuilder private func accessibilityItems(drawn: [CaseMapNodeID], groups: [(CaseMapGroup, CaseMapPoint)], clusters: [CaseMapClusterCard]) -> some View {
         // M9 — items and links drawn on the canvas, each with its label and value (state, review, pinned, selected);
         // activating one selects it for the inspector. Map story P3: each carries its card's lines as custom content.
         ForEach(drawn, id: \.self) { id in
             if let n = projection.node(id) {
                 let nodeCard = card(for: .node(id))
+                // Map story P8 — the words the layout puts on a card ("Parents conflict — both shown") are read too.
+                let badge = map.isStoryView ? map.story?.badges[id].map { ", " + $0 } ?? "" : ""
                 Rectangle().accessibilityLabel(CaseMapSpoken.nodeLabel(n))
-                    .accessibilityValue(CaseMapSpoken.nodeValue(n, pinned: map.displayPlacements[id]?.pinned == true, selected: map.selection == .node(id)))
+                    .accessibilityValue(CaseMapSpoken.nodeValue(n, pinned: map.displayPlacements[id]?.pinned == true, selected: map.selection == .node(id)) + badge)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { map.select(.node(id)) }
                     .accessibilityAction(named: "Show links") { map.select(.node(id)); map.quickLook = true }
@@ -788,6 +927,13 @@ struct CaseMapCanvas: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Opens the group.")
                 .accessibilityAction { Task { await map.toggleCollapse(g.id, repository: repository, actor: actor) } }
+        }
+        // Map story P8 — a bubble of cards of one kind (more than 400 items in view); activating it opens it.
+        ForEach(clusters) { cl in
+            Rectangle().accessibilityLabel("\(cl.group.title): \(cl.group.members.count) items shown as one bubble")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Opens the bubble and shows each card.")
+                .accessibilityAction { Task { await map.toggleCollapse(cl.id, repository: repository, actor: actor) } }
         }
     }
 
@@ -833,7 +979,8 @@ struct CaseMapCanvas: View {
             }
     }
 
-    private func tap(_ location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink], groups: [(CaseMapGroup, CaseMapPoint)]) {
+    private func tap(_ location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID], index: CaseMapEdgeIndex, groups: [(CaseMapGroup, CaseMapPoint)],
+                     clusters: [CaseMapClusterCard]) {
         focused = true
         let w = vp.toWorld(x: location.x, y: location.y)
         if let hit = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize) {
@@ -845,8 +992,13 @@ struct CaseMapCanvas: View {
             Task { await map.toggleCollapse(g.0.id, repository: repository, actor: actor) }
             return
         }
+        // Map story P8 — a click on a bubble opens it.
+        if let cl = clusters.first(where: { abs($0.at.x - w.x) <= cardSize.width / 2 && abs($0.at.y - w.y) <= cardSize.height / 2 }) {
+            Task { await map.toggleCollapse(cl.id, repository: repository, actor: actor) }
+            return
+        }
         // A line: within a few points of its curve (map story P1 — the curve as drawn, not the straight centre line).
-        if let t = target(at: location, vp: vp, drawn: drawn, lines: lines), case .link = t { map.select(t); return }
+        if let t = target(at: location, vp: vp, drawn: drawn, index: index), case .link = t { map.select(t); return }
         map.select(nil)
     }
 
@@ -882,7 +1034,7 @@ struct CaseMapCanvas: View {
         return CaseMapLayout.fit(b, width: width, height: height, margin: map.isStoryView ? 24 : 40)
     }
 
-    @ViewBuilder private func controls(vp: CaseMapViewport, geo: CGSize, cull: (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int)) -> some View {
+    @ViewBuilder private func controls(vp: CaseMapViewport, geo: CGSize, cull: (drawn: [CaseMapNodeID], offScreen: Int, overCap: Int), frame: Frame) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 Button { zoom(to: vp.scale * 1.25, around: CGPoint(x: geo.width / 2, y: geo.height / 2), from: vp) } label: { Label("Zoom in", systemImage: "plus.magnifyingglass") }
@@ -924,6 +1076,22 @@ struct CaseMapCanvas: View {
                 Text("Showing \(cull.drawn.count) of the items in this area (display limit \(Self.drawCap)); \(cull.overCap) more are here — zoom in, or use the list.")
                     .font(.caption2).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
             }
+            // Map story P8 — the lines held back by the display limit, said as the cards' limit is.
+            if frame.scene.heldBack > 0 {
+                Text(Self.heldBackLine(drawn: frame.scene.lines.count, heldBack: frame.scene.heldBack))
+                    .font(.caption2).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                    .accessibilityIdentifier("case.map.linesHeldBack")
+            }
+            if !frame.clusters.isEmpty {
+                Text(Self.clustersLine(frame.clusters))
+                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                    .accessibilityIdentifier("case.map.clusters")
+            }
+            if CaseMapZoomDetail.level(vp.scale) == .outline, !frame.bundles.isEmpty {
+                Text("Zoomed out: the lines between areas are drawn as one line each, with how many (×n). Zoom in to see each line.")
+                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                    .accessibilityIdentifier("case.map.bundles")
+            }
             if cull.offScreen > 0 {
                 Text("\(cull.offScreen) shown item(s) are outside this area — Fit all brings them in.")
                     .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
@@ -952,6 +1120,17 @@ struct CaseMapCanvas: View {
             }
         }
         .padding(8)
+    }
+
+    /// Map story P8 — "Showing 1,500 of the lines in this area (display limit 1,500); 312 more are here — zoom in, or use the list."
+    static func heldBackLine(drawn: Int, heldBack: Int) -> String {
+        "Showing \(drawn) of the lines in this area (display limit \(linkDrawCap)); \(heldBack) more are here — zoom in, or use the list."
+    }
+
+    /// Map story P8 — "More than 400 items in view: 3 bubbles hold 912 cards of one kind each — click a bubble to open it."
+    static func clustersLine(_ clusters: [CaseMapClusterCard]) -> String {
+        let cards = clusters.reduce(0) { $0 + $1.group.members.count }
+        return "More than \(CaseMapScale.clusterThreshold) items in view: \(clusters.count) bubble\(clusters.count == 1 ? "" : "s") hold \(cards) cards of one kind each — click a bubble to open it."
     }
 
     /// "2 automatic lines you dismissed" (map story P4).

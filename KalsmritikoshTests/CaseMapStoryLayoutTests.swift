@@ -134,16 +134,16 @@ enum StoryFixture {
 struct CaseMapStoryLayoutTests {
     typealias Kind = CaseMapStoryLayout.Kind
 
-    @Test("Each profession opens on its own layout (owner decision 3); the genealogist on the Timeline until the family tree (P8)")
+    @Test("Each profession opens on its own layout (owner decision 3); the genealogist on the Family tree (map story P8)")
     func defaultPerProfession() {
         let expected: [WorkPersona: Kind] = [
             .investigator: .storyAtAGlance, .siu: .storyAtAGlance, .compliance: .storyAtAGlance, .individual: .storyAtAGlance,
             .forensicAccountant: .moneyFlow, .lawyer: .issueTree, .journalist: .claimToSource, .researcher: .claimToSource,
-            .contentCreator: .claimToSource, .genealogist: .chronology,
+            .contentCreator: .claimToSource, .genealogist: .familyTree,
         ]
         for p in WorkPersona.allCases { #expect(CaseMapStoryLayout.defaultKind(for: p) == expected[p], "\(p)") }
         #expect(CaseMapStoryLayout.defaultKind(for: nil) == .storyAtAGlance)
-        #expect(Set(Kind.allCases.map(\.title)) == ["Story", "Money trail", "Issues and proof", "Claims and sources", "Timeline", "Why it happened"])
+        #expect(Set(Kind.allCases.map(\.title)) == ["Story", "Money trail", "Issues and proof", "Claims and sources", "Timeline", "Why it happened", "Family tree"])
         #expect(Kind.allCases.allSatisfy { $0.frameKey == "story:" + $0.rawValue && !$0.explanation.isEmpty })
         #expect(CaseMapViewKind.allCases.first == .story, "Story leads the strip")
     }

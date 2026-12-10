@@ -425,6 +425,11 @@ struct CaseMapPerfResult: Codable {
     var backupMs = 0.0
     var restoreMs = 0.0
     var restoredCaseFound = false
+    /// Map story P8 (§3.7) — a fresh load with the story rules' inputs (people in the documents, their profiles, the AI's
+    /// suggestions) against the same load with those inputs empty: median of three each, and their ratio.
+    var storyRulesLoadMs: [Double] = []
+    var withoutStoryInputsLoadMs: [Double] = []
+    var storyRulesRatio = 0.0
 
     func p(_ xs: [Double], _ q: Double) -> Double { CaseMapPerf.percentile(xs, q) }
 }
@@ -487,6 +492,16 @@ struct CaseMapPerfHarnessTests {
             #expect(fresh?.projection?.nodes == first.nodes && fresh?.projection?.links == first.links, "a fresh load read a different case")
         }
         r.warmStagesMs = try await Self.stages(f, caseMapSources(f))
+        // Map story P8 (§3.7): projection with the story rules ≤ 1.25 × without them (fresh services, median of 3 each).
+        for g in 0..<3 {
+            r.storyRulesLoadMs.append(await CaseMapPerf.msAsync { _ = await CaseMapService(sources: caseMapSources(f)).load(caseID: f.caseID, generation: UInt64(20 + g)) })
+            var plain = caseMapSources(f)
+            plain.ledger = { _, _, _ in CaseMapLedgerFacts() }
+            plain.personAttributes = { _ in [] }
+            plain.proposals = { _ in [] }
+            r.withoutStoryInputsLoadMs.append(await CaseMapPerf.msAsync { _ = await CaseMapService(sources: plain).load(caseID: f.caseID, generation: UInt64(30 + g)) })
+        }
+        r.storyRulesRatio = r.p(r.storyRulesLoadMs, 0.5) / max(0.001, r.p(r.withoutStoryInputsLoadMs, 0.5))
 
         // S3 — branch expand on an unchanged case: the revision fence is read, the branch comes from the last read.
         var cachedAll = true
@@ -732,7 +747,11 @@ struct CaseMapPerfHarnessTests {
             t["branch action (open a frame on the map model) p95 ≤ 200 ms"] = verdict(r.p(r.frameOpenMs, 0.95) <= 200, String(format: "%.1f ms", r.p(r.frameOpenMs, 0.95)))
             t["incremental 100 ≤ 2 s, positions kept"] = verdict(r.incrementalLoadMs <= 2_000 && r.existingPositionsMoved == 0,
                                                                   String(format: "%.0f ms, %d moved", r.incrementalLoadMs, r.existingPositionsMoved))
-        } else {
+        }
+        // Map story P8 (§3.7) — both sizes.
+        t["map story: projection with story rules ≤ 1.25 × without (median of 3 fresh loads)"] =
+            verdict(r.storyRulesRatio <= 1.25, String(format: "%.2f × (%.0f ms against %.0f ms)", r.storyRulesRatio, r.p(r.storyRulesLoadMs, 0.5), r.p(r.withoutStoryInputsLoadMs, 0.5)))
+        if !normal {
             t["stress usable: culling ≤ \(CaseMapCanvas.drawCap) drawn"] = verdict(r.cullDrawn <= CaseMapCanvas.drawCap, "\(r.cullDrawn) drawn, \(r.cullOverCap) held back and disclosed")
             t["stress usable: every record reachable"] = verdict(r.everyRecordReachable, "list pages to reach all: \(r.listPagesToReachAll)")
             t["stress usable: grouping"] = verdict(r.collapsedGroupsOverview > 0, "\(r.collapsedGroupsOverview) collapsed groups in Overview")
@@ -841,6 +860,90 @@ struct CaseMapPerfHarnessTests {
         #expect(r.projectedRecords >= CaseMapPerfSpec.smoke.expectedRecords && r.smartCounts["reportPoints"] == 6 && r.chainFramesOpened == 8)
         #expect(r.existingPositionsMoved == 0 && r.everyRecordReachable)
         #expect(!Self.markdown(Self.environment([r]), [r]).isEmpty)
+    }
+
+    // MARK: Map story P8 (§3.7) — the story's own budgets, on synthetic projections (quick: they always run)
+
+    @Test("Map story §3.7 budgets: Story first paint at 2,000 items ≤ 500 ms; hover hit-test ≤ 2 ms at 1,500 lines; motion ≤ 4 ms a frame at 60 money lines")
+    func mapStoryBudgets() throws {
+        // First paint of the Story at 2,000 items: the layout, then what a drawing computes — the cards in view (bubbles over
+        // 400), the lines at this zoom (at most 1,500) and their curves, and the hit-test grid.
+        let p = StoryFixture.large(2_000)
+        #expect(p.nodes.count == 2_000)
+        var paint: [Double] = []
+        var drawnCards = 0, drawnLines = 0, bubbles = 0
+        for _ in 0..<3 {
+            paint.append(CaseMapPerf.ms {
+                let story = CaseMapStoryLayout.layout(p, kind: .storyAtAGlance)
+                guard let b = CaseMapLayout.bounds(of: Array(story.placements.values.map(\.point)), size: .story) else { return }
+                let vp = CaseMapLayout.fit(b, width: 1440, height: 900)
+                let rect = vp.worldRect(width: 1440, height: 900)
+                let ids = p.nodes.map(\.id)
+                let inside = CaseMapLayout.cull(ids, positions: story.placements, in: rect, cap: .max, size: .story)
+                var laneOf: [CaseMapNodeID: String] = [:]
+                for lane in story.lanes { for m in lane.members where laneOf[m] == nil { laneOf[m] = lane.id } }
+                let cl = CaseMapScale.clusters(inside.drawn, in: p, positions: story.placements, area: laneOf)
+                let cull = CaseMapLayout.cull(cl.shown, positions: story.placements, in: rect, cap: CaseMapCanvas.drawCap, size: .story)
+                var clusterOf: [CaseMapNodeID: String] = [:]
+                for c in cl.clusters { for m in c.group.members { clusterOf[m] = c.id } }
+                let drawn = Set(cull.drawn)
+                let links = p.links.filter { (drawn.contains($0.from) || clusterOf[$0.from] != nil) && (drawn.contains($0.to) || clusterOf[$0.to] != nil) }
+                let scene = CaseMapScale.scene(links, detail: CaseMapZoomDetail.level(vp.scale), clusterOf: clusterOf, area: { laneOf[$0] })
+                let cache = CaseMapEdgeCache()
+                let curves: [(id: String, curve: CaseMapCurve)] = scene.lines.compactMap { l in
+                    guard let a = story.placements[l.from]?.point, let z = story.placements[l.to]?.point else { return nil }
+                    let w = cache.curve(l, from: a, to: z, halfWidth: 110, halfHeight: 38, offset: 0)
+                    func s(_ q: CaseMapPoint) -> CaseMapPoint { let t = vp.toScreen(q); return CaseMapPoint(x: t.x, y: t.y) }
+                    return (l.id, CaseMapCurve(start: s(w.start), control: s(w.control), end: s(w.end)))
+                }
+                _ = CaseMapEdgeIndex(curves)
+                drawnCards = cull.drawn.count; drawnLines = scene.lines.count; bubbles = cl.clusters.count
+            })
+        }
+        let firstPaint = paint.sorted()[1]
+        // Hover hit-test at 1,500 lines on a 1440 × 900 view.
+        var seed: UInt64 = 0x2545F4914F6CDD1D
+        func next() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 11) / Double(1 << 53) }
+        let lines: [(id: String, curve: CaseMapCurve)] = (0..<1_500).map { i in
+            let a = CaseMapPoint(x: next() * 1440, y: next() * 900), b = CaseMapPoint(x: next() * 1440, y: next() * 900)
+            return ("l\(i)", CaseMapEdgeGeometry.curve(from: a, to: b, halfWidth: 60, halfHeight: 20, offset: (next() - 0.5) * 40))
+        }
+        var index = CaseMapEdgeIndex([])
+        let buildMs = CaseMapPerf.ms { index = CaseMapEdgeIndex(lines) }
+        let queries = (0..<500).map { _ in CaseMapPoint(x: next() * 1440, y: next() * 900) }
+        var found = 0
+        let hoverTotal = CaseMapPerf.ms { for q in queries where index.nearest(q, tolerance: 6) != nil { found += 1 } }
+        let hoverMs = hoverTotal / Double(queries.count)
+        // The motion layer's work for one frame at 60 money lines (positions of 3 particles on each, the pulses), plus the plan.
+        let busy = StoryFixture.large(400)
+        var positions: [CaseMapNodeID: CaseMapPlacement] = [:]
+        for (i, n) in busy.nodes.enumerated() { positions[n.id] = CaseMapPlacement(point: CaseMapPoint(x: Double(i % 20) * 240, y: Double(i / 20) * 100)) }
+        var moneyIDs: [String] = []
+        var frames: [Double] = []
+        for f in 0..<30 {
+            frames.append(CaseMapPerf.ms {
+                let plan = CaseMapMotionPlan.plan(busy, links: busy.links.map(\.id), nodes: busy.nodes.map(\.id), positions: positions, centre: CaseMapPoint(x: 0, y: 0),
+                                                  fresh: [], reduceMotion: false)
+                moneyIDs = plan.particles
+                let t = Double(f) / 30
+                var sum = 0.0
+                for id in plan.particles {
+                    guard let l = busy.link(id), let a = positions[l.from]?.point, let b = positions[l.to]?.point else { continue }
+                    let c = CaseMapEdgeGeometry.curve(from: a, to: b, halfWidth: 110, halfHeight: 38)
+                    for k in 0..<CaseMapMotionPlan.particlesPerLine { sum += c.point(CaseMapMotionPlan.particle(k, time: t)).x }
+                }
+                sum += CaseMapMotionPlan.pulse(time: t) * Double(plan.pulses.count)
+                _ = sum
+            })
+        }
+        let frameMs = frames.sorted()[frames.count / 2]
+        let words = String(format: "MAP-STORY-P8-BUDGETS first paint (2,000 items, Story) %.1f ms [%d cards, %d bubbles, %d lines]; hover hit-test %.3f ms a query at 1,500 lines (grid built in %.1f ms, %d hits of 500); motion frame %.2f ms at %d money lines",
+                           firstPaint, drawnCards, bubbles, drawnLines, hoverMs, buildMs, found, frameMs, moneyIDs.count)
+        print(words)
+        Attachment.record(Data(words.utf8), named: "map-story-p8-budgets.txt")
+        #expect(firstPaint <= 500, "first paint of the Story at 2,000 items: \(firstPaint) ms")
+        #expect(hoverMs <= 2, "hover hit-test at 1,500 lines: \(hoverMs) ms")
+        #expect(moneyIDs.count <= CaseMapMotionPlan.maxMoneyLines && frameMs <= 4, "motion frame at \(moneyIDs.count) money lines: \(frameMs) ms")
     }
 
     /// One full case, reported on its own (so a stress run that stops cannot lose the normal case's numbers).
