@@ -20,7 +20,8 @@ public nonisolated enum BackupLog {
     static let fileName = "backup-log.json"
 
     /// `beforeRestore` (deep dive 2, #5): the copy of the ledger a restore keeps in "Before restore <time>" beside it.
-    public enum Kind: String, Codable, Sendable { case ledger, complete, moveToNewMac, snapshot, beforeRestore }
+    /// `beforeUpdate` (CS2, 2026-12-10): the copy of the library kept before a schema upgrade (PreUpgradeBackup).
+    public enum Kind: String, Codable, Sendable { case ledger, complete, moveToNewMac, snapshot, beforeRestore, beforeUpdate }
 
     public struct Entry: Codable, Equatable, Sendable, Identifiable {
         public var id: UUID

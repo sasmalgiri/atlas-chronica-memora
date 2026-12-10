@@ -655,6 +655,9 @@ public struct BackupService: Sendable {
         var inventory: [BackupInventoryLine] = [
             BackupInventoryLine(store: "Ledger (every case and its map, history, revisions, work, outputs, approvals, money and policies)", included: true, count: 1,
                                 note: "A consistent snapshot taken with SQLite's online backup; encrypted as the ledger is."),
+            // CS2 (owner 2026-12-10) — each case's professional context is in the ledger, so a restored case keeps its own.
+            BackupInventoryLine(store: "Each case's professional context (profession, assignment, country, procedure version; every revision)", included: true, count: nil,
+                                note: "Inside the ledger snapshot: a restored case keeps its own context, whatever the preferences on the Mac it is restored to."),
             BackupInventoryLine(store: "Original files", included: map.notIncluded.isEmpty, count: map.originals.count,
                                 note: map.notIncluded.isEmpty ? "Every original the ledger names." : "\(map.notIncluded.count) original(s) could not be read and are listed as not included."),
         ]

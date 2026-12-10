@@ -741,6 +741,9 @@ public final class AppState {
     /// Case workflow (owner 2026-12-10) — "the way this case is worked" (plan, questions, tasks in order with their history,
     /// automation, saved views, templates used) and the person's own versioned templates.
     public private(set) var caseWorkflow: CaseWorkflowService?
+    /// CS2 (owner 2026-12-10) — each case's professional context, resolved by case id from the ledger (every window, deep
+    /// link, job, map and Work Center run), changed only with a preview and a recorded, numbered decision.
+    public private(set) var caseContexts: CaseContextService?
     /// Smart-map S10 (AI) — the case's AI assistant: modes off / suggestions / configured execution under the case's
     /// automation policy, proposals (never findings) with provenance, typed read-only tools, revalidation. It only runs
     /// on an explicit request and reuses the case's AI permission, the provider's meter and its outbound record.
@@ -854,6 +857,8 @@ public final class AppState {
     /// with the vault key (CitedSourceResolver).
     @ObservationIgnored public private(set) var evidenceVault: EvidenceVault?
     public var deepLinkMessage: String?
+    /// CS2 — a case opened from a kalsmritikosh://case/<id> link (its context is resolved from the ledger before it opens).
+    public var deepLinkCaseID: UUID?
     /// W1-8 — why boot opened this Mac's copy instead of the relocated ledger.
     public var ledgerLocationNotice: String?
     /// Brief §11 — what the restore scheduled in Settings did at this launch.
@@ -878,6 +883,8 @@ public final class AppState {
     /// the Work Center when this is set; WorkCenterView starts/opens that run and
     /// clears it. Lets a lazy user turn any job into its step-by-step workflow.
     public var pendingWorkCenterDefID: String?
+    /// CS2 — the case the handed-off job belongs to: the run is bound to the case and to the context revision in force.
+    public var pendingWorkCenterCaseID: UUID?
 
     // MARK: - Self-check (auto, zero-touch)
     /// Result of the fast self-check (deterministic logic + all Convert
@@ -1271,6 +1278,11 @@ public final class AppState {
                 return
             }
             await db.loadSqliteVecIfAvailable()
+            // CS2 (owner 2026-12-10) — before an existing ledger is upgraded to a newer schema, a recoverable copy of it as it
+            // was is kept beside it (Pre-update copy; restorable in Settings ▸ Backup like any backup).
+            if let note = await PreUpgradeBackup.makeIfUpgrading(database: db, ledgerURL: resolvedDBURL, signingKey: LedgerKeychain.load()) {
+                restoreNotice = [restoreNotice, note].compactMap { $0 }.joined(separator: " ")
+            }
             try await SchemaMigrations.migrate(db)
             // Add anything an older upgrade left out (only adds; once per schema version).
             await SchemaConformance.checkAtBoot(db)
@@ -2744,6 +2756,8 @@ public final class AppState {
                 self.caseAutomation = automation
                 // Case workflow (owner 2026-12-10) — the way each case is worked, and the person's own templates.
                 self.caseWorkflow = CaseWorkflowService(database: db, caseFiles: caseFiles, automation: automation)
+                // CS2 (owner 2026-12-10) — each case's professional context, from the ledger.
+                self.caseContexts = CaseContextService(database: db)
                 await ingest.setDerivationActivatedHook { svid in
                     _ = await reverifier.reverify(sourceVersionID: svid)
                     _ = await automation.observeSourceVersion(svid)

@@ -30,10 +30,18 @@ public actor InvestigationCaseRepository {
 
     /// Create a new case anchored to an existing workspace. Fails if the workspace does not exist or the
     /// title/actor is blank. The case starts `open`, revision 1, with a `created` audit event.
+    ///
+    /// CS2 (owner 2026-12-10) — the creation boundary: `context` (the professional context the person confirmed — profession,
+    /// assignment, country, jurisdictions, procedure pack) is written as the case's first context revision IN THE SAME
+    /// savepoint as the header and the opening event, so a failed creation leaves neither an orphan context nor an
+    /// incomplete opening event. Every way a case is made in the app (New case, Professional Jobs, onboarding's first case,
+    /// a template on a new case) passes one; nil (older callers and tests) leaves the case "not yet confirmed" — the state
+    /// of a case recorded before v234.
     public func createCase(workspaceID: UUID, title: String, purpose: String? = nil,
                            scopeStatement: String? = nil, outOfScopeStatement: String? = nil,
                            timeWindowStart: Date? = nil, timeWindowEnd: Date? = nil,
-                           possibleDeadlineNote: String? = nil, actor: String, at date: Date) async throws -> InvestigationCase {
+                           possibleDeadlineNote: String? = nil, context: CaseContextProposal? = nil,
+                           actor: String, at date: Date) async throws -> InvestigationCase {
         try PaidUse.require("open a case")
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty else { throw InvestigationCaseError.blankTitle }
@@ -46,7 +54,7 @@ public actor InvestigationCaseRepository {
         let id = UUID()
         let sp = savepoint("invcase", id)
         // F28 — one ISOLATED savepoint: nothing interleaves with this unit.
-        try await database.withSavepoint(sp) { db in
+        let recorded = try await database.withSavepoint(sp) { db -> CaseProfessionalContext? in
             try db.exec("""
                 INSERT INTO investigation_cases (id, workspace_id, title, purpose, scope_statement, out_of_scope_statement,
                     time_window_start, time_window_end, status, confirmed_deadline_id, possible_deadline_note, revision, actor, created_at, updated_at)
@@ -55,6 +63,13 @@ public actor InvestigationCaseRepository {
                       optDate(timeWindowStart), optDate(timeWindowEnd), .text(InvestigationCaseStatus.open.rawValue), .null,
                       Self.opt(possibleDeadlineNote), .integer(1), .text(cleanActor), .date(date), .date(date)])
             try Self.appendEvent(db, caseID: id, revision: 1, action: .created, actor: cleanActor, detail: cleanTitle, at: date)
+            guard let context else { return nil }
+            return try CaseContextService.writeRevision(db, caseID: id, expectedRevision: 0, proposal: context, origin: .created,
+                                                        reason: "Set when the case was opened", actor: cleanActor, at: date)
+        }
+        if let recorded, let context {
+            CaseContextPreferences.rememberRecent(context)
+            CaseContextBook.shared.record(.recorded(recorded), for: id)
         }
         return try await requireHeader(id)
     }

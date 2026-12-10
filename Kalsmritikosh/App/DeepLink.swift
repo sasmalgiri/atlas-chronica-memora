@@ -5,6 +5,7 @@
 //  W1-5 — links to passages that work from any app:
 //    kalsmritikosh://document/<uuid>                 open the document
 //    kalsmritikosh://document/<uuid>?quote=<text>    open it at that passage
+//    kalsmritikosh://case/<uuid>                     open the case (CS2: in its own professional context, read from the ledger)
 //  Opening a link that points at something no longer in this archive says so;
 //  links never reveal content by themselves (they carry the id and the quote
 //  the user copied, nothing else).
@@ -18,6 +19,8 @@ import os
 
 public nonisolated enum DeepLink: Equatable, Sendable {
     case document(id: UUID, quote: String?)
+    /// CS2 — a case, opened in its own recorded professional context (never the person's current preferences).
+    case caseFile(id: UUID)
 
     public static let scheme = "kalsmritikosh"
 
@@ -32,6 +35,12 @@ public nonisolated enum DeepLink: Equatable, Sendable {
                 c.queryItems = [URLQueryItem(name: "quote", value: String(q.prefix(500)))]
             }
             return c.url
+        case .caseFile(let id):
+            var c = URLComponents()
+            c.scheme = Self.scheme
+            c.host = "case"
+            c.path = "/" + id.uuidString
+            return c.url
         }
     }
 
@@ -43,6 +52,10 @@ public nonisolated enum DeepLink: Equatable, Sendable {
             let raw = c.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             guard let id = UUID(uuidString: raw) else { return nil }
             self = .document(id: id, quote: c.queryItems?.first(where: { $0.name == "quote" })?.value)
+        case "case":
+            let raw = c.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard let id = UUID(uuidString: raw) else { return nil }
+            self = .caseFile(id: id)
         default:
             return nil
         }
@@ -79,6 +92,28 @@ extension AppState {
             case .viewer(let target): deepLinkTarget = target
             case .passage(let opened): deepLinkPassage = opened
             }
+        case .caseFile(let id):
+            await openCaseLink(id)
+        }
+    }
+
+    /// CS2 — open a case from a link: its professional context is resolved by case id from the ledger first (so the window
+    /// opens in the case's own profession, assignment and country, not the person's current preferences); the case id is
+    /// then handed to the screens (RootView takes the person to Cases, which opens it). A case not in this library, or one
+    /// this person may not open, is refused with a reason. Passage links still never change the screen.
+    func openCaseLink(_ id: UUID) async {
+        guard let contexts = caseContexts else {
+            deepLinkMessage = "The library isn't open yet."
+            return
+        }
+        do {
+            _ = try await contexts.resolve(caseID: id)
+            deepLinkCaseID = id
+        } catch CaseContextError.caseNotFound {
+            deepLinkMessage = "This case is not in this library. It may have been erased, or the link came from another Mac."
+        } catch {
+            KalsmritikoshLog.app.error("Deep link: the case could not be opened: \(error.localizedDescription, privacy: .public)")
+            deepLinkMessage = "This case could not be opened: \(error.localizedDescription)"
         }
     }
 

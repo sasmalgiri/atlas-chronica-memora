@@ -25,6 +25,10 @@ public nonisolated struct CaseTeamReading: Sendable, Equatable {
     public var retried = 0
     public var newRecords = 0
     public var conflicts = 0
+    /// CS2 — the professional context the team folder records, and whether this case's own differs (the person decides;
+    /// it is never applied by reading the folder).
+    public var teamContext: CaseTeamContextRecord?
+    public var contextDiffers = false
 
     public var summary: String {
         guard reachable else { return "The team folder can't be reached now; nothing changed. It is read again when it is back." }
@@ -35,6 +39,7 @@ public nonisolated struct CaseTeamReading: Sendable, Equatable {
         if conflicts > 0 { parts.append("\(conflicts) conflicting edit(s) to resolve") }
         if retried > 0 { parts.append("\(retried) waiting item(s) written to the folder") }
         if !problems.isEmpty { parts.append("\(problems.count) log problem(s): \(problems.joined(separator: " "))") }
+        if contextDiffers, let t = teamContext { parts.append("the folder records another professional context (\(t.proposal.summary)); this case keeps its own until you take it in the case's context") }
         return parts.isEmpty ? "Read the team folder: nothing new." : "Read the team folder: " + parts.joined(separator: "; ") + "."
     }
 }
@@ -97,9 +102,34 @@ actor CaseTeamService {
         }
         let teamID = try folder.ensureTeamCaseID()
         let member = try folder.join(displayName: displayName, key: key)
-        return try await file.linkTeamFolder(caseID: caseID, teamCaseID: teamID, purpose: folder.purpose.rawValue,
-                                             folderLabel: url.lastPathComponent, bookmark: Self.bookmark(for: url),
-                                             memberID: member, displayName: displayName, actor: actor, at: date)
+        let linkID = try await file.linkTeamFolder(caseID: caseID, teamCaseID: teamID, purpose: folder.purpose.rawValue,
+                                                   folderLabel: url.lastPathComponent, bookmark: Self.bookmark(for: url),
+                                                   memberID: member, displayName: displayName, actor: actor, at: date)
+        // CS2 — a team folder carries the case's professional context, so another member's copy can recover it.
+        await publishOwnContext(caseID: caseID, folder: folder, member: member, key: key)
+        return linkID
+    }
+
+    /// CS2 — publish this case's newest recorded context to a team folder (nothing for a case not yet confirmed).
+    private func publishOwnContext(caseID: UUID, folder: TeamCase, member: String, key: Curve25519.Signing.PrivateKey) async {
+        guard folder.purpose == .team else { return }
+        do {
+            guard let ctx = try await file.database.query(
+                "SELECT \(CaseContextService.columns) FROM case_context_revisions WHERE upper(case_id) = upper(?) ORDER BY revision DESC LIMIT 1;",
+                [.uuid(caseID)]).first.flatMap(CaseContextService.decode) else { return }
+            try folder.publishContext(CaseTeamContextRecord(ctx), member: member, key: key)
+        } catch {
+            KalsmritikoshLog.app.error("Team folder: the case's professional context was not published: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// CS2 — whether this case's own context differs from the one the folder records.
+    private func compareContext(caseID: UUID, team: CaseTeamContextRecord) async throws -> Bool {
+        let mine = try await file.database.query(
+            "SELECT \(CaseContextService.columns) FROM case_context_revisions WHERE upper(case_id) = upper(?) ORDER BY revision DESC LIMIT 1;",
+            [.uuid(caseID)]).first.flatMap(CaseContextService.decode)
+        guard let mine else { return true }
+        return !mine.proposal.sameContext(as: team.proposal)
     }
 
     // MARK: Requests (TEAM-02)
@@ -197,8 +227,13 @@ actor CaseTeamService {
             if try await writeReceipt(caseID: caseID, submission: s, folder: folder, l: l, key: key) { out.retried += 1 }
         }
         out.retried += try await retryRecords(caseID: caseID, l: l, folder: folder, key: key, at: date)
+        await publishOwnContext(caseID: caseID, folder: folder, member: l.memberID, key: key)
         let (entries, problems) = folder.verifiedEntries()
         out.problems = problems.map(\.text)
+        if let t = folder.latestContext(in: entries) {
+            out.teamContext = t.value
+            out.contextDiffers = try await compareContext(caseID: caseID, team: t.value)
+        }
         let mine = Set(requestsAfter.filter { $0.linkID == linkID }.map { $0.id.uuidString })
         var fresh: [UUID] = []
         for s in folder.submissions(in: entries) where mine.contains(s.value.requestID) {

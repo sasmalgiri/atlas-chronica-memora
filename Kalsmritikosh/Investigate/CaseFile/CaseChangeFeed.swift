@@ -49,6 +49,9 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
     case mapLayoutChanged, mapViewChanged, mapVersionRecorded, mapLineDismissed, autofillRan, automationChanged
     /// Case workflow (owner 2026-12-10) — the way the case is worked: a template used or saved, the tasks put in a new order.
     case workflowChanged
+    /// CS2 (owner 2026-12-10) — the case's professional context set, changed or confirmed (profession, assignment, country,
+    /// jurisdictions, procedure version), each a numbered decision with its reason.
+    case contextChanged
 
     public var label: String {
         switch self {
@@ -88,6 +91,7 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .autofillRan: return "Auto-fill ran or was undone"
         case .automationChanged: return "Automation setting changed"
         case .workflowChanged: return "Way of working changed (a template used or saved, tasks reordered)"
+        case .contextChanged: return "Professional context set or changed (profession, assignment, country, procedure)"
         }
     }
 
@@ -128,6 +132,7 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .autofillRan: return "wand.and.stars"
         case .automationChanged: return "gearshape.2"
         case .workflowChanged: return "list.bullet.rectangle"
+        case .contextChanged: return "briefcase"
         }
     }
 
@@ -384,7 +389,8 @@ public actor CaseChangeFeedService {
                 FROM case_actions a LEFT JOIN case_record_revisions r ON r.action_id = a.id
                 WHERE a.case_id = ? AND a.at > ? AND a.action IN ('stage','triage','closed','reopened','archived','allegationAdded','allegationDecided',
                       'responseRecorded','reportItemIncluded','reportItemExcluded','profileSaved','taskAdded',
-                      'allegationRevised','taskAssigned','workflowTemplateApplied','workflowSavedAsTemplate','tasksReordered')
+                      'allegationRevised','taskAssigned','workflowTemplateApplied','workflowSavedAsTemplate','tasksReordered',
+                      'contextSet','contextChanged','contextConfirmed')
                 ORDER BY a.at DESC, a.sequence DESC;
                 """, [c, sinceValue])
             return rows.compactMap { r -> CaseChange? in
@@ -440,6 +446,11 @@ public actor CaseChangeFeedService {
                 case "tasksReordered":
                     kind = .workflowChanged; record = nil
                     summary = "Tasks put in a new order" + (detail.map { " (\($0))" } ?? "")
+                // CS2 (owner 2026-12-10) — the professional context, each revision a recorded decision.
+                case "contextSet", "contextChanged", "contextConfirmed":
+                    kind = .contextChanged; record = node(.caseFile, caseID.uuidString)
+                    let verb = action == "contextSet" ? "Professional context set" : action == "contextConfirmed" ? "Professional context confirmed" : "Professional context changed"
+                    summary = verb + (detail.map { ": \($0)" } ?? "")
                 default: return nil
                 }
                 return CaseChange(id: "\(kind.rawValue):case_actions:\(id.lowercased())", kind: kind, record: record, recordedAt: at, actor: r.string(3),

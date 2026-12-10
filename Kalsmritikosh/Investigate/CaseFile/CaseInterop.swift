@@ -116,7 +116,7 @@ public nonisolated enum CaseExchange {
     public static let format = "ime-case-exchange"
     public static let version = 1
     public static let recordKinds: [String: CaseCarryTargetKind] = ["question": .question, "person": .person, "event": .event]
-    static let topKeys: Set<String> = ["format", "version", "sourceSystem", "exportedAt", "caseTitle", "records", "relationships"]
+    static let topKeys: Set<String> = ["format", "version", "sourceSystem", "exportedAt", "caseTitle", "records", "relationships", "professionalContext"]
     static let recordKeys: Set<String> = ["id", "kind", "text", "date", "role", "sources"]
     static let sourceKeys: Set<String> = ["sourceVersionID", "quote"]
     static let relationshipKeys: Set<String> = ["id", "type", "from", "to", "rationale", "certainty"]
@@ -149,6 +149,9 @@ public nonisolated enum CaseExchange {
         public var caseTitle: String?
         public var records: [Record]
         public var relationships: [Relationship]
+        /// CS2 (owner 2026-12-10) — the case's professional context as the exporting system recorded it (stable ids only).
+        /// Absent in files written before CS2 (and then not written at all, so such files are byte-for-byte unchanged).
+        public var professionalContext: CaseTeamContextRecord? = nil
     }
 
     /// An identifier the exchange accepts: printable, no control or direction characters, 1–200 characters.
@@ -266,8 +269,16 @@ public nonisolated enum CaseExchange {
             }
             relationships.append(Relationship(id: id, type: type, from: from, to: to, rationale: r["rationale"] as? String, certainty: r["certainty"] as? String))
         }
+        var context: CaseTeamContextRecord?
+        if let raw = top["professionalContext"] {
+            if let data = try? JSONSerialization.data(withJSONObject: raw), let c = try? JSONDecoder().decode(CaseTeamContextRecord.self, from: data) {
+                context = c
+            } else {
+                unsupported.append("professionalContext")
+            }
+        }
         let d = Document(format: format, version: version, sourceSystem: system, exportedAt: (top["exportedAt"] as? String) ?? "",
-                         caseTitle: top["caseTitle"] as? String, records: records, relationships: relationships)
+                         caseTitle: top["caseTitle"] as? String, records: records, relationships: relationships, professionalContext: context)
         return Parsed(document: d, unsupportedFields: unsupported, skipped: skipped)
     }
 }
@@ -414,9 +425,13 @@ extension CaseFileRepository {
                                        certainty: l.certainty == .notStated ? nil : l.certainty.rawValue))
         }
         let iso = ISO8601DateFormatter()
+        // CS2 — the case's professional context travels with it (a case recorded before contexts were kept has none to send).
+        let context = try await database.query(
+            "SELECT \(CaseContextService.columns) FROM case_context_revisions WHERE upper(case_id) = upper(?) ORDER BY revision DESC LIMIT 1;",
+            [.uuid(caseID)]).first.flatMap(CaseContextService.decode).map(CaseTeamContextRecord.init)
         return CaseExchange.Document(format: CaseExchange.format, version: CaseExchange.version, sourceSystem: sourceSystem,
                                      exportedAt: iso.string(from: exportedAt), caseTitle: try await database.query("SELECT title FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first?.string(0),
-                                     records: records, relationships: relationships)
+                                     records: records, relationships: relationships, professionalContext: context)
     }
 
     // MARK: ADAPT-06 structured exchange — import
@@ -512,6 +527,35 @@ extension CaseFileRepository {
             } catch {
                 KalsmritikoshLog.storage.error("Exchange import: relationship not imported: \(error.localizedDescription, privacy: .public)")
                 receipt.skipped.append("\(rel.id): \(error.localizedDescription)")
+            }
+        }
+        // CS2 — the file's professional context: recorded for a case that has none yet (origin "imported", with where it came
+        // from); a case that has its own keeps it, and the receipt says the file's differs. Never silently replaced.
+        if let fileContext = d.professionalContext {
+            do {
+                let p = CaseContextProposal(personaID: fileContext.personaID, assignmentID: fileContext.assignmentID, country: fileContext.country,
+                                            jurisdictions: fileContext.jurisdictions, packID: fileContext.packID, packVersion: fileContext.packVersion,
+                                            terminologyID: fileContext.terminologyID, provenance: "from the exchange file from \(d.sourceSystem)")
+                let mine = try await database.query(
+                    "SELECT \(CaseContextService.columns) FROM case_context_revisions WHERE upper(case_id) = upper(?) ORDER BY revision DESC LIMIT 1;",
+                    [.uuid(caseID)]).first.flatMap(CaseContextService.decode)
+                if let mine {
+                    if !mine.proposal.sameContext(as: p) {
+                        receipt.limitations.append("The file records another professional context (\(p.summary)); this case keeps its own (\(mine.summary)). Change it in the case's context if needed.")
+                    }
+                } else {
+                    try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: who, .administer)
+                    let system = d.sourceSystem
+                    _ = try await database.withSavepoint("cf_xchg_ctx") { db in
+                        try CaseContextService.writeRevision(db, caseID: caseID, expectedRevision: 0, proposal: p, origin: .imported,
+                                                             reason: "Recorded with the case in the exchange file from \(system)", actor: who, at: date)
+                    }
+                    CaseContextBook.shared.forget(caseID)
+                    receipt.limitations.append("The case's professional context was recorded from the file: \(p.summary).")
+                }
+            } catch {
+                KalsmritikoshLog.storage.error("Exchange import: the file's professional context was not recorded: \(error.localizedDescription, privacy: .public)")
+                receipt.limitations.append("The file's professional context was not recorded: \(error.localizedDescription)")
             }
         }
         let json = String(data: (try? JSONEncoder().encode(receipt)) ?? Data("{}".utf8), encoding: .utf8) ?? "{}"

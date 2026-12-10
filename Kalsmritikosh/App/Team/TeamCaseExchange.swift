@@ -222,6 +222,10 @@ nonisolated extension TeamCase {
     func submissions(in entries: [(entry: TeamLogEntry, name: String)]) -> [TeamSigned<TeamSubmissionManifest>] { decoded(TeamSubmissionManifest.self, action: "submission", from: entries) }
     func receipts(in entries: [(entry: TeamLogEntry, name: String)]) -> [TeamSigned<TeamReceipt>] { decoded(TeamReceipt.self, action: "receipt", from: entries) }
     func records(in entries: [(entry: TeamLogEntry, name: String)]) -> [TeamSigned<TeamWorkRecord>] { decoded(TeamWorkRecord.self, action: "record", from: entries) }
+    /// CS2 — the newest professional context the folder records (stable ids only), with who published it.
+    func latestContext(in entries: [(entry: TeamLogEntry, name: String)]) -> TeamSigned<CaseTeamContextRecord>? {
+        decoded(CaseTeamContextRecord.self, action: "context", from: entries).max { $0.at < $1.at }
+    }
     /// Withdrawn request ids with the reason, from their own author only.
     func withdrawals(in entries: [(entry: TeamLogEntry, name: String)]) -> [String: String] {
         let authors = Dictionary(requests(in: entries).map { ($0.value.id, $0.member) }, uniquingKeysWith: { a, _ in a })
@@ -367,6 +371,16 @@ nonisolated extension TeamCase {
     func writeReceipt(_ receipt: TeamReceipt, member: String, key: Curve25519.Signing.PrivateKey) throws {
         if hasEntry(member: member, action: "receipt", objectRef: receipt.submissionID) { return }
         try signedAppend(action: "receipt", objectRef: receipt.submissionID, objectName: receipt.outcome, value: receipt, member: member, key: key)
+    }
+
+    /// CS2 (owner 2026-12-10) — publish the case's professional context (profession, assignment, country, jurisdictions,
+    /// procedure version — ids only) so every member's copy of a team case can recover it. Only into a TEAM folder: a
+    /// contribution folder holds requests and submissions, nothing of the case's work. Idempotent per member and revision.
+    func publishContext(_ record: CaseTeamContextRecord, member: String, key: Curve25519.Signing.PrivateKey) throws {
+        guard purpose == .team else { return }
+        let ref = "context:\(record.sourceRevision)"
+        if hasEntry(member: member, action: "context", objectRef: ref) { return }
+        try signedAppend(action: "context", objectRef: ref, objectName: "professional context", value: record, member: member, key: key)
     }
 
     func publishRecord(_ record: TeamWorkRecord, member: String, key: Curve25519.Signing.PrivateKey) throws {

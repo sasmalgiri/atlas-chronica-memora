@@ -149,8 +149,11 @@ extension AppState {
         guard let ws = list.first,
               let intake = await service.jobs(forPersona: kind.applicationID).first(where: { $0.kind == .caseIntake }) else { return nil }
         do {
+            // CS2 — onboarding's first case is opened with its professional context (the chosen profession, pre-filled from the
+            // person's preferences: their confirmed working country, else "not stated"), written with the case.
             let out = try await service.launch(intake, context: PersonaJobLaunchContext(
-                workspaceID: ws.id, title: trimmed, actor: InvestigatorProfile.name, at: Date()))
+                workspaceID: ws.id, title: trimmed, actor: InvestigatorProfile.name, at: Date(),
+                caseContext: CaseContextProposal.forNewWork(persona: WorkPersona(applicationID: kind.applicationID) ?? WorkProfile.persona(AppDefaults.store))))
             UserDefaults.standard.set(kind.applicationID.rawValue, forKey: Self.investigationPersonaKey)
             // The case file: owner, the investigation-type template (plan, tasks, starter allegations), triage.
             if let caseID = out.producedID { await MainActor.run { PersonaJobsModel.rememberPersona(kind.applicationID, for: caseID) } }

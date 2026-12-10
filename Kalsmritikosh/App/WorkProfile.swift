@@ -244,8 +244,12 @@ public nonisolated enum WorkProfile {
         d.set(persona.applicationID.rawValue, forKey: jobsProfessionKey)
     }
 
-    /// The persona a case works under: the one it was opened under, else the person's.
+    /// The persona a case works under. CS2 (owner 2026-12-10): the case's own professional context, resolved by case id
+    /// from the ledger (CaseContextBook), is the authority — a case recorded before contexts were kept follows its documented
+    /// suggestion, else neutral words. Only while the case's context has not been read yet (the moment a window opens) does
+    /// the older path answer: the profession remembered for the case, else the person's — compatibility, never authority.
     public static func persona(forCase caseID: UUID, _ d: UserDefaults = .standard) -> WorkPersona? {
+        if let resolved = CaseContextBook.shared.resolution(for: caseID) { return resolved.persona }
         if let map = AppDefaults.store.dictionary(forKey: "kalsmritikosh.matterPersona") as? [String: String], let raw = map[caseID.uuidString],
            let p = WorkPersona(applicationID: ApplicationDefinitionID(rawValue: raw)) { return p }
         return persona(d)

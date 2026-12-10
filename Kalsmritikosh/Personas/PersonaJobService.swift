@@ -128,8 +128,12 @@ public actor PersonaJobService {
             if let ws = context.workspaceID, let title = context.title {
                 // Ease fixes B — the question typed in "New case…" is the case's purpose.
                 let purpose = context.question?.trimmingCharacters(in: .whitespacesAndNewlines)
+                // CS2 — the case's professional context is written with it (one transaction): the one the person confirmed,
+                // else this job's profession pre-filled from their preferences.
+                let caseContext = context.caseContext
+                    ?? CaseContextProposal.forNewWork(persona: WorkPersona(applicationID: ApplicationDefinitionID(rawValue: job.persona)))
                 var c = try await cases.createCase(workspaceID: ws, title: title, purpose: (purpose?.isEmpty ?? true) ? nil : purpose,
-                                                   actor: context.actor, at: context.at)
+                                                   context: caseContext, actor: context.actor, at: context.at)
                 // The workspace's documents (and their attachments) come into the case's scope, each
                 // inclusion recorded — without this the new case had nothing to answer from.
                 var included = 0

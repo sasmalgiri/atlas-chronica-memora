@@ -104,7 +104,7 @@ nonisolated extension CaseChangeKind {
         switch self {
         case .documentAdmitted, .requestReceipt, .requestDuplicate, .lateContribution: return .newMaterial
         case .documentRevised, .documentUnreadable, .documentNewlyReadable, .questionRevised, .hypothesisRevised, .findingRevised,
-             .caseDetailsRevised, .statementAmended: return .amendment
+             .caseDetailsRevised, .statementAmended, .contextChanged: return .amendment
         case .documentExcluded: return .scope
         case .identityChanged: return .identity
         case .linkAdded, .linkWithdrawn, .mapLineDismissed: return .relationship
