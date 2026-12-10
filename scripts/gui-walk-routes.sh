@@ -45,8 +45,8 @@ print_route() {  # print_route <n> <what> <shot> — after a Print action: the a
     title | grep -q "^Print preview" && ax 'click button "Close" of window 1' >/dev/null 2>&1; sleep 1
   else route "$1" FAIL "$2" "no print preview window (front window: $(title))"; fi
 }
-# ONLY=a,b,… walks only those sections (after the setup): tools approval sections ask jobs story ach matrix legal work
-# datalab studio knowledge convert notebook
+# ONLY=a,b,… walks only those sections (after the setup): mapstory-hover mapstory-link mapstory-draw mapstory-replay tools approval
+# sections ask jobs story ach matrix legal work datalab studio knowledge convert notebook
 want() { [ -z "${ONLY:-}" ] || echo ",$ONLY," | grep -q ",$1,"; }
 close_sheets() { local i; for i in 1 2 3; do [ "$(sheets)" = "0" ] && return; keycode 53 1; done; }
 palette() { key k 1.5; typed "$1" 1.5; keycode 36 3; }   # ⌘K, a screen's name, Return
@@ -69,6 +69,69 @@ for _ in $(seq 1 10); do [ "$(windows)" -ge 2 ] 2>/dev/null && break; sleep 1; d
 front; osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' >/dev/null; sleep 1.5
 typed "$CASEDOCS/"; keycode 36 2; key a 1; keycode 36 2
 wait_text "document\(s\) added to the case" 60 && pass "case made and its documents added" || fail "case made and its documents added"
+
+# ---------- Map story P9 (docs/MAP_STORY_DESIGN_2026-12-09.md): hover, drag-to-link, Draw the story, Replay ----------
+# On the case just made, in the Story it opens on. Each card's accessibility element has the card's own frame (CaseMapCanvas),
+# so the pointer can rest on a card (axq moveto) and drag from its link handle on the right edge (axq drag).
+ms_card() { texts | grep -o "$1[^|]*" | head -1; }          # ms_card <label prefix> → the first card's full label
+ms_frame() { "$AXQ" frame "$1" 2>/dev/null; }                # → x,y,w,h
+if want mapstory-hover; then
+close_sheets
+A=$(ms_card "Evidence: ")
+f=""; [ -n "$A" ] && f=$(ms_frame "$A")
+if [ -n "$f" ]; then
+  IFS=, read -r x y w h <<<"$f"
+  "$AXQ" moveto $((x + w / 2)) $((y + h / 2)) >/dev/null; sleep 1
+  wait_text "\|case.map.hoverCard$" 6 && pass "MAP-STORY hover: the pointer on “$A” shows its card (kind, sources, state)" || fail "MAP-STORY hover card for “$A”"
+  shot ms01-hover-card
+  "$AXQ" moveto $((x + w / 2)) $((y - 200)) >/dev/null; sleep 1
+  mouse "$A"; sleep 1; keycode 49 1.5   # select it, then Space: the same card for the keyboard (Quick look)
+  texts | grep -q "|case.map.hoverCard$" && pass "MAP-STORY Space shows the selected item's card (Quick look)" || fail "MAP-STORY Space Quick look"
+  shot ms02-quick-look; keycode 53 1
+else fail "MAP-STORY hover: no document card on the map"; fi
+fi
+if want mapstory-link; then
+close_sheets
+A=$(ms_card "Evidence: "); B=$(ms_card "Question: ")
+fa=""; fb=""; [ -n "$A" ] && fa=$(ms_frame "$A"); [ -n "$B" ] && fb=$(ms_frame "$B")
+if [ -n "$fa" ] && [ -n "$fb" ]; then
+  IFS=, read -r ax ay aw ah <<<"$fa"; IFS=, read -r bx by bw bh <<<"$fb"
+  mouse "$A"; sleep 1.5                                          # selected: its link handle shows on its right edge
+  "$AXQ" drag $((ax + aw)) $((ay + ah / 2)) $((bx + bw / 2)) $((by + bh / 2)) >/dev/null; sleep 2
+  if wait_text "\|case.map.linkEditor$" 6; then
+    pass "MAP-STORY drag from “$A”'s link handle to “$B” opens the link editor"
+    press "None — my own judgement"; sleep 0.5
+    fill "Why are they linked? (your reason is kept with the link)" "GUI walk: the document bears on the question"; sleep 0.5
+    shot ms03-link-editor
+    press "Record link"; sleep 3
+    if texts | grep -q "|case.map.linkEditor$"; then fail "MAP-STORY the link editor stayed open after Record link"
+    else pass "MAP-STORY Record link drew the line (own judgement, dotted)"; fi
+    shot ms04-line-drawn
+    if press "Undo"; then sleep 2; pass "MAP-STORY Undo withdrew the drawn line (reason “Undone”)"; else fail "MAP-STORY Undo after drawing"; fi
+  else fail "MAP-STORY drag-to-link: no link editor"; shot ms03-no-editor; fi
+else fail "MAP-STORY drag-to-link: cards not found (“$A”, “$B”)"; fi
+fi
+if want mapstory-draw; then
+close_sheets
+click_id case.map.drawStory.button; sleep 3
+press "Only the lines my records prove" && sleep 3   # on an AI plan the app first shows what it would send: send nothing
+if wait_text "What was drawn" 30; then pass "MAP-STORY Draw the story: the “What was drawn” sheet"; shot ms05-what-was-drawn; press "Done"; sleep 2
+else fail "MAP-STORY Draw the story: no “What was drawn” sheet"; shot ms05-draw-story; close_sheets; fi
+fi
+if want mapstory-replay; then
+close_sheets
+if click_id case.map.replay.start; then
+  sleep 2
+  texts | grep -q "|case.map.replay.playPause$" && click_id case.map.replay.playPause && sleep 1   # pause, then step by hand
+  c1=$(texts | grep "|case.map.replay.caption$" | cut -d'|' -f2-4)
+  click_id case.map.replay.next; sleep 2; click_id case.map.replay.next; sleep 2
+  c2=$(texts | grep "|case.map.replay.caption$" | cut -d'|' -f2-4)
+  shot ms06-replay
+  if [ -n "$c2" ] && [ "$c1" != "$c2" ]; then pass "MAP-STORY Replay the story: Next moves the step ($c2)"; else fail "MAP-STORY Replay: the step did not move (“$c1” / “$c2”)"; fi
+  click_id case.map.replay.stop; sleep 2
+  texts | grep -q "|case.map.replay.start$" && pass "MAP-STORY Stop replay shows the whole map again" || fail "MAP-STORY Stop replay"
+else fail "MAP-STORY Replay: no “Replay the story” button (is the Story open?)"; fi
+fi
 
 # ---------- Case tools: Briefings (51, "Still current?"), Exchange files (52) ----------
 if want tools; then

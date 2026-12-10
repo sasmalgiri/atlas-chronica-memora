@@ -339,6 +339,31 @@ A suggestion is never a finding, and accepting it does not decide any question.
 
 Screen: **Cases**.
 
+### The Story view: your profession's layout, and the family tree
+
+A case opens on its Story: the whole case laid out the way your work reads it. An investigator sees the question on top, people on the left, money from left to right, documents on the right and a timeline at the bottom. A forensic accountant sees the money trail, a lawyer the issues and their proof, a journalist or researcher claims and their sources, and a genealogist the family tree. Choose another layout under “Layout”.
+
+1. Choose “Story” in the view strip, then a layout under “Layout”: Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened, or Family tree. Your own moves in one layout are kept for that layout only; your hand-placed Overview is never changed.
+2. Family tree: draw a “parent of” line from a parent to a child, or a “married to” line between two people — drag from a person's link handle to the other person, choose the kind, and under “Where is this said?” pick the passage of the register, certificate or census that says it. Parents sit above their children and spouses side by side.
+3. Every relationship cites its source; conflicts are shown, not resolved by the app. When two records name different parents for one child, all of them stay in the tree, a red ✕ sits above the child and its card says “Parents conflict — both shown”. A line drawn with no source says “No source cited”.
+4. Why it happened: the app puts nothing on a bone. Drag an item onto People, Process, Policy or Place and systems when you have found it is a cause; it stays on that bone and leaves the tray.
+
+A layout is a way of looking at the case. It moves no record and decides nothing.
+
+Screen: **Cases**.
+
+### Replay the story: the case in date order
+
+“Replay the story” under the Story shows the case as it happened: each item appears on its date, lines draw when both their ends are there, and money moves on each payment. The view never moves by itself. With Reduce Motion on, the replay is a step-through: Next and Previous move from date to date.
+
+1. In the Story choose “Replay the story” (⌃⌘R); with Reduce Motion on the button says “Step through the story”.
+2. Use “Previous step” and “Next step” (⌥⌘← and ⌥⌘→), the speed (1×, 2× or 4×) and the slider to move through the dates. The words beside them say which step and date you are on, and what it brings.
+3. At each date only what is dated on or before it is shown; items with no date appear at the end. Choose “Stop replay” (⌃⌘R) to see the whole map again.
+
+A replay shows the dates as they were recorded, at their own precision. It changes no record.
+
+Screen: **Cases**.
+
 ### What changed in a case since you last looked
 
 The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.
@@ -1632,6 +1657,7 @@ Screen: **Compliance Board**.
 
 - **Case map legend: icons, lines and states** — “Legend” at the foot of the map is always available. Each kind of item has its own colour, shape and icon (or emoji, if you choose them under Settings ▸ Your work ▸ Pictures on the map); each kind of link its own colour and line — solid, dashed or dotted — with an arrow that ends on the item it points to, a ✕ where something challenges or contradicts, and a ✓ on an approval; each state its own symbol. Every item has the same size, and a line's width comes from its kind — except money lines, which are thicker for a bigger payment (up to a limit, within one currency) and carry the amount in words. Size, position, colour, the number of links and how tidy the map looks say nothing about whether something is proved. Ten citations of one source are not ten sources. Rest the pointer on an item or a line to see its card: what it is, its sources with their pages, its state, and who recorded it; Space shows the same card for the selected item.
 - **Original words, recognized text, your statement — and copies of one source** — Every cited passage says what kind of text it is, so the source's own wording is never confused with a reading of it or with your summary of it. Copies of one document count as one source.
+- **Lines on the map: what each line says, and how a busy map stays readable** — Every line on the case map comes from somewhere you can see: a record of the case, a line you drew (with the passage that says it, or marked as your own judgement), a line the app read from the records (“a hint, not a finding”), or an AI suggestion (violet and dashed, until you decide it). Rest the pointer on a line to see its card: what it joins, why, who drew it, and its sources with their pages.
 - **Disagreement, alternatives and time in a case** — How the case keeps who said what, how each piece of evidence relates to a question, how two accounts are compared, and when things happened — kept apart from when the case learned of them.
 - **What changed, what rests on it, and the people in a case** — How a change travels to the work that depends on it, how your own review of changes is kept apart from seeing them, and how people, their roles, profiles, statements and work histories are recorded without merging or blaming anyone.
 - **Money in a case, and earlier cases** — How accounts, who holds them, statements and money records are kept exact and counted once, which figures the app shows and what it never concludes — and how another case can be compared or reviewed without its material leaking or being changed.

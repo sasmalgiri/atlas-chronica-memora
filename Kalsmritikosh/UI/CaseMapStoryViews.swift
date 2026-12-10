@@ -127,6 +127,7 @@ struct CaseMapReplayBar: View {
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
                     .accessibilityLabel("Previous step")
+                    .accessibilityIdentifier("case.map.replay.previous")
                     .help("The step before (⌥⌘←)")
                     .disabled(reason: r.index < 0 ? "This is the start of the story." : nil)
                 if !reduceMotion {
@@ -135,12 +136,14 @@ struct CaseMapReplayBar: View {
                     }
                     .labelStyle(.iconOnly)
                     .accessibilityLabel(r.playing ? "Pause the replay" : "Play the replay")
+                    .accessibilityIdentifier("case.map.replay.playPause")
                     .help(r.playing ? "Pause the replay" : "Play the replay from here")
                 }
                 Button { map.replay?.next() } label: { Label("Next step", systemImage: "forward.end.fill") }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                     .accessibilityLabel("Next step")
+                    .accessibilityIdentifier("case.map.replay.next")
                     .help("The next date (⌥⌘→)")
                     .disabled(reason: r.atEnd ? "This is the end of the story." : nil)
                 if !reduceMotion {
@@ -160,6 +163,7 @@ struct CaseMapReplayBar: View {
                 Text(r.caption).font(.caption).lineLimit(2).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 340, alignment: .leading)
                     .accessibilityIdentifier("case.map.replay.caption")
                 Button("Stop replay") { map.endReplay() }
+                    .accessibilityIdentifier("case.map.replay.stop")
                     .keyboardShortcut("r", modifiers: [.command, .control])
                     .help("Shows the whole map again (⌃⌘R)")
             } else {
@@ -167,6 +171,7 @@ struct CaseMapReplayBar: View {
                     Label(reduceMotion ? "Step through the story" : "Replay the story", systemImage: "play.circle")
                 }
                 .keyboardShortcut("r", modifiers: [.command, .control])
+                .accessibilityIdentifier("case.map.replay.start")
                 .help(reduceMotion
                       ? "Shows the case in date order, one date at a time: Next and Previous move between dates (⌃⌘R). The view does not move by itself."
                       : "Plays the case in date order: each item appears on its date, and money moves on each payment as it happens (⌃⌘R). The view does not move by itself.")

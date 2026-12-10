@@ -14,11 +14,11 @@ not release verification.
 | M1 — first complete recursive case | 58 | 20 | 0 | 0 | 78 |
 | M2 — investigative depth | 103 | 15 | 0 | 5 | 123 |
 | M3 — work and contributions | 38 | 5 | 0 | 20 | 63 |
-| M4 — optional intelligence | 51 | 1 | 0 | 0 | 52 |
-| M5 — complete usable lifecycle | 65 | 4 | 0 | 0 | 69 |
+| M4 — optional intelligence | 52 | 1 | 0 | 0 | 53 |
+| M5 — complete usable lifecycle | 76 | 5 | 0 | 0 | 81 |
 | M6 — prove the capability | 36 | 6 | 0 | 1 | 43 |
 | M7 — distribute honestly | 3 | 0 | 0 | 10 | 13 |
-| **All** | **374** | **61** | **0** | **38** | **473** |
+| **All** | **386** | **62** | **0** | **38** | **486** |
 
 Rows with some UI observation recorded: 47 (BASE-02, BASE-06, IN-07, IN-12, SRC-05, SRC-10, MAP-01, MAP-06, MAP-11, MAP-12, BRIEF-01, BRIEF-02, SEARCH-01, SEARCH-04, SEARCH-05, SEARCH-06, SEARCH-07, REASON-03, REASON-06, REASON-12, TIME-09, CHANGE-05, MONEY-11, MONEY-13, ACTION-08, ACTION-12, AUTO-10, AI-01, AI-03, AI-09, AI-12, OUTPUT-01, OUTPUT-04, HELP-01, HELP-02, HELP-03, HELP-07, HELP-12, ADAPT-05, QA-02, QA-05, QA-08, QA-11, QA-12, QA-15, SHIP-06, SHIP-07).
 
@@ -47,13 +47,13 @@ Rows with some UI observation recorded: 47 (BASE-02, BASE-06, IN-07, IN-12, SRC-
 
 ## M4 — optional intelligence
 
-- **Verified by named automated tests** (51): SEARCH-17, AI-01, AI-02, AI-03, AI-04, AI-05, AI-06, AI-07, AI-08, AI-09, AI-10, AI-11, AI-12, AI-13, AI-14, AI-15, AI-16, AI-17, AI-18, AI-19, AI-20, AI-21, AI-22, AI-23, AI-24, AI-25, AI-26, AI-27, AI-28, AI-29, AI-30, AI-31, AI-32, AI-33, AI-34, AI-36, AI-37, AI-38, AI-39, AI-41, AI-42, AI-43, AI-44, AI-45, AI-46, AI-47, AI-49, AI-50, PERF-18, ADAPT-10, ADAPT-11
+- **Verified by named automated tests** (52): MAP-STORY-05, SEARCH-17, AI-01, AI-02, AI-03, AI-04, AI-05, AI-06, AI-07, AI-08, AI-09, AI-10, AI-11, AI-12, AI-13, AI-14, AI-15, AI-16, AI-17, AI-18, AI-19, AI-20, AI-21, AI-22, AI-23, AI-24, AI-25, AI-26, AI-27, AI-28, AI-29, AI-30, AI-31, AI-32, AI-33, AI-34, AI-36, AI-37, AI-38, AI-39, AI-41, AI-42, AI-43, AI-44, AI-45, AI-46, AI-47, AI-49, AI-50, PERF-18, ADAPT-10, ADAPT-11
 - **Implemented, not yet observed (needs the GUI walk)** (1): AI-48
 
 ## M5 — complete usable lifecycle
 
-- **Verified by named automated tests** (65): DATA-11, DATA-12, DATA-13, DATA-14, DATA-15, DATA-16, DATA-17, DATA-18, DATA-19, DATA-20, DATA-21, DATA-22, DATA-23, DATA-24, DATA-25, DATA-26, DATA-27, DATA-28, DATA-29, DATA-30, DATA-31, DATA-32, IN-14, MAP-14, BRIEF-10, CHANGE-11, OUTPUT-01, OUTPUT-02, OUTPUT-03, OUTPUT-04, OUTPUT-05, OUTPUT-06, OUTPUT-07, OUTPUT-08, OUTPUT-09, OUTPUT-10, OUTPUT-11, RECOVERY-01, RECOVERY-02, RECOVERY-03, RECOVERY-04, RECOVERY-05, RECOVERY-06, RECOVERY-07, RECOVERY-08, RECOVERY-09, RECOVERY-10, HELP-02, HELP-03, HELP-04, HELP-05, HELP-06, HELP-09, HELP-10, HELP-11, HELP-12, ADAPT-01, ADAPT-02, ADAPT-03, ADAPT-04, ADAPT-05, ADAPT-06, ADAPT-07, ADAPT-08, ADAPT-09
-- **Implemented, not yet observed (needs the GUI walk)** (4): IN-13, HELP-01, HELP-07, HELP-08
+- **Verified by named automated tests** (76): DATA-11, DATA-12, DATA-13, DATA-14, DATA-15, DATA-16, DATA-17, DATA-18, DATA-19, DATA-20, DATA-21, DATA-22, DATA-23, DATA-24, DATA-25, DATA-26, DATA-27, DATA-28, DATA-29, DATA-30, DATA-31, DATA-32, IN-14, MAP-14, MAP-STORY-01, MAP-STORY-02, MAP-STORY-03, MAP-STORY-04, MAP-STORY-06, MAP-STORY-07, MAP-STORY-08, MAP-STORY-09, MAP-STORY-10, MAP-STORY-11, MAP-STORY-12, BRIEF-10, CHANGE-11, OUTPUT-01, OUTPUT-02, OUTPUT-03, OUTPUT-04, OUTPUT-05, OUTPUT-06, OUTPUT-07, OUTPUT-08, OUTPUT-09, OUTPUT-10, OUTPUT-11, RECOVERY-01, RECOVERY-02, RECOVERY-03, RECOVERY-04, RECOVERY-05, RECOVERY-06, RECOVERY-07, RECOVERY-08, RECOVERY-09, RECOVERY-10, HELP-02, HELP-03, HELP-04, HELP-05, HELP-06, HELP-09, HELP-10, HELP-11, HELP-12, ADAPT-01, ADAPT-02, ADAPT-03, ADAPT-04, ADAPT-05, ADAPT-06, ADAPT-07, ADAPT-08, ADAPT-09
+- **Implemented, not yet observed (needs the GUI walk)** (5): IN-13, MAP-STORY-13, HELP-01, HELP-07, HELP-08
 
 ## M6 — prove the capability
 

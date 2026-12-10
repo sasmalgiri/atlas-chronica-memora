@@ -345,13 +345,19 @@ struct SmartMapS3LedgerTests {
         #expect(cov.undrawn.contains { $0.table == "case_contacts" && $0.rows == 4 } && cov.undrawn.contains { $0.table == "case_hold_notices" && $0.rows == 1 })
         #expect(cov.rows.first { $0.table == "case_people" }.map { $0.rows == 2 && $0.onMap == 2 } == true)
         #expect(cov.rows.first { $0.table == "case_reports" }.map { $0.onMap == 1 } == true)
-        #expect(cov.summary?.contains("case contacts (4)") == true && cov.uncounted.isEmpty)
+        // Map story P9: the plain count and the stores' own words, never "N records in M stores".
+        #expect(cov.summary?.contains("administrative records (") == true && cov.summary?.hasSuffix("are listed under Coverage, not drawn") == true, "\(cov.summary ?? "")")
+        #expect(cov.summary?.contains("in 2 store") != true && cov.summary?.contains("store(s)") != true)
+        let contacts = try #require(cov.undrawn.first { $0.table == "case_contacts" })
+        #expect(CaseMapCoverage.plainName(contacts) == "contact details")
+        Attachment.record(Data((cov.summary ?? "").utf8), named: "map-story-p9-coverage-line.txt")
+        #expect(cov.uncounted.isEmpty)
         // The counts line then says so.
         let model = rig.model(s3Defaults())
         let service = CaseMapService(sources: caseMapSources(f))
         await model.refresh(service)
         await model.refreshCoverage(service.repository)
-        #expect(model.result?.counts.summary.contains("the map does not draw") == true)
+        #expect(model.result?.counts.summary.contains("listed under Coverage, not drawn") == true)
         // Omitted stores: Mira's contacts only, paged; nothing is lost past the page.
         let first = try await repo.omittedRecords(caseID: c, store: .contacts, anchor: rig.node(.person, a), limit: 2)
         #expect(first.total == 3 && first.rows.count == 2 && first.remaining == 1)

@@ -53,6 +53,8 @@ CASE_METHODS_REF = "CM-2026-11-16"
 # Rows added by the owner's unified-path program (docs/UNIFIED_PATH_PROGRAM_2026-11-22.md): every built-but-unused and
 # discussed-but-unbuilt item, one case path for every case size, memory-sized shard workers.
 UNIFIED_PATH_REF = "UP-2026-11-22"
+# Rows added by the map story design (docs/MAP_STORY_DESIGN_2026-12-09.md, P1–P9): MAP-STORY-01…
+MAP_STORY_REF = "MS-2026-12-09"
 
 
 def fail(msg):
@@ -86,7 +88,7 @@ def validate(rows):
         if r["status"] == "BLOCKED" and not r["blocker"]:
             fail(r["id"] + " is BLOCKED without a blocker")
     # The 330 checklist tasks, plus rows added by the case-methods supplement (each cites it in specification_refs).
-    added = [r for r in rows if CASE_METHODS_REF in r["specification_refs"] or UNIFIED_PATH_REF in r["specification_refs"] or "SP-2026-11-23" in r["specification_refs"]]
+    added = [r for r in rows if CASE_METHODS_REF in r["specification_refs"] or UNIFIED_PATH_REF in r["specification_refs"] or "SP-2026-11-23" in r["specification_refs"] or MAP_STORY_REF in r["specification_refs"]]
     if len(rows) - len(added) != 330:
         fail("expected 330 checklist tasks, found %d (plus %d supplement rows)" % (len(rows) - len(added), len(added)))
 
@@ -140,6 +142,8 @@ def render(rows):
     unified = sum(1 for r in rows if UNIFIED_PATH_REF in r["specification_refs"])
     L.append("Supplement: the owner's unified-path program `docs/UNIFIED_PATH_PROGRAM_2026-11-22.md` adds %d rows (spec ref" % unified)
     L.append("`%s`): built-but-unused and discussed-but-unbuilt items, one case path, memory-sized shard workers." % UNIFIED_PATH_REF)
+    story = sum(1 for r in rows if MAP_STORY_REF in r["specification_refs"])
+    L.append("Supplement: the map story design `docs/MAP_STORY_DESIGN_2026-12-09.md` adds %d rows (spec ref `%s`, MAP-STORY-01…)." % (story, MAP_STORY_REF))
     L.append("")
     L.append("**How to read this.** The rows record three kinds of evidence separately: *implemented* (code at the inspected")
     L.append("commit), *observed* (seen in the UI, from `docs/evidence/ui-walk-2026-11-07/JOURNEYS.md`) and *measured benefit*")

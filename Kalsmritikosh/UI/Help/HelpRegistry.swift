@@ -476,6 +476,44 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["draw the story", "story", "suggest", "suggestion", "ai lines", "connect the dots", "accept", "reject", "later", "hypothesis", "violet", "dashed"]),
         HelpTopic(
+            id: "concept-case-map-lines", kind: .concept, title: "Lines on the map: what each line says, and how a busy map stays readable",
+            summary: "Every line on the case map comes from somewhere you can see: a record of the case, a line you drew (with the passage that says it, or marked as your own judgement), a line the app read from the records (“a hint, not a finding”), or an AI suggestion (violet and dashed, until you decide it). Rest the pointer on a line to see its card: what it joins, why, who drew it, and its sources with their pages.",
+            steps: [
+                "Each kind of line has its own colour and dash, with an arrow that ends on the card it points to: green “supports”, red dashed “challenges” with a ✕, purple “approved” with a ✓, mint money lines from who paid to who received it (thicker for a bigger payment in one currency, with the amount written on it), cyan dotted “emailed”, indigo “parent of” and “married to” in a family tree.",
+                "Zoom in to read the words on every line. At the middle zoom, lines of one kind between the same two cards are drawn as one line with how many (“×3”; money says “3 payments”). Zoomed right out, the map draws one line between two areas (two lanes of the Story, two groups) with how many lines it stands for.",
+                "When more than 400 cards are in view, cards of one kind in one area are drawn as one bubble, for example “people ×37”. Choose the bubble to open it.",
+                "At most 1,500 lines are drawn in the visible area. The selected and hovered item's lines come first, then contradictions, money, AI suggestions, evidence, work and the case's structure. The map says how many lines it held back; zoom in, or use the list, which always has every line."
+            ],
+            notes: ["A line, a bundle or a bubble is a way of drawing records the case already holds. It is not evidence and it decides nothing; its width and colour say what kind of line it is, never whether something is proved."],
+            controls: ["Zoom in", "Zoom out", "Legend", "Fit all"],
+            destination: .cases,
+            keywords: ["lines", "links", "arrows", "bundle", "bubble", "cluster", "held back", "display limit", "too many", "busy map", "money line", "×"]),
+        HelpTopic(
+            id: "task-case-map-story-layouts", kind: .task, title: "The Story view: your profession's layout, and the family tree",
+            summary: "A case opens on its Story: the whole case laid out the way your work reads it. An investigator sees the question on top, people on the left, money from left to right, documents on the right and a timeline at the bottom. A forensic accountant sees the money trail, a lawyer the issues and their proof, a journalist or researcher claims and their sources, and a genealogist the family tree. Choose another layout under “Layout”.",
+            steps: [
+                "Choose “Story” in the view strip, then a layout under “Layout”: Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened, or Family tree. Your own moves in one layout are kept for that layout only; your hand-placed Overview is never changed.",
+                "Family tree: draw a “parent of” line from a parent to a child, or a “married to” line between two people — drag from a person's link handle to the other person, choose the kind, and under “Where is this said?” pick the passage of the register, certificate or census that says it. Parents sit above their children and spouses side by side.",
+                "Every relationship cites its source; conflicts are shown, not resolved by the app. When two records name different parents for one child, all of them stay in the tree, a red ✕ sits above the child and its card says “Parents conflict — both shown”. A line drawn with no source says “No source cited”.",
+                "Why it happened: the app puts nothing on a bone. Drag an item onto People, Process, Policy or Place and systems when you have found it is a cause; it stays on that bone and leaves the tray."
+            ],
+            notes: ["A layout is a way of looking at the case. It moves no record and decides nothing."],
+            controls: ["Layout", "Where is this said?", "Record link"],
+            destination: .cases,
+            keywords: ["story", "layout", "family tree", "genealogy", "parent", "spouse", "married", "generation", "gps", "proof standard", "fishbone", "money trail", "issues", "timeline"]),
+        HelpTopic(
+            id: "task-case-map-replay", kind: .task, title: "Replay the story: the case in date order",
+            summary: "“Replay the story” under the Story shows the case as it happened: each item appears on its date, lines draw when both their ends are there, and money moves on each payment. The view never moves by itself. With Reduce Motion on, the replay is a step-through: Next and Previous move from date to date.",
+            steps: [
+                "In the Story choose “Replay the story” (⌃⌘R); with Reduce Motion on the button says “Step through the story”.",
+                "Use “Previous step” and “Next step” (⌥⌘← and ⌥⌘→), the speed (1×, 2× or 4×) and the slider to move through the dates. The words beside them say which step and date you are on, and what it brings.",
+                "At each date only what is dated on or before it is shown; items with no date appear at the end. Choose “Stop replay” (⌃⌘R) to see the whole map again."
+            ],
+            notes: ["A replay shows the dates as they were recorded, at their own precision. It changes no record."],
+            controls: ["Replay the story", "Step through the story", "Previous step", "Next step", "Stop replay"],
+            destination: .cases,
+            keywords: ["replay", "play", "animation", "step through", "date order", "timeline", "reduce motion", "playhead"]),
+        HelpTopic(
             id: "task-case-changes", kind: .task, title: "What changed in a case since you last looked",
             summary: "The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.",
             steps: [

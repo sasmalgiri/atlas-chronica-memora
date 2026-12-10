@@ -134,7 +134,8 @@ struct CaseMapCanvas: View {
                     .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in arrow(press.key, drawn: cull.drawn) }
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Case map: \(cull.drawn.count) items drawn. The list shows the same items for the keyboard and VoiceOver.")
-                    .accessibilityChildren { accessibilityItems(drawn: cull.drawn, groups: groups, clusters: frame.clusters) }
+                    .accessibilityChildren { accessibilityItems(drawn: cull.drawn, groups: groups, clusters: frame.clusters, vp: vp) }
+                    .accessibilityIdentifier("case.map.canvas")
                 if !reduceMotion {
                     CaseMapMotionLayer(map: map, plan: motion, curves: Dictionary(lines.map { ($0.link.id, $0.curve) }, uniquingKeysWith: { a, _ in a }),
                                        backward: Set(lines.filter { CaseMapMotionPlan.flowsBackward($0.link) }.map(\.link.id)),
@@ -885,7 +886,16 @@ struct CaseMapCanvas: View {
 
     // MARK: VoiceOver
 
-    @ViewBuilder private func accessibilityItems(drawn: [CaseMapNodeID], groups: [(CaseMapGroup, CaseMapPoint)], clusters: [CaseMapClusterCard]) -> some View {
+    /// Map story P9 — where a card is on screen, so each item's accessibility element has the card's own frame (VoiceOver's cursor
+    /// sits on the card, and the GUI walk can rest the pointer on it or drag from its link handle).
+    private func cardFrame(_ id: CaseMapNodeID, vp: CaseMapViewport) -> CGRect? {
+        guard let p = map.displayPlacements[id]?.point else { return nil }
+        let c = vp.toScreen(p)
+        let w = cardSize.width * vp.scale, h = cardSize.height * vp.scale
+        return CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h)
+    }
+
+    @ViewBuilder private func accessibilityItems(drawn: [CaseMapNodeID], groups: [(CaseMapGroup, CaseMapPoint)], clusters: [CaseMapClusterCard], vp: CaseMapViewport) -> some View {
         // M9 — items and links drawn on the canvas, each with its label and value (state, review, pinned, selected);
         // activating one selects it for the inspector. Map story P3: each carries its card's lines as custom content.
         ForEach(drawn, id: \.self) { id in
@@ -893,7 +903,9 @@ struct CaseMapCanvas: View {
                 let nodeCard = card(for: .node(id))
                 // Map story P8 — the words the layout puts on a card ("Parents conflict — both shown") are read too.
                 let badge = map.isStoryView ? map.story?.badges[id].map { ", " + $0 } ?? "" : ""
-                Rectangle().accessibilityLabel(CaseMapSpoken.nodeLabel(n))
+                let box = cardFrame(id, vp: vp) ?? .zero
+                Rectangle().frame(width: max(1, box.width), height: max(1, box.height)).position(x: box.midX, y: box.midY)
+                    .accessibilityLabel(CaseMapSpoken.nodeLabel(n))
                     .accessibilityValue(CaseMapSpoken.nodeValue(n, pinned: map.displayPlacements[id]?.pinned == true, selected: map.selection == .node(id)) + badge)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { map.select(.node(id)) }

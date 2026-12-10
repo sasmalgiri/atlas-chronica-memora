@@ -12,6 +12,8 @@
 //   axq mouse <id|label> [right] → a real mouse click at the element's centre (rows, canvas items)
 //   axq frame <id|label>  → x,y,w,h of the element
 //   axq items             → the titles of every menu item open now (a context menu, a pop-up)
+//   axq moveto <x> <y>    → moves the pointer there and leaves it (a hover: the case map's card shows after its dwell)
+//   axq drag <x1> <y1> <x2> <y2> → presses at the first point, drags in steps to the second and lets go (the map's link handle)
 import AppKit
 import ApplicationServices
 
@@ -236,6 +238,30 @@ case "clickat":
     usleep(60_000)
     CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
     print("clicked")
+case "moveto":
+    guard args.count > 3, let x = Double(args[2]), let y = Double(args[3]) else { exit(2) }
+    let p = CGPoint(x: x, y: y)
+    // Two moves a little apart, so the view sees the pointer arrive and rest.
+    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: x - 6, y: y - 6), mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(120_000)
+    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+    print("moved")
+case "drag":
+    guard args.count > 5, let x1 = Double(args[2]), let y1 = Double(args[3]), let x2 = Double(args[4]), let y2 = Double(args[5]) else { exit(2) }
+    let a = CGPoint(x: x1, y: y1), b = CGPoint(x: x2, y: y2)
+    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: a, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(300_000)
+    CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: a, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(150_000)
+    for k in 1...20 {
+        let t = Double(k) / 20
+        let q = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+        CGEvent(mouseEventSource: nil, mouseType: .leftMouseDragged, mouseCursorPosition: q, mouseButton: .left)?.post(tap: .cghidEventTap)
+        usleep(30_000)
+    }
+    usleep(150_000)
+    CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: b, mouseButton: .left)?.post(tap: .cghidEventTap)
+    print("dragged")
 case "items":
     _ = walk(root) { m in if str(m, kAXRoleAttribute) == "AXMenuItem" && !str(m, kAXTitleAttribute).isEmpty { print(str(m, kAXTitleAttribute)) }; return false }
 default:

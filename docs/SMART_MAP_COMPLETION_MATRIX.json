@@ -19697,5 +19697,447 @@
     "needs": "a",
     "needs_label": "local code only",
     "status_note": "FAIR2 defects 1\u20134 fixed: day-month-2-digit-year, dd/mm either reading, quote-side \"one hundred percent\", count word before a currency amount, short exact quotes carrying the claim's value."
+  },
+  {
+    "id": "MAP-STORY-01",
+    "requirement": "Map story P1 \u2014 the map draws the lines its records prove (belongs to the case, approvals, money), with each kind's colour, shape, icon, arrowhead on the card edge and words.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p1"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift",
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStyle.swift",
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapEdgeGeometry.swift",
+      "Kalsmritikosh/UI/CaseMapCanvas.swift",
+      "Kalsmritikosh/UI/CaseMapPalette.swift"
+    ],
+    "commit_sha": "86f78633",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapStoryRulesTests",
+      "CaseMapStyleTests",
+      "CaseMapEdgeGeometryTests",
+      "CaseMapStoryRenderTests/walkedMatter()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Off-screen renders only (docs/evidence/map-story-2026-12-09/p1-p3).",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested; pictures from the real canvas off-screen."
+  },
+  {
+    "id": "MAP-STORY-02",
+    "requirement": "Map story P2 \u2014 people, organisations, emails, stated relationships and dated events read from the case's documents; names that are not case people drawn faded with one-click \"Add to the case\".",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p2"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift",
+      "Kalsmritikosh/Storage/Repositories/CaseMapLedgerRepository.swift"
+    ],
+    "commit_sha": "86f78633",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapStoryRulesTests",
+      "CaseMapStoryRenderTests/lawyerAndInvestigator()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "The 50,000-mention projection budget is measured only in the gated full run (CASE_MAP_PERF=1).",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-03",
+    "requirement": "Map story P3 \u2014 hover cards (kind, sources with page, state, who and when), focus by dimming, Space for Quick look, arrow keys between cards, the same lines for VoiceOver.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p3"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapHoverCard.swift",
+      "Kalsmritikosh/UI/CaseMapCanvas.swift"
+    ],
+    "commit_sha": "86f78633",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapHoverCardTests",
+      "CaseMapAccessibilityTests",
+      "CaseMapStoryRenderTests/hover()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "A real pointer hover has not been walked.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested; hover forced on the model in the picture."
+  },
+  {
+    "id": "MAP-STORY-04",
+    "requirement": "Map story P4 \u2014 draw, edit, withdraw and undo links by hand with a source (v229), dismiss an automatic line.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p4"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapRepository.swift",
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapLinkRules.swift",
+      "Kalsmritikosh/UI/CaseMapLinkEditor.swift"
+    ],
+    "commit_sha": "6f6358f4",
+    "migration": "v229",
+    "automated_evidence": [
+      "CaseMapRepositoryTests",
+      "CaseMapLinkRulesTests",
+      "CaseMapUndoTests",
+      "CaseMapLinkMigrationV229Tests",
+      "CaseMapStoryRenderP45Tests"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Drag-to-link has not been walked with a real pointer.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-05",
+    "requirement": "Map story P5 \u2014 \"Draw the story\": the lines the records prove, then the AI's suggestions (violet, dashed, sparkle) decided one by one.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p5"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapDrawStory.swift",
+      "Kalsmritikosh/UI/CaseMapDrawStoryViews.swift"
+    ],
+    "commit_sha": "c90f17db",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapDrawStoryTests",
+      "SmartMapS10Tests",
+      "CaseMapStoryRenderP45Tests"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "With a scripted AI reader in tests only.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M4",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-06",
+    "requirement": "Map story P6 \u2014 the Story view first, each profession's layout, the timeline spine at each date's precision.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p6"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift"
+    ],
+    "commit_sha": "af928df0",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapStoryLayoutTests",
+      "CaseMapStoryModelTests",
+      "CaseMapStoryRenderTests/storyPerProfession()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Off-screen renders only.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-07",
+    "requirement": "Map story P7 \u2014 purposeful motion within budgets (60 money lines, 20 pulses, 40 draw-ins) and \"Replay the story\", a step-through under Reduce Motion.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p7"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapMotionPlan.swift",
+      "Kalsmritikosh/UI/CaseMapStoryViews.swift"
+    ],
+    "commit_sha": "af928df0",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapMotionPlanTests",
+      "CaseMapStoryRenderTests/replayMidpoint()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Replay not walked in the running app.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-08",
+    "requirement": "Map story P8 \u2014 scale: at most 1,500 lines in view by priority with the held-back count, bundles at the outline zoom, merged parallels at the compact zoom, bubbles over 400 items in view, a geometry cache and a hit-test grid; the \u00a73.7 budgets.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p8"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapScale.swift",
+      "Kalsmritikosh/UI/CaseMapCanvas.swift",
+      "Kalsmritikosh/UI/CaseMapWorkspaceModel.swift"
+    ],
+    "commit_sha": "a2b60d1f",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapClusterTests",
+      "CaseMapPerfHarnessTests/mapStoryBudgets()",
+      "CaseMapStoryRenderP8Tests/outlineBundles()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": "CaseMapPerfHarnessTests/mapStoryBudgets() (docs/evidence/map-story-2026-12-09/p8-p9/README.md)",
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Budgets measured on a Debug test build with synthetic projections; the 50,000-item projection ratio only in the gated full run (CASE_MAP_PERF=1).",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-09",
+    "requirement": "Map story P8 \u2014 the genealogist's family tree: parentOf and spouseOf drawn by hand with their source (v230), parents above children, spouses side by side, conflicting parents shown with a red \u2715, never settled; the genealogist opens on it.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p8"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift",
+      "Kalsmritikosh/Storage/Schema/SchemaMigrations.swift",
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapLinkRules.swift"
+    ],
+    "commit_sha": "a2b60d1f",
+    "migration": "v230",
+    "automated_evidence": [
+      "CaseMapFamilyTreeTests",
+      "CaseMapFamilyLineRepositoryTests",
+      "CaseMapLinkMigrationV230Tests",
+      "MigrationMatrixTests",
+      "CaseMapStoryRenderP8Tests/familyTree()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "No genealogist has used it; off-screen render only.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-10",
+    "requirement": "Map story P8 \u2014 the fishbone holds what the person dragged onto a bone; the genealogist Timeline's loose lane carries its account.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p8"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift"
+    ],
+    "commit_sha": "a2b60d1f",
+    "migration": null,
+    "automated_evidence": [
+      "CaseMapFamilyTreeTests/fishbonePlacedByThePerson()",
+      "CaseMapFamilyTreeTests/looseLaneCarriesItsAccount()"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Drag onto a bone not walked.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-11",
+    "requirement": "Map story P9 \u2014 help: \"Lines on the map\", \"The Story view: your profession's layout, and the family tree\", \"Replay the story\" (with the existing \"Draw the story\" and \"Draw, correct and undo lines\"); the manual, beginner guide and coverage matrix regenerated.",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p9"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/UI/Help/HelpRegistry.swift",
+      "docs/USER_MANUAL.md",
+      "docs/HELP_COVERAGE_MATRIX.md"
+    ],
+    "commit_sha": null,
+    "migration": null,
+    "automated_evidence": [
+      "HelpRegistryTests"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Help text only; not read by a user yet.",
+    "blocker": null,
+    "next_action": "Owner review of the wording.",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested (registry and generated docs match)."
+  },
+  {
+    "id": "MAP-STORY-12",
+    "requirement": "Map story P9 \u2014 the map's count line says \"N administrative records (\u2026) are listed under Coverage, not drawn\" instead of \"N records in M stores\".",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p9"
+    ],
+    "status": "AUTOMATED_VERIFIED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "Kalsmritikosh/Investigate/CaseFile/CaseMapGraphRules.swift"
+    ],
+    "commit_sha": null,
+    "migration": null,
+    "automated_evidence": [
+      "SmartMapS3LedgerTests"
+    ],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "Not seen on screen yet.",
+    "blocker": null,
+    "next_action": "Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay).",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Code-tested."
+  },
+  {
+    "id": "MAP-STORY-13",
+    "requirement": "Map story P9 \u2014 GUI walk routes for hover, drag-to-link, Draw the story and Replay (stable accessibility identifiers; each card's accessibility element has its card's frame).",
+    "specification_refs": [
+      "MS-2026-12-09",
+      "docs/MAP_STORY_DESIGN_2026-12-09.md#p9"
+    ],
+    "status": "IMPLEMENTED",
+    "owner": "agent",
+    "dependencies": [],
+    "implementation_paths": [
+      "scripts/gui-walk-routes.sh",
+      "scripts/gui-walk/axq.swift",
+      "Kalsmritikosh/UI/CaseMapCanvas.swift",
+      "Kalsmritikosh/UI/CaseMapStoryViews.swift"
+    ],
+    "commit_sha": null,
+    "migration": null,
+    "automated_evidence": [],
+    "ui_evidence": null,
+    "candidate_build": null,
+    "performance_evidence": null,
+    "benefit_evidence": "NOT_MEASURED",
+    "remaining_limit": "The routes were written but not run (the agent cannot drive the app); acceptance \"a walk on the Debug build shows lines, hover cards, a drawn link and replay\" is open.",
+    "blocker": null,
+    "next_action": "Owner: ONLY=mapstory-hover,mapstory-link,mapstory-draw,mapstory-replay bash scripts/gui-walk-routes.sh; evidence into docs/evidence/gui-walk-\u2026.",
+    "needs": "a",
+    "needs_label": "local code only",
+    "area": "MAP",
+    "milestone": "M5",
+    "status_note": "Written, not run."
   }
 ]

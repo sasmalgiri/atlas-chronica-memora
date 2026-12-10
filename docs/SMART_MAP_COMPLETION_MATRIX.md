@@ -10,6 +10,7 @@ Supplement: `docs/Kalsmritikosh_Case_Methods_Gap_Analysis_and_Implementation_Pla
 `docs/CASE_METHODS_GAP_RECONCILIATION_2026-11-16.md`, work order in `docs/CASE_METHODS_IMPLEMENTATION_TODO_2026-11-16.md`.
 Supplement: the owner's unified-path program `docs/UNIFIED_PATH_PROGRAM_2026-11-22.md` adds 62 rows (spec ref
 `UP-2026-11-22`): built-but-unused and discussed-but-unbuilt items, one case path, memory-sized shard workers.
+Supplement: the map story design `docs/MAP_STORY_DESIGN_2026-12-09.md` adds 13 rows (spec ref `MS-2026-12-09`, MAP-STORY-01…).
 
 **How to read this.** The rows record three kinds of evidence separately: *implemented* (code at the inspected
 commit), *observed* (seen in the UI, from `docs/evidence/ui-walk-2026-11-07/JOURNEYS.md`) and *measured benefit*
@@ -32,12 +33,12 @@ commit), *observed* (seen in the UI, from `docs/evidence/ui-walk-2026-11-07/JOUR
 |---|---:|
 | NOT_STARTED | 0 |
 | IN_PROGRESS | 0 |
-| IMPLEMENTED | 98 |
-| AUTOMATED_VERIFIED | 368 |
+| IMPLEMENTED | 99 |
+| AUTOMATED_VERIFIED | 380 |
 | UI_VERIFIED | 6 |
 | BLOCKED | 1 |
 | DONE | 0 |
-| **Total** | **473** |
+| **Total** | **486** |
 
 Rows with some partial UI observation recorded: 47 (none reaches UI_VERIFIED unless shown above).
 Rows with measured benefit: 9.
@@ -50,11 +51,11 @@ Rows with measured benefit: 9.
 | M1 — first complete recursive case | 0 | 0 | 20 | 52 | 6 | 0 | 0 | 78 |
 | M2 — investigative depth | 0 | 0 | 20 | 103 | 0 | 0 | 0 | 123 |
 | M3 — work and contributions | 0 | 0 | 25 | 38 | 0 | 0 | 0 | 63 |
-| M4 — optional intelligence | 0 | 0 | 1 | 51 | 0 | 0 | 0 | 52 |
-| M5 — complete usable lifecycle | 0 | 0 | 4 | 65 | 0 | 0 | 0 | 69 |
+| M4 — optional intelligence | 0 | 0 | 1 | 52 | 0 | 0 | 0 | 53 |
+| M5 — complete usable lifecycle | 0 | 0 | 5 | 76 | 0 | 0 | 0 | 81 |
 | M6 — prove the capability | 0 | 0 | 7 | 36 | 0 | 0 | 0 | 43 |
 | M7 — distribute honestly | 0 | 0 | 10 | 3 | 0 | 0 | 0 | 13 |
-| **All** | **0** | **0** | **98** | **368** | **6** | **1** | **0** | **473** |
+| **All** | **0** | **0** | **99** | **380** | **6** | **1** | **0** | **486** |
 
 Each work area is counted under the milestone where §D first requires it in full. ACTION starts in M1, ACCESS
 and SEC start in M0, and QA, HELP and PERF run throughout.
@@ -63,11 +64,11 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 
 | Needs | NOT_STARTED | IN_PROGRESS | IMPLEMENTED | AUTOMATED_VERIFIED | UI_VERIFIED | BLOCKED | DONE | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| a — local code only | 0 | 0 | 61 | 332 | 6 | 0 | 0 | 399 |
+| a — local code only | 0 | 0 | 62 | 344 | 6 | 0 | 0 | 412 |
 | b — server or identity infrastructure | 0 | 0 | 26 | 19 | 0 | 0 | 0 | 45 |
 | c — real humans | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 9 |
 | d — owner accounts | 0 | 0 | 11 | 8 | 0 | 1 | 0 | 20 |
-| **All** | **0** | **0** | **98** | **368** | **6** | **1** | **0** | **473** |
+| **All** | **0** | **0** | **99** | **380** | **6** | **1** | **0** | **486** |
 
 ## Summary by work area
 
@@ -79,7 +80,7 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 | IN | 0 | 0 | 4 | 22 | 1 | 0 | 0 | 27 |
 | SRC | 0 | 0 | 7 | 4 | 1 | 0 | 0 | 12 |
 | GRAPH | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 |
-| MAP | 0 | 0 | 3 | 11 | 0 | 0 | 0 | 14 |
+| MAP | 0 | 0 | 4 | 23 | 0 | 0 | 0 | 27 |
 | BRIEF | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 10 |
 | SEARCH | 0 | 0 | 4 | 9 | 4 | 0 | 0 | 17 |
 | REPORT | 0 | 0 | 3 | 8 | 0 | 0 | 0 | 11 |
@@ -103,7 +104,7 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 | QA | 0 | 0 | 3 | 20 | 0 | 0 | 0 | 23 |
 | BENEFIT | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 9 |
 | SHIP | 0 | 0 | 10 | 3 | 0 | 0 | 0 | 13 |
-| **All** | **0** | **0** | **98** | **368** | **6** | **1** | **0** | **473** |
+| **All** | **0** | **0** | **99** | **380** | **6** | **1** | **0** | **486** |
 
 ## Tasks that assume server or identity infrastructure (needs b)
 
@@ -516,6 +517,19 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 | MAP-12 | IMPLEMENTED ¹ | a | Verify real-window usability | `CaseMapAccessibilityTests.listPaging`<br>`CaseMapAccessibilityTests.motionAndNarrowLayout`<br>`CaseMapFitAllTests.groupCardClearOfShownItems` | JOURNEYS JOURNEYS #6 presence plus fixed overlap of a collapsed group card | T3: window-journeys.sh not run (needs Accessibility permission for the terminal). SIMULATED: scripts/sim/test-isolation.sh (owner folders unchanged, fresh bundle, executed-not-skipped), defect-recheck.py (reruns every defect-log regression test from the .xcresult), window-journeys.sh (agent real-window sizes, control reach, focus walk, displays, Reduce Motion); a CI run of pushed HEAD and people using VoiceOver/small displays still needed for release. **Blocker:** Needs the GUI walk in the running app on an unlocked screen (not possible from this agent session). | Write and run its tests; then a GUI walk where it has a screen. |
 | MAP-13 | AUTOMATED_VERIFIED ¹ | a | Add 'Investigate this discrepancy' and 'What haven't we considered?' on the whole case and in the inspector of a case, question, report point, source passage and transaction node; keep the selection, filters and presentation (map/list/timeline/table) across exact passage and Back; equivalent keyboard and list actions | `CasePartialRowsTests`<br>`CaseMapAccessibilityTests` | – | Alternative explanations come from the method review's checks and lines of inquiry (REASON-15), not generated from the item; not walked in the running app. | Walk it in the running app (UI evidence). |
 | MAP-14 | AUTOMATED_VERIFIED ¹ | a | Show the built screens that nothing opens: evidence bar chart, evidence canvas, graph explorer, report editor, table workbench; remove the template ContentView. | `UnifiedPathS3RowTests/builtScreensReachable()` | – | The Go menu opens the hosting screen, not the inner view; not walked in the running app. | Walk it in the running app (UI evidence). |
+| MAP-STORY-01 | AUTOMATED_VERIFIED ¹ | a | Map story P1 — the map draws the lines its records prove (belongs to the case, approvals, money), with each kind's colour, shape, icon, arrowhead on the card edge and words. | `CaseMapStoryRulesTests`<br>`CaseMapStyleTests`<br>`CaseMapEdgeGeometryTests`<br>`CaseMapStoryRenderTests/walkedMatter()` | – | Off-screen renders only (docs/evidence/map-story-2026-12-09/p1-p3). | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-02 | AUTOMATED_VERIFIED ¹ | a | Map story P2 — people, organisations, emails, stated relationships and dated events read from the case's documents; names that are not case people drawn faded with one-click "Add to the case". | `CaseMapStoryRulesTests`<br>`CaseMapStoryRenderTests/lawyerAndInvestigator()` | – | The 50,000-mention projection budget is measured only in the gated full run (CASE_MAP_PERF=1). | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-03 | AUTOMATED_VERIFIED ¹ | a | Map story P3 — hover cards (kind, sources with page, state, who and when), focus by dimming, Space for Quick look, arrow keys between cards, the same lines for VoiceOver. | `CaseMapHoverCardTests`<br>`CaseMapAccessibilityTests`<br>`CaseMapStoryRenderTests/hover()` | – | A real pointer hover has not been walked. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-04 | AUTOMATED_VERIFIED ¹ | a | Map story P4 — draw, edit, withdraw and undo links by hand with a source (v229), dismiss an automatic line. | `CaseMapRepositoryTests`<br>`CaseMapLinkRulesTests`<br>`CaseMapUndoTests`<br>`CaseMapLinkMigrationV229Tests`<br>`CaseMapStoryRenderP45Tests` | – | Drag-to-link has not been walked with a real pointer. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-05 | AUTOMATED_VERIFIED ¹ | a | Map story P5 — "Draw the story": the lines the records prove, then the AI's suggestions (violet, dashed, sparkle) decided one by one. | `CaseMapDrawStoryTests`<br>`SmartMapS10Tests`<br>`CaseMapStoryRenderP45Tests` | – | With a scripted AI reader in tests only. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-06 | AUTOMATED_VERIFIED ¹ | a | Map story P6 — the Story view first, each profession's layout, the timeline spine at each date's precision. | `CaseMapStoryLayoutTests`<br>`CaseMapStoryModelTests`<br>`CaseMapStoryRenderTests/storyPerProfession()` | – | Off-screen renders only. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-07 | AUTOMATED_VERIFIED ¹ | a | Map story P7 — purposeful motion within budgets (60 money lines, 20 pulses, 40 draw-ins) and "Replay the story", a step-through under Reduce Motion. | `CaseMapMotionPlanTests`<br>`CaseMapStoryRenderTests/replayMidpoint()` | – | Replay not walked in the running app. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-08 | AUTOMATED_VERIFIED ¹ | a | Map story P8 — scale: at most 1,500 lines in view by priority with the held-back count, bundles at the outline zoom, merged parallels at the compact zoom, bubbles over 400 items in view, a geometry cache and a hit-test grid; the §3.7 budgets. | `CaseMapClusterTests`<br>`CaseMapPerfHarnessTests/mapStoryBudgets()`<br>`CaseMapStoryRenderP8Tests/outlineBundles()` | – | Budgets measured on a Debug test build with synthetic projections; the 50,000-item projection ratio only in the gated full run (CASE_MAP_PERF=1). | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-09 | AUTOMATED_VERIFIED ¹ | a | Map story P8 — the genealogist's family tree: parentOf and spouseOf drawn by hand with their source (v230), parents above children, spouses side by side, conflicting parents shown with a red ✕, never settled; the genealogist opens on it. | `CaseMapFamilyTreeTests`<br>`CaseMapFamilyLineRepositoryTests`<br>`CaseMapLinkMigrationV230Tests`<br>`MigrationMatrixTests`<br>`CaseMapStoryRenderP8Tests/familyTree()` | – | No genealogist has used it; off-screen render only. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-10 | AUTOMATED_VERIFIED ¹ | a | Map story P8 — the fishbone holds what the person dragged onto a bone; the genealogist Timeline's loose lane carries its account. | `CaseMapFamilyTreeTests/fishbonePlacedByThePerson()`<br>`CaseMapFamilyTreeTests/looseLaneCarriesItsAccount()` | – | Drag onto a bone not walked. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-11 | AUTOMATED_VERIFIED ¹ | a | Map story P9 — help: "Lines on the map", "The Story view: your profession's layout, and the family tree", "Replay the story" (with the existing "Draw the story" and "Draw, correct and undo lines"); the manual, beginner guide and coverage matrix regenerated. | `HelpRegistryTests` | – | Help text only; not read by a user yet. | Owner review of the wording. |
+| MAP-STORY-12 | AUTOMATED_VERIFIED ¹ | a | Map story P9 — the map's count line says "N administrative records (…) are listed under Coverage, not drawn" instead of "N records in M stores". | `SmartMapS3LedgerTests` | – | Not seen on screen yet. | Not seen in the running app yet: the owner runs the GUI walk (scripts/gui-walk-routes.sh, sections mapstory-hover, mapstory-link, mapstory-draw, mapstory-replay). |
+| MAP-STORY-13 | IMPLEMENTED ¹ | a | Map story P9 — GUI walk routes for hover, drag-to-link, Draw the story and Replay (stable accessibility identifiers; each card's accessibility element has its card's frame). | – | – | The routes were written but not run (the agent cannot drive the app); acceptance "a walk on the Debug build shows lines, hover cards, a drawn link and replay" is open. | Owner: ONLY=mapstory-hover,mapstory-link,mapstory-draw,mapstory-replay bash scripts/gui-walk-routes.sh; evidence into docs/evidence/gui-walk-…. |
 
 ¹ MAP-01: Smart-map S3 2026-11-08: service-level tests ran for real on this Mac (SmartMapS3RuleTests 7/7, SmartMapS3LedgerTests 11/11; regression 198/204 then the 4 fixed and re-run 73/73, 2 gated perf skips); no 'hung before' in any console log. Not observed in the UI. GUI walk 2026-11-13 on c179485f (Debug, --acceptance-case, agent run; README in docs/evidence/gui-walk-2026-11-13/): not observable - defect D2: with Case map (preview) on, the window content is laid out ~2,800 pt tall in an 845-pt window, so the map header, view strip, toolbar, sidebar and inspector are drawn outside the window (s26-map.jpg, s26-map-axtree.txt). D2 fix (GUI walk defects commit): cause measured - unpinned, the map workspace reports 572x1069 pt for the split view's 210-pt sizing probe (its header text wraps), so the window drew it outside itself. The workspace (CaseMapWorkspaceView.pinned), Cases and the Evidence area are now pinned to the real viewport (ViewportPinned, the Ask fix). Tests: GUIWalkDefectTests GUIWalkLayoutTests (3, NSHostingController/NSHostingView at 1200x845 and narrow probes). Not yet confirmed on screen. Deep dive batch 5 (2026-11-15): Search ▸ Show on map before the map's first read now waits for that read and then reveals the document (it said 'not on this case's map'); reveal inside a frame clears the Find words and unhides the record. Needs re-observation on screen. 2026-11-15 (owner: all previews on): its UI is on the case map, which is now on by default (the “Case map (preview)” switch became “Case maps”, ON) — reachable with no hidden switch; needs re-observation in a GUI walk.
 ¹ MAP-02: Smart-map S3 2026-11-08: service-level tests ran for real on this Mac (SmartMapS3RuleTests 7/7, SmartMapS3LedgerTests 11/11; regression 198/204 then the 4 fixed and re-run 73/73, 2 gated perf skips); no 'hung before' in any console log. Not observed in the UI.
@@ -530,6 +544,19 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 ¹ MAP-12: Unified-path program: simulation not run in test phase T3 (window-journeys.sh needs Accessibility); stays IMPLEMENTED Case-methods rows 2026-12-09: reviewed, not moved — needs interaction on a real window (dense maps, small windows, several displays): window-journeys.sh with Accessibility permission or a GUI walk; model-level tests only (CaseMapAccessibilityTests); stays built only.
 ¹ MAP-13: Case-methods review 2026-11-16 (code read at e4516f23, nothing run): added for a condition no checklist task covers. 2026-11-16: What haven't we considered? is on the map header (whole case) and in the inspector of every node; Investigate this discrepancy… is in the inspector of report points, questions, documents, contradictions, explanations, requests and money movements/records. Both open CaseMethodReviewSheet (the method review about the case or the item, AI off). Help entries and USER_MANUAL regenerated; HelpRegistryTests 13/13. 2026-11-17: Back now restores the presentation: each Back/Forward step stores the presentation it was taken in (CaseMapFocus.presentation, optional so stored steps still read), and the person's own switch of presentation (showAs) is a step. Tested (CasePartialRowsTests.backRestoresPresentation). 2026-11-17: the method review opened by “Investigate this discrepancy” / “What haven't we considered?” on the map has “Check this claim in the documents”: the review closes and the claim check opens with the question, its supporting and contrary queries prefilled and editable (SEARCH-15). 2026-11-17: ⌃⌘U opens “What haven't we considered?” for the whole case; it is in the keyboard lines of Help and the legend.
 ¹ MAP-14: Unified-path program 2026-11-22: implemented; T2 (2026-11-22): Needs GUI walk: screens opened from menus. Audit 2026-12-08 (0c69bcc3): tested: the claim board summary, the Go menu entries for the hosting screens, and that the chart, claim board, link explorer, report editor and table are opened from their screens; ContentView stays removed.
+¹ MAP-STORY-01: Code-tested; pictures from the real canvas off-screen.
+¹ MAP-STORY-02: Code-tested.
+¹ MAP-STORY-03: Code-tested; hover forced on the model in the picture.
+¹ MAP-STORY-04: Code-tested.
+¹ MAP-STORY-05: Code-tested.
+¹ MAP-STORY-06: Code-tested.
+¹ MAP-STORY-07: Code-tested.
+¹ MAP-STORY-08: Code-tested.
+¹ MAP-STORY-09: Code-tested.
+¹ MAP-STORY-10: Code-tested.
+¹ MAP-STORY-11: Code-tested (registry and generated docs match).
+¹ MAP-STORY-12: Code-tested.
+¹ MAP-STORY-13: Written, not run.
 
 ### BRIEF (M1; depends on: MAP, SRC, REPORT, CHANGE)
 
@@ -1498,6 +1525,19 @@ and SEC start in M0, and QA, HELP and PERF run throughout.
 | MAP-12 | afff8f6a | – | Kalsmritikosh/UI/CaseMapAccessibility.swift<br>Kalsmritikosh/UI/CaseMapPresentations.swift<br>Kalsmritikosh/UI/CaseMapWorkspaceView.swift |
 | MAP-13 | uncommitted on ce5b224f | – | Kalsmritikosh/UI/CaseMapWorkCommands.swift<br>Kalsmritikosh/UI/CaseMapInspector.swift<br>Kalsmritikosh/UI/CaseMapWorkspaceModel.swift<br>Kalsmritikosh/UI/CaseMethodReviewSheet.swift<br>Kalsmritikosh/UI/CaseMapWorkspaceView.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseWorkspace.swift |
 | MAP-14 | 0c69bcc3 | – | Kalsmritikosh/UI/EvidenceBarChartView.swift<br>Kalsmritikosh/UI/EvidenceCanvasView.swift<br>Kalsmritikosh/UI/Killer/GraphExplorerView.swift<br>Kalsmritikosh/UI/ReportEditorView.swift<br>Kalsmritikosh/UI/TableWorkbenchView.swift<br>Kalsmritikosh/ContentView.swift |
+| MAP-STORY-01 | 86f78633 | – | Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseMapStyle.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseMapEdgeGeometry.swift<br>Kalsmritikosh/UI/CaseMapCanvas.swift<br>Kalsmritikosh/UI/CaseMapPalette.swift |
+| MAP-STORY-02 | 86f78633 | – | Kalsmritikosh/Investigate/CaseFile/CaseMapStoryRules.swift<br>Kalsmritikosh/Storage/Repositories/CaseMapLedgerRepository.swift |
+| MAP-STORY-03 | 86f78633 | – | Kalsmritikosh/Investigate/CaseFile/CaseMapHoverCard.swift<br>Kalsmritikosh/UI/CaseMapCanvas.swift |
+| MAP-STORY-04 | 6f6358f4 | v229 | Kalsmritikosh/Investigate/CaseFile/CaseMapRepository.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseMapLinkRules.swift<br>Kalsmritikosh/UI/CaseMapLinkEditor.swift |
+| MAP-STORY-05 | c90f17db | – | Kalsmritikosh/Investigate/CaseFile/CaseMapDrawStory.swift<br>Kalsmritikosh/UI/CaseMapDrawStoryViews.swift |
+| MAP-STORY-06 | af928df0 | – | Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift |
+| MAP-STORY-07 | af928df0 | – | Kalsmritikosh/Investigate/CaseFile/CaseMapMotionPlan.swift<br>Kalsmritikosh/UI/CaseMapStoryViews.swift |
+| MAP-STORY-08 | a2b60d1f | – | Kalsmritikosh/Investigate/CaseFile/CaseMapScale.swift<br>Kalsmritikosh/UI/CaseMapCanvas.swift<br>Kalsmritikosh/UI/CaseMapWorkspaceModel.swift |
+| MAP-STORY-09 | a2b60d1f | v230 | Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift<br>Kalsmritikosh/Storage/Schema/SchemaMigrations.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseMapLinkRules.swift |
+| MAP-STORY-10 | a2b60d1f | – | Kalsmritikosh/Investigate/CaseFile/CaseMapStoryLayout.swift |
+| MAP-STORY-11 | – | – | Kalsmritikosh/UI/Help/HelpRegistry.swift<br>docs/USER_MANUAL.md<br>docs/HELP_COVERAGE_MATRIX.md |
+| MAP-STORY-12 | – | – | Kalsmritikosh/Investigate/CaseFile/CaseMapGraphRules.swift |
+| MAP-STORY-13 | – | – | scripts/gui-walk-routes.sh<br>scripts/gui-walk/axq.swift<br>Kalsmritikosh/UI/CaseMapCanvas.swift<br>Kalsmritikosh/UI/CaseMapStoryViews.swift |
 | BRIEF-01 | uncommitted working tree on 75c44959 | – | Kalsmritikosh/Investigate/CaseFile/CaseBriefs.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseNextSteps.swift<br>Kalsmritikosh/UI/CaseFileView.swift<br>Kalsmritikosh/UI/CaseMapBriefPanel.swift<br>Kalsmritikosh/UI/CaseMapWorkspaceView.swift |
 | BRIEF-02 | uncommitted working tree on 75c44959 | v179 | Kalsmritikosh/Investigate/CaseFile/CaseBriefs.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseNextSteps.swift<br>Kalsmritikosh/Storage/Schema/SchemaMigrations.swift<br>Kalsmritikosh/UI/CaseFileView.swift<br>Kalsmritikosh/UI/CaseMapBriefPanel.swift |
 | BRIEF-03 | uncommitted working tree on 75c44959 | – | Kalsmritikosh/Investigate/CaseFile/CaseBriefs.swift<br>Kalsmritikosh/Investigate/CaseFile/CaseReadiness.swift<br>Kalsmritikosh/UI/CaseMapBriefPanel.swift |

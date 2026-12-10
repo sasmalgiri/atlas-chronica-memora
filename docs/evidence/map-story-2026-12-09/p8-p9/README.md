@@ -64,3 +64,36 @@ Thomas + Ann → John and Jane; and the census naming Arthur Pike as John's fath
 - **The ✕ sits among the arrowheads** above John's card; it is visible but small at this zoom.
 - **The family case's spouse lines carry no words** in the picture: they are short and the words found no free place (their
   card and the list say "married to").
+
+## P9 (the parts that are not screens)
+
+- **Help** (`HelpRegistry`): three new topics — "Lines on the map: what each line says, and how a busy map stays readable"
+  (kinds of line, money width and amount, merged lines, bundles, bubbles, the 1,500-line limit), "The Story view: your
+  profession's layout, and the family tree" (the layouts, drawing parent and spouse lines with their source, the GPS rule,
+  conflicts, the fishbone's bones) and "Replay the story". "Draw the story" and "Draw, correct and undo lines on the case map"
+  were already there from P4/P5 and are not repeated; P8 added the per-type help for "parent of" and "married to".
+  `docs/USER_MANUAL.md` and `docs/HELP_COVERAGE_MATRIX.md` are the test run's own renderings (attachments of
+  `HelpRegistryTests.generatedDocsMatch`); `docs/BEGINNER_GUIDE.md` did not change (the new topics are not on the beginner path).
+- **The count line**: "N record(s) in M store(s) the map does not draw: …" became "N administrative records (…) are listed
+  under Coverage, not drawn", naming the two busiest stores in their inventory words (`CaseMapCoverage.plainName`, e.g.
+  "contact details"); "N stores could not be counted — see Coverage" stays when that happens. The line from the test case is in
+  `map-story-p9-coverage-line.txt`: "23 administrative records (actions, map layout…) are listed under Coverage, not drawn" (a store
+  with no inventory words is named from its table, so "map layout" reads less plainly than "contact details").
+- **`docs/SMART_MAP_COMPLETION_MATRIX`**: rows MAP-STORY-01 … 13 (spec ref `MS-2026-12-09`; `scripts/smart-map-matrix.py` now
+  counts that ref as a supplement). P1–P8 and the P9 help and count line are AUTOMATED_VERIFIED (code-tested); the GUI walk
+  routes are IMPLEMENTED (written, not run). **None is UI_VERIFIED**: nothing of the map story has been seen in the running app.
+- **GUI walk** (`scripts/gui-walk-routes.sh`), four sections run right after the setup, each runnable alone:
+  `ONLY=mapstory-hover,mapstory-link,mapstory-draw,mapstory-replay APP=<Debug app> bash scripts/gui-walk-routes.sh`.
+  - `mapstory-hover`: rests the pointer on the first document card (new `axq moveto`) and waits for `case.map.hoverCard`;
+    then selects it and presses Space (Quick look). Shots ms01, ms02.
+  - `mapstory-link`: selects a document card, drags from its link handle (the card's right edge; new `axq drag`) to the
+    question card, expects `case.map.linkEditor`, chooses "None — my own judgement", gives a reason, "Record link", then Undo.
+    Shots ms03, ms04.
+  - `mapstory-draw`: `case.map.drawStory.button`, "Only the lines my records prove" if the AI plan asks, then the "What was
+    drawn" sheet and Done. Shot ms05.
+  - `mapstory-replay`: `case.map.replay.start`, pause if playing, `case.map.replay.next` twice (the caption must change),
+    `case.map.replay.stop`. Shot ms06.
+  To make this possible each card's accessibility element now has the card's own frame (it was the whole canvas), the canvas
+  is `case.map.canvas`, and the replay controls have identifiers (`case.map.replay.start/previous/playPause/next/stop`).
+  **These routes were not run** (the agent cannot drive the app); `axq.swift` type-checks. Expect to adjust timings on the
+  first run.

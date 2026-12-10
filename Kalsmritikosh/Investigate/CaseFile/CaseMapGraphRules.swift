@@ -64,16 +64,36 @@ public nonisolated struct CaseMapCoverage: Sendable, Equatable {
     public var undrawn: [CaseMapCoverageRow] { rows.filter { !$0.isDrawn && ($0.rows ?? 0) > 0 } }
     public var uncounted: [CaseMapCoverageRow] { rows.filter { $0.rows == nil } }
     public var recordsNotOnMap: Int { undrawn.reduce(0) { $0 + ($1.rows ?? 0) } }
-    /// "Not on the map: 3 contact details, 1 hold notice — see Coverage." (nil when the map draws every store with records).
+    /// Map story P9 — "43 administrative records (contact details, case event log…) are listed under Coverage, not drawn" (nil when
+    /// the map draws every store with records). The busiest stores are named first, in their plain words.
     public var summary: String? {
         var parts: [String] = []
         if !undrawn.isEmpty {
-            parts.append("\(recordsNotOnMap) record(s) in \(undrawn.count) store(s) the map does not draw: "
-                         + undrawn.prefix(4).map { "\($0.table.replacingOccurrences(of: "_", with: " ")) (\($0.rows ?? 0))" }.joined(separator: ", ")
-                         + (undrawn.count > 4 ? ", …" : ""))
+            let named = undrawn.sorted { ($0.rows ?? 0) != ($1.rows ?? 0) ? ($0.rows ?? 0) > ($1.rows ?? 0) : $0.table < $1.table }
+            var names: [String] = []
+            for r in named where names.count < 2 {
+                let n = Self.plainName(r)
+                if !names.contains(n) { names.append(n) }
+            }
+            let n = recordsNotOnMap
+            parts.append("\(n) administrative record\(n == 1 ? "" : "s") (" + names.joined(separator: ", ") + (undrawn.count > names.count ? "…" : "")
+                         + ") " + (n == 1 ? "is" : "are") + " listed under Coverage, not drawn")
         }
-        if !uncounted.isEmpty { parts.append("\(uncounted.count) store(s) could not be counted") }
-        return parts.isEmpty ? nil : parts.joined(separator: "; ") + " — see Coverage."
+        if !uncounted.isEmpty { parts.append("\(uncounted.count) store\(uncounted.count == 1 ? "" : "s") could not be counted — see Coverage") }
+        return parts.isEmpty ? nil : parts.joined(separator: "; ")
+    }
+
+    /// A store's plain name: its inventory words ("not shown: contact details (person inspector)" → "contact details"), else its
+    /// table's name in words.
+    static func plainName(_ r: CaseMapCoverageRow) -> String {
+        let prefix = "not shown: "
+        if r.map.hasPrefix(prefix) {
+            let words = r.map.dropFirst(prefix.count).components(separatedBy: " (").first?.trimmingCharacters(in: .whitespaces) ?? ""
+            if !words.isEmpty, words != "…" { return words }
+        }
+        var t = r.table
+        if t.hasPrefix("case_") { t.removeFirst(5) }
+        return t.replacingOccurrences(of: "_", with: " ")
     }
 
     /// Reconcile counted rows with the projection: a store is drawn when its inventory map value is a record kind the map
