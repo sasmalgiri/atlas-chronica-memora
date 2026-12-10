@@ -296,6 +296,12 @@ struct CaseMapInspector: View {
         }
         if map.isHistorical {
             historyNote
+        } else if CaseMapStyle.isSuggestion(l) {
+            // Map story P5 — the AI's suggestion: it waits for a person (Accept draws it as your line with its passage).
+            Text(l.suggestion?.cited == true ? "Suggested by the AI, citing the passage above. It is not a decision until you accept it."
+                                              : "A model hypothesis: no passage of the case was verified for it. It is not a decision; accept it only if you have checked it.")
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            CaseMapSuggestionActions(map: map, link: l, actor: model.actor, reload: reload)
         } else if l.origins.first?.kind == .investigatorLink {
             HStack {
                 Button("Revise link…") { revising = l }

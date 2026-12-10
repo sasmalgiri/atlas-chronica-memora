@@ -125,6 +125,10 @@ public extension CaseMapHoverCard {
         lines.append(Line(title: "Certainty", text: l.certainty.label))
         if let v = l.validity { lines.append(Line(title: "When it holds", text: v.label)) }
         if let d = whenText(l.recordedAt) { lines.append(Line(title: "Recorded", text: d)) }
+        // Map story P5 — a suggestion waits for a person's decision.
+        if CaseMapStyle.isSuggestion(l) {
+            lines.append(Line(title: "Decide", text: "Accept, Correct, Reject or Later" + (l.suggestion?.cited == false ? " — no passage was verified for it" : "")))
+        }
         let hint: String
         switch l.assertedBy {
         case .rule: hint = "A hint read from the records — change the record it comes from to change it"
@@ -149,6 +153,7 @@ public extension CaseMapHoverCard {
         case .emailMessage: return "an email message"
         case .investigatorLink: return "your own link"
         case .rule: return "a rule"
+        case .aiProposal: return "an AI suggestion"
         case .moneyTransaction, .moneyRecord: return "a money record"
         case .moneyAccount, .accountRelation: return "an account record"
         case .allegationEvidence: return "an evidence-grid row"

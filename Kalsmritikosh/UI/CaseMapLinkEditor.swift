@@ -282,7 +282,8 @@ extension CaseMapWorkspaceModel {
     func saveFromEditor(_ d: CaseMapLinkDraft, mode: CaseMapLinkEditorRequest.Mode, repository: CaseMapRepository?, actor: String) async {
         linkEditor = nil
         switch mode {
-        case .new, .correct: await recordLink(d, repository: repository, actor: actor)
+        case .new: await recordLink(d, repository: repository, actor: actor)
+        case .correct(let proposalID): await saveCorrection(d, proposalID: proposalID, actor: actor)
         }
     }
 

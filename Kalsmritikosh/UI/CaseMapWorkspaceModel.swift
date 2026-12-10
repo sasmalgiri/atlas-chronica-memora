@@ -372,6 +372,15 @@ final class CaseMapWorkspaceModel {
         else { r = CaseMapViewFilter.apply(p, view: baseKind, filter: filter, changed: changedRecords) }
         // GRAPH-06 — never present the map's items as the whole case when other stores hold records.
         if !isHistorical { r.counts.notDrawn = coverage?.summary }
+        // Map story P5 — an AI suggestion with no verified passage is drawn only under "Show unsupported suggestions".
+        if !showUnsupportedSuggestions {
+            let hidden = Set(r.links.filter { p.link($0)?.suggestion?.cited == false })
+            if !hidden.isEmpty {
+                var kept = CaseMapViewResult(shown: r.shown, collapsedGroups: r.collapsedGroups, links: r.links.filter { !hidden.contains($0) }, counts: r.counts)
+                kept.folds = r.folds
+                r = kept
+            }
+        }
         return r
     }
 
@@ -1158,6 +1167,12 @@ final class CaseMapWorkspaceModel {
 
     /// Map story P4 — the link editor open on the map (dragged from a card's link handle, or L for the selected item).
     var linkEditor: CaseMapLinkEditorRequest?
+    /// Map story P5 — the case's AI assistant (accept, correct, reject or keep a suggestion for later); nil: not available.
+    var ai: CaseAIAssistService?
+    /// Map story P5 — "Show unsupported suggestions": a model hypothesis (no passage verified) is drawn only when asked.
+    var showUnsupportedSuggestions = false
+    /// Map story P5 — "Review them one by one" (nil: not reviewing).
+    var suggestionReview: CaseMapSuggestionReview?
 
     /// Map story P4 — a link the person just drew or revised can be undone like a move.
     func noteLinkCreated(_ id: UUID) { undoStack.append(.linkCreated(id)) }

@@ -44,6 +44,9 @@ struct CaseMapWorkspaceView: View {
     @State private var methodReview: CaseMethodReviewTarget?
     /// Speed PERF-31 (owner 2026-11-23) — not tested yet. The pending coalesced reload.
     @State private var pendingReload: Task<Void, Never>?
+    /// Map story P5 — "Draw the story": the sheet's phase (nil: closed), and what the map showed before the press.
+    @State private var drawPhase: CaseMapDrawStoryPhase?
+    @State private var drawBefore: Set<String> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var findFocused: Bool
 
@@ -106,6 +109,32 @@ struct CaseMapWorkspaceView: View {
         // S3 — a saved view that opened into its frames puts the frame's positions up.
         .onChange(of: map.activeFrameKey) { _, _ in Task { await map.syncFramePlacements(service) } }
         .sheet(isPresented: $savingView) { saveViewSheet }
+        // Map story P5 — "Draw the story" and what it drew.
+        .sheet(isPresented: Binding(get: { drawPhase != nil }, set: { if !$0 { drawPhase = nil } })) {
+            if let phase = drawPhase {
+                CaseMapDrawStorySheet(title: words.drawStoryLabel, phase: phase,
+                                      sendAndRun: { Task { await drawStoryAI(send: true) } },
+                                      rulesOnly: { Task { await drawStoryAI(send: false) } },
+                                      reviewOneByOne: { reviewSuggestions() },
+                                      close: { finishDrawStory() })
+            }
+        }
+        // Map story P4/P5 — the link editor when it is not opened from the map itself (correcting a suggestion from the details,
+        // the list or the one-by-one review).
+        .sheet(item: Binding(get: { map.linkEditor?.anchor == nil ? map.linkEditor : nil }, set: { map.linkEditor = $0 })) { request in
+            if let p = map.projection {
+                CaseMapLinkEditor(projection: p, caseID: model.caseID, request: request) { draft in
+                    let mode = request.mode
+                    Task {
+                        await map.saveFromEditor(draft, mode: mode, repository: repository, actor: model.actor)
+                        await reload()
+                    }
+                } cancel: { map.linkEditor = nil }
+            }
+        }
+        // Owner decision 5 (2026-12-09) — after Auto-fill and after documents are added, the rules pass: the case is read again
+        // and the new lines the records prove draw themselves in. Deterministic; nothing is sent.
+        .onChange(of: CaseMapRulesPass.shared.requests[model.caseID]) { _, _ in Task { await rulesPass() } }
         .sheet(item: $tools) { t in
             CaseMapToolsPanel(model: model, projection: map.projection, service: service, tool: t,
                               close: { tools = nil; Task { await reload() } },
@@ -138,6 +167,7 @@ struct CaseMapWorkspaceView: View {
 
     private func start() async {
         if service == nil { service = CaseMapServiceFactory.map(appState) }
+        map.ai = appState.caseAIAssist
         // Deep dive batch 5 — "What changed" is read against this person's seen position from the first read.
         map.adoptViewer(model.actor)
         if let db = appState.database {
@@ -176,6 +206,85 @@ struct CaseMapWorkspaceView: View {
     private var readiness: CaseReadiness? {
         guard let p = map.liveProjection, let snap = model.snapshot else { return nil }
         return CaseReadiness.compute(projection: p, snapshot: snap, requests: model.requests, coverage: model.coverage)
+    }
+
+    // MARK: Map story P5 — Draw the story
+
+    /// Pass A (the rules; no AI, nothing sent): read the case again. Then, when the AI may run here, show what it would read
+    /// besides the documents and wait for the person's "Send and run"; otherwise say AI is off.
+    func drawStory() async {
+        drawBefore = Set(map.liveProjection?.links.map(\.id) ?? [])
+        drawPhase = .running("Drawing the lines your records prove…")
+        await reload()
+        guard let ai = appState.caseAIAssist else { await finishSummary(.off("the AI assistant is not available on this Mac now")); return }
+        do {
+            let mode = try await ai.policy(caseID: model.caseID).policy.mode
+            guard mode != .off else { await finishSummary(.off("the AI assistant is off in this case")); return }
+        } catch {
+            KalsmritikoshLog.ui.error("Draw the story: the case's AI policy could not be read: \(error.localizedDescription, privacy: .public)")
+            await finishSummary(.off("the case's AI settings could not be read")); return
+        }
+        guard OneAI.isSetUp else { await finishSummary(.off("AI is not set up on this Mac (Settings ▸ Online)")); return }
+        do {
+            let lines = try await ai.outsideDocumentsPreview(caseID: model.caseID)
+            drawPhase = .preview(lines.isEmpty ? ["Nothing besides the documents you allowed."] : lines)
+        } catch {
+            KalsmritikoshLog.ui.error("Draw the story: the preview could not be read: \(error.localizedDescription, privacy: .public)")
+            await finishSummary(.failed(error.localizedDescription))
+        }
+    }
+
+    /// Pass B, only after the person chose "Send and run" (or the records' lines only).
+    func drawStoryAI(send: Bool) async {
+        guard send else { await finishSummary(.rulesOnly); return }
+        drawPhase = .running("The AI is reading the case for lines to suggest…")
+        let focus = map.liveProjection.map(CaseMapDrawStory.focus) ?? []
+        let outcome = await CaseMapDrawStory.runAI(appState.caseAIAssist, caseID: model.caseID, focus: focus, actor: model.actor)
+        await reload()
+        await finishSummary(outcome)
+    }
+
+    private func finishSummary(_ outcome: CaseMapDrawStory.AIOutcome) async {
+        guard let p = map.liveProjection else { drawPhase = nil; return }
+        drawPhase = .done(CaseMapDrawStory.summary(p, before: drawBefore, ai: outcome))
+    }
+
+    /// After the sheet: the new lines draw themselves in, and the Story opens if another view was showing.
+    private func finishDrawStory() {
+        let fresh: Set<String>
+        if case .done(let s)? = drawPhase { fresh = s.newLines } else { fresh = [] }
+        drawPhase = nil
+        if !map.isStoryView { map.go(to: .builtIn(.story)) }
+        if !reduceMotion, !fresh.isEmpty {
+            map.beginDrawIn(fresh)
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(Int(CaseMapMotionPlan.drawInDuration * 1000) + 100))
+                map.finishDrawIn()
+            }
+        }
+    }
+
+    private func reviewSuggestions() {
+        drawPhase = nil
+        if let p = map.liveProjection { map.startSuggestionReview(CaseMapDrawStory.reviewOrder(p, includeUncited: map.showUnsupportedSuggestions)) }
+    }
+
+    /// Owner decision 5 — the rules pass after Auto-fill or after documents were added: read again, draw the new lines in.
+    private func rulesPass() async {
+        let before = Set(map.liveProjection?.links.map(\.id) ?? [])
+        await reload()
+        guard let p = map.liveProjection else { return }
+        let fresh = Set(p.links.filter(CaseMapDrawStory.isRecordLine).map(\.id)).subtracting(before)
+        if !fresh.isEmpty {
+            map.notice = "\(fresh.count) new line\(fresh.count == 1 ? "" : "s") your records prove " + (CaseMapRulesPass.shared.reasons[model.caseID] ?? "") + "."
+            if !reduceMotion {
+                map.beginDrawIn(fresh)
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(Int(CaseMapMotionPlan.drawInDuration * 1000) + 100))
+                    map.finishDrawIn()
+                }
+            }
+        }
     }
 
     // MARK: Header (stays visible)
@@ -255,6 +364,12 @@ struct CaseMapWorkspaceView: View {
                     .keyboardShortcut("u", modifiers: [.command, .control])   // MAP-13
                     .caseMapControlHelp("What haven't we considered?")
                     .accessibilityIdentifier("case.map.methodReview")
+                // Map story P5 — "Draw the story": the lines the records prove (no AI), then, on AI plans and under the case's AI
+                // permission, the AI's suggestions — each waiting for the person.
+                Button { Task { await drawStory() } } label: { Label(words.drawStoryLabel, systemImage: "wand.and.stars") }
+                    .caseMapControlHelp("Draw the story")
+                    .disabled(reason: map.isHistorical ? "A recorded state is read-only." : (map.liveProjection == nil ? "The map has not been read yet." : nil))
+                    .accessibilityIdentifier("case.map.drawStory.button")
                 // S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T) and VoiceOver.
                 // L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under
                 // "More tools" — the same split as the tools sheet's list (it showed all nineteen in one flat menu).
@@ -499,7 +614,7 @@ struct CaseMapWorkspaceView: View {
             case .list:
                 CaseMapList(map: map, projection: p, result: result, repository: repository, actor: model.actor,
                             openFrame: { id in Task { await map.openFrame(id, service: service) } },
-                            addFoundName: { id in addFoundName(id, in: p) })
+                            addFoundName: { id in addFoundName(id, in: p) }, reload: { await reload() })
             case .table:
                 CaseMapTable(map: map, projection: p, result: result)
             case .timeline:
@@ -645,6 +760,10 @@ struct CaseMapWorkspaceView: View {
                 .help("Every icon, line and state, with what each means; and the keys.")
                 .accessibilityIdentifier("case.map.legend")
                 .popover(isPresented: $showLegend) { CaseMapLegend().padding(14).frame(width: 420) }
+            // Map story P5 — a model hypothesis (no passage verified) is drawn only when asked.
+            Toggle("Show unsupported suggestions", isOn: Binding(get: { map.showUnsupportedSuggestions }, set: { map.showUnsupportedSuggestions = $0 }))
+                .toggleStyle(.checkbox).font(.caption)
+                .caseMapControlHelp("Show unsupported suggestions")
             Button("Reset view") { Task { await map.resetView(repository: repository, service: service) } }
                 .buttonStyle(.borderless)
                 .help("Puts this view's zoom, filters, hidden items and the map's positions back to their starting state. No case record is changed or removed.")
@@ -873,6 +992,18 @@ struct CaseMapLegend: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(CaseMapStyle.ownJudgementText).font(.caption.weight(.medium))
                         Text("A line you drew with “None — my own judgement”: drawn dotted, never documentary support.")
+                            .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                // Map story P5 — an AI suggestion: violet, dashed, a sparkle, until a person decides it.
+                HStack(alignment: .firstTextBaseline) {
+                    CaseMapLegendLine(style: CaseMapLinkStyle(color: .violet, width: .regular, stroke: .dashed, arrowhead: .filled, marker: .sparkle, verb: "suggested", quiet: false),
+                                      dash: [8, 5])
+                        .frame(width: 60, height: 14)
+                        .accessibilityLabel("dashed violet line with an arrow")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Suggested by the AI").font(.caption.weight(.medium))
+                        Text("A line the AI suggests, with the passage it cites; it is not a decision until you accept it. One with no passage verified is shown only under “Show unsupported suggestions”.")
                             .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }

@@ -51,6 +51,8 @@ public nonisolated enum CaseMapRecordKind: String, Codable, Sendable, CaseIterab
     case personAttribute, ledgerEvent, ledgerEntity
     /// Map story P2 origins: a name's mention in a document, a relationship read from a document, one email message.
     case entityMention, ledgerRelationship, emailMessage
+    /// Map story P5 origin: an AI link proposal waiting for a person (case_ai_proposals), drawn as a suggestion.
+    case aiProposal
 
     /// Kinds an investigator's own map link may point at: each has a case-owned table the write checks.
     public static let linkable: Set<CaseMapRecordKind> = [.caseFile, .allegation, .person, .document, .exhibit, .interview,
@@ -69,6 +71,12 @@ public nonisolated struct CaseMapNodeID: Hashable, Codable, Sendable, Comparable
     public init(caseID: UUID, kind: CaseMapRecordKind, id: UUID) { self.init(caseID: caseID, kind: kind, recordID: id.uuidString) }
     /// The key inside one case ("allegation:…").
     public var key: String { "\(kind.rawValue):\(recordID)" }
+    /// The item a key names ("person:<id>"), in this case (nil: not a key).
+    public init?(caseID: UUID, key: String) {
+        let parts = key.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let kind = CaseMapRecordKind(rawValue: parts[0]), !parts[1].isEmpty else { return nil }
+        self.init(caseID: caseID, kind: kind, recordID: parts[1])
+    }
     public var description: String { key }
     public static func < (a: CaseMapNodeID, b: CaseMapNodeID) -> Bool {
         // The same order as comparing (case id text, kind, record id); the case id's text is only built when
@@ -291,9 +299,13 @@ public nonisolated enum CaseMapAssertion: Hashable, Sendable {
         case .investigator(let who): return "Recorded by \(who)"
         // AI split AI-49 — a rule-made map item is a hint, never a fact; an AI item is quote checked (still not a decision).
         case .rule(let what): return AIFindingLabels.hint + " — \(what)"
+        // Map story P5 — a model hypothesis has no passage the case's verifier found: it never says "quote checked".
+        case .model(let what) where what == Self.hypothesis: return "AI suggestion — no passage verified — not a decision"
         case .model(let what): return AIFindingLabels.ai + " (\(what)) — not a decision"
         }
     }
+    /// What a suggestion with no verified passage is asserted as.
+    public static let hypothesis = "model hypothesis"
 }
 
 /// The human review state of an item or link, as recorded.
@@ -494,6 +506,8 @@ public nonisolated struct CaseMapLink: Identifiable, Hashable, Sendable {
     public var revisesLinkID: UUID? = nil
     /// Map story P2 — the relation's own verb as the document states it ("manages", "paid"), for a `relatedAs` link.
     public var verb: String? = nil
+    /// Map story P5 — set when the line is an AI suggestion waiting for a person (its proposal, and whether a passage verified).
+    public var suggestion: CaseMapSuggestion? = nil
     public var directed: Bool { type.directed }
 
     static func makeID(type: CaseMapLinkType, from: CaseMapNodeID, to: CaseMapNodeID, origins: [CaseMapOrigin]) -> String {
@@ -526,8 +540,11 @@ public nonisolated enum CaseMapPart: String, Sendable, CaseIterable, Hashable {
     case caseFile, documents, contradictions, hypotheses, requests, investigatorLinks, reports, money
     /// Map story P2 — people, events, emails and relationships read from the case's documents, and people's organisations.
     case ledgerLinks
+    /// Map story P5 — the AI's link suggestions waiting for a person (read through the case's AI assistant).
+    case aiProposals
     public var label: String {
         switch self {
+        case .aiProposals: return "the AI's suggestions"
         case .ledgerLinks: return "people in the documents"
         case .money: return "money movements"
         case .reports: return "reports, points and action contracts"
@@ -668,6 +685,8 @@ public nonisolated struct CaseMapInput: Sendable {
     /// v229 (map story P4) — the case's dismissals of automatic lines (every row; the latest per line holds). Read with the
     /// investigator's links.
     public var dismissals: [CaseMapLinkDismissal] = []
+    /// Map story P5 — the case's AI proposals (read through CaseAIAssistService); pending link proposals become suggestions.
+    public var proposals: [CaseAIProposal] = []
     public var parts: [CaseMapPart: CaseMapPartState]
     public init(snapshot: CaseFileSnapshot, documents: [CaseMapDocument] = [], contradictions: [CaseContradictionReviewItem] = [],
                 hypotheses: [CaseMapHypothesis] = [], requests: [EvidenceRequestFile] = [], investigatorLinks: [CaseMapInvestigatorLink] = [],
@@ -757,7 +776,8 @@ public nonisolated enum CaseMapProjector {
     /// live projection and for a recorded state rebuilt from a checkpoint (M7), so both group alike.
     static func groups(_ sortedNodes: [CaseMapNode], _ sortedLinks: [CaseMapLink]) -> [CaseMapGroup] {
         var linked = Set<CaseMapNodeID>()
-        for l in sortedLinks { linked.insert(l.from); linked.insert(l.to) }
+        // Map story P5 — a suggestion is not a link: material only a suggestion touches stays "unlinked".
+        for l in sortedLinks where l.suggestion == nil { linked.insert(l.from); linked.insert(l.to) }
         // One pass over the items (M9 §13.3), each kind's members kept in item order.
         var byKind: [CaseMapNodeKind: [CaseMapNodeID]] = [:]
         var unlinked: [CaseMapNodeID] = []
@@ -1558,6 +1578,31 @@ public nonisolated enum CaseMapProjector {
                                by: .investigator(l.createdBy), review: .notApplicable, status: status, basis: l.rationale) {
                 made.certainty = l.certainty; made.validity = l.validity; made.recordedAt = l.createdAt; made.revisesLinkID = l.revisesLinkID
                 if let label = l.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty { made.verb = label }
+                links[made.id] = made
+            }
+        }
+
+        // Map story P5 — the AI's link proposals still waiting for a person, drawn as suggestions (violet, dashed, a sparkle):
+        // asserted by the model, pending review, their sources the passages the case's verifier found. A same-person or
+        // decision-only proposal is decided where such decisions are made, so it is not drawn here.
+        for pr in input.proposals where pr.caseID == caseID && pr.kind == .link && (pr.state == .proposed || pr.state == .deferred)
+            && pr.effectClass != .decisionOnly {
+            guard let t = pr.payload["type"].flatMap(CaseMapLinkType.init(rawValue:)),
+                  let f = pr.payload["from"].flatMap({ CaseMapNodeID(caseID: caseID, key: $0) }),
+                  let to = pr.payload["to"].flatMap({ CaseMapNodeID(caseID: caseID, key: $0) }),
+                  nodes[f] != nil, nodes[to] != nil else { continue }
+            let cited = pr.grounding == .cited
+            let src = CaseAIAssistService.mapSources(pr).map { s in
+                CaseMapSourceRef(sourceVersionID: s.sourceVersionID, objectID: s.objectID ?? s.sourceVersionID.flatMap { objectForVersion[$0] }, blockID: s.blockID,
+                                 documentName: s.sourceVersionID.flatMap { nameForVersion[$0] }, quote: s.quote)
+            }
+            let reason = pr.payload["reason"] ?? ""
+            if var made = link(t, f, to, origins: [CaseMapOrigin(.aiProposal, pr.id.uuidString)], sources: src,
+                               by: .model(cited ? "suggested by the AI" : CaseMapAssertion.hypothesis), review: pr.state == .deferred ? .deferred : .pendingReview,
+                               status: cited ? CaseMapStatus(.unassessed, CaseMapDrawStory.suggestedText) : CaseMapStatus(.unsupported, CaseMapDrawStory.hypothesisText),
+                               basis: reason + (pr.uncertainty == "notStated" ? "" : " (uncertainty: \(pr.uncertainty))")) {
+                made.recordedAt = pr.createdAt
+                made.suggestion = CaseMapSuggestion(proposalID: pr.id, cited: cited, uncertainty: pr.uncertainty)
                 links[made.id] = made
             }
         }

@@ -129,12 +129,25 @@ struct CaseMapCanvas: View {
                         .offset(cardOffset(target, vp: vp, size: geo.size))
                         .allowsHitTesting(false)
                         .task(id: target) { await map.loadPlaces(for: sources(of: target), database: repository?.database) }
+                    // Map story P5 — a suggestion's card, pinned open (Space or the one-by-one review), carries its decisions.
+                    if map.quickLook, map.suggestionReview == nil, case .link(let lid) = target, let l = projection.link(lid), CaseMapStyle.isSuggestion(l) {
+                        CaseMapSuggestionActions(map: map, link: l, actor: actor, reload: { await reload?() })
+                            .padding(8)
+                            .frame(width: 320, alignment: .leading)
+                            .background(reduceTransparency ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor)) : AnyShapeStyle(.regularMaterial),
+                                        in: RoundedRectangle(cornerRadius: 8))
+                            .offset(cardOffset(target, vp: vp, size: geo.size))
+                            .offset(y: min(cardHeight + 6, max(0, geo.size.height - 110)))
+                    }
                 }
+                CaseMapSuggestionReviewBar(map: map, projection: projection, actor: actor, reload: { await reload?() })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(10)
                 controls(vp: vp, geo: geo.size, cull: cull)
                 // Map story P4 — the link editor, beside where the line was dropped (or the selected card, from the keyboard).
                 Color.clear.frame(width: 1, height: 1)
                     .offset(x: map.linkEditor?.anchor?.x ?? geo.size.width / 2, y: map.linkEditor?.anchor?.y ?? geo.size.height / 3)
-                    .popover(item: Binding(get: { map.linkEditor }, set: { map.linkEditor = $0 }), arrowEdge: .trailing) { request in
+                    .popover(item: Binding(get: { map.linkEditor?.anchor != nil ? map.linkEditor : nil }, set: { map.linkEditor = $0 }), arrowEdge: .trailing) { request in
                         CaseMapLinkEditor(projection: projection, caseID: map.caseID, request: request) { draft in
                             let mode = request.mode
                             Task {
@@ -758,6 +771,7 @@ struct CaseMapCanvas: View {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { map.select(.link(lid)) }
                     .modifier(CaseMapCardContent(card: card(for: .link(lid))))
+                    .modifier(CaseMapSuggestionAccessibility(map: map, link: l, actor: actor, reload: { await reload?() }))
             }
         }
         // Map story P6 — each lane of the Story is named, with how many items it holds; the timeline says its span.
@@ -990,6 +1004,23 @@ struct CaseMapCardContent: ViewModifier {
     }
 }
 
+/// Map story P5 — VoiceOver: "Accept suggestion" and "Reject suggestion" on an AI suggestion (the same as its card's buttons).
+struct CaseMapSuggestionAccessibility: ViewModifier {
+    let map: CaseMapWorkspaceModel
+    let link: CaseMapLink
+    let actor: String
+    let reload: () async -> Void
+    func body(content: Content) -> some View {
+        if CaseMapStyle.isSuggestion(link), !map.isHistorical {
+            content
+                .accessibilityAction(named: "Accept suggestion") { Task { await map.acceptSuggestion(link, actor: actor); await reload() } }
+                .accessibilityAction(named: "Reject suggestion") { Task { await map.declineSuggestion(link, later: false, reason: "", actor: actor); await reload() } }
+        } else {
+            content
+        }
+    }
+}
+
 /// VoiceOver: "Add to the case" on a name found in the documents.
 struct CaseMapAddFoundAction: ViewModifier {
     let id: CaseMapNodeID
@@ -1010,6 +1041,8 @@ struct CaseMapList: View {
     var openFrame: (CaseMapNodeID) -> Void = { _ in }
     /// Map story P2 — "Add to the case" for a name found in the documents (nil: not offered).
     var addFoundName: ((CaseMapNodeID) -> Void)? = nil
+    /// Map story P5 — read the case again after a suggestion is decided.
+    var reload: () async -> Void = {}
     /// M9 — pages shown per section (and for the links); every row stays reachable through "Show more". Deep dive batch 5:
     /// kept in the model, so a reveal opens the page that holds its row.
     private var pages: [String: Int] { map.listPages }
@@ -1056,6 +1089,16 @@ struct CaseMapList: View {
                             .accessibilityLabel(CaseMapSpoken.linkLabel(l, in: projection))
                             .accessibilityValue(CaseMapSpoken.linkValue(l, selected: map.selection == .link(lid)))
                             .modifier(CaseMapCardContent(card: CaseMapHoverCard.link(l, in: projection, places: map.sourcePlaces, caseWord: caseWord)))
+                            .modifier(CaseMapSuggestionAccessibility(map: map, link: l, actor: actor, reload: reload))
+                            .contextMenu {
+                                // Map story P5 — a suggestion's decisions from the list.
+                                if CaseMapStyle.isSuggestion(l), !map.isHistorical {
+                                    Button("Accept") { Task { await map.acceptSuggestion(l, actor: actor); await reload() } }
+                                    Button("Correct…") { map.correctSuggestion(l) }
+                                    Button("Reject") { Task { await map.declineSuggestion(l, later: false, reason: "", actor: actor); await reload() } }
+                                    Button("Later") { Task { await map.declineSuggestion(l, later: true, reason: "", actor: actor); await reload() } }
+                                }
+                            }
                         }
                     }
                     if linkPage.remaining > 0 { moreButton("links", remaining: linkPage.remaining) }

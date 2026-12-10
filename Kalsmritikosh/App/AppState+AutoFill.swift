@@ -391,6 +391,9 @@ extension AppState {
         do { try await repo.finishRun(runID, summary: receipt.summary) } catch {
             KalsmritikoshLog.app.error("Auto-fill run not closed: \(String(describing: error), privacy: .public)")
         }
+        // Owner decision 5 (map story, 2026-12-09) — the deterministic "Draw the story" pass after Auto-fill: the case's map
+        // reads the case again and draws the new lines its records prove. No AI, nothing sent.
+        CaseMapRulesPass.shared.request(caseID: caseID, after: "after Auto-fill")
         return .success(receipt)
     }
 

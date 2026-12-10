@@ -180,6 +180,23 @@ public nonisolated struct CaseAIProposal: Identifiable, Sendable, Equatable {
     }
 }
 
+/// Map story P5 — the person's correction of a suggested link ("Correct…" on the map): what is drawn instead of the proposal.
+public nonisolated struct CaseAILinkCorrection: Sendable, Equatable {
+    public let type: CaseMapLinkType
+    public let from: CaseMapNodeID
+    public let to: CaseMapNodeID
+    public let rationale: String
+    public let certainty: CaseMapCertainty
+    public let validity: CaseMapValidity?
+    public let source: CaseMapSourceRef?
+    public let label: String?
+    public init(type: CaseMapLinkType, from: CaseMapNodeID, to: CaseMapNodeID, rationale: String, certainty: CaseMapCertainty = .notStated,
+                validity: CaseMapValidity? = nil, source: CaseMapSourceRef? = nil, label: String? = nil) {
+        self.type = type; self.from = from; self.to = to; self.rationale = rationale; self.certainty = certainty
+        self.validity = validity; self.source = source; self.label = label
+    }
+}
+
 public nonisolated struct CaseAIToolReceipt: Codable, Sendable, Equatable {
     public let tool: String
     public let request: String
@@ -735,6 +752,13 @@ public actor CaseAIAssistService {
 
     public func proposals(caseID: UUID) async throws -> [CaseAIProposal] {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return try await Self.proposals(database: database, caseID: caseID)
+    }
+
+    /// The case's proposals as the assistant reads them, for a reader that holds the ledger but not the assistant (the case
+    /// map's load — map story P5). The same read check.
+    public static func proposals(database: Database, caseID: UUID) async throws -> [CaseAIProposal] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         return try await database.query("""
             SELECT id, case_id, run_id, kind, statement, payload_json, grounding, citations_json, uncertainty, input_revisions_json, effect_class, state,
                    applied_kind, applied_id, applied_under, decided_by, decision_note, edited_text, created_at
@@ -764,13 +788,20 @@ public actor CaseAIAssistService {
 
     /// Accept a proposal (optionally edited). Structural items are applied through the case's own services under the person's
     /// name; interpretive items become an accepted interpretation — still not documentary evidence. Decision-only items refuse.
+    ///
+    /// Map story P5 — a LINK proposal accepted by a person is drawn as that person's link with the passage it cites, whether it
+    /// was structural or an interpretation: the person's acceptance is the decision. `correction` (from "Correct…" on the map)
+    /// draws the person's corrected line instead, and the proposal is recorded as edited.
     @discardableResult
-    public func accept(caseID: UUID, proposalID: UUID, editedText: String? = nil, actor: String, now: Date = Date()) async throws -> CaseAIProposal {
+    public func accept(caseID: UUID, proposalID: UUID, editedText: String? = nil, correction: CaseAILinkCorrection? = nil,
+                       actor: String, now: Date = Date()) async throws -> CaseAIProposal {
         // Deciding on a proposal is a review decision (the case's proposal store); applying a structural one is also work.
         // Both are checked before anything changes, so a refused person leaves no half-applied effect.
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .review)
         guard let p = try await proposals(caseID: caseID).first(where: { $0.id == proposalID }) else { throw CaseAIAssistError.notFound }
-        if p.effectClass == .structural { try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work) }
+        let drawsLink = p.kind == .link && p.effectClass != .decisionOnly
+        if p.effectClass == .structural || drawsLink { try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work) }
+        if correction != nil && p.kind != .link { throw CaseAIAssistError.wrongState("Only a suggested link can be corrected on the map.") }
         guard p.state == .proposed || p.state == .deferred else { throw CaseAIAssistError.wrongState("This proposal was already \(p.state.rawValue).") }
         if p.effectClass == .decisionOnly {
             throw CaseAIAssistError.decisionOnly(p.kind == .identityMerge
@@ -780,12 +811,13 @@ public actor CaseAIAssistService {
         if let stale = try await staleInputs(p, caseID: caseID) { throw CaseAIAssistError.stale(stale) }
         let edit = CaseFileRepository.blankToNil(editedText)
         var effect: (kind: String, id: String)?
-        if p.effectClass == .structural {
+        if p.effectClass == .structural || drawsLink {
             let runLabel = "run \(p.runID.uuidString.prefix(8))"
             // S16 (ARCH-09) — the inputs checked just above are checked again inside the write that applies the effect.
             effect = try await CaseApplyRecheck.$current.withValue(CaseApplyRecheck.inputsCurrent(p.inputVersions)) {
                 try await CaseActionContext.$current.withValue(CaseActionContext(softwareActor: "AI assistant · \(runLabel)", trigger: "accepted by \(actor)")) {
-                    try await apply(p, caseID: caseID, actor: actor, runLabel: runLabel, route: p.payload["assign"] == "route", now: now)
+                    if let correction { return try await applyCorrection(p, correction, caseID: caseID, actor: actor, runLabel: runLabel, now: now) }
+                    return try await apply(p, caseID: caseID, actor: actor, runLabel: runLabel, route: p.payload["assign"] == "route", now: now)
                 }
             }
         }
@@ -1373,6 +1405,16 @@ public actor CaseAIAssistService {
         case .claim, .summary, .identityMerge, .findingDecision:
             throw CaseAIAssistError.decisionOnly("This kind of proposal is never applied automatically.")
         }
+    }
+
+    /// Map story P5 — "Correct…" on the map: the person's corrected line (kind, ends, reason, certainty, period, passage, words)
+    /// is drawn as their link, naming the proposal it corrects.
+    private func applyCorrection(_ p: CaseAIProposal, _ c: CaseAILinkCorrection, caseID: UUID, actor: String, runLabel: String, now: Date) async throws -> (kind: String, id: String) {
+        let provenance = "Corrected from AI proposal \(p.id.uuidString.prefix(8)) (\(runLabel))"
+        let id = try await CaseMapRepository(database: database).addLink(caseID: caseID, type: c.type, from: c.from, to: c.to,
+                                                                        rationale: "\(provenance): \(c.rationale)", certainty: c.certainty, validity: c.validity,
+                                                                        source: c.source, label: c.label, actor: actor, at: now)
+        return ("mapLink", id.uuidString)
     }
 
     /// Map story P4 — the passage a link proposal rests on: its first citation the case's verifier found (with its version),

@@ -413,7 +413,7 @@ public extension CaseMapRecordKind {
         case .moneyTransaction, .ledgerEvent, .ledgerEntity, .entityMention, .ledgerRelationship, .emailMessage: return .extractedText
         case .interview, .addendum, .journal, .reportPoint, .reportItem, .moneyRecord, .approval: return .assertion
         case .hypothesis, .hypothesisEvidence: return .hypothesis
-        case .contradiction, .investigatorLink, .rule, .qualification, .allegationEvidence, .accountRelation: return .interpretation
+        case .contradiction, .investigatorLink, .rule, .qualification, .allegationEvidence, .accountRelation, .aiProposal: return .interpretation
         case .reviewDecision, .identityDecision: return .review
         case .allegation: return .finding
         case .task, .request, .requestReceipt, .workLink, .actionContract, .actionDependency: return .work

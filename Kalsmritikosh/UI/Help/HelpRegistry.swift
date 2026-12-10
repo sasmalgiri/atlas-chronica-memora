@@ -460,6 +460,22 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["draw", "line", "link", "connect", "drag", "handle", "source", "passage", "own judgement", "withdraw", "undo", "dismiss", "wrong line"]),
         HelpTopic(
+            id: "task-case-map-draw-story", kind: .task, title: "Draw the story: the lines your records prove, and the AI's suggestions",
+            summary: "“Draw the story” at the top of the case map draws every line the case's records prove — no AI, nothing sent — and then, when the AI may read this case, asks it to suggest more lines. A sheet says what was drawn. The AI's lines are suggestions: violet, dashed, with a sparkle, until you decide each one.",
+            steps: [
+                "Choose “Draw the story” (in a lawyer's matter “Draw the matter's story”; for your own file “Draw my file”). The lines your records prove are drawn at once.",
+                "When the AI may read this case, the app first shows what it would read besides the documents you allowed. Choose “Send and run”, or “Only the lines my records prove” to send nothing. With AI off, the sheet says “AI is off — only lines your records prove were drawn”.",
+                "The sheet “What was drawn” counts the lines from your records, the AI's suggestions (how many cite a passage and how many do not) and what was not drawn. Choose “Review them one by one”, or Done.",
+                "Each suggestion's card shows the passage it cites. Accept makes it your line, solid in its kind's colour with the same passage; “Correct…” opens the link editor on it; Reject removes it, and it is not suggested again unless the documents change; Later keeps it for later. In the one-by-one review: ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later.",
+                "A suggestion for which no passage was verified is a model hypothesis: it is drawn only when “Show unsupported suggestions” (under the map) is ticked."
+            ],
+            notes: ["The lines your records prove are also drawn after Auto-fill and after documents are added to the case, without AI.",
+                    "A suggestion is never a finding, and accepting it does not decide any question."],
+            controls: ["Draw the story", "Send and run", "Only the lines my records prove", "Review them one by one", "Accept", "Correct…", "Reject", "Later",
+                       "Show unsupported suggestions"],
+            destination: .cases,
+            keywords: ["draw the story", "story", "suggest", "suggestion", "ai lines", "connect the dots", "accept", "reject", "later", "hypothesis", "violet", "dashed"]),
+        HelpTopic(
             id: "task-case-changes", kind: .task, title: "What changed in a case since you last looked",
             summary: "The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.",
             steps: [

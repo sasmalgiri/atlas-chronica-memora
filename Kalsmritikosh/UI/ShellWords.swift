@@ -67,6 +67,16 @@ public nonisolated struct ShellWords: Sendable, Equatable {
         caseWord == "case" ? "Case tools" : isOwnFile ? "My file's tools" : caseColumn + " tools"
     }
 
+    /// Map story P5 — the case map's "Draw the story" ("Draw the matter's story", "Draw the story's trail", "Draw my file").
+    public var drawStoryLabel: String {
+        switch caseWord {
+        case "case": return "Draw the story"
+        case "story": return "Draw the story's trail"
+        case "file": return "Draw my file"
+        default: return "Draw the \(caseWord)'s story"
+        }
+    }
+
     /// The list's first column ("Case", "Matter", "Research case", "My file").
     public var caseColumn: String { isOwnFile ? "My file" : caseWord.prefix(1).uppercased() + caseWord.dropFirst() }
 

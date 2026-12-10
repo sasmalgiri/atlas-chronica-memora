@@ -39,6 +39,9 @@ public nonisolated struct CaseMapSources: Sendable {
     /// people are linked to; and the case people's profile lines. Nil: not available.
     public var ledger: (@Sendable (UUID, Set<UUID>, Set<UUID>) async throws -> CaseMapLedgerFacts)? = nil
     public var personAttributes: (@Sendable (UUID) async throws -> [CasePersonAttribute])? = nil
+    /// Map story P5 — the case's AI proposals, read through the case's AI assistant (pending link proposals are drawn as
+    /// suggestions). Nil: not available.
+    public var proposals: (@Sendable (UUID) async throws -> [CaseAIProposal])? = nil
     /// Deep dive batch 5 — the stored positions of one frame ("" — the case map) and the saved views. Nil: read from `map`
     /// (tests pass a failing read to prove a failed read never overwrites what is stored).
     public var layoutRead: (@Sendable (UUID, String) async throws -> [CaseMapNodeID: CaseMapPlacement])? = nil
@@ -101,6 +104,14 @@ public nonisolated struct CaseMapSources: Sendable {
             .withMoney(database: database)
             .withMoneyLedger(caseFiles.file)
             .withLedgerLinks(database: database, file: caseFiles.file)
+            .withProposals(database: database)
+    }
+
+    /// Map story P5 — the case's AI proposals, as the case's AI assistant reads them.
+    func withProposals(database: Database) -> CaseMapSources {
+        var s = self
+        s.proposals = { id in try await CaseAIAssistService.proposals(database: database, caseID: id) }
+        return s
     }
 
     /// Map story P2 — people, events, emails and relationships read from the case's documents, and people's organisations.
@@ -401,6 +412,16 @@ public actor CaseMapService {
             parts[.ledgerLinks] = .unavailable("People in the documents are not available in this build.")
         }
         lap("people in the documents")
+        // Map story P5 — the AI's suggestions waiting for a person. A failed read is a part not loaded, never "no suggestions".
+        var proposals: [CaseAIProposal] = []
+        if let read = sources.proposals {
+            do { proposals = try await read(caseID); parts[.aiProposals] = .loaded } catch {
+                KalsmritikoshLog.app.error("Case map AI suggestions read failed: \(error.localizedDescription, privacy: .public)")
+                parts[.aiProposals] = .failed(error.localizedDescription)
+            }
+        } else {
+            parts[.aiProposals] = .unavailable("The AI's suggestions are not available in this build.")
+        }
         // M9 (§13.3): chronology entries unchanged since the last projection of this case are reused, not rebuilt.
         var input = CaseMapInput(snapshot: snapshot, documents: documents, contradictions: contradictions,
                                  hypotheses: hypotheses, requests: requests, investigatorLinks: links,
@@ -410,6 +431,7 @@ public actor CaseMapService {
         input.ledger = ledgerFacts
         input.personAttributes = attributes
         input.dismissals = dismissals
+        input.proposals = proposals
         let built = CaseMapProjector.project(input,
                                              reusing: memo?.caseID == caseID ? memo : nil)
         let projection = built.projection

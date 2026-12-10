@@ -323,6 +323,22 @@ A line records a stated connection and your reasoning. It is not evidence and it
 
 Screen: **Cases**.
 
+### Draw the story: the lines your records prove, and the AI's suggestions
+
+“Draw the story” at the top of the case map draws every line the case's records prove — no AI, nothing sent — and then, when the AI may read this case, asks it to suggest more lines. A sheet says what was drawn. The AI's lines are suggestions: violet, dashed, with a sparkle, until you decide each one.
+
+1. Choose “Draw the story” (in a lawyer's matter “Draw the matter's story”; for your own file “Draw my file”). The lines your records prove are drawn at once.
+2. When the AI may read this case, the app first shows what it would read besides the documents you allowed. Choose “Send and run”, or “Only the lines my records prove” to send nothing. With AI off, the sheet says “AI is off — only lines your records prove were drawn”.
+3. The sheet “What was drawn” counts the lines from your records, the AI's suggestions (how many cite a passage and how many do not) and what was not drawn. Choose “Review them one by one”, or Done.
+4. Each suggestion's card shows the passage it cites. Accept makes it your line, solid in its kind's colour with the same passage; “Correct…” opens the link editor on it; Reject removes it, and it is not suggested again unless the documents change; Later keeps it for later. In the one-by-one review: ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later.
+5. A suggestion for which no passage was verified is a model hypothesis: it is drawn only when “Show unsupported suggestions” (under the map) is ticked.
+
+The lines your records prove are also drawn after Auto-fill and after documents are added to the case, without AI.
+
+A suggestion is never a finding, and accepting it does not decide any question.
+
+Screen: **Cases**.
+
 ### What changed in a case since you last looked
 
 The case map's “What changed” lists this case's own changes since your seen position — documents admitted, excluded, revised, readable or not; links added or withdrawn; reviews decided or reopened; request receipts and decisions; tasks; questions, hypotheses and findings revised; outputs released; stage changes; detections that appeared or are no longer detected. Each says where it comes from. Seeing a change is not reviewing it.
@@ -401,14 +417,15 @@ Everything the map does can be done from the list with the keyboard: the list, t
 3. In the list, ↑ and ↓ select an item or a link; the inspector shows it. Space or Return on a collapsed group opens it.
 4. ⌃⌘I: show or hide the details drawer when the window is narrow.
 5. ⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange, or a link you just drew or revised.
-6. L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).
-7. ⌘⎋: Return to current from a recorded state.
-8. ⌃⌘U: What haven't we considered? — the method review for the whole case.
-9. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
-10. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
-11. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
-12. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
-13. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
+6. Reviewing the AI's suggestions one by one (after Draw the story): ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later, Escape stops.
+7. L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).
+8. ⌘⎋: Return to current from a recorded state.
+9. ⌃⌘U: What haven't we considered? — the method review for the whole case.
+10. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
+11. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
+12. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
+13. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
+14. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
 
 The map path and the list path run the same commands: review — inspector; link — inspector; request — inspector; chronology — inspector; report — inspector; openSource — inspector; viewStrip — view strip (⌃⌘← / ⌃⌘→); back — view strip (⌃⌘[); resetView — footer; history — header; returnToCurrent — history banner (⌘⎋); pin — inspector; hide — inspector; select — list (↑ ↓ in the list); searchEvidence — header; export — footer; showDetails — content (⌃⌘I); create — inspector; assign — inspector; openFrame — inspector (⌃⌘↩); upFrame — frame bar (⌃⌘↑); tools — header (⌃⌘T).
 
@@ -891,7 +908,15 @@ Every case-map control added for the smart map, with its purpose and its consequ
 184. “Words on the line” — Your own short words written on the line (up to 80 characters), instead of the kind's verb. They are kept with the link and cannot be changed later except by revising the link.
 185. “Where is this said?” — Chooses the passage of the case that says what the line shows, found by searching the case's documents and records. With a passage the line shows it in its card; with “None — my own judgement” it is drawn dotted and never counts as documentary support.
 186. “This automatic line is wrong…” — Hides a line the app drew from the records, with your reason. The line is counted under the map as dismissed and can be shown again; the record it comes from is not changed — the card says where to correct it.
-187. “Automatic lines you dismissed” — Lists the lines the app drew from the records that you hid, each with “Show again”. Showing one again records that too; nothing is ever deleted.
+187. “Draw the story” — Draws every line your records prove (no AI), then, when the AI may read this case, asks it to suggest more lines. First it shows what the AI would read besides the documents; the suggestions are drawn violet and dashed and wait for you. A sheet says what was drawn.
+188. “Only the lines my records prove” — Stops before the AI: only the lines the case's records prove are drawn. Nothing is sent.
+189. “Review them one by one” — Steps through the AI's suggestions: each is centred with its card open. ⌘↩ accepts, ⌘E corrects, ⌫ rejects and Space keeps it for later; each decision is kept with the case.
+190. “Accept” — Accepts the AI's suggested line. It becomes your line, drawn solid in its kind's colour with the passage it cites; the suggestion is recorded as accepted.
+191. “Correct…” — Opens the link editor on the suggestion, so you can change its kind, words, passage or reason. Your corrected line is drawn; the suggestion is recorded as edited.
+192. “Reject” — Rejects the AI's suggested line, with a reason if you give one. It leaves the map and is not suggested again unless the documents change.
+193. “Later” — Keeps the AI's suggested line for later. It stays on the map as a suggestion, marked deferred.
+194. “Show unsupported suggestions” — Also draws the AI's suggestions for which no passage of the case was verified. They are labelled “Model hypothesis — no passage verified”; nothing else changes.
+195. “Automatic lines you dismissed” — Lists the lines the app drew from the records that you hid, each with “Show again”. Showing one again records that too; nothing is ever deleted.
 
 Screen: **Cases**.
 

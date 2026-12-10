@@ -46,6 +46,8 @@ extension AppState {
             }
             if let run = receipt.runID { await afterIntakeBatch(run: run) }   // IN-06 / IN-05 — text digests, trusted-source policies
             await runPostIngestChecksSinceLast()
+            // Owner decision 5 (map story, 2026-12-09) — the deterministic "Draw the story" pass after documents are added.
+            CaseMapRulesPass.shared.request(caseID: caseID, after: "after documents were added")
             return .success(receipt)
         } catch {
             KalsmritikoshLog.app.error("Add documents to the case failed: \(error.localizedDescription, privacy: .public)")

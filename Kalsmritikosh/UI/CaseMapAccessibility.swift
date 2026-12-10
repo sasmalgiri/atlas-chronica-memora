@@ -96,6 +96,7 @@ nonisolated enum CaseMapKeyboard {
         "In the list, ↑ and ↓ select an item or a link; the inspector shows it. Space or Return on a collapsed group opens it.",
         "⌃⌘I: show or hide the details drawer when the window is narrow.",
         "⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange, or a link you just drew or revised.",
+        "Reviewing the AI's suggestions one by one (after Draw the story): ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later, Escape stops.",
         "L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).",
         "⌘⎋: Return to current from a recorded state.",
         "⌃⌘U: What haven't we considered? — the method review for the whole case.",
