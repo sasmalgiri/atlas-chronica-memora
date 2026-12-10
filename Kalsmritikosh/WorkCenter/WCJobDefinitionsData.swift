@@ -5836,7 +5836,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.story-intake.open.title", "Open the story file"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.story-intake.purpose", "Frame the story the way a reporter does: premise, the angle and why it matters, scope and sources, early legal/safety/source-protection flags, a reporting plan, then open the story file."],
      "revision": 1
     }
@@ -5967,7 +5967,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.claim-board.produce.title", "Produce the board"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.claim-board.purpose", "Track every claim and its verification status — the app pulls candidate claims from your material so nothing slips through."],
      "revision": 1
     }
@@ -6075,7 +6075,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.source-map.produce.title", "Produce the source map"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.source-map.purpose", "Map sources, people, and relationships — the app has already linked who appears with whom, so you refine rather than draw from scratch."],
      "revision": 1
     }
@@ -6212,7 +6212,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.source-reliability.produce.title", "Produce the schedule"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.source-reliability.purpose", "Assess source reliability and independence — a rating is a judgement, not a fact."],
      "revision": 1
     }
@@ -6320,7 +6320,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.interview-plan.produce.title", "Produce the interview plan"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.interview-plan.purpose", "Identify reporting gaps and plan interviews to fill them."],
      "revision": 1
     }
@@ -6427,7 +6427,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.quote-book.produce.title", "Produce the quote book"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.quote-book.purpose", "Collect quotes cited to their exact source — a quote is never altered. The app anchors each quote to its document/timecode automatically."],
      "revision": 1
     }
@@ -6557,7 +6557,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.transcript.produce.title", "Produce the transcript"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.transcript.purpose", "Correct transcripts with locators — the app gives you a speech-to-text draft to fix, so you edit not type. Unheard words are never asserted."],
      "revision": 1
     }
@@ -6664,7 +6664,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.chronology.produce.title", "Produce the tick-tock"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.chronology.purpose", "Build the story's tick-tock — the app assembles dated events from your material; you order and confirm."],
      "revision": 1
     }
@@ -6802,7 +6802,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.fact-verification.produce.title", "Produce the verification log"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.fact-verification.purpose", "Verify claims against evidence — conflicting accounts preserved, never averaged."],
      "revision": 1
     }
@@ -6887,7 +6887,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.reporting-gap.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.reporting-gap.purpose", "Track what's still unanswered — absence is not proof of wrongdoing."],
      "revision": 1
     }
@@ -7017,7 +7017,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.right-of-reply.produce.title", "Produce the reply log"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.right-of-reply.purpose", "Give everyone named adversely a fair chance to respond — publishing without it is the gap that sinks a story. The app tracks each outreach and reply against the specific allegations."],
      "revision": 1
     }
@@ -7171,7 +7171,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.publication.produce.title", "Produce the decision record"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.publication.purpose", "Record the human publication decision — never automated. Verification, legal, and harm all checked first."],
      "revision": 1
     }
@@ -7278,7 +7278,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.correction-history.produce.title", "Produce the correction log"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.correction-history.purpose", "Track post-publication corrections transparently — the record is never rewritten silently."],
      "revision": 1
     }
@@ -7474,7 +7474,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.publication-package.produce.title", "Produce the package"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.publication-package.purpose", "Assemble the verified, rights-cleared package: every claim cited, right of reply in, legal signed off, credits/rights set, disclosures & labeling done, then produce."],
      "revision": 1
     }
@@ -7559,7 +7559,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.ask.purpose", "Ask a question over the story's sources and keep the cited answer — the app reads it all and answers with citations, no manual file-hunting."],
      "revision": 1
     }
@@ -7667,7 +7667,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.methods.produce.title", "Produce the method run"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.methods.purpose", "Run a structured method over the story."],
      "revision": 1
     }
@@ -7798,7 +7798,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.data-desk.produce.title", "Produce the dataset"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.data-desk.purpose", "Build datasets over documents (logs, filings) with cited cells — DataLab keeps every cell linked to its source, unlike a loose spreadsheet."],
      "revision": 1
     }
@@ -7975,7 +7975,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.whos-who.record.title", "Record the resolution"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.whos-who.purpose", "Unify names and aliases to one subject — reversible, human-reviewed. The app proposes matches; you decide."],
      "revision": 1
     }
@@ -8105,7 +8105,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.causal.produce.title", "Produce the analysis"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.causal.purpose", "Trace why events unfolded — Five Whys / Fishbone over cited evidence, then a human takeaway."],
      "revision": 1
     }
@@ -8266,7 +8266,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.source-vault.seal.title", "Seal the vault"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.source-vault.purpose", "Keep a custody-tracked vault for source documents with integrity hashes — and protect confidential sources."],
      "revision": 1
     }
@@ -8374,7 +8374,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.correction-actions.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.correction-actions.purpose", "Track corrective actions on published errors to closure."],
      "revision": 1
     }
@@ -8505,7 +8505,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.jrn.correction-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.journalist", "Journalist"],
+     "persona": ["wc.persona.journalist", "Journalist or fact-checker"],
      "purpose": ["wc.jrn.correction-review.purpose", "Verify a published correction actually resolved the error."],
      "revision": 1
     }
@@ -8635,7 +8635,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.personal-records.open.title", "Open the collection"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.personal-records.purpose", "Bring your documents into one place and organize them. Point the app at your folders and it reads and sorts everything — no manual filing, and you can find anything later by just asking."],
      "revision": 1
     }
@@ -8742,7 +8742,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.document-versions.produce.title", "Produce the version history"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.document-versions.purpose", "Always know which copy is current. The app dates every version it finds, so you keep the old ones on file without confusion."],
      "revision": 1
     }
@@ -8849,7 +8849,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.career-education.produce.title", "Produce the summary"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.career-education.purpose", "A clean record of your career and education. The app lays your roles and qualifications on a timeline from the documents you have."],
      "revision": 1
     }
@@ -8956,7 +8956,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.family-records.produce.title", "Produce the family record"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.family-records.purpose", "Organize family members and their documents. The app links relationships it finds so you don't map them by hand."],
      "revision": 1
     }
@@ -9063,7 +9063,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.property.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.property.purpose", "Keep a register of property and assets, each backed by its papers."],
      "revision": 1
     }
@@ -9170,7 +9170,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.insurance.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.insurance.purpose", "Track policies, renewals and claims — the app reads renewal dates off the policies so you never miss one."],
      "revision": 1
     }
@@ -9277,7 +9277,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.health-scope.produce.title", "Produce the summary"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.health-scope.purpose", "Summarize the health records you choose to include — under strict, private scope. The app never diagnoses."],
      "revision": 1
     }
@@ -9384,7 +9384,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.applications.produce.title", "Produce the tracker"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.applications.purpose", "Track applications and open cases with their documents and deadlines."],
      "revision": 1
     }
@@ -9468,7 +9468,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.reminders.produce.title", "Produce the reminder list"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.reminders.purpose", "Turn dated obligations into confirmed reminders. The app finds the dates buried in your documents — you just confirm the ones that matter."],
      "revision": 1
     }
@@ -9582,7 +9582,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.emergency-pack.produce.title", "Produce the emergency pack"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.emergency-pack.purpose", "Assemble your in-case-of-emergency binder — what loved ones need, in one place."],
      "revision": 1
     }
@@ -9709,7 +9709,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.secure-share.produce.title", "Produce the shareable copy"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.secure-share.purpose", "Prepare a sharing copy: only the items you clear are included, email addresses and phone numbers are masked, and you list any other redactions yourself."],
      "revision": 1
     }
@@ -9816,7 +9816,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.personal-chronology.produce.title", "Produce the chronology"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.personal-chronology.purpose", "See your personal timeline — the app assembles dated events from your records automatically."],
      "revision": 1
     }
@@ -9930,7 +9930,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.legacy-archive.produce.title", "Produce the legacy binder"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.legacy-archive.purpose", "Assemble the legacy binder — your records for the next generation, with a sealed receipt that shows if anything in it was changed later."],
      "revision": 1
     }
@@ -9992,7 +9992,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.ask.record.title", "Keep the answer"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.ask.purpose", "Ask a question over your records — every answer cites its document. No more digging through folders to find that one letter."],
      "revision": 1
     }
@@ -10077,7 +10077,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.methods.produce.title", "Produce the result"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.methods.purpose", "Work through a guided, step-by-step method over your records."],
      "revision": 1
     }
@@ -10208,7 +10208,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.name-resolution.record.title", "Record it"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.name-resolution.purpose", "Confirm two names are the same person or company — reversible, you decide. The app spots likely matches across your papers."],
      "revision": 1
     }
@@ -10315,7 +10315,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.doc-reliability.produce.title", "Produce the notes"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.doc-reliability.purpose", "Weigh how reliable a document or its source is — a judgement, not a fact."],
      "revision": 1
     }
@@ -10445,7 +10445,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.conflicts-gaps.produce.title", "Produce the notes"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.conflicts-gaps.purpose", "See where your records disagree or are missing — the app flags conflicts for you; absence is not proof."],
      "revision": 1
     }
@@ -10552,7 +10552,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.why.produce.title", "Produce the explanation"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.why.purpose", "Trace why something happened, step by step, over your cited records."],
      "revision": 1
     }
@@ -10660,7 +10660,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.fix-it.produce.title", "Produce the fix-it list"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.fix-it.purpose", "Track corrective actions — renewals, disputes, fixes — to closure."],
      "revision": 1
     }
@@ -10791,7 +10791,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.fix-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.fix-review.purpose", "Check a completed fix actually resolved the problem."],
      "revision": 1
     }
@@ -10901,7 +10901,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.document-vault.seal.title", "Seal the vault"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.document-vault.purpose", "Keep a tamper-evident vault for your originals — hashed so you can show they still match what was first recorded, unlike a plain folder."],
      "revision": 1
     }
@@ -11004,7 +11004,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.ind.close-matter.produce.title", "Produce the closure record"]
       }
      ],
-     "persona": ["wc.persona.individual", "Individual"],
+     "persona": ["wc.persona.individual", "Someone sorting out their own matter"],
      "purpose": ["wc.ind.close-matter.purpose", "Close a personal matter — sealed, reopenable with its history."],
      "revision": 1
     }
@@ -11257,7 +11257,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.matter-intake.open.title", "Open the matter"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.matter-intake.purpose", "Open the matter the way a litigator does: record matter & issues, clear conflicts, fix scope, issue the litigation hold, identify custodians, collect & process the ESI, plan, then open. Privilege-sensitive throughout."],
      "revision": 1
     }
@@ -11364,7 +11364,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.parties-issues.produce.title", "Produce the parties & issues"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.parties-issues.purpose", "Identify parties and issues linked to canonical objects."],
      "revision": 1
     }
@@ -11471,7 +11471,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.fact-chronology.produce.title", "Produce the chronology"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.fact-chronology.purpose", "Build the case chronology — the spine of the matter. The app assembles dated facts from the record; you order and cite."],
      "revision": 1
     }
@@ -11578,7 +11578,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.fact-evidence.produce.title", "Produce the matrix"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.fact-evidence.purpose", "Map facts to evidence — both sides preserved, cites reopen."],
      "revision": 1
     }
@@ -11685,7 +11685,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.witness-profiles.produce.title", "Produce the profiles"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.witness-profiles.purpose", "Profile witnesses; contradictions cite both sides."],
      "revision": 1
     }
@@ -11815,7 +11815,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.document-coding.produce.title", "Produce the coding report"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.document-coding.purpose", "Code documents by recorded, reversible decisions — the app clusters near-duplicates and threads so review is faster than doc-by-doc."],
      "revision": 1
     }
@@ -11958,7 +11958,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.privilege.produce.title", "Produce the privilege log"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.privilege.purpose", "Build the privilege log — candidates recorded with basis; privilege is NEVER auto-established. The app proposes likely-privileged docs (counsel names, legal terms) for your review."],
      "revision": 1
     }
@@ -12065,7 +12065,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.obligations.produce.title", "Produce the comparison"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.obligations.purpose", "Compare obligations/clauses, each cell citing a clause locator."],
      "revision": 1
     }
@@ -12195,7 +12195,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.damages.produce.title", "Produce the ledger"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.damages.purpose", "Build a damages ledger; amounts cite source cells. The app pulls figures from the records with their source, so totals are auditable, not hand-keyed."],
      "revision": 1
     }
@@ -12279,7 +12279,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.deadlines.produce.title", "Produce the deadline list"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.deadlines.purpose", "Track deadlines — a candidate until a human confirms it. The app finds dated obligations in the record for you."],
      "revision": 1
     }
@@ -12410,7 +12410,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.deposition.produce.title", "Produce the outline"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.deposition.purpose", "Draft a deposition outline; questions cite the record."],
      "revision": 1
     }
@@ -12571,7 +12571,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.exhibit-binder.seal.title", "Seal the exhibit list"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.exhibit-binder.purpose", "Assemble the exhibit list and trial binder; each exhibit cites its source version."],
      "revision": 1
     }
@@ -12782,7 +12782,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.production.produce.title", "Produce the set"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.production.purpose", "Produce the export set — every document Bates-numbered; report == receipt with custody hashes. The privilege log must be complete before anything leaves."],
      "revision": 1
     }
@@ -12925,7 +12925,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.redaction.produce.title", "Produce the validation"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.redaction.purpose", "Validate text and visual redaction before production — hidden text is the classic leak."],
      "revision": 1
     }
@@ -13010,7 +13010,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.ask.purpose", "Ask a question over the matter's record and keep the cited answer — the app reviews the whole record for you and answers with pin cites."],
      "revision": 1
     }
@@ -13118,7 +13118,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.methods.produce.title", "Produce the method run"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.methods.purpose", "Run a structured method over the matter."],
      "revision": 1
     }
@@ -13272,7 +13272,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.party-resolution.record.title", "Record the resolution"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.party-resolution.purpose", "Unify party names and aliases — reversible, human-reviewed."],
      "revision": 1
     }
@@ -13386,7 +13386,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.source-desk.produce.title", "Produce the desk report"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.source-desk.purpose", "Assess reliability and independence of record sources — a rating is a judgement, not a fact."],
      "revision": 1
     }
@@ -13516,7 +13516,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.causation.produce.title", "Produce the analysis"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.causation.purpose", "Trace causation step by step — Five Whys / Fishbone over the record, then a human determination."],
      "revision": 1
     }
@@ -13623,7 +13623,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.remediation.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.remediation.purpose", "Track remediation/undertaking actions to closure."],
      "revision": 1
     }
@@ -13754,7 +13754,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.remediation-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.remediation-review.purpose", "Verify a completed remediation actually resolved the issue."],
      "revision": 1
     }
@@ -13880,7 +13880,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.law.matter-closure.produce.title", "Produce the closure record"]
       }
      ],
-     "persona": ["wc.persona.lawyer", "Lawyer"],
+     "persona": ["wc.persona.lawyer", "Lawyer or litigation support"],
      "purpose": ["wc.law.matter-closure.purpose", "Close the matter (sealed); reopen preserves full history."],
      "revision": 1
     }
@@ -14172,7 +14172,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.claim-intake.open.title", "Open the claim file"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.claim-intake.purpose", "Open a claim for investigation the way an SIU examiner does: record the claim, establish predication, check coverage, set scope, issue the preservation hold, identify custodians, plan, then open. Intake never concludes fraud."],
      "revision": 1
     }
@@ -14234,7 +14234,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.ask.purpose", "Ask a question over the claim's documents and keep the cited answer — the app reads the whole claim file for you."],
      "revision": 1
     }
@@ -14364,7 +14364,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.red-flags.weigh.title", "Weigh the pattern (your decision)"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.red-flags.purpose", "Record fraud indicators with 5W1H, cite what supports each, and cross-check known schemes — red flags are indicators, never proof."],
      "revision": 1
     }
@@ -14494,7 +14494,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.claimant-workup.produce.title", "Produce the workup"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.claimant-workup.purpose", "Work up the claimant/provider from cited in-scope evidence, and confirm identity and associations."],
      "revision": 1
     }
@@ -14648,7 +14648,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.identity.record.title", "Record the resolution"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.identity.purpose", "Decide whether names/aliases/entities are the same party — reversible, human-gated."],
      "revision": 1
     }
@@ -14802,7 +14802,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.loss-chronology.produce.title", "Produce the chronology"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.loss-chronology.purpose", "Build the loss chronology with relationship links and payment flow, flagging gaps and conflicts — the app assembles dated events for you."],
      "revision": 1
     }
@@ -14932,7 +14932,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.prior-claims.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.prior-claims.purpose", "Register prior and related claims with cited cells, and note any pattern."],
      "revision": 1
     }
@@ -15063,7 +15063,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.statements.produce.title", "Produce the comparison"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.statements.purpose", "Compare statements (recorded statements, EUO) point by point, preserving conflicts rather than averaging them."],
      "revision": 1
     }
@@ -15200,7 +15200,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.source-vetting.produce.title", "Produce the assessment"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.source-vetting.purpose", "Assess the reliability and independence of statements and documents — a rating is a judgement, not a fact."],
      "revision": 1
     }
@@ -15354,7 +15354,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.euo-prep.produce.title", "Produce the EUO plan"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.euo-prep.purpose", "Prepare the examination under oath: what to establish, exhibits to put, sworn-exam questions, and logistics (oath, counsel, notice)."],
      "revision": 1
     }
@@ -15507,7 +15507,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.causation.produce.title", "Produce the analysis"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.causation.purpose", "Trace how the loss occurred: mechanism, Five Whys, Fishbone, then a human determination — never state fraud as a conclusion here."],
      "revision": 1
     }
@@ -15650,7 +15650,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.custody.seal.title", "Seal the manifest"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.custody.purpose", "Keep a defensible evidence locker: register exhibits, acquire in order of volatility, record integrity, log transfers, then seal."],
      "revision": 1
     }
@@ -15832,7 +15832,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.referral-report.produce.title", "Produce the SIU report"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.referral-report.purpose", "Assemble the referral-ready SIU report: recap, marshal the evidence, assess material misrepresentation, recommend — a referral is a recommendation, never a finding of guilt."],
      "revision": 1
     }
@@ -15962,7 +15962,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.recovery-actions.produce.title", "Produce the actions register"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.recovery-actions.purpose", "Track recovery, referral and follow-up actions to closure."],
      "revision": 1
     }
@@ -16093,7 +16093,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.action-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.action-review.purpose", "Verify a completed action actually resolved the exposure — never declare it resolved without evidence."],
      "revision": 1
     }
@@ -16242,7 +16242,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.siu.closure.produce.title", "Produce the closure record"]
       }
      ],
-     "persona": ["wc.persona.siu", "Siu"],
+     "persona": ["wc.persona.siu", "Insurance investigator (SIU)"],
      "purpose": ["wc.siu.closure.purpose", "Close the claim file by an explicit human decision — unresolved items retained, reopening preserves the prior closure."],
      "revision": 1
     }
@@ -16456,7 +16456,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.engagement.open.title", "Open the engagement"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.engagement.purpose", "Open a forensic engagement the way a practitioner does: record the mandate, confirm independence & conflicts, fix scope & standards, set records in scope, plan, then open."],
      "revision": 1
     }
@@ -16518,7 +16518,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.ask.purpose", "Ask a question over the engagement's records and keep the cited answer — the app reads every ledger and statement for you."],
      "revision": 1
     }
@@ -16706,7 +16706,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.funds-tracing.produce.title", "Produce the flow"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.funds-tracing.purpose", "Follow the money: identify accounts and parties, trace the transactions, map the flow, apply a tracing method, flag gaps and commingling, then produce."],
      "revision": 1
     }
@@ -16837,7 +16837,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.tracing-schedule.produce.title", "Produce the schedule"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.tracing-schedule.purpose", "Build tracing schedules where every cell cites its source, and reconcile to the ledgers."],
      "revision": 1
     }
@@ -16967,7 +16967,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.payee-workup.produce.title", "Produce the workup"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.payee-workup.purpose", "Work up a payee, vendor or counterparty from cited in-scope evidence, and confirm the entity."],
      "revision": 1
     }
@@ -17121,7 +17121,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.entity-resolution.record.title", "Record the resolution"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.entity-resolution.purpose", "Resolve shell names and aliases to one entity — reversible, human-gated."],
      "revision": 1
     }
@@ -17252,7 +17252,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.discrepancies.produce.title", "Produce the schedule"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.discrepancies.purpose", "Surface where the records disagree or are absent — absence is not proof."],
      "revision": 1
     }
@@ -17366,7 +17366,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.doc-reliability.produce.title", "Produce the assessment"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.doc-reliability.purpose", "Assess the origin and reliability of ledgers, invoices and statements — a rating is a judgement, not a fact."],
      "revision": 1
     }
@@ -17497,7 +17497,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.analysis.produce.title", "Produce the worksheet"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.analysis.purpose", "Frame hypotheses and the evidence plan for the engagement (5W1H), and the tests you'll run."],
      "revision": 1
     }
@@ -17605,7 +17605,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.methods.produce.title", "Produce the method run"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.methods.purpose", "Run a structured method over the cited record — a method flags, it doesn't conclude."],
      "revision": 1
     }
@@ -17758,7 +17758,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.root-cause.produce.title", "Produce the analysis"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.root-cause.purpose", "Trace how the loss or misstatement occurred: Five Whys, Fishbone, weigh, then a human determination."],
      "revision": 1
     }
@@ -17919,7 +17919,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.workpapers.seal.title", "Seal the workpaper set"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.workpapers.purpose", "Keep custody-tracked workpapers: register originals, record acquisition and integrity, index, then seal."],
      "revision": 1
     }
@@ -18155,7 +18155,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.expert-report.produce.title", "Produce the expert report"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.expert-report.purpose", "Assemble the expert report: restate the assignment, state scope & assumptions, summarize methodology, marshal exhibits, state opinions, give the bases & reliability, note limitations, add the required credentials & disclosures, then produce — opine only within your expertise."],
      "revision": 1
     }
@@ -18285,7 +18285,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.recovery.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.recovery.purpose", "Track recovery and remediation actions to closure."],
      "revision": 1
     }
@@ -18416,7 +18416,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.recovery-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.recovery-review.purpose", "Verify a completed action actually recovered or remediated — never declare success without evidence."],
      "revision": 1
     }
@@ -18542,7 +18542,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.fa.closure.produce.title", "Produce the closure record"]
       }
      ],
-     "persona": ["wc.persona.forensicaccountant", "Forensicaccountant"],
+     "persona": ["wc.persona.forensicaccountant", "Forensic accountant"],
      "purpose": ["wc.fa.closure.purpose", "Close the engagement by an explicit human decision — unresolved items retained, reopening preserves the prior closure."],
      "revision": 1
     }
@@ -19102,7 +19102,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.complaint-intake.open.title", "Open the case file"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.complaint-intake.purpose", "Open a workplace/compliance case the way an investigator actually does it — receive and log the complaint, triage immediate risk, clear conflicts, fix authority and scope, issue the preservation hold, plan the investigation, get sign-off, then open the case file. Intake never decides the merits."],
      "revision": 1
     }
@@ -19164,7 +19164,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.ask.purpose", "Ask a question over the case's authorized documents and keep the cited answer — the app reads the whole file so you don't hunt through emails and PDFs."],
      "revision": 1
     }
@@ -19294,7 +19294,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.allegations.status.title", "Record preliminary status (your decision)"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.allegations.purpose", "Frame each allegation with 5W1H, link the evidence, and record a preliminary status — an allegation is unproven until found."],
      "revision": 1
     }
@@ -19424,7 +19424,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.parties.produce.title", "Produce party profiles"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.parties.purpose", "Profile complainant, respondent(s) and witnesses from cited evidence, and confirm each identity."],
      "revision": 1
     }
@@ -19578,7 +19578,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.name-resolution.record.title", "Record the resolution"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.name-resolution.purpose", "Decide whether names/accounts are the same person — reversible, human-gated. The app proposes matches; you decide."],
      "revision": 1
     }
@@ -19709,7 +19709,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.incident-timeline.produce.title", "Produce the chronology"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.incident-timeline.purpose", "Build the incident chronology with relationship links, flagging gaps and conflicts — the app assembles dated events for you."],
      "revision": 1
     }
@@ -19840,7 +19840,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.evidence-register.produce.title", "Produce the register"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.evidence-register.purpose", "Register the documentary evidence with cited cells, and check it for relevance, privilege and gaps."],
      "revision": 1
     }
@@ -19978,7 +19978,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.statements.produce.title", "Produce the comparison"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.statements.purpose", "Compare the parties' accounts point by point, preserving conflicts rather than averaging them — due process depends on it."],
      "revision": 1
     }
@@ -20115,7 +20115,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.credibility.produce.title", "Produce the assessment"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.credibility.purpose", "Assess the reliability and independence of each account — a rating is a judgement, and demeanour alone is never decisive."],
      "revision": 1
     }
@@ -20246,7 +20246,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.interview-prep.produce.title", "Produce the interview plan"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.interview-prep.purpose", "Prepare an interview grounded in the record: what to establish, non-leading questions, and the logistics and rights (support person, right to be accompanied)."],
      "revision": 1
     }
@@ -20399,7 +20399,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.root-cause.produce.title", "Produce the analysis"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.root-cause.purpose", "Find why it happened: Five Whys, Fishbone, weigh candidates, then a human determination of systemic cause — the app never confirms a cause."],
      "revision": 1
     }
@@ -20537,7 +20537,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.evidence-custody.seal.title", "Seal the custody manifest"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.evidence-custody.purpose", "Keep a chain-of-custody record: register exhibits, record acquisition and integrity, log transfers, then seal."],
      "revision": 1
     }
@@ -20736,7 +20736,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.findings-memo.produce.title", "Produce the findings memo"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.findings-memo.purpose", "Reach findings on the balance of probabilities: recap scope, marshal evidence per allegation, assess reliability, apply the standard, record findings, note mitigation, note limitations, then produce — never assert an unproven finding."],
      "revision": 1
     }
@@ -20866,7 +20866,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.corrective-actions.produce.title", "Produce the CAPA register"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.corrective-actions.purpose", "Turn findings and root causes into tracked corrective and preventive actions with owners and due dates."],
      "revision": 1
     }
@@ -20997,7 +20997,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.action-review.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.action-review.purpose", "Verify a completed action actually fixed the issue — never declare it effective without evidence."],
      "revision": 1
     }
@@ -21146,7 +21146,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.closure.produce.title", "Produce the closure record"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.closure.purpose", "Close the case by an explicit human decision — parties notified with procedural fairness, unresolved items retained, reopening preserves the prior closure."],
      "revision": 1
     }
@@ -21245,7 +21245,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.disclosure-review.produce.title", "Produce: Endorsement & disclosure review (FTC) record"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.disclosure-review.purpose", "Check posts, ads and sponsored material for undisclosed material connections — sponsorships, affiliate links, gifts, AI-generated content — against the FTC Endorsement Guides; every finding cited to the material."],
      "revision": 1
     },
@@ -21426,7 +21426,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.hr.disclosure-review.r2.produce.title", "Produce the disclosure review"]
       }
      ],
-     "persona": ["wc.persona.compliance", "Compliance"],
+     "persona": ["wc.persona.compliance", "Compliance or HR"],
      "purpose": ["wc.hr.disclosure-review.r2.purpose", "Review an endorsement matter: preserve the content as it was shown and the sponsorship terms, record what connection was disclosed, where and when, and refer the policy or legal question to the person responsible. The review never decides whether the law was broken."],
      "revision": 2
     }
@@ -23561,7 +23561,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.project-intake.open.title", "Open the project"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.project-intake.purpose", "Open a content project and set which sources it may draw on."],
      "revision": 1
     }
@@ -23623,7 +23623,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.ask.record.title", "Keep the cited answer"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.ask.purpose", "Ask a question across the project's sources — the app reads everything and answers with citations, so research is minutes not hours."],
      "revision": 1
     }
@@ -23754,7 +23754,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.angle.produce.title", "Produce the outline"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.angle.purpose", "Shape the hook and outline from what the sources actually support."],
      "revision": 1
     }
@@ -23885,7 +23885,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.script-prep.produce.title", "Produce the script/prep"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.script-prep.purpose", "Draft interview questions and talking points over the cited record."],
      "revision": 1
     }
@@ -24015,7 +24015,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.guest-workup.produce.title", "Produce the background"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.guest-workup.purpose", "Background a guest or subject before you feature them, citing exact evidence."],
      "revision": 1
     }
@@ -24169,7 +24169,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.identity.record.title", "Record the decision"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.identity.purpose", "Confirm names, handles and entities are the same party — reversible, human-gated."],
      "revision": 1
     }
@@ -24300,7 +24300,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.research-table.produce.title", "Produce the table"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.research-table.purpose", "Build a data-backed table for the piece — every cell drills to its source, unlike a loose spreadsheet."],
      "revision": 1
     }
@@ -24407,7 +24407,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.timeline.produce.title", "Produce the timeline"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.timeline.purpose", "Build the story's timeline and how the people and orgs connect — the app assembles dated events for you."],
      "revision": 1
     }
@@ -24545,7 +24545,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.fact-check.produce.title", "Produce the fact-check"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.fact-check.purpose", "Check each claim against evidence — conflicting accounts preserved, never averaged. This is what keeps you out of trouble."],
      "revision": 1
     }
@@ -24682,7 +24682,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.source-vetting.produce.title", "Produce the vetting"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.source-vetting.purpose", "Assess how reliable and independent each source is before you rely on it — a rating is a judgement, not a fact."],
      "revision": 1
     }
@@ -24812,7 +24812,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.explainer.produce.title", "Produce the explainer"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.explainer.purpose", "Explain how something came about — Five Whys / Fishbone over cited evidence, then a human takeaway."],
      "revision": 1
     }
@@ -24973,7 +24973,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.rights-locker.seal.title", "Seal the locker"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.rights-locker.purpose", "Keep sources and clips with integrity hashes and their rights/clearance status."],
      "revision": 1
     }
@@ -25170,7 +25170,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.publish-package.produce.title", "Produce the package"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.publish-package.purpose", "Assemble the cited, rights-cleared package: assemble, verify every claim is cited, confirm rights, disclose material connections (FTC), choose the export format, then produce."],
      "revision": 1
     }
@@ -25278,7 +25278,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.corrections.produce.title", "Produce the tracker"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.corrections.purpose", "Track corrections, rights clearances and follow-ups through to done."],
      "revision": 1
     }
@@ -25409,7 +25409,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.performance.produce.title", "Produce the review"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.performance.purpose", "Verify a correction or clearance actually resolved the issue it was for."],
      "revision": 1
     }
@@ -25535,7 +25535,7 @@ nonisolated enum WCJobDefinitionsData {
        "title": ["wc.cc.wrap.produce.title", "Produce the wrap record"]
       }
      ],
-     "persona": ["wc.persona.contentcreator", "Contentcreator"],
+     "persona": ["wc.persona.contentcreator", "Writer or content creator"],
      "purpose": ["wc.cc.wrap.purpose", "Archive or wrap the project by an explicit human decision — sources and package retained."],
      "revision": 1
     }

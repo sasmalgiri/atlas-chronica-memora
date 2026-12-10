@@ -55,6 +55,16 @@ def slug(label):
     return s or "choice"
 
 
+# The profession names the person sees in the profession chooser (WorkProfile.title, table Shell). The baseline's
+# definitionPersona was a code name ("Forensicaccountant", "Siu"); the Work Center shows the same words as the chooser.
+PERSONA_TITLES = {
+    "investigator": "Investigator", "lawyer": "Lawyer or litigation support", "journalist": "Journalist or fact-checker",
+    "researcher": "Researcher", "siu": "Insurance investigator (SIU)", "forensicaccountant": "Forensic accountant",
+    "compliance": "Compliance or HR", "genealogist": "Genealogist", "individual": "Someone sorting out their own matter",
+    "contentcreator": "Writer or content creator",
+}
+
+
 def persona_key(app_id):
     return app_id.split(".")[-1]
 
@@ -150,7 +160,7 @@ def revision_from_baseline(job):
     return {
         "revision": 1,
         "name": text(f"{prefix}.name", job["name"]),
-        "persona": text(f"wc.persona.{pk}", job["definitionPersona"]),
+        "persona": text(f"wc.persona.{pk}", PERSONA_TITLES.get(pk, job["definitionPersona"])),
         "purpose": text(f"{prefix}.purpose", job["purpose"]),
         "completion": completion(jid, ops),
         "operations": ops,

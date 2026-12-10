@@ -124,7 +124,9 @@ nonisolated enum WCTestSupport {
     static func fixtureShape(_ d: WCWorkflowDefinition, like base: WCFixtureJob) -> WCFixtureJob {
         WCFixtureJob(
             jobID: d.jobID ?? "", persona: d.personaID ?? "", defID: d.defID, name: d.name,
-            definitionPersona: d.persona, purpose: d.purpose, source: base.source,
+            // The profession label is display text, not routing: since CS3b it is the chooser's own name ("Forensic accountant",
+            // not the baseline's code name "Forensicaccountant"). It is checked against the chooser in `professionLabels`.
+            definitionPersona: base.definitionPersona, purpose: d.purpose, source: base.source,
             documentationIDByTitle: d.documentationID,
             operations: d.operations.map { op in
                 WCFixtureJob.Operation(
@@ -384,6 +386,16 @@ struct WCJobDefinitionTests {
 
 @Suite("CS1 — the explicit definitions reproduce the 1db4bcef English behaviour")
 struct WCCompatibilityFixtureTests {
+
+    @Test("Each job's profession label is the profession chooser's own English name, never a code name")
+    func professionLabels() throws {
+        for job in PersonaJobCatalogComposer.allJobs {
+            let spec = try #require(WCJobDefinitions.spec(forJobID: job.id))
+            let r1 = try #require(WCJobDefinitions.resolve(spec, revision: 1, text: .english))
+            #expect(!["Forensicaccountant", "Siu", "Contentcreator"].contains(r1.persona), "\(job.id): \(r1.persona)")
+            #expect(r1.persona.first?.isUppercase == true)
+        }
+    }
 
     @Test("Revision 1 of every job equals the captured baseline; only the recorded corrections have a later revision")
     func baselineMatches() throws {

@@ -251,7 +251,9 @@ def generated_sources():
             pairs[m.group(1)] = (unescape_swift(m.group(2)), "Work Center screen text.")
     eng = open(os.path.join(ROOT, "Kalsmritikosh/WorkCenter/WorkCenterEngine.swift"), encoding="utf-8").read()
     i = eng.index("static func englishName(_ code: String) -> String {")
-    for m in re.finditer(r'case "(\w+)":\s*return "((?:[^"\\]|\\.)*)"', eng[i:i + 4000]):
+    # Only englishName's own switch: stop at its `default:` (the next function, `icon`, holds SF Symbol names).
+    j = eng.index("default:", i)
+    for m in re.finditer(r'case "(\w+)":\s*return "((?:[^"\\]|\\.)*)"', eng[i:j]):
         pairs[f"wc.docType.{m.group(1)}"] = (unescape_swift(m.group(2)), f"Name of the document type {m.group(1)}.")
     out["WorkCenterJobs"] = pairs
     return out
