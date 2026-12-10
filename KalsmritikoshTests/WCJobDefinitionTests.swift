@@ -470,7 +470,7 @@ struct WCRunBindingTests {
     func migrationV233() async throws {
         let (db, runID, postedID) = try await legacyLedger()
         try await SchemaMigrations.migrate(db)
-        #expect(try await db.currentUserVersion() == 233)
+        #expect(try await db.currentUserVersion() == SchemaMigrations.latestVersion)
         let run = try #require(try await db.query("SELECT def_revision, case_id, case_context_revision, continues_run_id, operation_id FROM work_center_documents WHERE id = ?;", [.uuid(runID)]).first)
         #expect(run.int(0) == 1 && run.string(1) == nil && run.int(2) == nil && run.string(3) == nil && run.string(4) == nil)
         #expect(try await db.query("SELECT def_revision FROM work_center_documents WHERE id = ?;", [.uuid(postedID)]).first?.int(0) == 1)

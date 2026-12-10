@@ -64,6 +64,9 @@ public nonisolated enum CaseDataInventory {
         e("case_profiles", "Mother case and scope", "CaseFileRepository", .caseID, "case"),
         e("investigation_case_sources", "Mother case and scope", "InvestigationCaseRepository", .caseID, "document"),
         e("investigation_case_events", "Mother case and scope", "InvestigationCaseRepository", .caseID, "not shown: case event log (History)"),
+        // v234 (CS2, owner 2026-12-10) — the case's professional context, every revision (append-only; removed with the case).
+        e("case_context_revisions", "Mother case and scope", "CaseContextService (written with the case by InvestigationCaseRepository)", .caseID,
+          "case (its professional context in the case header; every change in the case log)"),
         e("investigation_scope_artifacts", "Mother case and scope", "InvestigationCaseRepository", .caseID, "not shown: scope artifacts"),
         // v178 (IN-01 / IN-05 / IN-11) — the case-intake contract record of every item and the named trusted-source policies.
         e("case_intake_items", "Evidence and source occurrences", "CaseIntakeLedger (InvestigationWorkspaceIntake, CaseFileRepository.addJournal)", .caseID, "not shown: intake list (Review new documents)"),

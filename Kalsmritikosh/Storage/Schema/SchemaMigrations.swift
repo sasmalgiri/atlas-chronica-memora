@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 233   // CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 234   // CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -974,7 +974,8 @@ public enum SchemaMigrations {
         (230, v230),  // Map story P8 (2026-12-10): parentOf and spouseOf may be drawn by hand (the genealogist's family tree).
         (231, v231),  // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
         (232, v232),  // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
-        (233, v233)   // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
+        (233, v233),  // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
+        (234, v234)   // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13365,4 +13366,93 @@ public enum SchemaMigrations {
     INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
         ('work_center_run_steps', 233, 'removed only by a full erase or the erasure of the run''s case');
     """
+
+    // MARK: - v234 — CS2 (owner instructions 2026-12-10, Deep Engineering §2): durable professional context
+    //
+    // • `case_context_revisions`: each case's professional context as append-only numbered revisions — the profession
+    //   (`persona_id`), the assignment, the primary country (an ISO 3166 code, or "international" / "unspecified"), the
+    //   jurisdictions (subdivision, forum, regulator, institution… as stable ids, secondary obligations marked), the
+    //   procedure pack id + version (NULL = the general workflow), the terminology choice, who, when, why and where it came
+    //   from (`origin`; `provenance` says what suggested it). The current context is the newest revision. Stored ids are kept
+    //   exactly as written (an id this build does not know is never dropped or rewritten). A revision must follow the newest
+    //   one by exactly one (two edits from the same revision: one commits, the other is refused). Written in the same
+    //   transaction as the case header and its opening event. UPDATE refused, except that a person erasure clears a reason
+    //   naming the person (its SHA-256, which the seal uses, stays); DELETE only in a full erase or the case's erasure.
+    //   A case recorded before v234 has no revision: its context is "not yet confirmed" (never the device's country).
+    // • `audit_chain` rebuilt verbatim (as v232 did) to admit 'caseContext'; the revisions get a tombstone trigger.
+    static let auditSealTombstoneSourcesV234: [(table: String, source: String)] = auditSealTombstoneSourcesV232 + [
+        ("case_context_revisions", "caseContext"),
+    ]
+
+    private static let v234: String = auditSealTombstoneSourcesV232.map { "DROP TRIGGER IF EXISTS audit_seal_tombstone_\($0.table);\n" }.joined()
+        + "DROP TRIGGER IF EXISTS audit_chain_fixed;\nDROP TRIGGER IF EXISTS audit_chain_kept;\n" + """
+    CREATE TABLE IF NOT EXISTS case_context_revisions (
+        id                 TEXT PRIMARY KEY NOT NULL,
+        case_id            TEXT NOT NULL,
+        revision           INTEGER NOT NULL CHECK (revision >= 1),
+        origin             TEXT NOT NULL CHECK (origin IN ('created','changed','legacyConfirmed','team','imported')),
+        persona_id         TEXT,
+        assignment_id      TEXT,
+        country            TEXT NOT NULL CHECK (length(trim(country)) > 0),
+        jurisdictions_json TEXT NOT NULL DEFAULT '[]',
+        pack_id            TEXT,
+        pack_version       TEXT,
+        terminology_id     TEXT,
+        provenance         TEXT,
+        reason             TEXT NOT NULL,
+        reason_sha256      TEXT NOT NULL CHECK (length(reason_sha256) = 64),
+        reason_erased_at   REAL,
+        actor              TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        recorded_at        REAL NOT NULL,
+        UNIQUE (case_id, revision)
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_context_revisions_case ON case_context_revisions(case_id, revision);
+    CREATE TRIGGER IF NOT EXISTS case_context_revisions_case BEFORE INSERT ON case_context_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_context_revisions: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_context_revisions_next BEFORE INSERT ON case_context_revisions
+    WHEN NEW.revision <> (SELECT COALESCE(MAX(revision), 0) + 1 FROM case_context_revisions WHERE upper(case_id) = upper(NEW.case_id))
+    BEGIN SELECT RAISE(ABORT, 'case_context_revisions: a revision follows the newest one by exactly one'); END;
+    CREATE TRIGGER IF NOT EXISTS case_context_revisions_fixed BEFORE UPDATE OF id, case_id, revision, origin, persona_id, assignment_id, country,
+        jurisdictions_json, pack_id, pack_version, terminology_id, provenance, reason_sha256, actor, recorded_at ON case_context_revisions
+    BEGIN SELECT RAISE(ABORT, 'case_context_revisions: a recorded context is never edited (record a new revision)'); END;
+    CREATE TRIGGER IF NOT EXISTS case_context_revisions_reason BEFORE UPDATE OF reason, reason_erased_at ON case_context_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_context_revisions: a reason is cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS case_context_revisions_kept BEFORE DELETE ON case_context_revisions
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_context_revisions is append-only'); END;
+    CREATE TABLE audit_chain__v234 (
+        seq          INTEGER PRIMARY KEY,
+        source       TEXT NOT NULL,
+        event_id     TEXT NOT NULL,
+        occurred_at  REAL NOT NULL,
+        payload_hash TEXT NOT NULL,
+        prev_hash    TEXT NOT NULL,
+        entry_hash   TEXT NOT NULL,
+        sealed_at    REAL NOT NULL,
+        public_prev  TEXT,
+        public_hash  TEXT,
+        key_id       TEXT,
+        CHECK(source IN ('custody','review','governance','caseAction','caseEvent','findingsApproval','hypothesisDecision','mapLink','reviewDecision','caseOutput',
+                         'aiRecord','aiRun','aiDecision','outbound','sourceVersion','erasure','recordRevision','accessEvent','clockEvent','keyRotation',
+                         'mapVersion','mapLayout','mapLineDismissal','autofillRun','workflowTemplate','caseContext')),
+        CHECK(seq >= 1),
+        CHECK(length(entry_hash) > 0),
+        CHECK(length(prev_hash) > 0)
+    );
+    INSERT INTO audit_chain__v234 (seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id)
+        SELECT seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id FROM audit_chain;
+    DROP TABLE audit_chain;
+    ALTER TABLE audit_chain__v234 RENAME TO audit_chain;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_chain_event ON audit_chain(source, event_id);
+    CREATE TRIGGER IF NOT EXISTS audit_chain_fixed BEFORE UPDATE ON audit_chain
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_chain_kept BEFORE DELETE ON audit_chain
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase)
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is removed only by a full erase'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('case_context_revisions', 234, 'removed only by a full erase or the erasure of its case; a person erasure clears a reason naming the person (its digest is kept)');
+
+    """ + auditSealTombstoneSourcesV234.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
 }

@@ -484,6 +484,8 @@ public nonisolated enum CaseAuditSources {
         out += try await mapEvents(database)
         // Case workflow (v232): template versions, their withdrawals and a case's use of a template.
         out += try await workflowEvents(database)
+        // CS2 (v234): each revision of a case's professional context.
+        out += try await contextEvents(database)
         return out
     }
 }

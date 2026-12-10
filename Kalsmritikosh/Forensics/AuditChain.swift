@@ -55,6 +55,8 @@ public struct AuditChainEvent: Sendable, Equatable {
         /// Case workflow (v232): a version of the person's own template, a template withdrawn or brought back, and a case's
         /// use of a template (CaseAuditSources.workflowEvents).
         case workflowTemplate
+        /// CS2 (v234): each revision of a case's professional context (CaseAuditSources.contextEvents).
+        case caseContext
     }
     public let source: Source
     public let eventID: UUID
