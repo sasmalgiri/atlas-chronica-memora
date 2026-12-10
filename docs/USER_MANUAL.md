@@ -467,6 +467,26 @@ Before an update that changes how the library is stored, the app keeps a copy of
 
 Screen: **Cases**.
 
+### A case's procedure: the two pilot country procedures and the general workflow
+
+A case follows a country procedure only where one exists for its country, assignment and — when needed — its state or nation. Two pilots exist: an Indian court-linked matter (lawyer, litigation) and an England-and-Wales investigation (investigator, policing or internal). Both are marked “Pilot — not yet reviewed by a practitioner” and list their public sources. Every other combination uses the general workflow, and the case says so: “General workflow — no country-specific procedure for <country> / <assignment>”. The app never applies a neighbouring country's rules or deadlines and never connects to a court or police system.
+
+1. When you make a case, the New case sheet shows the procedure that will apply under “How this case is worked”. For the United Kingdom it asks England, Wales, Scotland or Northern Ireland, because only England and Wales are covered.
+2. Under the case's name, the procedure line shows the procedure, its edition and what it changes — or the general workflow and why. Press “Procedure…” to open it: its rules are grouped as official requirements, office conventions and optional conveniences, each with its authority, effect and exceptions.
+3. In an Indian court-linked matter, add the CNR if the matter has one (it is checked for its usual 16-character shape only, never looked up), or the court case number, diary number and party names as given. Record each hearing and order with its date as written and where it is said. “Calculate reminder” works out a reminder a number of days after an order and shows how; it is never a deadline. Correct a reminder with a reason. Only a person confirms a deadline, naming its authority.
+4. In an England-and-Wales investigation, press “Open a line of enquiry”, write the question and why it matters, and name who is responsible. Raise actions on it, allocate them, record what came back with “Return” (a partial return stays linked to its evidence request and shows what is still missing), and review each return with “Accept” or “Send back”. The enquiry stays open until its responsible person records a disposition; someone recording that person's decision made elsewhere gives its source. “Reopen enquiry” keeps the earlier disposition. The decision log lists every decision.
+5. If a case has obligations in other places, the procedure line says “Decision needed”: open “Procedure…” and choose how to proceed, with a reason. Until then the general workflow is used.
+6. If a procedure is out of date (past its review date) or does not cover the case, the general workflow is used and the reason is shown before you add anything; tick that you have read it to record your entry as general work.
+7. Changing the country or assignment with “Change…” first lists what the procedure change does: fields that appear or disappear, requirements, date rules and outputs. Records and documents already made stay as they were.
+
+Choosing another app language changes the words only: the case's procedure, its records, dates and identifiers stay the same. Official terms such as CNR and “Line of enquiry” are kept as written.
+
+Each record and date is in the case log and sealed in the audit trail. The case report and the conformance certificate print the same procedure line as the case.
+
+The published list of covered countries and assignments is docs/localization/COUNTRY_WORKFLOW_COVERAGE.md, separate from the list of app languages.
+
+Screen: **Cases**.
+
 ### The app's language: choose it, and what it does and does not change
 
 The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.

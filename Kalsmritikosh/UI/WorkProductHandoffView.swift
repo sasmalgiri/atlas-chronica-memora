@@ -659,6 +659,8 @@ public struct WorkProductHandoffView: View {
     @State private var workspaceList: [Workspace] = []
     @State private var caseList: [InvestigationCase] = []
     @State private var selectedCase: UUID?
+    /// CS4 — the matter's procedure (the live gate's line; the certificate prints the English one).
+    @State private var procedure: CaseProcedureState?
 
     public init() {}
 
@@ -671,6 +673,15 @@ public struct WorkProductHandoffView: View {
             }
         }
         .task { await loadWorkspaces() }
+        .task(id: model?.caseID) { await loadProcedure() }
+    }
+
+    private func loadProcedure() async {
+        guard let id = model?.caseID, let procedures = appState.caseProcedures else { procedure = nil; return }
+        do { procedure = try await procedures.state(caseID: id) } catch {
+            KalsmritikoshLog.app.error("Handoff: the matter's procedure was not read: \(error.localizedDescription, privacy: .public)")
+            procedure = nil
+        }
     }
 
     @ViewBuilder
@@ -684,6 +695,13 @@ public struct WorkProductHandoffView: View {
                 Divider()
                 if let model, let snap = model.snapshot {
                     matterSummary(snap)
+                    // CS4 — the procedure this matter is worked under, in the same words as its report and certificate.
+                    if let procedure {
+                        Label(procedure.statement, systemImage: procedure.resolution.isGeneral ? "list.bullet.rectangle" : "building.columns")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(CaseContextText.text("procedure.gate.a11y", "Procedure: %@").replacingOccurrences(of: "%@", with: procedure.statement))
+                            .accessibilityIdentifier("handoff.procedure")
+                    }
                     findingsSection(model, snap)
                     if model.built != nil { exportSection(model, snap) }
                     closureSection(model, snap)
@@ -963,7 +981,7 @@ public struct WorkProductHandoffView: View {
             if assessment.status != .indeterminate {
                 HStack(spacing: 10) {
                     Button {
-                        var text = assessment.certificate
+                        var text = assessment.certificate(procedure: procedure?.englishStatement)
                         // A stored seal is RE-VERIFIED before it is handed out —
                         // a tampered row must not leave the app looking signed.
                         // An unverifiable stored seal is replaced by a fresh one;

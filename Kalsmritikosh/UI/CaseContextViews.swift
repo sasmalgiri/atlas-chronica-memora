@@ -73,10 +73,9 @@ struct CaseContextFields: View {
                     .onChange(of: secondaryText) { _, t in setSecondary(t) }
                     .accessibilityIdentifier("caseContext.secondary")
             }
-            Text(proposal.packID == nil
-                 ? "General workflow: no procedure pack for this country and assignment is installed yet, so the case uses the general steps, forms and outputs. Nothing country-specific is applied."
-                 : "Procedure: \(proposal.packText).")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            // CS4 — the procedure that applies (pack, edition, scope) or the general workflow and why; the pack's edition is
+            // pinned on the proposal; a subdivision is asked only when the pack needs one.
+            CaseProcedureFieldsNote(proposal: $proposal)
         }
         .onAppear {
             primaryText = proposal.jurisdictions.first { !$0.secondary }?.display ?? ""

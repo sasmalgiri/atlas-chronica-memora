@@ -65,6 +65,8 @@ final class CaseFileModel {
     var aiPermittedDocuments: Int?
     /// Package B (P0-A display) — what this Mac could read of the case's documents (nil until loaded).
     var coverage: CaseCoverageReadout?
+    /// CS4 — the case's procedure line in English (the report prints it; the same words as the gate and the certificate).
+    var procedureLine: String?
     /// A section of the open tab to scroll to (the overview's counts point at the contradiction list).
     var scrollTarget: String?
     static let contradictionsAnchor = "case.contradictions.section"
@@ -135,6 +137,11 @@ final class CaseFileModel {
         }
         aiPermittedDocuments = CaseReadPermissionStore.live.permission(caseID: caseID)?.documentCount
         coverage = await app.caseCoverage(caseID: caseID)
+        if let procedures = app.caseProcedures {
+            do { procedureLine = try await procedures.state(caseID: caseID).englishStatement } catch {
+                KalsmritikoshLog.app.error("Case procedure not read: \(error.localizedDescription, privacy: .public)")
+            }
+        }
         if !review.loaded, let desk = app.investigationContradictionGap { await review.load(desk: desk, objects: app.objects) }
     }
 
@@ -611,6 +618,9 @@ public struct CaseFileView: View {
             // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly, with Change….
             CaseContextStrip(caseID: model.caseID)
                 .padding(.horizontal, 20).padding(.top, 4)
+            // CS4 (owner 2026-12-10) — the case's procedure: the pilot pack it follows, or the general workflow and why.
+            CaseProcedureLine(caseID: model.caseID)
+                .padding(.horizontal, 20).padding(.top, 2)
             // Persona walk 2026-12-07 — the case's actions on their own line: on one line with the title they squeezed it
             // to "Was the supp…" and broke their own labels ("Add document / s…") at an ordinary window width.
             HStack(spacing: 14) {
@@ -2577,9 +2587,9 @@ struct CaseLogTab: View {
                 HStack {
                     InfoPopoverButton(topic: "task-review-approve-export")   // §6.8 — approvals and exports
                     Button("Case file report…") {
-                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID)
+                        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine
                         model.exportDocument(appState, kind: .caseFileReport, name: "Case file - \(s.caseHeader.title)", ext: "md") {
-                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
+                            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
                         }
                     }
                     .accessibilityIdentifier("caseFile.export.caseFileReport")
@@ -2662,9 +2672,9 @@ struct CaseLogTab: View {
 
     /// Ease fixes B — the case file report drawn as PDF or Word.
     private func exportReport(_ format: CaseReportDocumentFormat) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID)
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, persona = WorkProfile.persona(forCase: model.caseID), procedure = model.procedureLine
         model.exportReportDocument(appState, format: format, name: "Case file - \(s.caseHeader.title)") {
-            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
+            CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
         }
     }
 }
@@ -2978,11 +2988,11 @@ struct CaseOutputsRow: View {
     }
 
     private func export(_ o: WorkOutput, persona: WorkPersona, _ s: CaseFileSnapshot) {
-        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
+        let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money, procedure = model.procedureLine
         switch o {
         case .caseReport:
             model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName(L10n.englishBundle)) - \(s.caseHeader.title)") {
-                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
+                CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona, procedure: procedure)
             }
         case .exhibitList:
             model.exportDocument(appState, kind: .exhibitList, name: "Exhibits - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.exhibitListCSV($0) }
