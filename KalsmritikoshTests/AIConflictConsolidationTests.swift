@@ -169,14 +169,14 @@ struct AIConflictConsolidationTests {
         #expect(mdReceipt.status == .written && mdReceipt.recorded, "\(mdReceipt.summary)")
 
         // PDF and Word: every side, read back; written, recorded and reconciled with their manifests.
-        let pdf = try await out.prepareReportDocument(caseID: r.caseID, format: .pdf, actor: "Ada", render: render)
+        let pdf = try await out.prepareReportDocument(caseID: r.caseID, format: .pdf, actor: "Ada", issuance: .testDefault, render: render)
         let pdfURL = temp.appendingPathComponent("report.pdf")
         let pdfReceipt = await out.writeRechecked(pdf, to: pdfURL)
         #expect(pdfReceipt.status == .written && pdfReceipt.recorded, "\(pdfReceipt.summary)")
         let pdfText = Self.flat(try #require(CaseReportDocumentRenderer.pdfText(try Data(contentsOf: pdfURL))))
         for q in quotes { #expect(pdfText.contains(Self.flat(q)), "the PDF quotes: \(q)") }
         for name in [S.pune, S.chennai, S.mumbai] { #expect(pdfText.contains(name), "the PDF cites \(name)") }
-        let docx = try await out.prepareReportDocument(caseID: r.caseID, format: .docx, actor: "Ada", render: render)
+        let docx = try await out.prepareReportDocument(caseID: r.caseID, format: .docx, actor: "Ada", issuance: .testDefault, render: render)
         let docxURL = temp.appendingPathComponent("report.docx")
         let docxReceipt = await out.writeRechecked(docx, to: docxURL)
         #expect(docxReceipt.status == .written && docxReceipt.recorded, "\(docxReceipt.summary)")

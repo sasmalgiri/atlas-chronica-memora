@@ -418,7 +418,10 @@ struct CaseIntegrityReportTool: View {
         let scoped = parent.startAccessingSecurityScopedResource()
         defer { if scoped { parent.stopAccessingSecurityScopedResource() } }
         do {
-            let out = try await report.export(into: parent, password: password.isEmpty ? nil : password, database: appState.database)
+            // CS5 §7 — the paper comes from the case (its country, then its pack), never from the Mac's region.
+            let inputs = try await appState.caseOutputs?.issuanceInputs(caseID: caseID)
+            let paper = CaseIssuanceDefaults.paper(deliverable: CaseDeliverable(templateID: "integrityReport", version: "1"), context: inputs?.context, pack: inputs?.pack).0
+            let out = try await report.export(into: parent, password: password.isEmpty ? nil : password, database: appState.database, paper: paper)
             if let db = appState.database { await CaseAccessLog.note(db, caseID: caseID, kind: .exportCreated, actor: actor) }
             notice = IntegrityExportFolder.line(out)
             password = ""

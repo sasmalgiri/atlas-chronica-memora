@@ -183,7 +183,7 @@ struct ALCOAGroup4Tests {
 
     @Test("ALC-20: report PDFs are archival — fonts embedded, sRGB output intent, XMP metadata, not encrypted; PDF/A-2b is not claimed")
     func archivalPDF() throws {
-        let data = try #require(CaseReportDocumentRenderer.pdf("# Case report\n\nKestrova was paid INR 50,000 on 3 Aug 2026."))
+        let data = try #require(CaseReportDocumentRenderer.pdf("# Case report\n\nKestrova was paid INR 50,000 on 3 Aug 2026.", paper: .a4))
         let check = ArchivalPDF.check(data)
         #expect(check.fontsEmbedded && check.outputIntent && check.hasXMP && !check.encrypted, "\(check)")
         #expect(check.archival)
@@ -387,14 +387,14 @@ struct ALCOAGroup4Tests {
         #expect(back == r)
         #expect(r.manifestCSV.split(separator: "\r\n").count == r.documents.count + 1)
         // Export: PDF + JSON + manifest, each certified, the PDF archival; a certification is kept per file for the case.
-        let out = try await r.export(into: f.temp, password: nil, database: f.db)
+        let out = try await r.export(into: f.temp, password: nil, database: f.db, paper: .a4)
         #expect(out.files.map(\.lastPathComponent) == ["integrity-report.pdf", "integrity-report.json", "evidence-manifest.csv"] && out.sidecarsWritten == 3)
         let pdf = try Data(contentsOf: out.files[0])
         #expect(ArchivalPDF.check(pdf).archival)
         for u in out.files { #expect(FileManager.default.fileExists(atPath: CertifiedCopy.sidecarURL(for: u).path)) }
         #expect(try await CaseErasureTests.count(f.db, "SELECT COUNT(*) FROM export_certifications WHERE upper(case_id) = upper(?);", [.uuid(f.caseA)]) == 3)
         // With a password: one AES ZIP holding the three files and the note on opening it.
-        let enc = try await r.export(into: f.temp, password: "integrity-pass", database: f.db)
+        let enc = try await r.export(into: f.temp, password: "integrity-pass", database: f.db, paper: .a4)
         #expect(enc.encrypted && enc.files.count == 1 && enc.files[0].pathExtension == "zip")
         let members = try EncryptedZIP.open(try Data(contentsOf: enc.files[0]), password: "integrity-pass")
         #expect(members.map(\.path) == ["integrity-report.pdf", "integrity-report.json", "evidence-manifest.csv", "README.txt"])

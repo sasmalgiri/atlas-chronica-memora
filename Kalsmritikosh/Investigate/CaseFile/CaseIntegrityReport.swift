@@ -358,11 +358,11 @@ public nonisolated struct CaseIntegrityReport: Codable, Sendable, Equatable {
 
     /// Write the report into a new folder inside `parent`: the archival PDF, the JSON and the manifest, each certified; or —
     /// with a password — one AES-256 ZIP holding the three files and a note on opening it.
-    public func export(into parent: URL, password: String?, database: Database?) async throws -> Exported {
+    public func export(into parent: URL, password: String?, database: Database?, paper: CaseReportPaper) async throws -> Exported {
         let fm = FileManager.default
         let day = String(generatedAt.prefix(10))
         let safe = caseTitle.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-").prefix(60)
-        guard let pdf = CaseReportDocumentRenderer.pdf(markdown) else { throw CocoaError(.fileWriteUnknown) }
+        guard let pdf = CaseReportDocumentRenderer.pdf(markdown, paper: paper) else { throw CocoaError(.fileWriteUnknown) }
         let parts = [ZIPArchiveWriter.Entry(path: "integrity-report.pdf", data: pdf), ZIPArchiveWriter.Entry(path: "integrity-report.json", data: try json()),
                      ZIPArchiveWriter.Entry(path: "evidence-manifest.csv", data: Data(manifestCSV.utf8))]
         let caseUUID = UUID(uuidString: caseID)

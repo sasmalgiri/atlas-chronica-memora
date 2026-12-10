@@ -1053,14 +1053,22 @@ extension CaseOutputService {
     /// route releases (`prepare`), drawn into the chosen format. The package's text is that protected text (what every
     /// release check reads); its bytes are the drawn document; its manifest says the format, so the written file is read
     /// back as that format and reconciled (pages / document text, the case revision, no active content).
-    public func prepareReportDocument(caseID: UUID, format: CaseReportDocumentFormat, actor: String,
-                                      render: @Sendable (CaseFileSnapshot) -> String) async throws -> CaseOutputPackage {
+    /// CS5 §7 — `issuance` is the frozen recipient, language, template and paper (resolved by `resolveIssuance`): the
+    /// authored text is written in its language, drawn on its paper and recorded with it in the manifest.
+    public func prepareReportDocument(caseID: UUID, format: CaseReportDocumentFormat, actor: String, issuance: CaseIssuanceContext,
+                                      render: @escaping @Sendable (CaseFileSnapshot) -> String) async throws -> CaseOutputPackage {
         try await requireExport(caseID: caseID, actor: actor, recording: .caseFileReport, route: .file)
-        let base = try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: render)
-        let drawn: Data?
-        switch format {
-        case .pdf: drawn = CaseReportDocumentRenderer.pdf(base.text)
-        case .docx: drawn = CaseReportDocumentRenderer.docx(base.text)
+        let lang = issuance.appLanguage
+        let base = try await L10n.withLanguage(lang) {
+            try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: { snapshot in
+                CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: render(snapshot))
+            })
+        }
+        let drawn: Data? = L10n.withLanguage(lang) {
+            switch format {
+            case .pdf: return CaseReportDocumentRenderer.pdf(base.text, paper: issuance.reportPaper)
+            case .docx: return CaseReportDocumentRenderer.docx(base.text, paper: issuance.reportPaper, language: issuance.language)
+            }
         }
         guard let data = drawn, !data.isEmpty else {
             let why = CaseOutputError.writeFailed("the \(format.label) document could not be drawn")
@@ -1073,8 +1081,94 @@ extension CaseOutputService {
         pkg.approvalID = base.approvalID
         var manifest = base.manifest
         manifest?.format = format.rawValue
+        manifest?.issuance = issuance
         pkg.manifest = manifest
         return pkg
+    }
+
+    // MARK: CS5 §7 — frozen issuance
+
+    /// The case's current context and its pinned pack (nil: none recorded / general workflow).
+    public func issuanceInputs(caseID: UUID) async throws -> (context: CaseProfessionalContext?, pack: ProcedurePack?) {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let ctx = try await database.withSavepoint("issue_ctx_\(caseID.uuidString.prefix(8))") { db in try CaseContextService.newest(db, caseID: caseID) }
+        let pack = ctx.flatMap { c in c.packID.flatMap { id in c.packVersion.flatMap { ProcedurePackLibrary.bundled.pack(id, version: $0) } } }
+        return (ctx, pack)
+    }
+
+    /// Resolve the frozen issuance for a deliverable of this case from the person's choices: defaults from the deliverable and
+    /// the case (country, pinned pack), never from the Mac's region; a paper deviation needs its reason.
+    public func resolveIssuance(caseID: UUID, deliverable: CaseDeliverable, choice: CaseIssuanceChoice,
+                                interface: AppLanguage, exportPreference: AppLanguage?) async throws -> CaseIssuanceContext {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let (ctx, pack) = try await issuanceInputs(caseID: caseID)
+        return try CaseIssuanceDefaults.resolve(deliverable: deliverable, context: ctx, pack: pack, interface: interface,
+                                                exportPreference: exportPreference, choice: choice)
+    }
+
+    /// CS5 — an authored document that is not the whole case file (a persona deliverable, a procedure-pack output): its
+    /// text is rendered in the issuance's language, protected and revalidated (`prepareText`), drawn on the frozen paper
+    /// and carries a manifest with the issuance, so the written file is read back as its format and recorded with it.
+    public func prepareIssuedDocument(caseID: UUID, kind: CaseOutputKind, format: CaseIssuedFormat, issuance: CaseIssuanceContext,
+                                      actor: String, citations: [StudioEvidenceRef], selection: String, counts: [String: Int] = [:],
+                                      render: @Sendable () -> String) async throws -> CaseOutputPackage {
+        try await requireExport(caseID: caseID, actor: actor, recording: kind, route: .file)
+        let lang = issuance.appLanguage
+        let raw = L10n.withLanguage(lang) { render() + "\n" + CaseIssuedText.block(issuance) }
+        let fence = try await outputFence(caseID: caseID)
+        let base = try await prepareText(caseID: caseID, kind: kind, route: .file, actor: actor, citations: citations, text: raw)
+        let data: Data?
+        switch format {
+        case .markdown: data = base.data
+        case .pdf: data = L10n.withLanguage(lang) { CaseReportDocumentRenderer.pdf(base.text, paper: issuance.reportPaper) }
+        case .docx: data = L10n.withLanguage(lang) { CaseReportDocumentRenderer.docx(base.text, paper: issuance.reportPaper, language: issuance.language) }
+        }
+        guard let bytes = data, !bytes.isEmpty else {
+            let why = CaseOutputError.writeFailed("the \(format.rawValue) document could not be drawn")
+            await recordRefusal(caseID: caseID, kind: kind, route: .file, actor: actor, why)
+            throw why
+        }
+        var pkg = CaseOutputPackage(id: base.id, caseID: caseID, kind: kind, route: .file, text: base.text, data: bytes,
+                                    digest: StudioRecordRepository.sha256(bytes), scopeFingerprint: base.scopeFingerprint, approved: false,
+                                    custodyIncomplete: false, actor: actor, preparedAt: base.preparedAt, citations: citations)
+        var m = CaseOutputManifest(caseID: caseID, kind: kind, revisionFence: fence, scopeFingerprint: base.scopeFingerprint, readAt: base.preparedAt,
+                                   selection: selection, format: format == .markdown ? "text" : format.rawValue, counts: counts, pinned: [:],
+                                   sourceVersions: Set(citations.compactMap(\.sourceVersionID)).map(\.uuidString).sorted(), omitted: [:],
+                                   approval: nil, state: "draft")
+        m.issuance = issuance
+        pkg.manifest = m
+        return pkg
+    }
+
+    /// The issuance an output was recorded with (nil: none, or recorded before CS5).
+    public func issuance(outputID: UUID) async throws -> CaseIssuanceContext? {
+        guard let row = try await database.query("SELECT case_id, manifest_json FROM case_document_outputs WHERE id = ? LIMIT 1;", [.uuid(outputID)]).first,
+              let caseID = row.uuid(0) else { return nil }
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return row.string(1).flatMap(CaseOutputManifest.decode)?.issuance
+    }
+
+    /// Verify a file against the output it was issued as: its bytes against the digest recorded at issue. The old report is
+    /// never re-rendered; changing the interface or export language, the Mac's region or the case's pack changes nothing here.
+    public func verifyIssued(outputID: UUID, bytes: Data) async throws -> CaseIssuedVerification {
+        guard let row = try await database.query("""
+            SELECT case_id, file_sha256, manifest_json FROM case_document_outputs WHERE id = ? AND status = 'written' LIMIT 1;
+            """, [.uuid(outputID)]).first, let caseID = row.uuid(0), let expected = row.string(1) else { return .notIssued }
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let found = StudioRecordRepository.sha256(bytes)
+        guard found == expected else { return .differs(outputID: outputID, expected: expected, found: found) }
+        return .matches(outputID: outputID, issuance: row.string(2).flatMap(CaseOutputManifest.decode)?.issuance)
+    }
+
+    /// The case's written outputs with their issuance (newest first) — every recorded artifact, translations included.
+    public func issuedOutputs(caseID: UUID) async throws -> [(id: UUID, kind: String, fileSHA256: String?, issuance: CaseIssuanceContext?)] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return try await database.query("""
+            SELECT id, kind, file_sha256, manifest_json FROM case_document_outputs WHERE case_id = ? AND status = 'written' ORDER BY released_at DESC;
+            """, [.uuid(caseID)]).compactMap { r in
+            guard let id = r.uuid(0), let k = r.string(1) else { return nil }
+            return (id, k, r.string(2), r.string(3).flatMap(CaseOutputManifest.decode)?.issuance)
+        }
     }
 
     /// Ease fixes B — write through the at-write protection check first (ProtectedExport.recheck against the register read

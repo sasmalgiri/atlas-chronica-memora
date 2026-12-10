@@ -90,7 +90,7 @@ public nonisolated enum InterfaceLanguage {
     public static let systemChoice = "system"
     /// The standard per-app language override, read by macOS when the app starts.
     public static let appleLanguagesKey = "AppleLanguages"
-    /// CS5 hook — the person's preferred language for exports. Stored only; nothing reads it yet.
+    /// CS5 — the person's preferred language for exports: the default the output dialog proposes (CaseIssuanceDefaults).
     public static let exportLanguageKey = "kalsmritikosh.export.language"
 
     /// The chosen interface language; nil = "Same as this Mac".
@@ -138,7 +138,7 @@ public nonisolated enum InterfaceLanguage {
     /// True when a relaunch would change the interface language.
     public static func needsRelaunch(_ d: UserDefaults = AppDefaults.store) -> Bool { atNextLaunch(d) != running }
 
-    // MARK: CS5 hook — export language (stored only)
+    // MARK: CS5 — export language (the output dialog's default)
 
     /// The person's preferred export language; nil = the same as the interface. A particular export records its own.
     public static func exportLanguage(_ d: UserDefaults = AppDefaults.store) -> AppLanguage? {

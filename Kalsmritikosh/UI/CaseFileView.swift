@@ -327,16 +327,30 @@ final class CaseFileModel {
     /// (`writeRechecked`), written atomically, read back as that format and recorded. A cancelled panel records nothing.
     /// L3 (owner 2026-12-06) — the report is prepared and shown first ("Preview before saving"); the person saves it
     /// from the preview. Preparing records nothing; the write re-checks everything again at release.
+    /// CS5 §7 — every report issuance first asks for its recipient, language, template and paper (`CaseIssueSheet`), with
+    /// the defaults resolved from the deliverable and the case; the frozen values go into the renderer.
     func exportReportDocument(_ app: AppState, format: CaseReportDocumentFormat, name: String,
+                              deliverable: CaseDeliverable = .caseFileReport,
                               render: @escaping @Sendable (CaseFileSnapshot) -> String) {
+        issueRequest = CaseIssueRequest(format: format, name: name, deliverable: deliverable, render: render)
+    }
+
+    /// The report waiting for its issue details (nil: none).
+    var issueRequest: CaseIssueRequest?
+
+    /// Prepare the report with the person's issue choices (then preview it; nothing is recorded until Save…).
+    func issueReport(_ app: AppState, _ request: CaseIssueRequest, choice: CaseIssuanceChoice) {
         guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
         let caseID = caseID, actor = actor
         busy = true
         Task {
             defer { busy = false }
             do {
-                let pkg = try await outputs.prepareReportDocument(caseID: caseID, format: format, actor: actor, render: render)
-                reportPreview = CaseReportPreview(package: pkg, format: format, name: name)
+                let issuance = try await outputs.resolveIssuance(caseID: caseID, deliverable: request.deliverable, choice: choice,
+                                                                 interface: InterfaceLanguage.running, exportPreference: InterfaceLanguage.exportLanguage())
+                let pkg = try await outputs.prepareReportDocument(caseID: caseID, format: request.format, actor: actor, issuance: issuance, render: request.render)
+                issueRequest = nil
+                reportPreview = CaseReportPreview(package: pkg, format: request.format, name: request.name)
             } catch {
                 report(error)
             }
@@ -770,6 +784,11 @@ public struct CaseFileView: View {
                 }
                 .frame(minWidth: 880, idealWidth: 980, minHeight: 640, idealHeight: 760)
             }
+        }
+        // CS5 §7: recipient, language, template and paper are chosen before the report is drawn.
+        .sheet(item: Binding(get: { model.issueRequest }, set: { model.issueRequest = $0 })) { request in
+            CaseIssueSheet(request: request, caseID: model.caseID, onIssue: { model.issueReport(appState, request, choice: $0) },
+                           onCancel: { model.issueRequest = nil })
         }
         // L3: the report is previewed before it is saved.
         .sheet(item: Binding(get: { model.reportPreview }, set: { model.reportPreview = $0 })) { preview in

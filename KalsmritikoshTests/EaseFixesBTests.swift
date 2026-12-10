@@ -96,7 +96,7 @@ struct EaseFixesBTests {
         let (out, temp) = try EB.outputs(f)
         defer { try? FileManager.default.removeItem(at: temp) }
 
-        let pdf = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", render: EB.render)
+        let pdf = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", issuance: .testDefault, render: EB.render)
         #expect(pdf.manifest?.format == "pdf" && pdf.data.starts(with: Data("%PDF".utf8)))
         let pdfURL = temp.appendingPathComponent("report.pdf")
         let pdfReceipt = await out.writeRechecked(pdf, to: pdfURL)
@@ -107,7 +107,7 @@ struct EaseFixesBTests {
         #expect((PDFDocument(url: pdfURL)?.pageCount ?? 0) >= 1)
         #expect(CaseReportDocumentRenderer.activeContent(try Data(contentsOf: pdfURL), format: .pdf).isEmpty)
 
-        let docx = try await out.prepareReportDocument(caseID: f.caseID, format: .docx, actor: "Ada", render: EB.render)
+        let docx = try await out.prepareReportDocument(caseID: f.caseID, format: .docx, actor: "Ada", issuance: .testDefault, render: EB.render)
         let docxURL = temp.appendingPathComponent("report.docx")
         let docxReceipt = await out.writeRechecked(docx, to: docxURL)
         #expect(docxReceipt.status == .written && docxReceipt.recorded, "\(docxReceipt.summary)")
@@ -142,7 +142,7 @@ struct EaseFixesBTests {
         try await f.file.recordResponse(allegationID: a, caseID: f.caseID, response: "Meera Iyer approved the second payment.", actor: "Ada")
         let (out, temp) = try EB.outputs(f)
         defer { try? FileManager.default.removeItem(at: temp) }
-        let pkg = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", render: EB.render)
+        let pkg = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", issuance: .testDefault, render: EB.render)
         #expect(pkg.text.contains("Meera Iyer"), "not protected when the draft was prepared")
         let vault = JobResultRow(title: "Source", detail: "", fields: ["protected": "yes", "identity": "Meera Iyer"])
         _ = try await JobResultRepository(database: f.db).save(caseID: f.caseID, jobID: "jrn.source-vault", family: .interviewsQuotes, state: .draft,
@@ -281,7 +281,7 @@ struct EaseFixesBTests {
         let svc = SensitiveScopeMutationService(repository: SensitiveScopeRepository(database: f.db))
         await #expect(throws: MarkPrivilegedError.reasonRequired) { try await svc.markPrivileged(sourceVersionID: rig.a.version, reason: "  ", actor: "Ada", at: Date()) }
         // Prepared before the mark.
-        let pkg = try await out.prepareReportDocument(caseID: f.caseID, format: .docx, actor: "Ada", render: EB.render)
+        let pkg = try await out.prepareReportDocument(caseID: f.caseID, format: .docx, actor: "Ada", issuance: .testDefault, render: EB.render)
         let mark = try await svc.markPrivileged(sourceVersionID: rig.a.version, reason: "Legal advice from counsel", actor: "Ada", at: Date())
         #expect(mark.privileged && mark.reason == "Legal advice from counsel")
         let history = try await f.db.query("SELECT action FROM sensitive_scope_reviews WHERE assignment_id = ?;", [.uuid(mark.id)])
@@ -291,7 +291,7 @@ struct EaseFixesBTests {
         let url = temp.appendingPathComponent("report.docx")
         let receipt = await out.writeRechecked(pkg, to: url)
         #expect(receipt.status == .refused && !FileManager.default.fileExists(atPath: url.path), "\(receipt.summary)")
-        await #expect(throws: CaseOutputError.self) { _ = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", render: EB.render) }
+        await #expect(throws: CaseOutputError.self) { _ = try await out.prepareReportDocument(caseID: f.caseID, format: .pdf, actor: "Ada", issuance: .testDefault, render: EB.render) }
     }
 
     @Test("Source audit: one “New case…” (Cases, File menu, first screen, Professional Jobs); no “Start matter” or “Start from a question” left in the interface; every new control has help")

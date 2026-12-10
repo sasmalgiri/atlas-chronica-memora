@@ -235,17 +235,17 @@ struct LovableProgramTests {
         let md = "# Case\n\n| Day | Kind | Amount |\n|---|---|---|\n| 2026-03-04 | Payment | USD 500 |\n| 2026-03-09 | Payment | USD 500 |\n\nAfter the table.\n"
         let blocks = CaseReportDocumentRenderer.blocks(md)
         #expect(blocks.contains(.table([["Day", "Kind", "Amount"], ["2026-03-04", "Payment", "USD 500"], ["2026-03-09", "Payment", "USD 500"]])))
-        let docx = CaseReportDocumentRenderer.docx(md)
+        let docx = CaseReportDocumentRenderer.docx(md, paper: .a4)
         let xml = String(decoding: try ZIPReader(data: docx).read("word/document.xml"), as: UTF8.self)
         #expect(xml.contains("<w:tbl>") && xml.contains("<w:tblHeader/>") && !xml.contains("|---"))
         #expect(CaseReportDocumentRenderer.activeContent(docx, format: .docx).isEmpty)
-        let pdf = try #require(CaseReportDocumentRenderer.pdf(md))
+        let pdf = try #require(CaseReportDocumentRenderer.pdf(md, paper: .a4))
         let text = try #require(CaseReportDocumentRenderer.pdfText(pdf))
         #expect(text.contains("USD 500") && text.contains("After the table.") && !text.contains("|"))
         // Too wide for the page: each row becomes "Header: value" pairs, every value kept whole.
         let long = String(repeating: "Northside Roofing and Building Supplies ", count: 4)
         let wide = "| Payee | Reference | Note |\n|---|---|---|\n| \(long) | INV-77 | \(long) |\n"
-        let widePDF = try #require(CaseReportDocumentRenderer.pdf(wide))
+        let widePDF = try #require(CaseReportDocumentRenderer.pdf(wide, paper: .a4))
         let wideText = try #require(CaseReportDocumentRenderer.pdfText(widePDF)).replacingOccurrences(of: "\n", with: " ")
         #expect(wideText.contains("Reference: INV-77"))
     }

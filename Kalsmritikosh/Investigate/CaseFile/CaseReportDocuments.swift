@@ -44,7 +44,8 @@ public nonisolated enum CaseReportPaper: String, Sendable, CaseIterable {
     public static func forRegion(_ code: String?) -> CaseReportPaper {
         ["US", "CA", "MX", "PH", "CL", "CO", "VE", "GT", "CR", "PA", "PR", "SV", "DO", "NI"].contains(code ?? "") ? .letter : .a4
     }
-    public static var current: CaseReportPaper { forRegion(Locale.current.region?.identifier) }
+    // CS5 §7 — there is no "current" paper: the Mac's region never chooses it. The paper is resolved from the deliverable and
+    // the case (CaseIssuanceDefaults) and passed into the renderers as a frozen value.
 }
 
 public nonisolated enum CaseReportDocumentRenderer {
@@ -230,10 +231,10 @@ public nonisolated enum CaseReportDocumentRenderer {
         out.append(NSAttributedString(string: "\n", attributes: [fontKey: font(4, bold: false, italic: false)]))
     }
 
-    /// The report as a PDF: Letter or A4 (`CaseReportPaper.current`), 54-point margins; from the second page the report's
+    /// The report as a PDF on the frozen paper (CS5: no default — every issuance passes it), 54-point margins; from the second page the report's
     /// title at the head of the page; "Page N of M" at the foot of every page (love programme L3). nil when nothing could
     /// be drawn.
-    public static func pdf(_ text: String, paper: CaseReportPaper = .current) -> Data? {
+    public static func pdf(_ text: String, paper: CaseReportPaper) -> Data? {
         let body = attributed(text)
         guard body.length > 0 else { return nil }
         var media = CGRect(origin: .zero, size: paper.size)
@@ -266,7 +267,7 @@ public nonisolated enum CaseReportDocumentRenderer {
                 ctx.textPosition = CGPoint(x: 54, y: media.height - 36)
                 CTLineDraw(small(head), ctx)
             }
-            let foot = small("Page \(i + 1) of \(ranges.count)")
+            let foot = small(String(format: CaseContextText.text("report.footer.pageOf", "Page %1$lld of %2$lld"), i + 1, ranges.count))
             let width = CTLineGetTypographicBounds(foot, nil, nil, nil)
             ctx.textPosition = CGPoint(x: media.width - 54 - CGFloat(width), y: 40)
             CTLineDraw(foot, ctx)
@@ -330,7 +331,7 @@ public nonisolated enum CaseReportDocumentRenderer {
     }
 
     /// The report as a Word document (.docx, Office Open XML, no macros).
-    public static func docx(_ text: String, paper: CaseReportPaper = .current) -> Data {
+    public static func docx(_ text: String, paper: CaseReportPaper, language: String? = nil) -> Data {
         var body = ""
         for b in blocks(text) {
             switch b {
@@ -347,11 +348,11 @@ public nonisolated enum CaseReportDocumentRenderer {
         let types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/word/header1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"/><Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/></Types>"
         let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/></Relationships>"
         let docRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdH\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/header\" Target=\"header1.xml\"/><Relationship Id=\"rIdF\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>"
-        let core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>\(xml(title(text)))</dc:title><dc:creator>Investigations Made Easy</dc:creator></cp:coreProperties>"
+        let core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>\(xml(title(text)))</dc:title><dc:creator>Investigations Made Easy</dc:creator>\(language.map { "<dc:language>\(xml($0))</dc:language>" } ?? "")</cp:coreProperties>"
         // Love programme L3: the title at the head of each page, "Page N of M" at its foot (the only fields: PAGE, NUMPAGES).
         let small = "<w:rPr><w:color w:val=\"666666\"/><w:sz w:val=\"17\"/></w:rPr>"
         let header = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:hdr xmlns:w=\"\(w)\"><w:p><w:r>\(small)<w:t xml:space=\"preserve\">\(xml(String(title(text).prefix(90))))</w:t></w:r></w:p></w:hdr>"
-        let footer = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:ftr xmlns:w=\"\(w)\"><w:p><w:pPr><w:jc w:val=\"right\"/></w:pPr><w:r>\(small)<w:t xml:space=\"preserve\">Page </w:t></w:r><w:fldSimple w:instr=\" PAGE \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple><w:r>\(small)<w:t xml:space=\"preserve\"> of </w:t></w:r><w:fldSimple w:instr=\" NUMPAGES \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>"
+        let footer = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:ftr xmlns:w=\"\(w)\"><w:p><w:pPr><w:jc w:val=\"right\"/></w:pPr><w:r>\(small)<w:t xml:space=\"preserve\">\(xml(CaseContextText.text("report.footer.page", "Page"))) </w:t></w:r><w:fldSimple w:instr=\" PAGE \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple><w:r>\(small)<w:t xml:space=\"preserve\"> \(xml(CaseContextText.text("report.footer.of", "of"))) </w:t></w:r><w:fldSimple w:instr=\" NUMPAGES \"><w:r>\(small)<w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>"
         return ZipWriter().archive([
             .init(path: "[Content_Types].xml", data: Data(types.utf8)),
             .init(path: "_rels/.rels", data: Data(rels.utf8)),

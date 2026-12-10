@@ -52,6 +52,9 @@ public nonisolated struct CaseOutputManifest: Codable, Sendable, Equatable {
     public var approval: String?
     /// "approved" or "draft".
     public var state: String
+    /// CS5 §7 — what an authored output was frozen with (recipient, language, template, paper, deviation, context revision,
+    /// pack). nil on outputs recorded before CS5 and on outputs that are not authored documents.
+    public var issuance: CaseIssuanceContext? = nil
 
     public init(caseID: UUID, kind: CaseOutputKind, revisionFence: String, scopeFingerprint: String?, readAt: Date, selection: String, format: String,
                 counts: [String: Int], pinned: [String: String], sourceVersions: [String], omitted: [String: Int], approval: String?, state: String) {
