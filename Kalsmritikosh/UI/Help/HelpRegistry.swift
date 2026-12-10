@@ -653,6 +653,31 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["issue", "report", "export", "language", "paper", "A4", "Letter", "recipient", "template", "translation", "verify", "receipt",
                        "fingerprint", "received report", "ready to prepare", "draft", "needs reconciliation", "reviewed", "work product"]),
+        // CS5b (owner 2026-12-11): each profession's working record on screen, and the procedure panel's documents.
+        HelpTopic(
+            id: "task-profession-work", kind: .task, title: "Your profession's working record in a case: prepare it, decide it, issue it",
+            summary: "Each profession has one working record per case, saved with the case: a lawyer's privilege review, an HR workplace process, a forensic accountant's tracing schedule, an SIU referral file, a journalist's story fact-check, a researcher's archival sources, a genealogist's research question and proof, and a person's own file for a dispute. An investigator works in the case's procedure panel. The record says what still holds it open; a reviewer records the decision; the finished document is issued through the same dialog as every report.",
+            steps: [
+                "Open it from the case's “Your outputs” row (in Found in the documents and in Log & exports), from the job's card on Professional Jobs (“Open the case's work”), or from your studio's header. A draft from the studio opens as the case's record, keeping what it holds.",
+                "Lawyer: the queue on the left, the document's excerpt beside its classification, reason and “Flag for further review”; withhold a recipient or an attachment, check the outgoing redacted copy, then “Save and next”. The review scheme comes from the case's country.",
+                "HR: each allegation keeps its own outcome and reasons, and is decided only after it was put to the respondent. Record the report recipient, the hearing decision and the appeal review as separate events with different people; a decision recorded by someone else needs the evidence of their authority.",
+                "Forensic accountant: each exception row (a bare dollar sign, an unstated currency, an unpaired movement) offers “Open source”, “Pair with…”, “Reversal of…” and the currency the source states; the totals by currency are recalculated, and a review of the earlier figures no longer applies.",
+                "Insurance SIU: record where the referral came from, then each search by its kind — local claim records, a supplied external report, or an external search under a named authority. An unexplained prior claim is an indicator for review, not a finding. Closing the SIU investigation leaves the claim's own status as the claims system records it.",
+                "Journalist: choose a reply to see the paragraphs it affects, each claim with its own state. The internal memo names the sources; the public copy is issued only after the editor's approval and is refused if it would name a protected source.",
+                "Researcher: record each archival source with its shelf mark and folio, the transcription beside your interpretation, uncertain readings and the citation. Genealogist: “Log the search” — a search that found nothing is logged with what it covered; raise an outstanding search from a candidate, an event or a source; an unresolved parentage conflict keeps the report a progress report.",
+                "Your own file: what you asked for, “Record what I sent”, “They acknowledged it” (their reference and promised reply date put it in waiting), their status, and what actually happened for you. Only the ticked papers go into a packet you share.",
+                "Press “Save”, then record the decision under “Decisions” (approve, return for revision, refuse) with its reason, and “Issue…” as Word or PDF."
+            ],
+            notes: ["Saving needs work rights on the case, recording a decision needs review rights and issuing needs export rights.",
+                    "The job's line on Professional Jobs reads this record: Draft, “Needs: …” while a step is open, “Needs reconciliation” while a schedule has exceptions, Blocked when it was returned, and “Reviewed … by …” only after an approval with nothing left open.",
+                    "In the procedure panel, an England-and-Wales enquiry can be opened from a contradiction of the case (both accounts fill the question), an action can “Request a record” (an existing request, or a new one with its expected items), and “Documents of this procedure” issues the pack's documents with Issue…. Withdrawing a record or reopening an enquiry asks for your reason.",
+                    "These screens were drawn and checked off-screen; they have not yet been walked by a person with VoiceOver or reviewed by practitioners. Translations are machine drafts."],
+            controls: ["Open the case's work", "Save and next", "Record event", "Pair with…", "Reversal of…", "Log the search", "Record what I sent", "They acknowledged it",
+                       "Record decision", "Issue…", "Request a record", "Documents of this procedure"],
+            destination: .cases,
+            keywords: ["privilege review", "workplace", "allegation", "hearing", "appeal", "tracing schedule", "exception", "pairing", "reversal", "currency", "SIU", "referral",
+                       "indicator", "fact-check", "reply", "public copy", "archival", "folio", "shelf mark", "transcription", "genealogy", "research log", "no result",
+                       "outstanding search", "dispute", "refund", "acknowledgment", "packet", "enquiry", "contradiction", "request", "withdraw", "reopen"]),
         // CS3 (owner 2026-12-10): the interface language and its limits.
         HelpTopic(
             id: "task-interface-language", kind: .task, title: "The app's language: choose it, and what it does and does not change",

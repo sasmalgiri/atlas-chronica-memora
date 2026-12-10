@@ -508,6 +508,30 @@ In this version the general case-file report's body is still written in English;
 
 Screen: **Cases**.
 
+### Your profession's working record in a case: prepare it, decide it, issue it
+
+Each profession has one working record per case, saved with the case: a lawyer's privilege review, an HR workplace process, a forensic accountant's tracing schedule, an SIU referral file, a journalist's story fact-check, a researcher's archival sources, a genealogist's research question and proof, and a person's own file for a dispute. An investigator works in the case's procedure panel. The record says what still holds it open; a reviewer records the decision; the finished document is issued through the same dialog as every report.
+
+1. Open it from the case's “Your outputs” row (in Found in the documents and in Log & exports), from the job's card on Professional Jobs (“Open the case's work”), or from your studio's header. A draft from the studio opens as the case's record, keeping what it holds.
+2. Lawyer: the queue on the left, the document's excerpt beside its classification, reason and “Flag for further review”; withhold a recipient or an attachment, check the outgoing redacted copy, then “Save and next”. The review scheme comes from the case's country.
+3. HR: each allegation keeps its own outcome and reasons, and is decided only after it was put to the respondent. Record the report recipient, the hearing decision and the appeal review as separate events with different people; a decision recorded by someone else needs the evidence of their authority.
+4. Forensic accountant: each exception row (a bare dollar sign, an unstated currency, an unpaired movement) offers “Open source”, “Pair with…”, “Reversal of…” and the currency the source states; the totals by currency are recalculated, and a review of the earlier figures no longer applies.
+5. Insurance SIU: record where the referral came from, then each search by its kind — local claim records, a supplied external report, or an external search under a named authority. An unexplained prior claim is an indicator for review, not a finding. Closing the SIU investigation leaves the claim's own status as the claims system records it.
+6. Journalist: choose a reply to see the paragraphs it affects, each claim with its own state. The internal memo names the sources; the public copy is issued only after the editor's approval and is refused if it would name a protected source.
+7. Researcher: record each archival source with its shelf mark and folio, the transcription beside your interpretation, uncertain readings and the citation. Genealogist: “Log the search” — a search that found nothing is logged with what it covered; raise an outstanding search from a candidate, an event or a source; an unresolved parentage conflict keeps the report a progress report.
+8. Your own file: what you asked for, “Record what I sent”, “They acknowledged it” (their reference and promised reply date put it in waiting), their status, and what actually happened for you. Only the ticked papers go into a packet you share.
+9. Press “Save”, then record the decision under “Decisions” (approve, return for revision, refuse) with its reason, and “Issue…” as Word or PDF.
+
+Saving needs work rights on the case, recording a decision needs review rights and issuing needs export rights.
+
+The job's line on Professional Jobs reads this record: Draft, “Needs: …” while a step is open, “Needs reconciliation” while a schedule has exceptions, Blocked when it was returned, and “Reviewed … by …” only after an approval with nothing left open.
+
+In the procedure panel, an England-and-Wales enquiry can be opened from a contradiction of the case (both accounts fill the question), an action can “Request a record” (an existing request, or a new one with its expected items), and “Documents of this procedure” issues the pack's documents with Issue…. Withdrawing a record or reopening an enquiry asks for your reason.
+
+These screens were drawn and checked off-screen; they have not yet been walked by a person with VoiceOver or reviewed by practitioners. Translations are machine drafts.
+
+Screen: **Cases**.
+
 ### The app's language: choose it, and what it does and does not change
 
 The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.
