@@ -176,6 +176,9 @@ final class CaseMapWorkspaceModel {
         feed = nil
         feedLoading = false
         history = nil
+        diff = nil
+        versions = []
+        versionIndex = nil
         retry = nil
         coverage = nil
         subset = nil
@@ -256,13 +259,116 @@ final class CaseMapWorkspaceModel {
         history = view
         undoStack = []
         notice = nil
+        if let i = versions.firstIndex(where: { $0.id == view.summary.id }) { versionIndex = i }
         syncStory()
+    }
+
+    // MARK: - Map history: changes over time (owner 2026-12-10)
+
+    /// Every version of the case, in the order written (read when "Changes over time" opens).
+    var versions: [CaseMapVersion] = []
+    /// The version open on the map (an index into `versions`).
+    private(set) var versionIndex: Int?
+    /// What changed between two states, drawn on the map (nil: not shown).
+    private(set) var diff: CaseMapVersionDiff?
+    /// What the diff compares the open state with: its parent version, or the case now.
+    enum DiffBase: String, CaseIterable { case parent, now }
+    var diffBase: DiffBase = .parent
+    /// Called after the map wrote something (a move, an arrangement, a link, a reset): the screen schedules a version and a seal.
+    var onWrite: (() -> Void)?
+
+    /// Show the changes on the map. They are drawn on the Overview, where cards keep the places they were given (the Story
+    /// lays cards out by itself, so a move there would mean nothing).
+    func showDiff(_ d: CaseMapVersionDiff?) {
+        diff = d
+        if d != nil, isStoryView {
+            go(to: .builtIn(.overview))
+            notice = "Changes are shown on the Overview, where cards keep the places you gave them."
+        }
+    }
+
+    /// The diff for the version at `index`: against its parent version (the one written before it), or against the case now.
+    func diffFor(_ index: Int) -> CaseMapVersionDiff? {
+        guard versions.indices.contains(index), let b = versions[index].payload else { return nil }
+        func name(_ i: Int) -> String { "version \(i + 1) (\(versions[i].summary.recordedAt.formatted(date: .abbreviated, time: .shortened)))" }
+        let label = name(index)
+        switch diffBase {
+        case .parent:
+            guard index > 0, let before = versions[..<index].lastIndex(where: { $0.payload != nil }), let a = versions[before].payload else { return nil }
+            return CaseMapVersionDiff.compute(from: a, to: b, fromLabel: name(before), toLabel: label)
+        case .now:
+            guard let p = liveProjection else { return nil }
+            return CaseMapVersionDiff.compute(from: b, to: CaseCheckpointPayload.make(p, placements: rootPlacements), fromLabel: label, toLabel: "now")
+        }
+    }
+
+    /// Open the version at `index` read-only on the map (and its changes, when they are shown).
+    func openVersion(_ index: Int, history: CaseHistoryService) async {
+        guard versions.indices.contains(index) else { return }
+        let v = versions[index]
+        guard v.payload != nil else { notice = v.problem ?? "This version cannot be shown."; versionIndex = index; return }
+        do {
+            let view = try await history.open(id: v.id, caseID: caseID)
+            let keepDiff = diff != nil
+            openHistory(view)
+            versionIndex = index
+            if keepDiff { showDiff(diffFor(index)) }
+        } catch {
+            KalsmritikoshLog.ui.error("Version not opened: \(error.localizedDescription, privacy: .public)")
+            self.error = "That version could not be opened: \(error.localizedDescription)"
+        }
+    }
+
+    /// Step to the version before or after the one open (keys: ⌥⌘← and ⌥⌘→).
+    func stepVersion(_ delta: Int, history: CaseHistoryService) async {
+        guard !versions.isEmpty else { return }
+        let next = min(max(0, (versionIndex ?? versions.count) + delta), versions.count - 1)
+        guard next != versionIndex else { return }
+        await openVersion(next, history: history)
+    }
+
+    /// "Put the cards back as they were": the open version's places, written as a new layout batch (itself a new version).
+    /// Back on the live case, Undo puts every card back where it was.
+    func restoreVersionPlaces(history: CaseHistoryService, service: CaseMapService?, actor: String) async {
+        guard let h = self.history else { return }
+        do {
+            let r = try await history.restorePositions(caseID: caseID, versionID: h.summary.id, actor: actor)
+            let when = h.summary.recordedAt.formatted(date: .abbreviated, time: .shortened)
+            returnToCurrent()
+            if let service { await refresh(service) }
+            if r.moved == 0 {
+                notice = "The cards are already where they were in the version of \(when). Nothing was moved."
+            } else {
+                undoStack.append(.placements(r.before))
+                notice = "\(r.moved) card\(r.moved == 1 ? "" : "s") put back as they were in the version of \(when). This is a new version; Undo puts them back where they were. No record was changed."
+                onWrite?()
+            }
+        } catch {
+            KalsmritikoshLog.ui.error("Cards not put back: \(error.localizedDescription, privacy: .public)")
+            self.error = "The cards were not put back: \(error.localizedDescription)"
+        }
+    }
+
+    /// "Save this version as a view": a saved view of the Overview showing the items the version had that are still in the case.
+    func saveVersionAsView(history: CaseHistoryService, repository: CaseMapRepository?, actor: String) async {
+        guard let h = self.history else { return }
+        let name = "As on " + h.summary.recordedAt.formatted(date: .abbreviated, time: .shortened)
+        do {
+            _ = try await history.saveVersionAsView(caseID: caseID, versionID: h.summary.id, name: name, actor: actor)
+            if let repository { savedViews = try await repository.views(caseID: caseID) }
+            notice = "Saved the view “\(name)”: the Overview with only the items this version had that are still in the case. Positions are not part of a view."
+        } catch {
+            KalsmritikoshLog.ui.error("Version not saved as a view: \(error.localizedDescription, privacy: .public)")
+            self.error = "The view was not saved: \(error.localizedDescription)"
+        }
     }
 
     /// Back to the live case, as it was left.
     func returnToCurrent() {
         history = nil
         notice = nil
+        versionIndex = nil
+        if diffBase == .parent { diff = nil }
         var m = memory
         if let p = current?.projection {
             if let n = m.selectedNode, p.node(n) == nil { m.selectedNode = nil }
@@ -1178,7 +1284,7 @@ final class CaseMapWorkspaceModel {
         undoStack.append(.placements(before))
         for (id, p) in after { placements[id] = p }
         noteStory(after)
-        await store(after, repository: repository)
+        await store(after, repository: repository, kind: .arrange)
         notice = "Arranged \(after.count) item(s). Pinned items stayed. Undo puts them back."
         return after.count
     }
@@ -1220,7 +1326,7 @@ final class CaseMapWorkspaceModel {
         case .placements(let positions):
             for (id, p) in positions { placements[id] = p }
             noteStory(positions)
-            await store(positions, repository: repository)
+            await store(positions, repository: repository, kind: .undo)
         case .linkCreated(let id):
             guard let repository else { return }
             do {
@@ -1262,9 +1368,11 @@ final class CaseMapWorkspaceModel {
             do {
                 // In a frame: that frame's positions only; in the Story: that layout's only (the hand layout is never touched
                 // from the Story); on the case map: every frame's.
-                try await repository.resetLayout(caseID: caseID, frame: frameStack.isEmpty && !isStoryView ? nil : activeFrameKey)
+                // Map history — every place it forgets is written to the layout log first (a reset is a version too).
+                try await repository.resetLayout(caseID: caseID, frame: frameStack.isEmpty && !isStoryView ? nil : activeFrameKey, actor: InvestigatorProfile.name)
                 if isStoryView { storyStored[storyKind.frameKey] = nil; rebuildStory() }
                 if retry == .resetLayout { retry = nil; self.error = nil }
+                onWrite?()
             } catch {
                 KalsmritikoshLog.ui.error("Case map reset failed: \(error.localizedDescription, privacy: .public)")
                 self.error = "The positions were not reset: \(error.localizedDescription). The zoom and filters were reset; choose “Try again” for the positions."
@@ -1275,11 +1383,13 @@ final class CaseMapWorkspaceModel {
         notice = "The view was reset. No case record was changed."
     }
 
-    private func store(_ changes: [CaseMapNodeID: CaseMapPlacement], repository: CaseMapRepository?) async {
+    /// Map history — `kind` names the gesture in the layout log (nil: a move, or a pin or unpin).
+    private func store(_ changes: [CaseMapNodeID: CaseMapPlacement], repository: CaseMapRepository?, kind: CaseMapLayoutChange? = nil) async {
         guard let repository, !closedOut, !isHistorical else { return }
         do {
-            try await repository.savePlacements(caseID: caseID, frame: activeFrameKey, changes)
+            try await repository.savePlacements(caseID: caseID, frame: activeFrameKey, changes, kind: kind, actor: InvestigatorProfile.name)
             if case .placements? = retry { retry = nil; self.error = nil }
+            onWrite?()
         } catch {
             KalsmritikoshLog.ui.error("Case map positions not saved: \(error.localizedDescription, privacy: .public)")
             self.error = "The new position was not saved: \(error.localizedDescription). It is kept on screen — choose “Try again”."

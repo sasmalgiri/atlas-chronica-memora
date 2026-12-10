@@ -43,6 +43,10 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
     /// S6 (CHANGE-01, v182) — amendments to statements, identity decisions, roles, assignments, access/team changes and
     /// contributions queued for a closed case.
     case statementAmended, identityChanged, roleChanged, assignmentChanged, accessChanged, lateContribution
+    /// Map history (owner 2026-12-10) — the map's own work, listed so the feed covers it: cards moved, a saved view, a version
+    /// recorded (listed, never counted as a change to the case: `isMapWork`); an automatic line dismissed or shown
+    /// again, an Auto-fill run or its undo, and an automation setting changed (counted).
+    case mapLayoutChanged, mapViewChanged, mapVersionRecorded, mapLineDismissed, autofillRan, automationChanged
 
     public var label: String {
         switch self {
@@ -75,6 +79,12 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .assignmentChanged: return "Work assigned, reassigned or ended"
         case .accessChanged: return "Access or team changed"
         case .lateContribution: return "Arrived while the case was closed (queued, not added)"
+        case .mapLayoutChanged: return "Cards moved on the map (no record changed)"
+        case .mapViewChanged: return "Saved view saved, changed or removed (no record changed)"
+        case .mapVersionRecorded: return "Version of the map recorded"
+        case .mapLineDismissed: return "Automatic line dismissed or shown again"
+        case .autofillRan: return "Auto-fill ran or was undone"
+        case .automationChanged: return "Automation setting changed"
         }
     }
 
@@ -108,8 +118,18 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .assignmentChanged: return "person.crop.circle.badge.checkmark"
         case .accessChanged: return "lock.shield"
         case .lateContribution: return "tray.and.arrow.down.fill"
+        case .mapLayoutChanged: return "arrow.up.and.down.and.arrow.left.and.right"
+        case .mapViewChanged: return "rectangle.stack"
+        case .mapVersionRecorded: return "clock.arrow.circlepath"
+        case .mapLineDismissed: return "line.diagonal"
+        case .autofillRan: return "wand.and.stars"
+        case .automationChanged: return "gearshape.2"
         }
     }
+
+    /// Map history — the map's own work (positions, saved views, versions): listed in the feed, never counted as a change to
+    /// the case's records (CHANGE-01: layout is not a case change).
+    public var isMapWork: Bool { [.mapLayoutChanged, .mapViewChanged, .mapVersionRecorded].contains(self) }
 
     /// A change to evidence other work may rest on: its dependents are listed.
     public var affectsEvidence: Bool { [.documentExcluded, .documentUnreadable, .documentRevised, .documentNewlyReadable, .linkWithdrawn].contains(self) }
@@ -173,8 +193,11 @@ public nonisolated enum CaseChangePart: String, Sendable, CaseIterable, Hashable
     case caseLog, scope, documents, links, reviews, requests, hypotheses, outputs, detections, tasks
     /// S6 — identity decisions, roles, statement corrections and profile restrictions; assignments, team and late contributions.
     case people, assignments
+    /// Map history — the map's layout, saved views, versions and dismissed lines; Auto-fill runs and automation settings.
+    case mapWork
     public var label: String {
         switch self {
+        case .mapWork: return "the map's layout, views and versions, Auto-fill and automation"
         case .caseLog: return "the case log"
         case .scope: return "the case's scope log"
         case .documents: return "the case's document versions"
@@ -238,7 +261,8 @@ public nonisolated struct CaseChangeFeedLoad: Sendable {
     public let omitted: Int
     public let failedParts: [CaseChangePart]
 
-    public var newChanges: [CaseChange] { changes.filter(\.isNew) }
+    /// Map history — the map's own work (cards moved, saved views, versions) is listed but is not a new change to the case.
+    public var newChanges: [CaseChange] { changes.filter { $0.isNew && !$0.kind.isMapWork } }
     /// Canonical items with a new change (the Changes view shows them).
     public var changedRecords: Set<CaseMapNodeID> { Set(newChanges.compactMap(\.record)) }
 
@@ -774,6 +798,85 @@ public actor CaseChangeFeedService {
                 list.append(CaseChange(id: "lateContribution:\(id.lowercased())", kind: .lateContribution, record: nil, recordedAt: at, actor: r.string(3),
                                        summary: "\(r.string(1) ?? "Material") arrived while the case was closed: \(r.string(2) ?? "") — \(st)",
                                        basis: .recorded("the late-contribution queue"), isNew: true))
+            }
+            return list
+        }
+
+        // Map history (owner 2026-12-10) — the map's own work and the work done on the case for the person: cards moved (one
+        // entry per gesture), saved views, versions recorded, automatic lines dismissed or shown again, Auto-fill runs and their
+        // undo, automation settings. Each recorded with its row.
+        await part(.mapWork) {
+            var list: [CaseChange] = []
+            func has(_ table: String) async throws -> Bool {
+                !(try await database.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;", [.text(table)]).isEmpty)
+            }
+            if try await has("case_map_layout_events") {
+                for r in try await database.query("""
+                    SELECT batch_id, kind, recorded_by, MAX(recorded_at), COUNT(DISTINCT record_kind || ':' || record_id) FROM case_map_layout_events
+                    WHERE case_id = ? AND recorded_at > ? GROUP BY batch_id, kind, recorded_by ORDER BY 4 DESC;
+                    """, [c, sinceValue]) {
+                    guard let batch = r.string(0), let kind = r.string(1).flatMap(CaseMapLayoutChange.init(rawValue:)), let at = r.date(3) else { continue }
+                    let n = Int(r.int(4) ?? 0)
+                    list.append(CaseChange(id: "mapLayoutChanged:\(batch.lowercased()):\(kind.rawValue)", kind: .mapLayoutChanged, record: nil, recordedAt: at,
+                                           actor: r.string(2), summary: "\(n) card\(n == 1 ? "" : "s") \(kind.label). No record of the case changed.",
+                                           basis: .recorded("the map's layout log"), isNew: true))
+                }
+            }
+            for r in try await database.query("""
+                SELECT id, action, detail, actor, at FROM case_actions WHERE case_id = ? AND at > ? AND action IN ('mapViewSaved','mapViewChanged','mapViewRemoved');
+                """, [c, sinceValue]) {
+                guard let id = r.string(0), let at = r.date(4) else { continue }
+                let what = r.string(1) == "mapViewSaved" ? "saved" : r.string(1) == "mapViewChanged" ? "changed" : "removed"
+                list.append(CaseChange(id: "mapViewChanged:\(id.lowercased())", kind: .mapViewChanged, record: nil, recordedAt: at, actor: r.string(3),
+                                       summary: "Saved view " + (r.string(2).map { "“\($0)” " } ?? "") + what + ". No record of the case changed.",
+                                       basis: .recorded("the case log"), isNew: true))
+            }
+            let v231 = try await database.query("SELECT 1 FROM pragma_table_info('case_checkpoints') WHERE name = 'trigger_json';", []).isEmpty == false
+            for r in try await database.query("""
+                SELECT id, kind, name, recorded_by, recorded_at\(v231 ? ", trigger_json" : "") FROM case_checkpoints WHERE case_id = ? AND recorded_at > ?;
+                """, [c, sinceValue]) {
+                guard let id = r.string(0), let at = r.date(4) else { continue }
+                let kind = r.string(1).flatMap(CaseCheckpointKind.init(rawValue:))?.label ?? "Version"
+                let why = v231 ? CaseVersionTrigger.decode(r.string(5))?.summary : nil
+                list.append(CaseChange(id: "mapVersionRecorded:\(id.lowercased())", kind: .mapVersionRecorded, record: nil, recordedAt: at, actor: r.string(3),
+                                       summary: "A version of the map was recorded (\(kind.lowercased())" + (r.string(2).map { ", “\($0)”" } ?? "") + ")" + (why.map { ": \($0)." } ?? "."),
+                                       basis: .recorded("the case's versions"), isNew: true))
+            }
+            if try await has("case_map_link_dismissals") {
+                for r in try await database.query("""
+                    SELECT id, action, described, reason, recorded_by, recorded_at FROM case_map_link_dismissals WHERE case_id = ? AND recorded_at > ?;
+                    """, [c, sinceValue]) {
+                    guard let id = r.string(0), let at = r.date(5) else { continue }
+                    let restored = r.string(1) == "restored"
+                    list.append(CaseChange(id: "mapLineDismissed:\(id.lowercased())", kind: .mapLineDismissed, record: nil, recordedAt: at, actor: r.string(4),
+                                           summary: (restored ? "Automatic line shown again: " : "Automatic line dismissed: ") + (r.string(2) ?? "a line") + " — " + (r.string(3) ?? ""),
+                                           basis: .recorded("the dismissed-lines record"), isNew: true))
+                }
+            }
+            if try await has("case_autofill_runs") {
+                for r in try await database.query("""
+                    SELECT id, trigger, actor, started_at, finished_at, summary, undone_at, undone_by FROM case_autofill_runs
+                    WHERE upper(case_id) = upper(?) AND (coalesce(finished_at, started_at) > ? OR coalesce(undone_at, -1) > ?);
+                    """, [c, sinceValue, sinceValue]) {
+                    guard let id = r.string(0), let started = r.date(3) else { continue }
+                    let at = r.date(4) ?? started
+                    if isNew(at) {
+                        list.append(CaseChange(id: "autofillRan:ran:\(id.lowercased())", kind: .autofillRan, record: nil, recordedAt: at, actor: r.string(2),
+                                               summary: "Auto-fill ran" + (r.string(1).map { " (\($0))" } ?? "") + (r.string(5).map { ": \($0)" } ?? "") + ". What it added is marked “not reviewed” until a person accepts it.",
+                                               basis: .recorded("the Auto-fill run"), isNew: true))
+                    }
+                    if let u = r.date(6), isNew(u) {
+                        list.append(CaseChange(id: "autofillRan:undone:\(id.lowercased())", kind: .autofillRan, record: nil, recordedAt: u, actor: r.string(7),
+                                               summary: "An Auto-fill run was undone: what it added was withdrawn (kept in the case record, marked withdrawn).",
+                                               basis: .recorded("the Auto-fill run"), isNew: true))
+                    }
+                }
+            }
+            for r in try await database.query("SELECT id, version, mode, set_by, set_at FROM case_automation_policies WHERE case_id = ? AND set_at > ?;", [c, sinceValue]) {
+                guard let id = r.string(0), let at = r.date(4) else { continue }
+                list.append(CaseChange(id: "automationChanged:\(id.lowercased())", kind: .automationChanged, record: nil, recordedAt: at, actor: r.string(3),
+                                       summary: "Automation for this case set to “\(r.string(2) ?? "")” (setting \(r.int(1) ?? 0)).",
+                                       basis: .recorded("the case's automation settings"), isNew: true))
             }
             return list
         }

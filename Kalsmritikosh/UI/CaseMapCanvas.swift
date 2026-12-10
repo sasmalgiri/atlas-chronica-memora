@@ -169,6 +169,12 @@ struct CaseMapCanvas: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(10)
                 controls(vp: vp, geo: geo.size, cull: cull, frame: frame)
+                // Map history — the legend of the changes drawn on the map.
+                if let d = map.diff {
+                    CaseMapDiffLegend(diff: d) { map.showDiff(nil) }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: map.suggestionReview == nil ? .bottomTrailing : .topTrailing)
+                        .padding(10)
+                }
                 // Map story P4 — the link editor, beside where the line was dropped (or the selected card, from the keyboard).
                 Color.clear.frame(width: 1, height: 1)
                     .offset(x: map.linkEditor?.anchor?.x ?? geo.size.width / 2, y: map.linkEditor?.anchor?.y ?? geo.size.height / 3)
@@ -397,6 +403,8 @@ struct CaseMapCanvas: View {
                 labels.append((words, c, money, base, dim, isSel || focus?.links.contains(l.id) == true))
             }
         }
+        // Map history — under the cards: withdrawn lines as faded dashed ghosts, and a faint arrow from where a card was.
+        if let d = map.diff { drawDiffUnder(&ctx, d, vp: vp, drawn: drawn, lines: lines) }
         // Cards: the kind's colour, shape and picture; the state symbol; the title.
         let w = cardSize.width * vp.scale, h = cardSize.height * vp.scale
         let lit = map.replay?.lit ?? []
@@ -498,6 +506,8 @@ struct CaseMapCanvas: View {
                            in: CGRect(x: box.minX + 8 * vp.scale, y: box.maxY - 14 * vp.scale, width: w - 16 * vp.scale, height: 12 * vp.scale))
             }
         }
+        // Map history — over the cards: added (green), changed (amber) and moved (a dashed outline), and withdrawn items as ghosts.
+        if let d = map.diff { drawDiffOver(&ctx, d, vp: vp, drawn: drawn, lines: lines) }
         // Words on the lines, over everything, on a pill so they read over lines and cards. Map story P6: each goes where it
         // covers no card and no other words — the middle of its line, further along it, or just above or below it; a line
         // with nowhere free keeps its words for hover or selection (the card and the list say the same words). Money first.
@@ -856,11 +866,16 @@ struct CaseMapCanvas: View {
         switch target {
         case .node(let id):
             guard let n = projection.node(id) else { return nil }
-            return CaseMapHoverCard.node(n, in: projection, places: map.sourcePlaces, caseWord: caseWord,
-                                         kindLabel: CaseMapPersonaLabels.label(n.kind, persona: persona?.applicationID))
+            let card = CaseMapHoverCard.node(n, in: projection, places: map.sourcePlaces, caseWord: caseWord,
+                                             kindLabel: CaseMapPersonaLabels.label(n.kind, persona: persona?.applicationID))
+            // Map history — while changes are shown: what changed about it.
+            guard let d = map.diff, let what = CaseMapVersionDiff.hoverWords(d, nodeKey: id.key) else { return card }
+            return card.adding(CaseMapHoverCard.Line(title: "What changed", text: what))
         case .link(let lid):
             guard let l = projection.link(lid) else { return nil }
-            return CaseMapHoverCard.link(l, in: projection, places: map.sourcePlaces, caseWord: caseWord)
+            let card = CaseMapHoverCard.link(l, in: projection, places: map.sourcePlaces, caseWord: caseWord)
+            guard let d = map.diff, let what = CaseMapVersionDiff.hoverWords(d, linkID: lid) else { return card }
+            return card.adding(CaseMapHoverCard.Line(title: "What changed", text: what))
         }
     }
 
@@ -1385,5 +1400,135 @@ struct CaseMapList: View {
             Button("Hide from this view") { Task { await map.hide(n.id, repository: repository, actor: actor) } }
             Button(map.displayPlacements[n.id]?.pinned == true ? "Unpin" : "Pin") { Task { await map.togglePin(n.id, repository: repository) } }
         }
+    }
+}
+
+// MARK: - Map history: the changes drawn on the map (owner 2026-12-10)
+
+extension CaseMapCanvas {
+    /// The colour of each kind of change: added green, withdrawn red, changed amber, moved the secondary grey (the shape and the
+    /// words in the legend and the hover card carry the same meaning — colour is never the only signal).
+    static func diffColour(_ m: CaseMapVersionDiff.Mark) -> Color {
+        switch m {
+        case .added: return CaseMapPalette.color(.green)
+        case .withdrawn: return CaseMapPalette.color(.red)
+        case .changed: return CaseMapPalette.color(.orange)
+        case .moved: return CaseMapPalette.color(.secondary)
+        }
+    }
+
+    /// Where an item is drawn now, by identity key (nil: not drawn).
+    private func drawnPoint(_ key: String, _ byKey: [String: CaseMapNodeID], _ vp: CaseMapViewport) -> CGPoint? {
+        guard let id = byKey[key], let p = position(id) else { return nil }
+        let s = vp.toScreen(p)
+        return CGPoint(x: s.x, y: s.y)
+    }
+
+    /// Under the cards: withdrawn lines as faded red dashes between where their ends are (or were), a faint arrow from where a
+    /// moved card was to where it is, and a soft band under each line added or changed.
+    fileprivate func drawDiffUnder(_ ctx: inout GraphicsContext, _ d: CaseMapVersionDiff, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink]) {
+        let byKey = Dictionary(drawn.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+        func earlier(_ key: String) -> CGPoint? { d.earlierPlaces[key].map { let s = vp.toScreen($0); return CGPoint(x: s.x, y: s.y) } }
+        let red = Self.diffColour(.withdrawn)
+        for g in d.withdrawnLinks {
+            guard let a = drawnPoint(g.fromKey, byKey, vp) ?? earlier(g.fromKey), let b = drawnPoint(g.toKey, byKey, vp) ?? earlier(g.toKey) else { continue }
+            var path = Path()
+            path.move(to: a)
+            path.addLine(to: b)
+            ctx.stroke(path, with: .color(red.opacity(0.55)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 5]))
+        }
+        let grey = Self.diffColour(.moved)
+        for (key, move) in d.moved {
+            guard let to = drawnPoint(key, byKey, vp) else { continue }
+            let s = vp.toScreen(move.from)
+            let from = CGPoint(x: s.x, y: s.y)
+            let dx = to.x - from.x, dy = to.y - from.y
+            guard (dx * dx + dy * dy).squareRoot() > 12 else { continue }
+            var path = Path()
+            path.move(to: from)
+            path.addLine(to: to)
+            ctx.stroke(path, with: .color(grey.opacity(0.55)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 4]))
+            ctx.fill(Path(ellipseIn: CGRect(x: from.x - 4, y: from.y - 4, width: 8, height: 8)), with: .color(grey.opacity(0.55)))
+            let angle = atan2(dy, dx), len: CGFloat = 9
+            var head = Path()
+            head.move(to: to)
+            head.addLine(to: CGPoint(x: to.x - len * cos(angle - 0.45), y: to.y - len * sin(angle - 0.45)))
+            head.addLine(to: CGPoint(x: to.x - len * cos(angle + 0.45), y: to.y - len * sin(angle + 0.45)))
+            head.closeSubpath()
+            ctx.fill(head, with: .color(grey.opacity(0.6)))
+        }
+        for l in lines {
+            guard let m = d.mark(link: l.link.id) else { continue }
+            let c = l.curve
+            var path = Path()
+            path.move(to: CGPoint(x: c.start.x, y: c.start.y))
+            path.addQuadCurve(to: CGPoint(x: c.end.x, y: c.end.y), control: CGPoint(x: c.control.x, y: c.control.y))
+            ctx.stroke(path, with: .color(Self.diffColour(m).opacity(0.35)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+        }
+    }
+
+    /// Over the cards: an outline (and a word) for each added, changed or moved card, and each withdrawn item as a faded ghost
+    /// card with a red dashed outline where it was.
+    fileprivate func drawDiffOver(_ ctx: inout GraphicsContext, _ d: CaseMapVersionDiff, vp: CaseMapViewport, drawn: [CaseMapNodeID], lines: [DrawnLink]) {
+        let w = cardSize.width * vp.scale, h = cardSize.height * vp.scale
+        for id in drawn {
+            guard let m = d.mark(id.key), let p = position(id) else { continue }
+            let c = vp.toScreen(p)
+            let box = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h).insetBy(dx: -5, dy: -5)
+            let moved = m == .moved
+            ctx.stroke(Path(roundedRect: box, cornerRadius: 12 * vp.scale), with: .color(Self.diffColour(m)),
+                       style: StrokeStyle(lineWidth: moved ? 1.5 : 3, dash: moved ? [4, 3] : []))
+            guard !moved, vp.scale > 0.35 else { continue }
+            let t = ctx.resolve(Text(m == .added ? "Added" : "Changed").font(.caption2.weight(.bold)).foregroundStyle(.white))
+            let sz = t.measure(in: CGSize(width: 120, height: 30))
+            let pill = CGRect(x: box.minX + 6, y: box.minY - sz.height / 2 - 1, width: sz.width + 8, height: sz.height + 2)
+            ctx.fill(Path(roundedRect: pill, cornerRadius: pill.height / 2), with: .color(Self.diffColour(m)))
+            ctx.draw(t, at: CGPoint(x: pill.midX, y: pill.midY))
+        }
+        let red = Self.diffColour(.withdrawn)
+        for g in d.withdrawnNodes {
+            guard let at = g.at else { continue }
+            let c = vp.toScreen(at)
+            let box = CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h)
+            // Faded: the ghost's colours carry their own opacity (the card is not there any more).
+            let shape = Path(roundedRect: box, cornerRadius: 10 * vp.scale)
+            ctx.fill(shape, with: .color(red.opacity(0.05)))
+            ctx.stroke(shape, with: .color(red.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            guard vp.scale > 0.3 else { continue }
+            ctx.draw(Text("Withdrawn").font(.system(size: max(7, 8 * vp.scale), weight: .bold)).foregroundStyle(red.opacity(0.7)),
+                     in: CGRect(x: box.minX + 8 * vp.scale, y: box.minY + 5 * vp.scale, width: w - 16 * vp.scale, height: 12 * vp.scale))
+            ctx.draw(Text(g.title).font(.system(size: max(8, 10 * vp.scale))).foregroundStyle(Color.secondary.opacity(0.7)).strikethrough(),
+                     in: CGRect(x: box.minX + 8 * vp.scale, y: box.minY + 20 * vp.scale, width: w - 16 * vp.scale, height: h - 26 * vp.scale))
+        }
+    }
+}
+
+/// Map history — what the colours and marks on the map mean while changes are shown, how many of each, and "Hide changes".
+struct CaseMapDiffLegend: View {
+    let diff: CaseMapVersionDiff
+    let hide: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Changes from \(diff.fromLabel) to \(diff.toLabel)").font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            ForEach(CaseMapVersionDiff.Mark.allCases, id: \.self) { m in
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(CaseMapCanvas.diffColour(m), style: StrokeStyle(lineWidth: 2, dash: m == .withdrawn || m == .moved ? [3, 2] : []))
+                        .frame(width: 16, height: 10)
+                        .accessibilityHidden(true)
+                    Text("\(m.label): \(diff.count(m))").font(.caption)
+                }
+            }
+            if diff.isEmpty { Text("Nothing changed between them.").font(.caption).foregroundStyle(.secondary) }
+            Button("Hide changes") { hide() }.controlSize(.small)
+                .help("Stops showing the changes on the map. Nothing in the case changes.")
+        }
+        .padding(8)
+        .frame(maxWidth: 260, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Changes shown on the map")
+        .accessibilityIdentifier("case.map.diffLegend")
     }
 }

@@ -78,7 +78,8 @@ struct CaseMapWorkspaceView: View {
         // M9 — Reduce Motion: no animated transition anywhere in the map workspace.
         .transaction { t in if reduceMotion { t.animation = nil; t.disablesAnimations = true } }
         .task(id: model.caseID) { await start() }
-        .onDisappear { map.cancelPending() }
+        // Map history — closing the map (or opening another case) ends the case's burst: its version is recorded now.
+        .onDisappear { map.cancelPending(); let id = model.caseID; Task { await CaseVersionScheduler.shared.flush(id) } }
         // Speed PERF-31 (owner 2026-11-23) — not tested yet. The three triggers share one debounced reload: a change that
         // moves several of them at once reads the case once.
         .onChange(of: model.snapshot?.actions.count) { _, _ in scheduleReload() }
@@ -100,6 +101,7 @@ struct CaseMapWorkspaceView: View {
         // drops whatever is still loading; unlocking reads the case again.
         .onChange(of: lock.locked) { _, locked in
             if locked {
+                Task { await CaseVersionScheduler.shared.flushAll() }
                 showChanges = false; showHistory = false; showReadiness = false
                 openSource = nil; openedPassage = nil
                 map.closeOut()
@@ -179,13 +181,15 @@ struct CaseMapWorkspaceView: View {
             if feedService == nil { feedService = CaseChangeFeedService(database: db) }
             if historyService == nil, let service { historyService = CaseHistoryService(database: db, map: service) }
         }
+        // Map history (owner 2026-12-10) — every write the map makes (a move, an arrangement, a reset, a link) starts the case's
+        // quiet period: one version per burst, and the audit chain sealed soon.
+        let app = appState, caseID = model.caseID, actor = model.actor
+        map.onWrite = { CaseVersionScheduler.shared.noteChange(app, caseID: caseID, actor: actor) }
         await reload()
         // S12 (HELP-01) — a case started from a question "with a team" opens on People and roles.
         if let t = CaseMapWorkspaceMemoryHint.take(caseID: model.caseID) { tools = t }
-        // M7 — the daily record: kept when the case changed since its newest recorded state (local ledger only).
-        if let historyService, map.liveProjection != nil, !lock.locked {
-            await historyService.recordAutomaticIfChanged(caseID: model.caseID, actor: model.actor)
-        }
+        // A version is due when the case changed since its newest one (changes made outside the map, or before this build).
+        if map.liveProjection != nil, !lock.locked { CaseVersionScheduler.shared.noteChange(appState, caseID: model.caseID, actor: model.actor) }
     }
 
     /// Speed PERF-31 (owner 2026-11-23) — not tested yet. One reload 250 ms after the last trigger.
@@ -426,8 +430,9 @@ struct CaseMapWorkspaceView: View {
                     Label("What changed" + (map.feed.map { f in f.newChanges.isEmpty ? "" : " (\(f.newChanges.count))" } ?? ""), systemImage: "clock.arrow.circlepath")
                 }
                 .help("This case's changes since your seen position. Seeing them is not reviewing them.")
-                Button { showHistory = true } label: { Label("History", systemImage: "calendar.badge.clock") }
-                    .help("Recorded states of this case map: open one read-only, or compare two.")
+                Button { showHistory = true } label: { Label("Changes over time", systemImage: "calendar.badge.clock") }
+                    .help("Every version of this case map, with what made each one: step through them on the map, see what changed between two, find where track was lost.")
+                    .accessibilityIdentifier("case.map.changesOverTime")
                 Button { showReadiness = true } label: { Label("Readiness", systemImage: "list.bullet.clipboard") }
                     .help("The state of the work — questions, evidence, review, requests, findings and tasks. No percentage.")
                 Button { map.briefAnchor = nil; map.briefRequested = true } label: { Label("Brief", systemImage: "doc.richtext") }
@@ -750,11 +755,14 @@ struct CaseMapWorkspaceView: View {
                 }
                 .padding(8)
                 .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+                // Map history — step through every version, see what changed, put the cards back, save it as a view.
+                CaseMapVersionBar(map: map, history: historyService, service: service, actor: model.actor)
                 if !h.unavailableVersions.isEmpty {
                     Label("\(h.unavailableVersions.count) source version(s) this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.",
                           systemImage: "questionmark.folder").foregroundStyle(.secondary)
                 }
             }
+            CaseMapLiveDiffBar(map: map)
             switch map.loadState {
             case .partial(let parts)?:
                 Label("Incomplete: \(parts.map(\.label).joined(separator: ", ")) could not be read. Those items are not on the map; this is not an empty result.",

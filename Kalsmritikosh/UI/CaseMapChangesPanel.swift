@@ -197,19 +197,76 @@ struct CaseHistoryPanel: View {
     @State private var comparison: (String, CaseHistoryComparison)?
     @State private var compareFrom: UUID?
     @State private var busy = false
+    /// Map history — "Changes over time" (the versions with what made each) or "Where track was lost".
+    @State private var tab: Tab = .versions
+    @State private var findings: [CaseMapTrackLossFinding] = []
+    enum Tab: String, CaseIterable, Identifiable { case versions = "Every version", lost = "Where track was lost"; var id: String { rawValue } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("History of this case map").font(.headline)
+                Text("Changes over time").font(.headline)
                 Spacer()
                 if busy { ProgressView().controlSize(.small) }
             }
             if let baseline {
                 Label(baseline.label, systemImage: "calendar.badge.exclamationmark").font(.caption).fixedSize(horizontal: false, vertical: true)
             }
-            Text("Only recorded states can be opened. A recorded state is read-only; “Return to current” brings back the case as it is. Evidence recorded after a state is not in it, whatever the date of the event it describes.")
+            Text("Every change to this case is kept as a version, like pages of a diary: one is recorded by itself when a burst of work goes quiet, and you can record one or name a milestone. Open any version on the map, step through them, and see what changed. Versions are read-only: records and decisions are never rewritten — putting cards back or saving a view adds a new version.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Picker("Show", selection: $tab) { ForEach(Tab.allCases) { Text($0.rawValue).tag($0) } }
+                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 420)
+                .accessibilityIdentifier("case.history.tab")
+            if tab == .lost { trackLost } else { versionsList }
+            HStack {
+                Spacer()
+                Button("Close") { close() }.keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(16)
+        .frame(width: 820, height: 680)
+        .task { await reload() }
+    }
+
+    /// "Where track was lost": patterns in the versions worth a second look, each opening the version where it starts.
+    @ViewBuilder private var trackLost: some View {
+        Text("Places in this case's history worth a second look — a question that went quiet while other work went on, a line or an item withdrawn with nothing in its place, a document that changed under the work, a decision reversed, a long stretch with no change recorded, items hidden from a view. They are patterns in the recorded versions, not conclusions about the case.")
+            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        if findings.isEmpty {
+            Text(list.count < 2 ? "Too few versions are recorded yet to see where track may have been lost." : "Nothing in the recorded versions looks like a dropped thread.")
+                .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List(findings) { f in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: f.kind.symbol).foregroundStyle(.orange).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(f.kind.label).font(.caption.weight(.semibold))
+                        Text(f.text).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                    if let v = f.versionID, list.contains(where: { $0.id == v && $0.erasedAt == nil }) {
+                        Button("Open that version") { Task { await openVersion(v, showChanges: true) } }
+                            .controlSize(.small)
+                            .help("Opens the version where this starts on the map, read-only, with what changed from the version before it.")
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAction(named: "Open that version") { if let v = f.versionID { Task { await openVersion(v, showChanges: true) } } }
+            }
+            .listStyle(.inset)
+            .accessibilityIdentifier("case.history.trackLost")
+        }
+    }
+
+    /// Open a version on the map (read-only), optionally with what changed from the version before it.
+    private func openVersion(_ id: UUID, showChanges: Bool) async {
+        guard let history, let i = map.versions.firstIndex(where: { $0.id == id }) else { return }
+        await map.openVersion(i, history: history)
+        if showChanges { map.diffBase = .parent; map.showDiff(map.diffFor(i)) }
+        if map.isHistorical { close() }
+    }
+
+    @ViewBuilder private var versionsList: some View {
             HStack {
                 Button("Record the current state") { Task { await record(.manual, nil) } }
                     .help("Keeps the map as it is now — its items, links, review states and layout — in this case's encrypted records.")
@@ -233,14 +290,6 @@ struct CaseHistoryPanel: View {
                 .listStyle(.inset)
             }
             if let cmp = comparison { comparisonView(cmp.0, cmp.1) }
-            HStack {
-                Spacer()
-                Button("Close") { close() }.keyboardShortcut(.cancelAction)
-            }
-        }
-        .padding(16)
-        .frame(width: 780, height: 640)
-        .task { await reload() }
     }
 
     private var days: [Date] {
@@ -255,13 +304,20 @@ struct CaseHistoryPanel: View {
                     Text("Content erased \(e.formatted(date: .abbreviated, time: .omitted)) (\(cp.erasedReason ?? "erasure")). It cannot be opened.")
                         .font(.caption2).foregroundStyle(.secondary)
                 } else {
-                    Text("\(cp.nodeCount) item(s), \(cp.linkCount) link(s) · recorded by \(cp.recordedBy) · digest \(cp.contentDigest.prefix(10))…")
+                    // Map history — what made this version, and who.
+                    if let t = cp.trigger {
+                        Text(t.summary + (t.actors.isEmpty ? "" : " · by \(t.actors.joined(separator: ", "))")).font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("\(cp.nodeCount) item(s), \(cp.linkCount) link(s) · recorded by \(cp.recordedBy) · fingerprint \(cp.contentDigest.prefix(10))…")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
             Spacer()
             if cp.erasedAt == nil {
                 Button("Open (read-only)") { Task { await open(cp) } }
+                Button("Show changes on the map") { Task { map.diffBase = .parent; await openVersion(cp.id, showChanges: true) } }
+                    .help("Opens this version on the map with what changed since the version before it: added in green, withdrawn as faded ghosts, changed in amber, moved cards with an arrow from where they were.")
                 Button(compareFrom == cp.id ? "Choose another…" : "Compare") {
                     if let from = compareFrom, from != cp.id { Task { await compare(from, cp.id) } } else { compareFrom = cp.id }
                 }
@@ -293,10 +349,22 @@ struct CaseHistoryPanel: View {
         do {
             baseline = try await history.baseline(caseID: caseID)
             list = try await history.checkpoints(caseID: caseID)
+            // Map history — every version with its content, for stepping on the map, the diff and "Where track was lost".
+            map.versions = try await history.versions(caseID: caseID)
+            let hidden = (map.memory.hidden ?? [:]).map { (view: Self.viewName($0.key, map), count: $0.value.count) }.sorted { $0.view < $1.view }
+            findings = CaseMapTrackLoss.find(map.versions, hidden: hidden)
         } catch {
             KalsmritikoshLog.ui.error("Case history not read: \(error.localizedDescription, privacy: .public)")
             status = "The history could not be read: \(error.localizedDescription). This is not an empty history."
         }
+    }
+
+    /// A view's name from its key ("overview", "saved:<id>", or a frame's key).
+    static func viewName(_ key: String, _ map: CaseMapWorkspaceModel) -> String {
+        if let ref = CaseMapWorkspaceModel.ViewRef(key) { return map.title(ref) }
+        let base = key.components(separatedBy: "|").first ?? key
+        if let ref = CaseMapWorkspaceModel.ViewRef(base) { return map.title(ref) }
+        return "a branch you opened"
     }
 
     private func record(_ kind: CaseCheckpointKind, _ name: String?) async {

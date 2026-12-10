@@ -107,7 +107,9 @@ nonisolated extension CaseChangeKind {
              .caseDetailsRevised, .statementAmended: return .amendment
         case .documentExcluded: return .scope
         case .identityChanged: return .identity
-        case .linkAdded, .linkWithdrawn: return .relationship
+        case .linkAdded, .linkWithdrawn, .mapLineDismissed: return .relationship
+        // Map history — listed for coverage; the map's own work never counts as a case change (CaseChangeKind.isMapWork).
+        case .mapLayoutChanged, .mapViewChanged, .mapVersionRecorded, .autofillRan, .automationChanged: return .work
         case .assignmentChanged, .roleChanged: return .assignment
         case .reviewDecided, .reviewReopened, .detected, .noLongerDetected, .requestStatusDecided: return .review
         case .accessChanged: return .access
