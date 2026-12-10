@@ -487,6 +487,27 @@ The published list of covered countries and assignments is docs/localization/COU
 
 Screen: **Cases**.
 
+### Issuing a report: recipient, language, template and paper, and checking an issued file later
+
+Before a report is drawn, the app asks who it is for, which language its own words are written in, which template it follows and which paper it is laid out on. The paper comes from the case — its country, then its country procedure — never from this Mac's region; choosing another paper needs a reason. These choices are written into the file and recorded with it, so changing the app's language, this Mac's region or the case's procedure later never changes a file already issued.
+
+1. In a case, choose “Case file report as PDF…” or “Case file report as Word…”. The “Issue this report” sheet opens with the recipient, the language, the template and the paper. Next to the paper it says where the default comes from.
+2. Choose the recipient and, if you like, their name. Choose the language of the report's own words: headings, labels, page numbers and the issue details. Quotations, names, case numbers and references stay exactly as written in your documents; a translated excerpt is marked as a translation and printed with its original.
+3. If you choose a paper other than the default (Letter for an Indian matter, for example), say why. The reason is printed in the issue details and recorded.
+4. Press “Preview…” to see the report exactly as it will be saved, then “Save…”. The file, its fingerprint (SHA-256) and the issue details are recorded in the case.
+5. To issue the same report in another language later, issue it again with the other language: it is a new recorded file that names the one it translates. The first file is never redrawn or changed, and still checks against its record.
+6. A report you received as evidence (an expert's or an auditor's) is kept as it came: its words, its headings and its file. The app does not redraw it; the reports the app writes are separate.
+
+The country procedures' own documents are issued the same way: an Indian court-linked matter's chronology and dates schedule, and an England-and-Wales investigation's enquiry register and decision log.
+
+Each profession's work product (a privilege review, a workplace outcome, a schedule of movements, an SIU referral report, a fact-check memo and its public copy, an archival transcription, a proof argument or progress report, a dispute packet) is saved in the case under its own record and issued the same way. Issuing the same saved work again in the same language and template returns the file already recorded.
+
+On Professional Jobs each job now says what it must produce: “Ready to prepare …”, “Draft …”, “Needs reconciliation” while exceptions remain, “Reviewed …” only after the review is completed. A search job is finished by an answer within the case's documents or by a documented search with no result.
+
+In this version the general case-file report's body is still written in English; its fixed frame (issue details, page numbers) and the new profession and procedure documents use the chosen language. Translations are machine drafts until a native professional reviews them.
+
+Screen: **Cases**.
+
 ### The app's language: choose it, and what it does and does not change
 
 The app's menus, buttons, messages and help can be shown in English, Deutsch, Español, Français, हिन्दी, Italiano, 日本語, 한국어, Português (Brasil), 简体中文 or 繁體中文 — or in the same language as this Mac. The language is yours, not a case's: it never changes a case's country, its procedure, its evidence or a document already issued, and names, case numbers and quotations from your documents are never translated.
@@ -498,7 +519,7 @@ The app's menus, buttons, messages and help can be shown in English, Deutsch, Es
 
 Translations other than English are drafts until a native professional has reviewed them. In this version the main screens are translated — the window and sidebar, Home, the ⌘K palette, the list of cases, a case's header and context line, the New case sheet, the case map with its toolbar, footer and inspector, onboarding and the permission messages; other screens, the guided workflows, Help and the exported reports are still in English.
 
-Exported reports and case-map exports are written in English for now, whatever the app's language; a report already issued is never rewritten.
+A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten.
 
 The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md).
 

@@ -633,6 +633,26 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["procedure", "country procedure", "pack", "pilot", "general workflow", "India", "court", "CNR", "diary number", "hearing", "order", "reminder",
                        "deadline", "England", "Wales", "line of enquiry", "enquiry", "action", "return", "review", "disposition", "decision log", "cross-border", "jurisdiction"]),
+        // CS5 (owner 2026-12-10): issuing a report — recipient, language, template and paper frozen into the file.
+        HelpTopic(
+            id: "task-issue-report", kind: .task, title: "Issuing a report: recipient, language, template and paper, and checking an issued file later",
+            summary: "Before a report is drawn, the app asks who it is for, which language its own words are written in, which template it follows and which paper it is laid out on. The paper comes from the case — its country, then its country procedure — never from this Mac's region; choosing another paper needs a reason. These choices are written into the file and recorded with it, so changing the app's language, this Mac's region or the case's procedure later never changes a file already issued.",
+            steps: [
+                "In a case, choose “Case file report as PDF…” or “Case file report as Word…”. The “Issue this report” sheet opens with the recipient, the language, the template and the paper. Next to the paper it says where the default comes from.",
+                "Choose the recipient and, if you like, their name. Choose the language of the report's own words: headings, labels, page numbers and the issue details. Quotations, names, case numbers and references stay exactly as written in your documents; a translated excerpt is marked as a translation and printed with its original.",
+                "If you choose a paper other than the default (Letter for an Indian matter, for example), say why. The reason is printed in the issue details and recorded.",
+                "Press “Preview…” to see the report exactly as it will be saved, then “Save…”. The file, its fingerprint (SHA-256) and the issue details are recorded in the case.",
+                "To issue the same report in another language later, issue it again with the other language: it is a new recorded file that names the one it translates. The first file is never redrawn or changed, and still checks against its record.",
+                "A report you received as evidence (an expert's or an auditor's) is kept as it came: its words, its headings and its file. The app does not redraw it; the reports the app writes are separate."
+            ],
+            notes: ["The country procedures' own documents are issued the same way: an Indian court-linked matter's chronology and dates schedule, and an England-and-Wales investigation's enquiry register and decision log.",
+                    "Each profession's work product (a privilege review, a workplace outcome, a schedule of movements, an SIU referral report, a fact-check memo and its public copy, an archival transcription, a proof argument or progress report, a dispute packet) is saved in the case under its own record and issued the same way. Issuing the same saved work again in the same language and template returns the file already recorded.",
+                    "On Professional Jobs each job now says what it must produce: “Ready to prepare …”, “Draft …”, “Needs reconciliation” while exceptions remain, “Reviewed …” only after the review is completed. A search job is finished by an answer within the case's documents or by a documented search with no result.",
+                    "In this version the general case-file report's body is still written in English; its fixed frame (issue details, page numbers) and the new profession and procedure documents use the chosen language. Translations are machine drafts until a native professional reviews them."],
+            controls: ["Case file report as PDF…", "Case file report as Word…", "Preview…", "Save…"],
+            destination: .cases,
+            keywords: ["issue", "report", "export", "language", "paper", "A4", "Letter", "recipient", "template", "translation", "verify", "receipt",
+                       "fingerprint", "received report", "ready to prepare", "draft", "needs reconciliation", "reviewed", "work product"]),
         // CS3 (owner 2026-12-10): the interface language and its limits.
         HelpTopic(
             id: "task-interface-language", kind: .task, title: "The app's language: choose it, and what it does and does not change",
@@ -644,7 +664,7 @@ public nonisolated enum HelpRegistry {
                 "Your default working country (Settings ▸ Your work ▸ “Where you mostly work”) and each case's professional context are separate from the language: a person in India working in French on an England-and-Wales matter sees French controls and the matter's own procedure."
             ],
             notes: ["Translations other than English are drafts until a native professional has reviewed them. In this version the main screens are translated — the window and sidebar, Home, the ⌘K palette, the list of cases, a case's header and context line, the New case sheet, the case map with its toolbar, footer and inspector, onboarding and the permission messages; other screens, the guided workflows, Help and the exported reports are still in English.",
-                    "Exported reports and case-map exports are written in English for now, whatever the app's language; a report already issued is never rewritten.",
+                    "A report's own language is chosen when it is issued (see “Issuing a report”), separately from the app's language; a report already issued is never rewritten.",
                     "The language of the app is separate from what the app can read: searching, reading scanned pages, transcribing recordings and AI each support their own languages (see docs/localization/LANGUAGE_SUPPORT.md)."],
             controls: ["Language", "Relaunch now"],
             destination: .settings,
