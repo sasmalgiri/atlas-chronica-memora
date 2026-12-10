@@ -673,6 +673,27 @@ public actor CaseEraser {
                 }
                 if !ids.isEmpty { counts["case_context_revisions (reason cleared)"] = ids.count }
             }
+            // v235 (CS4) — a procedure record (a party name as given, an enquiry's question, a reason) or a date's words that
+            // name the person are cleared; the record, its kind, pack and time stay (only this marker lets the words change).
+            if tables.contains("case_procedure_records") {
+                let ids = try naming("case_procedure_records", ["fields_json", "reason"], where: "erased_at IS NULL", strong: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("UPDATE case_procedure_records SET fields_json = '{}', reason = CASE WHEN reason IS NULL THEN NULL ELSE '' END, erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));",
+                                [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["case_procedure_records (words cleared)"] = ids.count }
+            }
+            if tables.contains("case_procedure_dates") {
+                let ids = try naming("case_procedure_dates", ["date_text", "source_ref", "basis", "reason", "authority"], where: "erased_at IS NULL", strong: strongTerms)
+                for chunk in chunked(ids) {
+                    try db.exec("""
+                        UPDATE case_procedure_dates SET date_text = NULL, source_ref = CASE WHEN source_ref IS NULL THEN NULL ELSE '(erased)' END,
+                            basis = CASE WHEN basis IS NULL THEN NULL ELSE '(erased)' END, reason = CASE WHEN reason IS NULL THEN NULL ELSE '(erased)' END,
+                            authority = NULL, erased_at = ? WHERE id IN (\(chunk.map { _ in "?" }.joined(separator: ",")));
+                        """, [.date(date)] + chunk.map { .text($0) })
+                }
+                if !ids.isEmpty { counts["case_procedure_dates (words cleared)"] = ids.count }
+            }
             try db.exec("DELETE FROM ledger_person_erase WHERE erasure_id = ?;", [.uuid(erasureID)])
         }
         // v171 / v172 — saved map views whose name or filters (the person's search words) name the person, and saved

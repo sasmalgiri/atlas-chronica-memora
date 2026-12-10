@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 234   // CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 235   // CS4 (owner 2026-12-10): case_procedure_records (a case's procedure-pack records — matter references such as a CNR, hearings, orders, enquiries, their dispositions and reopenings, the decision log, cross-border overlap decisions — append-only, each with the pack id and version it was recorded under) + case_procedure_dates (a SUPPLIED date, a CALCULATED reminder with its basis and a CONFIRMED deadline kept as three kinds; a correction of a calculated reminder is a new row with its reason; only a person confirms). v234: CS2 (owner 2026-12-10): case_context_revisions (each case's professional context — profession, assignment, country, jurisdictions, procedure pack and version, terminology — as append-only numbered revisions; the current context is the newest; written with the case in one transaction; removed only with the case or a full erase; the reason is cleared by a person erasure that names the person, its digest kept) + audit_chain rebuilt with caseContext. v233: CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -975,7 +975,8 @@ public enum SchemaMigrations {
         (231, v231),  // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
         (232, v232),  // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
         (233, v233),  // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
-        (234, v234)   // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
+        (234, v234),  // CS2 (owner 2026-12-10): each case's professional context in the ledger (append-only revisions, sealed as 'caseContext').
+        (235, v235)   // CS4 (owner 2026-12-10): procedure-pack records and the three kinds of date (supplied, calculated, confirmed), append-only.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13455,4 +13456,118 @@ public enum SchemaMigrations {
         ('case_context_revisions', 234, 'removed only by a full erase or the erasure of its case; a person erasure clears a reason naming the person (its digest is kept)');
 
     """ + auditSealTombstoneSourcesV234.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
+
+    // MARK: - v235 — CS4 (owner instructions 2026-12-10, Deep Engineering §4; Language and Country §3): pilot procedure packs
+    //
+    // • `case_procedure_records`: what a procedure pack adds to a case, one append-only row per record — a matter reference
+    //   (a CNR, a court case number, a diary number, a party name as given), a hearing, an order, an enquiry (its question and
+    //   why it matters; the enquiry's work is the task engine's parent action, `subject_id`), an enquiry's disposition or
+    //   reopening, an entry of the decision log, a cross-border overlap decision — or the withdrawal of an earlier record
+    //   (`supersedes_id`, with a reason). Each row names the pack id and version and the context revision it was recorded
+    //   under (NULL pack = the general workflow). Fields are stored by stable field id (`fields_json`); labels are never stored.
+    //   The decision-maker named (`decided_by`) and an external decision's source (`decision_source`) are kept apart from the
+    //   person who recorded it (`actor`). UPDATE refused, except that a person erasure clears fields and a reason naming the
+    //   person; DELETE only in a full erase or the case's erasure.
+    // • `case_procedure_dates`: the three kinds of date kept apart — `supplied` (a date the source gives, with where it is
+    //   said), `calculated` (a reminder the app worked out, with its rule and basis — never a deadline), `confirmed` (a
+    //   deadline a named person confirmed, with the authority). A correction of a calculated reminder is a new `calculated`
+    //   row naming the one it corrects (`corrects_id`) and the reason. Append-only like the records.
+    // Both are written through CaseFileRepository's one savepoint with a case-log line and a before/after copy. Each row is
+    // also sealed in the audit chain under the existing 'caseAction' source (CaseAuditSources.procedureEvents) from fixed
+    // fields and the stored digests of its words (`fields_sha256`, `reason_sha256`, `words_sha256`), which a person erasure
+    // keeps — so the seal still verifies after the words are cleared; a case erasure leaves tombstones (triggers below).
+    // No new chain source, so audit_chain is not rebuilt.
+    private static let v235: String = """
+    CREATE TABLE IF NOT EXISTS case_procedure_records (
+        id               TEXT PRIMARY KEY NOT NULL,
+        case_id          TEXT NOT NULL,
+        pack_id          TEXT,
+        pack_version     TEXT,
+        context_revision INTEGER NOT NULL DEFAULT 0 CHECK (context_revision >= 0),
+        record_kind      TEXT NOT NULL CHECK (record_kind IN ('matterReference','hearing','order','enquiry','enquiryDisposition','enquiryReopened',
+                                                              'decision','overlapDecision','withdrawal')),
+        subject_id       TEXT,
+        supersedes_id    TEXT,
+        fields_json      TEXT NOT NULL DEFAULT '{}',
+        fields_sha256    TEXT NOT NULL CHECK (length(fields_sha256) = 64),
+        reason           TEXT,
+        reason_sha256    TEXT,
+        decided_by       TEXT,
+        decision_source  TEXT,
+        actor            TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        recorded_at      REAL NOT NULL,
+        erased_at        REAL,
+        CHECK (record_kind <> 'withdrawal' OR (supersedes_id IS NOT NULL AND length(trim(coalesce(reason, ''))) > 0)),
+        CHECK ((pack_id IS NULL) = (pack_version IS NULL))
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_procedure_records_case ON case_procedure_records(case_id, record_kind, recorded_at);
+    CREATE INDEX IF NOT EXISTS idx_case_procedure_records_subject ON case_procedure_records(subject_id);
+    CREATE TRIGGER IF NOT EXISTS case_procedure_records_case BEFORE INSERT ON case_procedure_records
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_records: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_records_supersedes BEFORE INSERT ON case_procedure_records
+    WHEN NEW.supersedes_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM case_procedure_records r
+        WHERE upper(r.id) = upper(NEW.supersedes_id) AND upper(r.case_id) = upper(NEW.case_id))
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_records: a withdrawal names a record of the same case'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_records_fixed BEFORE UPDATE OF id, case_id, pack_id, pack_version, context_revision, record_kind,
+        subject_id, supersedes_id, fields_sha256, reason_sha256, decided_by, decision_source, actor, recorded_at ON case_procedure_records
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_records: a recorded procedure record is never edited (record a new one)'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_records_erase BEFORE UPDATE OF fields_json, reason, erased_at ON case_procedure_records
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_records: words are cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_records_kept BEFORE DELETE ON case_procedure_records
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_records is append-only'); END;
+    CREATE TABLE IF NOT EXISTS case_procedure_dates (
+        id               TEXT PRIMARY KEY NOT NULL,
+        case_id          TEXT NOT NULL,
+        pack_id          TEXT,
+        pack_version     TEXT,
+        date_kind        TEXT NOT NULL CHECK (date_kind IN ('supplied','calculated','confirmed')),
+        subject_id       TEXT,
+        purpose          TEXT NOT NULL CHECK (length(trim(purpose)) > 0),
+        date_value       REAL NOT NULL,
+        date_text        TEXT,
+        source_ref       TEXT,
+        rule_id          TEXT,
+        rule_version     TEXT,
+        basis            TEXT,
+        corrects_id      TEXT,
+        reason           TEXT,
+        confirmed_by     TEXT,
+        authority        TEXT,
+        words_sha256     TEXT NOT NULL CHECK (length(words_sha256) = 64),
+        time_zone        TEXT NOT NULL CHECK (length(trim(time_zone)) > 0),
+        actor            TEXT NOT NULL CHECK (length(trim(actor)) > 0),
+        recorded_at      REAL NOT NULL,
+        erased_at        REAL,
+        CHECK (date_kind <> 'supplied' OR length(trim(coalesce(source_ref, ''))) > 0),
+        CHECK (date_kind <> 'calculated' OR (length(trim(coalesce(basis, ''))) > 0 AND (rule_id IS NOT NULL OR corrects_id IS NOT NULL))),
+        CHECK (date_kind <> 'confirmed' OR length(trim(coalesce(confirmed_by, ''))) > 0),
+        CHECK (corrects_id IS NULL OR (date_kind = 'calculated' AND length(trim(coalesce(reason, ''))) > 0)),
+        CHECK ((pack_id IS NULL) = (pack_version IS NULL))
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_procedure_dates_case ON case_procedure_dates(case_id, subject_id, recorded_at);
+    CREATE TRIGGER IF NOT EXISTS case_procedure_dates_case BEFORE INSERT ON case_procedure_dates
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_dates: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_dates_corrects BEFORE INSERT ON case_procedure_dates
+    WHEN NEW.corrects_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM case_procedure_dates d
+        WHERE upper(d.id) = upper(NEW.corrects_id) AND upper(d.case_id) = upper(NEW.case_id) AND d.date_kind = 'calculated')
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_dates: a correction names a calculated reminder of the same case'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_dates_fixed BEFORE UPDATE OF id, case_id, pack_id, pack_version, date_kind, subject_id, purpose,
+        date_value, rule_id, rule_version, corrects_id, confirmed_by, words_sha256, time_zone, actor, recorded_at ON case_procedure_dates
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_dates: a recorded date is never edited (record a correction)'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_dates_erase BEFORE UPDATE OF date_text, source_ref, basis, reason, authority, erased_at ON case_procedure_dates
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_dates: words are cleared only by a person erasure'); END;
+    CREATE TRIGGER IF NOT EXISTS case_procedure_dates_kept BEFORE DELETE ON case_procedure_dates
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_procedure_dates is append-only'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('case_procedure_records', 235, 'removed only by a full erase or the erasure of its case; a person erasure clears fields and a reason naming the person'),
+        ('case_procedure_dates', 235, 'removed only by a full erase or the erasure of its case; a person erasure clears words naming the person');
+
+    """ + auditSealTombstoneTrigger(table: "case_procedure_records", source: "caseAction") + "\n"
+      + auditSealTombstoneTrigger(table: "case_procedure_dates", source: "caseAction")
 }

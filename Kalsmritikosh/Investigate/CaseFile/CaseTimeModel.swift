@@ -486,6 +486,8 @@ public nonisolated enum CaseAuditSources {
         out += try await workflowEvents(database)
         // CS2 (v234): each revision of a case's professional context.
         out += try await contextEvents(database)
+        // CS4 (v235): procedure-pack records and their supplied / calculated / confirmed dates (under 'caseAction').
+        out += try await procedureEvents(database)
         return out
     }
 }
