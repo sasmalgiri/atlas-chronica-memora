@@ -195,7 +195,7 @@ public struct WorkCenterView: View {
                 HStack(spacing: 8) {
                     Text(run.docNumber).font(.caption.monospaced())
                     statusChip(run.status)
-                    if let def = run.defID.flatMap(WCCatalog.definition) {
+                    if let def = WCCatalog.definition(for: run) {
                         Text("\(run.confirmedSeqs.count) of \(def.operations.count) steps done")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -430,7 +430,7 @@ public struct WorkCenterView: View {
 
     /// Everything recorded on a document, label: value, in recipe order.
     private func documentDetail(_ doc: WCDocument) -> some View {
-        let def = doc.defID.flatMap(WCCatalog.definition)
+        let def = WCCatalog.definition(for: doc)
         return VStack(alignment: .leading, spacing: 4) {
             detailLine("Type", WCDocType.displayName(doc.docType))
             detailLine("By", doc.actor)
@@ -442,7 +442,7 @@ public struct WorkCenterView: View {
                         .padding(.top, 2)
                 }
                 ForEach(op.fields.filter { !(vals[$0.key] ?? "").isEmpty }) { field in
-                    detailLine(field.label, vals[field.key] ?? "")
+                    detailLine(field.label, field.displayValue(vals[field.key] ?? ""))
                 }
                 ForEach(WCStepRef.decodeList(vals[WCReservedKey.refs])) { ref in
                     detailLine("Evidence", ref.detail.isEmpty ? ref.title : "\(ref.title) — \(ref.detail)")
@@ -473,11 +473,12 @@ public struct WorkCenterView: View {
 
     @ViewBuilder
     private func runScreen(_ run: WCDocument) -> some View {
-        if let def = run.defID.flatMap(WCCatalog.definition) {
+        if let def = WCCatalog.definition(for: run) {
             HSplitView {
                 stepRail(run, def)
                     .frame(minWidth: 250, idealWidth: 290, maxWidth: 350)
                 VStack(alignment: .leading, spacing: 0) {
+                    revisionBanner(run, def)
                     if showIntro { introCard(def) }
                     stepDetail(run, def)
                 }
@@ -512,7 +513,7 @@ public struct WorkCenterView: View {
 
     /// The step the user should be on now: first not-done, unlocked step.
     private func currentOp(_ run: WCDocument) -> WCOperation? {
-        guard let def = run.defID.flatMap(WCCatalog.definition) else { return nil }
+        guard let def = WCCatalog.definition(for: run) else { return nil }
         return def.operations.first {
             !run.confirmedSeqs.contains($0.seq) && lockedReasons($0, run: run).isEmpty
         }
@@ -947,9 +948,10 @@ public struct WorkCenterView: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
                     .disabled(disabled)
             case .choice:
-                Picker(field.label, selection: draftBinding(field.key, run: run, op: op)) {
+                // CS1: the person reads the local text; the STABLE choice ID is what is stored.
+                Picker(field.label, selection: choiceBinding(field, run: run, op: op)) {
                     Text("—").tag("")
-                    ForEach(field.options, id: \.self) { Text($0).tag($0) }
+                    ForEach(field.choiceList) { choice in Text(choice.label).tag(choice.id) }
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
@@ -957,8 +959,8 @@ public struct WorkCenterView: View {
             case .bool:
                 Picker(field.label, selection: draftBinding(field.key, run: run, op: op)) {
                     Text("—").tag("")
-                    Text("Yes").tag("Yes")
-                    Text("No").tag("No")
+                    Text(WCTextSource.bundle.yes).tag(WCChoice.yes)
+                    Text(WCTextSource.bundle.no).tag(WCChoice.no)
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
@@ -1004,6 +1006,15 @@ public struct WorkCenterView: View {
                 draftDirty = true
                 onFieldEdited(run, op: op)
             }
+        )
+    }
+
+    /// A choice field's selection as its STABLE id: a value recorded before CS1
+    /// (the English option text) shows as its choice; a pick stores the id.
+    private func choiceBinding(_ field: WCField, run: WCDocument, op: WCOperation) -> Binding<String> {
+        Binding(
+            get: { field.storedValue(draft[field.key] ?? "") },
+            set: { draftBinding(field.key, run: run, op: op).wrappedValue = $0 }
         )
     }
 
@@ -1102,7 +1113,7 @@ public struct WorkCenterView: View {
 
     private func attachFiles(_ urls: [URL]) {
         guard PurchaseCenter.shared.allowPaidAction("attach documents", importing: true) else { return }   // N4
-        guard let run = activeRun, let def = run.defID.flatMap(WCCatalog.definition),
+        guard let run = activeRun, let def = WCCatalog.definition(for: run),
               let op = def.operations.first(where: { $0.seq == selectedSeq }) else { return }
         let new = urls.map {
             WCStepRef(id: UUID().uuidString, title: $0.lastPathComponent,
@@ -1179,7 +1190,8 @@ public struct WorkCenterView: View {
         Task {
             do {
                 _ = try await repo.createVariant(defID: defID, name: name,
-                                                 values: values, actor: actorName, at: Date())
+                                                 values: values, actor: actorName, at: Date(),
+                                                 revision: run.defRevision ?? 1)
                 await reloadLists()
             } catch {
                 errorMessage = "Could not save the variant: \(error)"
@@ -1231,7 +1243,8 @@ public struct WorkCenterView: View {
     private func persistDraft(_ run: WCDocument, seq: Int, values: [String: String], flash: Bool) async {
         guard let repo = appState.workCenter else { return }
         do {
-            try await repo.saveFields(runID: run.id, seq: seq, values: values, at: Date())
+            try await repo.saveFields(runID: run.id, seq: seq, values: values, at: Date(),
+                                      expectedRevision: run.defRevision ?? 1)
             draftDirty = false
             if let updated = try? await repo.run(run.id) { activeRun = updated }
             if flash {
@@ -1241,7 +1254,12 @@ public struct WorkCenterView: View {
                     withAnimation { savedFlash = false }
                 }
             }
+        } catch let wcError as WorkCenterError {
+            KalsmritikoshLog.workflow.error("Work Center: save refused: \(String(describing: wcError), privacy: .public)")
+            errorMessage = friendly(wcError)
+            if case .runRevisionChanged = wcError, let fresh = try? await repo.run(run.id) { open(fresh) }
         } catch {
+            KalsmritikoshLog.workflow.error("Work Center: save failed: \(error.localizedDescription, privacy: .public)")
             errorMessage = "Could not save: \(error)"
         }
     }
@@ -1257,13 +1275,13 @@ public struct WorkCenterView: View {
 
     /// First time for this step, explain what happens; after that, open straight away.
     private func requestOpen(_ op: WCOperation, surface: Destination) {
-        guard let run = activeRun, let def = run.defID.flatMap(WCCatalog.definition) else { return }
+        guard let run = activeRun, let def = WCCatalog.definition(for: run) else { return }
         if stepOpenSeen(op, def: def) { performOpen(op) } else { openPromptOp = op }
         _ = surface
     }
 
     private func performOpen(_ op: WCOperation) {
-        guard let run = activeRun, let def = run.defID.flatMap(WCCatalog.definition),
+        guard let run = activeRun, let def = WCCatalog.definition(for: run),
               let surface = op.launchesSurface.flatMap(Destination.init(rawValue:)) else { return }
         let seenKey = "\(def.defID)#\(op.seq)"
         if !stepOpenSeen(op, def: def) {
@@ -1292,7 +1310,7 @@ public struct WorkCenterView: View {
 
     @ViewBuilder
     private var summarySheet: some View {
-        if let run = activeRun, let def = run.defID.flatMap(WCCatalog.definition) {
+        if let run = activeRun, let def = WCCatalog.definition(for: run) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Label("Summary for a non-technical reader", systemImage: "doc.richtext")
@@ -1437,7 +1455,11 @@ public struct WorkCenterView: View {
                     at: Date())
                 // Pre-fill every step from the variant's saved entries.
                 if let variant {
-                    for (seq, values) in variant.fieldValues {
+                    // CS1: a variant saved on another revision is re-keyed by operation id.
+                    let saved = WCCatalog.definition(for: variant).map {
+                        WCStepMapping.remapValues(variant.fieldValues, from: $0, to: def)
+                    } ?? variant.fieldValues
+                    for (seq, values) in saved {
                         try await repo.saveFields(runID: run.id, seq: seq,
                                                   values: values, at: Date())
                     }
@@ -1457,7 +1479,7 @@ public struct WorkCenterView: View {
         clientName = run.title
         justPosted = nil
         errorMessage = nil
-        if let def = run.defID.flatMap(WCCatalog.definition) {
+        if let def = WCCatalog.definition(for: run) {
             selectedSeq = currentOp(run)?.seq ?? def.operations.last?.seq ?? 1
             showIntro = !introSeen(def)
         } else {
@@ -1465,7 +1487,7 @@ public struct WorkCenterView: View {
         }
         draft = run.fieldValues[selectedSeq] ?? [:]
         draftDirty = false
-        if let def = run.defID.flatMap(WCCatalog.definition),
+        if let def = WCCatalog.definition(for: run),
            let op = def.operations.first(where: { $0.seq == selectedSeq }) {
             prefill(op, run: run)
         }
@@ -1490,7 +1512,7 @@ public struct WorkCenterView: View {
         draftDirty = false
         justPosted = nil
         errorMessage = nil
-        if let def = current.defID.flatMap(WCCatalog.definition),
+        if let def = WCCatalog.definition(for: current),
            let op = def.operations.first(where: { $0.seq == seq }) {
             prefill(op, run: current)
         }
@@ -1508,9 +1530,11 @@ public struct WorkCenterView: View {
         let values = draft
         Task {
             do {
-                try await repo.saveFields(runID: run.id, seq: op.seq, values: values, at: Date())
+                try await repo.saveFields(runID: run.id, seq: op.seq, values: values, at: Date(),
+                                          expectedRevision: run.defRevision ?? 1)
                 let (posted, updated) = try await repo.confirmStep(
-                    runID: run.id, seq: op.seq, actor: actorName, at: Date())
+                    runID: run.id, seq: op.seq, actor: actorName, at: Date(),
+                    expectedRevision: run.defRevision ?? 1)
                 justPosted = posted
                 activeRun = updated
                 postedDocs = (try? await repo.documents(inRun: run.id)) ?? []
@@ -1558,6 +1582,92 @@ public struct WorkCenterView: View {
             return "This run no longer exists."
         case .unknownDefinition, .unknownStep, .invalidStatusAdvance:
             return "This workflow can't be advanced: \(error)"
+        case .runRevisionChanged:
+            return "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded."
+        case .stepMappingMismatch:
+            return "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps."
+        case .ambiguousStepMapping(let reasons):
+            return "This run stays on its earlier steps: " + reasons.joined(separator: " ")
+        case .unknownRevision:
+            return "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged."
+        }
+    }
+
+    // MARK: CS1 — runs on an earlier version of a job's steps
+
+    /// Shown above a run that follows an earlier revision of its job: its record
+    /// stays exactly as confirmed; it can follow the new steps only when every
+    /// recorded step has one counterpart, otherwise a separate new run is offered.
+    @ViewBuilder
+    private func revisionBanner(_ run: WCDocument, _ def: WCWorkflowDefinition) -> some View {
+        if let defID = run.defID, let current = WCCatalog.definition(defID), current.revision != def.revision {
+            let plan = WCStepMapping.plan(from: def, to: current, recorded: Set(run.fieldValues.keys),
+                                          confirmed: run.confirmedSeqs, finished: run.status == .confirmed)
+            VStack(alignment: .leading, spacing: 8) {
+                Label("This run follows an earlier version of these steps (version \(def.revision)); the current version is \(current.revision). What was confirmed stays exactly as recorded.",
+                      systemImage: "clock.arrow.circlepath")
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                if case .ambiguous(let reasons) = plan {
+                    Text(reasons.joined(separator: " "))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 10) {
+                    if case .carry = plan {
+                        Button("Follow the new steps") { upgrade(run) }
+                            .help("Move this run to the current steps; each recorded step keeps its entries and confirmation on the same step")
+                            .accessibilityHint("Each recorded step keeps its entries on the same step in the new version")
+                    }
+                    Button("Start a new run on the new steps") { startReplacement(run) }
+                        .help("Start a separate, newly numbered run on the current steps; this run is kept as it is")
+                        .accessibilityHint("This run is kept as it is")
+                }
+                .controlSize(.small)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+            .padding([.horizontal, .top], 12)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    private func upgrade(_ run: WCDocument) {
+        guard let repo = appState.workCenter else { return }
+        autoTask?.cancel()
+        let pending = draftDirty ? draft : nil
+        let seq = selectedSeq
+        Task {
+            if let pending { await persistDraft(run, seq: seq, values: pending, flash: false) }
+            do {
+                let moved = try await repo.upgradeRun(runID: run.id, actor: actorName, at: Date())
+                open(moved)
+            } catch let wcError as WorkCenterError {
+                KalsmritikoshLog.workflow.error("Work Center: run could not follow the new steps: \(String(describing: wcError), privacy: .public)")
+                errorMessage = friendly(wcError)
+            } catch {
+                KalsmritikoshLog.workflow.error("Work Center: run could not follow the new steps: \(error.localizedDescription, privacy: .public)")
+                errorMessage = "Could not move the run: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func startReplacement(_ run: WCDocument) {
+        guard let repo = appState.workCenter else { return }
+        autoTask?.cancel()
+        let pending = draftDirty ? draft : nil
+        let seq = selectedSeq
+        Task {
+            if let pending { await persistDraft(run, seq: seq, values: pending, flash: false) }
+            do {
+                let fresh = try await repo.startReplacementRun(for: run.id, actor: actorName, at: Date())
+                open(fresh)
+                await reloadLists()
+            } catch {
+                KalsmritikoshLog.workflow.error("Work Center: new run could not be started: \(error.localizedDescription, privacy: .public)")
+                errorMessage = "Could not start the new run: \(error.localizedDescription)"
+            }
         }
     }
 }

@@ -607,9 +607,7 @@ public struct PersonaJobsView: View {
                     .sheet(item: $runnerJob) { job in
                         // JOB-RUN — guided Previous/Next walkthrough over the job's
                         // documented workflow; "Run job now" uses the SAME launch path.
-                        if let doc = JobDocumentationCatalog.doc(
-                            personaLabel: model.personas.first { $0.id == model.selectedPersona }?.label ?? "",
-                            jobTitle: job.title) {
+                        if let doc = JobDocumentationCatalog.doc(forJob: job) {
                             JobRunnerView(
                                 job: job, doc: doc,
                                 canRun: !model.busy && model.activeCaseID != nil,
@@ -1237,9 +1235,7 @@ public struct PersonaJobsView: View {
                             Text(job.title).font(.callout.weight(.semibold))
                             Spacer(minLength: 0)
                             // JOB-DOC — SAP-style documentation for this job.
-                            if JobDocumentationCatalog.doc(
-                                personaLabel: model.personas.first { $0.id == model.selectedPersona }?.label ?? "",
-                                jobTitle: job.title) != nil {
+                            if JobDocumentationCatalog.doc(forJob: job) != nil {
                                 Button { docJob = job } label: { Label("More information", systemImage: "info.circle").labelStyle(.iconOnly) }
                                 .buttonStyle(.borderless)
                                 .help("What this job does, needs, produces, and must not conclude")
@@ -1331,7 +1327,7 @@ private struct JobDocumentationDetail: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let doc = JobDocumentationCatalog.doc(personaLabel: personaLabel, jobTitle: job.title)
+        let doc = JobDocumentationCatalog.doc(forJob: job)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {

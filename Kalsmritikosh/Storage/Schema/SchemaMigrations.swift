@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 232   // Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 233   // CS1 (owner 2026-12-10): work_center_documents.def_revision/operation_id/case_id/case_context_revision/continues_run_id (runs pinned to a definition revision, steps known by operation id, optional case binding) + work_center_run_steps (the versioned sequence-to-operation mapping, append-only). v232: Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -973,7 +973,8 @@ public enum SchemaMigrations {
         (229, v229),  // Map story P4 (2026-12-10): hand-drawn links with a source + the wider link types; dismissed automatic lines.
         (230, v230),  // Map story P8 (2026-12-10): parentOf and spouseOf may be drawn by hand (the genealogist's family tree).
         (231, v231),  // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
-        (232, v232)   // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
+        (232, v232),  // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
+        (233, v233)   // CS1 (owner 2026-12-10): Work Center runs pinned to a definition revision, steps known by operation id, optional case binding.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13324,4 +13325,44 @@ public enum SchemaMigrations {
         ('case_task_order', 232, 'removed only by a full erase or a case erasure');
 
     """ + auditSealTombstoneSourcesV232.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
+
+    // MARK: - v233 — CS1 (owner instructions 2026-12-10, Deep Engineering §1): stable workflow identity
+    //
+    // • `work_center_documents` gains the run's binding: `def_revision` (the definition revision a run is pinned to;
+    //   every run recorded before this version is stamped 1 — the baseline definitions it was started on),
+    //   `operation_id` (the stable operation a step document was posted by), `case_id` + `case_context_revision`
+    //   (optional: a case-originated run; NULL = standalone; CS2 fills them) and `continues_run_id` (the run a new
+    //   run was started in place of when its steps could not follow a newer definition).
+    // • `work_center_run_steps`: the versioned sequence-to-operation-ID mapping of every run, per revision it has
+    //   been bound to (created / backfilled for a pre-v233 run / upgraded by operation id). A confirmation is
+    //   applied to the operation it was made on, never to whichever step later holds the same number. Rows are
+    //   fixed (UPDATE refused) and removed only by a full erase or the erasure of the run's case.
+    private static let v233: String = """
+    ALTER TABLE work_center_documents ADD COLUMN def_revision INTEGER;
+    ALTER TABLE work_center_documents ADD COLUMN operation_id TEXT;
+    ALTER TABLE work_center_documents ADD COLUMN case_id TEXT;
+    ALTER TABLE work_center_documents ADD COLUMN case_context_revision INTEGER;
+    ALTER TABLE work_center_documents ADD COLUMN continues_run_id TEXT;
+    UPDATE work_center_documents SET def_revision = 1 WHERE def_id IS NOT NULL AND def_revision IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_wc_documents_case ON work_center_documents(case_id);
+    CREATE TABLE IF NOT EXISTS work_center_run_steps (
+        run_id        TEXT NOT NULL,
+        def_revision  INTEGER NOT NULL CHECK (def_revision >= 1),
+        seq           INTEGER NOT NULL CHECK (seq >= 1),
+        operation_id  TEXT NOT NULL CHECK (length(trim(operation_id)) > 0),
+        origin        TEXT NOT NULL CHECK (origin IN ('created','backfill','upgrade')),
+        case_id       TEXT,
+        recorded_at   REAL NOT NULL,
+        PRIMARY KEY (run_id, def_revision, seq),
+        UNIQUE (run_id, def_revision, operation_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_wc_run_steps_case ON work_center_run_steps(case_id);
+    CREATE TRIGGER IF NOT EXISTS work_center_run_steps_fixed BEFORE UPDATE ON work_center_run_steps
+    BEGIN SELECT RAISE(ABORT, 'work_center_run_steps: a recorded step mapping is never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS work_center_run_steps_kept BEFORE DELETE ON work_center_run_steps
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'work_center_run_steps is append-only'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('work_center_run_steps', 233, 'removed only by a full erase or the erasure of the run''s case');
+    """
 }

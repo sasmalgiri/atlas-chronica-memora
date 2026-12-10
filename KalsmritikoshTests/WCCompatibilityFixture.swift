@@ -17,7 +17,7 @@ import Testing
 
 /// Canonical English shape of one generated job workflow (display strings
 /// included, because the fixture records what an English user saw).
-struct WCFixtureJob: Codable, Equatable {
+nonisolated struct WCFixtureJob: Codable, Equatable {
     struct Field: Codable, Equatable {
         let key: String
         let label: String
@@ -70,7 +70,7 @@ struct WCFixtureJob: Codable, Equatable {
     }
 }
 
-enum WCFixtureIO {
+nonisolated enum WCFixtureIO {
     static func repoRoot() -> URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     }

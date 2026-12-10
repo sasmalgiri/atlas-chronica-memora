@@ -1188,7 +1188,7 @@ public nonisolated enum HelpRegistry {
             var decisions: [String] = []
             var prohibited: [String] = []
             for job in jobs {
-                let doc = JobDocumentationCatalog.doc(personaLabel: p.label, jobTitle: job.title)
+                let doc = JobDocumentationCatalog.doc(forJob: job)
                 var line = "Run “\(job.title)”: \(job.detail)"
                 if let doc, !doc.requiredInputs.isEmpty { line += " Needs: \(doc.requiredInputs.joined(separator: "; "))." }
                 steps.append(line)

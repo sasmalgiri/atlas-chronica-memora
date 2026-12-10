@@ -253,6 +253,11 @@ public nonisolated enum CaseDataInventory {
         // pass of a case erasure deletes it; a person erasure lists the approvals still naming the person.
         e("case_approvals", "Financial objects", "CaseFileRepository (CaseApprovals)", .caseID, "Case tools ▸ Money: “Who approved it” on each payment and the decisions approved; in the case report"),
         e("case_ai_record_decisions", "Historical/review references", "CaseAIRecordRepository", .caseID, "Case tools ▸ Review AI findings: accept / reject / correct with approver and reason"),
+        // v233 (CS1, owner 2026-12-10) — a Work Center run may name the case it was started from (case_id; NULL = a
+        // standalone run). Both carry case_id: the generic pass of a case erasure deletes a case's runs, their posted
+        // step documents and their step mappings (the mapping rows allow it during a case erasure).
+        e("work_center_documents", "Work and participants", "WorkCenterRepository", .caseID, "not shown: Work Center runs and their numbered documents (Work Center)"),
+        e("work_center_run_steps", "Work and participants", "WorkCenterRepository", .caseID, "not shown: which operation each step of a run is"),
         // Work and participants
         e("case_task_links", "Work and participants", "CaseFileRepository", .caseID, "task"),
         e("professional_tasks", "Work and participants", "ProfessionalTaskRepository (one task engine)", .taskEngine, "task"),
