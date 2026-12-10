@@ -44,7 +44,7 @@ acceptance-case ledger (`--ui-test --acceptance-case --ui-walk-simulated-plan=ai
 
 - **The hover card can be taller than the map.** In this window it runs over the footer (`ms04`). It is placed so it does
   not leave the bottom of the map, but nothing limits its height.
-- **Drag-to-link through synthetic events is unreliable.** Over the runs of this walk it passed 2 of 6 times, and in the
+- **Drag-to-link through synthetic events is unreliable.** Over the runs of this walk it passed 2 of 9 times, and in the
   failing runs no drag event reached the map at all. The route now waits for the map to settle. The model path is covered
   by `CaseMapUndoTests`.
 - **Some "found in documents" names are not names:** "Bank transfer" and "Bill". They come from the rules' name reading in
