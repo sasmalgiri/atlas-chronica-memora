@@ -89,7 +89,7 @@ struct NearDuplicatesView: View {
                 }
             }
             .frame(minHeight: 300)
-            HStack { Text("\(groups.count) group\(groups.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary); Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
+            HStack { Text("\(groups.count) groups").font(.caption).foregroundStyle(.secondary); Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(16)
         .frame(minWidth: 640, minHeight: 480)

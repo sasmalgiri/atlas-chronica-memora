@@ -988,7 +988,7 @@ public struct DataLabView: View {
                     }
                 }
             } label: {
-                Text("Promote what-ifs (\(applied.count) change\(applied.count == 1 ? "" : "s"), \(active.reviews.count) reviewed)")
+                Text("Promote what-ifs (\(String(localized: "\(applied.count) changes")), \(String(localized: "\(active.reviews.count) reviewed")))")
                     .font(.caption2)
             }
         }

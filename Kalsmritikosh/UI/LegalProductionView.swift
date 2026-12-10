@@ -190,8 +190,8 @@ struct LegalHoldsSection: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(h.name).font(.callout)
-                            Text("\(h.items) document\(h.items == 1 ? "" : "s") · since \(h.createdAt.formatted(date: .abbreviated, time: .omitted))"
-                                 + (h.releasedAt.map { " · released \($0.formatted(date: .abbreviated, time: .omitted))" } ?? ""))
+                            Text(verbatim: String(localized: "\(h.items) documents") + " · " + String(localized: "since \(h.createdAt.formatted(date: .abbreviated, time: .omitted))")
+                                 + (h.releasedAt.map { " · " + String(localized: "released \($0.formatted(date: .abbreviated, time: .omitted))") } ?? ""))
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()

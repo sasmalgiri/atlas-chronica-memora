@@ -298,7 +298,7 @@ struct CaseSearchPanel: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(hit.name).font(.callout.weight(.semibold))
-                Text("\(hit.occurrences) occurrence\(hit.occurrences == 1 ? "" : "s") · \(hit.passages) passage\(hit.passages == 1 ? "" : "s")")
+                Text(verbatim: String(localized: "\(hit.occurrences) occurrences") + " · " + String(localized: "\(hit.passages) passages"))
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 Spacer()
                 Button("Open source") { open(hit, hit.witnesses.first) }.buttonStyle(.link).font(.caption)
@@ -310,7 +310,7 @@ struct CaseSearchPanel: View {
             // S4 (SEARCH-03 / SEARCH-05 / SEARCH-07) — what kind of match, where the document sits, and repeated copies.
             Text(hit.bases.map(\.label).joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary)
             if !hit.nesting.isEmpty { Text(hit.nesting.joined(separator: " › ")).font(.caption2).foregroundStyle(.secondary) }
-            if !hit.copies.isEmpty { Text("The same text as \(hit.copies.count) other matching document\(hit.copies.count == 1 ? "" : "s") (a repeated copy, counted once in “distinct texts”).").font(.caption2).foregroundStyle(.secondary) }
+            if !hit.copies.isEmpty { Text("The same text as \(hit.copies.count) other matching documents (a repeated copy, counted once in “distinct texts”).").font(.caption2).foregroundStyle(.secondary) }
             if let p = hit.partly { Label(p, systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
             if hit.textNotSearched { Label("Matched on its recorded fields; its text could not be searched.", systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
             ForEach(hit.satisfied, id: \.self) { Label($0, systemImage: "checkmark").font(.caption) }

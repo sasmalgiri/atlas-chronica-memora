@@ -68,12 +68,12 @@ struct SyncSettingsSection: View {
                 }
             }
             if let s = status.lastSummary {
-                Text("Last sync: \(s.changesApplied) change\(s.changesApplied == 1 ? "" : "s") received, \(s.changesSent) sent, \(s.filesReceived) file\(s.filesReceived == 1 ? "" : "s") received, \(s.filesSent) sent.")
+                Text("Last sync — changes: \(s.changesApplied) received, \(s.changesSent) sent · files: \(s.filesReceived) received, \(s.filesSent) sent.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let e = status.lastError { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
             if problems.waiting > 0 {
-                Text("\(problems.waiting) change\(problems.waiting == 1 ? " is" : "s are") waiting for a document this Mac does not have yet; they apply once it arrives.")
+                Text("\(problems.waiting) changes are waiting for a document this Mac does not have yet; they apply once it arrives.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if !problems.quarantined.isEmpty {

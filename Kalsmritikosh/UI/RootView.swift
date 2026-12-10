@@ -1277,7 +1277,7 @@ public struct RootView: View {
                 Image(systemName: "sparkles")
                     .imageScale(.small)
                     .foregroundStyle(Theme.brandAlt)
-                Text("\(appState.newFilesSinceLaunch) new file\(appState.newFilesSinceLaunch == 1 ? "" : "s") added")
+                Text("\(appState.newFilesSinceLaunch) new files added")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)

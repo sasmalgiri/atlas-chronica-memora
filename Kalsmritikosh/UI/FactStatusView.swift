@@ -289,7 +289,7 @@ public struct FactStatusView: View {
                 Button {
                     evidenceFor = item
                 } label: {
-                    Label("\(item.evidenceObjectIDs.count) source\(item.evidenceObjectIDs.count == 1 ? "" : "s")",
+                    Label("\(item.evidenceObjectIDs.count) sources",
                           systemImage: "doc.on.doc")
                         .font(.caption2)
                 }
@@ -456,7 +456,7 @@ private struct EvidenceSheet: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if objects.isEmpty {
                     Text(withheldCount > 0
-                         ? "\(withheldCount) source\(withheldCount == 1 ? "" : "s") withheld as privileged."
+                         ? "\(withheldCount) sources withheld as privileged."
                          : "The evidence for this fact could not be resolved to a stored source.")
                         .font(.callout).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center).padding(40)

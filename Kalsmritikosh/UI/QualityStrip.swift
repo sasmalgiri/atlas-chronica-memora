@@ -377,7 +377,7 @@ public struct QualityStrip: View {
             Label(
                 walkExpanded
                     ? "Hide reasoning path"
-                    : "Why this answer? (\(steps.count) step\(steps.count == 1 ? "" : "s"))",
+                    : "Why this answer? (\(steps.count) steps)",
                 systemImage: walkExpanded ? "chevron.up" : "chevron.down"
             )
             .font(.caption)

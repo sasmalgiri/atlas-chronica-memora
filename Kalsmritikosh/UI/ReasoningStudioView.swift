@@ -926,7 +926,7 @@ struct FishboneDiagram: View {
             VStack(spacing: 1) {
                 Text(cat.name).font(.caption2.weight(.bold))
                 if !cat.causes.isEmpty {
-                    Text("\(cat.causes.count) cause\(cat.causes.count == 1 ? "" : "s")\(likely > 0 ? " · \(likely)★" : "")")
+                    Text(verbatim: String(localized: "\(cat.causes.count) causes") + (likely > 0 ? " · \(likely)★" : ""))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

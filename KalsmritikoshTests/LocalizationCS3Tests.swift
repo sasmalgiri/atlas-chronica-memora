@@ -301,6 +301,50 @@ struct LocalizationConceptTests {
         #expect(!wp.contains("\"aeiou\".contains"), "PersonaLanguage's article is a phrase now")
     }
 
+    /// CS3b — an English plural ending is never glued to a placeholder ("%lld document%@", "Search %@s…"): every count is
+    /// a complete phrase with plural forms in the catalogue, and a literal percent sign is written as %%.
+    @Test("No English plural ending glued to a placeholder, in the catalogue or in a localized literal; no bare % in a key")
+    func noGluedPluralEndings() throws {
+        let keys = try L10nTestSupport.strings("Kalsmritikosh/Localizable.xcstrings").keys
+        let gluedKey = try NSRegularExpression(pattern: #"[A-Za-z]%(\d+\$)?@|%(\d+\$)?@(s|es|ies)(…|\.|,|;|:|\)|\s|$)"#)
+        let token = try NSRegularExpression(pattern: #"%(\d+\$)?[-+ #0]*\d*(\.\d+)?(lld|llu|ld|lu|d|i|u|f|@)|%%"#)
+        var problems: [String] = []
+        for key in keys {
+            let r = NSRange(key.startIndex..., in: key)
+            if gluedKey.firstMatch(in: key, range: r) != nil { problems.append("glued ending: \(key)") }
+            let stripped = token.stringByReplacingMatches(in: key, range: r, withTemplate: "")
+            if stripped.contains("%") { problems.append("bare % (write %% or pass the number): \(key)") }
+        }
+        // The Swift sources: a localized literal never builds a plural from a suffix argument ("job\(n == 1 ? "" : "s")"),
+        // and no label gets an "s" appended (`label + (n > 1 ? "s" : "")`).
+        let opener = try NSRegularExpression(pattern: #"(Text|Label|Button|DisclosureGroup|Stepper|\.help|TextField|Toggle|Section|String\(localized:)\s*\(?\s*""#)
+        let suffix = try NSRegularExpression(pattern: #"[A-Za-z]\\\([^"\n]*?\?\s*"[a-z ]*"\s*:\s*"[a-z ]*"\s*\)"#)
+        let plusS = try NSRegularExpression(pattern: #"\+\s*\([^()\n]*\?\s*"(s|es)"\s*:\s*""\s*\)"#)
+        let root = L10nTestSupport.repoRoot.appendingPathComponent("Kalsmritikosh")
+        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
+        #expect(files.count > 100)
+        for file in files {
+            let src = try String(contentsOf: file, encoding: .utf8)
+            for (i, line) in src.components(separatedBy: "\n").enumerated() {
+                let r = NSRange(line.startIndex..., in: line)
+                if (opener.firstMatch(in: line, range: r) != nil && suffix.firstMatch(in: line, range: r) != nil) || plusS.firstMatch(in: line, range: r) != nil {
+                    problems.append("\(file.lastPathComponent):\(i + 1) builds an English plural in code")
+                }
+            }
+        }
+        #expect(problems.isEmpty, "\(problems.prefix(20).joined(separator: "\n"))")
+        // English keeps its singular through the catalogue's plural forms.
+        #expect(CaseMapCanvas.dismissedLine(1) == "1 automatic line you dismissed" && CaseMapCanvas.dismissedLine(3) == "3 automatic lines you dismissed")
+        #expect(CaseAutoFillPanel.autoFillGroupTitle(.person, count: 1) == "1 person" && CaseAutoFillPanel.autoFillGroupTitle(.chronology, count: 2) == "2 chronology entries")
+        #expect(CasePeopleTab.roleHeading(.witness, count: 2) == "Witnesses" && CasePeopleTab.roleHeading(.subject, count: 1) == "Subject (no wrongdoing implied)")
+        // Each language's compiled plural forms are used (German one/other; Japanese other).
+        let de = try #require(L10n.languageBundle(.de))
+        #expect(String(localized: "\(1) automatic lines you dismissed", bundle: de) == "1 automatische Linie, die Sie verworfen haben")
+        #expect(String(localized: "\(4) automatic lines you dismissed", bundle: de) == "4 automatische Linien, die Sie verworfen haben")
+        let ja = try #require(L10n.languageBundle(.ja))
+        #expect(String(localized: "\(4) documents", bundle: ja) == "書類4件")
+    }
+
     @Test("Each concept has its own phrases (open, resume, plural, column, alias, spoken) in every language; names and titles stay literal")
     func phrasesPerConcept() throws {
         for lang in AppLanguage.allCases {

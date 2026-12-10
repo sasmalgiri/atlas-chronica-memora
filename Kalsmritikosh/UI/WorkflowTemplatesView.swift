@@ -55,7 +55,7 @@ struct WorkflowTemplatesView: View {
                         ForEach(templates) { t in
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(t.latest?.name ?? "Template").strikethrough(t.withdrawn)
-                                Text("\(t.versions.count) version\(t.versions.count == 1 ? "" : "s")" + (t.withdrawn ? " · withdrawn" : "")).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: String(localized: "\(t.versions.count) versions") + (t.withdrawn ? " · " + String(localized: "withdrawn") : "")).font(.caption).foregroundStyle(.secondary)
                             }
                             .tag("user:\(t.templateID.uuidString)")
                             .accessibilityElement(children: .combine)

@@ -185,7 +185,7 @@ struct CaseWorkflowTool: View {
             HStack {
                 TextField("Add a task", text: $newTask)
                 Toggle("Due in", isOn: $newTaskHasDue).toggleStyle(.checkbox)
-                Stepper("\(newTaskDays) day\(newTaskDays == 1 ? "" : "s")", value: $newTaskDays, in: 0...365).fixedSize()
+                Stepper("\(newTaskDays) days", value: $newTaskDays, in: 0...365).fixedSize()
                     .disabled(!newTaskHasDue)
                 Button("Add task") {
                     let title = newTask, days = newTaskHasDue ? newTaskDays : nil

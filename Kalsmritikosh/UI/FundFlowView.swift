@@ -241,7 +241,7 @@ public struct FundFlowView: View {
                         Text(e.toLabel).fontWeight(.medium).lineLimit(1)
                         Spacer()
                         Text(FundsTrace.format(e.total, currency: e.currency)).font(.callout.monospacedDigit().weight(.semibold))
-                        Text("\(e.transferCount) payment\(e.transferCount == 1 ? "" : "s")").font(.caption2).foregroundStyle(.secondary)
+                        Text("\(e.transferCount) payments").font(.caption2).foregroundStyle(.secondary)
                     }
                     if e.occurrenceCount > e.transferCount {
                         Text("Counted once each: \(e.occurrenceCount - e.transferCount) more document record(s) of the same payment(s) — every document is listed below.")
@@ -357,7 +357,7 @@ public struct FundFlowView: View {
     @ViewBuilder
     private var unattributedList: some View {
         if !unattributed.isEmpty {
-            DisclosureGroup("\(unattributed.count) payment document\(unattributed.count == 1 ? "" : "s") without an assigned amount") {
+            DisclosureGroup("\(unattributed.count) payment documents without an assigned amount") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(unattributed) { u in
                         VStack(alignment: .leading, spacing: 2) {
@@ -393,7 +393,7 @@ public struct FundFlowView: View {
                 .buttonStyle(.borderless)
             }
         } label: {
-            Text("\(documentIDs.count) document\(documentIDs.count == 1 ? "" : "s") · \(factIDs.count) fact\(factIDs.count == 1 ? "" : "s")")
+            Text(verbatim: String(localized: "\(documentIDs.count) documents") + " · " + String(localized: "\(factIDs.count) facts"))
                 .font(.caption2).foregroundStyle(.secondary)
         }
     }

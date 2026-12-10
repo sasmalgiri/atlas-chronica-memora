@@ -213,7 +213,7 @@ struct RelationshipGraphView: View {
                     Text(selected?.name ?? "Select a name or a line").font(.headline)
                     if let s = selected {
                         let linked = edges.filter { $0.a == s.id || $0.b == s.id }
-                        Text("\(linked.count) relationship\(linked.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                        Text("\(linked.count) relationships").font(.caption).foregroundStyle(.secondary)
                         ForEach(linked.prefix(12)) { e in
                             let other = name(e.a == s.id ? e.b : e.a)
                             Button("\(e.kind): \(other) (\(e.count))") { selectPair(e.a, e.b) }

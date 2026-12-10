@@ -280,8 +280,8 @@ public struct SettingsView: View {
                     let minor = r.checks.count - passed
                     Text(!ok ? "Self-check found issues" : minor == 0 ? "Self-check passed" : "No blocking problem")
                         .font(.caption.weight(.semibold))
-                    Text(minor == 0 || !ok ? "\(passed) of \(r.checks.count) checks · all formats"
-                                           : "\(minor) minor check\(minor == 1 ? "" : "s") to look at · \(passed) of \(r.checks.count) passed")
+                    Text(verbatim: minor == 0 || !ok ? String(localized: "\(passed) of \(r.checks.count) checks · all formats")
+                                           : String(localized: "\(minor) minor checks to look at") + " · " + String(localized: "\(passed) of \(r.checks.count) passed"))
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                     if releaseReadinessRunning {

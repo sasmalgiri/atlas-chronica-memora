@@ -40,7 +40,7 @@ struct OutboundConsentSheet: View {
             HStack(spacing: 14) {
                 Text("\(preview.bytes) bytes").font(.caption.monospacedDigit())
                 if preview.maskedCount > 0 {
-                    Text("\(preview.maskedCount) personal detail\(preview.maskedCount == 1 ? "" : "s") masked").font(.caption)
+                    Text("\(preview.maskedCount) personal details masked").font(.caption)
                 }
             }
             ScrollView {
@@ -406,7 +406,8 @@ struct AICreditMeterView: View {
                     ProgressView(value: Double(max(0, monthly - r.allowanceLeft)), total: Double(max(1, monthly)))
                         .accessibilityLabel("\(monthly - r.allowanceLeft) of \(monthly) credits used this month")
                 }
-                Text("Credit packs: \(r.topUps.formatted()) credits (never expire)" + (meter.lastCharged.map { " · last request: \($0) credit\($0 == 1 ? "" : "s")" } ?? ""))
+                Text(verbatim: String(localized: "Credit packs: \(r.topUps) credits (never expire)")
+                     + (meter.lastCharged.map { " · " + String(localized: "Last request: \($0) credits") } ?? ""))
                     .font(.caption).foregroundStyle(.secondary)
                 if meter.paused {
                     Text("The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile; everything else keeps working.")

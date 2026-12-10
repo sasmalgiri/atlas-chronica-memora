@@ -125,7 +125,9 @@ public struct WorkCenterView: View {
             Button("Open now") { performOpen(op) }
             Button("Cancel", role: .cancel) { openPromptOp = nil }
         } message: { op in
-            Text("\(op.hint)\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off\(autoComplete ? ", and the step marks itself done once its required fields are filled" : "").")
+            Text(autoComplete
+                 ? "\(op.hint)\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled."
+                 : "\(op.hint)\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.")
         }
     }
 
@@ -312,7 +314,7 @@ public struct WorkCenterView: View {
                 Text("No jobs match \u{201C}\(catalogSearch)\u{201D}.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                Text("\(matches.count) match\(matches.count == 1 ? "" : "es")")
+                Text("\(matches.count) matches")
                     .font(.caption2).foregroundStyle(.tertiary)
                 LazyVStack(spacing: 6) {
                     ForEach(matches.prefix(60)) { def in jobWorkflowRow(def) }

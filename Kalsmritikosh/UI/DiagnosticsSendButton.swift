@@ -61,7 +61,7 @@ struct DiagnosticsPreviewSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 8)
             } else {
-                Text("\(entries.count) file\(entries.count == 1 ? "" : "s") would be attached:")
+                Text("\(entries.count) files would be attached:")
                     .font(.headline)
                 List(entries) { e in
                     HStack {

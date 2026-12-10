@@ -150,14 +150,14 @@ public struct CompletenessView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 if let pages = row.pageCount {
-                    Text("\(pages) page\(pages == 1 ? "" : "s")")
+                    Text("\(pages) pages")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 if let ocr = row.ocrPagesUsed, ocr > 0 {
                     // RC-2 — the honesty marker: scanned pages were recovered
                     // by OCR, so extraction may be incomplete. Said plainly.
-                    Text("\(ocr) scanned page\(ocr == 1 ? "" : "s") — some words may be missed")
+                    Text("\(ocr) scanned pages — some words may be missed")
                         .font(.caption2)
                         .foregroundStyle(.orange)
                         .help("These pages were scanned images; the text was recovered by text recognition (OCR) and may be incomplete or imperfect.")
@@ -169,7 +169,7 @@ public struct CompletenessView: View {
                         .foregroundStyle(.secondary)
                 }
                 if let msgs = row.messageCount {
-                    Text("\(msgs) message\(msgs == 1 ? "" : "s")")
+                    Text("\(msgs) messages")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

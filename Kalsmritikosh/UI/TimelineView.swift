@@ -116,7 +116,7 @@ public struct TimelineView: View {
                                 .accessibilityAction { if let e = byID[p.id] { detailSheetEvent = e } }   // L8
                             }
                             if !order.notPlaced.isEmpty {
-                                Text("\(order.notPlaced.count) undated event\(order.notPlaced.count == 1 ? "" : "s") with no order evidence.")
+                                Text("\(order.notPlaced.count) undated events with no order evidence.")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -198,7 +198,7 @@ public struct TimelineView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 Spacer()
-                Text("\(events.count) event\(events.count == 1 ? "" : "s")")
+                Text("\(events.count) events")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 if !excludedEvents.isEmpty {
@@ -302,7 +302,7 @@ public struct TimelineView: View {
                         .foregroundStyle(.orange)
                 }
                 .buttonStyle(.plain)
-                .help("\(count) version\(count == 1 ? "" : "s") on file — tap to view the change history.")
+                .help("\(count) versions on file — tap to view the change history.")
             }
             Text(event.kind.rawValue)
                 .font(.caption2)

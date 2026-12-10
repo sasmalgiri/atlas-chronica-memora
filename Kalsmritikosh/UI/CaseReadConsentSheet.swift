@@ -40,7 +40,7 @@ struct CaseReadConsentSheet: View {
             // PS2 — the investigator is told the reader is unmeasured on this version.
             Text(AISetupText.accuracy).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 14) {
-                Text("\(request.documents.count) document\(request.documents.count == 1 ? "" : "s")").font(.caption.weight(.semibold))
+                Text("\(request.documents.count) documents").font(.caption.weight(.semibold))
                 Text(ByteCountFormatter.string(fromByteCount: Int64(request.totalBytes), countStyle: .file)).font(.caption.monospacedDigit())
                 Text("about \(request.estimatedTokens.formatted()) tokens").font(.caption.monospacedDigit())
             }

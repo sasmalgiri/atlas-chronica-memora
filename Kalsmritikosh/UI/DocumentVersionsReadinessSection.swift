@@ -34,7 +34,7 @@ struct DocumentVersionsReadinessSection: View {
                 }
             }
             if !events.isEmpty {
-                DisclosureGroup("Readiness history (\(events.count) step\(events.count == 1 ? "" : "s"))", isExpanded: $showHistory) {
+                DisclosureGroup("Readiness history (\(events.count) steps)", isExpanded: $showHistory) {
                     ForEach(events, id: \.sequence) { e in
                         Text("\(e.occurredAt.formatted(date: .abbreviated, time: .shortened)) · \(e.dimension.rawValue): \(e.fromState.map { "\($0.rawValue) → " } ?? "")\(e.toState.rawValue)")
                             .font(.caption2).foregroundStyle(.secondary)

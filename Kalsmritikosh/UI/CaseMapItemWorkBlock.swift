@@ -94,8 +94,13 @@ struct CaseMapItemWorkBlock: View {
             if let times {
                 ForEach(CaseTypedTimeKind.allCases.filter { times.assertions($0).count > 1 }) { k in
                     let all = times.assertions(k)
-                    let chosen: String = times.interpretation(k).map { " — interpreted as \($0.value.label()) (\($0.rationale))" } ?? " — no interpretation chosen"
-                    Text("\(k.label): \(all.count) times asserted\(chosen)")
+                    Group {
+                        if let i = times.interpretation(k) {
+                            Text("\(k.label): asserted \(all.count) times — interpreted as \(i.value.label()) (\(i.rationale))")
+                        } else {
+                            Text("\(k.label): asserted \(all.count) times — no interpretation chosen")
+                        }
+                    }
                         .font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                     ForEach(all) { t in
                         HStack(alignment: .firstTextBaseline) {

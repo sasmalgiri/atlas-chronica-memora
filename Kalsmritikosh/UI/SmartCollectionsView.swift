@@ -266,7 +266,7 @@ struct SmartCollectionsView: View {
                 .disabled(ruleName.isEmpty || dryRun?.query != ruleQuery || (ruleAction == .tag && ruleValue.isEmpty))
             }
             if let d = dryRun {
-                Text("Today this matches \(d.count) document\(d.count == 1 ? "" : "s"). Once saved, it acts only on documents added from now on.")
+                Text("Today this matches \(d.count) documents. Once saved, it acts only on documents added from now on.")
                     .font(.caption).foregroundStyle(.secondary)
                 ForEach(d.sample, id: \.self) { Text("• \($0)").font(.caption2) }
             }

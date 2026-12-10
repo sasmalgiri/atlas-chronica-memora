@@ -157,7 +157,8 @@ struct WatchlistView: View {
         if let report {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("\(report.scopeLabel) · \(report.documentsSearched) document\(report.documentsSearched == 1 ? "" : "s") searched · \(report.results.filter { !$0.documents.isEmpty }.count) of \(report.results.count) term\(report.results.count == 1 ? "" : "s") found")
+                    Text(verbatim: "\(report.scopeLabel) · " + String(localized: "\(report.documentsSearched) documents searched") + " · "
+                         + String(localized: "Terms found: \(report.results.filter { !$0.documents.isEmpty }.count) of \(report.results.count)"))
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button("Export CSV…") { export(report) }
@@ -174,7 +175,7 @@ struct WatchlistView: View {
                                         .help("Open the source at this passage")
                                 }
                                 if r.withheldDocuments > 0 {
-                                    Text("\(r.withheldDocuments) more document\(r.withheldDocuments == 1 ? " is" : "s are") marked sensitive or privileged and not shown.")
+                                    Text("\(r.withheldDocuments) more documents are marked sensitive or privileged and not shown.")
                                         .font(.caption2).foregroundStyle(.secondary)
                                 }
                                 if r.passageLimitReached {
@@ -187,7 +188,7 @@ struct WatchlistView: View {
                                 Text(r.term.raw).font(.callout.weight(.semibold))
                                 Text(r.term.kind.label).font(.caption2).foregroundStyle(.secondary)
                                 Spacer()
-                                Text("\(r.documents.count) document\(r.documents.count == 1 ? "" : "s") · \(r.mentions) mention\(r.mentions == 1 ? "" : "s")")
+                                Text(verbatim: String(localized: "\(r.documents.count) documents") + " · " + String(localized: "\(r.mentions) mentions"))
                                     .font(.caption.monospacedDigit()).foregroundStyle(r.documents.isEmpty ? .tertiary : .secondary)
                             }
                         }
@@ -304,7 +305,7 @@ private struct ScreeningImportSheet: View {
                 }
                 .accessibilityIdentifier("watchlist.import.column")
             }
-            Text("\(values.count) term\(values.count == 1 ? "" : "s")\(values.isEmpty ? "" : ", starting:")")
+            Text(values.isEmpty ? "\(values.count) terms" : "\(values.count) terms, starting:")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(Array(values.prefix(5).enumerated()), id: \.offset) { Text($0.element).font(.callout.monospaced()).lineLimit(1) }
             HStack {

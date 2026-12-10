@@ -525,7 +525,7 @@ public struct WorkspacesView: View {
                         Image(systemName: "line.3.horizontal.decrease.circle").foregroundStyle(.tint)
                         Text(view.title).font(.callout)
                         if !view.filters.isEmpty {
-                            Text("\(view.filters.count) filter\(view.filters.count == 1 ? "" : "s")")
+                            Text("\(view.filters.count) filters")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()

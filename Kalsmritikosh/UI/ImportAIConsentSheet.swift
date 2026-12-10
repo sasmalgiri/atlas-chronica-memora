@@ -21,7 +21,7 @@ struct ImportAIConsentSheet: View {
             Text(AISetupText.destination(OnlineSettings.kind)).font(.caption.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 14) {
-                Text("\(request.files.formatted())\(request.countCapped ? "+" : "") file\(request.files == 1 ? "" : "s")").font(.caption.weight(.semibold))
+                Text(request.countCapped ? "\(request.files)+ files" : "\(request.files) files").font(.caption.weight(.semibold))
                 // Unified path AI-36 (owner 2026-11-22, round 2) — not tested yet. The estimated TEXT, not the files' size.
                 Text("about \(ByteCountFormatter.string(fromByteCount: request.bytes, countStyle: .file)) of text").font(.caption.monospacedDigit())
                 Text("about \(request.estimatedTokens.formatted()) tokens").font(.caption.monospacedDigit())

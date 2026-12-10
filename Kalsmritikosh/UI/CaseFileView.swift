@@ -435,7 +435,7 @@ final class CaseFileModel {
         Task {
             defer { busy = false }
             switch await app.undoAutoFill(caseID: caseID, runID: run.id, actor: actor) {
-            case .success(let n): outputNotice = "Auto-fill undone: \(n) record\(n == 1 ? "" : "s") withdrawn (each kept in the case history with the reason); accepted items stay."; error = nil
+            case .success(let n): outputNotice = String(localized: "Auto-fill undone: \(n) records withdrawn (each kept in the case history with the reason); accepted items stay."); error = nil
             case .failure(let why): error = why.reason
             }
             await load(app)
@@ -449,7 +449,7 @@ final class CaseFileModel {
         Task {
             do {
                 try await CaseAutoFillRepository(database: db).accept(caseID: caseID, itemIDs: items.map(\.id), by: actor)
-                outputNotice = "Accepted \(items.count) auto-filled item\(items.count == 1 ? "" : "s")."
+                outputNotice = String(localized: "Accepted \(items.count) auto-filled items.")
             } catch {
                 KalsmritikoshLog.ui.error("Auto-fill accept failed: \(String(describing: error), privacy: .public)")
                 self.error = error.localizedDescription
@@ -1033,7 +1033,7 @@ struct CaseOverviewTab: View {
                         subtitle: "Whether the AI may read this case's documents. You are asked once per case (and again when its documents or the AI destination change); stopping it here sends nothing more from this case until you allow it again.") {
                 HStack {
                     if let p = aiPermission {
-                        Text("Allowed \(p.grantedAt.formatted(date: .abbreviated, time: .shortened)) for \(p.documentCount) document\(p.documentCount == 1 ? "" : "s")"
+                        Text(verbatim: String(localized: "Allowed \(p.grantedAt.formatted(date: .abbreviated, time: .shortened)) for \(String(localized: "\(p.documentCount) documents"))")
                              + (p.destination.flatMap { OnlineProviderKind(rawValue: $0)?.displayName }.map { " · \($0)" } ?? ""))
                             .font(.caption)
                     } else {
@@ -1581,7 +1581,7 @@ struct CaseTasksTab: View {
             if !done {
                 Menu("Due") {
                     ForEach([1, 3, 7, 14, 30], id: \.self) { days in
-                        Button("In \(days) day\(days == 1 ? "" : "s")") {
+                        Button("In \(days) days") {
                             let id = item.task.id, when = Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date()
                             let title = s.caseHeader.title
                             model.run(appState) { svc in
@@ -1618,6 +1618,18 @@ struct CasePeopleTab: View {
     @State private var contactNote = ""
     @State private var editing: CaseInterview?
 
+    /// CS3b — a complete heading per role, singular or plural (never a role's English label + "s").
+    static func roleHeading(_ role: CasePersonRole, count: Int) -> String {
+        let many = count > 1
+        switch role {
+        case .subject: return many ? String(localized: "Subjects (no wrongdoing implied)") : String(localized: "Subject (no wrongdoing implied)")
+        case .witness: return many ? String(localized: "Witnesses") : String(localized: "Witness")
+        case .complainant: return many ? String(localized: "Complainants") : String(localized: "Complainant")
+        case .custodian: return many ? String(localized: "Custodians") : String(localized: "Custodian")
+        case .other: return many ? String(localized: "Other people") : String(localized: "Other person")
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             CaseSection(title: "People in the case") {
@@ -1637,7 +1649,7 @@ struct CasePeopleTab: View {
                 ForEach(CasePersonRole.allCases) { r in
                     let ppl = s.people.filter { $0.role == r }
                     if !ppl.isEmpty {
-                        Text(r.label + (ppl.count > 1 ? "s" : "")).font(.caption.bold()).foregroundStyle(.secondary)
+                        Text(Self.roleHeading(r, count: ppl.count)).font(.caption.bold()).foregroundStyle(.secondary)
                         ForEach(ppl) { p in
                             HStack {
                                 Text(p.name)
@@ -1800,7 +1812,7 @@ struct CaseDeconflictionSection: View {
             HStack(spacing: 6) {
                 Text(e.value).bold()
                 Text(e.kindLabel).font(.caption).foregroundStyle(.secondary)
-                Text("· \(e.documentsInThisCase) document\(e.documentsInThisCase == 1 ? "" : "s") in this case").font(.caption).foregroundStyle(.secondary)
+                Text("· \(e.documentsInThisCase) documents in this case").font(.caption).foregroundStyle(.secondary)
             }
             ForEach(e.otherCases) { c in
                 if model.openableCases.contains(c.caseID), let open = model.openCase {
@@ -1813,7 +1825,7 @@ struct CaseDeconflictionSection: View {
                 }
             }
             if e.documentsInNoCase > 0 {
-                Text("\(e.documentsInNoCase) document\(e.documentsInNoCase == 1 ? "" : "s") in no case").font(.caption).foregroundStyle(.secondary)
+                Text("\(e.documentsInNoCase) documents in no case").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
@@ -2426,7 +2438,7 @@ struct CaseChronologyTab: View {
                     }
                 }
                 if !order.notPlaced.isEmpty {
-                    Text("\(order.notPlaced.count) undated entr\(order.notPlaced.count == 1 ? "y has" : "ies have") nothing that shows where it belongs, so it is not placed.")
+                    Text("\(order.notPlaced.count) undated entries have nothing that shows where they belong, so they are not placed.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -2856,6 +2868,19 @@ struct CaseAutoFillPanel: View {
 
     private var words: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
 
+    /// CS3b — one complete, count-driven phrase per kind (never a kind's English label + "s").
+    static func autoFillGroupTitle(_ kind: CaseAutoFillKind, count n: Int) -> String {
+        switch kind {
+        case .chronology: return String(localized: "\(n) chronology entries")
+        case .person: return String(localized: "\(n) people")
+        case .money: return String(localized: "\(n) money records")
+        case .exhibit: return String(localized: "\(n) exhibits")
+        case .task: return String(localized: "\(n) tasks")
+        case .issueLink: return String(localized: "\(n) evidence links to an issue")
+        case .statement: return String(localized: "\(n) bank statements")
+        }
+    }
+
     var body: some View {
         let pending = model.autoFillItems.filter { !$0.isAccepted }
         VStack(alignment: .leading, spacing: 8) {
@@ -2883,7 +2908,7 @@ struct CaseAutoFillPanel: View {
                 ForEach(CaseAutoFillKind.allCases, id: \.self) { kind in
                     let items = pending.filter { $0.kind == kind }
                     if !items.isEmpty {
-                        DisclosureGroup("\(items.count) \(kind.label)\(items.count == 1 ? "" : "s")") {
+                        DisclosureGroup(Self.autoFillGroupTitle(kind, count: items.count)) {
                             ForEach(items.prefix(100)) { item in
                                 HStack {
                                     Text(item.label).font(.callout).lineLimit(2)

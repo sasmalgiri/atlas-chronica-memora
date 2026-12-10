@@ -266,7 +266,7 @@ public struct PrivilegeLogStudioView: View {
             Toggle("Every entry asserts a specific privilege basis (AC / WP / both)", isOn: p.everyEntryHasBasis)
             let incomplete = p.wrappedValue.entries.filter { !$0.isComplete }.count
             if incomplete > 0 {
-                Label("\(incomplete) entr\(incomplete == 1 ? "y" : "ies") still missing required fields — complete them before serving.",
+                Label("\(incomplete) entries still missing required fields — complete them before serving.",
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
             }

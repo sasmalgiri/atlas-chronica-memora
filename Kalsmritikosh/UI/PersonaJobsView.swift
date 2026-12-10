@@ -1207,7 +1207,7 @@ public struct PersonaJobsView: View {
                         Button {
                             expandedPhases.insert(phase.rawValue)
                         } label: {
-                            Label("Show the \(phaseJobs.count) job\(phaseJobs.count == 1 ? "" : "s") in \(phase.label)", systemImage: "chevron.down.circle")
+                            Label("Show all \(phaseJobs.count) jobs in this phase", systemImage: "chevron.down.circle")
                                 .font(.caption)
                         }
                         .buttonStyle(.borderless)

@@ -200,7 +200,7 @@ public struct AuditView: View {
     private var tamperBanner: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.shield.fill").foregroundStyle(.red)
-            Text("\(mismatchCount) file\(mismatchCount == 1 ? "" : "s") changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.")
+            Text("\(mismatchCount) files changed on disk since they were first read. The original hashes are preserved above — review before relying on the affected sources.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

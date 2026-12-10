@@ -61,7 +61,7 @@ public struct LibraryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Text("\(topics.count) subject\(topics.count == 1 ? "" : "s")")
+            Text("\(topics.count) subjects")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {

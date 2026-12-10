@@ -481,6 +481,17 @@ private struct MergeTargetPicker: View {
         return candidates.filter { $0.value.lowercased().contains(q) }
     }
 
+    /// CS3b — a complete phrase per kind of name (never "Search " + an English noun + "s").
+    static func searchPrompt(_ kind: Entity.Kind) -> LocalizedStringKey {
+        switch kind {
+        case .person: return "Search people…"
+        case .organization, .vendor, .client: return "Search organizations…"
+        case .project, .deliverable: return "Search projects…"
+        case .address, .city, .country, .location: return "Search places…"
+        default: return "Search names…"
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Merge \u{201C}\(loser.value)\u{201D} into…")
@@ -488,7 +499,7 @@ private struct MergeTargetPicker: View {
             Text("Pick the entity these are the same as. \u{201C}\(loser.value)\u{201D} will fold into it — mentions combine and the old spelling still resolves. Reversible; recorded in the Audit trail.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextField("Search \(kind.rawValue)s…", text: $query)
+            TextField(Self.searchPrompt(kind), text: $query)
                 .textFieldStyle(.roundedBorder)
             List(filtered) { row in
                 Button {

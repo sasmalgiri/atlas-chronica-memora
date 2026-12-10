@@ -242,7 +242,7 @@ public struct SearchView: View {
     private var resultsList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                Text("\(hits.count) result\(hits.count == 1 ? "" : "s")")
+                Text("\(hits.count) results")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)

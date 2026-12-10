@@ -767,7 +767,7 @@ struct CaseMoneyTool: View {
                     // MONEY-13 (audit 2026-12-08): each entry opens its source at the quoted words.
                     ForEach(entries) { r in CaseMoneyEntryLine(record: r) { openSource($0) } }
                 } label: {
-                    Text("\(f.figure.label): \(f.text) — \(entries.count) entr\(entries.count == 1 ? "y" : "ies")")
+                    Text(verbatim: "\(f.figure.label): \(f.text) — " + String(localized: "\(entries.count) entries"))
                         .font(.callout.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityIdentifier("case.money.figure")

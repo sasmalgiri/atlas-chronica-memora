@@ -192,14 +192,15 @@ struct CaseMapReplayBar: View {
 nonisolated enum CaseMapStorySpoken {
     static func lane(_ lane: CaseMapStoryLayout.Lane) -> String {
         let n = lane.members.count
-        return "Lane: \(lane.title) — " + (n == 0 ? "empty" : "\(n) item\(n == 1 ? "" : "s")")
+        return n == 0 ? String(localized: "Lane: \(lane.title) — empty")
+                      : String(localized: "Lane: \(lane.title) — \(String(localized: "\(n) items"))")
     }
 
     static func spine(_ spine: CaseMapStoryLayout.Spine) -> String {
-        guard let first = spine.marks.first, let last = spine.marks.last else { return "Timeline: nothing dated yet" }
-        var s = "Timeline: \(spine.marks.count) dated item\(spine.marks.count == 1 ? "" : "s"), from \(first.label) to \(last.label)"
-        if !spine.undated.isEmpty { s += "; \(spine.undated.count) with no date to place" }
-        if !spine.breaks.isEmpty { s += "; long gaps are shortened (" + spine.breaks.map(\.label).joined(separator: ", ") + ")" }
+        guard let first = spine.marks.first, let last = spine.marks.last else { return String(localized: "Timeline: nothing dated yet") }
+        var s = String(localized: "Timeline: \(String(localized: "\(spine.marks.count) dated items")), from \(first.label) to \(last.label)")
+        if !spine.undated.isEmpty { s += "; " + String(localized: "\(spine.undated.count) with no date to place") }
+        if !spine.breaks.isEmpty { s += "; " + String(localized: "long gaps are shortened (\(spine.breaks.map(\.label).joined(separator: ", ")))") }
         return s
     }
 }

@@ -105,7 +105,7 @@ struct AnswerTrustPanel: View {
                 let text = r.answer.refused ? "No document dated on or before that day supports an answer." : (r.answer.answerText ?? r.answer.body)
                 Text(text).font(.caption).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Used only the \(r.sourcesAvailable) document\(r.sourcesAvailable == 1 ? "" : "s") whose file date is on or before that day. A file date is not when anyone learned of it.")
+                Text("Used only the \(r.sourcesAvailable) documents whose file date is on or before that day. A file date is not when anyone learned of it.")
                     .font(.caption2).foregroundStyle(.secondary)
                 if !r.laterDocuments.isEmpty {
                     Text("Later-dated documents that change the answer: \(r.laterDocuments.joined(separator: ", "))")

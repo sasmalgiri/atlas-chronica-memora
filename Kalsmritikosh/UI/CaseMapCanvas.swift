@@ -1187,7 +1187,7 @@ struct CaseMapCanvas: View {
     /// Map story P8 — "More than 400 items in view: 3 bubbles hold 912 cards of one kind each — click a bubble to open it."
     static func clustersLine(_ clusters: [CaseMapClusterCard]) -> String {
         let cards = clusters.reduce(0) { $0 + $1.group.members.count }
-        return "More than \(CaseMapScale.clusterThreshold) items in view: \(clusters.count) bubble\(clusters.count == 1 ? "" : "s") hold \(cards) cards of one kind each — click a bubble to open it."
+        return String(localized: "More than \(CaseMapScale.clusterThreshold) items in view, grouped into bubbles of one kind each (bubbles: \(clusters.count), cards: \(cards)) — click a bubble to open it.")
     }
 
     /// One note about what the map shows; `isLimit` for the display limits (more cards or lines are there than drawn).
@@ -1212,7 +1212,7 @@ struct CaseMapCanvas: View {
     }
 
     /// "2 automatic lines you dismissed" (map story P4).
-    static func dismissedLine(_ n: Int) -> String { "\(n) automatic line\(n == 1 ? "" : "s") you dismissed" }
+    static func dismissedLine(_ n: Int) -> String { String(localized: "\(n) automatic lines you dismissed") }
 
     /// "14 other names in the documents are not people of this case — 12 are drawn faded; select one to add it."
     static func foundNamesLine(total: Int, drawn: Int, caseWord: String) -> String {

@@ -417,7 +417,7 @@ struct JobResultView: View {
             if let detail = row.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
             let current = editable ? model.rows[i] : row
             if current.manual == true {
-                Text("Your entry — added by hand\(current.refs.isEmpty ? ", no source linked" : "")").font(.caption2).foregroundStyle(.orange)
+                Text(current.refs.isEmpty ? "Your entry — added by hand, no source linked" : "Your entry — added by hand").font(.caption2).foregroundStyle(.orange)
             } else if current.changedSourcedValue {
                 Text("Changed from the source (\(current.sourced?["title"].map { "it said: “\($0.prefix(120))”" } ?? "see the cited passage")). Your change prints as your entry; a note saying why is required to complete.")
                     .font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)

@@ -95,7 +95,7 @@ struct LiveActivityPanel: View {
                 bar(progress.filesDone, progress.filesTotal)
                 let remaining = max(0, progress.filesTotal - progress.filesDone)
                 if remaining > 0 {
-                    Text("\(remaining) item\(remaining == 1 ? "" : "s") remaining")
+                    Text("\(remaining) items remaining")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

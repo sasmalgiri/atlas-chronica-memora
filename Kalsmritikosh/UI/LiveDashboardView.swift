@@ -362,7 +362,7 @@ public struct LiveDashboardView: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             if !live.conflictFields.isEmpty {
-                Text("Fields where over 20% of subjects have more than one value (check the reading rule):")
+                Text("Fields where over \(20)% of subjects have more than one value (check the reading rule):")
                     .font(.caption2.weight(.semibold)).foregroundStyle(.orange)
                 ForEach(live.conflictFields) { c in
                     Text("\(c.field): \(c.conflicting) of \(c.subjects) subjects (\(Int(c.rate * 100))%)")
@@ -535,7 +535,7 @@ public struct LiveDashboardView: View {
                             .font(.callout)
                             .lineLimit(1)
                         Spacer()
-                        Text("\(row.fileCount) file\(row.fileCount == 1 ? "" : "s")")
+                        Text("\(row.fileCount) files")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -599,7 +599,7 @@ public struct LiveDashboardView: View {
             if let finishedAt = status.finishedAt {
                 HStack(spacing: 6) {
                     Text("last run \(Self.relativeAgo(finishedAt))")
-                    Text("· \(status.resultCount) result\(status.resultCount == 1 ? "" : "s")")
+                    Text("· \(status.resultCount) results")
                     if let dur = status.durationSeconds {
                         Text(String(format: "· %.1fs", dur))
                     }
@@ -791,7 +791,7 @@ public struct LiveDashboardView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "tray.full.fill")
                         .foregroundStyle(.green)
-                    Text("\(sample.ingestActiveCount) file\(sample.ingestActiveCount == 1 ? "" : "s") in flight")
+                    Text("\(sample.ingestActiveCount) files in flight")
                         .font(.caption.monospacedDigit())
                     if let last = sample.ingestLastFile {
                         Text("· last: \(last)")

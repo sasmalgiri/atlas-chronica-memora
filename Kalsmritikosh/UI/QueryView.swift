@@ -275,7 +275,7 @@ public struct QueryView: View {
     private func resultsSection(_ r: LedgerQueryRepository.QueryResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("\(r.rows.count) result\(r.rows.count == 1 ? "" : "s")\(r.truncated ? " (row limit reached)" : "")")
+                Text(r.truncated ? "\(r.rows.count) results (row limit reached)" : "\(r.rows.count) results")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if !r.rows.isEmpty {

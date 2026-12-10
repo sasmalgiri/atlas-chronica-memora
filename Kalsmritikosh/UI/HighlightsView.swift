@@ -165,7 +165,7 @@ struct HighlightsView: View {
                 Toggle("Include notes in export", isOn: $includeNotes)
                 Button("Export Markdown…") { exporting = true }.disabled(items.isEmpty)
                 Spacer()
-                Text("\(items.count) highlight\(items.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                Text("\(items.count) highlights").font(.caption).foregroundStyle(.secondary)
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }

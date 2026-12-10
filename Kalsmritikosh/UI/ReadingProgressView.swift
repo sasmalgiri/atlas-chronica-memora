@@ -130,7 +130,7 @@ struct ReadingProgressView: View {
     private var backgroundLine: some View {
         let n = appState.activeProcesses.count
         if n > 0 {
-            Label("The app is also working on \(n) other job\(n == 1 ? "" : "s") in the background. You can keep working; Technical details… lists them.",
+            Label("The app is also working on \(n) other jobs in the background. You can keep working; Technical details… lists them.",
                   systemImage: "gearshape.2")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }

@@ -509,7 +509,7 @@ public struct HistoryView: View {
                             .lineLimit(2)
                         Spacer()
                         if let impacts = counterfactualImpacts[cf.id], !impacts.isEmpty {
-                            Text("⤷ \(impacts.count) event\(impacts.count == 1 ? "" : "s") affected")
+                            Text("⤷ \(impacts.count) events affected")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.indigo)
                                 .help(impacts.prefix(3).map { $0.pathSummary }.joined(separator: "\n"))

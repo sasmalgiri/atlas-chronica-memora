@@ -130,7 +130,7 @@ struct PlacesView: View {
                             Text(p.name)
                             Text(p.kind).font(.caption2).foregroundStyle(.secondary)
                             Spacer()
-                            Text("\(p.documents) doc\(p.documents == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                            Text("\(p.documents) documents").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }

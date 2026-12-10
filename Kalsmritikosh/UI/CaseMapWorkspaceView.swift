@@ -285,7 +285,7 @@ struct CaseMapWorkspaceView: View {
         guard let p = map.liveProjection else { return }
         let fresh = Set(p.links.filter(CaseMapDrawStory.isRecordLine).map(\.id)).subtracting(before)
         if !fresh.isEmpty {
-            map.notice = "\(fresh.count) new line\(fresh.count == 1 ? "" : "s") your records prove " + (CaseMapRulesPass.shared.reasons[model.caseID] ?? "") + "."
+            map.notice = String(localized: "\(fresh.count) new lines your records prove") + " " + (CaseMapRulesPass.shared.reasons[model.caseID] ?? "") + "."
             if !reduceMotion {
                 map.beginDrawIn(fresh)
                 Task { @MainActor in

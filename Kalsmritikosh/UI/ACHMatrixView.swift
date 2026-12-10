@@ -590,7 +590,7 @@ public struct ACHMatrixView: View {
                                 .background(.orange.opacity(0.18), in: Capsule())
                         }
                         Spacer()
-                        Text("\(entry.score) pt\(entry.score == 1 ? "" : "s") · \(a.assessedCount(entry.hypothesis))/\(a.evidence.count) rated")
+                        Text(verbatim: String(localized: "\(entry.score) points") + " · " + String(localized: "\(a.assessedCount(entry.hypothesis))/\(a.evidence.count) rated"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }

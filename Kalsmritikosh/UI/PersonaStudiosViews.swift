@@ -65,7 +65,7 @@ public struct ResearcherStudioView: View {
                     StudioStageHeader("Extraction", "One row per included STUDY (two reports of one trial are one study), each with the source its values come from. A review that includes no study needs no rows.")
                     let n = m.wrappedValue.includedStudyCount
                     if m.wrappedValue.studies.count != n {
-                        Label("\(m.wrappedValue.studies.count) row(s) extracted; \(n) stud\(n == 1 ? "y" : "ies") included.", systemImage: "exclamationmark.triangle.fill")
+                        Label(String(localized: "\(m.wrappedValue.studies.count) rows extracted.") + " " + String(localized: "\(n) studies included."), systemImage: "exclamationmark.triangle.fill")
                             .font(.caption).foregroundStyle(.orange)
                     }
                     ForEach(m.studies) { $s in
