@@ -24,6 +24,7 @@ GUARDS=(
   relay-host-match.sh
   ax-label-recursion.sh
   evaluation-protocol-frozen.sh
+  localization-catalogues.sh
 )
 rc=0
 for g in "${GUARDS[@]}"; do

@@ -62,3 +62,6 @@ Kalsmritikosh/Resources/BGESmallEmbedder/
 # Bench packs are measurement inputs, never committed (scripts/casebench/pack_local.py)
 KalsmritikoshTests/Fixtures/CaseBenchLocal/
 release/simulated/
+
+# CS3: translator work files exported by scripts/l10n/l10n.py export (scratch, regenerated on demand)
+l10n/work/

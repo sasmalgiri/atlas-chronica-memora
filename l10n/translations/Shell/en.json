@@ -1,0 +1,38 @@
+{
+ "_meta": {
+  "state": "translated",
+  "source": "English source plural forms (CS3 part A)."
+ },
+ "noun.case.count": {
+  "one": "%lld case",
+  "other": "%lld cases"
+ },
+ "noun.matter.count": {
+  "one": "%lld matter",
+  "other": "%lld matters"
+ },
+ "noun.story.count": {
+  "one": "%lld story",
+  "other": "%lld stories"
+ },
+ "noun.project.count": {
+  "one": "%lld project",
+  "other": "%lld projects"
+ },
+ "noun.claim.count": {
+  "one": "%lld claim",
+  "other": "%lld claims"
+ },
+ "noun.engagement.count": {
+  "one": "%lld engagement",
+  "other": "%lld engagements"
+ },
+ "noun.researchCase.count": {
+  "one": "%lld research case",
+  "other": "%lld research cases"
+ },
+ "noun.ownFile.count": {
+  "one": "%lld file",
+  "other": "%lld files"
+ }
+}
