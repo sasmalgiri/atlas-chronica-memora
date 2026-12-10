@@ -80,6 +80,21 @@ public struct CasesView: View {
             AppDefaults.store.removeObject(forKey: FirstCaseEntry.pendingKey)
             showNew = true
         }
+        // CS2 — a kalsmritikosh://case/<id> link: its context was resolved from the ledger; the case opens here.
+        .onChange(of: appState.deepLinkCaseID) { _, _ in Task { await openLinkedCase() } }
+    }
+
+    private func openLinkedCase() async {
+        guard let id = appState.deepLinkCaseID else { return }
+        if !rows.contains(where: { $0.caseID == id }), let svc = appState.caseFiles {
+            do { rows = try await svc.caseload(includeArchived: false) } catch {
+                KalsmritikoshLog.app.error("Cases: the list could not be read for a link: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        if let row = rows.first(where: { $0.caseID == id }) { open = row } else {
+            appState.deepLinkMessage = "This case is not on your case list (it may be archived)."
+        }
+        appState.deepLinkCaseID = nil
     }
 
     private var visible: [CaseloadRow] {
@@ -216,6 +231,9 @@ public struct CasesView: View {
         guard let svc = appState.caseFiles else { return }
         do {
             rows = try await svc.caseload(includeArchived: false)
+            // CS2 — every listed case's professional context, from the ledger, before a window reads its words.
+            await appState.caseContexts?.refreshBook(rows.map(\.caseID))
+            if let id = appState.deepLinkCaseID, let row = rows.first(where: { $0.caseID == id }) { open = row; appState.deepLinkCaseID = nil }
             if !resumed {
                 resumed = true
                 showClosed = AppDefaults.store.bool(forKey: Self.showClosedKey)
@@ -261,7 +279,9 @@ struct StageChip: View {
 /// chosen workspace. Returns why it could not, or nil.
 struct ProfessionCaseStart {
     let professionName: String
-    let start: @MainActor (_ title: String, _ question: String?, _ workspaceID: UUID?) async -> String?
+    /// CS2 — the profession the case is opened for (its context is confirmed in the sheet).
+    var persona: WorkPersona? = nil
+    let start: @MainActor (_ title: String, _ question: String?, _ workspaceID: UUID?, _ context: CaseContextProposal) async -> String?
 }
 
 /// Ease fixes B — the ONE "New case…" sheet. The question comes first and is optional; the title is taken from it unless
@@ -289,6 +309,13 @@ struct NewCaseSheet: View {
     /// Case workflow (owner 2026-12-10) — the person's own templates (latest versions, not withdrawn).
     @State private var userTemplates: [WorkflowTemplateSummary] = []
     @State private var showTemplates = false
+    /// CS2 (owner 2026-12-10) — the case's professional context, confirmed here: profession, assignment and country, pre-filled
+    /// from the person's preferences and recent work (an unconfirmed default country is only suggested, and said so).
+    @State private var context: CaseContextProposal = {
+        var p = CaseContextProposal.forNewWork(persona: nil)
+        if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion() { p.country = s }
+        return p
+    }()
 
     private var trimmedQuestion: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hasName: Bool { !trimmedQuestion.isEmpty || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -357,6 +384,13 @@ struct NewCaseSheet: View {
                         .pickerStyle(.radioGroup)
                     }
                 }
+                Section("How this case is worked") {
+                    CaseContextFields(proposal: $context, professionFixed: profession != nil)
+                    if WorkingCountry.confirmed() == nil, let s = WorkingCountry.suggestion(), context.country == s {
+                        Text("The country is suggested from this Mac's region setting — check it. Set your usual one in Settings ▸ Your work.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 if profession == nil {
                     // Someone sorting out their own matter has no "intake": who reported it, a channel, anonymity.
                     if let labels = WorkProfile.persona(AppDefaults.store)?.referenceLabels, !labels.isEmpty {
@@ -399,10 +433,16 @@ struct NewCaseSheet: View {
             }
             .padding(20)
         }
-        .frame(width: 560, height: profession == nil ? 640 : 420)
+        .frame(width: 560, height: profession == nil ? 760 : 600)
         .task {
             workspaces = (try? await appState.workspaces?.all(includeArchived: false)) ?? []
             if profession != nil { workspaceID = workspaces.first?.id }
+            // Professional Jobs opens the case for its selected profession.
+            if let p = profession?.persona, context.personaID != p.rawValue {
+                let fresh = CaseContextProposal.forNewWork(persona: p)
+                context.personaID = fresh.personaID
+                context.assignmentID = fresh.assignmentID
+            }
             await loadTemplates()
         }
         .sheet(isPresented: $showTemplates, onDismiss: { Task { await loadTemplates() } }) {
@@ -441,7 +481,7 @@ struct NewCaseSheet: View {
         let asked = trimmedQuestion.isEmpty ? nil : trimmedQuestion
         working = true; defer { working = false }
         if let profession {
-            if let why = await profession.start(name, asked, workspaceID) { error = why } else { done(nil) }
+            if let why = await profession.start(name, asked, workspaceID, context) { error = why } else { done(nil) }
             return
         }
         guard let cases = appState.investigationCases, let svc = appState.caseFiles, let wsRepo = appState.workspaces else {
@@ -457,7 +497,8 @@ struct NewCaseSheet: View {
                 wsID = ws.id
             }
             guard let wsID else { return }
-            let c = try await cases.createCase(workspaceID: wsID, title: name, purpose: asked ?? intake.allegationSummary, actor: actor, at: now)
+            // CS2 — the case and its professional context are written in one transaction.
+            let c = try await cases.createCase(workspaceID: wsID, title: name, purpose: asked ?? intake.allegationSummary, context: context, actor: actor, at: now)
             if bringDocuments, workspaceID != nil {
                 _ = try await appState.investigationWorkspaceIntake?.includeWorkspaceSources(caseID: c.id, actor: actor, at: now)
             }
@@ -486,7 +527,8 @@ struct NewCaseSheet: View {
             }
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage
             // The case works under the person's persona (its tools first, its words, its auto-fill steps).
-            if let persona = WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
+            // (The case's profession is its recorded context; the older per-case preference is kept in step for compatibility.)
+            if let persona = context.persona ?? WorkProfile.persona(AppDefaults.store) { PersonaJobsModel.rememberPersona(persona.applicationID, for: c.id) }
             CaseReminders.scheduleSoon(svc: svc, caseID: c.id, caseTitle: c.title)
             if team { CaseMapWorkspaceMemoryHint.openTools(.people, caseID: c.id) }
             done(c.id)

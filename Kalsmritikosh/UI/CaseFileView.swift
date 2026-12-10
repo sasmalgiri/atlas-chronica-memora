@@ -604,6 +604,9 @@ public struct CaseFileView: View {
                 }
             }
             .padding(.horizontal, 20).padding(.top, 12)
+            // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly, with Change….
+            CaseContextStrip(caseID: model.caseID)
+                .padding(.horizontal, 20).padding(.top, 4)
             // Persona walk 2026-12-07 — the case's actions on their own line: on one line with the title they squeezed it
             // to "Was the supp…" and broke their own labels ("Add document / s…") at an ordinary window width.
             HStack(spacing: 14) {

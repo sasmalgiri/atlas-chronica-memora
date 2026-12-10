@@ -40,6 +40,8 @@ struct CaseTeamFolderTool: View {
     @State private var workAssignee = ""
     @State private var workNote = ""
     @State private var contributing = false
+    /// CS2 — the professional context the team folder records, when it differs from this case's own.
+    @State private var teamContext: CaseTeamContextRecord?
 
     enum PickTarget: Identifiable { case create, join, inputs; var id: Int { hashValue } }
 
@@ -49,6 +51,14 @@ struct CaseTeamFolderTool: View {
         VStack(alignment: .leading, spacing: 10) {
             CaseToolStateView(state: state)
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.teamfolder.notice") }
+            if let t = teamContext {
+                HStack {
+                    Text("The team folder records this professional context: \(t.proposal.summary).").font(.callout).fixedSize(horizontal: false, vertical: true)
+                    Button("Use the team's context") { Task { await adoptTeamContext(t) } }
+                        .help("Records the team folder's profession, assignment, country and procedure as this case's context, with the reason that it came from the team folder. The case keeps every earlier context.")
+                        .accessibilityIdentifier("case.teamfolder.useContext")
+                }
+            }
             Text("Shared folders").font(.headline)
             Text("A folder everyone can reach — a file share, an external disk or a synced folder. Each Mac signs what it writes there. Whoever can open the folder can read it; a contribution folder holds only requests and what comes back, never the case.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -309,7 +319,25 @@ struct CaseTeamFolderTool: View {
     }
 
     private func read(_ l: CaseTeamLink) async {
-        await run("read") { team, key in try await team.read(caseID: caseID, linkID: l.id, key: key, actor: actor).summary }
+        await run("read") { team, key in
+            let reading = try await team.read(caseID: caseID, linkID: l.id, key: key, actor: actor)
+            teamContext = reading.contextDiffers ? reading.teamContext : nil
+            return reading.summary
+        }
+    }
+
+    /// CS2 — the person takes the team folder's context: a recorded change from the revision now in force.
+    private func adoptTeamContext(_ t: CaseTeamContextRecord) async {
+        guard let contexts = appState.caseContexts else { return }
+        do {
+            let now = try await contexts.resolve(caseID: caseID)
+            let c = try await contexts.adoptTeamContext(caseID: caseID, expectedRevision: now.revision, team: t, actor: actor)
+            teamContext = nil
+            notice = "This case's professional context is now the team's (change \(c.revision))."
+        } catch {
+            KalsmritikoshLog.app.error("Team folder: the team's context was not taken: \(error.localizedDescription, privacy: .public)")
+            notice = error.localizedDescription
+        }
     }
 
     private func publish(_ l: CaseTeamLink) async {

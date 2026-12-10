@@ -32,6 +32,8 @@ public final class PersonaJobsModel {
     public var matterTitle: String = ""
     /// Ease fixes B — the question the new case is to answer (optional; recorded as the case's purpose).
     public var matterQuestion: String?
+    /// CS2 — the professional context the next new matter is opened with (confirmed in the New case sheet).
+    public var matterContext: CaseContextProposal?
     public private(set) var activeCaseID: UUID?
     public private(set) var activeMatterTitle: String?
     public private(set) var lastOutcome: String?
@@ -316,9 +318,11 @@ public final class PersonaJobsModel {
         loadNotApplicable()
         loadWorkLog()
         // UI run i, I-7: a matter opened under one profession came back with another's job catalogue
-        // after a relaunch. The profession is remembered when the matter is opened; older matters fall
-        // back to the profession of the jobs already run in them.
-        let remembered = Self.rememberedPersona(for: matter.id)
+        // after a relaunch. CS2 (owner 2026-12-10): the matter's recorded professional context (by case id, from the
+        // ledger) decides; the profession remembered in the preferences and the jobs already run are only the fallback for
+        // a matter recorded before contexts were kept.
+        let recorded = CaseContextBook.shared.resolution(for: matter.id)?.context?.persona?.applicationID
+        let remembered = recorded ?? Self.rememberedPersona(for: matter.id)
             ?? PersonaJobCatalogComposer.allJobs.first { ranJobs.contains($0.id) }.map { ApplicationDefinitionID(rawValue: $0.persona) }
         let switched = remembered != nil && remembered != selectedPersona && personas.contains { $0.id == remembered }
         if let remembered, switched {
@@ -327,6 +331,18 @@ public final class PersonaJobsModel {
         }
         Task {
             if switched { await reloadJobs() }
+            // CS2 — the context read from the ledger now (the book may not have had it yet).
+            if let cases {
+                do {
+                    let r = try await CaseContextService(database: cases.intakeDatabase).resolve(caseID: matter.id)
+                    if let p = r.context?.persona?.applicationID, p != selectedPersona, personas.contains(where: { $0.id == p }), activeCaseID == matter.id {
+                        selectedPersona = p
+                        await reloadJobs()
+                    }
+                } catch {
+                    KalsmritikoshLog.app.error("Professional Jobs: the matter's context could not be read: \(error.localizedDescription, privacy: .public)")
+                }
+            }
             await reloadResults()   // A1 — each job's saved result comes back with the matter
             await refreshScope()
             await refreshCaseSteps()
@@ -496,8 +512,12 @@ public final class PersonaJobsModel {
         guard !title.isEmpty else { lastError = "Give the matter a title."; return }
         busy = true; defer { busy = false }
         do {
+            // CS2 — the case is opened with its professional context (the one confirmed in the sheet, else this profession's,
+            // pre-filled from the person's preferences), written with the case in one transaction.
+            let context = matterContext ?? CaseContextProposal.forNewWork(persona: selectedPersona.flatMap(WorkPersona.init(applicationID:)))
             let out = try await service.launch(intake, context: PersonaJobLaunchContext(
-                workspaceID: wsID, title: title, actor: actor, question: matterQuestion, at: date))
+                workspaceID: wsID, title: title, actor: actor, question: matterQuestion, at: date, caseContext: context))
+            matterContext = nil
             activeCaseID = out.producedID
             activeMatterTitle = title
             if let c = out.producedID, let p = selectedPersona { Self.rememberPersona(p, for: c) }
@@ -618,6 +638,7 @@ public struct PersonaJobsView: View {
                                     // workflow; RootView navigates there and it starts.
                                     runnerJob = nil
                                     if let def = WCCatalog.jobWorkflow(forJob: job) {
+                                        appState.pendingWorkCenterCaseID = model.activeCaseID
                                         appState.pendingWorkCenterDefID = def.defID
                                     }
                                 })
@@ -799,9 +820,10 @@ public struct PersonaJobsView: View {
     /// the question and the workspace from the sheet.
     private func professionStart(_ model: PersonaJobsModel) -> ProfessionCaseStart {
         let name = model.personas.first { $0.id == model.selectedPersona }?.label ?? "this profession"
-        return ProfessionCaseStart(professionName: name) { title, question, workspaceID in
+        return ProfessionCaseStart(professionName: name, persona: model.selectedPersona.flatMap(WorkPersona.init(applicationID:))) { title, question, workspaceID, context in
             model.matterTitle = title
             model.matterQuestion = question
+            model.matterContext = context
             if let workspaceID { model.selectedWorkspace = workspaceID }
             await model.startMatter(actor: InvestigatorProfile.name, at: Date())
             return model.activeCaseID == nil ? (model.lastError ?? "The case was not opened.") : nil
@@ -1287,6 +1309,7 @@ public struct PersonaJobsView: View {
                             // separate instant-Run and Guide buttons.
                             Button {
                                 if let def = WCCatalog.jobWorkflow(forJob: job) {
+                                    appState.pendingWorkCenterCaseID = model.activeCaseID
                                     appState.pendingWorkCenterDefID = def.defID
                                 }
                             } label: {

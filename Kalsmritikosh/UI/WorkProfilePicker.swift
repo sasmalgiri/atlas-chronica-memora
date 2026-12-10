@@ -42,6 +42,8 @@ struct WorkProfilePicker: View {
             }
             .labelsHidden()
             .accessibilityIdentifier("workProfile.subject")
+            // CS2 (owner 2026-12-10) — the default working country: suggested from this Mac's region setting, confirmed here.
+            WorkingCountrySection().padding(.top, 4)
             if let p = persona {
                 Text("Your \(p.caseWord)s start with \(CaseTemplate.template(id: subject)?.title.lowercased() ?? "an empty plan")'s plan and tasks. Your outputs, one click in each \(p.caseWord): \(p.outputs.map { $0.label(for: p) }.joined(separator: ", ")).")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

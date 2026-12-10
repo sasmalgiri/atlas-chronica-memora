@@ -709,6 +709,10 @@ public struct RootView: View {
         .onChange(of: appState.pendingWorkCenterDefID) { _, newValue in
             if newValue != nil { navigate(to: .workCenter) }
         }
+        // CS2 — a kalsmritikosh://case/<id> link: its context was resolved from the ledger; Cases opens the case.
+        .onChange(of: appState.deepLinkCaseID) { _, newValue in
+            if newValue != nil { navigate(to: .cases) }
+        }
         .task {
             // HYBRID MODE — the engine is always full power (no Lightning toggle).
             // Force it on at launch so a value persisted by an older build can't

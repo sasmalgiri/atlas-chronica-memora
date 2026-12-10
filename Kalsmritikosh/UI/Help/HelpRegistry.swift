@@ -595,6 +595,24 @@ public nonisolated enum HelpRegistry {
             controls: ["Way of working", "Steps and plan", "Change…", "Confirm due date", "Save plan", "Withdraw task…", "Withdraw question…", "Save wording"],
             destination: .cases,
             keywords: ["workflow", "way of working", "playbook", "plan", "tasks", "reorder", "order", "due date", "assignee", "who does it", "task history", "withdraw", "steps", "checklist"]),
+        // CS2 (owner 2026-12-10): each case keeps its own professional context.
+        HelpTopic(
+            id: "task-case-professional-context", kind: .task, title: "A case's professional context: profession, assignment, country and procedure",
+            summary: "Each case keeps its own professional context: the profession it is worked as, the assignment (for example litigation, a complaint investigation or fact-checking), the country, a court, state, regulator or institution when the assignment needs one, and the procedure it follows — “General workflow” until a verified procedure for that country and assignment exists. The case keeps it wherever it is opened: in another window, from a link, after a restart, after a restore on another Mac, or after you change your own preferences. Your preferences only fill in new cases.",
+            steps: [
+                "When you make a case, the New case sheet asks “How this case is worked”: the profession, the assignment and the country, filled in from your preferences and your recent cases. A court, state, regulator or institution is asked only when the assignment needs it. For a case that spans countries choose “International or several countries” and list the other obligations.",
+                "The line under the case's name shows its context. Press “Change…” to change it: you see what the change affects — the professional jobs and outputs offered, the words the case uses, the steps — and what stays as it is (the evidence, the documents, who may open the case, documents already issued, Work Center runs already started). Give a reason and press “Record the change”. Every earlier context is kept; “History” lists them.",
+                "If someone else changed the context while you were deciding, your change is not recorded: you see the context now in force and can decide again.",
+                "A case made before the app kept contexts shows “Professional context not confirmed yet” and uses the general workflow. Press “Confirm…” to set it once; the app may suggest a profession from your earlier choice for that case, and says where the suggestion comes from. It never uses this Mac's country for an older case.",
+                "Set where you mostly work in Settings ▸ Your work (“Where you mostly work”). It is suggested from this Mac's region setting until you confirm it, and it is never taken from your location, language or currency. It applies to new cases only.",
+                "In a team folder, the case's context is shared with the other members. If the folder records a different one, Case tools ▸ Team folders offers “Use the team's context”; nothing changes until you choose it."
+            ],
+            notes: ["A change of context never changes the evidence, widens who may open the case or rewrites a document already issued. Each context is sealed in the audit trail and listed in What changed and the case log; erasing the case removes it.",
+                    "Before an update that changes how the library is stored, the app keeps a copy of the library as it was in the “Before update” folder beside it; restore it in Settings ▸ Backup like any backup."],
+            controls: ["Change…", "Confirm…", "Record the change", "Confirm context", "Use the team's context"],
+            destination: .cases,
+            keywords: ["context", "professional context", "profession", "assignment", "country", "jurisdiction", "court", "regulator", "procedure", "pack",
+                       "general workflow", "international", "working country", "change context", "legacy case", "confirm context"]),
         HelpTopic(
             id: "task-workflow-templates", kind: .task, title: "Templates: save a case's way of working and use it again",
             summary: "A template is a way of working without any case in it: the plan's wording, the questions, the tasks with who does them (as a role such as Reviewer) and how many days after the case starts each is due, the automation setting, the map layout and the saved views. Save one from a case, use it for a new case or on an existing one, and keep improving it — every save is a new version and the earlier ones stay.",

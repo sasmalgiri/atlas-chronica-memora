@@ -137,7 +137,10 @@ public struct WorkCenterView: View {
         // (takes precedence over resuming a prior run).
         if let defID = appState.pendingWorkCenterDefID, let def = WCCatalog.definition(defID) {
             appState.pendingWorkCenterDefID = nil
-            start(def)
+            // CS2 — a job handed off from a case runs bound to that case and its context revision.
+            let caseID = appState.pendingWorkCenterCaseID
+            appState.pendingWorkCenterCaseID = nil
+            start(def, caseID: caseID)
             return
         }
         // Resume the run that was open when the user jumped out to a tool.
@@ -1444,16 +1447,24 @@ public struct WorkCenterView: View {
         variantsByDef = byDef
     }
 
-    private func start(_ def: WCWorkflowDefinition, variant: WCDocument? = nil) {
+    private func start(_ def: WCWorkflowDefinition, variant: WCDocument? = nil, caseID: UUID? = nil) {
         guard let repo = appState.workCenter else { return }
         errorMessage = nil
         Task {
             do {
+                // CS2 (owner 2026-12-10) — a case-originated run records its case and the case's context revision in force
+                // (resolved by case id from the ledger); a run started here on its own stays standalone.
+                var binding: (caseID: UUID, contextRevision: Int)?
+                if let caseID, let contexts = appState.caseContexts {
+                    binding = try await contexts.runBinding(caseID: caseID, actor: actorName)
+                }
                 var run = try await repo.createRun(
                     defID: def.defID,
                     title: variant?.title ?? def.name,
                     actor: actorName,
-                    at: Date())
+                    at: Date(),
+                    caseID: binding?.caseID,
+                    caseContextRevision: binding.map { $0.contextRevision })
                 // Pre-fill every step from the variant's saved entries.
                 if let variant {
                     // CS1: a variant saved on another revision is re-keyed by operation id.
