@@ -744,6 +744,8 @@ public final class AppState {
     /// CS2 (owner 2026-12-10) — each case's professional context, resolved by case id from the ledger (every window, deep
     /// link, job, map and Work Center run), changed only with a preview and a recorded, numbered decision.
     public private(set) var caseContexts: CaseContextService?
+    /// CS4 (owner 2026-12-10) — each case's procedure pack (or the general workflow, disclosed), its records and dates.
+    public private(set) var caseProcedures: CaseProcedureService?
     /// Smart-map S10 (AI) — the case's AI assistant: modes off / suggestions / configured execution under the case's
     /// automation policy, proposals (never findings) with provenance, typed read-only tools, revalidation. It only runs
     /// on an explicit request and reuses the case's AI permission, the provider's meter and its outbound record.
@@ -2757,7 +2759,10 @@ public final class AppState {
                 // Case workflow (owner 2026-12-10) — the way each case is worked, and the person's own templates.
                 self.caseWorkflow = CaseWorkflowService(database: db, caseFiles: caseFiles, automation: automation)
                 // CS2 (owner 2026-12-10) — each case's professional context, from the ledger.
-                self.caseContexts = CaseContextService(database: db)
+                let contexts = CaseContextService(database: db)
+                self.caseContexts = contexts
+                // CS4 (owner 2026-12-10) — procedure packs over the case file and the context.
+                self.caseProcedures = CaseProcedureService(caseFiles: caseFiles, contexts: contexts)
                 await ingest.setDerivationActivatedHook { svid in
                     _ = await reverifier.reverify(sourceVersionID: svid)
                     _ = await automation.observeSourceVersion(svid)

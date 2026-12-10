@@ -211,6 +211,8 @@ public nonisolated enum CaseAccessPolicy {
         "reviewPolicySet", "retentionSet",
         // S11 (OUTPUT-09) — the closure position (disposition, waived work) is decided with the case's stage.
         "closurePositionRecorded",
+        // CS4 — the decision on a cross-border case's overlapping procedures is decided with the case's context.
+        "overlapDecided",
     ]
     static let auditActions: Set<String> = ["exportRefused", "exportFailed"]
     static let exportActions: Set<String> = ["exported", "printed", "copied", "reportExported", "mapExported", "outputExported"]
@@ -223,6 +225,8 @@ public nonisolated enum CaseAccessPolicy {
         "aiProposalDecided",
         // S11 (OUTPUT-08) — approving an output of the case at one revision, or withdrawing that approval, is a review decision.
         "outputApproved", "outputApprovalWithdrawn",
+        // CS4 — an enquiry's disposition and a confirmed deadline are decisions of a person.
+        "enquiryDisposed", "deadlineConfirmed",
     ]
     static let contributeActions: Set<String> = ["lateContributionQueued", "reportItemSupplied", "intakeReceived", "requestResponseReceived"]
     /// The person's own working aids about a case they may open (layout, saved views, seen positions).

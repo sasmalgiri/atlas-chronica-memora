@@ -343,6 +343,10 @@ public nonisolated struct CaseContextProposal: Sendable, Equatable {
 
     public var packText: String {
         guard let packID else { return CaseContextText.text("context.pack.general", "General workflow") }
+        // CS4: the pack's name and edition when this build carries it; an id it does not know is shown as stored.
+        if let v = packVersion, let pack = ProcedurePackLibrary.bundled.pack(packID, version: v) {
+            return "\(pack.name.text) \(v) · \(pack.status == .pilot ? CaseContextText.text("context.pack.pilot", "Pilot") : pack.status.label)"
+        }
         return packVersion.map { "\(packID) \($0)" } ?? packID
     }
 
@@ -363,8 +367,9 @@ public nonisolated struct CaseContextProposal: Sendable, Equatable {
         let p = persona ?? WorkProfile.persona(d)
         let recent = p.flatMap { d.string(forKey: CaseContextPreferences.lastAssignmentKey($0.rawValue)) }
             .flatMap { id in CaseAssignmentCatalog.type(id) != nil ? id : nil }
-        return CaseContextProposal(personaID: p?.rawValue, assignmentID: recent ?? CaseAssignmentCatalog.defaultID(forPersona: p?.rawValue),
-                                   country: WorkingCountry.confirmed(d) ?? CaseCountry.unspecified)
+        // CS4: with the pack that applies to it pinned (none: the general workflow).
+        return ProcedureLoader.pinned(CaseContextProposal(personaID: p?.rawValue, assignmentID: recent ?? CaseAssignmentCatalog.defaultID(forPersona: p?.rawValue),
+                                                          country: WorkingCountry.confirmed(d) ?? CaseCountry.unspecified))
     }
 }
 

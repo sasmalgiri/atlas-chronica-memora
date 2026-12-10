@@ -208,10 +208,14 @@ def generated_sources():
     # CaseContext — literal keys, assignment types.
     ctx_files = glob.glob(os.path.join(ROOT, "Kalsmritikosh", "**", "*.swift"), recursive=True)
     lit = re.compile(r'CaseContextText\.text\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
+    pack = re.compile(r'PackText\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
     for f in sorted(ctx_files):
         src = open(f, encoding="utf-8").read()
         for m in lit.finditer(src):
             out["CaseContext"][m.group(1)] = (unescape_swift(m.group(2)), "Professional context of a case (CS2).")
+        # CS4 — procedure-pack words (the PackText literals of the bundled packs).
+        for m in pack.finditer(src):
+            out["CaseContext"][m.group(1)] = (unescape_swift(m.group(2)), "Country procedure pack (CS4): a term, field, rule or label of a pilot pack. Keep official terms (CNR, Line of enquiry…) as given.")
     pc = open(os.path.join(ROOT, "Kalsmritikosh/Investigate/CaseFile/CaseProfessionalContext.swift"), encoding="utf-8").read()
     for m in re.finditer(r'a\(\.(\w+),\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)"', pc):
         out["CaseContext"][f"context.assignment.{m.group(1)}.{m.group(2)}"] = (

@@ -305,7 +305,7 @@ public nonisolated enum CaseFileDocuments {
 
     public static func caseFileReport(_ s: CaseFileSnapshot, named: StudioCaseFacts? = nil, coverage: CaseCoverageReadout? = nil,
                                       requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date(),
-                                      persona: WorkPersona? = nil) -> String {
+                                      persona: WorkPersona? = nil, procedure: String? = nil) -> String {
         // Owner 2026-12-07 — the persona's own words (claims and verdicts, issues, red flags…); nil: the investigator's.
         // CS3: the report keeps its own language (English until CS5 freezes the export language), whatever the interface's.
         let lang = PersonaLanguage.for(persona, bundle: L10n.englishBundle)
@@ -320,7 +320,10 @@ public nonisolated enum CaseFileDocuments {
         o += p.team.isEmpty ? "" : " · Team: \(p.team.joined(separator: ", "))"
         o += p.reviewer.map { " · Reviewer: \($0)" } ?? ""
         o += "\nOpened \(d(c.createdAt))" + (CaseTemplate.template(id: p.kind).map { " · \($0.title)" } ?? "") + "\n"
-        o += "Case reference: \(caseReference(c.id)) · Report prepared by \(by) on \(d(at))\n\n"
+        o += "Case reference: \(caseReference(c.id)) · Report prepared by \(by) on \(d(at))\n"
+        // CS4 — the case's procedure, in the same words as the live gate, the SOP handbook and the certificate.
+        o += procedure.map { "Procedure: \($0)\n" } ?? ""
+        o += "\n"
         o += summaryOfFindings(s, lang: lang)
         o += preparation(s, coverage: coverage)
 
