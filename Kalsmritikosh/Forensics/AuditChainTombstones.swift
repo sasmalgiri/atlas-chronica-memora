@@ -39,16 +39,19 @@ public nonisolated enum AuditChainTombstones {
     /// this erasure's tombstones (nil when it removed no sealed row, or on a ledger before v215).
     static func seal(_ db: isolated Database, erasureID: UUID, at date: Date) throws -> String? {
         guard try available(db) else { return nil }
-        // An AI record's withdrawal is sealed as its own event with an id derived from the record's id.
-        for r in try db.query("SELECT row_key FROM audit_chain_tombstones WHERE erasure_id = ? AND tbl = 'case_ai_records' AND source = 'aiRecord';",
-                              [.uuid(erasureID)]) {
-            guard let key = r.string(0), let id = UUID(uuidString: key) else { continue }
-            let derived = AuditChainLedgerSources.derivedID(id, "withdrawn")
-            try db.exec("""
-                INSERT OR IGNORE INTO audit_chain_tombstones (erasure_id, tbl, row_key, source, event_id, seq, seal_digest, recorded_at)
-                SELECT ?, 'case_ai_records', ?, a.source, a.event_id, a.seq, a.payload_hash, ? FROM audit_chain a
-                WHERE a.source = 'aiRecord' AND a.event_id = ?;
-                """, [.uuid(erasureID), .text(key), .date(date), .uuid(derived)])
+        // An AI record's withdrawal is sealed as its own event with an id derived from the record's id; so are (map history, v231)
+        // a map link's withdrawal and an Auto-fill run's undo.
+        for (table, source, suffix) in [("case_ai_records", "aiRecord", "withdrawn"), ("case_map_links", "mapLink", "withdrawn"), ("case_autofill_runs", "autofillRun", "undone")] {
+            for r in try db.query("SELECT row_key FROM audit_chain_tombstones WHERE erasure_id = ? AND tbl = ? AND source = ?;",
+                                  [.uuid(erasureID), .text(table), .text(source)]) {
+                guard let key = r.string(0), let id = UUID(uuidString: key) else { continue }
+                let derived = AuditChainLedgerSources.derivedID(id, suffix)
+                try db.exec("""
+                    INSERT OR IGNORE INTO audit_chain_tombstones (erasure_id, tbl, row_key, source, event_id, seq, seal_digest, recorded_at)
+                    SELECT ?, ?, ?, a.source, a.event_id, a.seq, a.payload_hash, ? FROM audit_chain a
+                    WHERE a.source = ? AND a.event_id = ?;
+                    """, [.uuid(erasureID), .text(table), .text(key), .date(date), .text(source), .uuid(derived)])
+            }
         }
         let marks = try db.query("SELECT source, event_id, seq, seal_digest FROM audit_chain_tombstones WHERE erasure_id = ?;", [.uuid(erasureID)])
             .compactMap(mark)

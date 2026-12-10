@@ -18,6 +18,7 @@
 //
 
 import SwiftUI
+import os
 
 public struct AuditView: View {
     @Environment(AppState.self) private var appState
@@ -30,6 +31,15 @@ public struct AuditView: View {
     @State private var integrityStatus: String?
     @State private var integrityIntact = true
     @State private var verifying = false
+    /// Map history (owner 2026-12-10) — parts of the trail that could not be read (named, never shown as empty).
+    @State private var problems: [String] = []
+    @State private var caseEventCount = 0
+    /// "Check this case's record".
+    @State private var cases: [(id: UUID, title: String)] = []
+    @State private var checkCaseID: UUID?
+    @State private var caseCheck: [String] = []
+    @State private var caseCheckIntact = true
+    @State private var checkingCase = false
 
     public init() {}
 
@@ -38,7 +48,11 @@ public struct AuditView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 integrityBar
+                caseCheckBar
                 summary
+                ForEach(problems, id: \.self) { p in
+                    Label(p + ". This is not an empty trail.", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                }
                 if mismatchCount > 0 { tamperBanner }
                 if entries.isEmpty && loaded {
                     empty
@@ -99,10 +113,74 @@ public struct AuditView: View {
         .cardSurface(cornerRadius: 12, tint: integrityIntact ? Theme.brand : .red)
     }
 
+    /// Map history — "Check this case's record": verifies the chain and says, for one case, how many of its events are sealed,
+    /// waiting for the next seal, and whether anything was changed or removed.
+    private var caseCheckBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: caseCheck.isEmpty ? "folder.badge.questionmark" : (caseCheckIntact ? "checkmark.seal" : "exclamationmark.triangle.fill"))
+                    .foregroundStyle(caseCheck.isEmpty ? Color.secondary : (caseCheckIntact ? Color.green : Color.red))
+                    .accessibilityHidden(true)
+                Text("One case's record").font(.callout.weight(.semibold))
+                Picker("Case", selection: $checkCaseID) {
+                    Text("Choose a case").tag(UUID?.none)
+                    ForEach(cases, id: \.id) { c in Text(c.title).tag(UUID?.some(c.id)) }
+                }
+                .frame(maxWidth: 320)
+                .accessibilityIdentifier("audit.case.picker")
+                Spacer(minLength: 8)
+                Button {
+                    Task { await checkCase() }
+                } label: {
+                    if checkingCase { ProgressView().controlSize(.small) } else { Label("Check this case's record", systemImage: "checkmark.shield") }
+                }
+                .disabled(reason: checkCaseID == nil ? "Choose a case first." : (checkingCase ? "A check is running." : nil))
+                .help("Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.")
+                .accessibilityIdentifier("audit.case.check")
+            }
+            ForEach(caseCheck, id: \.self) { line in
+                Text(line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .cardSurface(cornerRadius: 12, tint: caseCheckIntact ? Theme.brand : .red)
+    }
+
+    private func checkCase() async {
+        guard let id = checkCaseID else { return }
+        guard let chain = appState.auditChain, let db = appState.database else {
+            caseCheck = ["The integrity chain is not available, so the case's record could not be checked."]
+            caseCheckIntact = false
+            return
+        }
+        checkingCase = true
+        defer { checkingCase = false }
+        var lines: [String] = []
+        do { _ = try await chain.seal() } catch {
+            KalsmritikoshLog.ui.error("Audit: seal before the case check failed: \(error.localizedDescription, privacy: .public)")
+            lines.append("The newest events could not be sealed first (\(error.localizedDescription)); they are counted as waiting.")
+        }
+        do {
+            let hypotheses = try await AuditTrailCaseEvents.hypotheses(db, caseID: id)
+            let result = try await chain.checkCase { e in
+                if AuditChainService.names(case: id, e) { return true }
+                let p = e.canonicalPayload.lowercased()
+                return hypotheses.contains { p.contains("hypothesisid=\($0)") }
+            }
+            caseCheck = lines + result.lines + [CaseAuditSources.trustStatement]
+            caseCheckIntact = result.isIntact
+        } catch {
+            KalsmritikoshLog.ui.error("Audit: case check failed: \(error.localizedDescription, privacy: .public)")
+            caseCheck = lines + ["The check could not run: \(error.localizedDescription). This is not a clean result."]
+            caseCheckIntact = false
+        }
+    }
+
     private var summary: some View {
         HStack(spacing: 12) {
             stat("Custody events", custodyCount, "shield.lefthalf.filled", .blue)
             stat("Human decisions", decisionCount, "person.crop.circle.badge.checkmark", Theme.brand)
+            stat("Case and map events", caseEventCount, "map", .purple)
             stat("Integrity alerts", mismatchCount, "exclamationmark.shield",
                  mismatchCount > 0 ? .red : .green)
         }
@@ -173,19 +251,40 @@ public struct AuditView: View {
 
     private func load() async {
         var merged: [AuditEntry] = []
+        var problems: [String] = []
+        // Map history (owner 2026-12-10) — a part that cannot be read is named, never counted as zero.
         if let custody = appState.custody {
-            custodyCount = (try? await custody.count()) ?? 0
-            mismatchCount = (try? await custody.mismatchCount()) ?? 0
-            let events = (try? await custody.recent(limit: 400)) ?? []
-            merged.append(contentsOf: events.map(AuditEntry.init(custody:)))
+            do {
+                custodyCount = try await custody.count()
+                mismatchCount = try await custody.mismatchCount()
+                merged.append(contentsOf: try await custody.recent(limit: 400).map(AuditEntry.init(custody:)))
+            } catch {
+                KalsmritikoshLog.ui.error("Audit: custody events unreadable: \(error.localizedDescription, privacy: .public)")
+                problems.append("Custody events could not be read (\(error.localizedDescription))")
+            }
         }
         if let reviews = appState.factReviews {
-            decisionCount = (try? await reviews.count()) ?? 0
-            let rows = (try? await reviews.recent(limit: 400)) ?? []
-            merged.append(contentsOf: rows.map(AuditEntry.init(review:)))
+            do {
+                decisionCount = try await reviews.count()
+                merged.append(contentsOf: try await reviews.recent(limit: 400).map(AuditEntry.init(review:)))
+            } catch {
+                KalsmritikoshLog.ui.error("Audit: human decisions unreadable: \(error.localizedDescription, privacy: .public)")
+                problems.append("Human decisions could not be read (\(error.localizedDescription))")
+            }
+        }
+        if let db = appState.database {
+            let recent = await AuditTrailCaseEvents.recent(db)
+            caseEventCount = recent.entries.count
+            merged.append(contentsOf: recent.entries.map(AuditEntry.init(caseEvent:)))
+            problems += recent.problems
+            do { cases = try await AuditTrailCaseEvents.cases(db) } catch {
+                KalsmritikoshLog.ui.error("Audit: cases unreadable: \(error.localizedDescription, privacy: .public)")
+                problems.append("The list of cases could not be read (\(error.localizedDescription))")
+            }
         }
         merged.sort { $0.date > $1.date }
-        entries = Array(merged.prefix(500))
+        entries = Array(merged.prefix(800))
+        self.problems = problems
         loaded = true
     }
 
@@ -196,14 +295,22 @@ public struct AuditView: View {
         }
         verifying = true
         defer { verifying = false }
-        _ = try? await chain.seal()                       // seal any new events first
-        guard let v = try? await chain.verify() else {
-            integrityStatus = "Verification could not run."
-            return
+        // Map history (owner 2026-12-10) — a failed seal or check is said, never hidden behind "could not run".
+        var sealProblem: String?
+        do { _ = try await chain.seal() } catch {   // seal any new events first
+            KalsmritikoshLog.ui.error("Audit: seal failed: \(error.localizedDescription, privacy: .public)")
+            sealProblem = "The newest events could not be sealed (\(error.localizedDescription)); they are counted as pending."
         }
-        integrityIntact = v.isIntact
-        // S5 (TIME-07) — the result names the key and trust limits: tamper-evident, not tamper-proof.
-        integrityStatus = v.statusLine
+        do {
+            let v = try await chain.verify()
+            integrityIntact = v.isIntact && sealProblem == nil
+            // S5 (TIME-07) — the result names the key and trust limits: tamper-evident, not tamper-proof.
+            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + v.statusLine
+        } catch {
+            KalsmritikoshLog.ui.error("Audit: verification failed: \(error.localizedDescription, privacy: .public)")
+            integrityIntact = false
+            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + "Verification could not run: \(error.localizedDescription). This is not a clean result."
+        }
     }
 }
 
@@ -231,6 +338,24 @@ private struct AuditEntry: Identifiable {
         case .hashMismatch: icon = "exclamationmark.shield"; tint = .red
         case .exported:     icon = "square.and.arrow.up"; tint = .orange
         case .disclosed:    icon = "person.badge.key";    tint = .purple
+        }
+    }
+
+    /// Map history — a case-log action or a case map's own event, with its case.
+    init(caseEvent e: AuditTrailCaseEvents.Entry) {
+        // A stable id per entry (a link's drawing and its withdrawal are two entries of one row).
+        id = AuditChainLedgerSources.derivedID(UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)), e.id)
+        date = e.date
+        actor = e.actor
+        title = e.title + (e.caseTitle.map { " — \($0)" } ?? "")
+        detail = e.detail
+        switch e.kind {
+        case .caseAction:      icon = "folder";                    tint = .indigo
+        case .linkDrawn:       icon = "link.badge.plus";           tint = .teal
+        case .linkWithdrawn:   icon = "link";                      tint = .secondary
+        case .cardsMoved:      icon = "arrow.up.and.down.and.arrow.left.and.right"; tint = .gray
+        case .lineDismissed:   icon = "line.diagonal";             tint = .orange
+        case .versionRecorded: icon = "clock.arrow.circlepath";    tint = .purple
         }
     }
 

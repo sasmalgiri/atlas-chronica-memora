@@ -37,7 +37,7 @@ A case can start from the question it is to answer, from a folder of documents, 
 8. **The brief.** Press “Brief” in the header, or select the question and press “Brief of this branch”.
 9. **Search the case.** Choose “Search this case” ▸ “Search case evidence” and search for invoice 432.
 10. **Money.** Open “Case tools” ▸ Money. Record invoice 432 as written (kind “invoice”, the amount as the invoice writes it) with “Record money…”. Then “Export the money report…” from the map's Export menu if you want the file.
-11. **History.** Press “History”, then “Record the current state”. Open the recorded state, look, and press “Return to current” (⌘⎋).
+11. **Changes over time.** Press “Changes over time”, then “Record the current state”. Open the recorded version, look, and press “Return to current” (⌘⎋).
 12. **What you did, and back to your own archive.** Report, point, question, action, result, deeper point — then brief, search, money and history. Help ▸ Replay the Smart Map Guide plays it again. Press “Back to my archive” in the banner when you are done.
 
 ## 4. Working alone or as a team in one case

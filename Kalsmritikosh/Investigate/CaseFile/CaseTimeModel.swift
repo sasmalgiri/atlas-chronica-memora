@@ -480,6 +480,8 @@ public nonisolated enum CaseAuditSources {
                 + "snapshot=\(r.string(4) ?? "");status=\(r.string(7) ?? "")"
             out.append(AuditChainEvent(source: .caseOutput, eventID: id, occurredAt: at, canonicalPayload: payload))
         }
+        // Map history (v231): link withdrawals and revisions, versions, layout changes, dismissed lines and Auto-fill runs.
+        out += try await mapEvents(database)
         return out
     }
 }

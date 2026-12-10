@@ -528,18 +528,57 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["changes", "what changed", "new", "since", "seen", "acknowledge", "revised", "reopened", "no longer detected", "impact", "depends"]),
         HelpTopic(
-            id: "task-case-history", kind: .task, title: "Case history: recorded states, milestones and comparing them",
-            summary: "The case map keeps recorded states of a case — once a day when the case changed, on request, and as named milestones. A recorded state can be opened read-only and compared with another or with the case now. History starts when this version was installed: earlier map states were not recorded and are not reconstructed.",
+            id: "task-case-history", kind: .task, title: "Changes over time: every version of the case map",
+            summary: "Every change to a case is kept as a version, like the pages of a diary: one is recorded by itself when a burst of work goes quiet (about 45 seconds after the last change, or when you close the map, open another case, lock the screen or switch to another app), and you can record one or name a milestone. Each version names the one before it and what made it — “3 links drawn, 1 link withdrawn, 12 cards moved, Auto-fill added 4 chronology entries” — and who. A version can be opened read-only, stepped through and compared. History starts when this version was installed: earlier map states were not recorded and are not reconstructed.",
             steps: [
-                "Choose “History” in the case map's header. The first line says from when map states are recorded (“Full map state not recorded before …”).",
+                "Choose “Changes over time” in the case map's header. The first line says from when map states are recorded (“Full map state not recorded before …”). “Every version” lists them by day, each with what made it and who.",
                 "“Record the current state” keeps the map as it is now — its items, links, review states and layout. Type a name and choose “Name a milestone” to keep it as a milestone (for example “Interviews done”).",
-                "“Open (read-only)” shows that state on the map and in the list with a banner. Nothing can be changed while it is shown — not positions, pins, links, reviews or views. “Return to current” brings back the case as it is.",
-                "“Compare” on one state and then on another lists what was Added, Changed, Withdrawn and what Needs review between them; “Compare with current” compares a state with the case now. Items are matched by their record, not by their title."
+                "“Open (read-only)” shows that version on the map with a bar: “Earlier version” and “Later version” (⌥⌘← and ⌥⌘→) or the slider step through every version. Nothing can be changed while one is shown — not positions, pins, links, reviews or views. “Return to current” brings back the case as it is.",
+                "“Compare” on one version and then on another lists what was Added, Changed, Withdrawn, Moved on the map and what Needs review between them; “Compare with current” compares a version with the case now. Items are matched by their record, not by their title."
             ],
             notes: ["Only recorded states can be opened. A recorded state holds what was recorded by then: evidence recorded later is not in it, even when the event it describes is earlier — the item keeps its event date and, separately, when it was recorded. If a source version a state cited is no longer in the library, its words are not shown and the current version is not shown in its place.", "A recorded state keeps the names and quoted passages of the documents it cited. If you later remove a document with “Stop and forget”, the state hides its words on screen, but they stay in the recorded state in the case's encrypted records — and in backups — until you erase the case, a person it names, or all data.", "Recorded states are kept in the case's encrypted records; erasing the case removes them, and erasing a person clears the states that name them (in their content or their milestone name), keeping only a note that a state existed."],
-            controls: ["History", "Record the current state", "Name a milestone", "Open (read-only)", "Compare", "Compare with current", "Return to current"],
+            controls: ["Changes over time", "Record the current state", "Name a milestone", "Open (read-only)", "Earlier version", "Later version", "Compare", "Compare with current", "Return to current"],
             destination: .cases,
-            keywords: ["history", "checkpoint", "milestone", "snapshot", "past", "earlier", "compare", "read-only", "baseline", "what was known", "return to current"]),
+            keywords: ["history", "checkpoint", "milestone", "snapshot", "past", "earlier", "compare", "read-only", "baseline", "what was known", "return to current",
+                       "version", "versions", "changes over time", "timeline", "step through", "like git"]),
+        HelpTopic(
+            id: "task-map-changes-on-the-map", kind: .task, title: "See on the map what changed between two versions",
+            summary: "While a version is open, “Show what changed” draws the changes on the map itself: what was added has a green outline, what was withdrawn is shown as a faded red dashed ghost where it was, what changed has an amber outline (hover over it for what changed), and a card that moved has a faint arrow from where it was. A legend in the corner says what each mark means and how many there are. “Put the cards back as they were” and “Save this version as a view” work from the same bar.",
+            steps: [
+                "Open a version from “Changes over time” (“Open (read-only)”, or “Show changes on the map” to open it with its changes shown).",
+                "Tick “Show what changed”. Choose “the version before” to see what this version changed, or “this version to now” to see everything that changed since. Step with “Earlier version” and “Later version”: the changes follow.",
+                "Hover over a card or a line marked “Changed” to read what changed (its state, its wording, its sources, its review). “Hide changes” stops drawing them.",
+                "“Put the cards back as they were” moves the case's cards back to where they were in this version. It is recorded as a new version, and on the case as it is now Undo puts the cards back where they were. No record, link or decision changes.",
+                "“Save this version as a view” saves a view of the Overview that shows only the items this version had that are still in the case."
+            ],
+            notes: ["Changes are drawn on the Overview, where cards keep the places you gave them; the Story lays its cards out by itself, so the map switches to the Overview to show them.",
+                    "Versions are read-only. Records and decisions are never rewritten: putting cards back and saving a view each add something new, and the earlier versions stay as they were."],
+            controls: ["Show what changed", "Show changes on the map", "Hide changes", "Put the cards back as they were", "Save this version as a view"],
+            destination: .cases,
+            keywords: ["diff", "changes", "map change view", "added", "withdrawn", "moved", "ghost", "compare versions", "restore positions", "put back", "undo layout"]),
+        HelpTopic(
+            id: "task-map-where-track-was-lost", kind: .task, title: "Where track was lost",
+            summary: "“Where track was lost” in “Changes over time” lists places in the case's history worth a second look: a question with no new evidence, link or decision for two weeks or more while other work went on; a line or an item withdrawn with nothing in its place; a document that changed or could no longer be read under items still resting on it; a decision reversed; a long stretch with no change recorded at all; items hidden from a view. Each opens the version where it starts.",
+            steps: [
+                "Choose “Changes over time”, then “Where track was lost”.",
+                "Read each entry; “Open that version” opens the version where it starts on the map, with what changed from the version before it."
+            ],
+            notes: ["These are patterns in the recorded versions, not conclusions about the case: a quiet question may have been set aside on purpose. Nothing here is decided for you, and nothing is counted as a percentage.",
+                    "Hiding an item is a setting of your view and is not kept in the versions, so the list can say how many items are hidden but not when they were hidden."],
+            controls: ["Where track was lost", "Open that version"],
+            destination: .cases,
+            keywords: ["lost track", "dropped", "stalled", "quiet", "forgotten", "gap", "reversed", "withdrawn", "where did we lose track"]),
+        HelpTopic(
+            id: "task-case-record-check", kind: .task, title: "Check one case's record in the audit trail",
+            summary: "The Audit screen's “Check this case's record” seals what was just recorded, checks the whole integrity chain and says, for the case you choose, how many of its recorded events are sealed, how many are waiting for the next seal, and whether any were changed or removed after they were sealed. The case's actions, its map links and their withdrawals, every card moved, dismissed lines, versions and Auto-fill runs are each sealed as their own events.",
+            steps: [
+                "Open Audit, choose the case under “One case's record” and press “Check this case's record”.",
+                "“Waiting for the next seal” is not a fault: events are sealed a few seconds after a change. “Changed after it was sealed” or “missing” means the record no longer matches its seal — look at it before relying on the case."
+            ],
+            notes: ["The check is tamper-evident, not tamper-proof: it shows whether sealed records changed since they were sealed, not whether what was recorded is true. A removed event no longer says which case it belonged to, so a missing event is reported as “this case or another one”."],
+            controls: ["Check this case's record", "Verify integrity"],
+            destination: .audit,
+            keywords: ["audit", "audit trail", "integrity", "seal", "sealed", "tamper", "verify", "case record", "check case"]),
         HelpTopic(
             id: "task-case-readiness", kind: .task, title: "Readiness: the state of a case's work, without a percentage",
             summary: "“Readiness” in the case map's header counts the case's recorded work states: questions unresolved, being investigated, answered with a recorded basis or needing review; documents read, partly read or not read; reviews pending, deferred, reopened or decided; requests by status; findings draft, outdated, reviewed or approved; tasks overdue, outstanding, completed or not applicable with a reason. “Needs attention” lists what is open.",
