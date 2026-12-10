@@ -43,6 +43,8 @@ struct CaseMapCanvas: View {
     /// Map story P8 — at most this many lines are drawn in the visible area (§3.7).
     static let linkDrawCap = CaseMapScale.linkDrawCap
     @State private var size: CGSize = .zero
+    /// GUI walk 2026-12-10 — two or more notes about the view fold into one line until the person opens them.
+    @State private var notesOpen = false
     @State private var dragNode: CaseMapNodeID?
     @State private var dragOffset: CGSize = .zero
     @State private var panStart: CaseMapViewport?
@@ -65,7 +67,7 @@ struct CaseMapCanvas: View {
     /// Map story P7 — the motion layer runs only while the window is in front.
     @Environment(\.controlActiveState) private var controlActive
 
-    private var viewport: CaseMapViewport { map.viewport(default: fitAll(size) ?? CaseMapViewport()) }
+    private var viewport: CaseMapViewport { map.viewport(default: openingView(size) ?? CaseMapViewport()) }
     /// The cards' size: the Story's wider cards, else the hand layout's.
     private var cardSize: CaseMapCardSize { map.cardSize }
     /// What is drawn: during a replay, only what has happened by its step (the stage, then each date in turn).
@@ -567,6 +569,8 @@ struct CaseMapCanvas: View {
     // MARK: Map story P4: the link handle
 
     static let handleRadius: CGFloat = 8
+    /// How far from the handle's centre a press still takes the handle.
+    static let handleGrabRadius: CGFloat = 16
 
     /// The items that show the link handle: the hovered or selected item, when a line can be drawn from it by hand.
     private func handleItems(_ drawn: [CaseMapNodeID]) -> [CaseMapNodeID] {
@@ -590,7 +594,9 @@ struct CaseMapCanvas: View {
     private func handle(at location: CGPoint, vp: CaseMapViewport, drawn: [CaseMapNodeID]) -> CaseMapNodeID? {
         handleItems(drawn).first { id in
             guard let c = handleCentre(id, vp: vp) else { return false }
-            return hypot(c.x - location.x, c.y - location.y) <= Self.handleRadius + 4
+            // GUI walk 2026-12-10: a press a few points off the 16 pt circle moved the card instead of drawing a line. The
+            // handle takes presses up to 16 pt from its centre (half of that zone lies on the card's own right edge).
+            return hypot(c.x - location.x, c.y - location.y) <= Self.handleGrabRadius
         }
     }
 
@@ -622,7 +628,12 @@ struct CaseMapCanvas: View {
             case .band, .events: ctx.fill(shape, with: .color(ink.opacity(0.06)))
             }
             ctx.stroke(shape, with: .color(ink.opacity(0.28)), style: StrokeStyle(lineWidth: 1, dash: lane.style == .tray ? [5, 4] : []))
-            ctx.draw(Text(lane.title).font(.system(size: max(8, 12 * s), weight: .semibold)).foregroundStyle(ink), at: CGPoint(x: r.minX + 10 * s, y: r.minY + 15 * s), anchor: .leading)
+            // GUI walk 2026-12-10: a narrow lane's long title ran over the next lane's ("Money — who paid… Documents and
+            // evidence" printed over each other). The title is kept inside its own lane; the full title is read by VoiceOver.
+            ctx.drawLayer { ctx in
+                ctx.clip(to: Path(CGRect(x: r.minX, y: r.minY, width: max(0, r.width - 6 * s), height: 30 * s)))
+                ctx.draw(Text(lane.title).font(.system(size: max(8, 12 * s), weight: .semibold)).foregroundStyle(ink), at: CGPoint(x: r.minX + 10 * s, y: r.minY + 15 * s), anchor: .leading)
+            }
         }
         // Empty slots: nothing is recorded here yet.
         for slot in story.slots {
@@ -1030,6 +1041,28 @@ struct CaseMapCanvas: View {
     }
 
     /// Fit everything shown — in the Story, its lanes and timeline too.
+    private func openingView(_ size: CGSize) -> CaseMapViewport? {
+        guard let result = map.result else { return nil }
+        return Self.openingView(map, result: result, width: size.width, height: size.height)
+    }
+
+    /// The smallest zoom the map opens at: cards show their titles and lines are drawn one by one (compact detail).
+    static let openingMinScale = 0.45
+
+    /// The view the map opens on when the person has not moved it: everything fitted, unless that would draw the cards too
+    /// small to read. GUI walk 2026-12-10: in a 1,100 × 720 pt window the fitted Story opened at outline zoom — shapes and
+    /// "×17" bundles, no titles and no single lines. Then it opens readable, centred across the top (the question first); the
+    /// rest is reached by scrolling, and Fit all still shows everything.
+    static func openingView(_ map: CaseMapWorkspaceModel, result: CaseMapViewResult, width: Double, height: Double) -> CaseMapViewport? {
+        guard let fit = fitAll(map, result: result, width: width, height: height) else { return nil }
+        guard fit.scale < openingMinScale,
+              let b = CaseMapLayout.bounds(of: result.shown.compactMap { map.displayPlacements[$0]?.point }, size: map.cardSize) else { return fit }
+        let scale = openingMinScale
+        let visibleWidth = width / scale
+        let originX = b.width <= visibleWidth ? b.minX + b.width / 2 - visibleWidth / 2 : b.minX - 24
+        return CaseMapViewport(scale: scale, originX: originX, originY: b.minY - 90)
+    }
+
     static func fitAll(_ map: CaseMapWorkspaceModel, result: CaseMapViewResult, width: Double, height: Double) -> CaseMapViewport? {
         guard var b = CaseMapLayout.bounds(of: result.shown.compactMap { map.displayPlacements[$0]?.point }, size: map.cardSize) else { return nil }
         if map.isStoryView, let s = map.story {
@@ -1084,37 +1117,34 @@ struct CaseMapCanvas: View {
                     .help("Makes this name a person of this \(caseWord), linked to the name in the documents. Nothing else changes.")
                     .accessibilityIdentifier("case.map.addFoundName")
             }
-            if cull.overCap > 0 {
-                Text("Showing \(cull.drawn.count) of the items in this area (display limit \(Self.drawCap)); \(cull.overCap) more are here — zoom in, or use the list.")
-                    .font(.caption2).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+            // GUI walk 2026-12-10: up to six of these notes stacked down the map and covered its cards in a 720 pt window.
+            // One note shows as it is; two or more fold into one line the person opens (the limits come first, the
+            // display limits being the notes that matter most).
+            let notes = Self.viewNotes(
+                overCap: cull.overCap > 0 ? "Showing \(cull.drawn.count) of the items in this area (display limit \(Self.drawCap)); \(cull.overCap) more are here — zoom in, or use the list." : nil,
+                heldBack: frame.scene.heldBack > 0 ? Self.heldBackLine(drawn: frame.scene.lines.count, heldBack: frame.scene.heldBack) : nil,
+                clusters: frame.clusters.isEmpty ? nil : Self.clustersLine(frame.clusters),
+                bundles: CaseMapZoomDetail.level(vp.scale) == .outline && !frame.bundles.isEmpty
+                    ? "Zoomed out: the lines between areas are drawn as one line each, with how many (×n). Zoom in to see each line." : nil,
+                offScreen: cull.offScreen > 0 ? "\(cull.offScreen) shown item(s) are outside this area — Fit all brings them in." : nil,
+                foundNames: projection.foundNamesTotal > 0 ? Self.foundNamesLine(total: projection.foundNamesTotal, drawn: projection.foundNamesDrawn, caseWord: caseWord) : nil,
+                ledgerNotes: projection.ledgerNotes)
+            if notes.count == 1 || (notesOpen && notes.count > 1) {
+                ForEach(notes) { note in
+                    Text(note.text).font(.caption2).foregroundStyle(note.isLimit ? .primary : .secondary)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 520, alignment: .leading)
+                        .padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                        .accessibilityIdentifier("case.map.\(note.id)")
+                }
             }
-            // Map story P8 — the lines held back by the display limit, said as the cards' limit is.
-            if frame.scene.heldBack > 0 {
-                Text(Self.heldBackLine(drawn: frame.scene.lines.count, heldBack: frame.scene.heldBack))
-                    .font(.caption2).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
-                    .accessibilityIdentifier("case.map.linesHeldBack")
-            }
-            if !frame.clusters.isEmpty {
-                Text(Self.clustersLine(frame.clusters))
-                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
-                    .accessibilityIdentifier("case.map.clusters")
-            }
-            if CaseMapZoomDetail.level(vp.scale) == .outline, !frame.bundles.isEmpty {
-                Text("Zoomed out: the lines between areas are drawn as one line each, with how many (×n). Zoom in to see each line.")
-                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
-                    .accessibilityIdentifier("case.map.bundles")
-            }
-            if cull.offScreen > 0 {
-                Text("\(cull.offScreen) shown item(s) are outside this area — Fit all brings them in.")
-                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
-            }
-            if projection.foundNamesTotal > 0 {
-                Text(Self.foundNamesLine(total: projection.foundNamesTotal, drawn: projection.foundNamesDrawn, caseWord: caseWord))
-                    .font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
-                    .accessibilityIdentifier("case.map.foundNames")
-            }
-            ForEach(projection.ledgerNotes, id: \.self) { note in
-                Text(note).font(.caption2).foregroundStyle(.secondary).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+            if notes.count > 1 {
+                Button { notesOpen.toggle() } label: {
+                    Label(notesOpen ? "Hide the notes about this view" : "\(notes.count) notes about this view", systemImage: "info.circle")
+                        .font(.caption2)
+                }
+                .buttonStyle(.plain).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                .help(notes.map(\.text).joined(separator: "\n"))
+                .accessibilityIdentifier("case.map.notes")
             }
             // Map story P4 — automatic lines the person dismissed: counted, each can be shown again (the record is unchanged).
             if !projection.dismissedLines.isEmpty {
@@ -1143,6 +1173,27 @@ struct CaseMapCanvas: View {
     static func clustersLine(_ clusters: [CaseMapClusterCard]) -> String {
         let cards = clusters.reduce(0) { $0 + $1.group.members.count }
         return "More than \(CaseMapScale.clusterThreshold) items in view: \(clusters.count) bubble\(clusters.count == 1 ? "" : "s") hold \(cards) cards of one kind each — click a bubble to open it."
+    }
+
+    /// One note about what the map shows; `isLimit` for the display limits (more cards or lines are there than drawn).
+    struct ViewNote: Identifiable, Equatable {
+        let id: String
+        let text: String
+        let isLimit: Bool
+    }
+
+    /// The notes about this view, the display limits first.
+    static func viewNotes(overCap: String?, heldBack: String?, clusters: String?, bundles: String?, offScreen: String?,
+                          foundNames: String?, ledgerNotes: [String]) -> [ViewNote] {
+        var notes: [ViewNote] = []
+        if let overCap { notes.append(ViewNote(id: "itemsHeldBack", text: overCap, isLimit: true)) }
+        if let heldBack { notes.append(ViewNote(id: "linesHeldBack", text: heldBack, isLimit: true)) }
+        if let clusters { notes.append(ViewNote(id: "clusters", text: clusters, isLimit: false)) }
+        if let bundles { notes.append(ViewNote(id: "bundles", text: bundles, isLimit: false)) }
+        if let offScreen { notes.append(ViewNote(id: "offScreen", text: offScreen, isLimit: false)) }
+        if let foundNames { notes.append(ViewNote(id: "foundNames", text: foundNames, isLimit: false)) }
+        for (i, n) in ledgerNotes.enumerated() { notes.append(ViewNote(id: "ledgerNote\(i)", text: n, isLimit: false)) }
+        return notes
     }
 
     /// "2 automatic lines you dismissed" (map story P4).

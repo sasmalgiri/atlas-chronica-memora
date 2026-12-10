@@ -23,6 +23,10 @@ struct CaseMapWorkspaceView: View {
     let s: CaseFileSnapshot
     @State private var service: CaseMapService?
     @State private var questionExpanded = false
+    /// GUI walk 2026-12-10 — the workspace's height, measured; a short window folds the header so the map has room.
+    @State private var workspaceHeight: CGFloat = 2000
+    /// The person opened the folded case details.
+    @State private var detailsOpen = false
     @State private var showChanges = false
     @State private var showLegend = false
     @State private var savingView = false
@@ -70,6 +74,7 @@ struct CaseMapWorkspaceView: View {
             Divider()
             footer
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { workspaceHeight = $0 }
         // M9 — Reduce Motion: no animated transition anywhere in the map workspace.
         .transaction { t in if reduceMotion { t.animation = nil; t.disablesAnimations = true } }
         .task(id: model.caseID) { await start() }
@@ -304,10 +309,90 @@ struct CaseMapWorkspaceView: View {
                     .help("The case map is a preview. The case sections stay available and hold the same records.")
                 Spacer()
                 if map.loading { ProgressView().controlSize(.small) }
+                if compactChrome {
+                    // GUI walk 2026-12-10 — a short window: the header folds to this one row so the map keeps its room.
+                    HStack(spacing: 8) {
+                        drawStoryButton
+                        toolsMenu
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                }
+                if workspaceIsShort {
+                    Button { detailsOpen.toggle() } label: {
+                        Label(detailsOpen ? "Fewer case details" : "Case details", systemImage: detailsOpen ? "chevron.up" : "chevron.down")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(detailsOpen ? "Fold the case's question, counts and buttons so the map has more room."
+                                      : "Show the case's question, counts and buttons (What changed, History, Readiness, Brief…). The window is short, so they are folded to give the map room.")
+                    .accessibilityIdentifier("case.map.details")
+                }
                 Button { Task { await reload() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                     .buttonStyle(.borderless)
                     .help("Read the case again from the library. Nothing is sent anywhere.")
             }
+            if compactChrome {
+                // The folded controls' keyboard shortcuts keep working.
+                Button("What haven't we considered?") {
+                    methodReview = CaseMethodReviewTarget(caseID: model.caseID, question: nil, title: map.projection?.title ?? "This case")
+                }
+                .keyboardShortcut("u", modifiers: [.command, .control])
+                .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+                openToolsShortcut
+            } else {
+                fullHeaderDetails(counts)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, compactChrome ? 6 : 10)
+    }
+
+    /// The window is too short to give the map room under the whole header (GUI walk 2026-12-10: in a 720 pt window the map
+    /// had about 250 pt, under three notes).
+    private var workspaceIsShort: Bool { workspaceHeight < Self.shortWorkspaceHeight }
+    /// The header is folded to one row: a short window, unless the person opened the case details.
+    private var compactChrome: Bool { workspaceIsShort && !detailsOpen }
+    /// Below this height of the map workspace, the header folds.
+    static let shortWorkspaceHeight: CGFloat = 900
+
+    private var drawStoryButton: some View {
+        // Map story P5 — "Draw the story": the lines the records prove (no AI), then, on AI plans and under the case's AI
+        // permission, the AI's suggestions — each waiting for the person.
+        Button { Task { await drawStory() } } label: { Label(words.drawStoryLabel, systemImage: "wand.and.stars") }
+            .caseMapControlHelp("Draw the story")
+            .disabled(reason: map.isHistorical ? "A recorded state is read-only." : (map.liveProjection == nil ? "The map has not been read yet." : nil))
+            .accessibilityIdentifier("case.map.drawStory.button")
+    }
+
+    private var toolsMenu: some View {
+        // S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T) and VoiceOver.
+        // L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under
+        // "More tools" — the same split as the tools sheet's list (it showed all nineteen in one flat menu).
+        let persona = WorkProfile.persona(forCase: model.caseID)
+        return Menu {
+            ForEach(CaseMapTool.everyday(for: persona)) { t in
+                Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
+            }
+            Divider()
+            Menu("More tools") {
+                ForEach(CaseMapTool.more(for: persona)) { t in
+                    Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
+                }
+            }
+        } label: { Label(words.toolsMenuLabel, systemImage: "wrench.and.screwdriver") }
+            .fixedSize()
+            .caseMapControlHelp("Case tools")
+            .accessibilityIdentifier("case.map.tools")
+    }
+
+    private var openToolsShortcut: some View {
+        // ⌃⌘T opens on the first everyday tool, so the sheet's "More tools" stays folded (it opened on
+        // Automation, a More tool, which unfolded the whole list).
+        let persona = WorkProfile.persona(forCase: model.caseID)
+        return Button("Open case tools") { tools = CaseMapTool.everyday(for: persona).first ?? .found }
+            .keyboardShortcut("t", modifiers: [.command, .control])
+            .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func fullHeaderDetails(_ counts: CaseMapWorkspaceModel.HeaderCounts) -> some View {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "questionmark.circle").foregroundStyle(.secondary).accessibilityHidden(true)
                 if let q = map.projection?.question {
@@ -364,39 +449,11 @@ struct CaseMapWorkspaceView: View {
                     .keyboardShortcut("u", modifiers: [.command, .control])   // MAP-13
                     .caseMapControlHelp("What haven't we considered?")
                     .accessibilityIdentifier("case.map.methodReview")
-                // Map story P5 — "Draw the story": the lines the records prove (no AI), then, on AI plans and under the case's AI
-                // permission, the AI's suggestions — each waiting for the person.
-                Button { Task { await drawStory() } } label: { Label(words.drawStoryLabel, systemImage: "wand.and.stars") }
-                    .caseMapControlHelp("Draw the story")
-                    .disabled(reason: map.isHistorical ? "A recorded state is read-only." : (map.liveProjection == nil ? "The map has not been read yet." : nil))
-                    .accessibilityIdentifier("case.map.drawStory.button")
-                // S12 — the case's services that had no screen, reachable by keyboard (⌃⌘T) and VoiceOver.
-                // L2 (2026-12-08): the case persona's everyday tools first, every other tool one step away under
-                // "More tools" — the same split as the tools sheet's list (it showed all nineteen in one flat menu).
-                let persona = WorkProfile.persona(forCase: model.caseID)
-                Menu {
-                    ForEach(CaseMapTool.everyday(for: persona)) { t in
-                        Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
-                    }
-                    Divider()
-                    Menu("More tools") {
-                        ForEach(CaseMapTool.more(for: persona)) { t in
-                            Button { tools = t } label: { Label(t.title, systemImage: t.symbol) }
-                        }
-                    }
-                } label: { Label(words.toolsMenuLabel, systemImage: "wrench.and.screwdriver") }
-                    .fixedSize()
-                    .caseMapControlHelp("Case tools")
-                    .accessibilityIdentifier("case.map.tools")
-                // ⌃⌘T opens on the first everyday tool, so the sheet's "More tools" stays folded (it opened on
-                // Automation, a More tool, which unfolded the whole list).
-                Button("Open case tools") { tools = CaseMapTool.everyday(for: persona).first ?? .found }
-                    .keyboardShortcut("t", modifiers: [.command, .control])
-                    .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+                drawStoryButton
+                toolsMenu
+                openToolsShortcut
             }
             .buttonStyle(.bordered).controlSize(.small)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 10)
     }
 
     private func countButton(_ n: Int, _ label: String, _ which: CaseMapWorkspaceModel.HeaderCount, _ symbol: String) -> some View {
@@ -511,7 +568,12 @@ struct CaseMapWorkspaceView: View {
             .accessibilityValue(map.storyKind.title)
             .accessibilityIdentifier("case.map.storyLayout")
             .help("How the Story is laid out: Story, Money trail, Issues and proof, Claims and sources, Timeline, or Why it happened. Your own moves in each layout are kept apart from the other views.")
-            Text(map.storyKind.explanation).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if compactChrome {
+                Text(map.storyKind.explanation).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    .help(map.storyKind.explanation)
+            } else {
+                Text(map.storyKind.explanation).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -557,7 +619,8 @@ struct CaseMapWorkspaceView: View {
         } else if let p = map.projection, let result = map.result {
             VStack(alignment: .leading, spacing: 0) {
                 banners(p)
-                if firstUse { firstUseCard }
+                // In a short window the first-use card waits until there is room (it is still shown once there is).
+                if firstUse && !compactChrome { firstUseCard }
                 // M9 — narrow windows: below the threshold the inspector is a drawer over the map. The width comes
                 // from the GeometryReader and every part is pinned to it (macOS 26 split-view sizing).
                 GeometryReader { geo in

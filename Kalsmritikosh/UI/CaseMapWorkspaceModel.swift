@@ -1083,6 +1083,14 @@ final class CaseMapWorkspaceModel {
 
     func endReplay() { if replay != nil { replay = nil } }
 
+    /// Whether anything shown has a date for Replay to step through. GUI walk 2026-12-10: a case with no dated item replayed
+    /// as one step, "Items with no date — 19", and Next did nothing.
+    var replayHasDates: Bool {
+        if let marks = story?.spine?.marks, !marks.isEmpty { return true }
+        guard let p = projection, let r = result else { return false }
+        return r.shown.contains { p.node($0)?.eventDate != nil }
+    }
+
     /// Lines that have drawn themselves in this session (each draws in once).
     private(set) var drawnIn: Set<String> = []
     /// Lines drawing in now, and when they started.

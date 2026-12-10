@@ -171,6 +171,8 @@ struct CaseMapReplayBar: View {
                     Label(reduceMotion ? "Step through the story" : "Replay the story", systemImage: "play.circle")
                 }
                 .keyboardShortcut("r", modifiers: [.command, .control])
+                .disabled(reason: map.replayHasDates ? nil
+                          : "Nothing on this map has a date yet. Dates recorded in the chronology, money and events — Auto-fill offers those found in the documents — give the replay its steps.")
                 .accessibilityIdentifier("case.map.replay.start")
                 .help(reduceMotion
                       ? "Shows the case in date order, one date at a time: Next and Previous move between dates (⌃⌘R). The view does not move by itself."

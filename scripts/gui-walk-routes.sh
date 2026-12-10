@@ -73,10 +73,26 @@ wait_text "document\(s\) added to the case" 60 && pass "case made and its docume
 # ---------- Map story P9 (docs/MAP_STORY_DESIGN_2026-12-09.md): hover, drag-to-link, Draw the story, Replay ----------
 # On the case just made, in the Story it opens on. Each card's accessibility element has the card's own frame (CaseMapCanvas),
 # so the pointer can rest on a card (axq moveto) and drag from its link handle on the right edge (axq drag).
-ms_card() { texts | grep -o "$1[^|]*" | head -1; }          # ms_card <label prefix> → the first card's full label
+# ms_card <label prefix> → the full label of the first such card lying wholly inside the map (60 pt clear of its edges, so
+# the footer, the Replay bar and the map's buttons cover no part of it); else the first one found.
+ms_card() {
+  local c; c=$("$AXQ" frame case.map.canvas 2>/dev/null); local first=""
+  local cx cy cw ch; IFS=, read -r cx cy cw ch <<<"$c"
+  while IFS= read -r label; do
+    [ -z "$label" ] && continue; [ -z "$first" ] && first="$label"
+    [ -z "$c" ] && break
+    local f x y w h; f=$("$AXQ" frame "$label" 2>/dev/null); [ -z "$f" ] && continue
+    IFS=, read -r x y w h <<<"$f"
+    if [ "$x" -ge $((cx + 20)) ] && [ "$y" -ge $((cy + 60)) ] && [ $((x + w)) -le $((cx + cw - 20)) ] && [ $((y + h)) -le $((cy + ch - 60)) ]; then
+      echo "$label"; return
+    fi
+  done < <(texts | grep -o "$1[^|]*" | awk '!seen[$0]++')
+  echo "$first"
+}
 ms_frame() { "$AXQ" frame "$1" 2>/dev/null; }                # → x,y,w,h
 if want mapstory-hover; then
 close_sheets
+sleep 8   # the map reads the case again after its documents were added and draws the new lines in; let it settle
 A=$(ms_card "Evidence: ")
 f=""; [ -n "$A" ] && f=$(ms_frame "$A")
 if [ -n "$f" ]; then
@@ -92,12 +108,13 @@ else fail "MAP-STORY hover: no document card on the map"; fi
 fi
 if want mapstory-link; then
 close_sheets
+sleep 5   # let a reload after the previous step settle before reading where the cards are
 A=$(ms_card "Evidence: "); B=$(ms_card "Question: ")
 fa=""; fb=""; [ -n "$A" ] && fa=$(ms_frame "$A"); [ -n "$B" ] && fb=$(ms_frame "$B")
 if [ -n "$fa" ] && [ -n "$fb" ]; then
   IFS=, read -r ax ay aw ah <<<"$fa"; IFS=, read -r bx by bw bh <<<"$fb"
   mouse "$A"; sleep 1.5                                          # selected: its link handle shows on its right edge
-  "$AXQ" drag $((ax + aw)) $((ay + ah / 2)) $((bx + bw / 2)) $((by + bh / 2)) >/dev/null; sleep 2
+  "$AXQ" drag $((ax + aw - 3)) $((ay + ah / 2)) $((bx + bw / 2)) $((by + bh / 2)) >/dev/null; sleep 2
   if wait_text "\|case.map.linkEditor$" 6; then
     pass "MAP-STORY drag from “$A”'s link handle to “$B” opens the link editor"
     press "None — my own judgement"; sleep 0.5
@@ -120,6 +137,9 @@ else fail "MAP-STORY Draw the story: no “What was drawn” sheet"; shot ms05-d
 fi
 if want mapstory-replay; then
 close_sheets
+# Replay steps through dated items: a case made from its documents has none until Auto-fill puts the dates and money the
+# documents hold into it (without them the button is unavailable and says so — GUI walk 2026-12-10).
+if click_id case.autoFill; then sleep 15; wait_text "case.autoFill.panel" 60; keycode 53 1; close_sheets; sleep 3; fi
 if click_id case.map.replay.start; then
   sleep 2
   texts | grep -q "|case.map.replay.playPause$" && click_id case.map.replay.playPause && sleep 1   # pause, then step by hand

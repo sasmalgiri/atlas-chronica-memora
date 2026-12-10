@@ -362,8 +362,12 @@ public nonisolated enum CaseMapStoryRules {
             if a.0.name.lowercased() != b.0.name.lowercased() { return a.0.name.lowercased() < b.0.name.lowercased() }
             return a.0.id.uuidString < b.0.id.uuidString
         }
-        out.foundNamesTotal = ranked.count
-        for (e, ms, docs) in ranked.prefix(foundNamesCap) {
+        // GUI walk 2026-12-10: one name read twice (once as a person, once as an organisation) was drawn as two "Asha Rao"
+        // cards. A name is drawn once — the reading in the most documents — and counted once.
+        var seenNames = Set<String>()
+        let distinct = ranked.filter { seenNames.insert(normalizedName($0.0.name)).inserted }
+        out.foundNamesTotal = distinct.count
+        for (e, ms, docs) in distinct.prefix(foundNamesCap) {
             let nid = id(.ledgerEntity, e.id)
             let sorted = ms.sorted { $0.id.uuidString < $1.id.uuidString }
             let sameName = caseNames.contains(normalizedName(e.name))

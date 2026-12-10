@@ -928,9 +928,14 @@ public nonisolated enum CaseMapProjector {
         // Allegations (the case's questions).
         for a in s.allegations {
             let decided = a.disposition != .pending
+            // GUI walk 2026-12-10: a template's starter issue never written over showed on the map as a real question,
+            // "A1 — [Person] [did what] between [date…". It is drawn as what it is: still to be written.
+            let unwritten = CaseFileDocuments.isUnwrittenTemplateIssue(a, in: s)
             add(CaseMapNode(id: id(.allegation, a.id), revision: a.decidedAt.map { String($0.timeIntervalSince1970) }, kind: .question,
-                            title: "\(a.label) — \(a.text)", wording: a.text,
-                            status: .recorded(decided ? "\(a.disposition.label)" + (a.decidedBy.map { " — decided by \($0)" } ?? "") : "Open — not decided"),
+                            title: unwritten ? "\(a.label) — not written yet" : "\(a.label) — \(a.text)",
+                            wording: unwritten ? "Still the template's wording: “\(a.text)”. Write it under Plan in Case sections." : a.text,
+                            status: .recorded(unwritten ? "Not written yet — the template's wording"
+                                              : decided ? "\(a.disposition.label)" + (a.decidedBy.map { " — decided by \($0)" } ?? "") : "Open — not decided"),
                             review: decided ? .confirmed : .unreviewed, sources: [], author: nil, recordedAt: a.createdAt, eventDate: nil,
                             history: decided ? ["\(a.disposition.label) by \(a.decidedBy ?? "—")" + (a.rationale.map { ": \($0)" } ?? "")] : [],
                             changedSourceWarning: nil, isDocumentary: false))
