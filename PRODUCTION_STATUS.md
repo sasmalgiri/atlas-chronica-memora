@@ -86,7 +86,7 @@ Audit date:            2026-10-23 (Investigations Made Easy — main-app program
 Current branch:        investigation-docs (from main af956108, PR #165 merged; NOT yet pushed)
 Latest schema version: 152 (SchemaMigrations.latestVersion; v151 case file, v152 ACH in the ledger)
 Product name:          Investigations Made Easy (display); bundle ids / schemes / kalsmritikosh:// unchanged
-Languages:             English only for v1 (owner 2026-10-23)
+Languages:             English only for v1 (owner 2026-10-23) — SUPERSEDED 2026-12-10: 11 interface variants (SHIP_DECISIONS §0; CS3)
 Whole-suite floor:     ci/test-baseline.json is the LIVE authority (hosted count; see memory ci-hosted-test-floor)
 Verification state:    everything on investigation-docs COMPILES (app + all test targets, build-for-testing
                        green 2026-10-23); the test phase (T-1…T-4 in docs/INVESTIGATIONS_MADE_EASY_TODO.md)
