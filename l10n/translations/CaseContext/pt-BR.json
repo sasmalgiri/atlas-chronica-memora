@@ -514,5 +514,19 @@
  "slice.siu.searches": "Buscas",
  "slice.siu.status": "Investigação da SIU",
  "slice.siu.title": "Relatório de encaminhamento à SIU",
- "slice.siu.under": "nos termos de"
+ "slice.siu.under": "nos termos de",
+ "procout.authority": "fundamento",
+ "procout.basis": "base de cálculo",
+ "procout.closed": "Encerrada",
+ "procout.confirmedBy": "confirmado por",
+ "procout.hearing": "Audiência",
+ "procout.missing": "ainda faltando",
+ "procout.none": "Nada registrado ainda.",
+ "procout.notOffered": "O procedimento deste caso não oferece o documento “%@”.",
+ "procout.open": "Aberta",
+ "procout.openActions": "%lld ação(ões) em aberto",
+ "procout.order": "Decisão",
+ "procout.reason": "motivo",
+ "procout.source": "fonte",
+ "procout.why": "Por que importa"
 }

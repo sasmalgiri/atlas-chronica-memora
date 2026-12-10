@@ -514,5 +514,19 @@
  "slice.siu.searches": "Recherches",
  "slice.siu.status": "Enquête de la SIU",
  "slice.siu.title": "Rapport de transmission à la SIU",
- "slice.siu.under": "en vertu de"
+ "slice.siu.under": "en vertu de",
+ "procout.authority": "fondement",
+ "procout.basis": "base de calcul",
+ "procout.closed": "Close",
+ "procout.confirmedBy": "confirmé par",
+ "procout.hearing": "Audience",
+ "procout.missing": "encore manquant",
+ "procout.none": "Rien n'est encore consigné.",
+ "procout.notOffered": "La procédure de ce dossier ne propose pas le document « %@ ».",
+ "procout.open": "Ouverte",
+ "procout.openActions": "%lld action(s) ouverte(s)",
+ "procout.order": "Ordonnance",
+ "procout.reason": "motif",
+ "procout.source": "source",
+ "procout.why": "Pourquoi c'est important"
 }

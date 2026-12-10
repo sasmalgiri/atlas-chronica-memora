@@ -514,5 +514,19 @@
  "slice.siu.searches": "照会",
  "slice.siu.status": "SIU 調査",
  "slice.siu.title": "SIU 回付報告書",
- "slice.siu.under": "根拠"
+ "slice.siu.under": "根拠",
+ "procout.authority": "根拠",
+ "procout.basis": "算定根拠",
+ "procout.closed": "終了",
+ "procout.confirmedBy": "確認者",
+ "procout.hearing": "審理期日",
+ "procout.missing": "未受領",
+ "procout.none": "まだ記録はありません。",
+ "procout.notOffered": "この案件の手続には出力「%@」がありません。",
+ "procout.open": "継続中",
+ "procout.openActions": "未完了の作業 %lld 件",
+ "procout.order": "命令",
+ "procout.reason": "理由",
+ "procout.source": "出典",
+ "procout.why": "重要な理由"
 }

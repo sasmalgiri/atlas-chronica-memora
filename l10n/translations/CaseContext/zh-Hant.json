@@ -514,5 +514,19 @@
  "slice.siu.searches": "查詢",
  "slice.siu.status": "SIU 調查",
  "slice.siu.title": "SIU 移交報告",
- "slice.siu.under": "依據"
+ "slice.siu.under": "依據",
+ "procout.authority": "依據",
+ "procout.basis": "計算依據",
+ "procout.closed": "已結束",
+ "procout.confirmedBy": "確認人",
+ "procout.hearing": "庭審",
+ "procout.missing": "尚缺",
+ "procout.none": "尚無記錄。",
+ "procout.notOffered": "此案件的程序不提供輸出「%@」。",
+ "procout.open": "進行中",
+ "procout.openActions": "%lld 項未完成行動",
+ "procout.order": "裁定",
+ "procout.reason": "理由",
+ "procout.source": "來源",
+ "procout.why": "為何重要"
 }

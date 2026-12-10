@@ -514,5 +514,19 @@
  "slice.siu.searches": "खोजें",
  "slice.siu.status": "SIU जाँच",
  "slice.siu.title": "SIU रेफ़रल रिपोर्ट",
- "slice.siu.under": "के अंतर्गत"
+ "slice.siu.under": "के अंतर्गत",
+ "procout.authority": "आधार",
+ "procout.basis": "गणना का आधार",
+ "procout.closed": "बंद",
+ "procout.confirmedBy": "पुष्टि करने वाले",
+ "procout.hearing": "सुनवाई",
+ "procout.missing": "अभी बाकी",
+ "procout.none": "अभी कुछ दर्ज नहीं हुआ।",
+ "procout.notOffered": "इस केस की प्रक्रिया में “%@” आउटपुट उपलब्ध नहीं है।",
+ "procout.open": "खुला",
+ "procout.openActions": "%lld खुली कार्रवाइयाँ",
+ "procout.order": "आदेश",
+ "procout.reason": "कारण",
+ "procout.source": "स्रोत",
+ "procout.why": "यह क्यों महत्वपूर्ण है"
 }

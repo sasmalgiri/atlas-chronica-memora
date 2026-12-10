@@ -514,5 +514,19 @@
  "slice.siu.searches": "查询",
  "slice.siu.status": "SIU 调查",
  "slice.siu.title": "SIU 移交报告",
- "slice.siu.under": "依据"
+ "slice.siu.under": "依据",
+ "procout.authority": "依据",
+ "procout.basis": "计算依据",
+ "procout.closed": "已结束",
+ "procout.confirmedBy": "确认人",
+ "procout.hearing": "庭审",
+ "procout.missing": "尚缺",
+ "procout.none": "尚无记录。",
+ "procout.notOffered": "此案件的程序不提供输出“%@”。",
+ "procout.open": "进行中",
+ "procout.openActions": "%lld 项未完成行动",
+ "procout.order": "裁定",
+ "procout.reason": "理由",
+ "procout.source": "来源",
+ "procout.why": "为何重要"
 }

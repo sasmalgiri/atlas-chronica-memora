@@ -514,5 +514,19 @@
  "slice.siu.searches": "Búsquedas",
  "slice.siu.status": "Investigación de la SIU",
  "slice.siu.title": "Informe de derivación a la SIU",
- "slice.siu.under": "en virtud de"
+ "slice.siu.under": "en virtud de",
+ "procout.authority": "fundamento",
+ "procout.basis": "base de cálculo",
+ "procout.closed": "Cerrada",
+ "procout.confirmedBy": "confirmado por",
+ "procout.hearing": "Audiencia",
+ "procout.missing": "aún falta",
+ "procout.none": "Aún no hay nada registrado.",
+ "procout.notOffered": "El procedimiento de este caso no ofrece el documento «%@».",
+ "procout.open": "Abierta",
+ "procout.openActions": "%lld acción(es) abierta(s)",
+ "procout.order": "Auto",
+ "procout.reason": "motivo",
+ "procout.source": "fuente",
+ "procout.why": "Por qué importa"
 }

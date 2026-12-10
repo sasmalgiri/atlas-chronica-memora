@@ -514,5 +514,19 @@
  "slice.siu.searches": "Ricerche",
  "slice.siu.status": "Indagine SIU",
  "slice.siu.title": "Rapporto di segnalazione SIU",
- "slice.siu.under": "ai sensi di"
+ "slice.siu.under": "ai sensi di",
+ "procout.authority": "fondamento",
+ "procout.basis": "base di calcolo",
+ "procout.closed": "Chiusa",
+ "procout.confirmedBy": "confermato da",
+ "procout.hearing": "Udienza",
+ "procout.missing": "ancora mancante",
+ "procout.none": "Ancora nulla di registrato.",
+ "procout.notOffered": "La procedura di questo caso non prevede il documento «%@».",
+ "procout.open": "Aperta",
+ "procout.openActions": "%lld azione/i aperta/e",
+ "procout.order": "Provvedimento",
+ "procout.reason": "motivo",
+ "procout.source": "fonte",
+ "procout.why": "Perché è importante"
 }

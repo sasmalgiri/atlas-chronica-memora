@@ -514,5 +514,19 @@
  "slice.siu.searches": "Abfragen",
  "slice.siu.status": "SIU-Untersuchung",
  "slice.siu.title": "SIU-Meldebericht",
- "slice.siu.under": "gemäß"
+ "slice.siu.under": "gemäß",
+ "procout.authority": "Grundlage",
+ "procout.basis": "Berechnungsgrundlage",
+ "procout.closed": "Abgeschlossen",
+ "procout.confirmedBy": "bestätigt von",
+ "procout.hearing": "Anhörung",
+ "procout.missing": "noch ausstehend",
+ "procout.none": "Noch nichts erfasst.",
+ "procout.notOffered": "Das Verfahren dieses Falls bietet die Ausgabe „%@“ nicht an.",
+ "procout.open": "Offen",
+ "procout.openActions": "%lld offene Maßnahme(n)",
+ "procout.order": "Beschluss",
+ "procout.reason": "Grund",
+ "procout.source": "Quelle",
+ "procout.why": "Warum es wichtig ist"
 }
