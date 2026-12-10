@@ -307,12 +307,13 @@ public nonisolated enum CaseFileDocuments {
                                       requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date(),
                                       persona: WorkPersona? = nil) -> String {
         // Owner 2026-12-07 — the persona's own words (claims and verdicts, issues, red flags…); nil: the investigator's.
-        let lang = PersonaLanguage.for(persona)
+        // CS3: the report keeps its own language (English until CS5 freezes the export language), whatever the interface's.
+        let lang = PersonaLanguage.for(persona, bundle: L10n.englishBundle)
         let p = s.profile, c = s.caseHeader
         // Ease fixes B — every citation names its document and place; the identifiers go to the appendix at the end.
         var refs = CaseReportReferences(places: s.citationPlaces)
         let longSuperseded = "SUPERSEDED by a later result revision — re-review"
-        var o = "# \(c.title)\n\n" + (persona.map { "**\($0.reportName)**\n\n" } ?? "")
+        var o = "# \(c.title)\n\n" + (persona.map { "**\($0.reportName(L10n.englishBundle))**\n\n" } ?? "")
         o += "Stage: **\(c.status == .closed ? CaseStage.closed.label : p.stage.label)**"
         o += p.triage.severity.map { " · Severity: \($0.label)" } ?? ""
         o += p.owner.map { " · Owner: \($0)" } ?? ""
@@ -517,7 +518,7 @@ public nonisolated enum CaseFileDocuments {
         return "\n_\(n) \(n == 1 ? lang.issue : lang.issues) from the template not yet written (still the template's wording) — left out of this report until filled in under Plan._\n"
     }
 
-    static func summaryOfFindings(_ s: CaseFileSnapshot, lang: PersonaLanguage = .investigation) -> String {
+    static func summaryOfFindings(_ s: CaseFileSnapshot, lang: PersonaLanguage = .for(nil, bundle: L10n.englishBundle)) -> String {
         var o = "## Summary of findings\n"
         let written = s.allegations.filter { !isUnwrittenTemplateIssue($0, in: s) }
         guard !written.isEmpty else { return o + "No \(lang.issues) recorded yet; the material reviewed is set out below.\n" + unwrittenTemplateNote(s, lang: lang) + "\n" }
@@ -651,7 +652,7 @@ public nonisolated enum CaseFileDocuments {
 
     /// One row per claim (issue): its wording, the verdict in the persona's words, the supporting and contrary sources
     /// (document, place and quote, documentary links only), the reply put to the subject, and who decided it and why.
-    public static func claimTableCSV(_ s: CaseFileSnapshot, lang: PersonaLanguage = .for(.journalist)) -> String {
+    public static func claimTableCSV(_ s: CaseFileSnapshot, lang: PersonaLanguage = .for(.journalist, bundle: L10n.englishBundle)) -> String {
         func sources(_ a: CaseAllegation, _ stance: GridStance) -> String {
             s.grid.filter { $0.allegationID == a.id && $0.isDocumentary && $0.stance == stance }.map { e in
                 let name = s.citationPlaces.name(version: UUID(uuidString: e.evidenceRef), object: e.objectID, block: e.blockID) ?? (e.label ?? "a case document")

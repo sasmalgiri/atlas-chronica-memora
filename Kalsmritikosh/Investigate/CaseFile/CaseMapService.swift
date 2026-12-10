@@ -281,7 +281,7 @@ public actor CaseMapService {
         }
         return CaseMapLoad(caseID: caseID, generation: generation, scopeFingerprint: read.scopeFingerprint, fence: nil, projection: read.projection,
                            placements: read.placements, views: read.views,
-                           state: .stale("The case changed while the map was being read. What is shown may mix two moments — choose Refresh."),
+                           state: .stale(String(localized: "map.state.changedWhileReading", defaultValue: "The case changed while the map was being read. What is shown may mix two moments — choose Refresh.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the case changed while the map was read.")),
                            viewsProblem: read.viewsProblem)
     }
 

@@ -56,9 +56,10 @@ public nonisolated struct WCTextSource: Sendable {
 
     /// The app's localized text (English defaults until a translation exists).
     public static let bundle = WCTextSource { key, english in
-        // An empty English default stays empty (Bundle would otherwise return the key).
-        guard !english.isEmpty else { return english }
-        return Bundle.main.localizedString(forKey: key, value: english, table: WCTextSource.table)
+        // An empty English default stays empty (Bundle would otherwise return the key) — L10n.table keeps that rule.
+        // CS3: L10n.bundle is the main bundle in the app (it follows the interface language); renders and tests may speak
+        // another language through it.
+        L10n.table(WCTextSource.table, key, english)
     }
 
     /// The English defaults, untouched.

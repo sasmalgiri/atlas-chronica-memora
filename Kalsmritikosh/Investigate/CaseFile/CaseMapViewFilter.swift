@@ -20,16 +20,16 @@ public nonisolated enum CaseMapViewKind: String, Codable, Sendable, CaseIterable
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .story: return "Story"
-        case .overview: return "Overview"
-        case .questions: return "Questions"
-        case .people: return "People"
-        case .evidence: return "Evidence"
-        case .money: return "Money"
-        case .work: return "Work"
-        case .chronology: return "Chronology"
-        case .findings: return "Findings"
-        case .changes: return "Changes"
+        case .story: return String(localized: "map.CaseMapViewKind.story.title", defaultValue: "Story", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (story).")
+        case .overview: return String(localized: "map.CaseMapViewKind.overview.title", defaultValue: "Overview", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (overview).")
+        case .questions: return String(localized: "map.CaseMapViewKind.questions.title", defaultValue: "Questions", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (questions).")
+        case .people: return String(localized: "map.CaseMapViewKind.people.title", defaultValue: "People", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (people).")
+        case .evidence: return String(localized: "map.CaseMapViewKind.evidence.title", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (evidence).")
+        case .money: return String(localized: "map.CaseMapViewKind.money.title", defaultValue: "Money", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (money).")
+        case .work: return String(localized: "map.CaseMapViewKind.work.title", defaultValue: "Work", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (work).")
+        case .chronology: return String(localized: "map.CaseMapViewKind.chronology.title", defaultValue: "Chronology", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (chronology).")
+        case .findings: return String(localized: "map.CaseMapViewKind.findings.title", defaultValue: "Findings", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (findings).")
+        case .changes: return String(localized: "map.CaseMapViewKind.changes.title", defaultValue: "Changes", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapViewKind title (changes).")
         }
     }
     public var symbol: String {
@@ -141,13 +141,14 @@ public nonisolated struct CaseMapCounts: Equatable, Sendable {
     public var notDrawn: String? = nil
     public var reconciles: Bool { shown + collapsed + filtered + hidden + folded == total }
     public var summary: String {
-        var parts = ["\(shown) shown"]
-        if collapsed > 0 { parts.append("\(collapsed) in collapsed groups") }
-        if filtered > 0 { parts.append("\(filtered) filtered out") }
-        if hidden > 0 { parts.append("\(hidden) hidden from this view") }
-        if folded > 0 { parts.append("\(folded) folded in branches") }
-        var s = parts.joined(separator: " · ") + " — \(total) on the case map"
-        if !notLoaded.isEmpty { s += "; not loaded: " + notLoaded.map(\.label).joined(separator: ", ") }
+        // CS3: each part is a complete translated phrase with its number.
+        var parts = [String(localized: "map.summary.shown", defaultValue: "\(shown) shown", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: how many items are drawn.")]
+        if collapsed > 0 { parts.append(String(localized: "map.summary.collapsed", defaultValue: "\(collapsed) in collapsed groups", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: items inside collapsed groups.")) }
+        if filtered > 0 { parts.append(String(localized: "map.summary.filtered", defaultValue: "\(filtered) filtered out", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: items a filter hides.")) }
+        if hidden > 0 { parts.append(String(localized: "map.summary.hidden", defaultValue: "\(hidden) hidden from this view", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: items hidden from this view.")) }
+        if folded > 0 { parts.append(String(localized: "map.summary.folded", defaultValue: "\(folded) folded in branches", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: items folded under a branch.")) }
+        var s = parts.joined(separator: " · ") + String(localized: "map.summary.total", defaultValue: " — \(total) on the case map", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: the total number of items of the case map, after the shown counts.")
+        if !notLoaded.isEmpty { s += String(localized: "map.summary.notLoaded", defaultValue: "; not loaded: \(notLoaded.map(\.label).joined(separator: ", "))", table: "Shell", bundle: L10n.bundle, comment: "Case map footer: parts of the case that could not be read. The argument is their list.") }
         if let notDrawn { s += "; " + notDrawn }
         return s
     }

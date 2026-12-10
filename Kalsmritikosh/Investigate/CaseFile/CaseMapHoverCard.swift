@@ -35,10 +35,13 @@ public extension CaseMapHoverCard {
     static let sourcesShown = 2
 
     /// "this matter", "my file", "this story" — the case in the profession's word.
-    static func thisCase(_ caseWord: String) -> String { caseWord == "file" ? "my file" : "this \(caseWord)" }
-    /// A text with "this case" in the profession's word.
+    /// CS3: a complete phrase of the concept (`noun.<concept>.this`), in the interface language.
+    static func thisCase(_ caseWord: String) -> String { CaseNoun.from(conceptWord: caseWord).this() }
+    /// A text with "this case" in the profession's word. The text it rewrites is the map's English record text, so the
+    /// replacement is the English phrase too (a translated text carries its own words).
     static func worded(_ s: String, caseWord: String) -> String {
-        caseWord == "case" ? s : s.replacingOccurrences(of: "this case", with: thisCase(caseWord))
+        let noun = CaseNoun.from(conceptWord: caseWord)
+        return noun == .case ? s : s.replacingOccurrences(of: "this case", with: noun.this(L10n.englishBundle))
     }
 
     /// One source in words: "statement.pdf, p. 4 — “the words…”" (the page only where the passage records one).
@@ -67,17 +70,17 @@ public extension CaseMapHoverCard {
                      kindLabel: String? = nil) -> CaseMapHoverCard {
         let found = CaseMapStoryRules.isFoundName(n.id)
         let kind = found ? "Name found in the documents" : (kindLabel ?? n.kind.label)
-        var lines: [Line] = [Line(title: "Kind", text: kind)]
+        var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: kind)]
         if let w = n.wording?.trimmingCharacters(in: .whitespacesAndNewlines), !w.isEmpty, w != n.title {
-            lines.append(Line(title: "Summary", text: w.count > 240 ? String(w.prefix(239)) + "…" : w))
+            lines.append(Line(title: String(localized: "map.card.summary", defaultValue: "Summary", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: w.count > 240 ? String(w.prefix(239)) + "…" : w))
         }
-        lines.append(Line(title: "State", text: worded("\(n.status.kind.label) — \(n.status.text)", caseWord: caseWord)))
-        lines.append(Line(title: "Review", text: n.review.label))
-        if let d = n.dateLabel { lines.append(Line(title: "Date", text: d)) }
-        if let m = n.money { lines.append(Line(title: "Amount", text: m.display)) }
-        lines.append(Line(title: "Sources", text: sourcesText(n.sources, places: places)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(n.status.kind.label) — \(n.status.text)", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: n.review.label))
+        if let d = n.dateLabel { lines.append(Line(title: String(localized: "map.card.date", defaultValue: "Date", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: d)) }
+        if let m = n.money { lines.append(Line(title: String(localized: "map.card.amount", defaultValue: "Amount", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: m.display)) }
+        lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(n.sources, places: places)))
         let who = n.author?.label ?? "Not recorded"
-        lines.append(Line(title: "Recorded", text: who + (whenText(n.recordedAt).map { " on \($0)" } ?? "")))
+        lines.append(Line(title: String(localized: "map.card.recorded", defaultValue: "Recorded", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: who + (whenText(n.recordedAt).map { " on \($0)" } ?? "")))
         var badges: [String] = []
         if n.status.kind == .unassessed || n.status.kind == .unsupported { badges.append("source not checked") }
         if n.review.awaitingReview { badges.append("needs review") }
@@ -86,12 +89,12 @@ public extension CaseMapHoverCard {
         if p.links(of: n.id).contains(where: { $0.type == .challenges || ($0.type == .derivedFrom && $0.from.kind == .contradiction) }) || n.kind == .contradiction {
             badges.append("in a contradiction")
         }
-        if !badges.isEmpty { lines.append(Line(title: "Marks", text: badges.joined(separator: " · "))) }
+        if !badges.isEmpty { lines.append(Line(title: String(localized: "map.card.marks", defaultValue: "Marks", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: badges.joined(separator: " · "))) }
         let counts = Dictionary(grouping: p.links(of: n.id), by: { $0.type.family })
         if !counts.isEmpty {
             let order: [CaseMapLinkType.Family] = [.evidence, .financial, .people, .work, .event, .identity, .arrangement]
             let text = order.compactMap { f in counts[f].map { "\($0.count) \(familyWord(f))" } }.joined(separator: " · ")
-            lines.append(Line(title: "Lines", text: text))
+            lines.append(Line(title: String(localized: "map.card.lines", defaultValue: "Lines", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: text))
         }
         let hint = found ? "Select it to add it to \(thisCase(caseWord)) as a person with one click. It is never added on its own."
                          : "Click to open it in the details · Space shows this card for the selected item"
@@ -115,19 +118,19 @@ public extension CaseMapHoverCard {
         let a = p.node(l.from)?.title ?? "an item", b = p.node(l.to)?.title ?? "an item"
         let verb = CaseMapStyle.label(l, in: p)
         let heading = l.directed ? "\(a) —\(verb)→ \(b)" : "\(a) — \(verb) — \(b)"
-        var lines: [Line] = [Line(title: "Kind", text: worded(l.type.label, caseWord: caseWord))]
-        lines.append(Line(title: "Why", text: worded(l.basis, caseWord: caseWord)))
-        lines.append(Line(title: "Sources", text: sourcesText(l.sources, places: places)))
-        lines.append(Line(title: "Comes from", text: "\(l.origins.count) record(s) — " + Array(Set(l.origins.map { originWord($0.kind) })).sorted().joined(separator: ", ")))
-        lines.append(Line(title: "Asserted", text: worded(l.assertedBy.label, caseWord: caseWord)))
-        lines.append(Line(title: "State", text: worded("\(l.status.kind.label) — \(l.status.text)", caseWord: caseWord)))
-        lines.append(Line(title: "Review", text: l.review.label))
-        lines.append(Line(title: "Certainty", text: l.certainty.label))
-        if let v = l.validity { lines.append(Line(title: "When it holds", text: v.label)) }
-        if let d = whenText(l.recordedAt) { lines.append(Line(title: "Recorded", text: d)) }
+        var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.type.label, caseWord: caseWord))]
+        lines.append(Line(title: String(localized: "map.card.why", defaultValue: "Why", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.basis, caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(l.sources, places: places)))
+        lines.append(Line(title: String(localized: "map.card.comesfrom", defaultValue: "Comes from", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: "\(l.origins.count) record(s) — " + Array(Set(l.origins.map { originWord($0.kind) })).sorted().joined(separator: ", ")))
+        lines.append(Line(title: String(localized: "map.card.asserted", defaultValue: "Asserted", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.assertedBy.label, caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(l.status.kind.label) — \(l.status.text)", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.review.label))
+        lines.append(Line(title: String(localized: "map.card.certainty", defaultValue: "Certainty", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.certainty.label))
+        if let v = l.validity { lines.append(Line(title: String(localized: "map.card.whenitholds", defaultValue: "When it holds", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: v.label)) }
+        if let d = whenText(l.recordedAt) { lines.append(Line(title: String(localized: "map.card.recorded", defaultValue: "Recorded", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: d)) }
         // Map story P5 — a suggestion waits for a person's decision.
         if CaseMapStyle.isSuggestion(l) {
-            lines.append(Line(title: "Decide", text: "Accept, Correct, Reject or Later" + (l.suggestion?.cited == false ? " — no passage was verified for it" : "")))
+            lines.append(Line(title: String(localized: "map.card.decide", defaultValue: "Decide", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: "Accept, Correct, Reject or Later" + (l.suggestion?.cited == false ? " — no passage was verified for it" : "")))
         }
         let hint: String
         switch l.assertedBy {

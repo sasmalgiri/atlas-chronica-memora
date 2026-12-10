@@ -129,7 +129,8 @@ public actor SpeechTranscriber: AudioTranscribing {
     /// LANG (owner 2026-12-06): the first language this Mac is set to use that can be transcribed ON this Mac; English
     /// otherwise (recognition never leaves the Mac).
     static func recognizer() -> SFSpeechRecognizer? {
-        for pref in Locale.preferredLanguages {
+        // CS3: the Mac's own languages, never the app's interface language (declared separately from the interface).
+        for pref in InterfaceLanguage.systemLanguages {
             if let r = SFSpeechRecognizer(locale: Locale(identifier: pref)), r.supportsOnDeviceRecognition { return r }
         }
         return SFSpeechRecognizer(locale: Locale(identifier: "en-US"))

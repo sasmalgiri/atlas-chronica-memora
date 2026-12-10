@@ -62,7 +62,9 @@ public actor VisionOCR: OCREngine {
     public nonisolated static var defaultLanguages: [String] {
         let supported = Set((try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? ["en-US"])
         var out = ["en-US"]
-        for pref in Locale.preferredLanguages {
+        // CS3: the Mac's own languages, never the app's interface language (choosing French for the menus must not change
+        // which scripts a scan is read in; reading languages are declared separately — docs/localization/LANGUAGE_SUPPORT.md).
+        for pref in InterfaceLanguage.systemLanguages {
             let base = pref.split(separator: "-").first.map(String.init) ?? pref
             if let match = supported.first(where: { $0 == pref }) ?? supported.sorted().first(where: { $0.hasPrefix(base + "-") || $0 == base }),
                !out.contains(match) { out.append(match) }

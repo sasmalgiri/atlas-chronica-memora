@@ -99,20 +99,20 @@ public nonisolated enum CaseMapNodeKind: String, Codable, Sendable, CaseIterable
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .approval: return "Approval"
-        case .organisation: return "Organisation"
-        case .question: return "Question"
-        case .person: return "Person or organisation"
-        case .event: return "Event"
-        case .evidence: return "Evidence"
-        case .statement: return "Statement"
-        case .hypothesis: return "Hypothesis or lead"
-        case .contradiction: return "Contradiction"
-        case .action: return "Action or request"
-        case .finding: return "Finding or report item"
-        case .note: return "Investigator's note"
-        case .group: return "Group"
-        case .money: return "Money movement"
+        case .approval: return String(localized: "map.CaseMapNodeKind.approval.label", defaultValue: "Approval", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (approval).")
+        case .organisation: return String(localized: "map.CaseMapNodeKind.organisation.label", defaultValue: "Organisation", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (organisation).")
+        case .question: return String(localized: "map.CaseMapNodeKind.question.label", defaultValue: "Question", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (question).")
+        case .person: return String(localized: "map.CaseMapNodeKind.person.label", defaultValue: "Person or organisation", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (person).")
+        case .event: return String(localized: "map.CaseMapNodeKind.event.label", defaultValue: "Event", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (event).")
+        case .evidence: return String(localized: "map.CaseMapNodeKind.evidence.label", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (evidence).")
+        case .statement: return String(localized: "map.CaseMapNodeKind.statement.label", defaultValue: "Statement", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (statement).")
+        case .hypothesis: return String(localized: "map.CaseMapNodeKind.hypothesis.label", defaultValue: "Hypothesis or lead", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (hypothesis).")
+        case .contradiction: return String(localized: "map.CaseMapNodeKind.contradiction.label", defaultValue: "Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (contradiction).")
+        case .action: return String(localized: "map.CaseMapNodeKind.action.label", defaultValue: "Action or request", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (action).")
+        case .finding: return String(localized: "map.CaseMapNodeKind.finding.label", defaultValue: "Finding or report item", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (finding).")
+        case .note: return String(localized: "map.CaseMapNodeKind.note.label", defaultValue: "Investigator's note", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (note).")
+        case .group: return String(localized: "map.CaseMapNodeKind.group.label", defaultValue: "Group", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (group).")
+        case .money: return String(localized: "map.CaseMapNodeKind.money.label", defaultValue: "Money movement", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapNodeKind label (money).")
         }
     }
     public var plural: String {
@@ -183,34 +183,34 @@ public nonisolated enum CaseMapLinkType: String, Codable, Sendable, CaseIterable
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .partOfCase: return "belongs to this case"
-        case .approved: return "approved (as recorded)"
-        case .involvedIn: return "named in this event (read from the document)"
-        case .communicated: return "emailed (from the message headers)"
-        case .relatedAs: return "related as the documents state"
-        case .memberOf: return "works for or belongs to (as recorded)"
-        case .parentOf: return "parent of (as the source states)"
-        case .spouseOf: return "married to or partner of (as the source states)"
-        case .supports: return "supports"
-        case .challenges: return "challenges"
-        case .mentions: return "mentions"
-        case .attributedTo: return "attributed to"
-        case .occurredBefore: return "occurred before"
-        case .occurredAfter: return "occurred after"
-        case .possibleSamePerson: return "possibly the same person (pending review)"
-        case .dependsOn: return "depends on"
-        case .requestsEvidenceFor: return "requests evidence for"
-        case .receivedInResponseTo: return "received in response to"
-        case .derivedFrom: return "derived from"
-        case .supersedes: return "supersedes"
-        case .selectedForReport: return "selected for report"
-        case .placedIn: return "placed here"
-        case .moneyFrom: return "money sent by (as recorded)"
-        case .moneyTo: return "money received by (as recorded)"
-        case .samePersonDecided: return "the same person (your recorded decision)"
-        case .qualifies: return "qualifies"
-        case .relevanceUnassessed: return "linked — relevance not assessed"
-        case .accountRelation: return "held, signed for, owned or controlled by (as recorded)"
+        case .partOfCase: return String(localized: "map.CaseMapLinkType.partOfCase.label", defaultValue: "belongs to this case", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (partOfCase).")
+        case .approved: return String(localized: "map.CaseMapLinkType.approved.label", defaultValue: "approved (as recorded)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (approved).")
+        case .involvedIn: return String(localized: "map.CaseMapLinkType.involvedIn.label", defaultValue: "named in this event (read from the document)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (involvedIn).")
+        case .communicated: return String(localized: "map.CaseMapLinkType.communicated.label", defaultValue: "emailed (from the message headers)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (communicated).")
+        case .relatedAs: return String(localized: "map.CaseMapLinkType.relatedAs.label", defaultValue: "related as the documents state", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (relatedAs).")
+        case .memberOf: return String(localized: "map.CaseMapLinkType.memberOf.label", defaultValue: "works for or belongs to (as recorded)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (memberOf).")
+        case .parentOf: return String(localized: "map.CaseMapLinkType.parentOf.label", defaultValue: "parent of (as the source states)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (parentOf).")
+        case .spouseOf: return String(localized: "map.CaseMapLinkType.spouseOf.label", defaultValue: "married to or partner of (as the source states)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (spouseOf).")
+        case .supports: return String(localized: "map.CaseMapLinkType.supports.label", defaultValue: "supports", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (supports).")
+        case .challenges: return String(localized: "map.CaseMapLinkType.challenges.label", defaultValue: "challenges", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (challenges).")
+        case .mentions: return String(localized: "map.CaseMapLinkType.mentions.label", defaultValue: "mentions", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (mentions).")
+        case .attributedTo: return String(localized: "map.CaseMapLinkType.attributedTo.label", defaultValue: "attributed to", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (attributedTo).")
+        case .occurredBefore: return String(localized: "map.CaseMapLinkType.occurredBefore.label", defaultValue: "occurred before", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (occurredBefore).")
+        case .occurredAfter: return String(localized: "map.CaseMapLinkType.occurredAfter.label", defaultValue: "occurred after", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (occurredAfter).")
+        case .possibleSamePerson: return String(localized: "map.CaseMapLinkType.possibleSamePerson.label", defaultValue: "possibly the same person (pending review)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (possibleSamePerson).")
+        case .dependsOn: return String(localized: "map.CaseMapLinkType.dependsOn.label", defaultValue: "depends on", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (dependsOn).")
+        case .requestsEvidenceFor: return String(localized: "map.CaseMapLinkType.requestsEvidenceFor.label", defaultValue: "requests evidence for", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (requestsEvidenceFor).")
+        case .receivedInResponseTo: return String(localized: "map.CaseMapLinkType.receivedInResponseTo.label", defaultValue: "received in response to", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (receivedInResponseTo).")
+        case .derivedFrom: return String(localized: "map.CaseMapLinkType.derivedFrom.label", defaultValue: "derived from", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (derivedFrom).")
+        case .supersedes: return String(localized: "map.CaseMapLinkType.supersedes.label", defaultValue: "supersedes", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (supersedes).")
+        case .selectedForReport: return String(localized: "map.CaseMapLinkType.selectedForReport.label", defaultValue: "selected for report", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (selectedForReport).")
+        case .placedIn: return String(localized: "map.CaseMapLinkType.placedIn.label", defaultValue: "placed here", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (placedIn).")
+        case .moneyFrom: return String(localized: "map.CaseMapLinkType.moneyFrom.label", defaultValue: "money sent by (as recorded)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (moneyFrom).")
+        case .moneyTo: return String(localized: "map.CaseMapLinkType.moneyTo.label", defaultValue: "money received by (as recorded)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (moneyTo).")
+        case .samePersonDecided: return String(localized: "map.CaseMapLinkType.samePersonDecided.label", defaultValue: "the same person (your recorded decision)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (samePersonDecided).")
+        case .qualifies: return String(localized: "map.CaseMapLinkType.qualifies.label", defaultValue: "qualifies", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (qualifies).")
+        case .relevanceUnassessed: return String(localized: "map.CaseMapLinkType.relevanceUnassessed.label", defaultValue: "linked — relevance not assessed", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (relevanceUnassessed).")
+        case .accountRelation: return String(localized: "map.CaseMapLinkType.accountRelation.label", defaultValue: "held, signed for, owned or controlled by (as recorded)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapLinkType label (accountRelation).")
         }
     }
     /// How the line is drawn (never colour alone): solid, dashed or dotted.
@@ -256,11 +256,11 @@ public nonisolated enum CaseMapCertainty: String, Codable, Sendable, CaseIterabl
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .notStated: return "Certainty not stated — the link records a connection, not that it is true"
-        case .statedBySource: return "As the source states it (not checked further)"
-        case .probable: return "Probable, in the investigator's view"
-        case .possible: return "Possible, in the investigator's view"
-        case .doubtful: return "Doubtful, in the investigator's view"
+        case .notStated: return String(localized: "map.CaseMapCertainty.notStated.label", defaultValue: "Certainty not stated — the link records a connection, not that it is true", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapCertainty label (notStated).")
+        case .statedBySource: return String(localized: "map.CaseMapCertainty.statedBySource.label", defaultValue: "As the source states it (not checked further)", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapCertainty label (statedBySource).")
+        case .probable: return String(localized: "map.CaseMapCertainty.probable.label", defaultValue: "Probable, in the investigator's view", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapCertainty label (probable).")
+        case .possible: return String(localized: "map.CaseMapCertainty.possible.label", defaultValue: "Possible, in the investigator's view", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapCertainty label (possible).")
+        case .doubtful: return String(localized: "map.CaseMapCertainty.doubtful.label", defaultValue: "Doubtful, in the investigator's view", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapCertainty label (doubtful).")
         }
     }
 }
@@ -320,19 +320,19 @@ public nonisolated enum CaseMapReviewState: String, Codable, Sendable, CaseItera
     case explained, unresolved
     public var label: String {
         switch self {
-        case .notApplicable: return "No review needed"
-        case .unreviewed: return "Not reviewed yet"
-        case .pendingReview: return "Pending review"
-        case .accepted: return "Accepted on review"
-        case .completed: return "Completed result"
-        case .confirmed: return "Confirmed"
-        case .dismissed: return "Dismissed"
-        case .deferred: return "Deferred"
-        case .reopened: return "Reopened — a source changed"
-        case .rejected: return "Rejected on review"
-        case .withdrawn: return "Withdrawn"
-        case .explained: return "Explained — a real difference"
-        case .unresolved: return "Unresolved — cannot be settled on the case material"
+        case .notApplicable: return String(localized: "map.CaseMapReviewState.notApplicable.label", defaultValue: "No review needed", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (notApplicable).")
+        case .unreviewed: return String(localized: "map.CaseMapReviewState.unreviewed.label", defaultValue: "Not reviewed yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (unreviewed).")
+        case .pendingReview: return String(localized: "map.CaseMapReviewState.pendingReview.label", defaultValue: "Pending review", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (pendingReview).")
+        case .accepted: return String(localized: "map.CaseMapReviewState.accepted.label", defaultValue: "Accepted on review", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (accepted).")
+        case .completed: return String(localized: "map.CaseMapReviewState.completed.label", defaultValue: "Completed result", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (completed).")
+        case .confirmed: return String(localized: "map.CaseMapReviewState.confirmed.label", defaultValue: "Confirmed", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (confirmed).")
+        case .dismissed: return String(localized: "map.CaseMapReviewState.dismissed.label", defaultValue: "Dismissed", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (dismissed).")
+        case .deferred: return String(localized: "map.CaseMapReviewState.deferred.label", defaultValue: "Deferred", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (deferred).")
+        case .reopened: return String(localized: "map.CaseMapReviewState.reopened.label", defaultValue: "Reopened — a source changed", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (reopened).")
+        case .rejected: return String(localized: "map.CaseMapReviewState.rejected.label", defaultValue: "Rejected on review", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (rejected).")
+        case .withdrawn: return String(localized: "map.CaseMapReviewState.withdrawn.label", defaultValue: "Withdrawn", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (withdrawn).")
+        case .explained: return String(localized: "map.CaseMapReviewState.explained.label", defaultValue: "Explained — a real difference", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (explained).")
+        case .unresolved: return String(localized: "map.CaseMapReviewState.unresolved.label", defaultValue: "Unresolved — cannot be settled on the case material", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapReviewState label (unresolved).")
         }
     }
     /// Waiting for the person.
@@ -360,13 +360,13 @@ public nonisolated struct CaseMapStatus: Hashable, Sendable {
 
         public var label: String {
             switch self {
-            case .recorded: return "Recorded"
-            case .unassessed: return "Not yet assessed"
-            case .unsupported: return "Not supported by a verified source"
-            case .unavailable: return "Source unavailable"
-            case .restricted: return "Restricted"
-            case .stale: return "Needs review — changed since"
-            case .failed: return "Could not be read"
+            case .recorded: return String(localized: "map.Kind.recorded.label", defaultValue: "Recorded", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (recorded).")
+            case .unassessed: return String(localized: "map.Kind.unassessed.label", defaultValue: "Not yet assessed", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (unassessed).")
+            case .unsupported: return String(localized: "map.Kind.unsupported.label", defaultValue: "Not supported by a verified source", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (unsupported).")
+            case .unavailable: return String(localized: "map.Kind.unavailable.label", defaultValue: "Source unavailable", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (unavailable).")
+            case .restricted: return String(localized: "map.Kind.restricted.label", defaultValue: "Restricted", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (restricted).")
+            case .stale: return String(localized: "map.Kind.stale.label", defaultValue: "Needs review — changed since", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (stale).")
+            case .failed: return String(localized: "map.Kind.failed.label", defaultValue: "Could not be read", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind label (failed).")
             }
         }
         public var symbol: String {
@@ -549,16 +549,16 @@ public nonisolated enum CaseMapPart: String, Sendable, CaseIterable, Hashable {
     case aiProposals
     public var label: String {
         switch self {
-        case .aiProposals: return "the AI's suggestions"
-        case .ledgerLinks: return "people in the documents"
-        case .money: return "money movements"
-        case .reports: return "reports, points and action contracts"
-        case .caseFile: return "the case file"
-        case .documents: return "the case's documents"
-        case .contradictions: return "contradictions"
-        case .hypotheses: return "hypotheses and leads"
-        case .requests: return "evidence requests"
-        case .investigatorLinks: return "your map links"
+        case .aiProposals: return String(localized: "map.CaseMapPart.aiProposals.label", defaultValue: "the AI's suggestions", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (aiProposals).")
+        case .ledgerLinks: return String(localized: "map.CaseMapPart.ledgerLinks.label", defaultValue: "people in the documents", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (ledgerLinks).")
+        case .money: return String(localized: "map.CaseMapPart.money.label", defaultValue: "money movements", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (money).")
+        case .reports: return String(localized: "map.CaseMapPart.reports.label", defaultValue: "reports, points and action contracts", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (reports).")
+        case .caseFile: return String(localized: "map.CaseMapPart.caseFile.label", defaultValue: "the case file", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (caseFile).")
+        case .documents: return String(localized: "map.CaseMapPart.documents.label", defaultValue: "the case's documents", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (documents).")
+        case .contradictions: return String(localized: "map.CaseMapPart.contradictions.label", defaultValue: "contradictions", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (contradictions).")
+        case .hypotheses: return String(localized: "map.CaseMapPart.hypotheses.label", defaultValue: "hypotheses and leads", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (hypotheses).")
+        case .requests: return String(localized: "map.CaseMapPart.requests.label", defaultValue: "evidence requests", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (requests).")
+        case .investigatorLinks: return String(localized: "map.CaseMapPart.investigatorLinks.label", defaultValue: "your map links", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapPart label (investigatorLinks).")
         }
     }
 }
@@ -935,7 +935,7 @@ public nonisolated enum CaseMapProjector {
                             title: unwritten ? "\(a.label) — not written yet" : "\(a.label) — \(a.text)",
                             wording: unwritten ? "Still the template's wording: “\(a.text)”. Write it under Plan in Case sections." : a.text,
                             status: .recorded(unwritten ? "Not written yet — the template's wording"
-                                              : decided ? "\(a.disposition.label)" + (a.decidedBy.map { " — decided by \($0)" } ?? "") : "Open — not decided"),
+                                              : decided ? "\(a.disposition.label)" + (a.decidedBy.map { " — decided by \($0)" } ?? "") : String(localized: "map.status.openNotDecided", defaultValue: "Open — not decided", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of an issue with no decision yet.")),
                             review: decided ? .confirmed : .unreviewed, sources: [], author: nil, recordedAt: a.createdAt, eventDate: nil,
                             history: decided ? ["\(a.disposition.label) by \(a.decidedBy ?? "—")" + (a.rationale.map { ": \($0)" } ?? "")] : [],
                             changedSourceWarning: nil, isDocumentary: false))

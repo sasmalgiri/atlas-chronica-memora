@@ -187,7 +187,7 @@ struct CaseMapInspector: View {
 
     /// GRAPH-07 — the stores the map does not draw, under this record, read a page at a time only when asked.
     private func otherRecords(_ n: CaseMapNode) -> some View {
-        section("Other records of this " + (n.id.kind == .caseFile ? "case" : "item")) {
+        section(n.id.kind == .caseFile ? "Other records of this case" : "Other records of this item") {
             Text("Kept in the case but not drawn on the map. Each is read from the library when you open it.").font(.caption2).foregroundStyle(.secondary)
             ForEach(CaseMapOmittedStore.stores(for: n.id.kind)) { store in
                 if let page = omitted[store] {
@@ -375,7 +375,7 @@ struct CaseMapInspector: View {
         }
     }
 
-    private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+    private func section<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             content()

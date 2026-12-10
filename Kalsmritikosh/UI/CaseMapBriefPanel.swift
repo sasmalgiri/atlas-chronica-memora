@@ -26,10 +26,10 @@ struct CaseMapBriefPanel: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .brief: return "Brief"
-            case .yours: return "Your brief"
-            case .briefings: return "Briefings"
-            case .returning: return "Since you were here"
+            case .brief: return String(localized: "map.Part.brief.title", defaultValue: "Brief", table: "Shell", bundle: L10n.bundle, comment: "Case map: Part title (brief).")
+            case .yours: return String(localized: "map.Part.yours.title", defaultValue: "Your brief", table: "Shell", bundle: L10n.bundle, comment: "Case map: Part title (yours).")
+            case .briefings: return String(localized: "map.Part.briefings.title", defaultValue: "Briefings", table: "Shell", bundle: L10n.bundle, comment: "Case map: Part title (briefings).")
+            case .returning: return String(localized: "map.Part.returning.title", defaultValue: "Since you were here", table: "Shell", bundle: L10n.bundle, comment: "Case map: Part title (returning).")
             }
         }
     }

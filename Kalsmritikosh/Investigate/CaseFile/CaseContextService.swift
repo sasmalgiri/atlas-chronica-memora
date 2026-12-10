@@ -233,7 +233,9 @@ public actor CaseContextService {
             if !outGone.isEmpty, let op = oldPersona { line("Outputs", "No longer offered: " + outGone.map { $0.label(for: op) }.sorted().joined(separator: ", ") + ".") }
             let ow = oldPersona?.caseWord ?? "case", nw = p.persona?.caseWord ?? "case"
             if ow != nw || oldPersona?.reportName != p.persona?.reportName {
-                line("Words", "The case is called a \(nw) (was \(ow)); the report is headed “\(p.persona?.reportName ?? "Case file report")”.")
+                // CS3: complete noun labels of the two concepts, not English words spliced into a sentence.
+                let now = (p.persona?.caseNoun ?? .case).column(), was = (oldPersona?.caseNoun ?? .case).column()
+                line("Words", String(localized: "context.preview.words", defaultValue: "The case is now called “\(now)” (was “\(was)”); the report is headed “\(p.persona?.reportName ?? WorkPersona.investigator.reportName)”.", table: "Shell", bundle: L10n.bundle, comment: "Preview of a professional context change. Arguments: the new word for a case, the old word, the report's name."))
             }
         }
         if old?.assignmentID != p.assignmentID {

@@ -307,6 +307,7 @@ struct CaseMapWorkspaceView: View {
             HStack(spacing: 8) {
                 Image(systemName: "map").accessibilityHidden(true)
                 Text(s.caseHeader.title).font(.headline).lineLimit(1)
+                    .help(s.caseHeader.title)   // CS3: the whole title stays one hover away when a longer label row shortens it
                 StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: words)
                 Text("Preview").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(.quaternary, in: Capsule())
@@ -315,9 +316,18 @@ struct CaseMapWorkspaceView: View {
                 if map.loading { ProgressView().controlSize(.small) }
                 if compactChrome {
                     // GUI walk 2026-12-10 — a short window: the header folds to this one row so the map keeps its room.
-                    HStack(spacing: 8) {
-                        drawStoryButton
-                        toolsMenu
+                    // CS3 (2026-12-10 renders): a long translated label ("Geschichte des Mandats zeichnen") was cut mid-word;
+                    // the buttons keep their whole words, and fall back to their icons (VoiceOver still reads the words)
+                    // when the row has no room for them.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            drawStoryButton.fixedSize()
+                            toolsMenu
+                        }
+                        HStack(spacing: 8) {
+                            drawStoryButton.labelStyle(.iconOnly)
+                            toolsMenu.labelStyle(.iconOnly)
+                        }
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                 }
@@ -707,7 +717,7 @@ struct CaseMapWorkspaceView: View {
                                              notes: "Added from the map: the name was found in the case's documents.", actor: actor)
                 map.select(nil)
                 await reload()
-                exportStatus = "\(name) is now a person of this \(words.caseWord); their lines from the documents are drawn."
+                exportStatus = words.noun.personAdded(name: name)
             } catch {
                 KalsmritikoshLog.ui.error("Case map: adding a found name failed: \(error.localizedDescription, privacy: .public)")
                 exportStatus = error.localizedDescription

@@ -51,71 +51,75 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
 
     public var id: String { rawValue }
 
-    var title: String {
+    /// CS3: the screen's name in the interface language (`dest.<id>`, Shell table). Identity is the raw value, never the
+    /// title; the palette also matches the English name.
+    var title: String { title(L10n.bundle) }
+
+    func title(_ b: Bundle) -> String {
         switch self {
-        case .home:         return "Home"
-        case .ask:          return "Ask"
-        case .search:       return "Search"
-        case .work:         return "Professional Jobs"
-        case .workCenter:   return "Work Center"
-        case .registers:    return "Logs & Trackers"
-        case .dataLab:      return "DataLab"
-        case .handoff:      return "Handoff & Review"
-        case .workspaces:   return "Workspaces"
-        case .timeline:     return "Timeline"
-        case .history:      return "History"
-        case .findings:     return "Findings"
-        case .notebook:     return "Notebook"
-        case .dossier:      return "Dossier"
-        case .explore:      return "Explore"
-        case .matrix:       return "Cross-Doc Matrix"
-        case .compareDocs:  return "Compare Documents"
-        case .connections:  return "Connections"
-        case .fundFlow:     return "Fund Flow"
-        case .emailThreads: return "Email Threads"
-        case .story:        return "Case Story"
-        case .reasoning:    return "Reasoning Studio"
-        case .hypotheses:   return "Competing Hypotheses"
-        case .hrStudio:     return "HR Investigation"
-        case .privilegeStudio: return "Privilege Log"
-        case .siuStudio:    return "SIU Report"
-        case .faStudio:     return "Expert Report"
-        case .jnStudio:     return "Fact-Check"
-        case .rsStudio:     return "Evidence Review"
-        case .gnStudio:     return "Proof Argument"
-        case .ccStudio:     return "Publish Package"
-        case .inStudio:     return "Emergency Binder"
-        case .dsStudio:     return "Dispute File"
-        case .sopBoard:     return "Compliance Board"
-        case .review:       return "Review"
-        case .transcripts:  return "Transcripts"
-        case .insights:     return "Insights"
-        case .changes:      return "What Changed"
-        case .knowledge:    return "Knowledge"
-        case .assertions:   return "Assertions"
-        case .answers:      return "Answers"
-        case .audit:        return "Audit"
-        case .verifyReceipt: return "Verify Receipt"
-        case .library:      return "Subjects"
-        case .saved:        return "Saved"
-        case .authenticity: return "Authenticity"
-        case .citations:    return "Citations"
-        case .freshness:    return "Freshness"
-        case .trends:       return "Trends"
-        case .query:        return "Query"
-        case .caseload:     return "Caseload"
-        case .cases:        return "Cases"
-        case .evidence:     return "Evidence"
-        case .outputs:      return "Outputs"
-        case .moreTools:    return "Everything else"
-        case .sources:      return "Sources"
-        case .convert:      return "Convert"
-        case .completeness: return "Reading quality"
-        case .live:         return "Reading progress"
-        case .redaction:    return "Redaction"
-        case .guide:        return "Guide"
-        case .sutra:        return "Constitution"
-        case .settings:     return "Settings"
+        case .home:         return String(localized: "dest.home", defaultValue: "Home", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .ask:          return String(localized: "dest.ask", defaultValue: "Ask", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .search:       return String(localized: "dest.search", defaultValue: "Search", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .work:         return String(localized: "dest.work", defaultValue: "Professional Jobs", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .workCenter:   return String(localized: "dest.workCenter", defaultValue: "Work Center", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .registers:    return String(localized: "dest.registers", defaultValue: "Logs & Trackers", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dataLab:      return String(localized: "dest.dataLab", defaultValue: "DataLab", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .handoff:      return String(localized: "dest.handoff", defaultValue: "Handoff & Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .workspaces:   return String(localized: "dest.workspaces", defaultValue: "Workspaces", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .timeline:     return String(localized: "dest.timeline", defaultValue: "Timeline", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .history:      return String(localized: "dest.history", defaultValue: "History", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .findings:     return String(localized: "dest.findings", defaultValue: "Findings", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .notebook:     return String(localized: "dest.notebook", defaultValue: "Notebook", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dossier:      return String(localized: "dest.dossier", defaultValue: "Dossier", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .explore:      return String(localized: "dest.explore", defaultValue: "Explore", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .matrix:       return String(localized: "dest.matrix", defaultValue: "Cross-Doc Matrix", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .compareDocs:  return String(localized: "dest.compareDocs", defaultValue: "Compare Documents", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .connections:  return String(localized: "dest.connections", defaultValue: "Connections", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .fundFlow:     return String(localized: "dest.fundFlow", defaultValue: "Fund Flow", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .emailThreads: return String(localized: "dest.emailThreads", defaultValue: "Email Threads", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .story:        return String(localized: "dest.story", defaultValue: "Case Story", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .reasoning:    return String(localized: "dest.reasoning", defaultValue: "Reasoning Studio", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .hypotheses:   return String(localized: "dest.hypotheses", defaultValue: "Competing Hypotheses", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .hrStudio:     return String(localized: "dest.hrStudio", defaultValue: "HR Investigation", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .privilegeStudio: return String(localized: "dest.privilegeStudio", defaultValue: "Privilege Log", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .siuStudio:    return String(localized: "dest.siuStudio", defaultValue: "SIU Report", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .faStudio:     return String(localized: "dest.faStudio", defaultValue: "Expert Report", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .jnStudio:     return String(localized: "dest.jnStudio", defaultValue: "Fact-Check", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .rsStudio:     return String(localized: "dest.rsStudio", defaultValue: "Evidence Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .gnStudio:     return String(localized: "dest.gnStudio", defaultValue: "Proof Argument", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .ccStudio:     return String(localized: "dest.ccStudio", defaultValue: "Publish Package", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .inStudio:     return String(localized: "dest.inStudio", defaultValue: "Emergency Binder", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .dsStudio:     return String(localized: "dest.dsStudio", defaultValue: "Dispute File", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sopBoard:     return String(localized: "dest.sopBoard", defaultValue: "Compliance Board", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .review:       return String(localized: "dest.review", defaultValue: "Review", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .transcripts:  return String(localized: "dest.transcripts", defaultValue: "Transcripts", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .insights:     return String(localized: "dest.insights", defaultValue: "Insights", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .changes:      return String(localized: "dest.changes", defaultValue: "What Changed", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .knowledge:    return String(localized: "dest.knowledge", defaultValue: "Knowledge", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .assertions:   return String(localized: "dest.assertions", defaultValue: "Assertions", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .answers:      return String(localized: "dest.answers", defaultValue: "Answers", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .audit:        return String(localized: "dest.audit", defaultValue: "Audit", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .verifyReceipt: return String(localized: "dest.verifyReceipt", defaultValue: "Verify Receipt", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .library:      return String(localized: "dest.library", defaultValue: "Subjects", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .saved:        return String(localized: "dest.saved", defaultValue: "Saved", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .authenticity: return String(localized: "dest.authenticity", defaultValue: "Authenticity", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .citations:    return String(localized: "dest.citations", defaultValue: "Citations", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .freshness:    return String(localized: "dest.freshness", defaultValue: "Freshness", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .trends:       return String(localized: "dest.trends", defaultValue: "Trends", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .query:        return String(localized: "dest.query", defaultValue: "Query", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .caseload:     return String(localized: "dest.caseload", defaultValue: "Caseload", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .cases:        return String(localized: "dest.cases", defaultValue: "Cases", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .evidence:     return String(localized: "dest.evidence", defaultValue: "Evidence", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .outputs:      return String(localized: "dest.outputs", defaultValue: "Outputs", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .moreTools:    return String(localized: "dest.moreTools", defaultValue: "Everything else", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sources:      return String(localized: "dest.sources", defaultValue: "Sources", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .convert:      return String(localized: "dest.convert", defaultValue: "Convert", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .completeness: return String(localized: "dest.completeness", defaultValue: "Reading quality", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .live:         return String(localized: "dest.live", defaultValue: "Reading progress", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .redaction:    return String(localized: "dest.redaction", defaultValue: "Redaction", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .guide:        return String(localized: "dest.guide", defaultValue: "Guide", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .sutra:        return String(localized: "dest.sutra", defaultValue: "Constitution", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
+        case .settings:     return String(localized: "dest.settings", defaultValue: "Settings", table: "Shell", bundle: b, comment: "Name of a screen (sidebar, toolbar, ⌘K palette).")
         }
     }
 
@@ -216,69 +220,69 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
     /// tooltips and as the command-palette subtitle.
     var blurb: String {
         switch self {
-        case .home:         return "Start here — pick the lens that fits your work"
-        case .ask:          return "Ask in plain language; answers cite their evidence"
-        case .search:       return "Instant full-text search across every passage"
-        case .work:         return "Pick a professional focus and run its jobs — Investigator, Researcher, Journalist, Individual, Lawyer"
-        case .workCenter:   return "Run a guided workflow step by step — gated steps, per-field guidance, and a numbered document for every confirmed step"
-        case .registers:    return "Your day-to-day logs — interviews & statements, records requests (FOIA), and a research log. Each entry is editable and keeps its full change history"
-        case .dataLab:      return "Build cited datasets over your evidence — transform, test scenarios, check quality; every cell drills to its source"
-        case .handoff:      return "Review a matter's findings and evidence, then record the human decisions that hand it off — approve, close, reopen"
-        case .workspaces:   return "Organize a matter, case, or project — a filtered view over your evidence"
-        case .timeline:     return "Chronological view of all dated events"
-        case .history:      return "Narrative reconstruction of what happened"
-        case .findings:     return "Every fact by status — proven, inferred, contradicted, missing"
-        case .notebook:     return "Your saved notes and working pages"
-        case .dossier:      return "Everything known about a person or entity"
-        case .explore:      return "Entity graph — see who and what connects"
-        case .matrix:       return "Ask one question across every document — what each source says, cited"
-        case .compareDocs:  return "Compare two or more documents field by field — agreements, disagreements, and what no source settles"
-        case .connections:  return "Find the shortest chain of relationships linking two people or organizations"
-        case .fundFlow:     return "See how money moved between parties — payer to payee — drawn from your evidence"
-        case .emailThreads: return "A big email dump, deduplicated and grouped into conversations"
-        case .story:        return "The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps"
-        case .reasoning:    return "Run a root-cause investigation start to finish — brainstorm, 5 Whys, a fishbone diagram, a conclusion, and an approval-ready report"
-        case .hypotheses:   return "Weigh competing explanations against your evidence — an Analysis of Competing Hypotheses matrix that ranks by fewest inconsistencies"
-        case .hrStudio:     return "Run a workplace investigation the real-life way — mandate, allegations, evidence, credibility, classified findings — and produce the exact report an investigator signs"
-        case .privilegeStudio: return "Build an FRCP 26(b)(5) privilege log — describe each withheld document enough to test the claim without revealing it, QC, and serve the exact table"
-        case .siuStudio:    return "Work a referred claim the SIU way — red flags against objective criteria, loss chronology, investigation, discrepancies, and the exact disposition report"
-        case .faStudio:     return "Follow the money like a testifying expert — named tracing method, sourced schedule, findings distinct from opinion, and the FRCP 26(a)(2)(B) report"
-        case .jnStudio:     return "Prepare a contested story the newsroom way — claim-by-claim verification, a right-of-reply log with deadlines, and the pre-publication memo"
-        case .rsStudio:     return "Run a review the published way — PRISMA screening counts, one extraction row per included study, and a GRADE-rated synthesis"
-        case .gnStudio:     return "Answer a genealogical question to the Genealogical Proof Standard — research log with nil results, conflicts resolved, written proof argument"
-        case .ccStudio:     return "Ship a piece professionally — claims checked to sources, rights cleared, disclosures confirmed, corrections path in place"
-        case .inStudio:     return "Build the family emergency binder — key people, where every document and account lives, your instructions, printable"
-        case .dsStudio:     return "Put a personal dispute on paper — insurance claim, deposit, employment or refund — with the timeline and the document behind each line, filled from your case"
-        case .sopBoard:     return "Every external SOP the app implements, at the edition verified, with periodic re-checks so compliance is maintained over time"
-        case .review:       return "Resolve contradictions and follow up on missing evidence"
-        case .transcripts:  return "Timecoded transcripts — search, play, quote audio & video"
-        case .insights:     return "Auto-surfaced gaps, contradictions and patterns"
-        case .changes:      return "What's new or resolved since your last review — as documents arrive"
-        case .knowledge:    return "People, organisations, events and distilled memory"
-        case .assertions:   return "Extracted claims with their supporting evidence"
-        case .answers:      return "Past answers with their evidence — replayable and auditable"
-        case .audit:        return "Chain-of-custody and every human decision — the append-only record"
-        case .verifyReceipt: return "Open an exported receipt and re-check its hash chain — genuine or tampered"
-        case .library:      return "What recurs across your documents — choose one to read its story"
-        case .saved:        return "Your bookmarked questions"
-        case .authenticity: return "Check a file's provenance — fingerprint, capture metadata, editing traces, PDF edit markers"
-        case .citations:    return "Build layered Evidence Explained citations — full note, short note, bibliography"
-        case .freshness:    return "Confirmed facts ranked by how long since they were checked — catch stale ones before they're reused"
-        case .trends:       return "Patterns across everything — activity over time, event types, entity makeup"
-        case .query:        return "Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want"
-        case .caseload:     return "Every matter triaged by how much attention it needs"
-        case .cases:        return "Every investigation from intake to closure: triage, plan, tasks, people, evidence and findings"
-        case .evidence:     return "Add and review documents — sources, library, processing and what could be read — for the open case or the whole library"
-        case .outputs:      return "Saved answers, saved questions, notes, work products and exports"
-        case .moreTools:    return "Every specialist screen — case analysis views, professional workspaces, records and checks, archive analysis"
-        case .sources:      return "Folders being watched and read"
-        case .convert:      return "Turn files between formats, back and forth"
-        case .completeness: return "How well each document was read, and which could not be read"
-        case .live:         return "What was read, what is still being read and what could not be read; the engine's technical details one click away"
-        case .redaction:    return "Remove text from a PDF for real — flattened and verified, not just a black box"
-        case .guide:        return "What every screen does, and how facts are graded"
-        case .sutra:        return "The constitution the app runs on — every phase, the tooling it earns, its obligations, human decisions, and prohibited conclusions"
-        case .settings:     return "Modes, privacy, models and diagnostics"
+        case .home:         return String(localized: "dest.blurb.home", defaultValue: "Start here — pick the lens that fits your work", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .ask:          return String(localized: "dest.blurb.ask", defaultValue: "Ask in plain language; answers cite their evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .search:       return String(localized: "dest.blurb.search", defaultValue: "Instant full-text search across every passage", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .work:         return String(localized: "dest.blurb.work", defaultValue: "Pick a professional focus and run its jobs — Investigator, Researcher, Journalist, Individual, Lawyer", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .workCenter:   return String(localized: "dest.blurb.workCenter", defaultValue: "Run a guided workflow step by step — gated steps, per-field guidance, and a numbered document for every confirmed step", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .registers:    return String(localized: "dest.blurb.registers", defaultValue: "Your day-to-day logs — interviews & statements, records requests (FOIA), and a research log. Each entry is editable and keeps its full change history", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dataLab:      return String(localized: "dest.blurb.dataLab", defaultValue: "Build cited datasets over your evidence — transform, test scenarios, check quality; every cell drills to its source", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .handoff:      return String(localized: "dest.blurb.handoff", defaultValue: "Review a matter's findings and evidence, then record the human decisions that hand it off — approve, close, reopen", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .workspaces:   return String(localized: "dest.blurb.workspaces", defaultValue: "Organize a matter, case, or project — a filtered view over your evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .timeline:     return String(localized: "dest.blurb.timeline", defaultValue: "Chronological view of all dated events", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .history:      return String(localized: "dest.blurb.history", defaultValue: "Narrative reconstruction of what happened", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .findings:     return String(localized: "dest.blurb.findings", defaultValue: "Every fact by status — proven, inferred, contradicted, missing", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .notebook:     return String(localized: "dest.blurb.notebook", defaultValue: "Your saved notes and working pages", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dossier:      return String(localized: "dest.blurb.dossier", defaultValue: "Everything known about a person or entity", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .explore:      return String(localized: "dest.blurb.explore", defaultValue: "Entity graph — see who and what connects", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .matrix:       return String(localized: "dest.blurb.matrix", defaultValue: "Ask one question across every document — what each source says, cited", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .compareDocs:  return String(localized: "dest.blurb.compareDocs", defaultValue: "Compare two or more documents field by field — agreements, disagreements, and what no source settles", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .connections:  return String(localized: "dest.blurb.connections", defaultValue: "Find the shortest chain of relationships linking two people or organizations", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .fundFlow:     return String(localized: "dest.blurb.fundFlow", defaultValue: "See how money moved between parties — payer to payee — drawn from your evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .emailThreads: return String(localized: "dest.blurb.emailThreads", defaultValue: "A big email dump, deduplicated and grouped into conversations", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .story:        return String(localized: "dest.blurb.story", defaultValue: "The whole cited story of a subject — timeline, parties, clauses, roadblocks, gaps", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .reasoning:    return String(localized: "dest.blurb.reasoning", defaultValue: "Run a root-cause investigation start to finish — brainstorm, 5 Whys, a fishbone diagram, a conclusion, and an approval-ready report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .hypotheses:   return String(localized: "dest.blurb.hypotheses", defaultValue: "Weigh competing explanations against your evidence — an Analysis of Competing Hypotheses matrix that ranks by fewest inconsistencies", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .hrStudio:     return String(localized: "dest.blurb.hrStudio", defaultValue: "Run a workplace investigation the real-life way — mandate, allegations, evidence, credibility, classified findings — and produce the exact report an investigator signs", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .privilegeStudio: return String(localized: "dest.blurb.privilegeStudio", defaultValue: "Build an FRCP 26(b)(5) privilege log — describe each withheld document enough to test the claim without revealing it, QC, and serve the exact table", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .siuStudio:    return String(localized: "dest.blurb.siuStudio", defaultValue: "Work a referred claim the SIU way — red flags against objective criteria, loss chronology, investigation, discrepancies, and the exact disposition report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .faStudio:     return String(localized: "dest.blurb.faStudio", defaultValue: "Follow the money like a testifying expert — named tracing method, sourced schedule, findings distinct from opinion, and the FRCP 26(a)(2)(B) report", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .jnStudio:     return String(localized: "dest.blurb.jnStudio", defaultValue: "Prepare a contested story the newsroom way — claim-by-claim verification, a right-of-reply log with deadlines, and the pre-publication memo", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .rsStudio:     return String(localized: "dest.blurb.rsStudio", defaultValue: "Run a review the published way — PRISMA screening counts, one extraction row per included study, and a GRADE-rated synthesis", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .gnStudio:     return String(localized: "dest.blurb.gnStudio", defaultValue: "Answer a genealogical question to the Genealogical Proof Standard — research log with nil results, conflicts resolved, written proof argument", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .ccStudio:     return String(localized: "dest.blurb.ccStudio", defaultValue: "Ship a piece professionally — claims checked to sources, rights cleared, disclosures confirmed, corrections path in place", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .inStudio:     return String(localized: "dest.blurb.inStudio", defaultValue: "Build the family emergency binder — key people, where every document and account lives, your instructions, printable", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .dsStudio:     return String(localized: "dest.blurb.dsStudio", defaultValue: "Put a personal dispute on paper — insurance claim, deposit, employment or refund — with the timeline and the document behind each line, filled from your case", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sopBoard:     return String(localized: "dest.blurb.sopBoard", defaultValue: "Every external SOP the app implements, at the edition verified, with periodic re-checks so compliance is maintained over time", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .review:       return String(localized: "dest.blurb.review", defaultValue: "Resolve contradictions and follow up on missing evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .transcripts:  return String(localized: "dest.blurb.transcripts", defaultValue: "Timecoded transcripts — search, play, quote audio & video", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .insights:     return String(localized: "dest.blurb.insights", defaultValue: "Auto-surfaced gaps, contradictions and patterns", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .changes:      return String(localized: "dest.blurb.changes", defaultValue: "What's new or resolved since your last review — as documents arrive", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .knowledge:    return String(localized: "dest.blurb.knowledge", defaultValue: "People, organisations, events and distilled memory", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .assertions:   return String(localized: "dest.blurb.assertions", defaultValue: "Extracted claims with their supporting evidence", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .answers:      return String(localized: "dest.blurb.answers", defaultValue: "Past answers with their evidence — replayable and auditable", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .audit:        return String(localized: "dest.blurb.audit", defaultValue: "Chain-of-custody and every human decision — the append-only record", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .verifyReceipt: return String(localized: "dest.blurb.verifyReceipt", defaultValue: "Open an exported receipt and re-check its hash chain — genuine or tampered", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .library:      return String(localized: "dest.blurb.library", defaultValue: "What recurs across your documents — choose one to read its story", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .saved:        return String(localized: "dest.blurb.saved", defaultValue: "Your bookmarked questions", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .authenticity: return String(localized: "dest.blurb.authenticity", defaultValue: "Check a file's provenance — fingerprint, capture metadata, editing traces, PDF edit markers", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .citations:    return String(localized: "dest.blurb.citations", defaultValue: "Build layered Evidence Explained citations — full note, short note, bibliography", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .freshness:    return String(localized: "dest.blurb.freshness", defaultValue: "Confirmed facts ranked by how long since they were checked — catch stale ones before they're reused", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .trends:       return String(localized: "dest.blurb.trends", defaultValue: "Patterns across everything — activity over time, event types, entity makeup", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .query:        return String(localized: "dest.blurb.query", defaultValue: "Ask a precise question of your library — pick a subject, add filters, run. No SQL to write; see the SQL if you want", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .caseload:     return String(localized: "dest.blurb.caseload", defaultValue: "Every matter triaged by how much attention it needs", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .cases:        return String(localized: "dest.blurb.cases", defaultValue: "Every investigation from intake to closure: triage, plan, tasks, people, evidence and findings", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .evidence:     return String(localized: "dest.blurb.evidence", defaultValue: "Add and review documents — sources, library, processing and what could be read — for the open case or the whole library", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .outputs:      return String(localized: "dest.blurb.outputs", defaultValue: "Saved answers, saved questions, notes, work products and exports", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .moreTools:    return String(localized: "dest.blurb.moreTools", defaultValue: "Every specialist screen — case analysis views, professional workspaces, records and checks, archive analysis", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sources:      return String(localized: "dest.blurb.sources", defaultValue: "Folders being watched and read", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .convert:      return String(localized: "dest.blurb.convert", defaultValue: "Turn files between formats, back and forth", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .completeness: return String(localized: "dest.blurb.completeness", defaultValue: "How well each document was read, and which could not be read", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .live:         return String(localized: "dest.blurb.live", defaultValue: "What was read, what is still being read and what could not be read; the engine's technical details one click away", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .redaction:    return String(localized: "dest.blurb.redaction", defaultValue: "Remove text from a PDF for real — flattened and verified, not just a black box", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .guide:        return String(localized: "dest.blurb.guide", defaultValue: "What every screen does, and how facts are graded", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .sutra:        return String(localized: "dest.blurb.sutra", defaultValue: "The constitution the app runs on — every phase, the tooling it earns, its obligations, human decisions, and prohibited conclusions", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
+        case .settings:     return String(localized: "dest.blurb.settings", defaultValue: "Modes, privacy, models and diagnostics", table: "Shell", bundle: L10n.bundle, comment: "What a screen is for (palette subtitle and tooltip).")
         }
     }
 
@@ -296,6 +300,21 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         case system       = "Settings and help"
 
         var id: String { rawValue }
+
+        /// CS3: the group's name in the interface language (the raw value is its stable identity).
+        var title: String {
+            switch self {
+            case .cases: return String(localized: "group.cases", defaultValue: "Cases", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .evidence: return String(localized: "group.evidence", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .search: return String(localized: "group.search", defaultValue: "Search", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .outputs: return String(localized: "group.outputs", defaultValue: "Outputs", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .caseViews: return String(localized: "group.caseViews", defaultValue: "Case analysis views", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .professional: return String(localized: "group.professional", defaultValue: "Professional workspaces", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .records: return String(localized: "group.records", defaultValue: "Records and checks", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .archive: return String(localized: "group.archive", defaultValue: "Archive and analysis", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            case .system: return String(localized: "group.system", defaultValue: "Settings and help", table: "Shell", bundle: L10n.bundle, comment: "Name of a group of screens (sidebar, Everything else).")
+            }
+        }
 
         /// Every member, whatever is switched on.
         var allItems: [Destination] {
@@ -339,30 +358,30 @@ public enum Destination: String, CaseIterable, Identifiable, Hashable {
         /// Short uppercase caption shown under each header group.
         var shortTitle: String {
             switch self {
-            case .cases:        return "CASES"
-            case .evidence:     return "EVIDENCE"
-            case .search:       return "SEARCH"
-            case .outputs:      return "OUTPUTS"
-            case .caseViews:    return "VIEWS"
-            case .professional: return "WORK"
-            case .records:      return "RECORDS"
-            case .archive:      return "ARCHIVE"
-            case .system:       return "SYSTEM"
+            case .cases:        return String(localized: "group.short.cases", defaultValue: "CASES", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .evidence:     return String(localized: "group.short.evidence", defaultValue: "EVIDENCE", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .search:       return String(localized: "group.short.search", defaultValue: "SEARCH", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .outputs:      return String(localized: "group.short.outputs", defaultValue: "OUTPUTS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .caseViews:    return String(localized: "group.short.caseViews", defaultValue: "VIEWS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .professional: return String(localized: "group.short.professional", defaultValue: "WORK", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .records:      return String(localized: "group.short.records", defaultValue: "RECORDS", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .archive:      return String(localized: "group.short.archive", defaultValue: "ARCHIVE", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
+            case .system:       return String(localized: "group.short.system", defaultValue: "SYSTEM", table: "Shell", bundle: L10n.bundle, comment: "Short upper-case caption of a group of screens in the sidebar.")
             }
         }
 
         /// One-line explanation of what the group is for (header tooltip, More tools).
         var blurb: String {
             switch self {
-            case .cases:        return "Start and resume a case; projects that group several cases"
-            case .evidence:     return "Add and review documents for the open case or the whole library"
-            case .search:       return "Search or ask — in the open case first, the whole library when you choose it"
-            case .outputs:      return "Saved answers, notes, work products and exports"
-            case .caseViews:    return "Timelines, people, connections, findings and comparisons. These read the whole library; a case file has its own chronology, people and evidence."
-            case .professional: return "Professional jobs, guided workflows, registers and the profession studios"
-            case .records:      return "Custody and audit records, receipts, provenance checks, citations, redaction and file conversion"
-            case .archive:      return "The structured knowledge base, trends, stale facts and precise queries over the whole archive"
-            case .system:       return "Settings, help and the procedures the app follows"
+            case .cases:        return String(localized: "group.blurb.cases", defaultValue: "Start and resume a case; projects that group several cases", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .evidence:     return String(localized: "group.blurb.evidence", defaultValue: "Add and review documents for the open case or the whole library", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .search:       return String(localized: "group.blurb.search", defaultValue: "Search or ask — in the open case first, the whole library when you choose it", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .outputs:      return String(localized: "group.blurb.outputs", defaultValue: "Saved answers, notes, work products and exports", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .caseViews:    return String(localized: "group.blurb.caseViews", defaultValue: "Timelines, people, connections, findings and comparisons. These read the whole library; a case file has its own chronology, people and evidence.", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .professional: return String(localized: "group.blurb.professional", defaultValue: "Professional jobs, guided workflows, registers and the profession studios", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .records:      return String(localized: "group.blurb.records", defaultValue: "Custody and audit records, receipts, provenance checks, citations, redaction and file conversion", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .archive:      return String(localized: "group.blurb.archive", defaultValue: "The structured knowledge base, trends, stale facts and precise queries over the whole archive", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
+            case .system:       return String(localized: "group.blurb.system", defaultValue: "Settings, help and the procedures the app follows", table: "Shell", bundle: L10n.bundle, comment: "What a group of screens is for (More tools, tooltip).")
             }
         }
     }
@@ -1120,7 +1139,7 @@ public struct RootView: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Text(group.rawValue.uppercased())
+                Text(group.title.uppercased(with: L10n.locale))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .tracking(0.5)

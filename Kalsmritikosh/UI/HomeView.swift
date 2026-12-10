@@ -222,7 +222,7 @@ public struct HomeView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Theme.brand)
-        .help("Opens “\(words.newLabel)”: type the question the \(words.caseWord) is to answer (or a title), then add its documents.")
+        .help(words.noun.homeStartHelp())
         .accessibilityIdentifier("home.startInvestigation")
 
         Button {
@@ -231,7 +231,7 @@ public struct HomeView: View {
             Label(words.resumeLabel, systemImage: "folder.badge.person.crop")
         }
         .buttonStyle(.bordered)
-        .help("Open \(words.casesTitle) with the ones you can return to — each opens where you left it.")
+        .help(words.noun.homeResumeHelp())
         .accessibilityIdentifier("home.resumeCase")
 
         Button {

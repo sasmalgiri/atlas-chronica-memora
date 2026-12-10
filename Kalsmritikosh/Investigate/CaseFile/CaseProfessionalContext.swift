@@ -25,13 +25,12 @@ import os
 
 // MARK: - Display text (translation keys with English defaults)
 
-/// The case-context string table (CS3 adds the other interface languages to it; until then every key falls back to its
-/// English default, as the Work Center's `WorkCenterJobs` table does).
+/// The case-context string table (`Localization/CaseContext.xcstrings`, CS3). A key without a translation falls back to
+/// its English default, as the Work Center's `WorkCenterJobs` table does.
 public nonisolated enum CaseContextText {
     public static let table = "CaseContext"
     public static func text(_ key: String, _ english: String) -> String {
-        guard !english.isEmpty else { return english }
-        return Bundle.main.localizedString(forKey: key, value: english, table: table)
+        L10n.table(table, key, english)
     }
 }
 
@@ -58,7 +57,7 @@ public nonisolated enum CaseCountry {
     }
 
     /// The country's name in the interface language ("India", "Royaume-Uni"…); an unknown stored value is shown as stored.
-    public static func label(_ v: String, locale: Locale = .current) -> String {
+    public static func label(_ v: String, locale: Locale = L10n.locale) -> String {
         switch v {
         case international: return CaseContextText.text("context.country.international", "International or several countries")
         case unspecified: return CaseContextText.text("context.country.unspecified", "Country not stated")
@@ -67,7 +66,7 @@ public nonisolated enum CaseCountry {
     }
 
     /// The full selector: every ISO 3166-1 country or territory (two-letter codes), by name. Works offline.
-    public static func allCodes(locale: Locale = .current) -> [String] {
+    public static func allCodes(locale: Locale = L10n.locale) -> [String] {
         Locale.Region.isoRegions.map(\.identifier).filter(isISOCode)
             .sorted { label($0, locale: locale).localizedStandardCompare(label($1, locale: locale)) == .orderedAscending }
     }

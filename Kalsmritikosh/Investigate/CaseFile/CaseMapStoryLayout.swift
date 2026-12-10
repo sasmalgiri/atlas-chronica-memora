@@ -52,13 +52,13 @@ public nonisolated enum CaseMapStoryLayout {
         /// The picker's words (the professions' own shapes).
         public var title: String {
             switch self {
-            case .storyAtAGlance: return "Story"
-            case .moneyFlow: return "Money trail"
-            case .issueTree: return "Issues and proof"
-            case .claimToSource: return "Claims and sources"
-            case .chronology: return "Timeline"
-            case .fishbone: return "Why it happened"
-            case .familyTree: return "Family tree"
+            case .storyAtAGlance: return String(localized: "map.Kind.storyAtAGlance.title", defaultValue: "Story", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (storyAtAGlance).")
+            case .moneyFlow: return String(localized: "map.Kind.moneyFlow.title", defaultValue: "Money trail", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (moneyFlow).")
+            case .issueTree: return String(localized: "map.Kind.issueTree.title", defaultValue: "Issues and proof", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (issueTree).")
+            case .claimToSource: return String(localized: "map.Kind.claimToSource.title", defaultValue: "Claims and sources", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (claimToSource).")
+            case .chronology: return String(localized: "map.Kind.chronology.title", defaultValue: "Timeline", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (chronology).")
+            case .fishbone: return String(localized: "map.Kind.fishbone.title", defaultValue: "Why it happened", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (fishbone).")
+            case .familyTree: return String(localized: "map.Kind.familyTree.title", defaultValue: "Family tree", table: "Shell", bundle: L10n.bundle, comment: "Case map: Kind title (familyTree).")
             }
         }
         public var symbol: String {
@@ -76,17 +76,17 @@ public nonisolated enum CaseMapStoryLayout {
         public var explanation: String {
             switch self {
             case .storyAtAGlance:
-                return "The question on top; people on the left; money in the middle, from who paid to who received it; documents and work on the right; dated events above the timeline at the bottom."
+                return String(localized: "map.Kind.storyAtAGlance.explanation", defaultValue: "The question on top; people on the left; money in the middle, from who paid to who received it; documents and work on the right; dated events above the timeline at the bottom.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (storyAtAGlance).")
             case .moneyFlow:
-                return "Money from left to right: who paid first on the left, who received it last on the right; approvals above the payment they approve; each account with its holder."
+                return String(localized: "map.Kind.moneyFlow.explanation", defaultValue: "Money from left to right: who paid first on the left, who received it last on the right; approvals above the payment they approve; each account with its holder.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (moneyFlow).")
             case .issueTree:
-                return "The question, each issue, and what supports it (left) or challenges it (right). An empty dashed slot means nothing is recorded there yet."
+                return String(localized: "map.Kind.issueTree.explanation", defaultValue: "The question, each issue, and what supports it (left) or challenges it (right). An empty dashed slot means nothing is recorded there yet.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (issueTree).")
             case .claimToSource:
-                return "Each claim on the left with an arrow to the documents it rests on, on the right. A claim with only one source says so."
+                return String(localized: "map.Kind.claimToSource.explanation", defaultValue: "Each claim on the left with an arrow to the documents it rests on, on the right. A claim with only one source says so.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (claimToSource).")
             case .chronology:
-                return "One lane per person with their dated items along it, and the timeline at the bottom. Items with no date wait at the right end."
+                return String(localized: "map.Kind.chronology.explanation", defaultValue: "One lane per person with their dated items along it, and the timeline at the bottom. Items with no date wait at the right end.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (chronology).")
             case .fishbone:
-                return "The question at the head and four bones — People, Process, Policy, Place and systems. The app puts nothing on a bone: drag an item there when you have found it is a cause."
+                return String(localized: "map.Kind.fishbone.explanation", defaultValue: "The question at the head and four bones — People, Process, Policy, Place and systems. The app puts nothing on a bone: drag an item there when you have found it is a cause.", table: "Shell", bundle: L10n.bundle, comment: "Case map: the line under the strip explaining a story layout (fishbone).")
             case .familyTree:
                 return CaseMapStoryLayout.familyRule + " Parents sit above their children and spouses side by side, from the parent and spouse lines you draw with their source."
             }
@@ -485,12 +485,12 @@ public nonisolated enum CaseMapStoryLayout {
             var middleBottom = y0
             if !people.isEmpty {
                 let sz = grid(people, cols: Self.columns(people.count, max: 3), x0: x, y0: y0)
-                lane("lane:people", "People and organisations", x0: x, y0: y0, w: sz.w, h: sz.h, members: people)
+                lane("lane:people", String(localized: "map.lane.people", defaultValue: "People and organisations", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: y0, w: sz.w, h: sz.h, members: people)
                 x += sz.w + laneGap + 2 * pad; middleBottom = max(middleBottom, y0 + sz.h)
             }
             if !moneyItems.isEmpty || !receivers.isEmpty {
                 let sz = moneyColumns(moneyItems + receivers, edges: edges, x0: x, y0: y0)
-                lane("lane:money", "Money — who paid, the payment, who received it (left to right)", x0: x, y0: y0, w: sz.w, h: sz.h,
+                lane("lane:money", String(localized: "map.lane.money", defaultValue: "Money — who paid, the payment, who received it (left to right)", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: y0, w: sz.w, h: sz.h,
                      members: moneyItems + receivers)
                 x += sz.w + laneGap + 2 * pad; middleBottom = max(middleBottom, y0 + sz.h)
             }
@@ -499,12 +499,12 @@ public nonisolated enum CaseMapStoryLayout {
                 var colW = 0.0, yy = y0
                 if !docs.isEmpty {
                     let sz = grid(docs, cols: Self.columns(docs.count), x0: x, y0: yy)
-                    lane("lane:documents", "Documents and evidence", x0: x, y0: yy, w: sz.w, h: sz.h, members: docs)
+                    lane("lane:documents", String(localized: "map.lane.documents", defaultValue: "Documents and evidence", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: yy, w: sz.w, h: sz.h, members: docs)
                     colW = sz.w; yy += sz.h + pad + laneGap / 2 + titleH; middleBottom = max(middleBottom, yy - laneGap / 2 - titleH - pad)
                 }
                 if !work.isEmpty {
                     let sz = grid(work, cols: Self.columns(work.count, max: 2), x0: x, y0: yy)
-                    lane("lane:work", "Work", x0: x, y0: yy, w: sz.w, h: sz.h, members: work)
+                    lane("lane:work", String(localized: "map.lane.work", defaultValue: "Work", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: yy, w: sz.w, h: sz.h, members: work)
                     colW = max(colW, sz.w); middleBottom = max(middleBottom, yy + sz.h)
                 }
                 x += colW + laneGap + 2 * pad
@@ -698,13 +698,13 @@ public nonisolated enum CaseMapStoryLayout {
             if !placed.isEmpty {
                 for (id, c) in placed { put(id, c) }
                 let h = Double(rowsRight.count) * H + Double(rowsRight.count - 1) * gapY
-                lane("lane:events", "Events, in date order", x0: minX, y0: top, w: maxX - minX, h: h, members: placed.map(\.0), style: .events)
+                lane("lane:events", String(localized: "map.lane.events", defaultValue: "Events, in date order", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: minX, y0: top, w: maxX - minX, h: h, members: placed.map(\.0), style: .events)
                 bottom = top + h + pad
             }
             if !undated.isEmpty {
                 let x0 = maxX + laneGap + 2 * pad
                 let sz = grid(undated, cols: 1, x0: x0, y0: top)
-                lane("lane:undated", "No date to place", x0: x0, y0: top, w: sz.w, h: sz.h, members: undated, style: .tray)
+                lane("lane:undated", String(localized: "map.lane.undated", defaultValue: "No date to place", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x0, y0: top, w: sz.w, h: sz.h, members: undated, style: .tray)
                 bottom = max(bottom, top + sz.h + pad)
             }
             spine = makeSpine(minX: minX, maxX: maxX, y: bottom + 40)
@@ -733,7 +733,7 @@ public nonisolated enum CaseMapStoryLayout {
             var bottom = 0.0
             if !flow.isEmpty {
                 let sz = moneyColumns(flow, edges: edges, x0: 0, y0: 0, holders: holders)
-                lane("lane:money", "Money trail — who paid first on the left, who received it last on the right", x0: 0, y0: 0, w: sz.w, h: sz.h, members: flow)
+                lane("lane:money", String(localized: "map.lane.money2", defaultValue: "Money trail — who paid first on the left, who received it last on the right", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: 0, y0: 0, w: sz.w, h: sz.h, members: flow)
                 x = sz.w + laneGap + 2 * pad; bottom = sz.h
             }
             if !rest.isEmpty {
@@ -741,7 +741,7 @@ public nonisolated enum CaseMapStoryLayout {
                     + peopleOrder(rest.filter { [.person, .organisation].contains(kind($0) ?? .note) })
                     + byDateTitle(rest.filter { [.action, .event].contains(kind($0) ?? .note) }, p)
                 let sz = grid(ordered, cols: Self.columns(ordered.count, max: 4), x0: x, y0: 0)
-                lane("lane:also", "Also in this case", x0: x, y0: 0, w: sz.w, h: sz.h, members: ordered)
+                lane("lane:also", String(localized: "map.lane.also", defaultValue: "Also in this case", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: 0, w: sz.w, h: sz.h, members: ordered)
                 x += sz.w; bottom = max(bottom, sz.h)
             }
             let maxX = max(W, x)
@@ -803,13 +803,13 @@ public nonisolated enum CaseMapStoryLayout {
                 for (row, id) in l.enumerated() { put(id, CaseMapPoint(x: x0 + W / 2, y: y1 + H / 2 + Double(row) * (H + gapY))) }
                 for (row, id) in r.enumerated() { put(id, CaseMapPoint(x: x0 + W + gapX + W / 2, y: y1 + H / 2 + Double(row) * (H + gapY))) }
                 if left.isEmpty, l.isEmpty {
-                    slots.append(Slot(rect: CaseMapRect(minX: x0, minY: y1, maxX: x0 + W, maxY: y1 + H), text: "Nothing recorded in support yet"))
+                    slots.append(Slot(rect: CaseMapRect(minX: x0, minY: y1, maxX: x0 + W, maxY: y1 + H), text: String(localized: "map.slot.support", defaultValue: "Nothing recorded in support yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: an empty slot of the issue layout.")))
                 }
                 if right.isEmpty, r.isEmpty {
-                    slots.append(Slot(rect: CaseMapRect(minX: x0 + W + gapX, minY: y1, maxX: x0 + blockW, maxY: y1 + H), text: "Nothing recorded against it yet"))
+                    slots.append(Slot(rect: CaseMapRect(minX: x0 + W + gapX, minY: y1, maxX: x0 + blockW, maxY: y1 + H), text: String(localized: "map.slot.against", defaultValue: "Nothing recorded against it yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: an empty slot of the issue layout.")))
                 }
                 let h = (y1 - y) + Double(rows) * H + Double(rows - 1) * gapY
-                lane("lane:issue:\(issue.key)", "Supports (left) and challenges (right)", x0: x0, y0: y, w: blockW, h: h, members: [issue] + l + r)
+                lane("lane:issue:\(issue.key)", String(localized: "map.lane.Supports_left_and_challenges_r", defaultValue: "Supports (left) and challenges (right)", table: "Shell", bundle: L10n.bundle, comment: "Case map: title of a lane of the story layout."), x0: x0, y0: y, w: blockW, h: h, members: [issue] + l + r)
                 rowBottom = max(rowBottom, y + h)
                 maxX = max(maxX, x0 + blockW)
             }
@@ -823,7 +823,7 @@ public nonisolated enum CaseMapStoryLayout {
                 let y0 = bottom + laneGap + titleH
                 let cols = max(1, min(Int((maxX + gapX) / (W + gapX)), max(Self.columns(ordered.count), 3)))
                 let sz = grid(ordered, cols: cols, x0: 0, y0: y0)
-                lane("lane:unlinked", "Not tied to an issue yet", x0: 0, y0: y0, w: sz.w, h: sz.h, members: ordered)
+                lane("lane:unlinked", String(localized: "map.lane.Not_tied_to_an_issue_yet", defaultValue: "Not tied to an issue yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: title of a lane of the story layout."), x0: 0, y0: y0, w: sz.w, h: sz.h, members: ordered)
                 bottom = y0 + sz.h
                 maxX = max(maxX, sz.w)
             }
@@ -864,12 +864,12 @@ public nonisolated enum CaseMapStoryLayout {
             var x = 0.0, bottom = 0.0
             if !claimList.isEmpty {
                 let sz = grid(claimList, cols: claimList.count > 14 ? 2 : 1, x0: 0, y0: 0)
-                lane("lane:claims", "Claims", x0: 0, y0: 0, w: sz.w, h: sz.h, members: claimList)
+                lane("lane:claims", String(localized: "map.lane.claims", defaultValue: "Claims", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: 0, y0: 0, w: sz.w, h: sz.h, members: claimList)
                 x = sz.w + claimGap; bottom = sz.h
             }
             if !sources.isEmpty {
                 let sz = grid(sources, cols: sources.count > 14 ? 2 : 1, x0: x, y0: 0)
-                lane("lane:sources", "Sources the claims rest on", x0: x, y0: 0, w: sz.w, h: sz.h, members: sources)
+                lane("lane:sources", String(localized: "map.lane.sources", defaultValue: "Sources the claims rest on", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: 0, w: sz.w, h: sz.h, members: sources)
                 x += sz.w + laneGap + 2 * pad; bottom = max(bottom, sz.h)
             }
             let placed = Set(claimList + sources)
@@ -878,7 +878,7 @@ public nonisolated enum CaseMapStoryLayout {
                 let ordered = docsOrder(rest.filter { kind($0) == .contradiction }) + peopleOrder(rest.filter { [.person, .organisation].contains(kind($0) ?? .note) })
                     + byDateTitle(rest.filter { ![.contradiction, .person, .organisation].contains(kind($0) ?? .note) }, p)
                 let sz = grid(ordered, cols: Self.columns(ordered.count, max: 3), x0: x, y0: 0)
-                lane("lane:also", "Also in this story", x0: x, y0: 0, w: sz.w, h: sz.h, members: ordered)
+                lane("lane:also", String(localized: "map.lane.also2", defaultValue: "Also in this story", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x, y0: 0, w: sz.w, h: sz.h, members: ordered)
                 x += sz.w; bottom = max(bottom, sz.h)
             }
             let maxX = max(W, x)
@@ -951,7 +951,7 @@ public nonisolated enum CaseMapStoryLayout {
                     + byTitle(rest.filter { kind($0) == .money }, p) + byTitle(rest.filter { kind($0) == .action }, p)
                 let cols = max(1, Int((x0 + width + gapX) / (W + gapX)))
                 let sz = grid(ordered, cols: cols, x0: 0, y0: ty)
-                lane("lane:undated", "No date to place", x0: 0, y0: ty, w: sz.w, h: sz.h, members: ordered, style: .tray)
+                lane("lane:undated", String(localized: "map.lane.undated", defaultValue: "No date to place", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: 0, y0: ty, w: sz.w, h: sz.h, members: ordered, style: .tray)
             }
         }
 
@@ -988,7 +988,7 @@ public nonisolated enum CaseMapStoryLayout {
                 + byDateTitle(rest.filter { [.money, .approval, .event, .action].contains(kind($0) ?? .note) }, p)
             if !ordered.isEmpty {
                 let sz = grid(ordered, cols: 4, x0: 0, y0: trayTop)
-                lane("lane:tray", "Not placed on a bone yet", x0: 0, y0: trayTop, w: sz.w, h: sz.h, members: ordered, style: .tray)
+                lane("lane:tray", String(localized: "map.lane.tray", defaultValue: "Not placed on a bone yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: 0, y0: trayTop, w: sz.w, h: sz.h, members: ordered, style: .tray)
             }
         }
 
@@ -1096,7 +1096,7 @@ public nonisolated enum CaseMapStoryLayout {
                     }
                 }
                 let treeBottom = Double(gens.count) * H + Double(max(0, gens.count - 1)) * rowGap
-                lane("lane:family", "Family tree — " + familyRule, x0: 0, y0: 0, w: treeW, h: treeBottom, members: gens.flatMap { ordered[$0] ?? [] })
+                lane("lane:family", String(localized: "map.lane.family", defaultValue: "Family tree — ", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout.") + familyRule, x0: 0, y0: 0, w: treeW, h: treeBottom, members: gens.flatMap { ordered[$0] ?? [] })
                 bottom = treeBottom
                 // Recorded alternatives: more than two parents for one child — a red ✕ above the child, never a choice.
                 for child in tree where (parentsOf[child]?.count ?? 0) > 2 {
@@ -1107,7 +1107,7 @@ public nonisolated enum CaseMapStoryLayout {
             } else {
                 slots.append(Slot(rect: CaseMapRect(minX: 0, minY: 0, maxX: minW, maxY: H),
                                   text: "No family lines yet — drag from a person’s ○ to another person and choose “parent of” or “married to”, with the record that says so."))
-                lane("lane:family", "Family tree — " + familyRule, x0: 0, y0: 0, w: minW, h: H, members: [])
+                lane("lane:family", String(localized: "map.lane.family", defaultValue: "Family tree — ", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout.") + familyRule, x0: 0, y0: 0, w: minW, h: H, members: [])
                 bottom = H
             }
             var width = treeW
@@ -1118,7 +1118,7 @@ public nonisolated enum CaseMapStoryLayout {
                 let y0 = bottom + laneGap + titleH
                 let fit = max(1, Int((width + gapX) / (W + gapX)))
                 let sz = grid(waiting, cols: max(min(fit, waiting.count), Self.columns(waiting.count)), x0: 0, y0: y0)
-                lane("lane:notInTree", "People not in the tree yet", x0: 0, y0: y0, w: sz.w, h: sz.h, members: waiting)
+                lane("lane:notInTree", String(localized: "map.lane.notInTree", defaultValue: "People not in the tree yet", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: 0, y0: y0, w: sz.w, h: sz.h, members: waiting)
                 bottom = y0 + sz.h
                 width = max(width, sz.w)
             }
@@ -1134,7 +1134,7 @@ public nonisolated enum CaseMapStoryLayout {
                     + byTitle(others.filter { !issueSet.contains($0) && !docKinds.contains(kind($0) ?? .group) && !datedKinds.contains(kind($0) ?? .group) }, p)
                 let x0 = width + laneGap + 2 * pad
                 let sz = grid(list, cols: Self.columns(list.count, max: 2), x0: x0, y0: 0)
-                lane("lane:records", "Records and sources", x0: x0, y0: 0, w: sz.w, h: sz.h, members: list)
+                lane("lane:records", String(localized: "map.lane.records", defaultValue: "Records and sources", table: "Shell", bundle: L10n.bundle, comment: "Case map: the title of a lane in a story layout."), x0: x0, y0: 0, w: sz.w, h: sz.h, members: list)
                 width = x0 + sz.w
                 bottom = max(bottom, sz.h)
             }

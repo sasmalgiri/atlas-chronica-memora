@@ -159,6 +159,9 @@ public struct CasesView: View {
                             Text(r.title).fontWeight(.medium)
                             if let k = CaseTemplate.template(id: r.kind) { Text(k.title).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                         }
+                        // CS3: VoiceOver says the row in the person's words ("Matter: Harbour v Wells"); the title is literal.
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(w.spokenRow(r.title))
                     }
                     // The case name is the column people read; the fixed columns beside it left it about 15 pt
                     // wide in a normal window, so every name showed as "…" (user evaluation 2026-11-02, M1).
@@ -321,9 +324,10 @@ struct NewCaseSheet: View {
     private var hasName: Bool { !trimmedQuestion.isEmpty || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var intro: String {
         // GUI walk 2026-12-08: in the person's own word ("the matter", "the story") as the sheet's title already is.
-        let word = ShellWords.current().caseWord
-        let lead = profession.map { "Opens a \(word) for \($0.professionName). " } ?? ""
-        return lead + "Type the question the \(word) is to answer; that is all a \(word) needs to begin. Add documents, people and work when you are ready."
+        // CS3: complete phrases of the case concept (no article or noun spliced in).
+        let noun = ShellWords.current().noun
+        let lead = profession.map { String(localized: "cases.new.forProfession", defaultValue: "For \($0.professionName). ", table: "Shell", bundle: L10n.bundle, comment: "New case sheet: the profession the case is opened for. The argument is the profession's name.") } ?? ""
+        return lead + noun.newSheetIntro()
     }
     private var disabledReason: String? {
         if working { return "The case is being created." }
@@ -352,12 +356,12 @@ struct NewCaseSheet: View {
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.top, 4)
             Form {
-                Section(word == "case" ? "The case" : "The \(word)") {
+                Section(WorkProfile.persona(AppDefaults.store)?.caseNoun.newSheetSection() ?? CaseNoun.case.newSheetSection()) {
                     TextField("The question (optional)", text: $question, prompt: Text(examples.question), axis: .vertical)
                         .lineLimit(2...4)
                     TextField("Title (optional when you type a question)", text: $title, prompt: Text(examples.title))
                     Picker("Workspace", selection: $workspaceID) {
-                        Text(profession == nil ? "New workspace for this \(ShellWords.current().caseWord)" : "General (created if needed)").tag(UUID?.none)
+                        Text(profession == nil ? ShellWords.current().noun.newWorkspace() : String(localized: "cases.new.generalWorkspace", defaultValue: "General (created if needed)", table: "Shell", bundle: L10n.bundle, comment: "New case sheet: the shared General workspace, made if it does not exist yet.")).tag(UUID?.none)
                         ForEach(workspaces) { Text($0.title).tag(Optional($0.id)) }
                     }
                     if profession == nil, workspaceID != nil { Toggle("Bring the workspace's documents into the case", isOn: $bringDocuments) }

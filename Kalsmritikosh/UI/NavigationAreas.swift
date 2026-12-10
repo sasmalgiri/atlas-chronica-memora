@@ -468,13 +468,13 @@ struct MoreToolsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Everything else").font(.title2.bold())
-                    Text("Every specialist screen. None is needed for an ordinary \(words.caseWord): start and resume in \(words.casesTitle), add and review documents in Evidence, search or ask in Search, find saved work in Outputs. Each screen here is also in the ⌘K palette.")
+                    Text(words.noun.everythingElseLead())
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 everyday
                 ForEach(groups, id: \.group) { entry in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(entry.group.rawValue).font(.headline)
+                        Text(entry.group.title).font(.headline)
                         Text(entry.group.blurb).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
                             ForEach(entry.items) { dest in row(dest) }

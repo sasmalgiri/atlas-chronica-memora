@@ -681,10 +681,10 @@ final class CaseMapWorkspaceModel {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .map: return "Map"
-            case .list: return "List"
-            case .table: return "Table"
-            case .timeline: return "Timeline"
+            case .map: return String(localized: "map.Presentation.map.title", defaultValue: "Map", table: "Shell", bundle: L10n.bundle, comment: "Case map: Presentation title (map).")
+            case .list: return String(localized: "map.Presentation.list.title", defaultValue: "List", table: "Shell", bundle: L10n.bundle, comment: "Case map: Presentation title (list).")
+            case .table: return String(localized: "map.Presentation.table.title", defaultValue: "Table", table: "Shell", bundle: L10n.bundle, comment: "Case map: Presentation title (table).")
+            case .timeline: return String(localized: "map.Presentation.timeline.title", defaultValue: "Timeline", table: "Shell", bundle: L10n.bundle, comment: "Case map: Presentation title (timeline).")
             }
         }
         var symbol: String {

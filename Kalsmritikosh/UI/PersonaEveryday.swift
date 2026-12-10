@@ -115,8 +115,12 @@ nonisolated enum PersonaEveryday {
 
     /// The composer's hint: one of their own questions.
     static func askPrompt(_ p: WorkPersona, inCase: Bool) -> String {
-        let place = inCase ? "this \(p.caseWord)" : "your documents"
-        return "Ask about \(place) — for example: \(askExamples(p)[0])"
+        // CS3: one complete phrase per case concept (no "this \(word)" built in code).
+        let example = askExamples(p)[0]
+        guard inCase else {
+            return String(localized: "everyday.askPrompt.documents", defaultValue: "Ask about your documents — for example: \(example)", table: "Shell", bundle: L10n.bundle, comment: "Placeholder of the question box outside a case. The argument is an example question.")
+        }
+        return p.caseNoun.askPrompt(example: example)
     }
 
     // MARK: Everything else
@@ -216,7 +220,9 @@ nonisolated enum PersonaEveryday {
     /// "Search my file's papers", "Guided steps"), so Help says those. Only quoted names change; an investigator's or
     /// compliance investigator's help is unchanged.
     static func personalised(_ text: String, _ p: WorkPersona) -> String {
-        let mine = ShellWords.for(p), base = ShellWords.for(.investigator)
+        // CS3: the registry's text is English, so the names replaced in it are the English ones (a translated help topic
+        // carries its own words; Help ▸ in another language never mixes English names into it).
+        let mine = ShellWords.for(p, bundle: L10n.englishBundle), base = ShellWords.for(.investigator, bundle: L10n.englishBundle)
         guard mine.caseWord != base.caseWord || mine.jobsTitle != base.jobsTitle else { return text }
         var t = text
         let pairs: [(String, String)] = [
@@ -255,19 +261,44 @@ nonisolated enum PersonaEveryday {
 
     /// The line under Settings' title: what is set here, in plain words.
     static func settingsLead(_ p: WorkPersona) -> String {
-        "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start \(oneCase(p)); the rarely needed options are under Advanced."
+        if p == .investigator {
+            return String(localized: "everyday.settingsLead.investigator", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an investigation; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (investigator)")
+        }
+        switch p.caseNoun {
+        case .case: return String(localized: "everyday.settingsLead.case", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a case; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (case)")
+        case .matter: return String(localized: "everyday.settingsLead.matter", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a matter; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (matter)")
+        case .story: return String(localized: "everyday.settingsLead.story", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a story; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (story)")
+        case .project: return String(localized: "everyday.settingsLead.project", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a project; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (project)")
+        case .claim: return String(localized: "everyday.settingsLead.claim", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a claim; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (claim)")
+        case .engagement: return String(localized: "everyday.settingsLead.engagement", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start an engagement; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (engagement)")
+        case .researchCase: return String(localized: "everyday.settingsLead.researchCase", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a research case; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (researchCase)")
+        case .ownFile: return String(localized: "everyday.settingsLead.ownFile", defaultValue: "Who you are and the work you do (Your work), whether answers stay on this Mac or may use AI online, your backups and your subscription. Nothing here is needed to start a file; the rarely needed options are under Advanced.", table: "Shell", bundle: L10n.bundle, comment: "Line under the Settings title (ownFile)")
+        }
     }
 
     // MARK: Professional Jobs
 
     /// The line under "Your profession" on Professional Jobs.
     static func jobsLead(_ p: WorkPersona) -> String {
-        "The jobs of your work, in the order they are done: open \(oneCase(p)) first, then run its jobs one phase at a time. Each card says what it needs and what it gives you."
+        if p == .investigator {
+            return String(localized: "everyday.jobsLead.investigator", defaultValue: "The jobs of your work, in the order they are done: open an investigation first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (investigator)")
+        }
+        switch p.caseNoun {
+        case .case: return String(localized: "everyday.jobsLead.case", defaultValue: "The jobs of your work, in the order they are done: open a case first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (case)")
+        case .matter: return String(localized: "everyday.jobsLead.matter", defaultValue: "The jobs of your work, in the order they are done: open a matter first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (matter)")
+        case .story: return String(localized: "everyday.jobsLead.story", defaultValue: "The jobs of your work, in the order they are done: open a story first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (story)")
+        case .project: return String(localized: "everyday.jobsLead.project", defaultValue: "The jobs of your work, in the order they are done: open a project first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (project)")
+        case .claim: return String(localized: "everyday.jobsLead.claim", defaultValue: "The jobs of your work, in the order they are done: open a claim first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (claim)")
+        case .engagement: return String(localized: "everyday.jobsLead.engagement", defaultValue: "The jobs of your work, in the order they are done: open an engagement first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (engagement)")
+        case .researchCase: return String(localized: "everyday.jobsLead.researchCase", defaultValue: "The jobs of your work, in the order they are done: open a research case first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (researchCase)")
+        case .ownFile: return String(localized: "everyday.jobsLead.ownFile", defaultValue: "The jobs of your work, in the order they are done: open a file first, then run its jobs one phase at a time. Each card says what it needs and what it gives you.", table: "Shell", bundle: L10n.bundle, comment: "Line under Your profession on Professional Jobs (ownFile)")
+        }
     }
 
     /// "a matter", "an engagement", "an investigation" (Home's Start button without its verb).
     static func oneCase(_ p: WorkPersona) -> String {
-        String(ShellWords.for(p).startLabel.dropFirst("Start ".count))
+        p == .investigator ? String(localized: "persona.investigator.indefinite", defaultValue: "an investigation", table: "Shell", bundle: L10n.bundle, comment: "One investigation with its indefinite article, used on its own.")
+            : p.caseNoun.indefinite()
     }
 }
 

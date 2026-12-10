@@ -45,7 +45,8 @@ struct WorkProfilePicker: View {
             // CS2 (owner 2026-12-10) — the default working country: suggested from this Mac's region setting, confirmed here.
             WorkingCountrySection().padding(.top, 4)
             if let p = persona {
-                Text("Your \(p.caseWord)s start with \(CaseTemplate.template(id: subject)?.title.lowercased() ?? "an empty plan")'s plan and tasks. Your outputs, one click in each \(p.caseWord): \(p.outputs.map { $0.label(for: p) }.joined(separator: ", ")).")
+                Text(p.caseNoun.profileSummary(subject: CaseTemplate.template(id: subject)?.title ?? String(localized: "workProfile.emptyPlan", defaultValue: "An empty plan", table: "Shell", bundle: L10n.bundle, comment: "Your work: the subject name when no subject is chosen."),
+                                               outputs: p.outputs.map { $0.label(for: p) }.formatted(.list(type: .and))))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -105,6 +106,9 @@ struct YourWorkSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // CS3 (owner 2026-12-10): the display language, independent of the profession and the working country.
+            LanguageChooser()
+            Divider()
             WorkProfilePicker(persona: $persona, subject: $subject, compact: true)
                 .onChange(of: persona) { _, p in save(p) }
                 .onChange(of: subject) { _, _ in save(persona) }

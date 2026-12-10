@@ -128,25 +128,28 @@ public nonisolated enum CaseMapStyle {
     /// VoiceOver): "Person", not "Person or organisation", so it is never cut short.
     public static func shortWord(_ k: CaseMapNodeKind, account: Bool = false) -> String {
         switch k {
-        case .question: return "Question"
-        case .person: return "Person"
-        case .organisation: return "Organisation"
-        case .event: return "Event"
-        case .evidence: return "Document"
-        case .statement: return "Statement"
-        case .hypothesis: return "Lead"
-        case .contradiction: return "Contradiction"
-        case .action: return "Task"
-        case .finding: return "Finding"
-        case .note: return "Note"
-        case .group: return "Group"
-        case .money: return account ? "Account" : "Money"
-        case .approval: return "Approval"
+        case .question: return String(localized: "map.short.question", defaultValue: "Question", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .person: return String(localized: "map.short.person", defaultValue: "Person", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .organisation: return String(localized: "map.short.organisation", defaultValue: "Organisation", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .event: return String(localized: "map.short.event", defaultValue: "Event", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .evidence: return String(localized: "map.short.evidence", defaultValue: "Document", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .statement: return String(localized: "map.short.statement", defaultValue: "Statement", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .hypothesis: return String(localized: "map.short.hypothesis", defaultValue: "Lead", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .contradiction: return String(localized: "map.short.contradiction", defaultValue: "Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .action: return String(localized: "map.short.action", defaultValue: "Task", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .finding: return String(localized: "map.short.finding", defaultValue: "Finding", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .note: return String(localized: "map.short.note", defaultValue: "Note", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .group: return String(localized: "map.short.group", defaultValue: "Group", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .money: return account ? String(localized: "map.short.account", defaultValue: "Account", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.") : String(localized: "map.short.money", defaultValue: "Money", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
+        case .approval: return String(localized: "map.short.approval", defaultValue: "Approval", table: "Shell", bundle: L10n.bundle, comment: "Case map: the short kind word on a card.")
         }
     }
 
     /// The card's kind word: the profession's own word when it has one that fits ("Issue" for a lawyer), else the short word.
     public static func cardWord(_ n: CaseMapNode, professionWord: String) -> String {
+        // CS3: the profession's own card words are English (CaseMapPersonaLabels); in another interface language the card
+        // shows the translated short word of the kind (the profession's words there are CS3 part B).
+        guard (L10n.overrideLanguage ?? InterfaceLanguage.running) == .en else { return shortWord(n.kind, account: n.id.kind == .moneyAccount) }
         let own = professionWord.replacingOccurrences(of: " or report item", with: "")
         if own != n.kind.label, !own.isEmpty, own.count <= 14 { return own }
         return shortWord(n.kind, account: n.id.kind == .moneyAccount)

@@ -469,7 +469,7 @@ struct CaseMapCanvas: View {
                 ctx.draw(Image(systemName: "pin.fill"), in: CGRect(x: box.maxX - 36 * vp.scale, y: box.minY + 6 * vp.scale, width: 11 * vp.scale, height: 11 * vp.scale))
             }
             // Map story P6 — a short kind word beside the picture ("Person", not "Person or…"); the full name is in the card.
-            let kindWord = st.faded ? "Found in documents"
+            let kindWord = st.faded ? String(localized: "map.short.found", defaultValue: "Found in documents", table: "Shell", bundle: L10n.bundle, comment: "Case map: the kind word on a faded card of a name found in the documents.")
                 : CaseMapStyle.cardWord(n, professionWord: CaseMapPersonaLabels.label(n.kind, persona: persona?.applicationID))
             ctx.draw(Text(kindWord).font(.system(size: fs * 0.8, weight: .medium)).foregroundStyle(kindColour),
                      in: CGRect(x: box.minX + 26 * vp.scale, y: box.minY + 5 * vp.scale, width: w - 64 * vp.scale, height: fs * 1.15))
@@ -1127,9 +1127,9 @@ struct CaseMapCanvas: View {
             .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.small)
             // Map story P2 — a name found in the documents joins the case with one click, never on its own.
             if case .node(let id)? = map.selection, CaseMapStoryRules.isFoundName(id), let addFoundName, let n = projection.node(id) {
-                Button { addFoundName(id) } label: { Label("Add “\(n.title)” to \(CaseMapHoverCard.thisCase(caseWord))", systemImage: "person.crop.circle.badge.plus") }
+                Button { addFoundName(id) } label: { Label(CaseNoun.from(conceptWord: caseWord).addFoundName(name: n.title), systemImage: "person.crop.circle.badge.plus") }
                     .buttonStyle(.borderedProminent).controlSize(.small)
-                    .help("Makes this name a person of this \(caseWord), linked to the name in the documents. Nothing else changes.")
+                    .help(CaseNoun.from(conceptWord: caseWord).addFoundNameHelp())
                     .accessibilityIdentifier("case.map.addFoundName")
             }
             // GUI walk 2026-12-10: up to six of these notes stacked down the map and covered its cards in a 720 pt window.

@@ -152,6 +152,12 @@ public nonisolated enum CaseMapExportRenderer {
     /// restrictions applied now (holds, protection).
     public static func freeze(_ r: CaseMapExportRequest, restrictions: [String], timeZone: TimeZone = .current,
                               places: CaseCitationPlaces = CaseCitationPlaces()) -> CaseMapExportFrozen {
+        // CS3: an export keeps its own language — English until CS5 freezes the export language — whatever the interface's.
+        L10n.withLanguage(.en) { freezeInEnglish(r, restrictions: restrictions, timeZone: timeZone, places: places) }
+    }
+
+    private static func freezeInEnglish(_ r: CaseMapExportRequest, restrictions: [String], timeZone: TimeZone,
+                                        places: CaseCitationPlaces) -> CaseMapExportFrozen {
         let p = r.projection
         let shown = Set(r.shown)
         let nodes = p.nodes.filter { shown.contains($0.id) }
@@ -250,7 +256,8 @@ public nonisolated enum CaseMapExportRenderer {
         ctx.setStrokeColor(CGColor(gray: 0.35, alpha: 1)); ctx.setLineWidth(0.8)
         for r in f.relations {
             guard let a = at(r.fromRef), let b = at(r.toRef) else { continue }
-            let dashed = CaseMapLinkType.allCases.first { $0.label == r.type }?.stroke
+            // The frozen export recorded the link type's English label (CS3: exports are frozen in English until CS5).
+            let dashed = L10n.withLanguage(.en) { CaseMapLinkType.allCases.first { $0.label == r.type }?.stroke }
             ctx.setLineDash(phase: 0, lengths: dashed == .dashed ? [5, 3] : dashed == .dotted ? [1.5, 2.5] : [])
             ctx.move(to: a); ctx.addLine(to: b); ctx.strokePath()
         }

@@ -221,6 +221,9 @@ public struct OnboardingView: View {
     /// case you already have. Private mode, the trial, Help and recovery in one plain sentence each.
     private var welcomeStep: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // CS3 (owner 2026-12-10 §2.1): the display language first, before any profession is chosen.
+            LanguageChooser(compact: true)
+            Divider()
             HStack(spacing: 10) {
                 Button {
                     UserDefaults.standard.set(true, forKey: "kalsmritikosh.onboarding.shown")

@@ -866,7 +866,7 @@ public struct PersonaJobsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     stepBadge(1, done: false, active: true)
-                    Text(words.caseWord == "case" ? "Start here — open a case" : "Start here — open \(PersonaEveryday.oneCase(persona ?? .investigator))").font(.headline)
+                    Text(words.noun.startHere()).font(.headline)
                 }
                 Text("Every job runs against \(PersonaEveryday.oneCase(persona ?? .investigator)). Press “\(words.newLabel)”, type its question or title, and pick the workspace holding its documents.")
                     .font(.caption).foregroundStyle(.secondary)

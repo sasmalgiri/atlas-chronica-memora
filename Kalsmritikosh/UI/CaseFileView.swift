@@ -527,7 +527,11 @@ enum CaseFileTab: String, CaseIterable, Identifiable {
         switch self {
         case .plan: return lang.planTab
         case .people: return lang.peopleTab
-        default: return rawValue
+        case .overview: return String(localized: "case.tab.overview", defaultValue: "Overview", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
+        case .tasks: return String(localized: "case.tab.tasks", defaultValue: "Tasks", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
+        case .evidence: return String(localized: "case.tab.evidence", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
+        case .chronology: return String(localized: "case.tab.chronology", defaultValue: "Chronology & notes", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
+        case .log: return String(localized: "case.tab.log", defaultValue: "Log & exports", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
         }
     }
     var icon: String {
@@ -896,7 +900,7 @@ struct CaseOverviewTab: View {
                 .id(CaseFileModel.contradictionsAnchor)
             CaseDraftsSection(model: model, s: s, closed: closed)
             let words = ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store))
-            CaseSection(title: "Stage", subtitle: "Move the \(words.caseWord) along. Closing is a recorded decision below.") {
+            CaseSection(title: "Stage", subtitle: words.noun.moveAlong()) {
                 HStack {
                     StageChip(stage: closed ? .closed : s.profile.stage, words: words)
                     TextField("Reason (optional)", text: $stageReason).frame(maxWidth: 260)
@@ -1187,7 +1191,7 @@ struct CaseGlanceSection: View {
         let word = persona?.caseWord ?? "case"
         let work = persona == nil || persona == .investigator || persona == .compliance ? "the investigation" : "the \(word)"
         let reports = ShellWords.for(persona).takesInReports
-        CaseSection(title: "This \(word) at a glance", subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
+        CaseSection(title: (persona?.caseNoun ?? .case).atAGlance(), subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Question").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(glance.question ?? (reports ? "No question recorded yet — write what was reported in Intake below, or give the \(word) a purpose."
@@ -2952,7 +2956,7 @@ struct CaseOutputsRow: View {
         let named = model.named, actor = model.actor, coverage = model.coverage, requests = model.requests, money = model.money
         switch o {
         case .caseReport:
-            model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName) - \(s.caseHeader.title)") {
+            model.exportReportDocument(appState, format: .pdf, name: "\(persona.reportName(L10n.englishBundle)) - \(s.caseHeader.title)") {
                 CaseFileDocuments.caseFileReport($0, named: named, coverage: coverage, requests: requests, money: money, by: actor, persona: persona)
             }
         case .exhibitList:
@@ -2972,7 +2976,7 @@ struct CaseOutputsRow: View {
         case .disputeFile: StudioCaseLaunch.open(.dsStudio, from: model.caseID)
         case .production: showingProduction = true
         case .claimTable:
-            let lang = PersonaLanguage.for(persona)
+            let lang = PersonaLanguage.for(persona, bundle: L10n.englishBundle)   // CS3: an export keeps its own language (CS5)
             model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.claimTableCSV($0, lang: lang) }
         }
     }

@@ -18,13 +18,13 @@ public nonisolated enum NavHome: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .cases: return "Cases"
-        case .evidence: return "Evidence"
-        case .search: return "Search"
-        case .outputs: return "Outputs"
-        case .moreTools: return "Everything else"
-        case .settings: return "Settings"
-        case .help: return "Help"
+        case .cases: return String(localized: "area.cases", defaultValue: "Cases", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .evidence: return String(localized: "area.evidence", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .search: return String(localized: "area.search", defaultValue: "Search", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .outputs: return String(localized: "area.outputs", defaultValue: "Outputs", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .moreTools: return String(localized: "area.moreTools", defaultValue: "Everything else", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .settings: return String(localized: "area.settings", defaultValue: "Settings", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
+        case .help: return String(localized: "area.help", defaultValue: "Help", table: "Shell", bundle: L10n.bundle, comment: "Name of one of the app's areas (sidebar).")
         }
     }
 
@@ -41,10 +41,10 @@ public nonisolated enum EvidenceSection: String, CaseIterable, Identifiable, Sen
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .sources: return "Sources"
-        case .library: return "Subjects"
-        case .completeness: return "Reading quality"
-        case .live: return "Reading progress"
+        case .sources: return String(localized: "evidence.section.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Evidence area.")
+        case .library: return String(localized: "evidence.section.library", defaultValue: "Subjects", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Evidence area.")
+        case .completeness: return String(localized: "evidence.section.completeness", defaultValue: "Reading quality", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Evidence area.")
+        case .live: return String(localized: "evidence.section.live", defaultValue: "Reading progress", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Evidence area.")
         }
     }
 }
@@ -55,10 +55,10 @@ public nonisolated enum OutputsSection: String, CaseIterable, Identifiable, Send
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .answers: return "Saved answers"
-        case .saved: return "Saved questions"
-        case .notebook: return "Notebook"
-        case .handoff: return "Work products"
+        case .answers: return String(localized: "outputs.section.answers", defaultValue: "Saved answers", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Outputs area.")
+        case .saved: return String(localized: "outputs.section.saved", defaultValue: "Saved questions", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Outputs area.")
+        case .notebook: return String(localized: "outputs.section.notebook", defaultValue: "Notebook", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Outputs area.")
+        case .handoff: return String(localized: "outputs.section.handoff", defaultValue: "Work products", table: "Shell", bundle: L10n.bundle, comment: "Tab of the Outputs area.")
         }
     }
 }
@@ -69,8 +69,8 @@ public nonisolated enum SearchMode: String, CaseIterable, Identifiable, Sendable
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .find: return "Find words"
-        case .ask: return "Ask a question"
+        case .find: return String(localized: "search.mode.find", defaultValue: "Find words", table: "Shell", bundle: L10n.bundle, comment: "Mode of the Search area.")
+        case .ask: return String(localized: "search.mode.ask", defaultValue: "Ask a question", table: "Shell", bundle: L10n.bundle, comment: "Mode of the Search area.")
         }
     }
 }
@@ -140,40 +140,40 @@ public nonisolated enum MergedScreen: String, CaseIterable, Identifiable, Sendab
     /// The merged screen's name.
     public var title: String {
         switch self {
-        case .timeline: return "Timeline"
-        case .people: return "People"
-        case .attention: return "Needs attention"
-        case .work: return "Professional Jobs"
+        case .timeline: return String(localized: "merged.timeline", defaultValue: "Timeline", table: "Shell", bundle: L10n.bundle, comment: "Name of a screen that combines several parts.")
+        case .people: return String(localized: "merged.people", defaultValue: "People", table: "Shell", bundle: L10n.bundle, comment: "Name of a screen that combines several parts.")
+        case .attention: return String(localized: "merged.attention", defaultValue: "Needs attention", table: "Shell", bundle: L10n.bundle, comment: "Name of a screen that combines several parts.")
+        case .work: return String(localized: "merged.work", defaultValue: "Professional Jobs", table: "Shell", bundle: L10n.bundle, comment: "Name of a screen that combines several parts.")
         }
     }
 
     /// What the merged screen is for (the More tools row, the palette subtitle of its host and its Help topic).
     public var blurb: String {
         switch self {
-        case .timeline: return "Every dated event in order, what happened told as a story, and the whole cited story of one subject — one screen, three parts"
-        case .people: return "One person or company and what each document says about them, the map of who connects to whom, and the chain linking two names"
-        case .attention: return "What to resolve, gaps and patterns, what changed since you last looked, facts by status and the statements found — one list of what needs you"
-        case .work: return "Your profession's jobs, guided workflows step by step, and the interview, records-request and research logs"
+        case .timeline: return String(localized: "merged.blurb.timeline", defaultValue: "Every dated event in order, what happened told as a story, and the whole cited story of one subject — one screen, three parts", table: "Shell", bundle: L10n.bundle, comment: "What a combined screen is for (Everything else, palette).")
+        case .people: return String(localized: "merged.blurb.people", defaultValue: "One person or company and what each document says about them, the map of who connects to whom, and the chain linking two names", table: "Shell", bundle: L10n.bundle, comment: "What a combined screen is for (Everything else, palette).")
+        case .attention: return String(localized: "merged.blurb.attention", defaultValue: "What to resolve, gaps and patterns, what changed since you last looked, facts by status and the statements found — one list of what needs you", table: "Shell", bundle: L10n.bundle, comment: "What a combined screen is for (Everything else, palette).")
+        case .work: return String(localized: "merged.blurb.work", defaultValue: "Your profession's jobs, guided workflows step by step, and the interview, records-request and research logs", table: "Shell", bundle: L10n.bundle, comment: "What a combined screen is for (Everything else, palette).")
         }
     }
 
     /// The name of a part on the picker.
     public static func partTitle(_ d: Destination) -> String {
         switch d {
-        case .timeline: return "Dated events"
-        case .history: return "What happened"
-        case .story: return "A subject's story"
-        case .dossier: return "One person"
-        case .explore: return "Who connects"
-        case .connections: return "Chain between two"
-        case .review: return "To resolve"
-        case .insights: return "Gaps and patterns"
-        case .changes: return "What changed"
-        case .findings: return "Facts by status"
-        case .assertions: return "Statements found"
-        case .work: return "Jobs"
-        case .workCenter: return "Guided workflows"
-        case .registers: return "Logs"
+        case .timeline: return String(localized: "merged.part.timeline", defaultValue: "Dated events", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .history: return String(localized: "merged.part.history", defaultValue: "What happened", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .story: return String(localized: "merged.part.story", defaultValue: "A subject's story", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .dossier: return String(localized: "merged.part.dossier", defaultValue: "One person", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .explore: return String(localized: "merged.part.explore", defaultValue: "Who connects", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .connections: return String(localized: "merged.part.connections", defaultValue: "Chain between two", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .review: return String(localized: "merged.part.review", defaultValue: "To resolve", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .insights: return String(localized: "merged.part.insights", defaultValue: "Gaps and patterns", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .changes: return String(localized: "merged.part.changes", defaultValue: "What changed", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .findings: return String(localized: "merged.part.findings", defaultValue: "Facts by status", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .assertions: return String(localized: "merged.part.assertions", defaultValue: "Statements found", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .work: return String(localized: "merged.part.work", defaultValue: "Jobs", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .workCenter: return String(localized: "merged.part.workCenter", defaultValue: "Guided workflows", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
+        case .registers: return String(localized: "merged.part.registers", defaultValue: "Logs", table: "Shell", bundle: L10n.bundle, comment: "Name of one part on a combined screen's picker.")
         default: return d.rawValue   // not a part of any merged screen (never shown)
         }
     }

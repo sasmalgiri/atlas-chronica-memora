@@ -94,28 +94,28 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     static func more(for persona: WorkPersona?) -> [CaseMapTool] { listed.filter { !everyday(for: persona).contains($0) } }
     var title: String {
         switch self {
-        case .automation: return "Automation"
-        case .assistant: return "AI assistant"
-        case .money: return "Money"
-        case .casePeople: return "People in the case"
-        case .team: return "Team and work"
-        case .teamFolder: return "Team folder"
+        case .automation: return String(localized: "map.CaseMapTool.automation.title", defaultValue: "Automation", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (automation).")
+        case .assistant: return String(localized: "map.CaseMapTool.assistant.title", defaultValue: "AI assistant", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (assistant).")
+        case .money: return String(localized: "map.CaseMapTool.money.title", defaultValue: "Money", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (money).")
+        case .casePeople: return String(localized: "map.CaseMapTool.casePeople.title", defaultValue: "People in the case", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (casePeople).")
+        case .team: return String(localized: "map.CaseMapTool.team.title", defaultValue: "Team and work", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (team).")
+        case .teamFolder: return String(localized: "map.CaseMapTool.teamFolder.title", defaultValue: "Team folder", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (teamFolder).")
         // Track B B9 (2026-12-09): "People and roles" sat beside "People in the case" and read as a second people list;
         // it decides who may do what, so it is named for that.
-        case .people: return "Access"
-        case .patterns: return "Relationship patterns"
-        case .history: return "History set"
-        case .closing: return "Closing and reopening"
-        case .briefings: return "Briefings"
-        case .exchange: return "Exchange files"
-        case .studyDeeper: return "Study deeper"
-        case .enrichment: return "Check against saved lists"
-        case .aiSuggestions: return "AI suggestions"
-        case .scopeCheck: return "Scope check"
-        case .aiReview: return "Review AI findings"
-        case .integrityReport: return "Data integrity report"
-        case .found: return "Found in the documents"
-        case .workflow: return "Way of working"
+        case .people: return String(localized: "map.CaseMapTool.people.title", defaultValue: "Access", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (people).")
+        case .patterns: return String(localized: "map.CaseMapTool.patterns.title", defaultValue: "Relationship patterns", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (patterns).")
+        case .history: return String(localized: "map.CaseMapTool.history.title", defaultValue: "History set", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (history).")
+        case .closing: return String(localized: "map.CaseMapTool.closing.title", defaultValue: "Closing and reopening", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (closing).")
+        case .briefings: return String(localized: "map.CaseMapTool.briefings.title", defaultValue: "Briefings", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (briefings).")
+        case .exchange: return String(localized: "map.CaseMapTool.exchange.title", defaultValue: "Exchange files", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (exchange).")
+        case .studyDeeper: return String(localized: "map.CaseMapTool.studyDeeper.title", defaultValue: "Study deeper", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (studyDeeper).")
+        case .enrichment: return String(localized: "map.CaseMapTool.enrichment.title", defaultValue: "Check against saved lists", table: "Shell", bundle: L10n.bundle, comment: "Case map: the name of one of the case tools.")  // jargon-ok: the stable translation key names the tool's id, not shown
+        case .aiSuggestions: return String(localized: "map.CaseMapTool.aiSuggestions.title", defaultValue: "AI suggestions", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (aiSuggestions).")
+        case .scopeCheck: return String(localized: "map.CaseMapTool.scopeCheck.title", defaultValue: "Scope check", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (scopeCheck).")
+        case .aiReview: return String(localized: "map.CaseMapTool.aiReview.title", defaultValue: "Review AI findings", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (aiReview).")
+        case .integrityReport: return String(localized: "map.CaseMapTool.integrityReport.title", defaultValue: "Data integrity report", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (integrityReport).")
+        case .found: return String(localized: "map.CaseMapTool.found.title", defaultValue: "Found in the documents", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (found).")
+        case .workflow: return String(localized: "map.CaseMapTool.workflow.title", defaultValue: "Way of working", table: "Shell", bundle: L10n.bundle, comment: "Case map: CaseMapTool title (workflow).")
         }
     }
     var symbol: String {
@@ -1338,10 +1338,10 @@ nonisolated enum FirstCaseEntry {
         case question, documents, existingCase, sample
         var title: String {
             switch self {
-            case .question: return "New case…"
-            case .documents: return "Start with my documents"
-            case .existingCase: return "Resume a case"
-            case .sample: return "Try a sample case"
+            case .question: return String(localized: "map.Start.question.title", defaultValue: "New case…", table: "Shell", bundle: L10n.bundle, comment: "Case map: Start title (question).")
+            case .documents: return String(localized: "map.Start.documents.title", defaultValue: "Start with my documents", table: "Shell", bundle: L10n.bundle, comment: "Case map: Start title (documents).")
+            case .existingCase: return String(localized: "map.Start.existingCase.title", defaultValue: "Resume a case", table: "Shell", bundle: L10n.bundle, comment: "Case map: Start title (existingCase).")
+            case .sample: return String(localized: "map.Start.sample.title", defaultValue: "Try a sample case", table: "Shell", bundle: L10n.bundle, comment: "Case map: Start title (sample).")
             }
         }
         /// Screens between the choice and the case's own work (the question start is one short sheet).
