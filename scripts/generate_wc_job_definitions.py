@@ -291,7 +291,20 @@ nonisolated enum WCJobDefinitionsData {
              "Assignment", "Jurisdiction", "Language key", "Documentation ID",
              "Existing behaviour (baseline 1db4bcef)", "Target behaviour (CS1)",
              "Definition source", "Required work product", "Test", "Validation status"]
-    out_rows = [header + added]
+    # Columns added to the tracked copy after CS1 (CS5's completion rule, product, test, status …) are kept: read the
+    # current tracked file and carry every column this generator does not write, by stable job id, in its order.
+    extra_header, extra = [], {}
+    if os.path.exists(TRACKED):
+        with open(TRACKED, encoding="utf-8", newline="") as fh:
+            old_rows = list(csv.reader(fh))
+        if old_rows:
+            own = set(header + added)
+            keep = [i for i, h in enumerate(old_rows[0]) if h not in own]
+            extra_header = [old_rows[0][i] for i in keep]
+            old_idx = old_rows[0].index("Stable job ID")
+            for r in old_rows[1:]:
+                extra[r[old_idx]] = [r[i] if i < len(r) else "" for i in keep]
+    out_rows = [header + added + extra_header]
     missing = []
     for r in body:
         jid = r[idx]
@@ -317,12 +330,12 @@ nonisolated enum WCJobDefinitionsData {
             "Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift", product,
             "WCJobDefinitionTests; WCRunBindingTests; WCCompatibilityFixtureTests",
             validation,
-        ])
+        ] + extra.get(jid, [""] * len(extra_header)))
     if missing:
         sys.exit(f"matrix jobs without a definition: {missing}")
     with open(TRACKED, "w", encoding="utf-8", newline="") as fh:
         csv.writer(fh, quoting=csv.QUOTE_ALL, lineterminator="\n").writerows(out_rows)
-    print(f"Wrote {os.path.relpath(TRACKED, ROOT)}: {len(out_rows) - 1} rows")
+    print(f"Wrote {os.path.relpath(TRACKED, ROOT)}: {len(out_rows) - 1} rows, {len(extra_header)} later column(s) kept")
 
 
 if __name__ == "__main__":
