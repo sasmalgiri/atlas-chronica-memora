@@ -482,6 +482,8 @@ public nonisolated enum CaseAuditSources {
         }
         // Map history (v231): link withdrawals and revisions, versions, layout changes, dismissed lines and Auto-fill runs.
         out += try await mapEvents(database)
+        // Case workflow (v232): template versions, their withdrawals and a case's use of a template.
+        out += try await workflowEvents(database)
         return out
     }
 }

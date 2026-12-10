@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 231   // Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 232   // Case workflow (owner 2026-12-10): workflow_templates + workflow_template_states (the person's own templates, every version kept, withdrawn not deleted), case_workflow_template_uses (which template version a case used and what it added), case_task_order (the order of a case's tasks, every change kept), audit_chain rebuilt with workflowTemplate. v231: Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -972,7 +972,8 @@ public enum SchemaMigrations {
         (228, v228),  // Owner 2026-12-08 (audit A6): case_approvals — who approved a payment or a decision, with its source.
         (229, v229),  // Map story P4 (2026-12-10): hand-drawn links with a source + the wider link types; dismissed automatic lines.
         (230, v230),  // Map story P8 (2026-12-10): parentOf and spouseOf may be drawn by hand (the genealogist's family tree).
-        (231, v231)   // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
+        (231, v231),  // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
+        (232, v232)   // Case workflow (2026-12-10): the way a case is worked, saved — the person's own templates (versioned), which one a case used, the order of its tasks.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13189,4 +13190,138 @@ public enum SchemaMigrations {
         ('audit_chain', 231, 'removed only by a full erase');
 
     """ + auditSealTombstoneSourcesV231.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
+
+    // MARK: - v232 — case workflow (owner 2026-12-10: "we need each case inner workflow to be saved as well so user can later manipulate them")
+    //
+    // • `workflow_templates`: the person's own ways of working, one row per VERSION (a template is its `template_id`; each save
+    //   is a new version and the earlier ones are kept). The body is structure only — plan wording, question prompts, tasks with
+    //   roles and days after the case starts, the automation policy, the map's layout choice and saved-view definitions — checked
+    //   to carry no case content (people's names, documents, quotes, evidence) before it is written. Not case data: a case
+    //   erasure leaves it (it holds nothing of the case); a full erase empties it. UPDATE refused; DELETE only in a full erase.
+    // • `workflow_template_states`: a template withdrawn or brought back, with the reason (never a deletion); append-only.
+    // • `case_workflow_template_uses`: which template and version a case used, when, by whom, from which start date, and what
+    //   it added and skipped. Removed with the case; otherwise append-only.
+    // • `case_task_order`: the order the person gave a case's tasks (a list of task ids), every change kept (the newest wins).
+    //   Removed with the case; otherwise append-only.
+    // • `audit_chain` is rebuilt verbatim (as v231 did: the tombstone triggers and the chain's own guards dropped first and made
+    //   again) to admit 'workflowTemplate' — template versions, their withdrawals and a case's template uses are sealed. A
+    //   case's template use gets a tombstone trigger (it goes with a case erasure).
+    static let auditSealTombstoneSourcesV232: [(table: String, source: String)] = auditSealTombstoneSourcesV231 + [
+        ("case_workflow_template_uses", "workflowTemplate"),
+    ]
+
+    private static let v232: String = auditSealTombstoneSourcesV231.map { "DROP TRIGGER IF EXISTS audit_seal_tombstone_\($0.table);\n" }.joined()
+        + "DROP TRIGGER IF EXISTS audit_chain_fixed;\nDROP TRIGGER IF EXISTS audit_chain_kept;\n" + """
+    CREATE TABLE IF NOT EXISTS workflow_templates (
+        id             TEXT PRIMARY KEY NOT NULL,
+        template_id    TEXT NOT NULL,
+        version        INTEGER NOT NULL CHECK (version >= 1),
+        name           TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        description    TEXT,
+        profession     TEXT,
+        subject        TEXT,
+        body_json      TEXT NOT NULL,
+        body_sha256    TEXT NOT NULL,
+        format_version INTEGER NOT NULL,
+        origin         TEXT NOT NULL CHECK (origin IN ('new','fromCase','edited','duplicated','imported')),
+        parent_id      TEXT,
+        left_out_json  TEXT,
+        created_by     TEXT NOT NULL CHECK (length(trim(created_by)) > 0),
+        created_at     REAL NOT NULL,
+        UNIQUE (template_id, version)
+    );
+    CREATE INDEX IF NOT EXISTS idx_workflow_templates_template ON workflow_templates(template_id, version);
+    CREATE TRIGGER IF NOT EXISTS workflow_templates_fixed BEFORE UPDATE ON workflow_templates
+    BEGIN SELECT RAISE(ABORT, 'workflow_templates: a version is never edited (save a new version)'); END;
+    CREATE TRIGGER IF NOT EXISTS workflow_templates_kept BEFORE DELETE ON workflow_templates
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase)
+    BEGIN SELECT RAISE(ABORT, 'workflow_templates: a version is withdrawn, never deleted'); END;
+    CREATE TABLE IF NOT EXISTS workflow_template_states (
+        id           TEXT PRIMARY KEY NOT NULL,
+        template_id  TEXT NOT NULL,
+        action       TEXT NOT NULL CHECK (action IN ('withdrawn','restored')),
+        reason       TEXT,
+        recorded_by  TEXT NOT NULL CHECK (length(trim(recorded_by)) > 0),
+        recorded_at  REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_workflow_template_states_template ON workflow_template_states(template_id, recorded_at);
+    CREATE TRIGGER IF NOT EXISTS workflow_template_states_fixed BEFORE UPDATE ON workflow_template_states
+    BEGIN SELECT RAISE(ABORT, 'workflow_template_states is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS workflow_template_states_kept BEFORE DELETE ON workflow_template_states
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase)
+    BEGIN SELECT RAISE(ABORT, 'workflow_template_states is append-only'); END;
+    CREATE TABLE IF NOT EXISTS case_workflow_template_uses (
+        id               TEXT PRIMARY KEY NOT NULL,
+        case_id          TEXT NOT NULL,
+        template_id      TEXT NOT NULL,
+        template_version INTEGER NOT NULL,
+        version_id       TEXT,
+        template_name    TEXT NOT NULL,
+        mode             TEXT NOT NULL CHECK (mode IN ('newCase','applied')),
+        start_date       REAL,
+        report_json      TEXT NOT NULL,
+        applied_by       TEXT NOT NULL CHECK (length(trim(applied_by)) > 0),
+        applied_at       REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_workflow_template_uses_case ON case_workflow_template_uses(case_id, applied_at);
+    CREATE TRIGGER IF NOT EXISTS case_workflow_template_uses_case BEFORE INSERT ON case_workflow_template_uses
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_workflow_template_uses: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_workflow_template_uses_fixed BEFORE UPDATE ON case_workflow_template_uses
+    BEGIN SELECT RAISE(ABORT, 'case_workflow_template_uses is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS case_workflow_template_uses_kept BEFORE DELETE ON case_workflow_template_uses
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_workflow_template_uses is append-only'); END;
+    CREATE TABLE IF NOT EXISTS case_task_order (
+        id          TEXT PRIMARY KEY NOT NULL,
+        case_id     TEXT NOT NULL,
+        order_json  TEXT NOT NULL,
+        set_by      TEXT NOT NULL CHECK (length(trim(set_by)) > 0),
+        set_at      REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_task_order_case ON case_task_order(case_id, set_at);
+    CREATE TRIGGER IF NOT EXISTS case_task_order_case BEFORE INSERT ON case_task_order
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_task_order: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_task_order_fixed BEFORE UPDATE ON case_task_order
+    BEGIN SELECT RAISE(ABORT, 'case_task_order is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS case_task_order_kept BEFORE DELETE ON case_task_order
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_task_order is append-only'); END;
+    CREATE TABLE audit_chain__v232 (
+        seq          INTEGER PRIMARY KEY,
+        source       TEXT NOT NULL,
+        event_id     TEXT NOT NULL,
+        occurred_at  REAL NOT NULL,
+        payload_hash TEXT NOT NULL,
+        prev_hash    TEXT NOT NULL,
+        entry_hash   TEXT NOT NULL,
+        sealed_at    REAL NOT NULL,
+        public_prev  TEXT,
+        public_hash  TEXT,
+        key_id       TEXT,
+        CHECK(source IN ('custody','review','governance','caseAction','caseEvent','findingsApproval','hypothesisDecision','mapLink','reviewDecision','caseOutput',
+                         'aiRecord','aiRun','aiDecision','outbound','sourceVersion','erasure','recordRevision','accessEvent','clockEvent','keyRotation',
+                         'mapVersion','mapLayout','mapLineDismissal','autofillRun','workflowTemplate')),
+        CHECK(seq >= 1),
+        CHECK(length(entry_hash) > 0),
+        CHECK(length(prev_hash) > 0)
+    );
+    INSERT INTO audit_chain__v232 (seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id)
+        SELECT seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id FROM audit_chain;
+    DROP TABLE audit_chain;
+    ALTER TABLE audit_chain__v232 RENAME TO audit_chain;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_chain_event ON audit_chain(source, event_id);
+    CREATE TRIGGER IF NOT EXISTS audit_chain_fixed BEFORE UPDATE ON audit_chain
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_chain_kept BEFORE DELETE ON audit_chain
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase)
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is removed only by a full erase'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('workflow_templates', 232, 'removed only by a full erase'),
+        ('workflow_template_states', 232, 'removed only by a full erase'),
+        ('case_workflow_template_uses', 232, 'removed only by a full erase or a case erasure'),
+        ('case_task_order', 232, 'removed only by a full erase or a case erasure');
+
+    """ + auditSealTombstoneSourcesV232.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
 }

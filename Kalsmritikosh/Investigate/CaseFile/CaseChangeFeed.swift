@@ -47,6 +47,8 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
     /// recorded (listed, never counted as a change to the case: `isMapWork`); an automatic line dismissed or shown
     /// again, an Auto-fill run or its undo, and an automation setting changed (counted).
     case mapLayoutChanged, mapViewChanged, mapVersionRecorded, mapLineDismissed, autofillRan, automationChanged
+    /// Case workflow (owner 2026-12-10) — the way the case is worked: a template used or saved, the tasks put in a new order.
+    case workflowChanged
 
     public var label: String {
         switch self {
@@ -85,6 +87,7 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .mapLineDismissed: return "Automatic line dismissed or shown again"
         case .autofillRan: return "Auto-fill ran or was undone"
         case .automationChanged: return "Automation setting changed"
+        case .workflowChanged: return "Way of working changed (a template used or saved, tasks reordered)"
         }
     }
 
@@ -124,6 +127,7 @@ public nonisolated enum CaseChangeKind: String, Codable, Sendable, CaseIterable 
         case .mapLineDismissed: return "line.diagonal"
         case .autofillRan: return "wand.and.stars"
         case .automationChanged: return "gearshape.2"
+        case .workflowChanged: return "list.bullet.rectangle"
         }
     }
 
@@ -379,7 +383,8 @@ public actor CaseChangeFeedService {
                 SELECT a.id, a.action, a.detail, a.actor, a.at, r.record_kind, r.record_id, r.before_json, r.after_json
                 FROM case_actions a LEFT JOIN case_record_revisions r ON r.action_id = a.id
                 WHERE a.case_id = ? AND a.at > ? AND a.action IN ('stage','triage','closed','reopened','archived','allegationAdded','allegationDecided',
-                      'responseRecorded','reportItemIncluded','reportItemExcluded','profileSaved','taskAdded')
+                      'responseRecorded','reportItemIncluded','reportItemExcluded','profileSaved','taskAdded',
+                      'allegationRevised','taskAssigned','workflowTemplateApplied','workflowSavedAsTemplate','tasksReordered')
                 ORDER BY a.at DESC, a.sequence DESC;
                 """, [c, sinceValue])
             return rows.compactMap { r -> CaseChange? in
@@ -418,6 +423,23 @@ public actor CaseChangeFeedService {
                 case "taskAdded":
                     kind = .taskStatusChanged; record = nil
                     summary = "Task added" + (detail.map { ": \($0)" } ?? "")
+                // Case workflow (owner 2026-12-10).
+                case "allegationRevised":
+                    kind = .questionRevised; record = node(.allegation, r.string(6))
+                    let (b, a) = rev.value("text")
+                    summary = "A question was reworded: “\(b ?? "—")” → “\(a ?? detail ?? "—")”"
+                case "taskAssigned":
+                    kind = .assignmentChanged; record = nil
+                    summary = "Who does a task: " + (detail ?? "changed")
+                case "workflowTemplateApplied":
+                    kind = .workflowChanged; record = node(.caseFile, caseID.uuidString)
+                    summary = "Template used: " + (detail ?? "")
+                case "workflowSavedAsTemplate":
+                    kind = .workflowChanged; record = nil
+                    summary = "This case's way of working was saved as a template: " + (detail ?? "") + " (no case content was copied)"
+                case "tasksReordered":
+                    kind = .workflowChanged; record = nil
+                    summary = "Tasks put in a new order" + (detail.map { " (\($0))" } ?? "")
                 default: return nil
                 }
                 return CaseChange(id: "\(kind.rawValue):case_actions:\(id.lowercased())", kind: kind, record: record, recordedAt: at, actor: r.string(3),
@@ -663,11 +685,43 @@ public actor CaseChangeFeedService {
             return list
         }
 
-        // Tasks: status and due date compared with the seen position (the task engine keeps no history).
+        // Tasks. Case workflow (owner 2026-12-10): the task engine's own history is read first — every status change (its review
+        // row, before → after) and every due date set or moved (each deadline is kept; the one before it is the earlier date) —
+        // recorded when it happened. A task with no such record since the seen position is still compared with it (a task
+        // linked before this build, or changed by a path that kept no history).
         await part(.tasks) {
             var list: [CaseChange] = []
-            guard let before = seen?.state.tasks else { return [] }
-            for (id, value) in current.tasks.sorted(by: { $0.key < $1.key }) {
+            var recordedTasks = Set<String>()
+            for r in try await database.query("""
+                SELECT r.id, r.task_id, r.prior_status, r.new_status, r.reviewer, r.reviewed_at, r.reason
+                FROM professional_task_reviews r WHERE r.reviewed_at > ? AND r.prior_status IS NOT NULL AND r.prior_status <> r.new_status
+                  AND EXISTS (SELECT 1 FROM case_task_links l WHERE l.case_id = ? AND upper(l.task_id) = upper(r.task_id));
+                """, [sinceValue, c]) {
+                guard let id = r.string(0), let task = r.string(1), let at = r.date(5) else { continue }
+                let n = projection.nodes.first { $0.id.kind == .task && $0.id.recordID.lowercased() == task.lowercased() }?.id ?? node(.task, task)
+                recordedTasks.insert(task.lowercased())
+                func word(_ s: String?) -> String { s.map { CaseActionWords.title($0).lowercased() } ?? "—" }
+                list.append(CaseChange(id: "taskStatusChanged:review:\(id.lowercased())", kind: .taskStatusChanged, record: n, recordedAt: at, actor: r.string(4),
+                                       summary: "\(title(n) ?? "A task"): \(word(r.string(2))) → \(word(r.string(3)))" + (r.string(6).map { " — \($0)" } ?? ""),
+                                       basis: .recorded("the task's history"), isNew: true))
+            }
+            for r in try await database.query("""
+                SELECT d.id, d.task_id, d.due_date, d.confirmed_by, d.created_at,
+                       (SELECT p.due_date FROM deadlines p WHERE p.task_id = d.task_id AND (p.created_at < d.created_at OR (p.created_at = d.created_at AND p.rowid < d.rowid))
+                        ORDER BY p.created_at DESC, p.rowid DESC LIMIT 1)
+                FROM deadlines d WHERE d.created_at > ?
+                  AND EXISTS (SELECT 1 FROM case_task_links l WHERE l.case_id = ? AND upper(l.task_id) = upper(d.task_id));
+                """, [sinceValue, c]) {
+                guard let id = r.string(0), let task = r.string(1), let at = r.date(4) else { continue }
+                let n = projection.nodes.first { $0.id.kind == .task && $0.id.recordID.lowercased() == task.lowercased() }?.id ?? node(.task, task)
+                recordedTasks.insert(task.lowercased())
+                let was = r.double(5).map { Self.dayText(String($0)) } ?? "none"
+                let now = r.double(2).map { Self.dayText(String($0)) } ?? "none"
+                list.append(CaseChange(id: "taskDueChanged:deadline:\(id.lowercased())", kind: .taskDueChanged, record: n, recordedAt: at, actor: r.string(3),
+                                       summary: "\(title(n) ?? "A task"): due \(was) → \(now)", basis: .recorded("the task's due dates (each one kept)"), isNew: true))
+            }
+            guard let before = seen?.state.tasks else { return list }
+            for (id, value) in current.tasks.sorted(by: { $0.key < $1.key }) where !recordedTasks.contains(id.lowercased()) {
                 let n = node(.task, id)
                 let parts = value.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
                 guard let old = before[id] else {

@@ -52,6 +52,9 @@ public struct AuditChainEvent: Sendable, Equatable {
         /// an automatic line dismissed or shown again, and a finished Auto-fill run (its undo is its own event)
         /// (CaseAuditSources.mapEvents).
         case mapVersion, mapLayout, mapLineDismissal, autofillRun
+        /// Case workflow (v232): a version of the person's own template, a template withdrawn or brought back, and a case's
+        /// use of a template (CaseAuditSources.workflowEvents).
+        case workflowTemplate
     }
     public let source: Source
     public let eventID: UUID

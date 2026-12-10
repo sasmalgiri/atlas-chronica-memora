@@ -738,6 +738,9 @@ public final class AppState {
     /// Smart-map S8 (AUTO) — per-case automation over the existing automation engine: policies, the durable outbox,
     /// budgets, external effects and compensation. Deterministic; works with AI off.
     public private(set) var caseAutomation: CaseAutomationService?
+    /// Case workflow (owner 2026-12-10) — "the way this case is worked" (plan, questions, tasks in order with their history,
+    /// automation, saved views, templates used) and the person's own versioned templates.
+    public private(set) var caseWorkflow: CaseWorkflowService?
     /// Smart-map S10 (AI) — the case's AI assistant: modes off / suggestions / configured execution under the case's
     /// automation policy, proposals (never findings) with provenance, typed read-only tools, revalidation. It only runs
     /// on an explicit request and reuses the case's AI permission, the provider's meter and its outbound record.
@@ -2739,6 +2742,8 @@ public final class AppState {
                 // current triggers (through the durable outbox) a review of finished work that examined an earlier version.
                 let automation = CaseAutomationService(database: db, caseFiles: caseFiles)
                 self.caseAutomation = automation
+                // Case workflow (owner 2026-12-10) — the way each case is worked, and the person's own templates.
+                self.caseWorkflow = CaseWorkflowService(database: db, caseFiles: caseFiles, automation: automation)
                 await ingest.setDerivationActivatedHook { svid in
                     _ = await reverifier.reverify(sourceVersionID: svid)
                     _ = await automation.observeSourceVersion(svid)

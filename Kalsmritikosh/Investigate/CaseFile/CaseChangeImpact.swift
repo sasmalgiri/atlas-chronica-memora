@@ -113,7 +113,7 @@ nonisolated extension CaseChangeKind {
         case .assignmentChanged, .roleChanged: return .assignment
         case .reviewDecided, .reviewReopened, .detected, .noLongerDetected, .requestStatusDecided: return .review
         case .accessChanged: return .access
-        case .taskDueChanged, .taskStatusChanged: return .work
+        case .taskDueChanged, .taskStatusChanged, .workflowChanged: return .work
         case .outputApproved, .outputReleased, .stageChanged: return .output
         }
     }

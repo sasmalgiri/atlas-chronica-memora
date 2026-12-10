@@ -134,7 +134,8 @@ public nonisolated enum CaseRecordRevisions {
 
     /// S5 (TIME-04) — display changes (saved views) are kept in the work history but are not changes to the case's
     /// content: the map's revision fence leaves them out.
-    static let displayActions = ["mapViewSaved", "mapViewChanged", "mapViewRemoved"]
+    /// Case workflow (2026-12-10): saving the case's way of working as a template copies its structure out and changes nothing in it.
+    static let displayActions = ["mapViewSaved", "mapViewChanged", "mapViewRemoved", "workflowSavedAsTemplate"]
     static let displayKinds = ["mapView"]
 
     /// A display change written outside CaseFileRepository.write: its case action and its before/after copy, in the
