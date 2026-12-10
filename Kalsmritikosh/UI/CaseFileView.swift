@@ -1359,7 +1359,13 @@ struct CasePlanTab: View {
                     Menu("Apply a template") {
                         ForEach(CaseTemplate.all) { t in
                             Button(t.title) {
-                                model.run(appState) { try await $0.applyTemplate(t, caseID: model.caseID, workspaceID: model.workspaceID, actor: model.actor) }
+                                // Case workflow (owner 2026-12-10): recorded as a template this case used (Case tools ▸ Way of working).
+                                let workflow = appState.caseWorkflow
+                                let caseID = model.caseID, workspaceID = model.workspaceID, actor = model.actor
+                                model.run(appState) { svc in
+                                    if let workflow { _ = try await workflow.apply(.builtIn(t.id), caseID: caseID, workspaceID: workspaceID, mapIsOpen: true, actor: actor) }
+                                    else { try await svc.applyTemplate(t, caseID: caseID, workspaceID: workspaceID, actor: actor) }
+                                }
                             }
                         }
                     }.fixedSize()

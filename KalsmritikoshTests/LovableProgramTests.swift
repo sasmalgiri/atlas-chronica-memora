@@ -627,9 +627,12 @@ extension LovableProgramTests {
         // away; nothing removed. (Add documents… and Ask about this case are on the case's header; the report is under "Your outputs".)
         // Track B B6/B7 (2026-12-09): the AI assistant, AI suggestions and Study deeper are parts of Review AI findings,
         // Scope check a part of Briefings — 19 tools, 15 listed.
-        #expect(CaseMapTool.allCases.count == 19 && CaseMapTool.listed.count == 15)
+        // Case workflow (owner 2026-12-10): "Way of working" takes Automation's place in the list and holds it as its second
+        // part — 20 tools, still 15 listed (nothing added to the surface, nothing removed).
+        #expect(CaseMapTool.allCases.count == 20 && CaseMapTool.listed.count == 15)
         #expect(CaseMapTool.aiReview.sections == [.aiReview, .aiSuggestions, .assistant, .studyDeeper])
         #expect(CaseMapTool.briefings.sections == [.briefings, .scopeCheck])
+        #expect(CaseMapTool.workflow.sections == [.workflow, .automation] && CaseMapTool.automation.host == .workflow)
         for t in CaseMapTool.allCases { #expect(t.host == t || t.host.sections.contains(t), "\(t)") }
         for p in Self.l2Personas {
             let everyday = CaseMapTool.everyday(for: p), more = CaseMapTool.more(for: p)

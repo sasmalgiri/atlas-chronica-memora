@@ -397,6 +397,7 @@ public struct RootView: View {
     @State private var showAddFiles = false
     /// Presents the add-folder importer (from the ⌘K palette).
     @State private var showAddFolder = false
+    @State private var showWorkflowTemplates = false
     /// ⌘K command palette visibility.
     @State private var showPalette: Bool = false
     @State private var showImportQueue = false   // W1-9
@@ -817,6 +818,10 @@ public struct RootView: View {
                             // UI journey run d (D-4): read the chosen folder now.
                             if appState.ingestRunState == .idle { Task { @MainActor in _ = await appState.ingestAllRoots() } }
                         }
+                    }
+                    // Case workflow (owner 2026-12-10): ⌘K ▸ Manage templates.
+                    .sheet(isPresented: $showWorkflowTemplates) {
+                        WorkflowTemplatesView { showWorkflowTemplates = false }.environment(appState)
                     }
                 // ADD FILES — always-visible ingestion entry point: pick supported
                 // files and the app reads them into your archive (folders are added
@@ -1502,6 +1507,8 @@ public struct RootView: View {
             addFolderFromPalette()
         case .action(.ingestAll):
             Task { await appState.ingestAllRoots() }
+        case .action(.openWorkflowTemplates):
+            showWorkflowTemplates = true
         case .action:
             // Every other PaletteActionID maps to a screen or an anchor in
             // the catalog; reaching here means catalog and router drifted.

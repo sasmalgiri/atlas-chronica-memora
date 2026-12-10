@@ -579,6 +579,38 @@ public nonisolated enum HelpRegistry {
             controls: ["Check this case's record", "Verify integrity"],
             destination: .audit,
             keywords: ["audit", "audit trail", "integrity", "seal", "sealed", "tamper", "verify", "case record", "check case"]),
+        // Case workflow (owner 2026-12-10): "we need each case inner workflow to be saved as well so user can later manipulate them".
+        HelpTopic(
+            id: "task-case-way-of-working", kind: .task, title: "The way a case is worked: its plan, questions and tasks in one place",
+            summary: "Case tools ▸ Way of working shows how this case is worked, from what the case already holds: its plan, its questions with their state, its tasks in your order with their status, due date and who does each, the automation setting, the saved views and the templates the case used. Change any of it there. Nothing is deleted: a task or a question you no longer need is withdrawn with your reason and stays in the case, every change is in the case log, and each task keeps its own history.",
+            steps: [
+                "Open the case, press “Case tools” (⌃⌘T) and choose “Way of working”. “Steps and plan” is the way of working; “Automation” is what the case's rules may do by themselves.",
+                "Reorder the tasks with the up and down arrows beside each one (or the VoiceOver actions “Move up” and “Move down”). The order is recorded; every earlier order is kept.",
+                "“Change…” on a task renames it, changes who does it, sets or moves its due date, changes its status, or withdraws it with a reason. A withdrawn task can be reopened.",
+                "A due date a template proposed shows as “Proposed due” until you press “Confirm due date”.",
+                "Open “History” under a task to see every change to it: its status before and after, each due date set or moved, who does it and its name — with who made the change and when. The same changes are listed in What changed.",
+                "“Change…” on an undecided question rewords it (the earlier words are kept) or withdraws it with a reason. Edit the plan and press “Save plan”."
+            ],
+            notes: ["The map's layout is a setting of the map on this Mac: choose it beside the map's strip. Saved views are made on the map."],
+            controls: ["Way of working", "Steps and plan", "Change…", "Confirm due date", "Save plan", "Withdraw task…", "Withdraw question…", "Save wording"],
+            destination: .cases,
+            keywords: ["workflow", "way of working", "playbook", "plan", "tasks", "reorder", "order", "due date", "assignee", "who does it", "task history", "withdraw", "steps", "checklist"]),
+        HelpTopic(
+            id: "task-workflow-templates", kind: .task, title: "Templates: save a case's way of working and use it again",
+            summary: "A template is a way of working without any case in it: the plan's wording, the questions, the tasks with who does them (as a role such as Reviewer) and how many days after the case starts each is due, the automation setting, the map layout and the saved views. Save one from a case, use it for a new case or on an existing one, and keep improving it — every save is a new version and the earlier ones stay.",
+            steps: [
+                "In Case tools ▸ Way of working press “Save as a template…”, give it a name and choose “Save template”. People's names, document names, quotes, email addresses, amounts and dates are left out and replaced by placeholders such as [person]; the sheet says what was left out. Documents and evidence are never copied.",
+                "For a new case, choose your template under “What it is about” in the New case sheet: your templates are listed under “Your templates”, beside the built-in ones. The case records which template and version it started from.",
+                "On an existing case, press “Use a template…”, choose one and “Apply to this case”. Only what the case does not have yet is added — nothing is overwritten or added twice — and you are told what was added and what was left as it was. Due dates are counted from today or from the day the case was opened, and proposed for you to confirm.",
+                "“Manage templates…” (also ⌘K ▸ Manage templates) lists your templates with their versions. “Edit…” saves the next version, “Duplicate” makes a copy, “Withdraw…” stops offering one (with your reason; “Bring back” undoes it), “Compare with the shown one” says what changed between two versions, and “Copy to my templates” makes your own copy of a built-in one.",
+                "“Export a template…” writes a file with the template, its version and a checksum, and keeps a receipt. “Import a template…” checks a file first: one that was changed after it was exported, has fields a template does not have, or carries a person's name known in this library, an email address, a document name, a quoted passage or a record number is refused."
+            ],
+            notes: ["A template is not part of any case: erasing a case leaves your templates (they hold nothing of it); erasing all data removes them. Each version, each withdrawal and each use of a template by a case is sealed in the audit trail.",
+                    "A template's due dates are days after the case starts, and its tasks name roles, never people: when you use it, the case's owner does the owner's tasks, its reviewer the reviewer's, and you the rest."],
+            controls: ["Save as a template…", "Use a template…", "Manage templates…", "Save template", "Apply to this case", "Edit…", "Duplicate", "Withdraw…", "Bring back",
+                       "Compare with the shown one", "Copy to my templates", "Import…", "Export…"],
+            destination: .cases,
+            keywords: ["template", "templates", "playbook", "workflow", "save as template", "reuse", "version", "versions", "export", "import", "share template", "withdraw template", "compare"]),
         HelpTopic(
             id: "task-case-readiness", kind: .task, title: "Readiness: the state of a case's work, without a percentage",
             summary: "“Readiness” in the case map's header counts the case's recorded work states: questions unresolved, being investigated, answered with a recorded basis or needing review; documents read, partly read or not read; reviews pending, deferred, reopened or decided; requests by status; findings draft, outdated, reviewed or approved; tasks overdue, outstanding, completed or not applicable with a reason. “Needs attention” lists what is open.",

@@ -26,6 +26,7 @@ public enum PaletteActionID: String, CaseIterable, Sendable {
     case transcribeFile
     case openGuide
     case openSOPRegister
+    case openWorkflowTemplates
 }
 
 /// Navigable Settings groups — one case per `settingsGroup` in SettingsView
@@ -186,6 +187,11 @@ public enum PaletteCatalog {
             PaletteEntry(id: "act.openSOPRegister", title: "Open the SOP register",
                          subtitle: "Sūtra — every standing procedure the app binds itself to", icon: "list.bullet.rectangle",
                          keywords: ["sop", "standards", "rules", "register"], target: .screen(.sutra)),
+            // Case workflow (owner 2026-12-10).
+            PaletteEntry(id: "act.openWorkflowTemplates", title: "Manage templates",
+                         subtitle: "Your ways of working: versions, edit, copy, withdraw, compare, export and import", icon: "list.bullet.rectangle",
+                         keywords: ["template", "templates", "workflow", "way of working", "playbook", "checklist", "steps", "save as template"],
+                         target: .action(.openWorkflowTemplates)),
         ]
         return out
     }

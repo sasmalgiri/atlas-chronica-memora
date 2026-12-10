@@ -286,6 +286,9 @@ struct NewCaseSheet: View {
     @State private var showIntake = false
     @State private var error: String?
     @State private var working = false
+    /// Case workflow (owner 2026-12-10) — the person's own templates (latest versions, not withdrawn).
+    @State private var userTemplates: [WorkflowTemplateSummary] = []
+    @State private var showTemplates = false
 
     private var trimmedQuestion: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var hasName: Bool { !trimmedQuestion.isEmpty || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -334,8 +337,19 @@ struct NewCaseSheet: View {
                     if profession == nil {
                         Picker("What it is about (optional)", selection: $templateID) {
                             Text("None — start empty").tag("")
-                            ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+                            Section("Built in") {
+                                ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+                            }
+                            // Case workflow (owner 2026-12-10): the person's own templates beside the built-in ones, marked.
+                            if !userTemplates.isEmpty {
+                                Section("Your templates") {
+                                    ForEach(userTemplates) { t in
+                                        if let v = t.latest { Text("\(v.name) (yours, version \(v.version))").tag(WorkflowTemplateChoice.user(versionID: v.id).id) }
+                                    }
+                                }
+                            }
                         }
+                        Button("Manage templates…") { showTemplates = true }.buttonStyle(.link)
                         Picker("Who works on it", selection: $team) {
                             Text("Just me").tag(false)
                             Text("A team (give roles in Case tools ▸ Access)").tag(true)
@@ -363,6 +377,12 @@ struct NewCaseSheet: View {
                             Text("\(t.tasks.count) tasks with due dates, a plan you can edit, and starter \(PersonaLanguage.for(WorkProfile.persona(AppDefaults.store)).issue) wording. Nothing is decided for you.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
+                    } else if case .user(let versionID)? = WorkflowTemplateChoice(id: templateID),
+                              let v = userTemplates.compactMap(\.latest).first(where: { $0.id == versionID }) {
+                        Section("Set up for you") {
+                            Text("Your template “\(v.name)” (version \(v.version)): \(v.body.summary). Due dates are counted from today and proposed for you to confirm. Nothing is decided for you.")
+                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 if let error { Text(error).foregroundStyle(.red) }
@@ -383,6 +403,16 @@ struct NewCaseSheet: View {
         .task {
             workspaces = (try? await appState.workspaces?.all(includeArchived: false)) ?? []
             if profession != nil { workspaceID = workspaces.first?.id }
+            await loadTemplates()
+        }
+        .sheet(isPresented: $showTemplates, onDismiss: { Task { await loadTemplates() } }) {
+            WorkflowTemplatesView { showTemplates = false }.environment(appState)
+        }
+    }
+
+    private func loadTemplates() async {
+        do { userTemplates = try await appState.caseWorkflow?.library.templates(includeWithdrawn: false) ?? [] } catch {
+            KalsmritikoshLog.app.error("New case: your templates could not be read: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -440,7 +470,18 @@ struct NewCaseSheet: View {
             profile.intake = filed
             profile.owner = actor
             try await svc.file.saveProfile(profile, actor: actor, at: now)
-            if let t = CaseTemplate.template(id: templateID) {
+            // Case workflow (owner 2026-12-10): a template — built in or the person's own — is used through the way-of-working
+            // service, which records which template and version the case started from.
+            if let wf = appState.caseWorkflow, let choice = WorkflowTemplateChoice(id: templateID) {
+                let report = try await wf.apply(choice, caseID: c.id, workspaceID: wsID, start: now, newCase: true, currentStoryLayout: nil, actor: actor, at: now)
+                if let layout = report.storyLayoutToSet {
+                    var s = CaseWorkspaceStore.load(caseID: c.id, defaults: AppDefaults.store)
+                    var m = s.map ?? CaseMapWorkspaceMemory()
+                    m.storyLayout = layout
+                    s.map = m
+                    CaseWorkspaceStore.save(s, caseID: c.id, defaults: AppDefaults.store)
+                }
+            } else if let t = CaseTemplate.template(id: templateID) {
                 try await svc.applyTemplate(t, caseID: c.id, workspaceID: wsID, actor: actor, at: now)
             }
             try await svc.file.recordTriage(caseID: c.id, CaseTriage(), actor: actor, at: now)   // intake → triage

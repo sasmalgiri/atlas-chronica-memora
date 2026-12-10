@@ -435,6 +435,37 @@ The check is tamper-evident, not tamper-proof: it shows whether sealed records c
 
 Screen: **Audit**.
 
+### The way a case is worked: its plan, questions and tasks in one place
+
+Case tools ▸ Way of working shows how this case is worked, from what the case already holds: its plan, its questions with their state, its tasks in your order with their status, due date and who does each, the automation setting, the saved views and the templates the case used. Change any of it there. Nothing is deleted: a task or a question you no longer need is withdrawn with your reason and stays in the case, every change is in the case log, and each task keeps its own history.
+
+1. Open the case, press “Case tools” (⌃⌘T) and choose “Way of working”. “Steps and plan” is the way of working; “Automation” is what the case's rules may do by themselves.
+2. Reorder the tasks with the up and down arrows beside each one (or the VoiceOver actions “Move up” and “Move down”). The order is recorded; every earlier order is kept.
+3. “Change…” on a task renames it, changes who does it, sets or moves its due date, changes its status, or withdraws it with a reason. A withdrawn task can be reopened.
+4. A due date a template proposed shows as “Proposed due” until you press “Confirm due date”.
+5. Open “History” under a task to see every change to it: its status before and after, each due date set or moved, who does it and its name — with who made the change and when. The same changes are listed in What changed.
+6. “Change…” on an undecided question rewords it (the earlier words are kept) or withdraws it with a reason. Edit the plan and press “Save plan”.
+
+The map's layout is a setting of the map on this Mac: choose it beside the map's strip. Saved views are made on the map.
+
+Screen: **Cases**.
+
+### Templates: save a case's way of working and use it again
+
+A template is a way of working without any case in it: the plan's wording, the questions, the tasks with who does them (as a role such as Reviewer) and how many days after the case starts each is due, the automation setting, the map layout and the saved views. Save one from a case, use it for a new case or on an existing one, and keep improving it — every save is a new version and the earlier ones stay.
+
+1. In Case tools ▸ Way of working press “Save as a template…”, give it a name and choose “Save template”. People's names, document names, quotes, email addresses, amounts and dates are left out and replaced by placeholders such as [person]; the sheet says what was left out. Documents and evidence are never copied.
+2. For a new case, choose your template under “What it is about” in the New case sheet: your templates are listed under “Your templates”, beside the built-in ones. The case records which template and version it started from.
+3. On an existing case, press “Use a template…”, choose one and “Apply to this case”. Only what the case does not have yet is added — nothing is overwritten or added twice — and you are told what was added and what was left as it was. Due dates are counted from today or from the day the case was opened, and proposed for you to confirm.
+4. “Manage templates…” (also ⌘K ▸ Manage templates) lists your templates with their versions. “Edit…” saves the next version, “Duplicate” makes a copy, “Withdraw…” stops offering one (with your reason; “Bring back” undoes it), “Compare with the shown one” says what changed between two versions, and “Copy to my templates” makes your own copy of a built-in one.
+5. “Export a template…” writes a file with the template, its version and a checksum, and keeps a receipt. “Import a template…” checks a file first: one that was changed after it was exported, has fields a template does not have, or carries a person's name known in this library, an email address, a document name, a quoted passage or a record number is refused.
+
+A template is not part of any case: erasing a case leaves your templates (they hold nothing of it); erasing all data removes them. Each version, each withdrawal and each use of a template by a case is sealed in the audit trail.
+
+A template's due dates are days after the case starts, and its tasks name roles, never people: when you use it, the case's owner does the owner's tasks, its reviewer the reviewer's, and you the rest.
+
+Screen: **Cases**.
+
 ### Readiness: the state of a case's work, without a percentage
 
 “Readiness” in the case map's header counts the case's recorded work states: questions unresolved, being investigated, answered with a recorded basis or needing review; documents read, partly read or not read; reviews pending, deferred, reopened or decided; requests by status; findings draft, outdated, reviewed or approved; tasks overdue, outstanding, completed or not applicable with a reason. “Needs attention” lists what is open.
@@ -986,6 +1017,21 @@ Every case-map control added for the smart map, with its purpose and its consequ
 197. “Later” — Keeps the AI's suggested line for later. It stays on the map as a suggestion, marked deferred.
 198. “Show unsupported suggestions” — Also draws the AI's suggestions for which no passage of the case was verified. They are labelled “Model hypothesis — no passage verified”; nothing else changes.
 199. “Automatic lines you dismissed” — Lists the lines the app drew from the records that you hid, each with “Show again”. Showing one again records that too; nothing is ever deleted.
+200. “Save as a template…” — Saves how this case is worked — its plan, questions, tasks with their roles and days, automation and saved views — as a template of your own. People's names, documents, quotes and evidence are left out and you are told what was left out; the case does not change.
+201. “Use a template…” — Adds to this case what a template has and the case does not: plan parts, questions, tasks, automation and saved views. Nothing in the case is overwritten or added twice; you are told what was added and what was left as it was, and the case records the template and version.
+202. “Manage templates…” — Opens your templates with every version: edit, copy, withdraw, compare, export and import. Opening it changes nothing.
+203. “Move up” — Moves the task one place up in the order the case is worked. The new order is recorded; every earlier order is kept.
+204. “Move down” — Moves the task one place down in the order the case is worked. The new order is recorded; every earlier order is kept.
+205. “Confirm due date” — Makes the due date a template proposed the task's own due date. A reminder is set for the morning it is due; the proposal stays in the task's history.
+206. “Task history” — Shows every change to the task: its status before and after, each due date set or moved, who does it and its name. Opening it changes nothing.
+207. “Withdraw task…” — Withdraws the task with the reason you typed. It stays in the case, marked withdrawn, and can be reopened.
+208. “Copy to my templates” — Makes a template of your own from a built-in one, to change as you like. The built-in one is unchanged.
+209. “Edit…” — Opens the template to change it. Saving makes the next version; every earlier version is kept.
+210. “Duplicate” — Makes a new template from the version shown. The original keeps all its versions.
+211. “Bring back” — Offers a withdrawn template for new cases again. The withdrawal stays in its record.
+212. “Compare with the shown one” — Lists what changed between two versions of a template: plan, questions, tasks, automation, map layout and views. Nothing changes.
+213. “Export a template…” — Writes the version shown to a file with its version number and a checksum. A receipt is kept beside it; the file holds no case content.
+214. “Import a template…” — Reads a template file into your templates as a new template. A file that was changed after export or carries case content is refused, and nothing is added.
 
 Screen: **Cases**.
 

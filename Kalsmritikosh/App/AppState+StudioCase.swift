@@ -157,7 +157,12 @@ extension AppState {
             if let caseID = out.producedID, let files = caseFiles {
                 let actor = InvestigatorProfile.name
                 if let template = CaseTemplate.template(id: kind.id) {
-                    try await files.applyTemplate(template, caseID: caseID, workspaceID: ws.id, actor: actor, at: Date())
+                    // Case workflow (owner 2026-12-10): through the way-of-working service, so the case records the template it started from.
+                    if let workflow = caseWorkflow {
+                        _ = try await workflow.apply(.builtIn(template.id), caseID: caseID, workspaceID: ws.id, newCase: true, actor: actor, at: Date())
+                    } else {
+                        try await files.applyTemplate(template, caseID: caseID, workspaceID: ws.id, actor: actor, at: Date())
+                    }
                 }
                 try await files.file.recordTriage(caseID: caseID, CaseTriage(), actor: actor, at: Date())
             }

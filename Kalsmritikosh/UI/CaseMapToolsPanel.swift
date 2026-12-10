@@ -28,6 +28,9 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
     case integrityReport
     // Make it easy (owner 2026-12-06): the map is the case's front, so what was found in the documents is a tool.
     case found
+    // Case workflow (owner 2026-12-10): "the way this case is worked" — its plan, questions, tasks in order with their history,
+    // automation, saved views and templates. Automation is a part of it (it lists one tool where Automation was listed).
+    case workflow
     var id: String { rawValue }
     /// Love programme L2 (owner 2026-12-06): the tools most cases need, listed first; the rest stay one click away under
     /// "More tools" (nothing is removed).
@@ -43,6 +46,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .assistant, .aiSuggestions, .studyDeeper: return .aiReview
         case .scopeCheck: return .briefings
+        case .automation: return .workflow
         default: return self
         }
     }
@@ -51,12 +55,15 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .aiReview: return [.aiReview, .aiSuggestions, .assistant, .studyDeeper]
         case .briefings: return [.briefings, .scopeCheck]
+        case .workflow: return [.workflow, .automation]
         default: return []
         }
     }
     /// The name of a section on its tool's picker.
     var sectionTitle: String {
         switch self {
+        case .workflow: return "Steps and plan"
+        case .automation: return "Automation"
         case .aiReview: return "AI findings"
         case .aiSuggestions: return "Suggestions"
         case .assistant: return "Assistant"
@@ -108,10 +115,12 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .aiReview: return "Review AI findings"
         case .integrityReport: return "Data integrity report"
         case .found: return "Found in the documents"
+        case .workflow: return "Way of working"
         }
     }
     var symbol: String {
         switch self {
+        case .workflow: return "list.bullet.rectangle"
         case .automation: return "gearshape.2"
         case .assistant: return "sparkles"
         case .money: return "banknote"
@@ -155,6 +164,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .integrityReport: return "What the app recorded for this case under each of the twelve principles (ALCOA++ with Secure and Reliable): the audit-chain check, custody and a re-hash of each kept original, AI runs and your decisions, revisions, the access log, time zones, what was not read and why, holds, backups and retention. Built on those principles — it is not a statement of compliance."
         case .enrichment: return "Check the case's people against the sanctions lists already saved on this Mac. Nothing is sent; a list never saved is said, and a name match is a lead to review, never a finding. Registry and court searches are in Online tools."
         case .found: return "The dates, events and people the app and the AI found in this case's documents, not yet in the case. Add any with one click; each keeps its document and quote. Nothing is added by itself."
+        case .workflow: return "How this case is worked: its plan, its questions, its tasks in your order with their status, due date, who does them and their history, its saved views and the templates it used. Change any of it here; nothing is deleted, and every change is in the case log. Save it as a template of your own, or use one."
         }
     }
     /// The Help topic that explains it in full.
@@ -173,6 +183,7 @@ enum CaseMapTool: String, CaseIterable, Identifiable, Sendable {
         case .aiSuggestions, .scopeCheck, .aiReview: return "concept-case-ai-assistant"
         case .integrityReport: return "concept-data-integrity"
         case .found: return "concept-case-ai-assistant"
+        case .workflow: return "task-case-way-of-working"
         }
     }
 }
@@ -271,6 +282,7 @@ struct CaseMapToolsPanel: View {
         case .aiReview: CaseAIReviewTool(caseID: model.caseID, actor: model.actor)
         case .integrityReport: CaseIntegrityReportTool(caseID: model.caseID, actor: model.actor)
         case .found: CaseFoundInDocumentsTool(model: model)
+        case .workflow: CaseWorkflowTool(caseID: model.caseID, workspaceID: model.workspaceID, actor: model.actor, openAutomation: { tool = .automation })
         }
     }
 }
