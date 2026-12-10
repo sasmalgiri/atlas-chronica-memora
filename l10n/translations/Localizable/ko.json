@@ -639,7 +639,6 @@
  "%@ (rule version %lld, %@)": "%1$@(규칙 버전 %2$lld, %3$@)",
  "%@ of %@": "%1$@ / %2$@",
  "%@: %lld record(s)": "%1$@: 기록 %2$lld개",
- "%@: %lld times asserted%@": "%1$@: 주장된 시점 %2$lld개%3$@",
  "%lld row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": "%lld행 — 이 보기에 표시된 기록입니다. 나머지는 하단에 집계됩니다. 금액은 각각의 통화로 표시됩니다.",
  "⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later": "⌘↩ 수락 · ⌘E 수정 · ⌫ 거부 · Space 나중에",
  "A line from your records is a hint read from them, not a finding; a suggestion is the AI's, not a decision, until you accept it.": "기록에서 나온 선은 기록에서 읽어 낸 단서일 뿐 조사 결과가 아닙니다. 제안은 AI의 것이며, 수락하기 전까지는 결정이 아닙니다.",
@@ -869,8 +868,6 @@
  " posted. Quote it anywhere; find it in Work Center ▸ Documents.": " 게시됨. 어디서나 인용할 수 있으며 업무 센터 ▸ 문서에서 찾을 수 있습니다.",
  "…and %lld more": "…외 %lld개",
  "…and %lld more pages": "…외 %lld페이지",
- "· %lld document%@ in this case": "· 이 사건의 문서 %1$lld개%2$@",
- "· %lld result%@": "· 결과 %1$lld개%2$@",
  "· %lld shown": "· %lld개 표시됨",
  "· +%lld citation(s)": "· 인용 +%lld개",
  "· complete": "· 완료",
@@ -890,7 +887,6 @@
  "(%lld) → this event": "(%lld) → 이 이벤트",
  "(no answer recorded)": "(기록된 답변 없음)",
  "(was %@)": "(이전: %@)",
- "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off%@.": "%1$@\n\n앱이 해당 화면으로 전환됩니다. 그곳에서 작업한 후 업무 센터로 돌아오세요 — 이 실행은 중단한 위치에서 그대로 다시 열립니다%2$@.",
  "%@ — %@ (clear the rating)": "%1$@ — %2$@(평가 지우기)",
  "%@ — %@, as %@": "%1$@ — %2$@, %3$@(으)로",
  "%@ — Created by %@": "%1$@ — 작성자: %2$@",
@@ -898,7 +894,6 @@
  "%@ — frozen result": "%@ — 고정된 결과",
  "%@ · %@ · %@ · %lld bytes": "%1$@ · %2$@ · %3$@ · %4$lld바이트",
  "%@ · %@ · sha256 %@…": "%1$@ · %2$@ · sha256 %3$@…",
- "%@ · %lld document%@ searched · %lld of %lld term%@ found": "%1$@ · 검색한 문서 %2$lld개%3$@ · 용어 %5$lld개 중 %4$lld개 찾음%6$@",
  "%@ · %lld red flag(s) · %@": "%1$@ · 위험 신호 %2$lld개 · %3$@",
  "%@ · %lld row(s) · saved %@ by %@": "%1$@ · %2$lld행 · %3$@에 %4$@이(가) 저장",
  "%@ · %lld section(s)": "%1$@ · 섹션 %2$lld개",
@@ -933,7 +928,6 @@
  "%@, %lld documents": "%1$@, 문서 %2$lld개",
  "%@, %lld links": "%1$@, 링크 %2$lld개",
  "%@, built in": "%@, 기본 제공",
- "%@: %@ — %lld entr%@": "%1$@: %2$@ — 항목 %3$lld개%4$@",
  "%@: %@ — basis: %@": "%1$@: %2$@ — 근거: %3$@",
  "%@: %@ — from %@, %@": "%1$@: %2$@ — 출처: %3$@, %4$@",
  "%@: %@ credits a month. Choose “Check credits” to see what is left.": "%1$@: 월 %2$@크레딧. 남은 크레딧을 보려면 “크레딧 확인”을 선택하세요.",
@@ -945,7 +939,6 @@
  "%@: gross %@ · returned %@ · net %@": "%1$@: 총액 %2$@ · 반환 %3$@ · 순액 %4$@",
  "%@: two people changed it from the same version.": "%@: 두 사람이 같은 버전에서 변경했습니다.",
  "%@: unchanged": "%@: 변경 없음",
- "%@%@ file%@": "%1$@%2$@ 파일%3$@",
  "%@Workbench — %@": "%1$@워크벤치 — %2$@",
  "%lld added": "%lld개 추가됨",
  "%lld allegation(s) · %lld evidence": "혐의 %1$lld건 · 증거 %2$lld개",
@@ -953,9 +946,7 @@
  "%lld bytes": "%lld바이트",
  "%lld call(s), %lld missed, %@ talk · %lld message(s)": "통화 %1$lld건, 부재중 %2$lld건, 통화 시간 %3$@ · 메시지 %4$lld개",
  "%lld causal": "인과 관계 %lld개",
- "%lld cause%@%@": "원인 %1$lld개%2$@%3$@",
  "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": "변경 사항 %lld개에 아직 검토 메모가 필요합니다. 기록이 이 변경 사항에 근거하거나 검토가 다시 열렸습니다. 확인한 것으로 표시해도 지워지지 않습니다.",
- "%lld change%@ waiting for a document this Mac does not have yet; they apply once it arrives.": "변경 사항 %1$lld개가 이 Mac에 아직 없는 문서를 기다리고 있습니다. 문서가 도착하면 적용됩니다.%2$@",
  "%lld characters": "%lld자",
  "%lld claim(s)": "주장 %lld개",
  "%lld claim(s) · %lld to run as alleged": "주장 %1$lld개 · 의혹으로 보도 %2$lld개",
@@ -968,46 +959,25 @@
  "%lld custody event(s)": "보관 이벤트 %lld건",
  "%lld dated": "날짜 있음 %lld개",
  "%lld dated events across %lld year(s).": "%2$lld년에 걸친 날짜가 있는 이벤트 %1$lld개.",
- "%lld day%@": "%1$lld일%2$@",
  "%lld detected": "%lld개 감지됨",
- "%lld doc%@": "문서 %1$lld개%2$@",
  "%lld docs · %@": "문서 %1$lld개 · %2$@",
  "%lld document(s)": "문서 %lld개",
- "%lld document%@": "문서 %1$lld개%2$@",
- "%lld document%@ · %lld fact%@": "문서 %1$lld개 · 사실 %3$lld개%2$@%4$@",
- "%lld document%@ · %lld mention%@": "문서 %1$lld개 · 언급 %3$lld회%2$@%4$@",
- "%lld document%@ in no case": "어느 사건에도 속하지 않은 문서 %1$lld개%2$@",
- "%lld entr%@ still missing required fields — complete them before serving.": "필수 필드가 비어 있는 항목이 %1$lld개 있습니다 — 송달하기 전에 완성하세요.%2$@",
  "%lld event · %lld assertion · %lld fact": "이벤트 %1$lld개 · 주장 %2$lld개 · 사실 %3$lld개",
- "%lld event%@": "이벤트 %1$lld개%2$@",
  "%lld events": "이벤트 %lld개",
  "%lld evidence": "증거 %lld개",
  "%lld excluded (stay excluded)": "%lld개 제외됨(제외 유지)",
  "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": "필드 %1$lld개에 대한 결정이 필요합니다. 일부는 확인되지 않는 출처를 인용합니다 — %2$@. 내 입력으로 표시하면 문서상의 증거가 아니라 내 입력으로 인쇄됩니다.",
  "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": "이 폴더의 파일 %lld개가 보관함에 있습니다. “중지하고 삭제”를 선택하면 이 파일에 대해 앱이 저장한 사본도 제거됩니다. 단, 다른 소스나 사건이 아직 사용하는 사본은 제외됩니다.",
  "%lld file(s) to share": "공유할 파일 %lld개",
- "%lld file%@": "파일 %1$lld개%2$@",
- "%lld file%@ changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.": "파일 %1$lld개가 처음 읽힌 이후 디스크에서 변경되었습니다. 원래 해시는 위에 보존되어 있습니다 — 영향을 받는 출처에 의존하기 전에 검토하세요.%2$@",
- "%lld file%@ in flight": "처리 중인 파일 %1$lld개%2$@",
- "%lld file%@ waiting or running.": "대기 중이거나 실행 중인 파일 %1$lld개.%2$@",
- "%lld file%@ would be attached:": "첨부될 파일 %1$lld개:%2$@",
  "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": "입력된 필드 %1$lld개가 사건 문서에서 가져온 것도, 내 입력으로 표시된 것도 아닙니다: %2$@%3$@. 앱 밖으로 나가는 보고서는 모든 줄에 대해 어느 쪽인지 밝혀야 합니다.",
- "%lld filter%@": "필터 %1$lld개%2$@",
  "%lld found": "%lld개 찾음",
  "%lld found so far": "지금까지 %lld개 찾음",
- "%lld group%@": "그룹 %1$lld개%2$@",
- "%lld highlight%@": "하이라이트 %1$lld개%2$@",
  "%lld hop(s)": "%lld홉",
  "%lld hypotheses · %lld evidence": "가설 %1$lld개 · 증거 %2$lld개",
  "%lld in scope now": "현재 범위 내 %lld개",
  "%lld item(s), %lld link(s) · recorded by %@ · fingerprint %@…": "항목 %1$lld개, 링크 %2$lld개 · 기록자: %3$@ · 지문 %4$@…",
- "%lld item%@ remaining": "남은 항목 %1$lld개%2$@",
- "%lld match%@": "일치 %1$lld개%2$@",
  "%lld mention(s)": "언급 %lld회",
- "%lld message%@": "메시지 %1$lld개%2$@",
- "%lld minor check%@ to look at · %lld of %lld passed": "살펴볼 경미한 검사 %1$lld개 · %4$lld개 중 %3$lld개 통과%2$@",
  "%lld more — search the case for a date to add it from its passage.": "외 %lld개 — 사건에서 날짜를 검색하면 해당 구절에서 추가할 수 있습니다.",
- "%lld more document%@ marked sensitive or privileged and not shown.": "민감 또는 비밀유지특권으로 표시된 문서 %1$lld개가 더 있으며 표시되지 않습니다.%2$@",
  "%lld more features are planned and will appear here as they are built.": "%lld개의 기능이 더 계획되어 있으며 완성되는 대로 여기에 표시됩니다.",
  "%lld more occurrence(s) in this document; open the source to see them.": "이 문서에 %lld개 항목이 더 나옵니다. 출처를 열어 확인하세요.",
  "%lld msg": "메시지 %lld개",
@@ -1015,8 +985,6 @@
  "%lld new": "새 항목 %lld개",
  "%lld new · %lld no longer supported · %lld changed · %lld new gap(s) · %lld gap(s) filled": "새 항목 %1$lld개 · 더 이상 뒷받침되지 않음 %2$lld개 · 변경됨 %3$lld개 · 새 공백 %4$lld개 · 채워진 공백 %5$lld개",
  "%lld new conflict(s), %lld new gap(s)": "새 충돌 %1$lld개, 새 공백 %2$lld개",
- "%lld new file%@ added": "새 파일 %1$lld개 추가됨%2$@",
- "%lld occurrence%@ · %lld passage%@": "출현 %1$lld회 · 구절 %3$lld개%2$@%4$@",
  "%lld of %lld characters — shorten it.": "%1$lld/%2$lld자 — 줄이세요.",
  "%lld of %lld checks · all formats": "검사 %2$lld개 중 %1$lld개 · 모든 형식",
  "%lld of %lld coded": "%2$lld개 중 %1$lld개 코딩됨",
@@ -1034,26 +1002,16 @@
  "%lld open contradiction(s) and %lld open gap(s) are still undecided in this case's scope.": "이 사건 범위에서 미해결 모순 %1$lld개와 미해결 공백 %2$lld개가 아직 결정되지 않았습니다.",
  "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": "다른 행 %lld개가 문서에서 같은 사람에 연결되어 있습니다. 결정할 때까지 분리된 상태로 유지됩니다.",
  "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": "%lld페이지에 추출할 수 있는 텍스트가 없습니다 — 스캔한 이미지일 가능성이 높습니다. 텍스트 가림 처리로는 이미지 안에 숨겨진 용어를 보거나 제거할 수 없습니다. 이 문서를 인증하기 전에 해당 페이지에 OCR을 실행하거나 직접 검토하세요.",
- "%lld page%@": "%1$lld페이지%2$@",
- "%lld payment document%@ without an assigned amount": "금액이 지정되지 않은 지급 문서 %1$lld개%2$@",
  "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": "지급 %lld건이 금액과 당사자만으로 문서 간에 대조되었습니다(구분할 날짜나 참조 번호 없음). 별개의 지급이라면 합계가 그 금액만큼 적게 계산된 것입니다.",
- "%lld payment%@": "지급 %1$lld건%2$@",
  "%lld people and things": "사람 및 사물 %lld개",
  "%lld person(s) in the case": "사건 내 인물 %lld명",
- "%lld personal detail%@ masked": "개인 정보 %1$lld개 가림 처리됨%2$@",
  "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": "일치 가능 항목 %lld개 — 이름 일치는 신원 확인이 아닙니다. 생년월일, 국적, 식별 번호를 비교하세요.",
- "%lld pt%@ · %lld/%lld rated": "%1$lld점 · %3$lld/%4$lld개 평가됨%2$@",
  "%lld questions": "질문 %lld개",
  "%lld record(s) replaced by a revision are kept and shown in the money report; they count in no figure.": "개정으로 대체된 기록 %lld개는 유지되어 자금 보고서에 표시되지만 어떤 수치에도 포함되지 않습니다.",
- "%lld relationship%@": "관계 %1$lld개%2$@",
- "%lld result%@": "결과 %1$lld개%2$@",
- "%lld result%@%@": "결과 %1$lld개%2$@%3$@",
- "%lld row(s) extracted; %lld stud%@ included.": "%1$lld행 추출됨, 연구 %2$lld개 포함.%3$@",
  "%lld rows × %lld cols · v%lld": "%1$lld행 × %2$lld열 · v%3$lld",
  "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": "규칙 %lld개가 개별 증명을 기다리고 있습니다 — 각각 사유와 함께 내 이름으로 기록되고 평가와 함께 봉인됩니다. 모두 일괄 증명하는 바로 가기는 없습니다.",
  "%lld running": "%lld개 실행 중",
  "%lld runs": "%lld회 실행",
- "%lld scanned page%@ — some words may be missed": "스캔한 페이지 %1$lld개 — 일부 단어가 누락되었을 수 있습니다%2$@",
  "%lld scanned pages read by text recognition — some words may be missed": "텍스트 인식으로 읽은 스캔 페이지 %lld개 — 일부 단어가 누락되었을 수 있습니다",
  "%lld segments": "세그먼트 %lld개",
  "%lld selected": "%lld개 선택됨",
@@ -1065,24 +1023,21 @@
  "%lld SOP(s) due for periodic re-verification.": "정기 재검증 기한이 된 SOP가 %lld개 있습니다.",
  "%lld source(s)": "출처 %lld개",
  "%lld source(s) mention “%@”": "출처 %1$lld개가 “%2$@”을(를) 언급합니다",
- "%lld source%@": "출처 %1$lld개%2$@",
- "%lld source%@ withheld as privileged.": "비밀유지특권으로 비공개 처리된 출처 %1$lld개.%2$@",
- "%lld sources": "출처 %lld개",
+ "%lld sources": {
+  "other": "출처 %lld개"
+ },
  "%lld src": "출처 %lld",
  "%lld steps — a longer link, found by searching deeper. Check each step's document.": "%lld단계 — 더 깊이 검색하여 찾은 긴 연결입니다. 각 단계의 문서를 확인하세요.",
  "%lld steps · posts %@": "%1$lld단계 · 게시: %2$@",
  "%lld streams": "스트림 %lld개",
- "%lld subject%@": "주제 %1$lld개%2$@",
  "%lld supported · %lld contradicted · %lld unsupported": "뒷받침됨 %1$lld개 · 반박됨 %2$lld개 · 뒷받침 안 됨 %3$lld개",
- "%lld term%@%@": "용어 %1$lld개%2$@%3$@",
  "%lld transaction(s) · %@": "거래 %1$lld건 · %2$@",
  "%lld undated": "날짜 없음 %lld개",
- "%lld undated entr%@ nothing that shows where it belongs, so it is not placed.": "날짜 없는 항목 %1$lld개는 위치를 보여 주는 근거가 없어 배치되지 않았습니다.%2$@",
- "%lld undated event%@ with no order evidence.": "순서 근거가 없는 날짜 없는 이벤트 %1$lld개.%2$@",
  "%lld value(s) differ from the base": "기준과 다른 값 %lld개",
  "%lld value(s) were redacted when this slice was made.": "이 발췌본을 만들 때 값 %lld개가 가림 처리되었습니다.",
- "%lld version%@ on file — tap to view the change history.": "저장된 버전 %1$lld개 — 탭하여 변경 기록을 확인하세요.%2$@",
- "%lld versions": "버전 %lld개",
+ "%lld versions": {
+  "other": "버전 %lld개"
+ },
  "%lld versions · at least %lld%% alike": "버전 %1$lld개 · %2$lld%% 이상 유사",
  "%lld withdrawn briefing(s) are kept in the case record.": "철회된 브리핑 %lld개는 사건 기록에 보관됩니다.",
  "%lld withheld document(s)": "비공개 문서 %lld개",
@@ -1097,7 +1052,6 @@
  "→ event %@": "→ 이벤트 %@",
  "~%@ / 100 MB · reference config": "약 %@ / 100 MB · 기준 구성",
  "~%lld%% likely": "가능성 약 %lld%%",
- "⤷ %lld event%@ affected": "⤷ 영향을 받는 이벤트 %1$lld개%2$@",
  "1 · Draft (optional)": "1 · 초안(선택 사항)",
  "1 min": "1분",
  "1. Add files   2. Pick an output format   3. Convert, then Save as…": "1. 파일 추가   2. 출력 형식 선택   3. 변환한 후 다른 이름으로 저장…",
@@ -2070,7 +2024,6 @@
  "Features": "기능",
  "Fewer document-shaped topics + more AI-polished = AI subject resolution and prose working. Build topics in Settings → Your data to refresh.": "문서 단위 주제가 줄고 AI로 다듬은 항목이 늘었다면 AI 주제 식별과 문장 생성이 작동하는 것입니다. 새로 고치려면 설정 → 내 데이터에서 주제를 만드세요.",
  "Field": "필드",
- "Fields where over 20% of subjects have more than one value (check the reading rule):": "대상의 20% 초과(over 20% of subjects)에 값이 두 개 이상 있는 필드(읽기 규칙을 확인하세요):",
  "Fields, comma-separated (parties, value, start date)": "필드, 쉼표로 구분(당사자, 금액, 시작일)",
  "Figures by currency": "통화별 금액",
  "File areas": "파일 영역",
@@ -2254,7 +2207,6 @@
  "Import structured exchange (JSON)…": "구조화된 교환 파일(JSON) 가져오기…",
  "Import without AI": "AI 없이 가져오기",
  "Import…": "가져오기…",
- "In %lld day%@": "%1$lld일 후%2$@",
  "in %lld groups": "%lld개 그룹에 포함",
  "In the case": "사건 내",
  "In the order you gave them.": "지정한 순서대로.",
@@ -2344,7 +2296,6 @@
  "Last reviewed %@": "마지막 검토: %@",
  "Last reviewed %@.": "마지막 검토: %@.",
  "last run %@": "마지막 실행: %@",
- "Last sync: %lld change%@ received, %lld sent, %lld file%@ received, %lld sent.": "마지막 동기화: 변경 사항 %1$lld개 수신, %3$lld개 전송, 파일 %4$lld개 수신, %6$lld개 전송.%2$@%5$@",
  "Last synced %@": "마지막 동기화: %@",
  "Later-dated documents that change the answer: %@": "답변을 바꾸는 이후 날짜의 문서: %@",
  "Launches this job against the open matter.": "열려 있는 법률 사건에 대해 이 업무를 시작합니다.",
@@ -3021,7 +2972,6 @@
  "Profile of %@": "%@의 프로필",
  "Prohibited conclusions": "금지된 결론",
  "Project name": "프로젝트 이름",
- "Promote what-ifs (%lld change%@, %lld reviewed)": "가정 반영(변경 %1$lld개, 검토됨 %3$lld개)%2$@",
  "Proof & report": "증명 및 보고서",
  "Proof declared": "선언된 증명",
  "Proposal from AI — not a finding until you confirm it.": "AI의 제안 — 확인하기 전에는 조사 결과가 아닙니다.",
@@ -3102,7 +3052,6 @@
  "Read with AI…": "AI로 읽기…",
  "Read-only. This is exactly the query that ran — every value is bound, so nothing you type can change or write your data.": "읽기 전용. 실제로 실행된 쿼리 그대로입니다 — 모든 값이 바인딩되어 있어 입력한 내용으로 데이터가 변경되거나 기록되지 않습니다.",
  "Readiness — the state of the work": "준비 상태 — 작업 현황",
- "Readiness history (%lld step%@)": "준비 상태 기록(%1$lld단계)%2$@",
  "Readiness needs the case and its map to be read first.": "준비 상태를 보려면 먼저 사건과 그 맵을 읽어야 합니다.",
  "Reading": "읽기",
  "Reading depth (Hot / Warm / Cold)": "읽기 깊이(Hot / Warm / Cold)",
@@ -3230,7 +3179,6 @@
  "Reference this question": "이 질문 참조",
  "Reference, optional": "참조 번호(선택 사항)",
  "References to its questions": "질문에 대한 참조",
- "Refreshing %@ record%@ with newer rules…": "%1$@개 기록을 새 규칙으로 업데이트하는 중…%2$@",
  "Refreshing %lld records with newer rules in the background": "백그라운드에서 %lld개 기록을 새 규칙으로 업데이트하는 중",
  "Refused changes (%lld)": "거부된 변경 사항(%lld)",
  "Refused: %@": "거부됨: %@",
@@ -3490,7 +3438,6 @@
  "Seal: %@…": "봉인: %@…",
  "Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.": "방금 기록한 내용을 봉인한 다음 전체 사슬을 확인하고 이 사건의 이벤트 수를 셉니다: 봉인됨, 다음 봉인 대기 중, 봉인 후 변경되거나 제거된 항목.",
  "Search (e.g. type:email org:acme) or #tag": "검색(예: type:email org:acme) 또는 #태그",
- "Search %@s…": "%@ 검색…",
  "Search %lld jobs by name or profession…": "업무 %lld개를 이름 또는 직업으로 검색…",
  "Search against it": "반대되는 기록 검색",
  "Search all": "모두 검색",
@@ -3602,7 +3549,6 @@
  "Show recovery key…": "복구 키 보기…",
  "Show Relationship": "관계 보기",
  "Show shared documents": "공유된 문서 보기",
- "Show the %lld job%@ in %@": "%3$@의 업무 %1$lld개 보기%2$@",
  "Show the Changes view": "변경 사항 보기 열기",
  "Show the claims as a board": "주장을 보드로 보기",
  "Show the decided answer (AI decision, every quote checked)": "결정된 답변 보기(AI 결정, 모든 인용 확인됨)",
@@ -3809,7 +3755,6 @@
  "The AI's document terms": "AI의 문서 관련 약관",
  "The AI's review — %@, for “%@”": "AI 검토 — %1$@, “%2$@”에 대해",
  "The AI's terms: retention and use": "AI 약관: 보존 및 사용",
- "The app is also working on %lld other job%@ in the background. You can keep working; Technical details… lists them.": "앱이 백그라운드에서 다른 업무 %1$lld개도 처리하고 있습니다. 계속 작업할 수 있으며, 기술 세부 정보…에서 목록을 볼 수 있습니다.%2$@",
  "The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.": "앱 자체에는 네트워크 권한이 없습니다. 비공개 모드(기본값)에서는 아무것도 이 Mac 밖으로 나가지 않습니다.",
  "The App Store did not return the plans and prices for your storefront, so none can be shown and nothing can be subscribed to yet. Nothing is charged until a plan is shown and chosen. Reading, exporting, backing up, Help and the sample case work meanwhile.": "App Store에서 사용자의 스토어에 대한 요금제와 가격을 반환하지 않아 표시할 수 없으며 아직 구독할 수 없습니다. 요금제가 표시되고 선택될 때까지 요금이 청구되지 않습니다. 그동안 읽기, 내보내기, 백업, 도움말 및 샘플 사건은 사용할 수 있습니다.",
  "The app's check of the citation. A person's verification is shown separately as “Verified by …”.": "앱의 인용 확인입니다. 사람의 검증은 “…이(가) 검증함”으로 따로 표시됩니다.",
@@ -3883,7 +3828,6 @@
  "The rules read this case's documents on this Mac — never documents outside the case.": "규칙은 이 Mac에서 이 사건의 문서를 읽습니다 — 사건 밖의 문서는 절대 읽지 않습니다.",
  "The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.": "같은 금액이 같은 수취인 또는 참조 번호로 서로 다른 날에 있습니다. 각각을 문서와 대조하세요: 한 건의 지급이 두 번 기록되었거나, 지급이 여러 번 이루어졌을 수 있습니다.",
  "The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.": "같은 키는 설정 ▸ 데이터 ▸ 암호화 ▸ 복구 키 보기에서도 확인할 수 있습니다. 표시하려면 Touch ID 또는 Mac 암호가 필요합니다.",
- "The same text as %lld other matching document%@ (a repeated copy, counted once in “distinct texts”).": "일치하는 다른 문서 %1$lld개와 같은 텍스트입니다(반복된 사본이므로 “고유 텍스트”에서는 한 번만 셉니다).%2$@",
  "The search stopped at a limit (text passages, or 2,000 documents for one name); there may be more documents.": "검색이 한도(텍스트 구절, 또는 이름 하나당 문서 2,000개)에서 중지되었습니다. 문서가 더 있을 수 있습니다.",
  "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": "검색이 인물 및 조직 %lld개 한도에서 중지되었으므로 더 긴 연결이 있을 수 있습니다.",
  "The selected item: %@": "선택한 항목: %@",
@@ -3982,7 +3926,6 @@
  "To yyyy-mm-dd": "종료일 yyyy-mm-dd",
  "To: %@": "대상: %@",
  "Today": "오늘",
- "Today this matches %lld document%@. Once saved, it acts only on documents added from now on.": "현재 이 조건과 일치하는 문서는 %1$lld개입니다. 저장한 후에는 지금부터 추가되는 문서에만 적용됩니다.%2$@",
  "Too few versions are recorded yet to see where track may have been lost.": "기록된 버전이 아직 너무 적어 어디서 흐름을 놓쳤을 수 있는지 알 수 없습니다.",
  "Tool": "도구",
  "Tool: %@": "도구: %@",
@@ -4071,7 +4014,6 @@
  "Use the window without a plan: everything is readable; adding documents, running jobs and asking will offer the plans again.": "요금제 없이 창 사용: 모든 내용을 읽을 수 있으며, 문서 추가, 업무 실행, 질문 시 요금제가 다시 안내됩니다.",
  "Use these rules": "이 규칙 사용",
  "Use these terms": "이 용어 사용",
- "Used only the %lld document%@ whose file date is on or before that day. A file date is not when anyone learned of it.": "파일 날짜가 그날 또는 그 이전인 문서 %1$lld개만 사용했습니다. 파일 날짜는 누군가가 그 사실을 알게 된 날짜가 아닙니다.%2$@",
  "Useful now (%lld)": "지금 유용함(%lld)",
  "User assertions (%lld)": "사용자 주장(%lld)",
  "User correction": "사용자 수정",
@@ -4098,7 +4040,6 @@
  "Version %lld": "버전 %lld",
  "Version %lld — %@": "버전 %1$lld — %2$@",
  "Version %lld → version %lld": "버전 %1$lld → 버전 %2$lld",
- "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another%@": "버전 %1$lld은(는) 생성된 제안입니다. 다른 버전을 수락할 때까지 수락된 버전 %2$lld이(가) 요약 보고로 유지됩니다%3$@",
  "Version given": "제시된 버전",
  "Versions": "버전",
  "VERSIONS": "버전",
@@ -4225,7 +4166,6 @@
  "Why layered citations": "인용을 계층화하는 이유",
  "Why reopen": "다시 여는 이유",
  "Why the difference": "차이의 이유",
- "Why this answer? (%lld step%@)": "왜 이 답변인가요?(%1$lld단계)%2$@",
  "Why this beats a black box": "블랙박스보다 나은 이유",
  "Why this comes first": "이것이 먼저인 이유",
  "Why this what-if? (recorded with each override)": "이 가정을 하는 이유는 무엇입니까?(재정의할 때마다 기록됨)",
@@ -4288,7 +4228,6 @@
  "Your AI model": "내 AI 모델",
  "Your AI reader also reads the passages cleared for this case; every proposal is checked against the documents before it is shown.": "AI 판독기는 이 사건에 허용된 구절도 읽습니다. 모든 제안은 표시되기 전에 문서와 대조됩니다.",
  "Your data": "내 데이터",
- "Your entry — added by hand%@": "내 항목 — 직접 추가함%@",
  "Your everyday records — each entry is editable and keeps its full change history, so an amended record still shows who changed what, and when.": "일상 기록 — 각 항목은 편집할 수 있고 전체 변경 기록이 보관되므로, 수정된 기록에서도 누가 언제 무엇을 변경했는지 확인할 수 있습니다.",
  "Your folders": "내 폴더",
  "Your library is encrypted on disk (AES-256, SQLCipher %@). The key is kept in this Mac's Keychain. Copies of your original files kept in the evidence vault are encrypted with a key derived from the library key (copies kept by older versions are not). Notes, items waiting in Intake, AI transcriptions and files you export are not encrypted by the app; FileVault protects them when it is on.": "보관함은 디스크에서 암호화됩니다(AES-256, SQLCipher %@). 키는 이 Mac의 키체인에 보관됩니다. 증거 보관소에 보관된 원본 파일의 사본은 보관함 키에서 파생된 키로 암호화됩니다(이전 버전에서 보관한 사본은 제외). 메모, 접수에서 대기 중인 항목, AI 녹취록 및 내보낸 파일은 앱에서 암호화하지 않으며, FileVault가 켜져 있으면 FileVault가 이를 보호합니다.",
@@ -4318,5 +4257,266 @@
  "yyyy-mm-dd": "yyyy-mm-dd",
  "yyyy-MM-dd": "yyyy-MM-dd",
  "yyyy-mm-dd contacted": "yyyy-mm-dd 연락함",
- "Zoom": "확대/축소"
+ "Zoom": "확대/축소",
+ "· %lld documents in this case": {
+  "other": "· 이 사건의 문서 %lld개"
+ },
+ "· %lld results": {
+  "other": "· 결과 %lld개"
+ },
+ "%lld automatic lines you dismissed": {
+  "other": "닫은 자동 연결선 %lld개"
+ },
+ "%lld bank statements": {
+  "other": "은행 거래 내역서 %lld개"
+ },
+ "%lld causes": {
+  "other": "원인 %lld개"
+ },
+ "%lld changes": {
+  "other": "변경 %lld개"
+ },
+ "%lld changes are waiting for a document this Mac does not have yet; they apply once it arrives.": {
+  "other": "변경 사항 %lld개가 이 Mac에 아직 없는 문서를 기다리고 있습니다. 문서가 도착하면 적용됩니다."
+ },
+ "%lld chronology entries": {
+  "other": "연대기 항목 %lld개"
+ },
+ "%lld dated items": {
+  "other": "날짜가 있는 항목 %lld개"
+ },
+ "%lld days": {
+  "other": "%lld일"
+ },
+ "%lld documents": {
+  "other": "문서 %lld개"
+ },
+ "%lld documents in no case": {
+  "other": "어느 사건에도 속하지 않은 문서 %lld개"
+ },
+ "%lld documents searched": {
+  "other": "검색한 문서 %lld개"
+ },
+ "%lld entries": {
+  "other": "항목 %lld개"
+ },
+ "%lld entries still missing required fields — complete them before serving.": {
+  "other": "필수 필드가 비어 있는 항목이 %lld개 있습니다 — 송달하기 전에 완성하세요."
+ },
+ "%lld evidence links to an issue": {
+  "other": "쟁점에 연결된 증거 링크 %lld개"
+ },
+ "%lld exhibits": {
+  "other": "증거물 %lld개"
+ },
+ "%lld facts": {
+  "other": "사실 %lld개"
+ },
+ "%lld files": {
+  "other": "파일 %lld개"
+ },
+ "%lld files changed on disk since they were first read. The original hashes are preserved above — review before relying on the affected sources.": {
+  "other": "파일 %lld개가 처음 읽힌 이후 디스크에서 변경되었습니다. 원래 해시는 위에 보존되어 있습니다 — 영향을 받는 출처에 의존하기 전에 검토하세요."
+ },
+ "%lld files in flight": {
+  "other": "처리 중인 파일 %lld개"
+ },
+ "%lld files would be attached:": {
+  "other": "첨부될 파일 %lld개:"
+ },
+ "%lld files waiting or running.": {
+  "other": "대기 중이거나 실행 중인 파일 %lld개."
+ },
+ "%lld filters": {
+  "other": "필터 %lld개"
+ },
+ "%lld groups": {
+  "other": "그룹 %lld개"
+ },
+ "%lld highlights": {
+  "other": "하이라이트 %lld개"
+ },
+ "%lld items": {
+  "other": "항목 %lld개"
+ },
+ "%lld items remaining": {
+  "other": "남은 항목 %lld개"
+ },
+ "%lld matches": {
+  "other": "일치 %lld개"
+ },
+ "%lld mentions": {
+  "other": "언급 %lld회"
+ },
+ "%lld messages": {
+  "other": "메시지 %lld개"
+ },
+ "%lld minor checks to look at": {
+  "other": "살펴볼 경미한 검사 %lld개"
+ },
+ "%lld money records": {
+  "other": "금전 기록 %lld개"
+ },
+ "%lld more documents are marked sensitive or privileged and not shown.": {
+  "other": "민감 또는 비밀유지특권으로 표시된 문서 %lld개가 더 있으며 표시되지 않습니다."
+ },
+ "%lld new files added": {
+  "other": "새 파일 %lld개 추가됨"
+ },
+ "%lld new lines your records prove": {
+  "other": "기록으로 입증된 새 연결선 %lld개"
+ },
+ "%lld occurrences": {
+  "other": "출현 %lld회"
+ },
+ "%lld pages": {
+  "other": "%lld페이지"
+ },
+ "%lld passages": {
+  "other": "구절 %lld개"
+ },
+ "%lld payment documents without an assigned amount": {
+  "other": "금액이 지정되지 않은 지급 문서 %lld개"
+ },
+ "%lld payments": {
+  "other": "지급 %lld건"
+ },
+ "%lld people": {
+  "other": "인물 %lld명"
+ },
+ "%lld personal details masked": {
+  "other": "개인 정보 %lld개 가림 처리됨"
+ },
+ "%lld points": {
+  "other": "%lld점"
+ },
+ "%lld relationships": {
+  "other": "관계 %lld개"
+ },
+ "%lld results": {
+  "other": "결과 %lld개"
+ },
+ "%lld results (row limit reached)": {
+  "other": "결과 %lld개(행 한도 도달)"
+ },
+ "%lld reviewed": {
+  "other": "검토됨 %lld개"
+ },
+ "%lld rows extracted.": {
+  "other": "%lld행 추출됨."
+ },
+ "%lld scanned pages — some words may be missed": {
+  "other": "스캔한 페이지 %lld개 — 일부 단어가 누락되었을 수 있습니다"
+ },
+ "%lld sources withheld as privileged.": {
+  "other": "비밀유지특권으로 비공개 처리된 출처 %lld개."
+ },
+ "%lld studies included.": {
+  "other": "연구 %lld개 포함."
+ },
+ "%lld subjects": {
+  "other": "주제 %lld개"
+ },
+ "%lld tasks": {
+  "other": "작업 %lld개"
+ },
+ "%lld terms": {
+  "other": "용어 %lld개"
+ },
+ "%lld terms, starting:": {
+  "other": "용어 %lld개, 처음부터:"
+ },
+ "%lld undated entries have nothing that shows where they belong, so they are not placed.": {
+  "other": "날짜 없는 항목 %lld개는 위치를 보여 주는 근거가 없어 배치되지 않았습니다."
+ },
+ "%lld undated events with no order evidence.": {
+  "other": "순서 근거가 없는 날짜 없는 이벤트 %lld개."
+ },
+ "%lld versions on file — tap to view the change history.": {
+  "other": "저장된 버전 %lld개 — 탭하여 변경 기록을 확인하세요."
+ },
+ "%lld with no date to place": {
+  "other": "배치할 날짜가 없는 항목 %lld개"
+ },
+ "%lld+ files": {
+  "other": "파일 %lld개 이상"
+ },
+ "⤷ %lld events affected": {
+  "other": "⤷ 영향을 받는 이벤트 %lld개"
+ },
+ "Accepted %lld auto-filled items.": {
+  "other": "자동으로 채운 항목 %lld개를 수락했습니다."
+ },
+ "Auto-fill undone: %lld records withdrawn (each kept in the case history with the reason); accepted items stay.": {
+  "other": "자동 채우기 취소: 기록 %lld개를 철회했습니다(각각 사유와 함께 사건 기록에 보관됨). 수락한 항목은 그대로 남습니다."
+ },
+ "Credit packs: %lld credits (never expire)": {
+  "other": "크레딧 팩: %lld크레딧(만료 없음)"
+ },
+ "In %lld days": {
+  "other": "%lld일 후"
+ },
+ "Last request: %lld credits": {
+  "other": "마지막 요청: %lld크레딧"
+ },
+ "Readiness history (%lld steps)": {
+  "other": "준비 상태 기록(%lld단계)"
+ },
+ "Refreshing %lld records with newer rules…": {
+  "other": "%lld개 기록을 새 규칙으로 업데이트하는 중…"
+ },
+ "Show all %lld jobs in this phase": {
+  "other": "이 단계의 업무 %lld개 모두 보기"
+ },
+ "The app is also working on %lld other jobs in the background. You can keep working; Technical details… lists them.": {
+  "other": "앱이 백그라운드에서 다른 업무 %lld개도 처리하고 있습니다. 계속 작업할 수 있으며, 기술 세부 정보…에서 목록을 볼 수 있습니다."
+ },
+ "The same text as %lld other matching documents (a repeated copy, counted once in “distinct texts”).": {
+  "other": "일치하는 다른 문서 %lld개와 같은 텍스트입니다(반복된 사본이므로 “고유 텍스트”에서는 한 번만 셉니다)."
+ },
+ "Today this matches %lld documents. Once saved, it acts only on documents added from now on.": {
+  "other": "현재 이 조건과 일치하는 문서는 %lld개입니다. 저장한 후에는 지금부터 추가되는 문서에만 적용됩니다."
+ },
+ "Used only the %lld documents whose file date is on or before that day. A file date is not when anyone learned of it.": {
+  "other": "파일 날짜가 그날 또는 그 이전인 문서 %lld개만 사용했습니다. 파일 날짜는 누군가가 그 사실을 알게 된 날짜가 아닙니다."
+ },
+ "Why this answer? (%lld steps)": {
+  "other": "왜 이 답변인가요?(%lld단계)"
+ },
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled.": "%@\n\n앱이 해당 화면으로 전환됩니다. 그곳에서 작업한 후 업무 센터로 돌아오세요 — 이 실행은 중단한 위치에서 그대로 다시 열리며, 필수 필드가 채워지면 이 단계는 자동으로 완료 표시됩니다.",
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.": "%@\n\n앱이 해당 화면으로 전환됩니다. 그곳에서 작업한 후 업무 센터로 돌아오세요 — 이 실행은 중단한 위치에서 그대로 다시 열립니다.",
+ "%@: asserted %lld times — interpreted as %@ (%@)": "%1$@: %2$lld번 주장됨 — %3$@(으)로 해석(%4$@)",
+ "%@: asserted %lld times — no interpretation chosen": "%1$@: %2$lld번 주장됨 — 선택한 해석 없음",
+ "%lld of %lld passed": "%2$lld개 중 %1$lld개 통과",
+ "Allowed %@ for %@": "%1$@에 %2$@에 대해 허용됨",
+ "Complainant": "신고인",
+ "Complainants": "신고인",
+ "Custodians": "보관자",
+ "Fields where over %lld%% of subjects have more than one value (check the reading rule):": "대상의 %lld%% 초과에 값이 두 개 이상 있는 필드(읽기 규칙을 확인하세요):",
+ "Lane: %@ — %@": "레인: %1$@ — %2$@",
+ "Lane: %@ — empty": "레인: %@ — 비어 있음",
+ "Last sync — changes: %lld received, %lld sent · files: %lld received, %lld sent.": "마지막 동기화 — 변경 사항: %1$lld개 수신, %2$lld개 전송 · 파일: %3$lld개 수신, %4$lld개 전송.",
+ "long gaps are shortened (%@)": "긴 공백은 줄여서 표시됩니다(%@)",
+ "More than %lld items in view, grouped into bubbles of one kind each (bubbles: %lld, cards: %lld) — click a bubble to open it.": "보이는 항목이 %1$lld개를 넘어 종류별 버블로 묶었습니다(버블: %2$lld, 카드: %3$lld) — 버블을 클릭하면 열립니다.",
+ "Other people": "기타 인물",
+ "Other person": "기타 인물",
+ "Promote what-ifs (%@, %@)": "가정 반영(%1$@, %2$@)",
+ "Search names…": "이름 검색…",
+ "Search organizations…": "조직 검색…",
+ "Search people…": "인물 검색…",
+ "Search places…": "장소 검색…",
+ "Search projects…": "프로젝트 검색…",
+ "since %@": "%@부터",
+ "Subject (no wrongdoing implied)": "대상자(잘못을 의미하지 않음)",
+ "Subjects (no wrongdoing implied)": "대상자(잘못을 의미하지 않음)",
+ "Terms found: %lld of %lld": "찾은 용어: %2$lld개 중 %1$lld개",
+ "Timeline: %@, from %@ to %@": "타임라인: %1$@, %2$@부터 %3$@까지",
+ "Timeline: nothing dated yet": "타임라인: 아직 날짜가 있는 항목이 없습니다",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another (version %lld was written before later changes).": "버전 %1$lld은(는) 생성된 제안입니다. 다른 버전을 수락할 때까지 수락된 버전 %2$lld이(가) 요약 보고로 유지됩니다(버전 %3$lld은(는) 이후 변경 전에 작성되었습니다).",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another.": "버전 %1$lld은(는) 생성된 제안입니다. 다른 버전을 수락할 때까지 수락된 버전 %2$lld이(가) 요약 보고로 유지됩니다.",
+ "withdrawn": "철회됨",
+ "Witness": "증인",
+ "Witnesses": "증인",
+ "Your entry — added by hand": "내 항목 — 직접 추가함",
+ "Your entry — added by hand, no source linked": "내 항목 — 직접 추가함, 연결된 출처 없음"
 }

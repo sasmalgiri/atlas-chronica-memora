@@ -639,7 +639,6 @@
  "%@ (rule version %lld, %@)": "%1$@ (नियम संस्करण %2$lld, %3$@)",
  "%@ of %@": "%2$@ में से %1$@",
  "%@: %lld record(s)": "%1$@: %2$lld रिकॉर्ड",
- "%@: %lld times asserted%@": "%1$@: %2$lld बार दावा किया गया%3$@",
  "%lld row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": "%lld पंक्ति — वे रिकॉर्ड जो यह दृश्य दिखाता है; बाकी की गिनती फ़ुटर में है। हर राशि अपनी ही मुद्रा में है।",
  "⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later": "⌘↩ स्वीकार करें · ⌘E सुधारें · ⌫ अस्वीकार करें · Space बाद में",
  "A line from your records is a hint read from them, not a finding; a suggestion is the AI's, not a decision, until you accept it.": "आपके रिकॉर्ड से आई पंक्ति उनसे पढ़ा गया एक संकेत है, निष्कर्ष नहीं; सुझाव AI का है, निर्णय नहीं, जब तक आप उसे स्वीकार न करें।",
@@ -869,8 +868,6 @@
  " posted. Quote it anywhere; find it in Work Center ▸ Documents.": " पोस्ट किया गया। इसे कहीं भी उद्धृत करें; इसे वर्क सेंटर ▸ दस्तावेज़ में खोजें।",
  "…and %lld more": "…और %lld अधिक",
  "…and %lld more pages": "…और %lld अधिक पृष्ठ",
- "· %lld document%@ in this case": "· इस केस में %1$lld दस्तावेज़%2$@",
- "· %lld result%@": "· %1$lld परिणाम%2$@",
  "· %lld shown": "· %lld दिखाए गए",
  "· +%lld citation(s)": "· +%lld उद्धरण",
  "· complete": "· पूर्ण",
@@ -890,7 +887,6 @@
  "(%lld) → this event": "(%lld) → यह घटना",
  "(no answer recorded)": "(कोई उत्तर दर्ज नहीं)",
  "(was %@)": "(पहले %@)",
- "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off%@.": "%1$@\n\nऐप उस स्क्रीन पर चला जाता है। वहाँ काम करें, फिर वर्क सेंटर पर वापस आएँ — यह रन ठीक वहीं से फिर खुलता है जहाँ आपने छोड़ा था%2$@।",
  "%@ — %@ (clear the rating)": "%1$@ — %2$@ (रेटिंग साफ़ करें)",
  "%@ — %@, as %@": "%1$@ — %2$@, %3$@ के रूप में",
  "%@ — Created by %@": "%1$@ — %2$@ द्वारा बनाया गया",
@@ -898,7 +894,6 @@
  "%@ — frozen result": "%@ — स्थिर परिणाम",
  "%@ · %@ · %@ · %lld bytes": "%1$@ · %2$@ · %3$@ · %4$lld बाइट",
  "%@ · %@ · sha256 %@…": "%1$@ · %2$@ · sha256 %3$@…",
- "%@ · %lld document%@ searched · %lld of %lld term%@ found": "%1$@ · %2$lld दस्तावेज़%3$@ खोजे गए · %5$lld में से %4$lld शब्द%6$@ मिले",
  "%@ · %lld red flag(s) · %@": "%1$@ · %2$lld रेड फ़्लैग · %3$@",
  "%@ · %lld row(s) · saved %@ by %@": "%1$@ · %2$lld पंक्तियाँ · %4$@ द्वारा %3$@ को सहेजा गया",
  "%@ · %lld section(s)": "%1$@ · %2$lld खंड",
@@ -933,7 +928,6 @@
  "%@, %lld documents": "%1$@, %2$lld दस्तावेज़",
  "%@, %lld links": "%1$@, %2$lld लिंक",
  "%@, built in": "%@, अंतर्निहित",
- "%@: %@ — %lld entr%@": "%1$@: %2$@ — %3$lld प्रविष्टि%4$@",
  "%@: %@ — basis: %@": "%1$@: %2$@ — आधार: %3$@",
  "%@: %@ — from %@, %@": "%1$@: %2$@ — %3$@ से, %4$@",
  "%@: %@ credits a month. Choose “Check credits” to see what is left.": "%1$@: प्रति माह %2$@ क्रेडिट। कितना बचा है देखने के लिए “क्रेडिट जाँचें” चुनें।",
@@ -945,7 +939,6 @@
  "%@: gross %@ · returned %@ · net %@": "%1$@: सकल %2$@ · लौटाया गया %3$@ · शुद्ध %4$@",
  "%@: two people changed it from the same version.": "%@: दो लोगों ने इसे एक ही संस्करण से बदला।",
  "%@: unchanged": "%@: अपरिवर्तित",
- "%@%@ file%@": "%1$@%2$@ फ़ाइल%3$@",
  "%@Workbench — %@": "%1$@Workbench — %2$@",
  "%lld added": "%lld जोड़े गए",
  "%lld allegation(s) · %lld evidence": "%1$lld आरोप · %2$lld साक्ष्य",
@@ -953,9 +946,7 @@
  "%lld bytes": "%lld बाइट",
  "%lld call(s), %lld missed, %@ talk · %lld message(s)": "%1$lld कॉल, %2$lld छूटी हुई, %3$@ बातचीत · %4$lld संदेश",
  "%lld causal": "%lld कारणात्मक",
- "%lld cause%@%@": "%1$lld कारण%2$@%3$@",
  "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": "%lld बदलावों को अभी भी समीक्षा नोट चाहिए: रिकॉर्ड उन पर आधारित हैं, या कोई समीक्षा फिर से खोली गई। देखा गया चिह्नित करने से वे साफ़ नहीं होते।",
- "%lld change%@ waiting for a document this Mac does not have yet; they apply once it arrives.": "%1$lld बदलाव%2$@ ऐसे दस्तावेज़ की प्रतीक्षा में हैं जो अभी इस Mac पर नहीं है; उसके आते ही वे लागू हो जाते हैं।",
  "%lld characters": "%lld अक्षर",
  "%lld claim(s)": "%lld दावे",
  "%lld claim(s) · %lld to run as alleged": "%1$lld दावे · %2$lld को आरोप के अनुसार चलाना है",
@@ -968,46 +959,25 @@
  "%lld custody event(s)": "%lld अभिरक्षा घटनाएँ",
  "%lld dated": "%lld दिनांकित",
  "%lld dated events across %lld year(s).": "%2$lld वर्षों में %1$lld दिनांकित घटनाएँ।",
- "%lld day%@": "%1$lld दिन%2$@",
  "%lld detected": "%lld पाए गए",
- "%lld doc%@": "%1$lld दस्तावेज़%2$@",
  "%lld docs · %@": "%1$lld दस्तावेज़ · %2$@",
  "%lld document(s)": "%lld दस्तावेज़",
- "%lld document%@": "%1$lld दस्तावेज़%2$@",
- "%lld document%@ · %lld fact%@": "%1$lld दस्तावेज़%2$@ · %3$lld तथ्य%4$@",
- "%lld document%@ · %lld mention%@": "%1$lld दस्तावेज़%2$@ · %3$lld उल्लेख%4$@",
- "%lld document%@ in no case": "%1$lld दस्तावेज़%2$@ किसी केस में नहीं",
- "%lld entr%@ still missing required fields — complete them before serving.": "%1$lld प्रविष्टि%2$@ में अभी भी आवश्यक फ़ील्ड नहीं भरे गए — तामील से पहले उन्हें पूरा करें।",
  "%lld event · %lld assertion · %lld fact": "%1$lld घटना · %2$lld कथन · %3$lld तथ्य",
- "%lld event%@": "%1$lld घटना%2$@",
  "%lld events": "%lld घटनाएँ",
  "%lld evidence": "%lld साक्ष्य",
  "%lld excluded (stay excluded)": "%lld बाहर रखे गए (बाहर ही रहेंगे)",
  "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": "%1$lld फ़ील्ड पर निर्णय आवश्यक है। कुछ ऐसे स्रोत का हवाला देते हैं जिसकी पुष्टि नहीं होती — %2$@। उन्हें अपनी प्रविष्टियाँ चिह्नित करने पर वे आपकी प्रविष्टियों के रूप में छपते हैं, दस्तावेज़ी साक्ष्य के रूप में नहीं।",
  "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": "इस फ़ोल्डर की %lld फ़ाइलें आपकी लाइब्रेरी में हैं। “रोकें और भूल जाएँ” इन फ़ाइलों की ऐप में संग्रहीत प्रतियाँ भी हटा देता है, सिवाय उन प्रतियों के जिन्हें कोई अन्य स्रोत या केस अभी भी उपयोग करता है।",
  "%lld file(s) to share": "साझा करने के लिए %lld फ़ाइलें",
- "%lld file%@": "%1$lld फ़ाइल%2$@",
- "%lld file%@ changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.": "%1$lld फ़ाइल%2$@ पहली बार पढ़े जाने के बाद डिस्क पर बदल गई। मूल हैश ऊपर सुरक्षित है — प्रभावित स्रोतों पर भरोसा करने से पहले समीक्षा करें।",
- "%lld file%@ in flight": "%1$lld फ़ाइल%2$@ प्रक्रिया में",
- "%lld file%@ waiting or running.": "%1$lld फ़ाइल%2$@ प्रतीक्षा में या चल रही हैं।",
- "%lld file%@ would be attached:": "%1$lld फ़ाइल%2$@ संलग्न की जाएँगी:",
  "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": "%1$lld भरे गए फ़ील्ड न तो केस के दस्तावेज़ों से लिए गए हैं और न ही आपकी अपनी प्रविष्टि के रूप में चिह्नित हैं: %2$@%3$@। ऐप से बाहर जाने वाली रिपोर्ट को हर पंक्ति के लिए बताना होगा कि वह कौन-सी है।",
- "%lld filter%@": "%1$lld फ़िल्टर%2$@",
  "%lld found": "%lld मिले",
  "%lld found so far": "अब तक %lld मिले",
- "%lld group%@": "%1$lld समूह%2$@",
- "%lld highlight%@": "%1$lld हाइलाइट%2$@",
  "%lld hop(s)": "%lld हॉप",
  "%lld hypotheses · %lld evidence": "%1$lld परिकल्पनाएँ · %2$lld साक्ष्य",
  "%lld in scope now": "अभी दायरे में %lld",
  "%lld item(s), %lld link(s) · recorded by %@ · fingerprint %@…": "%1$lld आइटम, %2$lld लिंक · %3$@ द्वारा दर्ज · फ़िंगरप्रिंट %4$@…",
- "%lld item%@ remaining": "%1$lld आइटम%2$@ शेष",
- "%lld match%@": "%1$lld मिलान%2$@",
  "%lld mention(s)": "%lld उल्लेख",
- "%lld message%@": "%1$lld संदेश%2$@",
- "%lld minor check%@ to look at · %lld of %lld passed": "देखने के लिए %1$lld छोटी जाँच%2$@ · %4$lld में से %3$lld सफल",
  "%lld more — search the case for a date to add it from its passage.": "%lld और — किसी तिथि को उसके अंश से जोड़ने के लिए केस में उसे खोजें।",
- "%lld more document%@ marked sensitive or privileged and not shown.": "%1$lld और दस्तावेज़%2$@ संवेदनशील या विशेषाधिकार प्राप्त चिह्नित हैं और नहीं दिखाए गए।",
  "%lld more features are planned and will appear here as they are built.": "%lld और सुविधाएँ नियोजित हैं और बनने पर यहाँ दिखाई देंगी।",
  "%lld more occurrence(s) in this document; open the source to see them.": "इस दस्तावेज़ में %lld और उपस्थितियाँ; उन्हें देखने के लिए स्रोत खोलें।",
  "%lld msg": "%lld संदेश",
@@ -1015,8 +985,6 @@
  "%lld new": "%lld नए",
  "%lld new · %lld no longer supported · %lld changed · %lld new gap(s) · %lld gap(s) filled": "%1$lld नए · %2$lld अब समर्थित नहीं · %3$lld बदले गए · %4$lld नए अंतराल · %5$lld अंतराल भरे गए",
  "%lld new conflict(s), %lld new gap(s)": "%1$lld नए विरोध, %2$lld नए अंतराल",
- "%lld new file%@ added": "%1$lld नई फ़ाइल%2$@ जोड़ी गईं",
- "%lld occurrence%@ · %lld passage%@": "%1$lld उपस्थिति%2$@ · %3$lld अंश%4$@",
  "%lld of %lld characters — shorten it.": "%2$lld में से %1$lld अक्षर — इसे छोटा करें।",
  "%lld of %lld checks · all formats": "%2$lld में से %1$lld जाँचें · सभी फ़ॉर्मेट",
  "%lld of %lld coded": "%2$lld में से %1$lld कोड किए गए",
@@ -1034,26 +1002,16 @@
  "%lld open contradiction(s) and %lld open gap(s) are still undecided in this case's scope.": "इस केस के दायरे में %1$lld खुले विरोधाभास और %2$lld खुली कमियाँ अभी भी अनिर्णीत हैं।",
  "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": "दस्तावेज़ों में %lld अन्य पंक्तियाँ उसी व्यक्ति से जुड़ी हैं; जब तक आप निर्णय नहीं लेते, वे अलग रहती हैं।",
  "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": "%lld पृष्ठों में निकालने योग्य पाठ नहीं है — संभवतः स्कैन की गई छवियाँ। पाठ का संपादन (रिडैक्शन) किसी छवि के अंदर छिपे शब्द को न देख सकता है, न हटा सकता है। इस दस्तावेज़ को प्रमाणित करने से पहले उन पृष्ठों पर OCR चलाएँ या उनकी स्वयं समीक्षा करें।",
- "%lld page%@": "%1$lld पृष्ठ%2$@",
- "%lld payment document%@ without an assigned amount": "बिना निर्धारित राशि के %1$lld भुगतान दस्तावेज़%2$@",
  "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": "%lld भुगतानों का दस्तावेज़ों में मिलान केवल राशि और पक्षों के आधार पर हुआ (उन्हें अलग पहचानने के लिए कोई तिथि या संदर्भ नहीं); यदि वे अलग-अलग भुगतान हैं, तो कुल राशि उतनी कम है।",
- "%lld payment%@": "%1$lld भुगतान%2$@",
  "%lld people and things": "%lld व्यक्ति और चीज़ें",
  "%lld person(s) in the case": "केस में %lld व्यक्ति",
- "%lld personal detail%@ masked": "%1$lld व्यक्तिगत विवरण%2$@ छिपाए गए",
  "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": "%lld संभावित मिलान — नाम का मिलना पहचान नहीं है; जन्मतिथि, राष्ट्रीयता और पहचान-संख्याओं की तुलना करें।",
- "%lld pt%@ · %lld/%lld rated": "%1$lld अंक%2$@ · %3$lld/%4$lld का मूल्यांकन हुआ",
  "%lld questions": "%lld प्रश्न",
  "%lld record(s) replaced by a revision are kept and shown in the money report; they count in no figure.": "संशोधन द्वारा बदले गए %lld रिकॉर्ड रखे जाते हैं और धन रिपोर्ट में दिखाए जाते हैं; वे किसी भी आँकड़े में नहीं गिने जाते।",
- "%lld relationship%@": "%1$lld संबंध%2$@",
- "%lld result%@": "%1$lld परिणाम%2$@",
- "%lld result%@%@": "%1$lld परिणाम%2$@%3$@",
- "%lld row(s) extracted; %lld stud%@ included.": "%1$lld पंक्तियाँ निकाली गईं; %2$lld अध्ययन%3$@ शामिल।",
  "%lld rows × %lld cols · v%lld": "%1$lld पंक्तियाँ × %2$lld स्तंभ · v%3$lld",
  "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": "%lld नियम आपके अलग-अलग सत्यापन की प्रतीक्षा में हैं — हर एक आपके नाम से, कारण सहित दर्ज होता है और आकलन के साथ सील किया जाता है। सबको एक साथ सत्यापित करने का कोई शॉर्टकट नहीं है।",
  "%lld running": "%lld चल रहे हैं",
  "%lld runs": "%lld रन",
- "%lld scanned page%@ — some words may be missed": "%1$lld स्कैन किए गए पृष्ठ%2$@ — कुछ शब्द छूट सकते हैं",
  "%lld scanned pages read by text recognition — some words may be missed": "पाठ पहचान द्वारा पढ़े गए %lld स्कैन किए गए पृष्ठ — कुछ शब्द छूट सकते हैं",
  "%lld segments": "%lld खंड",
  "%lld selected": "%lld चुने गए",
@@ -1065,24 +1023,23 @@
  "%lld SOP(s) due for periodic re-verification.": "%lld SOP का आवधिक पुनः सत्यापन देय है।",
  "%lld source(s)": "%lld स्रोत",
  "%lld source(s) mention “%@”": "%1$lld स्रोतों में “%2$@” का उल्लेख है",
- "%lld source%@": "%1$lld स्रोत%2$@",
- "%lld source%@ withheld as privileged.": "%1$lld स्रोत%2$@ विशेषाधिकार प्राप्त होने के कारण रोके गए।",
- "%lld sources": "%lld स्रोत",
+ "%lld sources": {
+  "one": "%lld स्रोत",
+  "other": "%lld स्रोत"
+ },
  "%lld src": "%lld स्रोत",
  "%lld steps — a longer link, found by searching deeper. Check each step's document.": "%lld चरण — गहराई से खोजकर मिला एक लंबा संबंध। हर चरण का दस्तावेज़ जाँचें।",
  "%lld steps · posts %@": "%1$lld चरण · पोस्ट %2$@",
  "%lld streams": "%lld स्ट्रीम",
- "%lld subject%@": "%1$lld विषय%2$@",
  "%lld supported · %lld contradicted · %lld unsupported": "%1$lld समर्थित · %2$lld खंडित · %3$lld असमर्थित",
- "%lld term%@%@": "%1$lld शब्द%2$@%3$@",
  "%lld transaction(s) · %@": "%1$lld लेन-देन · %2$@",
  "%lld undated": "%lld बिना तिथि के",
- "%lld undated entr%@ nothing that shows where it belongs, so it is not placed.": "%1$lld बिना तिथि की प्रविष्टि%2$@ — ऐसा कुछ नहीं जो दिखाए कि यह कहाँ आती है, इसलिए इसे रखा नहीं गया।",
- "%lld undated event%@ with no order evidence.": "क्रम के किसी साक्ष्य के बिना %1$lld बिना तिथि की घटना%2$@।",
  "%lld value(s) differ from the base": "%lld मान आधार से भिन्न हैं",
  "%lld value(s) were redacted when this slice was made.": "यह अंश बनाते समय %lld मान छिपाए (रिडैक्ट किए) गए थे।",
- "%lld version%@ on file — tap to view the change history.": "फ़ाइल में %1$lld संस्करण%2$@ — बदलाव का इतिहास देखने के लिए टैप करें।",
- "%lld versions": "%lld संस्करण",
+ "%lld versions": {
+  "one": "%lld संस्करण",
+  "other": "%lld संस्करण"
+ },
  "%lld versions · at least %lld%% alike": "%1$lld संस्करण · कम से कम %2$lld%% समान",
  "%lld withdrawn briefing(s) are kept in the case record.": "वापस ली गई %lld ब्रीफ़िंग केस रिकॉर्ड में रखी गई हैं।",
  "%lld withheld document(s)": "%lld रोके गए दस्तावेज़",
@@ -1097,7 +1054,6 @@
  "→ event %@": "→ घटना %@",
  "~%@ / 100 MB · reference config": "~%@ / 100 MB · संदर्भ कॉन्फ़िगरेशन",
  "~%lld%% likely": "~%lld%% संभावित",
- "⤷ %lld event%@ affected": "⤷ %1$lld घटना%2$@ प्रभावित",
  "1 · Draft (optional)": "1 · मसौदा (वैकल्पिक)",
  "1 min": "1 मिनट",
  "1. Add files   2. Pick an output format   3. Convert, then Save as…": "1. फ़ाइलें जोड़ें   2. आउटपुट फ़ॉर्मैट चुनें   3. बदलें, फिर इस रूप में सहेजें…",
@@ -2070,7 +2026,6 @@
  "Features": "सुविधाएँ",
  "Fewer document-shaped topics + more AI-polished = AI subject resolution and prose working. Build topics in Settings → Your data to refresh.": "दस्तावेज़-जैसे विषय कम + AI-परिष्कृत अधिक = AI विषय-निर्धारण और गद्य काम कर रहे हैं। रीफ़्रेश करने के लिए सेटिंग्ज़ → आपका डेटा में विषय बनाएँ।",
  "Field": "फ़ील्ड",
- "Fields where over 20% of subjects have more than one value (check the reading rule):": "वे फ़ील्ड जिनमें एक से अधिक मान वाले विषय 20% से अधिक हैं (over 20% of subjects — पढ़ने का नियम जाँचें):",
  "Fields, comma-separated (parties, value, start date)": "फ़ील्ड, अल्पविराम से अलग (पक्ष, मूल्य, प्रारंभ तिथि)",
  "Figures by currency": "मुद्रा के अनुसार आँकड़े",
  "File areas": "फ़ाइल क्षेत्र",
@@ -2254,7 +2209,6 @@
  "Import structured exchange (JSON)…": "संरचित एक्सचेंज (JSON) आयात करें…",
  "Import without AI": "AI के बिना आयात करें",
  "Import…": "आयात करें…",
- "In %lld day%@": "%1$lld दिन%2$@ में",
  "in %lld groups": "%lld समूहों में",
  "In the case": "केस में",
  "In the order you gave them.": "उसी क्रम में जिसमें आपने उन्हें दिया।",
@@ -2344,7 +2298,6 @@
  "Last reviewed %@": "पिछली समीक्षा %@",
  "Last reviewed %@.": "पिछली समीक्षा %@।",
  "last run %@": "पिछली बार चला %@",
- "Last sync: %lld change%@ received, %lld sent, %lld file%@ received, %lld sent.": "पिछला सिंक: %1$lld बदलाव%2$@ प्राप्त, %3$lld भेजे गए, %4$lld फ़ाइल%5$@ प्राप्त, %6$lld भेजी गईं।",
  "Last synced %@": "अंतिम सिंक %@",
  "Later-dated documents that change the answer: %@": "बाद की तिथि वाले दस्तावेज़ जो उत्तर बदलते हैं: %@",
  "Launches this job against the open matter.": "इस कार्य को खुले मामले पर चलाता है।",
@@ -3021,7 +2974,6 @@
  "Profile of %@": "%@ की प्रोफ़ाइल",
  "Prohibited conclusions": "निषिद्ध निष्कर्ष",
  "Project name": "प्रोजेक्ट का नाम",
- "Promote what-ifs (%lld change%@, %lld reviewed)": "“क्या होता अगर” आगे बढ़ाएँ (%1$lld बदलाव%2$@, %3$lld समीक्षित)",
  "Proof & report": "प्रमाण और रिपोर्ट",
  "Proof declared": "प्रमाण घोषित",
  "Proposal from AI — not a finding until you confirm it.": "AI का प्रस्ताव — जब तक आप पुष्टि नहीं करते, यह निष्कर्ष नहीं है।",
@@ -3102,7 +3054,6 @@
  "Read with AI…": "AI से पढ़ें…",
  "Read-only. This is exactly the query that ran — every value is bound, so nothing you type can change or write your data.": "केवल पढ़ने योग्य। यह ठीक वही क्वेरी है जो चलाई गई — हर मान बँधा हुआ है, इसलिए आप जो भी लिखें, वह आपका डेटा बदल या लिख नहीं सकता।",
  "Readiness — the state of the work": "तैयारी — काम की स्थिति",
- "Readiness history (%lld step%@)": "तैयारी का इतिहास (%1$lld चरण%2$@)",
  "Readiness needs the case and its map to be read first.": "तैयारी के लिए पहले केस और उसका मैप पढ़ा जाना आवश्यक है।",
  "Reading": "पढ़ना",
  "Reading depth (Hot / Warm / Cold)": "पढ़ने की गहराई (Hot / Warm / Cold)",
@@ -3230,7 +3181,6 @@
  "Reference this question": "इस प्रश्न का संदर्भ दें",
  "Reference, optional": "संदर्भ, वैकल्पिक",
  "References to its questions": "इसके प्रश्नों के संदर्भ",
- "Refreshing %@ record%@ with newer rules…": "नए नियमों के साथ %1$@ रिकॉर्ड%2$@ ताज़ा किए जा रहे हैं…",
  "Refreshing %lld records with newer rules in the background": "पृष्ठभूमि में नए नियमों के साथ %lld रिकॉर्ड ताज़ा किए जा रहे हैं",
  "Refused changes (%lld)": "अस्वीकृत बदलाव (%lld)",
  "Refused: %@": "अस्वीकृत: %@",
@@ -3490,7 +3440,6 @@
  "Seal: %@…": "मुहर: %@…",
  "Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.": "अभी दर्ज की गई चीज़ों पर मुहर लगाता है, फिर पूरी शृंखला की जाँच करता है और इस केस की घटनाएँ गिनता है: मुहरबंद, अगली मुहर की प्रतीक्षा में, और मुहर के बाद बदली या हटाई गई कोई भी।",
  "Search (e.g. type:email org:acme) or #tag": "खोजें (उदा. type:email org:acme) या #टैग",
- "Search %@s…": "%@ खोजें…",
  "Search %lld jobs by name or profession…": "%lld कार्य नाम या पेशे से खोजें…",
  "Search against it": "इसके विरुद्ध खोजें",
  "Search all": "सब में खोजें",
@@ -3602,7 +3551,6 @@
  "Show recovery key…": "रिकवरी कुंजी दिखाएँ…",
  "Show Relationship": "संबंध दिखाएँ",
  "Show shared documents": "साझा दस्तावेज़ दिखाएँ",
- "Show the %lld job%@ in %@": "%3$@ में %1$lld कार्य%2$@ दिखाएँ",
  "Show the Changes view": "बदलाव दृश्य दिखाएँ",
  "Show the claims as a board": "दावों को बोर्ड के रूप में दिखाएँ",
  "Show the decided answer (AI decision, every quote checked)": "तय किया गया उत्तर दिखाएँ (AI का निर्णय, हर उद्धरण जाँचा गया)",
@@ -3809,7 +3757,6 @@
  "The AI's document terms": "AI की दस्तावेज़ शर्तें",
  "The AI's review — %@, for “%@”": "AI की समीक्षा — %1$@, “%2$@” के लिए",
  "The AI's terms: retention and use": "AI की शर्तें: प्रतिधारण और उपयोग",
- "The app is also working on %lld other job%@ in the background. You can keep working; Technical details… lists them.": "ऐप पृष्ठभूमि में %1$lld अन्य काम%2$@ पर भी काम कर रहा है। आप काम जारी रख सकते हैं; “तकनीकी विवरण…” उन्हें सूचीबद्ध करता है।",
  "The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.": "ऐप के पास स्वयं कोई नेटवर्क अनुमति नहीं है। निजी मोड में — जो डिफ़ॉल्ट है — कुछ भी इस Mac से बाहर नहीं जाता।",
  "The App Store did not return the plans and prices for your storefront, so none can be shown and nothing can be subscribed to yet. Nothing is charged until a plan is shown and chosen. Reading, exporting, backing up, Help and the sample case work meanwhile.": "App Store ने आपके स्टोरफ़्रंट के प्लान और कीमतें नहीं लौटाईं, इसलिए अभी कोई प्लान दिखाया नहीं जा सकता और किसी की सदस्यता नहीं ली जा सकती। जब तक कोई प्लान दिखाया और चुना नहीं जाता, कोई शुल्क नहीं लगता। इस बीच पढ़ना, निर्यात, बैकअप, सहायता और नमूना केस काम करते हैं।",
  "The app's check of the citation. A person's verification is shown separately as “Verified by …”.": "उद्धरण की ऐप द्वारा जाँच। किसी व्यक्ति का सत्यापन अलग से “इनके द्वारा सत्यापित …” के रूप में दिखाया जाता है।",
@@ -3883,7 +3830,6 @@
  "The rules read this case's documents on this Mac — never documents outside the case.": "नियम इस Mac पर इस केस के दस्तावेज़ पढ़ते हैं — केस के बाहर के दस्तावेज़ कभी नहीं।",
  "The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.": "अलग-अलग दिनों पर एक ही प्राप्तकर्ता या संदर्भ के साथ एक ही राशि। हर एक को उसके दस्तावेज़ों से जाँचें: यह दो बार दर्ज एक ही भुगतान हो सकता है, या एक से अधिक बार किया गया भुगतान।",
  "The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.": "यही कुंजी सेटिंग्ज़ ▸ डेटा ▸ एन्क्रिप्शन ▸ रिकवरी कुंजी दिखाएँ में है। इसे दिखाने के लिए Touch ID या आपके Mac का पासवर्ड माँगा जाता है।",
- "The same text as %lld other matching document%@ (a repeated copy, counted once in “distinct texts”).": "%1$lld अन्य मेल खाते दस्तावेज़%2$@ जैसा ही पाठ (दोहराई गई प्रति, “अलग पाठ” में एक बार गिनी गई)।",
  "The search stopped at a limit (text passages, or 2,000 documents for one name); there may be more documents.": "खोज एक सीमा पर रुक गई (पाठ अंश, या एक नाम के लिए 2,000 दस्तावेज़); और दस्तावेज़ हो सकते हैं।",
  "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": "खोज %lld लोगों और संगठनों की अपनी सीमा पर रुक गई, इसलिए कोई लंबा संबंध अब भी हो सकता है।",
  "The selected item: %@": "चुना गया आइटम: %@",
@@ -3982,7 +3928,6 @@
  "To yyyy-mm-dd": "तक yyyy-mm-dd",
  "To: %@": "प्रति: %@",
  "Today": "आज",
- "Today this matches %lld document%@. Once saved, it acts only on documents added from now on.": "आज यह %1$lld दस्तावेज़%2$@ से मेल खाता है। सहेजने के बाद, यह केवल अब से जोड़े गए दस्तावेज़ों पर लागू होगा।",
  "Too few versions are recorded yet to see where track may have been lost.": "अभी इतने कम संस्करण दर्ज हैं कि यह देखा नहीं जा सकता कि कहाँ सूत्र छूट गया होगा।",
  "Tool": "टूल",
  "Tool: %@": "टूल: %@",
@@ -4071,7 +4016,6 @@
  "Use the window without a plan: everything is readable; adding documents, running jobs and asking will offer the plans again.": "बिना प्लान के विंडो का उपयोग करें: सब कुछ पढ़ा जा सकता है; दस्तावेज़ जोड़ने, कार्य चलाने और पूछने पर प्लान फिर से दिखाए जाएँगे।",
  "Use these rules": "इन नियमों का उपयोग करें",
  "Use these terms": "इन शब्दों का उपयोग करें",
- "Used only the %lld document%@ whose file date is on or before that day. A file date is not when anyone learned of it.": "केवल वे %1$lld दस्तावेज़%2$@ उपयोग किए गए जिनकी फ़ाइल तिथि उस दिन या उससे पहले की है। फ़ाइल तिथि वह समय नहीं है जब किसी को इसका पता चला।",
  "Useful now (%lld)": "अभी उपयोगी (%lld)",
  "User assertions (%lld)": "उपयोगकर्ता के दावे (%lld)",
  "User correction": "उपयोगकर्ता का सुधार",
@@ -4098,7 +4042,6 @@
  "Version %lld": "संस्करण %lld",
  "Version %lld — %@": "संस्करण %1$lld — %2$@",
  "Version %lld → version %lld": "संस्करण %1$lld → संस्करण %2$lld",
- "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another%@": "संस्करण %1$lld एक तैयार किया गया प्रस्ताव है; जब तक आप कोई और स्वीकार नहीं करते, स्वीकृत संस्करण %2$lld ही सारांश रहता है%3$@",
  "Version given": "दिया गया संस्करण",
  "Versions": "संस्करण",
  "VERSIONS": "संस्करण",
@@ -4225,7 +4168,6 @@
  "Why layered citations": "परतदार हवाले क्यों",
  "Why reopen": "फिर से क्यों खोलें",
  "Why the difference": "अंतर क्यों",
- "Why this answer? (%lld step%@)": "यह उत्तर क्यों? (%1$lld चरण%2$@)",
  "Why this beats a black box": "यह ब्लैक बॉक्स से बेहतर क्यों है",
  "Why this comes first": "यह पहले क्यों आता है",
  "Why this what-if? (recorded with each override)": "यह क्या-होगा-अगर क्यों? (हर ओवरराइड के साथ दर्ज)",
@@ -4288,7 +4230,6 @@
  "Your AI model": "आपका AI मॉडल",
  "Your AI reader also reads the passages cleared for this case; every proposal is checked against the documents before it is shown.": "आपका AI पाठक इस केस के लिए अनुमत अंश भी पढ़ता है; हर प्रस्ताव दिखाए जाने से पहले दस्तावेज़ों से जाँचा जाता है।",
  "Your data": "आपका डेटा",
- "Your entry — added by hand%@": "आपकी प्रविष्टि — हाथ से जोड़ी गई%@",
  "Your everyday records — each entry is editable and keeps its full change history, so an amended record still shows who changed what, and when.": "आपके रोज़मर्रा के रिकॉर्ड — हर प्रविष्टि संपादन योग्य है और अपना पूरा बदलाव इतिहास रखती है, ताकि संशोधित रिकॉर्ड भी दिखाए कि किसने क्या और कब बदला।",
  "Your folders": "आपके फ़ोल्डर",
  "Your library is encrypted on disk (AES-256, SQLCipher %@). The key is kept in this Mac's Keychain. Copies of your original files kept in the evidence vault are encrypted with a key derived from the library key (copies kept by older versions are not). Notes, items waiting in Intake, AI transcriptions and files you export are not encrypted by the app; FileVault protects them when it is on.": "आपकी लाइब्रेरी डिस्क पर एन्क्रिप्टेड है (AES-256, SQLCipher %@)। कुंजी इस Mac के Keychain में रखी जाती है। साक्ष्य तिजोरी में रखी आपकी मूल फ़ाइलों की प्रतियाँ लाइब्रेरी कुंजी से बनी एक कुंजी से एन्क्रिप्ट की जाती हैं (पुराने संस्करणों द्वारा रखी गई प्रतियाँ नहीं)। नोट, प्राप्ति में प्रतीक्षारत आइटम, AI ट्रांसक्रिप्शन और आपके द्वारा निर्यात की गई फ़ाइलें ऐप द्वारा एन्क्रिप्ट नहीं की जातीं; FileVault चालू होने पर उनकी सुरक्षा करता है।",
@@ -4318,5 +4259,341 @@
  "yyyy-mm-dd": "yyyy-mm-dd",
  "yyyy-MM-dd": "yyyy-MM-dd",
  "yyyy-mm-dd contacted": "yyyy-mm-dd को संपर्क किया",
- "Zoom": "ज़ूम"
+ "Zoom": "ज़ूम",
+ "· %lld documents in this case": {
+  "one": "· इस केस में %lld दस्तावेज़",
+  "other": "· इस केस में %lld दस्तावेज़"
+ },
+ "· %lld results": {
+  "one": "· %lld परिणाम",
+  "other": "· %lld परिणाम"
+ },
+ "%lld automatic lines you dismissed": {
+  "one": "%lld स्वचालित रेखा जिसे आपने हटाया",
+  "other": "%lld स्वचालित रेखाएँ जिन्हें आपने हटाया"
+ },
+ "%lld bank statements": {
+  "one": "%lld बैंक विवरण",
+  "other": "%lld बैंक विवरण"
+ },
+ "%lld causes": {
+  "one": "%lld कारण",
+  "other": "%lld कारण"
+ },
+ "%lld changes": {
+  "one": "%lld बदलाव",
+  "other": "%lld बदलाव"
+ },
+ "%lld changes are waiting for a document this Mac does not have yet; they apply once it arrives.": {
+  "one": "%lld बदलाव ऐसे दस्तावेज़ की प्रतीक्षा में है जो अभी इस Mac पर नहीं है; उसके आते ही यह लागू हो जाता है।",
+  "other": "%lld बदलाव ऐसे दस्तावेज़ की प्रतीक्षा में हैं जो अभी इस Mac पर नहीं है; उसके आते ही वे लागू हो जाते हैं।"
+ },
+ "%lld chronology entries": {
+  "one": "%lld कालक्रम प्रविष्टि",
+  "other": "%lld कालक्रम प्रविष्टियाँ"
+ },
+ "%lld dated items": {
+  "one": "%lld तिथि वाला आइटम",
+  "other": "%lld तिथि वाले आइटम"
+ },
+ "%lld days": {
+  "one": "%lld दिन",
+  "other": "%lld दिन"
+ },
+ "%lld documents": {
+  "one": "%lld दस्तावेज़",
+  "other": "%lld दस्तावेज़"
+ },
+ "%lld documents in no case": {
+  "one": "%lld दस्तावेज़ किसी केस में नहीं",
+  "other": "%lld दस्तावेज़ किसी केस में नहीं"
+ },
+ "%lld documents searched": {
+  "one": "%lld दस्तावेज़ खोजा गया",
+  "other": "%lld दस्तावेज़ खोजे गए"
+ },
+ "%lld entries": {
+  "one": "%lld प्रविष्टि",
+  "other": "%lld प्रविष्टियाँ"
+ },
+ "%lld entries still missing required fields — complete them before serving.": {
+  "one": "%lld प्रविष्टि में अभी भी आवश्यक फ़ील्ड नहीं भरे गए — तामील से पहले उसे पूरा करें।",
+  "other": "%lld प्रविष्टियों में अभी भी आवश्यक फ़ील्ड नहीं भरे गए — तामील से पहले उन्हें पूरा करें।"
+ },
+ "%lld evidence links to an issue": {
+  "one": "किसी मुद्दे से %lld साक्ष्य लिंक",
+  "other": "किसी मुद्दे से %lld साक्ष्य लिंक"
+ },
+ "%lld exhibits": {
+  "one": "%lld प्रदर्श",
+  "other": "%lld प्रदर्श"
+ },
+ "%lld facts": {
+  "one": "%lld तथ्य",
+  "other": "%lld तथ्य"
+ },
+ "%lld files": {
+  "one": "%lld फ़ाइल",
+  "other": "%lld फ़ाइलें"
+ },
+ "%lld files changed on disk since they were first read. The original hashes are preserved above — review before relying on the affected sources.": {
+  "one": "%lld फ़ाइल पहली बार पढ़े जाने के बाद डिस्क पर बदल गई। मूल हैश ऊपर सुरक्षित है — प्रभावित स्रोत पर भरोसा करने से पहले समीक्षा करें।",
+  "other": "%lld फ़ाइलें पहली बार पढ़े जाने के बाद डिस्क पर बदल गईं। मूल हैश ऊपर सुरक्षित हैं — प्रभावित स्रोतों पर भरोसा करने से पहले समीक्षा करें।"
+ },
+ "%lld files in flight": {
+  "one": "%lld फ़ाइल प्रक्रिया में",
+  "other": "%lld फ़ाइलें प्रक्रिया में"
+ },
+ "%lld files would be attached:": {
+  "one": "%lld फ़ाइल संलग्न की जाएगी:",
+  "other": "%lld फ़ाइलें संलग्न की जाएँगी:"
+ },
+ "%lld files waiting or running.": {
+  "one": "%lld फ़ाइल प्रतीक्षा में या चल रही है।",
+  "other": "%lld फ़ाइलें प्रतीक्षा में या चल रही हैं।"
+ },
+ "%lld filters": {
+  "one": "%lld फ़िल्टर",
+  "other": "%lld फ़िल्टर"
+ },
+ "%lld groups": {
+  "one": "%lld समूह",
+  "other": "%lld समूह"
+ },
+ "%lld highlights": {
+  "one": "%lld हाइलाइट",
+  "other": "%lld हाइलाइट"
+ },
+ "%lld items": {
+  "one": "%lld आइटम",
+  "other": "%lld आइटम"
+ },
+ "%lld items remaining": {
+  "one": "%lld आइटम शेष",
+  "other": "%lld आइटम शेष"
+ },
+ "%lld matches": {
+  "one": "%lld मिलान",
+  "other": "%lld मिलान"
+ },
+ "%lld mentions": {
+  "one": "%lld उल्लेख",
+  "other": "%lld उल्लेख"
+ },
+ "%lld messages": {
+  "one": "%lld संदेश",
+  "other": "%lld संदेश"
+ },
+ "%lld minor checks to look at": {
+  "one": "देखने के लिए %lld छोटी जाँच",
+  "other": "देखने के लिए %lld छोटी जाँचें"
+ },
+ "%lld money records": {
+  "one": "%lld धन रिकॉर्ड",
+  "other": "%lld धन रिकॉर्ड"
+ },
+ "%lld more documents are marked sensitive or privileged and not shown.": {
+  "one": "%lld और दस्तावेज़ संवेदनशील या विशेषाधिकार प्राप्त चिह्नित है और नहीं दिखाया गया।",
+  "other": "%lld और दस्तावेज़ संवेदनशील या विशेषाधिकार प्राप्त चिह्नित हैं और नहीं दिखाए गए।"
+ },
+ "%lld new files added": {
+  "one": "%lld नई फ़ाइल जोड़ी गई",
+  "other": "%lld नई फ़ाइलें जोड़ी गईं"
+ },
+ "%lld new lines your records prove": {
+  "one": "%lld नई रेखा जिसे आपके रिकॉर्ड साबित करते हैं",
+  "other": "%lld नई रेखाएँ जिन्हें आपके रिकॉर्ड साबित करते हैं"
+ },
+ "%lld occurrences": {
+  "one": "%lld उपस्थिति",
+  "other": "%lld उपस्थितियाँ"
+ },
+ "%lld pages": {
+  "one": "%lld पृष्ठ",
+  "other": "%lld पृष्ठ"
+ },
+ "%lld passages": {
+  "one": "%lld अंश",
+  "other": "%lld अंश"
+ },
+ "%lld payment documents without an assigned amount": {
+  "one": "बिना निर्धारित राशि के %lld भुगतान दस्तावेज़",
+  "other": "बिना निर्धारित राशि के %lld भुगतान दस्तावेज़"
+ },
+ "%lld payments": {
+  "one": "%lld भुगतान",
+  "other": "%lld भुगतान"
+ },
+ "%lld people": {
+  "one": "%lld व्यक्ति",
+  "other": "%lld व्यक्ति"
+ },
+ "%lld personal details masked": {
+  "one": "%lld व्यक्तिगत विवरण छिपाया गया",
+  "other": "%lld व्यक्तिगत विवरण छिपाए गए"
+ },
+ "%lld points": {
+  "one": "%lld अंक",
+  "other": "%lld अंक"
+ },
+ "%lld relationships": {
+  "one": "%lld संबंध",
+  "other": "%lld संबंध"
+ },
+ "%lld results": {
+  "one": "%lld परिणाम",
+  "other": "%lld परिणाम"
+ },
+ "%lld results (row limit reached)": {
+  "one": "%lld परिणाम (पंक्ति सीमा पूरी)",
+  "other": "%lld परिणाम (पंक्ति सीमा पूरी)"
+ },
+ "%lld reviewed": {
+  "one": "%lld समीक्षित",
+  "other": "%lld समीक्षित"
+ },
+ "%lld rows extracted.": {
+  "one": "%lld पंक्ति निकाली गई।",
+  "other": "%lld पंक्तियाँ निकाली गईं।"
+ },
+ "%lld scanned pages — some words may be missed": {
+  "one": "%lld स्कैन किया गया पृष्ठ — कुछ शब्द छूट सकते हैं",
+  "other": "%lld स्कैन किए गए पृष्ठ — कुछ शब्द छूट सकते हैं"
+ },
+ "%lld sources withheld as privileged.": {
+  "one": "%lld स्रोत विशेषाधिकार प्राप्त होने के कारण रोका गया।",
+  "other": "%lld स्रोत विशेषाधिकार प्राप्त होने के कारण रोके गए।"
+ },
+ "%lld studies included.": {
+  "one": "%lld अध्ययन शामिल।",
+  "other": "%lld अध्ययन शामिल।"
+ },
+ "%lld subjects": {
+  "one": "%lld विषय",
+  "other": "%lld विषय"
+ },
+ "%lld tasks": {
+  "one": "%lld कार्य",
+  "other": "%lld कार्य"
+ },
+ "%lld terms": {
+  "one": "%lld शब्द",
+  "other": "%lld शब्द"
+ },
+ "%lld terms, starting:": {
+  "one": "%lld शब्द, शुरुआत:",
+  "other": "%lld शब्द, शुरुआत:"
+ },
+ "%lld undated entries have nothing that shows where they belong, so they are not placed.": {
+  "one": "%lld बिना तिथि की प्रविष्टि — ऐसा कुछ नहीं जो दिखाए कि यह कहाँ आती है, इसलिए इसे रखा नहीं गया।",
+  "other": "%lld बिना तिथि की प्रविष्टियाँ — ऐसा कुछ नहीं जो दिखाए कि वे कहाँ आती हैं, इसलिए उन्हें रखा नहीं गया।"
+ },
+ "%lld undated events with no order evidence.": {
+  "one": "क्रम के किसी साक्ष्य के बिना %lld बिना तिथि की घटना।",
+  "other": "क्रम के किसी साक्ष्य के बिना %lld बिना तिथि की घटनाएँ।"
+ },
+ "%lld versions on file — tap to view the change history.": {
+  "one": "फ़ाइल में %lld संस्करण — बदलाव का इतिहास देखने के लिए टैप करें।",
+  "other": "फ़ाइल में %lld संस्करण — बदलाव का इतिहास देखने के लिए टैप करें।"
+ },
+ "%lld with no date to place": {
+  "one": "%lld जिसे रखने के लिए कोई तिथि नहीं",
+  "other": "%lld जिन्हें रखने के लिए कोई तिथि नहीं"
+ },
+ "%lld+ files": {
+  "one": "%lld+ फ़ाइलें",
+  "other": "%lld+ फ़ाइलें"
+ },
+ "⤷ %lld events affected": {
+  "one": "⤷ %lld घटना प्रभावित",
+  "other": "⤷ %lld घटनाएँ प्रभावित"
+ },
+ "Accepted %lld auto-filled items.": {
+  "one": "%lld स्वतः भरा गया आइटम स्वीकार किया गया।",
+  "other": "%lld स्वतः भरे गए आइटम स्वीकार किए गए।"
+ },
+ "Auto-fill undone: %lld records withdrawn (each kept in the case history with the reason); accepted items stay.": {
+  "one": "स्वतः भरना पूर्ववत: %lld रिकॉर्ड वापस लिया गया (कारण सहित केस के इतिहास में रखा गया); स्वीकार किए गए आइटम बने रहते हैं।",
+  "other": "स्वतः भरना पूर्ववत: %lld रिकॉर्ड वापस लिए गए (हर एक कारण सहित केस के इतिहास में रखा गया); स्वीकार किए गए आइटम बने रहते हैं।"
+ },
+ "Credit packs: %lld credits (never expire)": {
+  "one": "क्रेडिट पैक: %lld क्रेडिट (कभी समाप्त नहीं होता)",
+  "other": "क्रेडिट पैक: %lld क्रेडिट (कभी समाप्त नहीं होते)"
+ },
+ "In %lld days": {
+  "one": "%lld दिन में",
+  "other": "%lld दिन में"
+ },
+ "Last request: %lld credits": {
+  "one": "पिछला अनुरोध: %lld क्रेडिट",
+  "other": "पिछला अनुरोध: %lld क्रेडिट"
+ },
+ "Readiness history (%lld steps)": {
+  "one": "तैयारी का इतिहास (%lld चरण)",
+  "other": "तैयारी का इतिहास (%lld चरण)"
+ },
+ "Refreshing %lld records with newer rules…": {
+  "one": "नए नियमों के साथ %lld रिकॉर्ड ताज़ा किया जा रहा है…",
+  "other": "नए नियमों के साथ %lld रिकॉर्ड ताज़ा किए जा रहे हैं…"
+ },
+ "Show all %lld jobs in this phase": {
+  "one": "इस चरण का %lld कार्य दिखाएँ",
+  "other": "इस चरण के सभी %lld कार्य दिखाएँ"
+ },
+ "The app is also working on %lld other jobs in the background. You can keep working; Technical details… lists them.": {
+  "one": "ऐप पृष्ठभूमि में %lld अन्य काम पर भी काम कर रहा है। आप काम जारी रख सकते हैं; “तकनीकी विवरण…” उसे दिखाता है।",
+  "other": "ऐप पृष्ठभूमि में %lld अन्य कामों पर भी काम कर रहा है। आप काम जारी रख सकते हैं; “तकनीकी विवरण…” उन्हें सूचीबद्ध करता है।"
+ },
+ "The same text as %lld other matching documents (a repeated copy, counted once in “distinct texts”).": {
+  "one": "%lld अन्य मेल खाते दस्तावेज़ जैसा ही पाठ (दोहराई गई प्रति, “अलग पाठ” में एक बार गिनी गई)।",
+  "other": "%lld अन्य मेल खाते दस्तावेज़ों जैसा ही पाठ (दोहराई गई प्रति, “अलग पाठ” में एक बार गिनी गई)।"
+ },
+ "Today this matches %lld documents. Once saved, it acts only on documents added from now on.": {
+  "one": "आज यह %lld दस्तावेज़ से मेल खाता है। सहेजने के बाद, यह केवल अब से जोड़े गए दस्तावेज़ों पर लागू होगा।",
+  "other": "आज यह %lld दस्तावेज़ों से मेल खाता है। सहेजने के बाद, यह केवल अब से जोड़े गए दस्तावेज़ों पर लागू होगा।"
+ },
+ "Used only the %lld documents whose file date is on or before that day. A file date is not when anyone learned of it.": {
+  "one": "केवल वह %lld दस्तावेज़ उपयोग किया गया जिसकी फ़ाइल तिथि उस दिन या उससे पहले की है। फ़ाइल तिथि वह समय नहीं है जब किसी को इसका पता चला।",
+  "other": "केवल वे %lld दस्तावेज़ उपयोग किए गए जिनकी फ़ाइल तिथि उस दिन या उससे पहले की है। फ़ाइल तिथि वह समय नहीं है जब किसी को इसका पता चला।"
+ },
+ "Why this answer? (%lld steps)": {
+  "one": "यह उत्तर क्यों? (%lld चरण)",
+  "other": "यह उत्तर क्यों? (%lld चरण)"
+ },
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled.": "%@\n\nऐप उस स्क्रीन पर चला जाता है। वहाँ काम करें, फिर वर्क सेंटर पर वापस आएँ — यह रन ठीक वहीं से फिर खुलता है जहाँ आपने छोड़ा था, और आवश्यक फ़ील्ड भरते ही यह चरण खुद को पूरा चिह्नित कर देता है।",
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.": "%@\n\nऐप उस स्क्रीन पर चला जाता है। वहाँ काम करें, फिर वर्क सेंटर पर वापस आएँ — यह रन ठीक वहीं से फिर खुलता है जहाँ आपने छोड़ा था।",
+ "%@: asserted %lld times — interpreted as %@ (%@)": "%1$@: %2$lld बार दावा किया गया — %3$@ के रूप में व्याख्या (%4$@)",
+ "%@: asserted %lld times — no interpretation chosen": "%1$@: %2$lld बार दावा किया गया — कोई व्याख्या नहीं चुनी गई",
+ "%lld of %lld passed": "%2$lld में से %1$lld सफल",
+ "Allowed %@ for %@": "%1$@ को %2$@ के लिए अनुमति दी गई",
+ "Complainant": "शिकायतकर्ता",
+ "Complainants": "शिकायतकर्ता",
+ "Custodians": "अभिरक्षक",
+ "Fields where over %lld%% of subjects have more than one value (check the reading rule):": "वे फ़ील्ड जिनमें %lld%% से अधिक विषयों के एक से अधिक मान हैं (पढ़ने का नियम जाँचें):",
+ "Lane: %@ — %@": "लेन: %1$@ — %2$@",
+ "Lane: %@ — empty": "लेन: %@ — खाली",
+ "Last sync — changes: %lld received, %lld sent · files: %lld received, %lld sent.": "पिछला सिंक — बदलाव: %1$lld प्राप्त, %2$lld भेजे गए · फ़ाइलें: %3$lld प्राप्त, %4$lld भेजी गईं।",
+ "long gaps are shortened (%@)": "लंबे अंतराल छोटे किए गए हैं (%@)",
+ "More than %lld items in view, grouped into bubbles of one kind each (bubbles: %lld, cards: %lld) — click a bubble to open it.": "दृश्य में %1$lld से अधिक आइटम, हर एक एक ही प्रकार के बबल में समूहित (बबल: %2$lld, कार्ड: %3$lld) — खोलने के लिए किसी बबल पर क्लिक करें।",
+ "Other people": "अन्य लोग",
+ "Other person": "अन्य व्यक्ति",
+ "Promote what-ifs (%@, %@)": "“क्या होता अगर” आगे बढ़ाएँ (%1$@, %2$@)",
+ "Search names…": "नाम खोजें…",
+ "Search organizations…": "संगठन खोजें…",
+ "Search people…": "लोग खोजें…",
+ "Search places…": "स्थान खोजें…",
+ "Search projects…": "परियोजनाएँ खोजें…",
+ "since %@": "%@ से",
+ "Subject (no wrongdoing implied)": "संबंधित व्यक्ति (कोई गलत काम निहित नहीं)",
+ "Subjects (no wrongdoing implied)": "संबंधित व्यक्ति (कोई गलत काम निहित नहीं)",
+ "Terms found: %lld of %lld": "मिले शब्द: %2$lld में से %1$lld",
+ "Timeline: %@, from %@ to %@": "समयरेखा: %1$@, %2$@ से %3$@ तक",
+ "Timeline: nothing dated yet": "समयरेखा: अभी तक कुछ भी तिथि वाला नहीं",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another (version %lld was written before later changes).": "संस्करण %1$lld एक तैयार किया गया प्रस्ताव है; जब तक आप कोई और स्वीकार नहीं करते, स्वीकृत संस्करण %2$lld ही सारांश रहता है (संस्करण %3$lld बाद के बदलावों से पहले लिखा गया था)।",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another.": "संस्करण %1$lld एक तैयार किया गया प्रस्ताव है; जब तक आप कोई और स्वीकार नहीं करते, स्वीकृत संस्करण %2$lld ही सारांश रहता है।",
+ "withdrawn": "वापस लिया गया",
+ "Witness": "गवाह",
+ "Witnesses": "गवाह",
+ "Your entry — added by hand": "आपकी प्रविष्टि — हाथ से जोड़ी गई",
+ "Your entry — added by hand, no source linked": "आपकी प्रविष्टि — हाथ से जोड़ी गई, कोई स्रोत नहीं जुड़ा"
 }

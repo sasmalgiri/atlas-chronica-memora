@@ -639,7 +639,6 @@
  "%@ (rule version %lld, %@)": "%1$@ (version de la règle %2$lld, %3$@)",
  "%@ of %@": "%1$@ sur %2$@",
  "%@: %lld record(s)": "%1$@ : %2$lld enregistrement(s)",
- "%@: %lld times asserted%@": "%1$@ : affirmé %2$lld fois%3$@",
  "%lld row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": "%lld ligne(s) — les enregistrements que montre cette vue ; le pied de page décompte le reste. Chaque montant est exprimé dans sa propre devise.",
  "⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later": "⌘↩ Accepter · ⌘E Corriger · ⌫ Rejeter · Espace Plus tard",
  "A line from your records is a hint read from them, not a finding; a suggestion is the AI's, not a decision, until you accept it.": "Une ligne issue de vos enregistrements est un indice tiré de ceux-ci, pas une constatation ; une suggestion vient de l’AI et n’est pas une décision tant que vous ne l’acceptez pas.",
@@ -869,8 +868,6 @@
  " posted. Quote it anywhere; find it in Work Center ▸ Documents.": " publié. Citez-le où vous voulez ; vous le trouverez dans Centre de travail ▸ Documents.",
  "…and %lld more": "…et %lld de plus",
  "…and %lld more pages": "…et %lld pages de plus",
- "· %lld document%@ in this case": "· %1$lld document%2$@ dans cette affaire",
- "· %lld result%@": "· %1$lld résultat%2$@",
  "· %lld shown": "· %lld affichés",
  "· +%lld citation(s)": "· +%lld citation(s)",
  "· complete": "· terminé",
@@ -890,7 +887,6 @@
  "(%lld) → this event": "(%lld) → cet événement",
  "(no answer recorded)": "(aucune réponse consignée)",
  "(was %@)": "(auparavant %@)",
- "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off%@.": "%1$@\n\nL’app passe à cet écran. Faites le travail là-bas, puis revenez au Centre de travail — cette exécution reprend exactement là où vous l’avez laissée%2$@.",
  "%@ — %@ (clear the rating)": "%1$@ — %2$@ (effacer l’évaluation)",
  "%@ — %@, as %@": "%1$@ — %2$@, en tant que %3$@",
  "%@ — Created by %@": "%1$@ — créé par %2$@",
@@ -898,7 +894,6 @@
  "%@ — frozen result": "%@ — résultat figé",
  "%@ · %@ · %@ · %lld bytes": "%1$@ · %2$@ · %3$@ · %4$lld octets",
  "%@ · %@ · sha256 %@…": "%1$@ · %2$@ · sha256 %3$@…",
- "%@ · %lld document%@ searched · %lld of %lld term%@ found": "%1$@ · %2$lld document%3$@ parcouru(s) · %4$lld terme%6$@ trouvé(s) sur %5$lld",
  "%@ · %lld red flag(s) · %@": "%1$@ · %2$lld signal(aux) d’alerte · %3$@",
  "%@ · %lld row(s) · saved %@ by %@": "%1$@ · %2$lld ligne(s) · enregistré %3$@ par %4$@",
  "%@ · %lld section(s)": "%1$@ · %2$lld section(s)",
@@ -933,7 +928,6 @@
  "%@, %lld documents": "%1$@, %2$lld documents",
  "%@, %lld links": "%1$@, %2$lld liens",
  "%@, built in": "%@, intégré",
- "%@: %@ — %lld entr%@": "%1$@ : %2$@ — %3$lld entrée(s)%4$@",
  "%@: %@ — basis: %@": "%1$@ : %2$@ — base : %3$@",
  "%@: %@ — from %@, %@": "%1$@ : %2$@ — de %3$@, %4$@",
  "%@: %@ credits a month. Choose “Check credits” to see what is left.": "%1$@ : %2$@ crédits par mois. Choisissez « Vérifier les crédits » pour voir ce qu’il reste.",
@@ -945,7 +939,6 @@
  "%@: gross %@ · returned %@ · net %@": "%1$@ : brut %2$@ · restitué %3$@ · net %4$@",
  "%@: two people changed it from the same version.": "%@ : deux personnes l’ont modifié à partir de la même version.",
  "%@: unchanged": "%@ : inchangé",
- "%@%@ file%@": "%1$@%2$@ fichier%3$@",
  "%@Workbench — %@": "%1$@Workbench — %2$@",
  "%lld added": "%lld ajouté(s)",
  "%lld allegation(s) · %lld evidence": "%1$lld allégation(s) · %2$lld preuve(s)",
@@ -953,9 +946,7 @@
  "%lld bytes": "%lld octets",
  "%lld call(s), %lld missed, %@ talk · %lld message(s)": "%1$lld appel(s), %2$lld manqué(s), %3$@ de conversation · %4$lld message(s)",
  "%lld causal": "%lld causal(s)",
- "%lld cause%@%@": "%1$lld cause%2$@%3$@",
  "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": "%lld modification(s) nécessitent encore une note d’examen : des éléments reposent dessus, ou un examen a été rouvert. Les marquer comme vues ne les efface pas.",
- "%lld change%@ waiting for a document this Mac does not have yet; they apply once it arrives.": "%1$lld modification%2$@ en attente d’un document que ce Mac n’a pas encore ; elles s’appliqueront dès son arrivée.",
  "%lld characters": "%lld caractères",
  "%lld claim(s)": "%lld affirmation(s)",
  "%lld claim(s) · %lld to run as alleged": "%1$lld affirmation(s) · %2$lld à traiter telles qu’alléguées",
@@ -968,46 +959,25 @@
  "%lld custody event(s)": "%lld événement(s) de la chaîne de traçabilité",
  "%lld dated": "%lld daté(s)",
  "%lld dated events across %lld year(s).": "%1$lld événements datés sur %2$lld année(s).",
- "%lld day%@": "%1$lld jour%2$@",
  "%lld detected": "%lld détecté(s)",
- "%lld doc%@": "%1$lld doc%2$@",
  "%lld docs · %@": "%1$lld docs · %2$@",
  "%lld document(s)": "%lld document(s)",
- "%lld document%@": "%1$lld document%2$@",
- "%lld document%@ · %lld fact%@": "%1$lld document%2$@ · %3$lld fait%4$@",
- "%lld document%@ · %lld mention%@": "%1$lld document%2$@ · %3$lld mention%4$@",
- "%lld document%@ in no case": "%1$lld document%2$@ dans aucune affaire",
- "%lld entr%@ still missing required fields — complete them before serving.": "%1$lld entrée(s)%2$@ sans certains champs obligatoires — complétez-les avant la signification.",
  "%lld event · %lld assertion · %lld fact": "%1$lld événement · %2$lld assertion · %3$lld fait",
- "%lld event%@": "%1$lld événement%2$@",
  "%lld events": "%lld événements",
  "%lld evidence": "%lld preuve(s)",
  "%lld excluded (stay excluded)": "%lld exclu(s) (restent exclus)",
  "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": "%1$lld champ(s) nécessitent une décision. Certains citent une source qui ne se vérifie pas — %2$@. Les marquer comme vos propres saisies les imprime comme les vôtres, et non comme des preuves documentaires.",
  "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": "%lld fichier(s) de ce dossier figurent dans votre bibliothèque. « Arrêter et oublier » supprime aussi les copies de ces fichiers stockées par l’app, sauf celles qu’une autre source ou une affaire utilise encore.",
  "%lld file(s) to share": "%lld fichier(s) à partager",
- "%lld file%@": "%1$lld fichier%2$@",
- "%lld file%@ changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.": "%1$lld fichier%2$@ modifié(s) sur le disque depuis la première lecture. Le hachage d’origine est conservé ci-dessus — vérifiez avant de vous fier aux sources concernées.",
- "%lld file%@ in flight": "%1$lld fichier%2$@ en cours de traitement",
- "%lld file%@ waiting or running.": "%1$lld fichier%2$@ en attente ou en cours.",
- "%lld file%@ would be attached:": "%1$lld fichier%2$@ seraient joints :",
  "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": "%1$lld champ(s) rempli(s) ne proviennent pas des documents de l’affaire et ne sont pas marqués comme votre propre saisie : %2$@%3$@. Un rapport qui quitte l’app doit indiquer, pour chaque ligne, de quoi il s’agit.",
- "%lld filter%@": "%1$lld filtre%2$@",
  "%lld found": "%lld trouvé(s)",
  "%lld found so far": "%lld trouvé(s) jusqu’ici",
- "%lld group%@": "%1$lld groupe%2$@",
- "%lld highlight%@": "%1$lld surlignage%2$@",
  "%lld hop(s)": "%lld étape(s)",
  "%lld hypotheses · %lld evidence": "%1$lld hypothèses · %2$lld preuve(s)",
  "%lld in scope now": "%lld désormais dans le périmètre",
  "%lld item(s), %lld link(s) · recorded by %@ · fingerprint %@…": "%1$lld élément(s), %2$lld lien(s) · consigné par %3$@ · empreinte %4$@…",
- "%lld item%@ remaining": "%1$lld élément%2$@ restant(s)",
- "%lld match%@": "%1$lld correspondance%2$@",
  "%lld mention(s)": "%lld mention(s)",
- "%lld message%@": "%1$lld message%2$@",
- "%lld minor check%@ to look at · %lld of %lld passed": "%1$lld vérification%2$@ mineure(s) à examiner · %3$lld sur %4$lld réussie(s)",
  "%lld more — search the case for a date to add it from its passage.": "%lld de plus — recherchez une date dans l’affaire pour l’ajouter à partir de son passage.",
- "%lld more document%@ marked sensitive or privileged and not shown.": "%1$lld autre(s) document%2$@ marqué(s) comme sensible(s) ou couvert(s) par le secret professionnel et non affiché(s).",
  "%lld more features are planned and will appear here as they are built.": "%lld autres fonctions sont prévues et apparaîtront ici dès qu’elles seront prêtes.",
  "%lld more occurrence(s) in this document; open the source to see them.": "%lld autre(s) occurrence(s) dans ce document ; ouvrez la source pour les voir.",
  "%lld msg": "%lld msg",
@@ -1015,8 +985,6 @@
  "%lld new": "%lld nouveau(x)",
  "%lld new · %lld no longer supported · %lld changed · %lld new gap(s) · %lld gap(s) filled": "%1$lld nouveau(x) · %2$lld plus étayé(s) · %3$lld modifié(s) · %4$lld nouvelle(s) lacune(s) · %5$lld lacune(s) comblée(s)",
  "%lld new conflict(s), %lld new gap(s)": "%1$lld nouveau(x) conflit(s), %2$lld nouvelle(s) lacune(s)",
- "%lld new file%@ added": "%1$lld nouveau(x) fichier%2$@ ajouté(s)",
- "%lld occurrence%@ · %lld passage%@": "%1$lld occurrence%2$@ · %3$lld passage%4$@",
  "%lld of %lld characters — shorten it.": "%1$lld caractères sur %2$lld — raccourcissez le texte.",
  "%lld of %lld checks · all formats": "%1$lld vérifications sur %2$lld · tous les formats",
  "%lld of %lld coded": "%1$lld codé(s) sur %2$lld",
@@ -1034,26 +1002,16 @@
  "%lld open contradiction(s) and %lld open gap(s) are still undecided in this case's scope.": "%1$lld contradiction(s) ouverte(s) et %2$lld lacune(s) ouverte(s) restent à trancher dans le périmètre de cette affaire.",
  "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": "%lld autre(s) ligne(s) sont liées à la même personne dans les documents ; elles restent séparées jusqu’à votre décision.",
  "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": "%lld page(s) ne contiennent aucun texte extractible — probablement des images numérisées. Le caviardage du texte ne peut ni voir ni supprimer un terme caché dans une image. Avant de certifier ce document, appliquez l’OCR à ces pages ou examinez-les manuellement.",
- "%lld page%@": "%1$lld page%2$@",
- "%lld payment document%@ without an assigned amount": "%1$lld document%2$@ de paiement sans montant attribué",
  "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": "%lld paiement(s) ont été rapprochés entre documents uniquement par montant et parties (aucune date ni référence pour les distinguer) ; s’il s’agit de paiements distincts, le total est inférieur d’autant.",
- "%lld payment%@": "%1$lld paiement%2$@",
  "%lld people and things": "%lld personnes et éléments",
  "%lld person(s) in the case": "%lld personne(s) dans l’affaire",
- "%lld personal detail%@ masked": "%1$lld donnée%2$@ personnelle(s) masquée(s)",
  "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": "%lld correspondance(s) possible(s) — une correspondance de nom n’est pas une identification ; comparez les dates de naissance, la nationalité et les identifiants.",
- "%lld pt%@ · %lld/%lld rated": "%1$lld pt%2$@ · %3$lld/%4$lld évalué(s)",
  "%lld questions": "%lld questions",
  "%lld record(s) replaced by a revision are kept and shown in the money report; they count in no figure.": "%lld enregistrement(s) remplacé(s) par une révision sont conservés et affichés dans le rapport financier ; ils ne comptent dans aucun chiffre.",
- "%lld relationship%@": "%1$lld relation%2$@",
- "%lld result%@": "%1$lld résultat%2$@",
- "%lld result%@%@": "%1$lld résultat%2$@%3$@",
- "%lld row(s) extracted; %lld stud%@ included.": "%1$lld ligne(s) extraite(s) ; %2$lld étude(s)%3$@ incluse(s).",
  "%lld rows × %lld cols · v%lld": "%1$lld lignes × %2$lld colonnes · v%3$lld",
  "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": "%lld règle(s) attendent votre attestation individuelle — chacune est consignée sous votre nom avec une justification et scellée avec l’évaluation. Il n’existe aucun raccourci pour tout attester d’un coup.",
  "%lld running": "%lld en cours",
  "%lld runs": "%lld exécutions",
- "%lld scanned page%@ — some words may be missed": "%1$lld page%2$@ numérisée(s) — certains mots peuvent manquer",
  "%lld scanned pages read by text recognition — some words may be missed": "%lld pages numérisées lues par reconnaissance de texte — certains mots peuvent manquer",
  "%lld segments": "%lld segments",
  "%lld selected": "%lld sélectionné(s)",
@@ -1065,24 +1023,23 @@
  "%lld SOP(s) due for periodic re-verification.": "%lld SOP à revérifier périodiquement.",
  "%lld source(s)": "%lld source(s)",
  "%lld source(s) mention “%@”": "%1$lld source(s) mentionnent « %2$@ »",
- "%lld source%@": "%1$lld source%2$@",
- "%lld source%@ withheld as privileged.": "%1$lld source%2$@ retenue(s) au titre du secret professionnel.",
- "%lld sources": "%lld sources",
+ "%lld sources": {
+  "one": "%lld source",
+  "other": "%lld sources"
+ },
  "%lld src": "%lld src",
  "%lld steps — a longer link, found by searching deeper. Check each step's document.": "%lld étapes — un lien plus long, trouvé par une recherche plus approfondie. Vérifiez le document de chaque étape.",
  "%lld steps · posts %@": "%1$lld étapes · publie %2$@",
  "%lld streams": "%lld flux",
- "%lld subject%@": "%1$lld sujet%2$@",
  "%lld supported · %lld contradicted · %lld unsupported": "%1$lld étayé(s) · %2$lld contredit(s) · %3$lld non étayé(s)",
- "%lld term%@%@": "%1$lld terme%2$@%3$@",
  "%lld transaction(s) · %@": "%1$lld transaction(s) · %2$@",
  "%lld undated": "%lld non daté(s)",
- "%lld undated entr%@ nothing that shows where it belongs, so it is not placed.": "%1$lld entrée(s) non datée(s)%2$@ : rien n’indique où la placer, elle n’est donc pas placée.",
- "%lld undated event%@ with no order evidence.": "%1$lld événement%2$@ non daté(s) sans indice d’ordre.",
  "%lld value(s) differ from the base": "%lld valeur(s) diffèrent de la base",
  "%lld value(s) were redacted when this slice was made.": "%lld valeur(s) ont été caviardée(s) lors de la création de cet extrait.",
- "%lld version%@ on file — tap to view the change history.": "%1$lld version%2$@ enregistrée(s) — touchez pour afficher l’historique des modifications.",
- "%lld versions": "%lld versions",
+ "%lld versions": {
+  "one": "%lld version",
+  "other": "%lld versions"
+ },
  "%lld versions · at least %lld%% alike": "%1$lld versions · au moins %2$lld %% similaires",
  "%lld withdrawn briefing(s) are kept in the case record.": "%lld note(s) d’information retirée(s) sont conservée(s) dans le dossier de l’affaire.",
  "%lld withheld document(s)": "%lld document(s) retenu(s)",
@@ -1097,7 +1054,6 @@
  "→ event %@": "→ événement %@",
  "~%@ / 100 MB · reference config": "~%@ / 100 Mo · configuration de référence",
  "~%lld%% likely": "~%lld %% probable",
- "⤷ %lld event%@ affected": "⤷ %1$lld événement%2$@ concerné(s)",
  "1 · Draft (optional)": "1 · Brouillon (facultatif)",
  "1 min": "1 min",
  "1. Add files   2. Pick an output format   3. Convert, then Save as…": "1. Ajouter des fichiers   2. Choisir un format de sortie   3. Convertir, puis Enregistrer sous…",
@@ -2070,7 +2026,6 @@
  "Features": "Fonctions",
  "Fewer document-shaped topics + more AI-polished = AI subject resolution and prose working. Build topics in Settings → Your data to refresh.": "Moins de sujets en forme de document + plus de textes retravaillés par l’AI = la résolution des sujets et la rédaction par l’AI fonctionnent. Créez les sujets dans Réglages → Vos données pour actualiser.",
  "Field": "Champ",
- "Fields where over 20% of subjects have more than one value (check the reading rule):": "Champs où plus de 20 % des sujets ont plus d’une valeur (vérifiez la règle de lecture) :",
  "Fields, comma-separated (parties, value, start date)": "Champs, séparés par des virgules (parties, valeur, date de début)",
  "Figures by currency": "Chiffres par devise",
  "File areas": "Zones de fichiers",
@@ -2254,7 +2209,6 @@
  "Import structured exchange (JSON)…": "Importer un échange structuré (JSON)…",
  "Import without AI": "Importer sans AI",
  "Import…": "Importer…",
- "In %lld day%@": "Dans %1$lld jour%2$@",
  "in %lld groups": "dans %lld groupes",
  "In the case": "Dans l’affaire",
  "In the order you gave them.": "Dans l’ordre que vous avez indiqué.",
@@ -2344,7 +2298,6 @@
  "Last reviewed %@": "Dernier examen %@",
  "Last reviewed %@.": "Dernier examen %@.",
  "last run %@": "dernière exécution %@",
- "Last sync: %lld change%@ received, %lld sent, %lld file%@ received, %lld sent.": "Dernière synchronisation : %1$lld modification%2$@ reçue(s), %3$lld envoyée(s), %4$lld fichier%5$@ reçu(s), %6$lld envoyé(s).",
  "Last synced %@": "Dernière synchronisation %@",
  "Later-dated documents that change the answer: %@": "Documents de date ultérieure qui modifient la réponse : %@",
  "Launches this job against the open matter.": "Lance cette tâche sur le dossier ouvert.",
@@ -3021,7 +2974,6 @@
  "Profile of %@": "Profil de %@",
  "Prohibited conclusions": "Conclusions interdites",
  "Project name": "Nom du projet",
- "Promote what-ifs (%lld change%@, %lld reviewed)": "Adopter les hypothèses de travail (%1$lld modification%2$@, %3$lld examinée(s))",
  "Proof & report": "Preuve et rapport",
  "Proof declared": "Preuve déclarée",
  "Proposal from AI — not a finding until you confirm it.": "Proposition de l’AI — ce n’est pas une constatation tant que vous ne l’avez pas confirmée.",
@@ -3102,7 +3054,6 @@
  "Read with AI…": "Lire avec l’AI…",
  "Read-only. This is exactly the query that ran — every value is bound, so nothing you type can change or write your data.": "Lecture seule. Voici exactement la requête exécutée — chaque valeur est liée, donc rien de ce que vous saisissez ne peut modifier ou écrire vos données.",
  "Readiness — the state of the work": "État de préparation — l’état du travail",
- "Readiness history (%lld step%@)": "Historique de l’état de préparation (%1$lld étape%2$@)",
  "Readiness needs the case and its map to be read first.": "L’état de préparation nécessite que l’affaire et sa carte soient lues d’abord.",
  "Reading": "Lecture",
  "Reading depth (Hot / Warm / Cold)": "Profondeur de lecture (Hot / Warm / Cold)",
@@ -3230,7 +3181,6 @@
  "Reference this question": "Faire référence à cette question",
  "Reference, optional": "Référence, facultatif",
  "References to its questions": "Références à ses questions",
- "Refreshing %@ record%@ with newer rules…": "Actualisation de %1$@ enregistrement%2$@ avec des règles plus récentes…",
  "Refreshing %lld records with newer rules in the background": "Actualisation de %lld enregistrements avec des règles plus récentes en arrière-plan",
  "Refused changes (%lld)": "Modifications refusées (%lld)",
  "Refused: %@": "Refusé : %@",
@@ -3490,7 +3440,6 @@
  "Seal: %@…": "Sceau : %@…",
  "Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.": "Scelle ce qui vient d’être consigné, puis vérifie toute la chaîne et compte les événements de cette affaire : scellés, en attente du prochain sceau, et ceux modifiés ou supprimés après avoir été scellés.",
  "Search (e.g. type:email org:acme) or #tag": "Rechercher (p. ex. type:email org:acme) ou #étiquette",
- "Search %@s…": "Rechercher : %@…",
  "Search %lld jobs by name or profession…": "Rechercher parmi %lld tâches par nom ou profession…",
  "Search against it": "Chercher le contraire",
  "Search all": "Tout rechercher",
@@ -3602,7 +3551,6 @@
  "Show recovery key…": "Afficher la clé de récupération…",
  "Show Relationship": "Afficher la relation",
  "Show shared documents": "Afficher les documents partagés",
- "Show the %lld job%@ in %@": "Afficher les %1$lld tâche%2$@ dans %3$@",
  "Show the Changes view": "Afficher la vue « Changements »",
  "Show the claims as a board": "Afficher les affirmations sous forme de tableau",
  "Show the decided answer (AI decision, every quote checked)": "Afficher la réponse tranchée (décision de l’AI, chaque citation vérifiée)",
@@ -3809,7 +3757,6 @@
  "The AI's document terms": "Conditions de l’AI relatives aux documents",
  "The AI's review — %@, for “%@”": "Revue de l’AI — %1$@, pour « %2$@ »",
  "The AI's terms: retention and use": "Conditions de l’AI : conservation et utilisation",
- "The app is also working on %lld other job%@ in the background. You can keep working; Technical details… lists them.": "L’app traite aussi %1$lld autre(s) tâche%2$@ en arrière-plan. Vous pouvez continuer à travailler ; Détails techniques… les liste.",
  "The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.": "L’app elle-même n’a aucune autorisation réseau. En mode Privé — le mode par défaut — rien ne quitte ce Mac.",
  "The App Store did not return the plans and prices for your storefront, so none can be shown and nothing can be subscribed to yet. Nothing is charged until a plan is shown and chosen. Reading, exporting, backing up, Help and the sample case work meanwhile.": "L’App Store n’a pas renvoyé les formules et les prix de votre storefront ; aucune ne peut donc être affichée et aucun abonnement n’est encore possible. Rien n’est facturé tant qu’une formule n’a pas été affichée et choisie. La lecture, l’exportation, la sauvegarde, l’Aide et l’affaire d’exemple fonctionnent entre-temps.",
  "The app's check of the citation. A person's verification is shown separately as “Verified by …”.": "La vérification de la citation par l’app. Une vérification par une personne est affichée séparément sous la forme « Vérifié par … ».",
@@ -3883,7 +3830,6 @@
  "The rules read this case's documents on this Mac — never documents outside the case.": "Les règles lisent les documents de cette affaire sur ce Mac — jamais de documents extérieurs à l’affaire.",
  "The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.": "Le même montant avec le même bénéficiaire ou la même référence à des jours différents. Vérifiez chacun au regard de ses documents : il peut s’agir d’un paiement enregistré deux fois ou d’un paiement effectué plusieurs fois.",
  "The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.": "La même clé se trouve sous Réglages ▸ Données ▸ Chiffrement ▸ Afficher la clé de récupération. L’afficher demande Touch ID ou le mot de passe de votre Mac.",
- "The same text as %lld other matching document%@ (a repeated copy, counted once in “distinct texts”).": "Le même texte que %1$lld autre(s) document%2$@ correspondant(s) (une copie répétée, comptée une seule fois dans « textes distincts »).",
  "The search stopped at a limit (text passages, or 2,000 documents for one name); there may be more documents.": "La recherche s’est arrêtée à une limite (passages de texte, ou 2 000 documents pour un nom) ; il peut y avoir d’autres documents.",
  "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": "La recherche s’est arrêtée à sa limite de %lld personnes et organisations ; un lien plus long peut donc exister.",
  "The selected item: %@": "L’élément sélectionné : %@",
@@ -3982,7 +3928,6 @@
  "To yyyy-mm-dd": "Au aaaa-mm-jj",
  "To: %@": "Vers : %@",
  "Today": "Aujourd’hui",
- "Today this matches %lld document%@. Once saved, it acts only on documents added from now on.": "Aujourd’hui, cela correspond à %1$lld document%2$@. Une fois enregistré, cela ne s’applique qu’aux documents ajoutés à partir de maintenant.",
  "Too few versions are recorded yet to see where track may have been lost.": "Trop peu de versions sont encore enregistrées pour voir où le fil a pu être perdu.",
  "Tool": "Outil",
  "Tool: %@": "Outil : %@",
@@ -4071,7 +4016,6 @@
  "Use the window without a plan: everything is readable; adding documents, running jobs and asking will offer the plans again.": "Utiliser la fenêtre sans forfait : tout est lisible ; l’ajout de documents, l’exécution de tâches et les questions proposeront à nouveau les forfaits.",
  "Use these rules": "Utiliser ces règles",
  "Use these terms": "Utiliser ces termes",
- "Used only the %lld document%@ whose file date is on or before that day. A file date is not when anyone learned of it.": "Seuls les %1$lld document%2$@ dont la date de fichier est antérieure ou égale à ce jour ont été utilisés. La date d’un fichier n’est pas le moment où quelqu’un en a eu connaissance.",
  "Useful now (%lld)": "Utiles maintenant (%lld)",
  "User assertions (%lld)": "Affirmations de l’utilisateur (%lld)",
  "User correction": "Correction de l’utilisateur",
@@ -4098,7 +4042,6 @@
  "Version %lld": "Version %lld",
  "Version %lld — %@": "Version %1$lld — %2$@",
  "Version %lld → version %lld": "Version %1$lld → version %2$lld",
- "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another%@": "La version %1$lld est une proposition générée ; la version acceptée %2$lld reste la synthèse jusqu’à ce que vous en acceptiez une autre%3$@",
  "Version given": "Version indiquée",
  "Versions": "Versions",
  "VERSIONS": "VERSIONS",
@@ -4225,7 +4168,6 @@
  "Why layered citations": "Pourquoi des citations à plusieurs niveaux",
  "Why reopen": "Pourquoi rouvrir",
  "Why the difference": "Pourquoi cette différence",
- "Why this answer? (%lld step%@)": "Pourquoi cette réponse ? (%1$lld étape%2$@)",
  "Why this beats a black box": "Pourquoi c’est mieux qu’une boîte noire",
  "Why this comes first": "Pourquoi ceci passe en premier",
  "Why this what-if? (recorded with each override)": "Pourquoi cette simulation ? (enregistré à chaque dérogation)",
@@ -4288,7 +4230,6 @@
  "Your AI model": "Votre modèle d’AI",
  "Your AI reader also reads the passages cleared for this case; every proposal is checked against the documents before it is shown.": "Votre lecteur AI lit aussi les passages autorisés pour cette affaire ; chaque proposition est vérifiée par rapport aux documents avant d’être affichée.",
  "Your data": "Vos données",
- "Your entry — added by hand%@": "Votre entrée — ajoutée à la main%@",
  "Your everyday records — each entry is editable and keeps its full change history, so an amended record still shows who changed what, and when.": "Vos registres au quotidien — chaque entrée est modifiable et conserve tout son historique, de sorte qu’un enregistrement modifié montre toujours qui a changé quoi, et quand.",
  "Your folders": "Vos dossiers",
  "Your library is encrypted on disk (AES-256, SQLCipher %@). The key is kept in this Mac's Keychain. Copies of your original files kept in the evidence vault are encrypted with a key derived from the library key (copies kept by older versions are not). Notes, items waiting in Intake, AI transcriptions and files you export are not encrypted by the app; FileVault protects them when it is on.": "Votre bibliothèque est chiffrée sur le disque (AES-256, SQLCipher %@). La clé est conservée dans le trousseau de ce Mac. Les copies de vos fichiers d’origine conservées dans le coffre des preuves sont chiffrées avec une clé dérivée de la clé de la bibliothèque (pas les copies conservées par des versions plus anciennes). Les notes, les éléments en attente en Réception, les transcriptions AI et les fichiers que vous exportez ne sont pas chiffrés par l’app ; FileVault les protège lorsqu’il est activé.",
@@ -4318,5 +4259,341 @@
  "yyyy-mm-dd": "aaaa-mm-jj",
  "yyyy-MM-dd": "yyyy-MM-dd",
  "yyyy-mm-dd contacted": "contacté le aaaa-mm-jj",
- "Zoom": "Zoom"
+ "Zoom": "Zoom",
+ "· %lld documents in this case": {
+  "one": "· %lld document dans cette affaire",
+  "other": "· %lld documents dans cette affaire"
+ },
+ "· %lld results": {
+  "one": "· %lld résultat",
+  "other": "· %lld résultats"
+ },
+ "%lld automatic lines you dismissed": {
+  "one": "%lld ligne automatique que vous avez écartée",
+  "other": "%lld lignes automatiques que vous avez écartées"
+ },
+ "%lld bank statements": {
+  "one": "%lld relevé bancaire",
+  "other": "%lld relevés bancaires"
+ },
+ "%lld causes": {
+  "one": "%lld cause",
+  "other": "%lld causes"
+ },
+ "%lld changes": {
+  "one": "%lld modification",
+  "other": "%lld modifications"
+ },
+ "%lld changes are waiting for a document this Mac does not have yet; they apply once it arrives.": {
+  "one": "%lld modification attend un document que ce Mac n’a pas encore ; elle s’appliquera dès son arrivée.",
+  "other": "%lld modifications attendent un document que ce Mac n’a pas encore ; elles s’appliqueront dès son arrivée."
+ },
+ "%lld chronology entries": {
+  "one": "%lld entrée de chronologie",
+  "other": "%lld entrées de chronologie"
+ },
+ "%lld dated items": {
+  "one": "%lld élément daté",
+  "other": "%lld éléments datés"
+ },
+ "%lld days": {
+  "one": "%lld jour",
+  "other": "%lld jours"
+ },
+ "%lld documents": {
+  "one": "%lld document",
+  "other": "%lld documents"
+ },
+ "%lld documents in no case": {
+  "one": "%lld document dans aucune affaire",
+  "other": "%lld documents dans aucune affaire"
+ },
+ "%lld documents searched": {
+  "one": "%lld document parcouru",
+  "other": "%lld documents parcourus"
+ },
+ "%lld entries": {
+  "one": "%lld entrée",
+  "other": "%lld entrées"
+ },
+ "%lld entries still missing required fields — complete them before serving.": {
+  "one": "%lld entrée sans certains champs obligatoires — complétez-la avant la signification.",
+  "other": "%lld entrées sans certains champs obligatoires — complétez-les avant la signification."
+ },
+ "%lld evidence links to an issue": {
+  "one": "%lld lien de preuve vers une question",
+  "other": "%lld liens de preuve vers une question"
+ },
+ "%lld exhibits": {
+  "one": "%lld pièce",
+  "other": "%lld pièces"
+ },
+ "%lld facts": {
+  "one": "%lld fait",
+  "other": "%lld faits"
+ },
+ "%lld files": {
+  "one": "%lld fichier",
+  "other": "%lld fichiers"
+ },
+ "%lld files changed on disk since they were first read. The original hashes are preserved above — review before relying on the affected sources.": {
+  "one": "%lld fichier a été modifié sur le disque depuis sa première lecture. Le hachage d’origine est conservé ci-dessus — vérifiez avant de vous fier à la source concernée.",
+  "other": "%lld fichiers ont été modifiés sur le disque depuis leur première lecture. Les hachages d’origine sont conservés ci-dessus — vérifiez avant de vous fier aux sources concernées."
+ },
+ "%lld files in flight": {
+  "one": "%lld fichier en cours de traitement",
+  "other": "%lld fichiers en cours de traitement"
+ },
+ "%lld files would be attached:": {
+  "one": "%lld fichier serait joint :",
+  "other": "%lld fichiers seraient joints :"
+ },
+ "%lld files waiting or running.": {
+  "one": "%lld fichier en attente ou en cours.",
+  "other": "%lld fichiers en attente ou en cours."
+ },
+ "%lld filters": {
+  "one": "%lld filtre",
+  "other": "%lld filtres"
+ },
+ "%lld groups": {
+  "one": "%lld groupe",
+  "other": "%lld groupes"
+ },
+ "%lld highlights": {
+  "one": "%lld surlignage",
+  "other": "%lld surlignages"
+ },
+ "%lld items": {
+  "one": "%lld élément",
+  "other": "%lld éléments"
+ },
+ "%lld items remaining": {
+  "one": "%lld élément restant",
+  "other": "%lld éléments restants"
+ },
+ "%lld matches": {
+  "one": "%lld correspondance",
+  "other": "%lld correspondances"
+ },
+ "%lld mentions": {
+  "one": "%lld mention",
+  "other": "%lld mentions"
+ },
+ "%lld messages": {
+  "one": "%lld message",
+  "other": "%lld messages"
+ },
+ "%lld minor checks to look at": {
+  "one": "%lld vérification mineure à examiner",
+  "other": "%lld vérifications mineures à examiner"
+ },
+ "%lld money records": {
+  "one": "%lld enregistrement financier",
+  "other": "%lld enregistrements financiers"
+ },
+ "%lld more documents are marked sensitive or privileged and not shown.": {
+  "one": "%lld autre document est marqué comme sensible ou couvert par le secret professionnel et n’est pas affiché.",
+  "other": "%lld autres documents sont marqués comme sensibles ou couverts par le secret professionnel et ne sont pas affichés."
+ },
+ "%lld new files added": {
+  "one": "%lld nouveau fichier ajouté",
+  "other": "%lld nouveaux fichiers ajoutés"
+ },
+ "%lld new lines your records prove": {
+  "one": "%lld nouvelle ligne prouvée par vos enregistrements",
+  "other": "%lld nouvelles lignes prouvées par vos enregistrements"
+ },
+ "%lld occurrences": {
+  "one": "%lld occurrence",
+  "other": "%lld occurrences"
+ },
+ "%lld pages": {
+  "one": "%lld page",
+  "other": "%lld pages"
+ },
+ "%lld passages": {
+  "one": "%lld passage",
+  "other": "%lld passages"
+ },
+ "%lld payment documents without an assigned amount": {
+  "one": "%lld document de paiement sans montant attribué",
+  "other": "%lld documents de paiement sans montant attribué"
+ },
+ "%lld payments": {
+  "one": "%lld paiement",
+  "other": "%lld paiements"
+ },
+ "%lld people": {
+  "one": "%lld personne",
+  "other": "%lld personnes"
+ },
+ "%lld personal details masked": {
+  "one": "%lld donnée personnelle masquée",
+  "other": "%lld données personnelles masquées"
+ },
+ "%lld points": {
+  "one": "%lld point",
+  "other": "%lld points"
+ },
+ "%lld relationships": {
+  "one": "%lld relation",
+  "other": "%lld relations"
+ },
+ "%lld results": {
+  "one": "%lld résultat",
+  "other": "%lld résultats"
+ },
+ "%lld results (row limit reached)": {
+  "one": "%lld résultat (limite de lignes atteinte)",
+  "other": "%lld résultats (limite de lignes atteinte)"
+ },
+ "%lld reviewed": {
+  "one": "%lld examinée",
+  "other": "%lld examinées"
+ },
+ "%lld rows extracted.": {
+  "one": "%lld ligne extraite.",
+  "other": "%lld lignes extraites."
+ },
+ "%lld scanned pages — some words may be missed": {
+  "one": "%lld page numérisée — certains mots peuvent manquer",
+  "other": "%lld pages numérisées — certains mots peuvent manquer"
+ },
+ "%lld sources withheld as privileged.": {
+  "one": "%lld source retenue au titre du secret professionnel.",
+  "other": "%lld sources retenues au titre du secret professionnel."
+ },
+ "%lld studies included.": {
+  "one": "%lld étude incluse.",
+  "other": "%lld études incluses."
+ },
+ "%lld subjects": {
+  "one": "%lld sujet",
+  "other": "%lld sujets"
+ },
+ "%lld tasks": {
+  "one": "%lld tâche",
+  "other": "%lld tâches"
+ },
+ "%lld terms": {
+  "one": "%lld terme",
+  "other": "%lld termes"
+ },
+ "%lld terms, starting:": {
+  "one": "%lld terme, en commençant par :",
+  "other": "%lld termes, en commençant par :"
+ },
+ "%lld undated entries have nothing that shows where they belong, so they are not placed.": {
+  "one": "%lld entrée non datée : rien n’indique où la placer, elle n’est donc pas placée.",
+  "other": "%lld entrées non datées : rien n’indique où les placer, elles ne sont donc pas placées."
+ },
+ "%lld undated events with no order evidence.": {
+  "one": "%lld événement non daté sans indice d’ordre.",
+  "other": "%lld événements non datés sans indice d’ordre."
+ },
+ "%lld versions on file — tap to view the change history.": {
+  "one": "%lld version enregistrée — touchez pour afficher l’historique des modifications.",
+  "other": "%lld versions enregistrées — touchez pour afficher l’historique des modifications."
+ },
+ "%lld with no date to place": {
+  "one": "%lld sans date pour le placer",
+  "other": "%lld sans date pour les placer"
+ },
+ "%lld+ files": {
+  "one": "%lld+ fichiers",
+  "other": "%lld+ fichiers"
+ },
+ "⤷ %lld events affected": {
+  "one": "⤷ %lld événement concerné",
+  "other": "⤷ %lld événements concernés"
+ },
+ "Accepted %lld auto-filled items.": {
+  "one": "%lld élément rempli automatiquement accepté.",
+  "other": "%lld éléments remplis automatiquement acceptés."
+ },
+ "Auto-fill undone: %lld records withdrawn (each kept in the case history with the reason); accepted items stay.": {
+  "one": "Remplissage automatique annulé : %lld enregistrement retiré (conservé dans l’historique de l’affaire avec le motif) ; les éléments acceptés restent.",
+  "other": "Remplissage automatique annulé : %lld enregistrements retirés (chacun conservé dans l’historique de l’affaire avec le motif) ; les éléments acceptés restent."
+ },
+ "Credit packs: %lld credits (never expire)": {
+  "one": "Packs de crédits : %lld crédit (n’expire jamais)",
+  "other": "Packs de crédits : %lld crédits (n’expirent jamais)"
+ },
+ "In %lld days": {
+  "one": "Dans %lld jour",
+  "other": "Dans %lld jours"
+ },
+ "Last request: %lld credits": {
+  "one": "Dernière demande : %lld crédit",
+  "other": "Dernière demande : %lld crédits"
+ },
+ "Readiness history (%lld steps)": {
+  "one": "Historique de l’état de préparation (%lld étape)",
+  "other": "Historique de l’état de préparation (%lld étapes)"
+ },
+ "Refreshing %lld records with newer rules…": {
+  "one": "Actualisation de %lld enregistrement avec des règles plus récentes…",
+  "other": "Actualisation de %lld enregistrements avec des règles plus récentes…"
+ },
+ "Show all %lld jobs in this phase": {
+  "one": "Afficher la %lld tâche de cette phase",
+  "other": "Afficher les %lld tâches de cette phase"
+ },
+ "The app is also working on %lld other jobs in the background. You can keep working; Technical details… lists them.": {
+  "one": "L’app traite aussi %lld autre tâche en arrière-plan. Vous pouvez continuer à travailler ; Détails techniques… l’affiche.",
+  "other": "L’app traite aussi %lld autres tâches en arrière-plan. Vous pouvez continuer à travailler ; Détails techniques… les liste."
+ },
+ "The same text as %lld other matching documents (a repeated copy, counted once in “distinct texts”).": {
+  "one": "Le même texte que %lld autre document correspondant (une copie répétée, comptée une seule fois dans « textes distincts »).",
+  "other": "Le même texte que %lld autres documents correspondants (une copie répétée, comptée une seule fois dans « textes distincts »)."
+ },
+ "Today this matches %lld documents. Once saved, it acts only on documents added from now on.": {
+  "one": "Aujourd’hui, cela correspond à %lld document. Une fois enregistré, cela ne s’applique qu’aux documents ajoutés à partir de maintenant.",
+  "other": "Aujourd’hui, cela correspond à %lld documents. Une fois enregistré, cela ne s’applique qu’aux documents ajoutés à partir de maintenant."
+ },
+ "Used only the %lld documents whose file date is on or before that day. A file date is not when anyone learned of it.": {
+  "one": "Seul le %lld document dont la date de fichier est antérieure ou égale à ce jour a été utilisé. La date d’un fichier n’est pas le moment où quelqu’un en a eu connaissance.",
+  "other": "Seuls les %lld documents dont la date de fichier est antérieure ou égale à ce jour ont été utilisés. La date d’un fichier n’est pas le moment où quelqu’un en a eu connaissance."
+ },
+ "Why this answer? (%lld steps)": {
+  "one": "Pourquoi cette réponse ? (%lld étape)",
+  "other": "Pourquoi cette réponse ? (%lld étapes)"
+ },
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled.": "%@\n\nL’app passe à cet écran. Faites le travail là-bas, puis revenez au Centre de travail — cette exécution reprend exactement là où vous l’avez laissée, et l’étape se marque comme terminée dès que ses champs obligatoires sont remplis.",
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.": "%@\n\nL’app passe à cet écran. Faites le travail là-bas, puis revenez au Centre de travail — cette exécution reprend exactement là où vous l’avez laissée.",
+ "%@: asserted %lld times — interpreted as %@ (%@)": "%1$@ : affirmé %2$lld fois — interprété comme %3$@ (%4$@)",
+ "%@: asserted %lld times — no interpretation chosen": "%1$@ : affirmé %2$lld fois — aucune interprétation choisie",
+ "%lld of %lld passed": "%1$lld sur %2$lld réussies",
+ "Allowed %@ for %@": "Autorisé le %1$@ pour %2$@",
+ "Complainant": "Plaignant",
+ "Complainants": "Plaignants",
+ "Custodians": "Dépositaires",
+ "Fields where over %lld%% of subjects have more than one value (check the reading rule):": "Champs où plus de %lld %% des sujets ont plus d’une valeur (vérifiez la règle de lecture) :",
+ "Lane: %@ — %@": "Couloir : %1$@ — %2$@",
+ "Lane: %@ — empty": "Couloir : %@ — vide",
+ "Last sync — changes: %lld received, %lld sent · files: %lld received, %lld sent.": "Dernière synchronisation — modifications : %1$lld reçues, %2$lld envoyées · fichiers : %3$lld reçus, %4$lld envoyés.",
+ "long gaps are shortened (%@)": "les longs intervalles sont raccourcis (%@)",
+ "More than %lld items in view, grouped into bubbles of one kind each (bubbles: %lld, cards: %lld) — click a bubble to open it.": "Plus de %1$lld éléments affichés, regroupés en bulles d’un seul type chacune (bulles : %2$lld, cartes : %3$lld) — cliquez sur une bulle pour l’ouvrir.",
+ "Other people": "Autres personnes",
+ "Other person": "Autre personne",
+ "Promote what-ifs (%@, %@)": "Adopter les hypothèses de travail (%1$@, %2$@)",
+ "Search names…": "Rechercher des noms…",
+ "Search organizations…": "Rechercher des organisations…",
+ "Search people…": "Rechercher des personnes…",
+ "Search places…": "Rechercher des lieux…",
+ "Search projects…": "Rechercher des projets…",
+ "since %@": "depuis le %@",
+ "Subject (no wrongdoing implied)": "Personne concernée (aucune faute sous-entendue)",
+ "Subjects (no wrongdoing implied)": "Personnes concernées (aucune faute sous-entendue)",
+ "Terms found: %lld of %lld": "Termes trouvés : %1$lld sur %2$lld",
+ "Timeline: %@, from %@ to %@": "Chronologie : %1$@, de %2$@ à %3$@",
+ "Timeline: nothing dated yet": "Chronologie : rien de daté pour l’instant",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another (version %lld was written before later changes).": "La version %1$lld est une proposition générée ; la version acceptée %2$lld reste la synthèse jusqu’à ce que vous en acceptiez une autre (la version %3$lld a été rédigée avant des modifications ultérieures).",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another.": "La version %1$lld est une proposition générée ; la version acceptée %2$lld reste la synthèse jusqu’à ce que vous en acceptiez une autre.",
+ "withdrawn": "retiré",
+ "Witness": "Témoin",
+ "Witnesses": "Témoins",
+ "Your entry — added by hand": "Votre entrée — ajoutée à la main",
+ "Your entry — added by hand, no source linked": "Votre entrée — ajoutée à la main, aucune source liée"
 }

@@ -639,7 +639,6 @@
  "%@ (rule version %lld, %@)": "%1$@（ルールバージョン%2$lld、%3$@）",
  "%@ of %@": "%1$@ / %2$@",
  "%@: %lld record(s)": "%1$@：%2$lld件の記録",
- "%@: %lld times asserted%@": "%1$@：主張された時刻%2$lld件%3$@",
  "%lld row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": "%lld行 — この表示に含まれる記録です。残りはフッターで数えます。金額はそれぞれの通貨で表示されます。",
  "⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later": "⌘↩ 承認 · ⌘E 修正 · ⌫ 却下 · スペース 後で",
  "A line from your records is a hint read from them, not a finding; a suggestion is the AI's, not a decision, until you accept it.": "記録からの線は記録から読み取った手がかりであり、調査結果ではありません。提案はAIによるもので、承認するまで決定ではありません。",
@@ -869,8 +868,6 @@
  " posted. Quote it anywhere; find it in Work Center ▸ Documents.": " を投稿しました。どこにでも引用でき、ワークセンター ▸ 書類で確認できます。",
  "…and %lld more": "…ほか%lld件",
  "…and %lld more pages": "…ほか%lldページ",
- "· %lld document%@ in this case": "· この案件の書類%1$lld件%2$@",
- "· %lld result%@": "· 結果%1$lld件%2$@",
  "· %lld shown": "· %lld件を表示",
  "· +%lld citation(s)": "· 引用 +%lld件",
  "· complete": "· 完了",
@@ -890,7 +887,6 @@
  "(%lld) → this event": "（%lld）→ この出来事",
  "(no answer recorded)": "（回答の記録なし）",
  "(was %@)": "（変更前：%@）",
- "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off%@.": "%1$@\n\nアプリがその画面に切り替わります。そこで作業してからワークセンターに戻ってください — この実行は、中断した場所からそのまま再開します%2$@。",
  "%@ — %@ (clear the rating)": "%1$@ — %2$@（評価を消去）",
  "%@ — %@, as %@": "%1$@ — %2$@、%3$@として",
  "%@ — Created by %@": "%1$@ — 作成者：%2$@",
@@ -898,7 +894,6 @@
  "%@ — frozen result": "%@ — 固定された結果",
  "%@ · %@ · %@ · %lld bytes": "%1$@ · %2$@ · %3$@ · %4$lldバイト",
  "%@ · %@ · sha256 %@…": "%1$@ · %2$@ · sha256 %3$@…",
- "%@ · %lld document%@ searched · %lld of %lld term%@ found": "%1$@ · 検索した書類%2$lld件%3$@ · %5$lld語中%4$lld語が見つかりました%6$@",
  "%@ · %lld red flag(s) · %@": "%1$@ · 不正兆候%2$lld件 · %3$@",
  "%@ · %lld row(s) · saved %@ by %@": "%1$@ · %2$lld行 · %3$@に%4$@が保存",
  "%@ · %lld section(s)": "%1$@ · %2$lldセクション",
@@ -933,7 +928,6 @@
  "%@, %lld documents": "%1$@、書類%2$lld件",
  "%@, %lld links": "%1$@、リンク%2$lld件",
  "%@, built in": "%@（内蔵）",
- "%@: %@ — %lld entr%@": "%1$@：%2$@ — エントリ%3$lld件%4$@",
  "%@: %@ — basis: %@": "%1$@：%2$@ — 根拠：%3$@",
  "%@: %@ — from %@, %@": "%1$@：%2$@ — 出典：%3$@、%4$@",
  "%@: %@ credits a month. Choose “Check credits” to see what is left.": "%1$@：月%2$@クレジット。残りを確認するには「クレジットを確認」を選択してください。",
@@ -945,7 +939,6 @@
  "%@: gross %@ · returned %@ · net %@": "%1$@：総額%2$@ · 返金%3$@ · 純額%4$@",
  "%@: two people changed it from the same version.": "%@：2人が同じバージョンから変更しました。",
  "%@: unchanged": "%@：変更なし",
- "%@%@ file%@": "%1$@%2$@ ファイル%3$@",
  "%@Workbench — %@": "%1$@ワークベンチ — %2$@",
  "%lld added": "%lld件を追加",
  "%lld allegation(s) · %lld evidence": "申し立て%1$lld件 · 証拠%2$lld件",
@@ -953,9 +946,7 @@
  "%lld bytes": "%lldバイト",
  "%lld call(s), %lld missed, %@ talk · %lld message(s)": "通話%1$lld件、不在着信%2$lld件、通話時間%3$@ · メッセージ%4$lld件",
  "%lld causal": "因果関係%lld件",
- "%lld cause%@%@": "原因%1$lld件%2$@%3$@",
  "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": "%lld件の変更に、まだレビューメモが必要です：記録がその変更に依拠しているか、レビューが再開されました。確認済みにしても消えません。",
- "%lld change%@ waiting for a document this Mac does not have yet; they apply once it arrives.": "%1$lld件の変更が、このMacにまだない書類を待っています。書類が届くと適用されます。%2$@",
  "%lld characters": "%lld文字",
  "%lld claim(s)": "主張%lld件",
  "%lld claim(s) · %lld to run as alleged": "主張%1$lld件 · 疑惑として掲載%2$lld件",
@@ -968,46 +959,25 @@
  "%lld custody event(s)": "保管イベント%lld件",
  "%lld dated": "日付あり%lld件",
  "%lld dated events across %lld year(s).": "%2$lld年にわたる日付のある出来事%1$lld件。",
- "%lld day%@": "%1$lld日%2$@",
  "%lld detected": "%lld件を検出",
- "%lld doc%@": "書類%1$lld件%2$@",
  "%lld docs · %@": "書類%1$lld件 · %2$@",
  "%lld document(s)": "書類%lld件",
- "%lld document%@": "書類%1$lld件%2$@",
- "%lld document%@ · %lld fact%@": "書類%1$lld件 · 事実%3$lld件%2$@%4$@",
- "%lld document%@ · %lld mention%@": "書類%1$lld件 · 言及%3$lld件%2$@%4$@",
- "%lld document%@ in no case": "どの案件にも属さない書類%1$lld件%2$@",
- "%lld entr%@ still missing required fields — complete them before serving.": "必須項目が未入力のエントリが%1$lld件あります — 送達する前に入力してください。%2$@",
  "%lld event · %lld assertion · %lld fact": "出来事%1$lld件 · 主張%2$lld件 · 事実%3$lld件",
- "%lld event%@": "出来事%1$lld件%2$@",
  "%lld events": "出来事%lld件",
  "%lld evidence": "証拠%lld件",
  "%lld excluded (stay excluded)": "%lld件を除外（除外のまま）",
  "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": "%1$lld件の項目について判断が必要です。一部は確認の取れないソースを引用しています — %2$@。自分の入力としてマークすると、書類上の証拠ではなく、あなた自身の入力として印刷されます。",
  "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": "このフォルダのファイル%lld件がライブラリにあります。「停止して消去」を選ぶと、これらのファイルについてアプリが保存しているコピーも削除されます。ただし、ほかのソースや案件がまだ使用しているコピーは除きます。",
  "%lld file(s) to share": "共有するファイル%lld件",
- "%lld file%@": "ファイル%1$lld件%2$@",
- "%lld file%@ changed on disk since it was first read. The original hash is preserved above — review before relying on the affected sources.": "%1$lld件のファイルが、最初に読み取られてからディスク上で変更されました。元のハッシュは上に保持されています — 影響を受けるソースに頼る前に確認してください。%2$@",
- "%lld file%@ in flight": "処理中のファイル%1$lld件%2$@",
- "%lld file%@ waiting or running.": "待機中または実行中のファイル%1$lld件。%2$@",
- "%lld file%@ would be attached:": "添付されるファイル%1$lld件：%2$@",
  "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": "入力済みの%1$lld件の項目は、案件の書類から取られたものでも、自分の入力としてマークされたものでもありません：%2$@%3$@。アプリの外に出るレポートでは、すべての行についてどちらであるかを示す必要があります。",
- "%lld filter%@": "フィルタ%1$lld件%2$@",
  "%lld found": "%lld件が見つかりました",
  "%lld found so far": "これまでに%lld件",
- "%lld group%@": "グループ%1$lld件%2$@",
- "%lld highlight%@": "ハイライト%1$lld件%2$@",
  "%lld hop(s)": "%lldホップ",
  "%lld hypotheses · %lld evidence": "仮説%1$lld件 · 証拠%2$lld件",
  "%lld in scope now": "現在の範囲内に%lld件",
  "%lld item(s), %lld link(s) · recorded by %@ · fingerprint %@…": "%1$lld項目、リンク%2$lld件 · 記録者：%3$@ · フィンガープリント %4$@…",
- "%lld item%@ remaining": "残り%1$lld項目%2$@",
- "%lld match%@": "一致%1$lld件%2$@",
  "%lld mention(s)": "言及%lld件",
- "%lld message%@": "メッセージ%1$lld件%2$@",
- "%lld minor check%@ to look at · %lld of %lld passed": "確認すべき軽微なチェック%1$lld件 · %4$lld件中%3$lld件に合格%2$@",
  "%lld more — search the case for a date to add it from its passage.": "ほか%lld件 — 案件内で日付を検索すると、その箇所から追加できます。",
- "%lld more document%@ marked sensitive or privileged and not shown.": "機密または秘匿特権ありとしてマークされた書類がほかに%1$lld件あり、表示されていません。%2$@",
  "%lld more features are planned and will appear here as they are built.": "ほかに%lld件の機能が予定されており、完成しだいここに表示されます。",
  "%lld more occurrence(s) in this document; open the source to see them.": "この書類にはほかに%lld件の出現箇所があります。ソースを開いて確認してください。",
  "%lld msg": "メッセージ%lld件",
@@ -1015,8 +985,6 @@
  "%lld new": "新規%lld件",
  "%lld new · %lld no longer supported · %lld changed · %lld new gap(s) · %lld gap(s) filled": "新規%1$lld件 · 裏付けがなくなったもの%2$lld件 · 変更%3$lld件 · 新しい欠落%4$lld件 · 埋まった欠落%5$lld件",
  "%lld new conflict(s), %lld new gap(s)": "新しい食い違い%1$lld件、新しい欠落%2$lld件",
- "%lld new file%@ added": "新しいファイルを%1$lld件追加しました%2$@",
- "%lld occurrence%@ · %lld passage%@": "出現%1$lld件 · 箇所%3$lld件%2$@%4$@",
  "%lld of %lld characters — shorten it.": "%1$lld / %2$lld文字 — 短くしてください。",
  "%lld of %lld checks · all formats": "%2$lld件中%1$lld件のチェック · すべての形式",
  "%lld of %lld coded": "%2$lld件中%1$lld件をコード付け済み",
@@ -1034,26 +1002,16 @@
  "%lld open contradiction(s) and %lld open gap(s) are still undecided in this case's scope.": "この案件の範囲で、未解決の矛盾%1$lld件と未解決の欠落%2$lld件がまだ判断されていません。",
  "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": "ほかの%lld行が、書類内の同じ人物にリンクされています。判断するまでは別々のままです。",
  "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": "%lldページに抽出可能なテキストがありません — スキャンされた画像の可能性があります。テキストの墨消しでは、画像内に隠れた語句を検出したり削除したりできません。この書類を証明する前に、それらのページにOCRを実行するか、手動で確認してください。",
- "%lld page%@": "%1$lldページ%2$@",
- "%lld payment document%@ without an assigned amount": "金額が割り当てられていない支払い書類%1$lld件%2$@",
  "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": "%lld件の支払いは、金額と当事者だけで書類間で照合されました（区別できる日付や参照番号がありません）。別々の支払いである場合、合計はその金額分少なくなっています。",
- "%lld payment%@": "支払い%1$lld件%2$@",
  "%lld people and things": "人と物%lld件",
  "%lld person(s) in the case": "案件内の人物%lld人",
- "%lld personal detail%@ masked": "個人情報%1$lld件をマスク済み%2$@",
  "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": "一致の可能性%lld件 — 名前の一致は本人確認ではありません。生年月日、国籍、識別番号を比較してください。",
- "%lld pt%@ · %lld/%lld rated": "%1$lldポイント · %3$lld/%4$lld件を評価済み%2$@",
  "%lld questions": "質問%lld件",
  "%lld record(s) replaced by a revision are kept and shown in the money report; they count in no figure.": "改訂により置き換えられた記録%lld件は保持され、資金レポートに表示されますが、どの数値にも計上されません。",
- "%lld relationship%@": "関係%1$lld件%2$@",
- "%lld result%@": "結果%1$lld件%2$@",
- "%lld result%@%@": "結果%1$lld件%2$@%3$@",
- "%lld row(s) extracted; %lld stud%@ included.": "%1$lld行を抽出しました。研究%2$lld件を含みます。%3$@",
  "%lld rows × %lld cols · v%lld": "%1$lld行 × %2$lld列 · v%3$lld",
  "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": "%lld件のルールが個別の証明を待っています — それぞれ理由とともにあなたの名前で記録され、評価とともに封印されます。すべてを一括で証明するショートカットはありません。",
  "%lld running": "%lld件を実行中",
  "%lld runs": "%lld回実行",
- "%lld scanned page%@ — some words may be missed": "スキャンされたページ%1$lldページ — 一部の語句が読み取れていない可能性があります%2$@",
  "%lld scanned pages read by text recognition — some words may be missed": "テキスト認識で読み取ったスキャンページ%lldページ — 一部の語句が読み取れていない可能性があります",
  "%lld segments": "%lldセグメント",
  "%lld selected": "%lld件を選択",
@@ -1065,24 +1023,21 @@
  "%lld SOP(s) due for periodic re-verification.": "定期再検証の期限を迎えたSOPが%lld件あります。",
  "%lld source(s)": "ソース%lld件",
  "%lld source(s) mention “%@”": "%1$lld件のソースが「%2$@」に言及しています",
- "%lld source%@": "ソース%1$lld件%2$@",
- "%lld source%@ withheld as privileged.": "秘匿特権のため差し控えたソース%1$lld件。%2$@",
- "%lld sources": "ソース%lld件",
+ "%lld sources": {
+  "other": "ソース%lld件"
+ },
  "%lld src": "ソース%lld",
  "%lld steps — a longer link, found by searching deeper. Check each step's document.": "%lldステップ — より深く検索して見つかった長いつながりです。各ステップの書類を確認してください。",
  "%lld steps · posts %@": "%1$lldステップ · 投稿先：%2$@",
  "%lld streams": "%lldストリーム",
- "%lld subject%@": "主題%1$lld件%2$@",
  "%lld supported · %lld contradicted · %lld unsupported": "裏付けあり%1$lld件 · 反証あり%2$lld件 · 裏付けなし%3$lld件",
- "%lld term%@%@": "%1$lld語%2$@%3$@",
  "%lld transaction(s) · %@": "取引%1$lld件 · %2$@",
  "%lld undated": "日付なし%lld件",
- "%lld undated entr%@ nothing that shows where it belongs, so it is not placed.": "日付のないエントリ%1$lld件には位置を示すものがないため、配置されていません。%2$@",
- "%lld undated event%@ with no order evidence.": "順序の根拠がない日付なしの出来事%1$lld件。%2$@",
  "%lld value(s) differ from the base": "基準と異なる値%lld件",
  "%lld value(s) were redacted when this slice was made.": "この抜粋の作成時に%lld件の値が墨消しされました。",
- "%lld version%@ on file — tap to view the change history.": "保存されているバージョン%1$lld件 — タップして変更履歴を表示します。%2$@",
- "%lld versions": "%lldバージョン",
+ "%lld versions": {
+  "other": "バージョン%lld件"
+ },
  "%lld versions · at least %lld%% alike": "%1$lldバージョン · %2$lld%%以上類似",
  "%lld withdrawn briefing(s) are kept in the case record.": "取り下げたブリーフィング%lld件は案件の記録に保持されています。",
  "%lld withheld document(s)": "差し控えた書類%lld件",
@@ -1097,7 +1052,6 @@
  "→ event %@": "→ 出来事 %@",
  "~%@ / 100 MB · reference config": "約%@ / 100 MB · 基準構成",
  "~%lld%% likely": "約%lld%%の可能性",
- "⤷ %lld event%@ affected": "⤷ 影響を受ける出来事%1$lld件%2$@",
  "1 · Draft (optional)": "1 · 下書き（オプション）",
  "1 min": "1分",
  "1. Add files   2. Pick an output format   3. Convert, then Save as…": "1. ファイルを追加   2. 出力形式を選択   3. 変換して「別名で保存…」",
@@ -2070,7 +2024,6 @@
  "Features": "機能",
  "Fewer document-shaped topics + more AI-polished = AI subject resolution and prose working. Build topics in Settings → Your data to refresh.": "書類単位のトピックが減り、AIで整えたものが増えていれば、AIによる主題の特定と文章生成が機能しています。トピックを更新するには、「設定」→「あなたのデータ」でトピックを作成してください。",
  "Field": "フィールド",
- "Fields where over 20% of subjects have more than one value (check the reading rule):": "対象の20%超（over 20% of subjects）で複数の値があるフィールド（読み取りルールを確認してください）：",
  "Fields, comma-separated (parties, value, start date)": "フィールド（カンマ区切り：当事者、金額、開始日）",
  "Figures by currency": "通貨別の金額",
  "File areas": "ファイルの領域",
@@ -2254,7 +2207,6 @@
  "Import structured exchange (JSON)…": "構造化交換データ（JSON）を読み込む…",
  "Import without AI": "AIなしで読み込む",
  "Import…": "読み込む…",
- "In %lld day%@": "%1$lld日後%2$@",
  "in %lld groups": "%lld個のグループ内",
  "In the case": "案件内",
  "In the order you gave them.": "指定した順序どおり。",
@@ -2344,7 +2296,6 @@
  "Last reviewed %@": "最終レビュー：%@",
  "Last reviewed %@.": "最終レビュー：%@。",
  "last run %@": "前回の実行：%@",
- "Last sync: %lld change%@ received, %lld sent, %lld file%@ received, %lld sent.": "前回の同期：変更を%1$lld件受信、%3$lld件送信、ファイルを%4$lld件受信、%6$lld件送信。%2$@%5$@",
  "Last synced %@": "最終同期：%@",
  "Later-dated documents that change the answer: %@": "回答を変える、より新しい日付の書類：%@",
  "Launches this job against the open matter.": "開いている事件に対してこの業務を開始します。",
@@ -3021,7 +2972,6 @@
  "Profile of %@": "%@ のプロフィール",
  "Prohibited conclusions": "禁止される結論",
  "Project name": "プロジェクト名",
- "Promote what-ifs (%lld change%@, %lld reviewed)": "仮定を反映（変更%1$lld件、レビュー済み%3$lld件）%2$@",
  "Proof & report": "証明とレポート",
  "Proof declared": "宣言された証明",
  "Proposal from AI — not a finding until you confirm it.": "AIからの提案 — 確認するまでは調査結果ではありません。",
@@ -3102,7 +3052,6 @@
  "Read with AI…": "AIで読み込む…",
  "Read-only. This is exactly the query that ran — every value is bound, so nothing you type can change or write your data.": "読み取り専用。これは実際に実行されたクエリそのものです — すべての値はバインドされているため、入力した内容によってデータが変更されたり書き込まれたりすることはありません。",
  "Readiness — the state of the work": "準備状況 — 作業の状態",
- "Readiness history (%lld step%@)": "準備状況の履歴（%1$lldステップ）%2$@",
  "Readiness needs the case and its map to be read first.": "準備状況を表示するには、先に案件とそのマップを読み込む必要があります。",
  "Reading": "読み取り",
  "Reading depth (Hot / Warm / Cold)": "読み取りの深さ（Hot / Warm / Cold）",
@@ -3230,7 +3179,6 @@
  "Reference this question": "この質問を参照",
  "Reference, optional": "参照番号（任意）",
  "References to its questions": "質問への参照",
- "Refreshing %@ record%@ with newer rules…": "%1$@件の記録を新しいルールで更新中…%2$@",
  "Refreshing %lld records with newer rules in the background": "バックグラウンドで%lld件の記録を新しいルールで更新中",
  "Refused changes (%lld)": "拒否された変更（%lld）",
  "Refused: %@": "拒否：%@",
@@ -3490,7 +3438,6 @@
  "Seal: %@…": "封印：%@…",
  "Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.": "記録したばかりの内容を封印してから、チェーン全体を確認し、この案件の出来事を数えます：封印済み、次の封印待ち、封印後に変更または削除されたもの。",
  "Search (e.g. type:email org:acme) or #tag": "検索（例：type:email org:acme）または#タグ",
- "Search %@s…": "%@を検索…",
  "Search %lld jobs by name or profession…": "%lld件の業務を名前または職種で検索…",
  "Search against it": "これに反する記録を検索",
  "Search all": "すべてを検索",
@@ -3602,7 +3549,6 @@
  "Show recovery key…": "復旧キーを表示…",
  "Show Relationship": "関係を表示",
  "Show shared documents": "共有された書類を表示",
- "Show the %lld job%@ in %@": "%3$@の%1$lld件の業務を表示%2$@",
  "Show the Changes view": "変更点の表示を開く",
  "Show the claims as a board": "主張をボードとして表示",
  "Show the decided answer (AI decision, every quote checked)": "決定した回答を表示（AIによる決定、すべての引用を確認済み）",
@@ -3809,7 +3755,6 @@
  "The AI's document terms": "AIの書類に関する規約",
  "The AI's review — %@, for “%@”": "AIのレビュー — %1$@、「%2$@」について",
  "The AI's terms: retention and use": "AIの規約：保持と利用",
- "The app is also working on %lld other job%@ in the background. You can keep working; Technical details… lists them.": "アプリはバックグラウンドでほかに%1$lld件の業務も処理しています。作業は続けられます。「技術的な詳細…」に一覧があります。%2$@",
  "The app itself has no network permission. In Private mode — the default — nothing leaves this Mac.": "アプリ自体にはネットワークへのアクセス権がありません。プライベートモード（デフォルト）では、何もこのMacの外に出ません。",
  "The App Store did not return the plans and prices for your storefront, so none can be shown and nothing can be subscribed to yet. Nothing is charged until a plan is shown and chosen. Reading, exporting, backing up, Help and the sample case work meanwhile.": "App Storeからお使いのストアのプランと価格が返されなかったため、表示できず、まだ登録もできません。プランが表示されて選択されるまで料金は発生しません。その間も、閲覧、書き出し、バックアップ、ヘルプ、サンプル案件は利用できます。",
  "The app's check of the citation. A person's verification is shown separately as “Verified by …”.": "アプリによる引用の確認です。人による検証は「…が検証済み」として別に表示されます。",
@@ -3883,7 +3828,6 @@
  "The rules read this case's documents on this Mac — never documents outside the case.": "規則は、この案件の書類をこのMac上で読み取ります — 案件外の書類は読み取りません。",
  "The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.": "同じ金額で、同じ支払先または参照番号のものが別の日にあります。それぞれを書類と照合してください：1件の支払いが二重に記録されたものか、複数回行われた支払いの可能性があります。",
  "The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.": "同じキーは「設定」▸「データ」▸「暗号化」▸「復旧キーを表示」にもあります。表示するにはTouch IDまたはMacのパスワードが必要です。",
- "The same text as %lld other matching document%@ (a repeated copy, counted once in “distinct texts”).": "ほかに一致した%1$lld件の書類と同じテキストです（重複コピーのため、「異なるテキスト」では1件として数えます）。%2$@",
  "The search stopped at a limit (text passages, or 2,000 documents for one name); there may be more documents.": "検索は上限（テキストの箇所、または1つの名前につき2,000件の書類）で停止しました。ほかにも書類があるかもしれません。",
  "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": "検索は人物と組織%lld件の上限で停止したため、より長いつながりが存在する可能性があります。",
  "The selected item: %@": "選択した項目：%@",
@@ -3982,7 +3926,6 @@
  "To yyyy-mm-dd": "終了日 yyyy-mm-dd",
  "To: %@": "宛先：%@",
  "Today": "今日",
- "Today this matches %lld document%@. Once saved, it acts only on documents added from now on.": "現時点でこれに一致する書類は%1$lld件です。保存後は、今後追加される書類にのみ適用されます。%2$@",
  "Too few versions are recorded yet to see where track may have been lost.": "記録されたバージョンがまだ少なすぎるため、どこで経緯を見失った可能性があるかは分かりません。",
  "Tool": "ツール",
  "Tool: %@": "ツール：%@",
@@ -4071,7 +4014,6 @@
  "Use the window without a plan: everything is readable; adding documents, running jobs and asking will offer the plans again.": "プランなしでウインドウを使用：すべて閲覧できます。書類の追加、業務の実行、質問の際には、プランが再度案内されます。",
  "Use these rules": "これらのルールを使用",
  "Use these terms": "これらの語句を使用",
- "Used only the %lld document%@ whose file date is on or before that day. A file date is not when anyone learned of it.": "ファイルの日付がその日以前である%1$lld件の書類のみを使用しました。ファイルの日付は、誰かがそれを知った日ではありません。%2$@",
  "Useful now (%lld)": "今役立つもの（%lld）",
  "User assertions (%lld)": "ユーザーの主張（%lld）",
  "User correction": "ユーザーによる修正",
@@ -4098,7 +4040,6 @@
  "Version %lld": "バージョン%lld",
  "Version %lld — %@": "バージョン%1$lld — %2$@",
  "Version %lld → version %lld": "バージョン%1$lld → バージョン%2$lld",
- "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another%@": "バージョン%1$lldは生成された案です。別のバージョンを承認するまで、承認済みのバージョン%2$lldが要旨として残ります%3$@",
  "Version given": "記載されたバージョン",
  "Versions": "バージョン",
  "VERSIONS": "バージョン",
@@ -4225,7 +4166,6 @@
  "Why layered citations": "引用を階層化する理由",
  "Why reopen": "再開の理由",
  "Why the difference": "相違の理由",
- "Why this answer? (%lld step%@)": "この回答になった理由は？（%1$lldステップ）%2$@",
  "Why this beats a black box": "ブラックボックスより優れている理由",
  "Why this comes first": "これを最初に行う理由",
  "Why this what-if? (recorded with each override)": "この「もしも」の理由は？（上書きごとに記録されます）",
@@ -4288,7 +4228,6 @@
  "Your AI model": "自分のAIモデル",
  "Your AI reader also reads the passages cleared for this case; every proposal is checked against the documents before it is shown.": "AIリーダーは、この案件で許可された箇所も読み取ります。すべての提案は、表示前に書類と照合されます。",
  "Your data": "自分のデータ",
- "Your entry — added by hand%@": "自分の入力 — 手動で追加%@",
  "Your everyday records — each entry is editable and keeps its full change history, so an amended record still shows who changed what, and when.": "日々の記録 — 各項目は編集でき、変更履歴がすべて保持されるため、修正された記録でも誰がいつ何を変更したかが分かります。",
  "Your folders": "自分のフォルダ",
  "Your library is encrypted on disk (AES-256, SQLCipher %@). The key is kept in this Mac's Keychain. Copies of your original files kept in the evidence vault are encrypted with a key derived from the library key (copies kept by older versions are not). Notes, items waiting in Intake, AI transcriptions and files you export are not encrypted by the app; FileVault protects them when it is on.": "ライブラリはディスク上で暗号化されています（AES-256、SQLCipher %@）。キーはこのMacのキーチェーンに保管されます。証拠保管庫に保持された元のファイルのコピーは、ライブラリのキーから派生したキーで暗号化されます（古いバージョンで保持されたコピーは暗号化されていません）。メモ、「受理」で待機中の項目、AIによる文字起こし、書き出したファイルはアプリでは暗号化されません。FileVaultがオンの場合はFileVaultで保護されます。",
@@ -4318,5 +4257,266 @@
  "yyyy-mm-dd": "yyyy-mm-dd",
  "yyyy-MM-dd": "yyyy-MM-dd",
  "yyyy-mm-dd contacted": "yyyy-mm-dd 連絡日",
- "Zoom": "ズーム"
+ "Zoom": "ズーム",
+ "· %lld documents in this case": {
+  "other": "· この案件の書類%lld件"
+ },
+ "· %lld results": {
+  "other": "· 結果%lld件"
+ },
+ "%lld automatic lines you dismissed": {
+  "other": "却下した自動の線%lld本"
+ },
+ "%lld bank statements": {
+  "other": "銀行取引明細書%lld件"
+ },
+ "%lld causes": {
+  "other": "原因%lld件"
+ },
+ "%lld changes": {
+  "other": "変更%lld件"
+ },
+ "%lld changes are waiting for a document this Mac does not have yet; they apply once it arrives.": {
+  "other": "%lld件の変更が、このMacにまだない書類を待っています。書類が届くと適用されます。"
+ },
+ "%lld chronology entries": {
+  "other": "時系列のエントリ%lld件"
+ },
+ "%lld dated items": {
+  "other": "日付のある項目%lld件"
+ },
+ "%lld days": {
+  "other": "%lld日"
+ },
+ "%lld documents": {
+  "other": "書類%lld件"
+ },
+ "%lld documents in no case": {
+  "other": "どの案件にも属さない書類%lld件"
+ },
+ "%lld documents searched": {
+  "other": "検索した書類%lld件"
+ },
+ "%lld entries": {
+  "other": "エントリ%lld件"
+ },
+ "%lld entries still missing required fields — complete them before serving.": {
+  "other": "必須項目が未入力のエントリが%lld件あります — 送達する前に入力してください。"
+ },
+ "%lld evidence links to an issue": {
+  "other": "争点への証拠リンク%lld件"
+ },
+ "%lld exhibits": {
+  "other": "証拠物%lld件"
+ },
+ "%lld facts": {
+  "other": "事実%lld件"
+ },
+ "%lld files": {
+  "other": "ファイル%lld件"
+ },
+ "%lld files changed on disk since they were first read. The original hashes are preserved above — review before relying on the affected sources.": {
+  "other": "%lld件のファイルが、最初に読み取られてからディスク上で変更されました。元のハッシュは上に保持されています — 影響を受けるソースに頼る前に確認してください。"
+ },
+ "%lld files in flight": {
+  "other": "処理中のファイル%lld件"
+ },
+ "%lld files would be attached:": {
+  "other": "添付されるファイル%lld件："
+ },
+ "%lld files waiting or running.": {
+  "other": "待機中または実行中のファイル%lld件。"
+ },
+ "%lld filters": {
+  "other": "フィルタ%lld件"
+ },
+ "%lld groups": {
+  "other": "グループ%lld件"
+ },
+ "%lld highlights": {
+  "other": "ハイライト%lld件"
+ },
+ "%lld items": {
+  "other": "%lld項目"
+ },
+ "%lld items remaining": {
+  "other": "残り%lld項目"
+ },
+ "%lld matches": {
+  "other": "一致%lld件"
+ },
+ "%lld mentions": {
+  "other": "言及%lld件"
+ },
+ "%lld messages": {
+  "other": "メッセージ%lld件"
+ },
+ "%lld minor checks to look at": {
+  "other": "確認すべき軽微なチェック%lld件"
+ },
+ "%lld money records": {
+  "other": "金銭の記録%lld件"
+ },
+ "%lld more documents are marked sensitive or privileged and not shown.": {
+  "other": "機密または秘匿特権ありとしてマークされた書類がほかに%lld件あり、表示されていません。"
+ },
+ "%lld new files added": {
+  "other": "新しいファイルを%lld件追加しました"
+ },
+ "%lld new lines your records prove": {
+  "other": "記録で裏付けられた新しい線%lld本"
+ },
+ "%lld occurrences": {
+  "other": "出現%lld件"
+ },
+ "%lld pages": {
+  "other": "%lldページ"
+ },
+ "%lld passages": {
+  "other": "箇所%lld件"
+ },
+ "%lld payment documents without an assigned amount": {
+  "other": "金額が割り当てられていない支払い書類%lld件"
+ },
+ "%lld payments": {
+  "other": "支払い%lld件"
+ },
+ "%lld people": {
+  "other": "人物%lld人"
+ },
+ "%lld personal details masked": {
+  "other": "個人情報%lld件をマスク済み"
+ },
+ "%lld points": {
+  "other": "%lldポイント"
+ },
+ "%lld relationships": {
+  "other": "関係%lld件"
+ },
+ "%lld results": {
+  "other": "結果%lld件"
+ },
+ "%lld results (row limit reached)": {
+  "other": "結果%lld件（行数の上限に達しました）"
+ },
+ "%lld reviewed": {
+  "other": "レビュー済み%lld件"
+ },
+ "%lld rows extracted.": {
+  "other": "%lld行を抽出しました。"
+ },
+ "%lld scanned pages — some words may be missed": {
+  "other": "スキャンされたページ%lldページ — 一部の語句が読み取れていない可能性があります"
+ },
+ "%lld sources withheld as privileged.": {
+  "other": "秘匿特権のため差し控えたソース%lld件。"
+ },
+ "%lld studies included.": {
+  "other": "研究%lld件を含みます。"
+ },
+ "%lld subjects": {
+  "other": "主題%lld件"
+ },
+ "%lld tasks": {
+  "other": "タスク%lld件"
+ },
+ "%lld terms": {
+  "other": "%lld語"
+ },
+ "%lld terms, starting:": {
+  "other": "%lld語（先頭）："
+ },
+ "%lld undated entries have nothing that shows where they belong, so they are not placed.": {
+  "other": "日付のないエントリ%lld件には位置を示すものがないため、配置されていません。"
+ },
+ "%lld undated events with no order evidence.": {
+  "other": "順序の根拠がない日付なしの出来事%lld件。"
+ },
+ "%lld versions on file — tap to view the change history.": {
+  "other": "保存されているバージョン%lld件 — タップして変更履歴を表示します。"
+ },
+ "%lld with no date to place": {
+  "other": "配置する日付のないもの%lld件"
+ },
+ "%lld+ files": {
+  "other": "%lld件以上のファイル"
+ },
+ "⤷ %lld events affected": {
+  "other": "⤷ 影響を受ける出来事%lld件"
+ },
+ "Accepted %lld auto-filled items.": {
+  "other": "自動入力された項目を%lld件承認しました。"
+ },
+ "Auto-fill undone: %lld records withdrawn (each kept in the case history with the reason); accepted items stay.": {
+  "other": "自動入力を取り消しました：%lld件の記録を取り下げました（それぞれ理由とともに案件の履歴に残ります）。承認済みの項目はそのままです。"
+ },
+ "Credit packs: %lld credits (never expire)": {
+  "other": "クレジットパック：%lldクレジット（有効期限なし）"
+ },
+ "In %lld days": {
+  "other": "%lld日後"
+ },
+ "Last request: %lld credits": {
+  "other": "前回のリクエスト：%lldクレジット"
+ },
+ "Readiness history (%lld steps)": {
+  "other": "準備状況の履歴（%lldステップ）"
+ },
+ "Refreshing %lld records with newer rules…": {
+  "other": "%lld件の記録を新しいルールで更新中…"
+ },
+ "Show all %lld jobs in this phase": {
+  "other": "このフェーズの業務%lld件をすべて表示"
+ },
+ "The app is also working on %lld other jobs in the background. You can keep working; Technical details… lists them.": {
+  "other": "アプリはバックグラウンドでほかに%lld件の業務も処理しています。作業は続けられます。「技術的な詳細…」に一覧があります。"
+ },
+ "The same text as %lld other matching documents (a repeated copy, counted once in “distinct texts”).": {
+  "other": "ほかに一致した%lld件の書類と同じテキストです（重複コピーのため、「異なるテキスト」では1件として数えます）。"
+ },
+ "Today this matches %lld documents. Once saved, it acts only on documents added from now on.": {
+  "other": "現時点でこれに一致する書類は%lld件です。保存後は、今後追加される書類にのみ適用されます。"
+ },
+ "Used only the %lld documents whose file date is on or before that day. A file date is not when anyone learned of it.": {
+  "other": "ファイルの日付がその日以前である%lld件の書類のみを使用しました。ファイルの日付は、誰かがそれを知った日ではありません。"
+ },
+ "Why this answer? (%lld steps)": {
+  "other": "この回答になった理由は？（%lldステップ）"
+ },
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled.": "%@\n\nアプリがその画面に切り替わります。そこで作業してからワークセンターに戻ってください — この実行は、中断した場所からそのまま再開します。必須項目が入力されると、このステップは自動的に完了になります。",
+ "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.": "%@\n\nアプリがその画面に切り替わります。そこで作業してからワークセンターに戻ってください — この実行は、中断した場所からそのまま再開します。",
+ "%@: asserted %lld times — interpreted as %@ (%@)": "%1$@：%2$lld回主張 — %3$@と解釈（%4$@）",
+ "%@: asserted %lld times — no interpretation chosen": "%1$@：%2$lld回主張 — 解釈は未選択",
+ "%lld of %lld passed": "%2$lld件中%1$lld件に合格",
+ "Allowed %@ for %@": "%1$@に%2$@について許可",
+ "Complainant": "申立人",
+ "Complainants": "申立人",
+ "Custodians": "記録保管者",
+ "Fields where over %lld%% of subjects have more than one value (check the reading rule):": "対象の%lld%%超で複数の値があるフィールド（読み取りルールを確認してください）：",
+ "Lane: %@ — %@": "レーン：%1$@ — %2$@",
+ "Lane: %@ — empty": "レーン：%@ — 空",
+ "Last sync — changes: %lld received, %lld sent · files: %lld received, %lld sent.": "前回の同期 — 変更：%1$lld件受信、%2$lld件送信 · ファイル：%3$lld件受信、%4$lld件送信。",
+ "long gaps are shortened (%@)": "長い空白期間は短縮されています（%@）",
+ "More than %lld items in view, grouped into bubbles of one kind each (bubbles: %lld, cards: %lld) — click a bubble to open it.": "表示中の項目が%1$lld件を超えているため、種類ごとのバブルにまとめています（バブル：%2$lld、カード：%3$lld）— バブルをクリックすると開きます。",
+ "Other people": "その他の人物",
+ "Other person": "その他の人物",
+ "Promote what-ifs (%@, %@)": "仮定を反映（%1$@、%2$@）",
+ "Search names…": "名前を検索…",
+ "Search organizations…": "組織を検索…",
+ "Search people…": "人物を検索…",
+ "Search places…": "場所を検索…",
+ "Search projects…": "プロジェクトを検索…",
+ "since %@": "%@以降",
+ "Subject (no wrongdoing implied)": "対象者（不正を示唆するものではありません）",
+ "Subjects (no wrongdoing implied)": "対象者（不正を示唆するものではありません）",
+ "Terms found: %lld of %lld": "見つかった語：%2$lld語中%1$lld語",
+ "Timeline: %@, from %@ to %@": "タイムライン：%1$@、%2$@から%3$@まで",
+ "Timeline: nothing dated yet": "タイムライン：日付のあるものはまだありません",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another (version %lld was written before later changes).": "バージョン%1$lldは生成された案です。別のバージョンを承認するまで、承認済みのバージョン%2$lldが要旨として残ります（バージョン%3$lldはその後の変更より前に書かれました）。",
+ "Version %lld is a generated proposal; the accepted version %lld stays the brief until you accept another.": "バージョン%1$lldは生成された案です。別のバージョンを承認するまで、承認済みのバージョン%2$lldが要旨として残ります。",
+ "withdrawn": "取り下げ済み",
+ "Witness": "証人",
+ "Witnesses": "証人",
+ "Your entry — added by hand": "自分の入力 — 手動で追加",
+ "Your entry — added by hand, no source linked": "自分の入力 — 手動で追加、ソースのリンクなし"
 }
