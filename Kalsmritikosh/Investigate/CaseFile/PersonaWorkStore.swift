@@ -22,7 +22,7 @@ public nonisolated protocol PersonaCaseWork: Codable, Sendable, Identifiable whe
     static var jobID: String { get }
     var id: UUID { get }
     var caseID: UUID { get }
-    var title: String { get }
+    var title: String { get set }
     /// Decisions recorded on the work (each with a stable id: a retried save never adds a second one).
     var decisions: [PersonaDecision] { get set }
 }
@@ -136,6 +136,33 @@ public actor PersonaWorkStore {
     public func revision<M: PersonaCaseWork>(of m: M) async throws -> Int {
         try await CaseAccessPolicy.requireRead(database, caseID: m.caseID)
         return try await repo.records(studio: M.studio, caseID: m.caseID).first { $0.id == m.id }?.revision ?? 0
+    }
+
+    /// CS5b — the most recently saved work of each slice in the case, as its job's completion line reads it (job id →
+    /// snapshot): the work's id, revision, what holds it open and its latest decision.
+    public func snapshots(caseID: UUID) async throws -> [String: PersonaWorkSnapshot] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        var out: [String: PersonaWorkSnapshot] = [:]
+        func take<M: PersonaCaseWork & PersonaWorkStanding>(_ t: M.Type) async throws {
+            guard let row = try await repo.records(studio: M.studio, caseID: caseID).max(by: { $0.updatedAt < $1.updatedAt }) else { return }
+            do {
+                let m = try Self.decoder.decode(M.self, from: row.payload)
+                out[M.jobID] = PersonaWorkSnapshot(workID: m.id, caseID: m.caseID, jobID: M.jobID, title: m.title, revision: row.revision,
+                                                   openItems: m.openItems, openItemsAreExceptions: m.openItemsAreExceptions,
+                                                   latestDecision: m.decisions.last)
+            } catch {
+                KalsmritikoshLog.app.error("Persona work not decoded for its job: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        try await take(PrivilegeReview.self)
+        try await take(WorkplaceProcessRecord.self)
+        try await take(ForensicScheduleRecord.self)
+        try await take(SIUReferralRecord.self)
+        try await take(FactCheckStory.self)
+        try await take(ArchivalResearch.self)
+        try await take(GenealogyProofFile.self)
+        try await take(PersonalDisputeRecord.self)
+        return out
     }
 
     /// Issue the saved work as a document through the frozen output path. The same saved content in the same language

@@ -84,6 +84,9 @@ public struct StudioConfig<M: StudioDeliverable> {
     public var sampleItem: (Date) -> M
     public var subtitle: (M) -> String
     public var render: (M, Date) -> String
+    /// CS5b — the profession's case working record ("Case work" in the header), and how a draft here opens as it.
+    var slice: PersonaSlice? = nil
+    var slicePrior: ((M) -> PersonaSlicePrior)? = nil
 }
 
 // MARK: - Shell
@@ -188,6 +191,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                         .guidance(GuidanceTip("New",
                                               what: "Starts a new \(config.name) record and walks the real-life stages to the finished hardcopy."))
                     Button { loadSample() } label: { Label("Load a worked example", systemImage: "wand.and.stars") }
+                    if let slice = config.slice { PersonaSliceLaunchMenu(prior: .blank(slice)) }
                 }
                 if items.isEmpty {
                     ContentUnavailableView("Nothing here yet", systemImage: config.icon,
@@ -250,6 +254,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                     .controlSize(.small)
                     .popover(isPresented: $showHistory) { historyPanel(m.wrappedValue) }
                 if m.wrappedValue is any CaseBackedStudio { fillFromCaseMenu(m) }
+                if let slice = config.slice { PersonaSliceLaunchMenu(prior: config.slicePrior?(m.wrappedValue) ?? .blank(slice)) }
                 Button { approveNow(m.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(m.wrappedValue.id) ? "Approved" : "Approve",
                           systemImage: storage.approvedIDs.contains(m.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")

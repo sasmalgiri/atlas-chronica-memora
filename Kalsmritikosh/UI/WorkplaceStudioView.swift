@@ -156,6 +156,8 @@ public struct WorkplaceStudioView: View {
                 TextField("Case title", text: w.title).textFieldStyle(.plain).font(.headline).frame(maxWidth: 360)
                 Spacer()
                 StudioFillFromCaseMenu(model: w, message: $fillMessage, bind: { await storage.bind(w.wrappedValue.id, to: $0, app: appState) })
+                // CS5b — the case's own working record of this profession, starting from this draft when it is new there.
+                PersonaSliceLaunchMenu(prior: .workplace(w.wrappedValue))
                 Button { approveNow(w.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(w.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(w.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
                 }.controlSize(.small)

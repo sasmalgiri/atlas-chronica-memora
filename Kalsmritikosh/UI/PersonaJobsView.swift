@@ -107,11 +107,44 @@ public final class PersonaJobsModel {
     public init(service: PersonaJobService, catalog: PersonaJobCatalog, workspaces: WorkspaceRepository,
                 cases: InvestigationCaseRepository? = nil, results: JobResultRepository? = nil,
                 intake: InvestigationWorkspaceIntake? = nil,
-                caseFiles: CaseFileService? = nil, custody: InvestigationCustodyService? = nil) {
+                caseFiles: CaseFileService? = nil, custody: InvestigationCustodyService? = nil,
+                personaWork: PersonaWorkStore? = nil, procedures: CaseProcedureService? = nil) {
         self.service = service; self.catalog = catalog; self.workspaces = workspaces; self.cases = cases
         self.resultsRepository = results
         self.intake = intake
         self.caseFiles = caseFiles; self.custody = custody
+        self.personaWork = personaWork; self.procedures = procedures
+    }
+
+    /// CS5b — the persona slices' saved work (a job whose product is a slice record reads it) and the case's procedure
+    /// (the investigator's enquiry opened from a contradiction).
+    private let personaWork: PersonaWorkStore?
+    private let procedures: CaseProcedureService?
+    /// CS5b — the newest saved slice work in the open matter, by job id.
+    public private(set) var sliceWork: [String: PersonaWorkSnapshot] = [:]
+
+    /// CS5b — read the open matter's slice work (and the investigator's enquiry from a contradiction).
+    public func reloadSliceWork() async {
+        guard let caseID = activeCaseID else { sliceWork = [:]; return }
+        var out: [String: PersonaWorkSnapshot] = [:]
+        if let personaWork {
+            do { out = try await personaWork.snapshots(caseID: caseID) } catch {
+                KalsmritikoshLog.ui.error("Slice work not read: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        if let procedures {
+            do {
+                let fromContradiction = Set(try await procedures.activeRecords(caseID: caseID, kind: .enquiry)
+                    .filter { $0.fields["fromContradiction"] != nil }.compactMap(\.subjectID))
+                if !fromContradiction.isEmpty,
+                   let s = PersonaWorkSnapshot.investigator(caseID: caseID, register: try await procedures.register(caseID: caseID), fromContradiction: fromContradiction) {
+                    out[s.jobID] = s
+                }
+            } catch {
+                KalsmritikoshLog.ui.error("Enquiry register not read for the jobs: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        if caseID == activeCaseID { sliceWork = out }
     }
 
     // MARK: I2 — progress is the state of the work, not the count of launches
@@ -283,6 +316,7 @@ public final class PersonaJobsModel {
         }
         // A reload that finishes after a matter switch is dropped (the newer matter's reload wins).
         if caseID == activeCaseID { results = loaded; resultRevisions = revs }
+        await reloadSliceWork()
     }
 
     /// CS5 §6 — each current result's revision number in the open matter.
@@ -292,6 +326,10 @@ public final class PersonaJobsModel {
     /// work-product job, a scoped answer or documented no-result search for a lookup. The ran marker is activity only.
     public func completion(of job: PersonaJob) -> JobCompletionStatus? {
         guard let caseID = activeCaseID, let rule = JobCompletionRules.rule(forJob: job.id) else { return nil }
+        // CS5b — a job whose product is a slice record is read from that record (its id, revision and case).
+        if let s = JobCompletionResolver.resolveSlice(jobID: job.id, caseID: caseID, rule: rule, work: sliceWork[job.id], notApplicable: notApplicable[job.id]) {
+            return s
+        }
         return JobCompletionResolver.resolve(jobID: job.id, caseID: caseID, rule: rule, current: results[job.id],
                                              revision: resultRevisions[job.id] ?? 1, ran: ranJobs.contains(job.id),
                                              eligibleSources: scopePreview?.inScope, notApplicable: notApplicable[job.id])
@@ -608,6 +646,8 @@ public struct PersonaJobsView: View {
     @State private var docJob: PersonaJob?          // JOB-DOC: job whose documentation sheet is open
     @State private var runnerJob: PersonaJob?       // JOB-RUN: job whose guided walkthrough is open
     @State private var resultJob: PersonaJob?       // A1: job whose saved result is open
+    /// CS5b — a job whose product is a persona slice's record: its working screen for the open matter.
+    @State private var sliceJob: PersonaJob?
     @State private var naJob: PersonaJob?           // I2: job being marked not applicable (reason prompt)
     @State private var naReason = ""
     /// SURFACE STYLE switch (Settings): classic fixed Analyze launchers vs the
@@ -635,6 +675,15 @@ public struct PersonaJobsView: View {
                         JobDocumentationDetail(
                             job: job,
                             personaLabel: model.personas.first { $0.id == model.selectedPersona }?.label ?? "")
+                    }
+                    .sheet(item: $sliceJob, onDismiss: { Task { await model.reloadSliceWork() } }) { job in
+                        if let caseID = model.activeCaseID {
+                            if let slice = PersonaSlice.forJob(job.id) {
+                                PersonaSliceSheet(caseID: caseID, slice: slice) { sliceJob = nil }.environment(appState)
+                            } else {
+                                CaseProcedurePanel(caseID: caseID) { sliceJob = nil }.environment(appState)
+                            }
+                        }
                     }
                     .sheet(item: $resultJob, onDismiss: { Task { await model.reloadResults() } }) { job in
                         if let repo = model.resultsRepository, let caseID = model.activeCaseID {
@@ -678,7 +727,8 @@ public struct PersonaJobsView: View {
                                  cases: appState.investigationCases,
                                  results: appState.database.map { JobResultRepository(database: $0) },
                                  intake: appState.investigationWorkspaceIntake,
-                                 caseFiles: appState.caseFiles, custody: appState.investigationCustody)
+                                 caseFiles: appState.caseFiles, custody: appState.investigationCustody,
+                                 personaWork: appState.personaWorkStore, procedures: appState.caseProcedures)
         // An off-screen render or preview speaks for its own persona (personaOverride), never the shared preference.
         if let o = personaOverride { m.selectedPersona = o.applicationID }
         await m.load()
@@ -1313,6 +1363,13 @@ public struct PersonaJobsView: View {
                                     .controlSize(.small)
                                     .disabled(reason: model.busy ? "Another job is running." : nil, remedy: "Wait for it to finish; this button comes back by itself.",
                                               help: "Run this job against the open matter now; its result is saved for review.")
+                                // CS5b — the slice's working record: where this job's product is prepared, decided and issued.
+                                if PersonaSlice.forJob(job.id) != nil || job.id == PersonaWorkSnapshot.investigatorJobID {
+                                    Button(CaseContextText.text("slice.ui.jobs.open", "Open the case's work")) { sliceJob = job }
+                                        .controlSize(.small)
+                                        .help(CaseContextText.text("slice.ui.jobs.open.help", "The working record this job produces, saved with the case; its state is the line above."))
+                                        .accessibilityIdentifier("jobs.slice.\(job.id)")
+                                }
                                 if model.results[job.id] != nil {
                                     Button("Open result") { resultJob = job }
                                         .controlSize(.small)

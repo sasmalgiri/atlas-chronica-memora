@@ -38,7 +38,8 @@ public struct ResearcherStudioView: View {
             newItem: { ResearchReview(title: "New review", now: $0) },
             sampleItem: { ResearchReview.sample(now: $0) },
             subtitle: { r in r.question.trimmed.isEmpty ? "No question yet." : r.question },
-            render: { ResearchReviewRenderer.markdown($0, generatedAt: $1) }
+            render: { ResearchReviewRenderer.markdown($0, generatedAt: $1) },
+            slice: .researcher
         )) { m, s, goTo in
             switch s {
             case .protocolStage:
@@ -192,7 +193,8 @@ public struct GenealogistStudioView: View {
             newItem: { ProofArgument(title: "New proof argument", now: $0) },
             sampleItem: { ProofArgument.sample(now: $0) },
             subtitle: { p in p.question.trimmed.isEmpty ? "No question yet." : p.question },
-            render: { ProofArgumentRenderer.markdown($0, generatedAt: $1) }
+            render: { ProofArgumentRenderer.markdown($0, generatedAt: $1) },
+            slice: .genealogist, slicePrior: { .proof($0) }
         )) { m, s, goTo in
             switch s {
             case .question:
@@ -433,7 +435,8 @@ public struct DisputeFileStudioView: View {
             newItem: { DisputeFile(title: "New dispute", now: $0) },
             sampleItem: { DisputeFile.sample(now: $0) },
             subtitle: { d in d.counterparty.trimmed.isEmpty ? d.kind.label : "\(d.kind.label) — \(d.counterparty)" },
-            render: { DisputeFileRenderer.markdown($0, generatedAt: $1) }
+            render: { DisputeFileRenderer.markdown($0, generatedAt: $1) },
+            slice: .individual, slicePrior: { .dispute($0) }
         )) { m, s, goTo in
             switch s {
             case .dispute:

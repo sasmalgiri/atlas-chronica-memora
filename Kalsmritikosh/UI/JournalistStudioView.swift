@@ -148,6 +148,8 @@ public struct JournalistStudioView: View {
                 TextField("Memo title", text: m.title).textFieldStyle(.plain).font(.headline).frame(maxWidth: 360)
                 Spacer()
                 StudioFillFromCaseMenu(model: m, message: $fillMessage, bind: { await storage.bind(m.wrappedValue.id, to: $0, app: appState) })
+                // CS5b — the case's own working record of this profession, starting from this draft when it is new there.
+                PersonaSliceLaunchMenu(prior: .factCheck(m.wrappedValue))
                 Button { approveNow(m.wrappedValue) } label: {
                     Label(storage.approvedIDs.contains(m.wrappedValue.id) ? "Approved" : "Approve", systemImage: storage.approvedIDs.contains(m.wrappedValue.id) ? "checkmark.seal.fill" : "checkmark.seal")
                 }.controlSize(.small)

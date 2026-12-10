@@ -14,6 +14,9 @@
 
 import SwiftUI
 import os
+#if os(macOS)
+import AppKit
+#endif
 
 // MARK: - The line on each case
 
@@ -101,6 +104,27 @@ struct CaseProcedurePanel: View {
     @State private var dispositionSource = ""
     @State private var decisionText = ""
     @State private var decisionReason = ""
+    // CS5b — a reason asked for, not a fixed one (withdraw a record, reopen an enquiry).
+    @State private var asking: ReasonAsk?
+    @State private var askedReason = ""
+    // CS5b — the pack's documents, issued through the output dialog.
+    @State private var issueRequest: CaseIssueRequest?
+    @State private var issueFormat: CaseIssuedFormat = .docx
+    // CS5b — the investigator's slice: an enquiry from a contradiction, a request with its expected items.
+    @State private var contradictions: [CaseContradictionItem] = []
+    @State private var fromContradiction: UUID?
+    @State private var requests: [EvidenceRequest] = []
+    @State private var linkChoice: [UUID: UUID] = [:]
+    @State private var newRequest: [UUID: String] = [:]
+    @State private var newCustodian: [UUID: String] = [:]
+    @State private var newItems: [UUID: String] = [:]
+
+    /// What a reason is being asked for.
+    struct ReasonAsk: Identifiable {
+        enum Kind { case withdraw, reopen }
+        let id: UUID
+        let kind: Kind
+    }
 
     private var actor: String { InvestigatorProfile.name }
     private var service: CaseProcedureService? { appState.caseProcedures }
@@ -130,6 +154,7 @@ struct CaseProcedurePanel: View {
                     }
                     if isCourtMatter { referencesSection; courtSection }
                     if isInvestigation { enquirySection; decisionSection }
+                    if !offered.isEmpty { outputsSection }
                 } else {
                     Text(CaseContextText.text("procedure.reading", "Reading the case's procedure…")).foregroundStyle(.secondary)
                 }
@@ -141,6 +166,105 @@ struct CaseProcedurePanel: View {
         }
         .frame(minWidth: 640, idealWidth: 720, minHeight: 640, idealHeight: 760)
         .task { await load() }
+        .sheet(item: $asking) { ask in reasonSheet(ask) }
+        .sheet(item: $issueRequest) { request in
+            CaseIssueSheet(request: request, caseID: caseID, onIssue: { choice in issueRequest = nil; issue(request.deliverable.templateID, choice) },
+                           onCancel: { issueRequest = nil })
+                .environment(appState)
+        }
+    }
+
+    // MARK: CS5b — reasons, the pack's documents
+
+    private func reasonSheet(_ ask: ReasonAsk) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(ask.kind == .withdraw ? CaseContextText.text("procedure.withdraw.title", "Withdraw this record")
+                                       : CaseContextText.text("procedure.ew.reopen.title", "Reopen this enquiry"))
+                .font(.headline)
+            Text(ask.kind == .withdraw ? CaseContextText.text("procedure.withdraw.explain", "The record stays in the case's history, marked withdrawn with your reason.")
+                                       : CaseContextText.text("procedure.ew.reopen.explain", "The earlier disposition and any report already issued keep their versions; the reopening is recorded with your reason."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            TextField(ask.kind == .withdraw ? CaseContextText.text("procedure.withdraw.reasonField", "Why (for example: entered by mistake)")
+                                            : CaseContextText.text("procedure.ew.reopen.reasonField", "Why (for example: a new statement)"), text: $askedReason)
+                .accessibilityIdentifier("caseProcedure.reason")
+            HStack {
+                Spacer()
+                Button(CaseContextText.text("issue.dialog.cancel", "Cancel")) { asking = nil }.keyboardShortcut(.cancelAction)
+                Button(ask.kind == .withdraw ? CaseContextText.text("procedure.withdraw.confirm", "Withdraw")
+                                             : CaseContextText.text("procedure.ew.reopen", "Reopen enquiry")) {
+                    let why = askedReason, id = ask.id
+                    asking = nil
+                    if ask.kind == .withdraw {
+                        run { try await $0.withdraw(caseID: caseID, recordID: id, reason: why, actor: actor) }
+                    } else {
+                        run { _ = try await $0.reopenEnquiry(caseID: caseID, enquiryID: id, reason: why, actor: actor) }
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(reason: askedReason.trimmingCharacters(in: .whitespaces).isEmpty ? CaseContextText.text("procedure.reason.needed", "Say why.") : nil)
+                .accessibilityIdentifier("caseProcedure.reason.confirm")
+            }
+        }
+        .padding(16)
+        .frame(width: 440)
+    }
+
+    private func ask(_ kind: ReasonAsk.Kind, _ id: UUID) {
+        askedReason = ""
+        asking = ReasonAsk(id: id, kind: kind)
+    }
+
+    /// The documents the case's pinned pack declares (none on the general workflow).
+    private var offered: [ProcedureOutputTemplate] { state?.resolution.spec?.outputs ?? [] }
+
+    private var outputsSection: some View {
+        Section(CaseContextText.text("procedure.outputs.title", "Documents of this procedure")) {
+            ForEach(offered) { t in
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(t.label.text).font(.callout)
+                        Text(verbatim: "\(t.id) · v\(t.version)").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Menu(CaseContextText.text("slice.ui.issue", "Issue…")) {
+                        Button { askIssue(t, .docx) } label: { Text(verbatim: "Word") }
+                        Button { askIssue(t, .pdf) } label: { Text(verbatim: "PDF") }
+                    }
+                    .fixedSize()
+                    .accessibilityIdentifier("caseProcedure.issue.\(t.id)")
+                }
+            }
+            Text(CaseContextText.text("procedure.outputs.note", "Each is drawn from what the case records now, with the recipient, language and paper you choose, and recorded with its template and the pack's edition."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func askIssue(_ t: ProcedureOutputTemplate, _ format: CaseIssuedFormat) {
+        issueFormat = format
+        issueRequest = CaseIssueRequest(format: format == .pdf ? .pdf : .docx, name: t.label.text,
+                                        deliverable: CaseDeliverable(templateID: t.id, version: t.version), render: { _ in "" })
+    }
+
+    private func issue(_ templateID: String, _ choice: CaseIssuanceChoice) {
+        #if os(macOS)
+        guard let out = appState.procedureOutputs, let t = offered.first(where: { $0.id == templateID }) else { return }
+        let format = issueFormat
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(t.label.text.replacingOccurrences(of: "/", with: "-")).\(format.rawValue)"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
+        Task {
+            do {
+                let receipt = try await out.issue(caseID: caseID, templateID: templateID, format: format, choice: choice, interface: InterfaceLanguage.running,
+                                                  exportPreference: InterfaceLanguage.exportLanguage(), actor: actor, to: url)
+                notice = receipt.summary
+                message = receipt.status == .written ? nil : receipt.summary
+            } catch {
+                KalsmritikoshLog.app.error("Procedure document not issued: \(error.localizedDescription, privacy: .public)")
+                message = error.localizedDescription
+            }
+        }
+        #endif
     }
 
     // MARK: Sections
@@ -199,10 +323,9 @@ struct CaseProcedurePanel: View {
                             .accessibilityLabel(spec?.field("cnr")?.validation?.message.text ?? "")
                     }
                     Spacer()
-                    Button(CaseContextText.text("procedure.withdraw", "Withdraw…")) {
-                        run { try await $0.withdraw(caseID: caseID, recordID: r.id, reason: CaseContextText.text("procedure.withdraw.reason", "Entered by mistake"), actor: actor) }
-                    }
+                    Button(CaseContextText.text("procedure.withdraw", "Withdraw…")) { ask(.withdraw, r.id) }
                     .buttonStyle(.link)
+                    .accessibilityIdentifier("caseProcedure.withdraw")
                 }
             }
             HStack {
@@ -325,15 +448,27 @@ struct CaseProcedurePanel: View {
         Section(spec?.primaryScreenLabel.text ?? CaseContextText.text("procedure.ew.screen", "Investigation plan — enquiries and actions")) {
             ForEach(register) { e in enquiryRow(e) }
             if register.isEmpty { Text(CaseContextText.text("procedure.ew.empty", "No enquiry yet. Open a line of enquiry to start.")).foregroundStyle(.secondary) }
+            // CS5b — open it from a contradiction of the case: both accounts fill the question and the competing account.
+            if !contradictions.isEmpty {
+                Picker(CaseContextText.text("procedure.ew.fromContradiction", "From a contradiction"), selection: $fromContradiction) {
+                    Text(CaseContextText.text("procedure.ew.fromNothing", "None — a new question")).tag(UUID?.none)
+                    ForEach(contradictions, id: \.contradiction.id) { c in
+                        Text(c.contradiction.description.isEmpty ? c.contradiction.claimA : c.contradiction.description).lineLimit(1).tag(UUID?.some(c.contradiction.id))
+                    }
+                }
+                .onChange(of: fromContradiction) { _, id in prefill(from: id) }
+                .accessibilityIdentifier("caseProcedure.fromContradiction")
+            }
             TextField(CaseContextText.text("procedure.ew.field.question", "Question"), text: $question)
             TextField(CaseContextText.text("procedure.ew.field.why", "Why it matters"), text: $why)
             TextField(CaseContextText.text("procedure.ew.field.competing", "Competing account"), text: $competing)
             HStack {
                 TextField(CaseContextText.text("procedure.ew.field.responsible", "Responsible person"), text: $responsible)
                 Button(CaseContextText.text("procedure.ew.open", "Open a line of enquiry")) {
-                    let q = question, w = why, c = competing, who = responsible
-                    run { _ = try await $0.openEnquiry(caseID: caseID, question: q, whyItMatters: w, competingAccount: c, responsible: who, acknowledgedGeneral: acknowledged, actor: actor)
-                        await MainActor.run { question = ""; why = ""; competing = "" } }
+                    let q = question, w = why, c = competing, who = responsible, from = fromContradiction
+                    run { _ = try await $0.openEnquiry(caseID: caseID, question: q, whyItMatters: w, competingAccount: c, responsible: who, fromContradiction: from,
+                                                       acknowledgedGeneral: acknowledged, actor: actor)
+                        await MainActor.run { question = ""; why = ""; competing = ""; fromContradiction = nil } }
                 }
                 .disabled(reason: question.trimmingCharacters(in: .whitespaces).isEmpty || why.trimmingCharacters(in: .whitespaces).isEmpty
                           ? CaseContextText.text("procedure.ew.needed", "Write the question and why it matters.") : nil)
@@ -350,6 +485,10 @@ struct CaseProcedurePanel: View {
                 Spacer()
                 Text(e.isOpen ? CaseContextText.text("procedure.ew.open.state", "Open") : CaseContextText.text("procedure.ew.closed.state", "Disposition recorded"))
                     .font(.caption).foregroundStyle(e.isOpen ? .orange : .green)
+            }
+            if records.contains(where: { $0.kind == "enquiry" && $0.subjectID == e.id && $0.field("fromContradiction") != nil }) {
+                Label(CaseContextText.text("procedure.ew.raisedFromContradiction", "Opened from a contradiction in the case"), systemImage: "arrow.triangle.branch")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Text(CaseContextText.text("procedure.ew.meta", "Why: %1$@ · Responsible: %2$@ · Open actions: %3$@")
                 .replacingOccurrences(of: "%1$@", with: e.whyItMatters).replacingOccurrences(of: "%2$@", with: e.responsible ?? "—")
@@ -388,9 +527,8 @@ struct CaseProcedurePanel: View {
                         .replacingOccurrences(of: "%4$@", with: d.reason ?? ""))
                         .font(.caption)
                 }
-                Button(CaseContextText.text("procedure.ew.reopen", "Reopen enquiry")) {
-                    run { _ = try await $0.reopenEnquiry(caseID: caseID, enquiryID: e.id, reason: CaseContextText.text("procedure.ew.reopen.reason", "New material"), actor: actor) }
-                }
+                Button(CaseContextText.text("procedure.ew.reopen", "Reopen enquiry") + "…") { ask(.reopen, e.id) }
+                    .accessibilityIdentifier("caseProcedure.reopen")
             }
         }
         .padding(.vertical, 4)
@@ -418,6 +556,7 @@ struct CaseProcedurePanel: View {
                     }
                     .disabled(reason: (allocateTo[a.id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty ? CaseContextText.text("procedure.ew.who", "Name who does it.") : nil)
                 }
+                requestControls(a)
                 HStack {
                     Picker(CaseContextText.text("procedure.ew.result", "Result"), selection: Binding(get: { returnOutcome[a.id] ?? .successful }, set: { returnOutcome[a.id] = $0 })) {
                         ForEach(CaseResultOutcomeKind.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -447,6 +586,65 @@ struct CaseProcedurePanel: View {
             }
         }
         .padding(.leading, 16)
+    }
+
+    /// CS5b — the action's request: link one the case already has, or make one with its expected items (the register then
+    /// shows the items still missing after a partial return).
+    @ViewBuilder
+    private func requestControls(_ a: CaseEnquiryAction) -> some View {
+        if !a.requestIDs.isEmpty {
+            Text(CaseContextText.text("procedure.ew.requests", "Requests: %@").replacingOccurrences(of: "%@", with:
+                requests.filter { a.requestIDs.contains($0.id) }.map(\.description).joined(separator: "; ")))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        DisclosureGroup(CaseContextText.text("procedure.ew.request", "Request a record")) {
+            let open = requests.filter { !a.requestIDs.contains($0.id) }
+            if !open.isEmpty {
+                HStack {
+                    Picker(CaseContextText.text("procedure.ew.request.existing", "A request of the case"), selection: Binding(get: { linkChoice[a.id] }, set: { linkChoice[a.id] = $0 })) {
+                        Text(CaseContextText.text("slice.ui.choose", "Choose…")).tag(UUID?.none)
+                        ForEach(open) { r in Text(r.description).tag(UUID?.some(r.id)) }
+                    }
+                    Button(CaseContextText.text("procedure.ew.request.link", "Link")) {
+                        guard let rid = linkChoice[a.id] else { return }
+                        run { try await $0.linkRequest(caseID: caseID, actionID: a.id, requestID: rid, actor: actor) }
+                    }
+                    .disabled(reason: linkChoice[a.id] == nil ? CaseContextText.text("procedure.ew.request.choose", "Choose the request.") : nil)
+                }
+            }
+            TextField(CaseContextText.text("procedure.ew.request.what", "What is asked for"), text: Binding(get: { newRequest[a.id] ?? "" }, set: { newRequest[a.id] = $0 }))
+            TextField(CaseContextText.text("procedure.ew.request.from", "From whom"), text: Binding(get: { newCustodian[a.id] ?? "" }, set: { newCustodian[a.id] = $0 }))
+            HStack {
+                TextField(CaseContextText.text("procedure.ew.request.items", "Expected items (separated by ;)"), text: Binding(get: { newItems[a.id] ?? "" }, set: { newItems[a.id] = $0 }))
+                Button(CaseContextText.text("procedure.ew.request.make", "Request and link")) { makeRequest(for: a.id) }
+                    .disabled(reason: (newRequest[a.id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+                              ? CaseContextText.text("procedure.ew.request.needed", "Say what is asked for.") : nil)
+                    .accessibilityIdentifier("caseProcedure.request.make")
+            }
+        }
+        .font(.caption)
+    }
+
+    private func makeRequest(for actionID: UUID) {
+        guard let analysis = appState.investigationAnalysis else { return }
+        let items = (newItems[actionID] ?? "").split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let details = EvidenceRequestDetails(description: newRequest[actionID] ?? "", custodian: CaseFileRepository.blankToNil(newCustodian[actionID]),
+                                             items: items.map { EvidenceRequestItemSpec(label: $0) })
+        let caseID = caseID, actor = actor
+        run { svc in
+            let r = try await analysis.createEvidenceRequest(caseID: caseID, details: details, actor: actor, at: Date())
+            try await svc.linkRequest(caseID: caseID, actionID: actionID, requestID: r.id, actor: actor)
+            await MainActor.run { newRequest[actionID] = nil; newCustodian[actionID] = nil; newItems[actionID] = nil }
+        }
+    }
+
+    private func prefill(from id: UUID?) {
+        guard let id, let c = contradictions.first(where: { $0.contradiction.id == id })?.contradiction else { return }
+        if question.trimmingCharacters(in: .whitespaces).isEmpty {
+            question = CaseContextText.text("procedure.ew.contradiction.question", "Which account is right: %@").replacingOccurrences(of: "%@", with: c.description.isEmpty ? c.kind.displayName : c.description)
+        }
+        if why.trimmingCharacters(in: .whitespaces).isEmpty { why = "“\(c.claimA)”" }
+        if competing.trimmingCharacters(in: .whitespaces).isEmpty { competing = "“\(c.claimB)”" }
     }
 
     private var decisionSection: some View {
@@ -485,6 +683,10 @@ struct CaseProcedurePanel: View {
             records = try await service.activeRecords(caseID: caseID)
             dates = try await service.dates(caseID: caseID)
             register = try await service.register(caseID: caseID)
+            if isInvestigation {
+                if let analysis = appState.investigationAnalysis { requests = try await analysis.requests(caseID: caseID) }
+                if let gaps = appState.investigationContradictionGap { contradictions = try await gaps.contradictions(caseID: caseID, limit: 200) }
+            }
         } catch {
             KalsmritikoshLog.app.error("Case procedure not read: \(error.localizedDescription, privacy: .public)")
             message = error.localizedDescription

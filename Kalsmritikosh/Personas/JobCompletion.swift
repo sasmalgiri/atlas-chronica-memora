@@ -105,6 +105,8 @@ public nonisolated enum JobCompletionStatus: Equatable, Sendable {
     case readyToPrepare(product: JobWorkProduct)
     case draft(product: JobWorkProduct, resultID: UUID, revision: Int)
     case needsReconciliation(product: JobWorkProduct, resultID: UUID, revision: Int, exceptions: [String])
+    /// CS5b — a saved slice work with steps still open (a reply awaited, an allegation not yet decided …), in its words.
+    case needs(product: JobWorkProduct, resultID: UUID, revision: Int, items: [String])
     /// The product's own blocking state (the result names what is missing).
     case blocked(product: JobWorkProduct, resultID: UUID, revision: Int, reason: String)
     case reviewed(product: JobWorkProduct, resultID: UUID, revision: Int, by: String)
@@ -132,6 +134,11 @@ public nonisolated enum JobCompletionStatus: Equatable, Sendable {
         case .readyToPrepare(let p): return String(format: CaseContextText.text("completion.ready", "Ready to prepare %@"), p.name)
         case .draft(let p, _, let v): return String(format: CaseContextText.text("completion.draft", "Draft %@ (revision %lld)"), p.name, v)
         case .needsReconciliation(_, _, _, let e): return String(format: CaseContextText.text("completion.reconcile", "Needs reconciliation — %lld open exception(s)"), e.count)
+        case .needs(_, _, _, let items):
+            let first = items.first ?? ""
+            return items.count > 1
+                ? String(format: CaseContextText.text("completion.needsMore", "Needs: %1$@ (and %2$lld more)"), first, items.count - 1)
+                : String(format: CaseContextText.text("completion.needs", "Needs: %@"), first)
         case .blocked(_, _, _, let r): return String(format: CaseContextText.text("completion.blocked", "Blocked — %@"), r)
         case .reviewed(let p, _, let v, let by): return String(format: CaseContextText.text("completion.reviewed", "Reviewed %@ (revision %lld) by %@"), p.name, v, by)
         case .decisionPending: return CaseContextText.text("completion.decisionPending", "Decision not yet recorded")
@@ -179,6 +186,30 @@ public nonisolated enum JobCompletionResolver {
                 return .draft(product: p, resultID: r.id, revision: rev)
             }
         }
+    }
+
+    /// CS5b — a job whose product is a persona slice's saved work (the work's id, revision and case): Draft while nothing
+    /// holds it open; "Needs reconciliation" for a schedule's exceptions; "Needs: …" for steps still open; Blocked while
+    /// the latest decision returns or refuses it; Reviewed only after an approving decision with nothing left open. Nil
+    /// when the case holds no such work (the job's results decide) or the work is another job's or another case's.
+    public static func resolveSlice(jobID: String, caseID: UUID, rule: JobCompletionRule, work: PersonaWorkSnapshot?,
+                                    notApplicable: String?) -> JobCompletionStatus? {
+        guard case .workProduct(let p) = rule, let w = work, w.jobID == jobID, w.caseID == caseID else { return nil }
+        if let r = notApplicable?.trimmingCharacters(in: .whitespacesAndNewlines), !r.isEmpty { return .notApplicable(reason: r) }
+        let rev = max(1, w.revision)
+        if let d = w.latestDecision {
+            switch d.kind {
+            case .returnedForRevision, .refused:
+                return .blocked(product: p, resultID: w.workID, revision: rev, reason: PersonaSliceText.kind(d.kind) + " — " + d.reason)
+            case .approved, .decided:
+                if w.openItems.isEmpty { return .reviewed(product: p, resultID: w.workID, revision: rev, by: d.decidedBy) }
+            }
+        }
+        if !w.openItems.isEmpty {
+            return w.openItemsAreExceptions ? .needsReconciliation(product: p, resultID: w.workID, revision: rev, exceptions: w.openItems)
+                                            : .needs(product: p, resultID: w.workID, revision: rev, items: w.openItems)
+        }
+        return .draft(product: p, resultID: w.workID, revision: rev)
     }
 
     /// The open exceptions of a saved result: rows carrying an exception flag the person has not accepted, and (in a

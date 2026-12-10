@@ -2974,6 +2974,9 @@ struct CaseOutputsRow: View {
     let model: CaseFileModel
     let idPrefix: String
     @State private var showingProduction = false
+    /// CS5b — the profession's own working record for this case (or, for an investigator, the case's procedure panel).
+    @State private var showingSlice: PersonaSlice?
+    @State private var showingProcedure = false
 
     var body: some View {
         if let persona = WorkProfile.persona(forCase: model.caseID), let s = model.snapshot {
@@ -2994,11 +2997,29 @@ struct CaseOutputsRow: View {
                 }
                 .frame(minWidth: 820, minHeight: 620)
             }
+            .sheet(item: $showingSlice) { slice in
+                PersonaSliceSheet(caseID: model.caseID, slice: slice) { showingSlice = nil }.environment(appState)
+            }
+            .sheet(isPresented: $showingProcedure) {
+                CaseProcedurePanel(caseID: model.caseID) { showingProcedure = false }.environment(appState)
+            }
         }
     }
 
     @ViewBuilder private func outputs(_ persona: WorkPersona, _ s: CaseFileSnapshot) -> some View {
         Text("Your outputs:").font(.caption.weight(.semibold))
+        // CS5b — the profession's working record comes first: it is where the output is prepared, decided and issued.
+        if let slice = PersonaSlice.forPersona(persona) {
+            Button(slice.openLabel) { showingSlice = slice }
+                .controlSize(.small)
+                .help(slice.purpose)
+                .accessibilityIdentifier("\(idPrefix).slice.\(slice.rawValue)")
+        } else if persona == .investigator {
+            Button(CaseContextText.text("slice.ui.inv.plan", "Investigation plan…")) { showingProcedure = true }
+                .controlSize(.small)
+                .help(CaseContextText.text("slice.ui.inv.plan.help", "Lines of enquiry with their actions, requests, returns and reviews, and the decision log."))
+                .accessibilityIdentifier("\(idPrefix).slice.investigator")
+        }
         ForEach(persona.outputs, id: \.self) { o in
             Button(o.label(for: persona)) { export(o, persona: persona, s) }
                 .controlSize(.small)
