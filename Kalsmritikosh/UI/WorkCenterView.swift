@@ -20,6 +20,7 @@
 //
 
 import SwiftUI
+import os
 import UniformTypeIdentifiers
 import OSLog
 #if os(macOS)

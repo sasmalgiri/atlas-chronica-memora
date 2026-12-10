@@ -258,6 +258,8 @@ public nonisolated enum CaseDataInventory {
         // step documents and their step mappings (the mapping rows allow it during a case erasure).
         e("work_center_documents", "Work and participants", "WorkCenterRepository", .caseID, "not shown: Work Center runs and their numbered documents (Work Center)"),
         e("work_center_run_steps", "Work and participants", "WorkCenterRepository", .caseID, "not shown: which operation each step of a run is"),
+        // The edit history of a run's step documents (doc_id → work_center_documents ON DELETE CASCADE): erased with the run's documents.
+        e("work_center_record_edits", "Work and participants", "WorkCenterRepository", .cascade(parent: "work_center_documents"), "Work Center: each step document's edit history"),
         // Work and participants
         e("case_task_links", "Work and participants", "CaseFileRepository", .caseID, "task"),
         e("professional_tasks", "Work and participants", "ProfessionalTaskRepository (one task engine)", .taskEngine, "task"),

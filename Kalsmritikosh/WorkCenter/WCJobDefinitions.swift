@@ -22,6 +22,7 @@
 //
 
 import Foundation
+import os
 
 // MARK: - Display text
 

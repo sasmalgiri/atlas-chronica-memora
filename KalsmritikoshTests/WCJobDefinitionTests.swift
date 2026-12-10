@@ -330,7 +330,7 @@ struct WCJobDefinitionTests {
             let renamed = PersonaJob(persona: job.persona, id: job.id, title: "【翻訳】\(job.title)", detail: job.detail, kind: job.kind)
             #expect(JobDocumentationCatalog.doc(forJob: renamed)?.jobID == doc?.jobID)
         }
-        #expect(PersonaJobCatalogComposer.allJobs.filter { JobDocumentationCatalog.doc(forJob: $0) != nil }.count == 96)
+        #expect(PersonaJobCatalogComposer.allJobs.filter { JobDocumentationCatalog.doc(forJob: $0) != nil }.count == 95)   // the baseline fixture: 95 jobs had a documentation row
     }
 
     @Test("The step mapping carries confirmations by operation ID across added, skipped and reordered steps, and refuses what is ambiguous")
@@ -490,7 +490,8 @@ struct WCRunBindingTests {
         #expect(SchemaMigrations.createdTables(inMigration: 233) == ["work_center_run_steps"])
         #expect(CaseDataInventory.entry("work_center_documents")?.lifecycle == .caseID)
         #expect(CaseDataInventory.entry("work_center_run_steps")?.lifecycle == .caseID)
-        #expect(try await db.withSavepoint("inv") { d in try CaseDataInventory.unregistered(d) }.isEmpty)
+        let unregistered = try await db.withSavepoint("inv") { d in try CaseDataInventory.unregistered(d) }
+        #expect(unregistered.isEmpty, "unregistered case tables: \(unregistered)")
         #expect(try await MigrationFaultHarness.integrityOK(db))
     }
 

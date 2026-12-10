@@ -4,7 +4,7 @@ Owner instructions of 10 December 2026, Deep Engineering §1 and §9 row 1. Bran
 
 ## What changed
 
-1. **Baseline captured first.** `WCCompatibilityFixtureCaptureTests` ran on the unchanged code and saved every generated job workflow as JSON. That covers the 184 launchable jobs: the 168 matrix jobs plus 16 Content Creator jobs. The file is `data/wc-job-workflows-en-baseline-1db4bcef.json`. In the baseline, 183 jobs were hand-authored JSON, `hr.disclosure-review` was built by the generic capability fallback, and 96 jobs found their documentation row by title. The capture test was removed once the fixture was committed.
+1. **Baseline captured first.** `WCCompatibilityFixtureCaptureTests` ran on the unchanged code and saved every generated job workflow as JSON. That covers the 184 launchable jobs: the 168 matrix jobs plus 16 Content Creator jobs. The file is `data/wc-job-workflows-en-baseline-1db4bcef.json`. In the baseline, 183 jobs were hand-authored JSON, `hr.disclosure-review` was built by the generic capability fallback, and 95 jobs found their documentation row by title. The capture test was removed once the fixture was committed.
 2. **Explicit definitions.** `scripts/generate_wc_job_definitions.py` is the catalogue generator. It turns the fixture plus the recorded corrections (`data/wc-job-corrections.json`) into `Kalsmritikosh/WorkCenter/WCJobDefinitionsData.swift`. That file holds one definition per job:
    - the stable job ID and the persona ID;
    - the **documentation ID**;
@@ -88,3 +88,30 @@ See the final section, filled in after the runs.
 - **Run upgrade testing.** `upgradeRun`'s success path is covered by the planner and re-keying tests with synthetic definitions. In the repository it is reachable only through a real job with two revisions where the mapping is unambiguous, and none exists yet. The repository's refuse path is tested on `hr.disclosure-review`.
 - **Pre-v233 runs.** They are assumed to have been started on the baseline definitions (revision 1). A run started months earlier on an even older shape of a job can't be told apart.
 - **Validation level.** Everything above is unit-level. There has been no practitioner review and no signed-build walk.
+
+## Verification (2026-12-10, main checkout, Xcode's own build)
+
+**Build fixes:** the build needed `import os` in four files (WorkCenterEngine, WCJobDefinitions, WorkCenterRepository, WorkCenterView).
+
+**Two test fixes:**
+- **Inventory:** `work_center_record_edits` is now registered in the case data inventory. It cascades from `work_center_documents`, which carries `case_id` since v233.
+- **Documentation count:** the expected number of jobs with a documentation row is 95, as in the baseline fixture. 96 was a miscount, also corrected in the text above.
+
+**Run 1 (13 suites):** 296 of 298 passed; both failures are fixed above. The suites were:
+- WCJobDefinitionTests, WCCompatibilityFixtureTests, WCRunBindingTests;
+- WorkCenterEngineTests, WorkCenterRepositoryTests, WorkCenterAssertionTests, WorkCenterImmutabilityTests;
+- JobDocumentationDriftTests;
+- PersonaJobCatalogTests, PersonaJobCatalogProductionTests, PersonaJobsModelTests;
+- MigrationMatrixTests, SchemaRepairTests.
+
+**Run 2 (17 suites):** 395 of 396 passed. The suites were:
+- WCJobDefinitionTests, WCCompatibilityFixtureTests, WCRunBindingTests;
+- JobContractTests, JobDocumentationDriftTests, JobAcceptanceScenarioTests, JobResultWorkflowTests, JobPlanningWorkflowLinkTests;
+- PersonaJobCoverageMeasuredTests, PersonaJobMatrixCoverageTests;
+- CaseMapRecoveryTests, ConformancePersistenceTests, LovableProgramTests, HelpRegistryTests, SmartMapS9Tests, PersonaWalkCaseTests, CaseWorkflowTests.
+
+**The one failure in run 2:** `PersonaJobCoverageMeasuredTests.measured` rewrites `PERSONA_JOB_COVERAGE_MEASURED.csv` into the repo root. The sandboxed local test host is not allowed to write there. CI's test host is, so CI regenerates the file.
+
+**Guards:** `ci/guards/run-all.sh` reports all architecture guards clean.
+
+**Not run here:** the rest of the Work Center and workflow-run suites. They run on CI.

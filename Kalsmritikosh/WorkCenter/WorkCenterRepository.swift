@@ -12,6 +12,7 @@
 //
 
 import Foundation
+import os
 
 public enum WorkCenterError: Error, Equatable {
     case runNotFound(UUID)
