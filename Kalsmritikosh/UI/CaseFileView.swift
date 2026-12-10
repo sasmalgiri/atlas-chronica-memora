@@ -182,6 +182,9 @@ final class CaseFileModel {
         } catch {
             report(error)
         }
+        // Map history (owner 2026-12-10) — the case is read again after every change made here: a version when the burst of
+        // changes goes quiet (none when nothing changed), and the audit chain sealed soon.
+        CaseVersionScheduler.shared.noteChange(app, caseID: caseID, actor: actor)
     }
 
     /// Unified path TIME-11 (owner 2026-11-22) — not tested yet. Orders the chronology's undated entries by

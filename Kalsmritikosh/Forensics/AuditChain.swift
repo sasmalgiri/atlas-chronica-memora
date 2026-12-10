@@ -30,6 +30,7 @@
 
 import Foundation
 import CryptoKit
+import os
 
 /// One already-recorded audit event, reduced to the stable fields the chain
 /// seals. Each source ledger produces these in deterministic order.
@@ -47,6 +48,10 @@ public struct AuditChainEvent: Sendable, Equatable {
         case clockEvent
         /// ALCOA ALC-21 (v222): a "Rotate keys" (KeyRotation).
         case keyRotation
+        /// Map history (v231): a recorded version of a case map (its digest, parent and trigger), each card's layout change,
+        /// an automatic line dismissed or shown again, and a finished Auto-fill run (its undo is its own event)
+        /// (CaseAuditSources.mapEvents).
+        case mapVersion, mapLayout, mapLineDismissal, autofillRun
     }
     public let source: Source
     public let eventID: UUID
@@ -388,6 +393,100 @@ public actor AuditChainService {
             }
         }
         return results.compactMap { $0 }.min { $0.index < $1.index }
+    }
+
+    // MARK: - Seal soon (map history, owner 2026-12-10)
+
+    private var pendingSeal: Task<Void, Never>?
+
+    /// After a case write: seal within `delay` instead of waiting for the ten-minute pass. Debounced — a burst of writes makes
+    /// one seal. A failed seal is logged; the background pass tries again.
+    public func sealSoon(after delay: Duration = .seconds(5)) {
+        pendingSeal?.cancel()
+        pendingSeal = Task { [weak self] in
+            do { try await Task.sleep(for: delay) } catch { return }   // cancelled: a newer write rescheduled it
+            await self?.sealNowLogged()
+        }
+    }
+
+    private func sealNowLogged() async {
+        do { _ = try await seal() } catch {
+            KalsmritikoshLog.storage.error("Audit chain: the seal after a case change failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    // MARK: - One case's record (map history, owner 2026-12-10: "check if audit trail is working or not")
+
+    /// What "Check this case's record" found.
+    public struct CaseRecordCheck: Sendable, Equatable {
+        /// The whole chain's result (a case's events are links in the one chain).
+        public let chain: AuditChainVerification
+        /// This case's recorded events that are sealed.
+        public let sealed: Int
+        /// This case's recorded events not sealed yet (waiting for the next seal; not a fault).
+        public let waiting: Int
+        /// This case's sealed events whose recorded content no longer matches its seal (changed after it was sealed).
+        public let changed: Int
+        /// Where the whole chain is broken, when it is: whether that position is one of this case's events (nil: unknown —
+        /// a removed event no longer says which case it belonged to).
+        public let breakIsThisCase: Bool?
+
+        /// The result in plain words.
+        public var lines: [String] {
+            var out: [String] = []
+            out.append("\(sealed) of this case's recorded event\(sealed == 1 ? " is" : "s are") sealed.")
+            if waiting > 0 { out.append("\(waiting) \(waiting == 1 ? "is" : "are") waiting for the next seal (recorded just now; this is not a fault).") }
+            if changed > 0 {
+                out.append("\(changed) sealed event\(changed == 1 ? " was" : "s were") changed after \(changed == 1 ? "it was" : "they were") sealed: the record no longer matches its seal.")
+            } else {
+                out.append("None of this case's sealed events was changed.")
+            }
+            if chain.erasedRecordedCount > 0 {
+                out.append("\(chain.erasedRecordedCount) sealed event\(chain.erasedRecordedCount == 1 ? " was" : "s were") removed by a recorded erasure in this library, each matched by its tombstone (not a fault).")
+            }
+            if let seq = chain.missingEventSeq {
+                out.append("A sealed event is missing from the record (position \(seq))" + (breakIsThisCase == true ? ", and it is one of this case's." : ". It may belong to this case or another one; a removed event no longer says which."))
+            } else if let seq = chain.firstBrokenSeq {
+                out.append("The chain fails at position \(seq)" + (breakIsThisCase == true ? ", one of this case's events." : breakIsThisCase == false ? ", which is not one of this case's events." : "."))
+            } else {
+                out.append("Nothing was removed: the whole chain checks out from the first seal to the last.")
+            }
+            return out
+        }
+        public var isIntact: Bool { chain.isIntact && changed == 0 }
+    }
+
+    /// Check one case's part of the record: verify the whole chain (a case's events are links in it), then count this case's
+    /// recorded events — sealed, waiting for the next seal, changed since sealed — by `belongs` (true for the case's events).
+    public func checkCase(belongs: @Sendable (AuditChainEvent) -> Bool) async throws -> CaseRecordCheck {
+        let chain = try await verify()
+        let rows = try await allSeals()
+        var byKey: [String: Row] = [:]
+        for r in rows { byKey[r.source + ":" + r.eventID.uuidString] = r }
+        let mine = try await eventProvider().filter(belongs)
+        var sealed = 0, waiting = 0, changed = 0
+        var mineKeys = Set<String>()
+        for e in mine {
+            let key = e.source.rawValue + ":" + e.eventID.uuidString
+            mineKeys.insert(key)
+            guard let row = byKey[key] else { waiting += 1; continue }
+            sealed += 1
+            if let k = keys[row.keyID ?? AuditChainSecret.deviceKeyID], Self.hmac(e.canonicalPayload, key: k) != row.payloadHash { changed += 1 }
+        }
+        // A removed event is no longer in the providers and its seal does not name the case: a missing event is "this case or
+        // another one" (nil), never guessed.
+        var breakIsThisCase: Bool?
+        if let seq = chain.firstBrokenSeq ?? chain.missingEventSeq, let row = rows.first(where: { $0.seq == seq }) {
+            let key = row.source + ":" + row.eventID.uuidString
+            breakIsThisCase = mineKeys.contains(key) ? true : (chain.missingEventSeq == nil ? false : nil)
+        }
+        return CaseRecordCheck(chain: chain, sealed: sealed, waiting: waiting, changed: changed, breakIsThisCase: breakIsThisCase)
+    }
+
+    /// Whether an event belongs to `caseID`: its sealed fields name the case (every case source carries "caseID=").
+    public nonisolated static func names(case caseID: UUID, _ e: AuditChainEvent) -> Bool {
+        let p = e.canonicalPayload.lowercased()
+        return p.contains("caseid=\(caseID.uuidString.lowercased())")
     }
 
     public func sealedCount() async throws -> Int {

@@ -29,7 +29,8 @@ import os
 // MARK: - Recorded state
 
 public nonisolated enum CaseCheckpointKind: String, Codable, Sendable, CaseIterable {
-    /// Recorded when the map was opened and the case had changed since the last recorded state (at most daily).
+    /// Map history (owner 2026-12-10): recorded by itself after a burst of changes went quiet (or when the map closed, the
+    /// app went to the background or another case was opened) — one version per burst, never once a day.
     case automatic
     /// Recorded on request.
     case manual
@@ -37,7 +38,7 @@ public nonisolated enum CaseCheckpointKind: String, Codable, Sendable, CaseItera
     case milestone
     public var label: String {
         switch self {
-        case .automatic: return "Daily record"
+        case .automatic: return "Recorded by itself"
         case .manual: return "Recorded on request"
         case .milestone: return "Milestone"
         }
@@ -245,6 +246,16 @@ public nonisolated struct CaseCheckpointSummary: Identifiable, Equatable, Sendab
     /// Set when a person erasure cleared its content.
     public let erasedAt: Date?
     public let erasedReason: String?
+    /// Map history (v231) — the version before this one (nil: the first, or recorded before versions named their parent).
+    public var parentID: UUID? = nil
+    /// What made this version (nil: recorded before v231).
+    public var trigger: CaseVersionTrigger? = nil
+    /// The layout log's position when it was recorded.
+    public var layoutMark: String? = nil
+    /// The content digest it was recorded with (kept when a person erasure clears the content).
+    public var versionDigest: String? = nil
+    /// The order it was written in (the chain's order; a recorded time may be set earlier than a later version's).
+    public var order: Int64 = 0
 
     public var title: String {
         (name.map { "“\($0)”" } ?? kind.label) + " — " + recordedAt.formatted(date: .abbreviated, time: .shortened)
@@ -333,12 +344,15 @@ public nonisolated enum CaseHistoryError: Error, Equatable, LocalizedError {
 public nonisolated struct CaseHistoryComparison: Equatable, Sendable {
     public enum Change: String, Sendable, CaseIterable {
         case added, changed, withdrawn, needsReview
+        /// Map history — a card that moved, was pinned or unpinned, or lost its place (the case's records are unchanged by it).
+        case moved
         public var label: String {
             switch self {
             case .added: return "Added"
             case .changed: return "Changed"
             case .withdrawn: return "Withdrawn"
             case .needsReview: return "Needs review"
+            case .moved: return "Moved on the map"
             }
         }
     }
@@ -402,7 +416,182 @@ public nonisolated struct CaseHistoryComparison: Equatable, Sendable {
             case (nil, nil): break
             }
         }
+        // Map history — where the cards are (only items in both states: an added or withdrawn item is listed above).
+        for key in Set(an.keys).intersection(bn.keys).sorted() {
+            guard let move = movement(a.placements[key], b.placements[key]), let n = bn[key] else { continue }
+            out.append(Entry(id: "place:\(key)", change: .moved, isLink: false, title: n.title, detail: move))
+        }
         return CaseHistoryComparison(entries: out)
+    }
+
+    /// How a card's place changed between two states, in words (nil: it did not). Less than one point is not a move.
+    public static func movement(_ a: CaseCheckpointPayload.Place?, _ b: CaseCheckpointPayload.Place?) -> String? {
+        switch (a, b) {
+        case (nil, nil): return nil
+        case (nil, _?): return "Given a place on the map."
+        case (_?, nil): return "Its place was forgotten (Reset view); the app places it afresh."
+        case let (x?, y?):
+            var what: [String] = []
+            let d = ((x.x - y.x) * (x.x - y.x) + (x.y - y.y) * (x.y - y.y)).squareRoot()
+            if d >= 1 { what.append("moved about \(Int(d.rounded())) points") }
+            if x.pinned != y.pinned { what.append(y.pinned ? "pinned" : "unpinned") }
+            guard !what.isEmpty else { return nil }
+            let s = what.joined(separator: " and ")
+            return s.prefix(1).uppercased() + String(s.dropFirst()) + "."
+        }
+    }
+}
+
+// MARK: - Map history: what made a version
+
+/// What happened between a version and the one before it, counted from the case log, the map's links and layout log, the
+/// automatic lines dismissed, review decisions and Auto-fill runs. Counts and names of who did it only — never a record's
+/// wording — so a person erasure has nothing to clear here.
+public nonisolated struct CaseVersionTrigger: Codable, Equatable, Sendable {
+    public var counts: [String: Int] = [:]
+    /// Who made the changes (names as recorded), sorted.
+    public var actors: [String] = []
+    /// The moment counted from (the version before, or the start of the case's history).
+    public var since: Date?
+    /// "Put the cards back as they were": the version whose places were brought back.
+    public var restoredFrom: UUID?
+    public init(counts: [String: Int] = [:], actors: [String] = [], since: Date? = nil, restoredFrom: UUID? = nil) {
+        self.counts = counts; self.actors = actors; self.since = since; self.restoredFrom = restoredFrom
+    }
+
+    /// The order and words of each count ("3 links drawn"), singular and plural.
+    static let words: [(key: String, one: String, many: String)] = [
+        ("documentsAdmitted", "document admitted", "documents admitted"), ("documentsExcluded", "document excluded", "documents excluded"),
+        ("linksDrawn", "link drawn", "links drawn"), ("linksRevised", "link revised", "links revised"), ("linksWithdrawn", "link withdrawn", "links withdrawn"),
+        ("decisions", "review decision", "review decisions"), ("questions", "question recorded or decided", "questions recorded or decided"),
+        ("autofillAdded", "record added by Auto-fill", "records added by Auto-fill"), ("autofillUndone", "Auto-fill undone", "Auto-fills undone"),
+        ("linesDismissed", "automatic line dismissed", "automatic lines dismissed"), ("linesShown", "automatic line shown again", "automatic lines shown again"),
+        ("cardsMoved", "card moved", "cards moved"), ("cardsArranged", "card arranged", "cards arranged"), ("cardsPinned", "card pinned or unpinned", "cards pinned or unpinned"),
+        ("cardsPlaced", "new card placed", "new cards placed"), ("cardsReset", "card's place forgotten (Reset view)", "cards' places forgotten (Reset view)"),
+        ("cardsRestored", "card put back as it was", "cards put back as they were"), ("cardsUndone", "card put back by Undo", "cards put back by Undo"),
+        ("caseLog", "other case log entry", "other case log entries"),
+    ]
+
+    /// Each count in plain words, in a fixed order; Auto-fill's records by kind come first among its lines.
+    public var lines: [String] {
+        var out: [String] = []
+        for w in Self.words {
+            if w.key == "autofillAdded" {
+                for (k, n) in counts.filter({ $0.key.hasPrefix("autofill:") && $0.value > 0 }).sorted(by: { $0.key < $1.key }) {
+                    let kind = CaseAutoFillKind(rawValue: String(k.dropFirst(9)))?.label ?? "record"
+                    out.append("Auto-fill added \(n) \(n == 1 ? kind : Self.plural(kind))")
+                }
+                continue
+            }
+            guard let n = counts[w.key], n > 0 else { continue }
+            out.append("\(n) \(n == 1 ? w.one : w.many)")
+        }
+        return out
+    }
+
+    static func plural(_ label: String) -> String {
+        if label == "evidence link to an issue" { return "evidence links to issues" }
+        if label.hasSuffix("y") { return String(label.dropLast()) + "ies" }
+        return label + "s"
+    }
+
+    /// One line: what made the version ("3 links drawn, 1 link withdrawn, 12 cards moved").
+    public var summary: String {
+        let l = lines
+        if l.isEmpty { return restoredFrom != nil ? "Cards put back as they were in an earlier version" : "No change counted (the first version, or a change outside the map)" }
+        return l.joined(separator: ", ")
+    }
+
+    public var isEmpty: Bool { counts.values.allSatisfy { $0 == 0 } }
+
+    func encoded() -> String? {
+        guard let d = try? CaseCheckpointPayload.encoder.encode(self) else { return nil }
+        return String(decoding: d, as: UTF8.self)
+    }
+    static func decode(_ raw: String?) -> CaseVersionTrigger? {
+        guard let raw, let d = raw.data(using: .utf8) else { return nil }
+        do { return try CaseCheckpointPayload.decoder.decode(CaseVersionTrigger.self, from: d) } catch {
+            KalsmritikoshLog.app.error("Case version: its trigger could not be read: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Count what happened in the case between `since` (exclusive) and `until` (inclusive), inside the version's savepoint.
+    static func count(_ db: isolated Database, caseID: UUID, since: Date?, until: Date) throws -> CaseVersionTrigger {
+        var t = CaseVersionTrigger(since: since)
+        let c = SQLValue.uuid(caseID)
+        let from: SQLValue = since.map { .date($0) } ?? .real(-1), to = SQLValue.date(until)
+        var actors = Set<String>()
+        func exists(_ table: String) throws -> Bool { !(try db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;", [.text(table)]).isEmpty) }
+        func add(_ key: String, _ n: Int64?) { if let n, n > 0 { t.counts[key, default: 0] += Int(n) } }
+        let questionActions: Set<String> = ["allegationAdded", "allegationDecided", "responseRecorded"]
+        for r in try db.query("SELECT action, actor, COUNT(*) FROM case_actions WHERE case_id = ? AND at > ? AND at <= ? GROUP BY action, actor;", [c, from, to]) {
+            guard let action = r.string(0) else { continue }
+            if CaseRecordRevisions.displayActions.contains(action) { continue }
+            if let a = r.string(1) { actors.insert(a) }
+            add(questionActions.contains(action) ? "questions" : "caseLog", r.int(2))
+        }
+        for r in try db.query("""
+            SELECT action, actor, COUNT(*) FROM investigation_case_events WHERE case_id = ? AND action IN ('sourceIncluded','sourceExcluded')
+              AND occurred_at > ? AND occurred_at <= ? GROUP BY action, actor;
+            """, [c, from, to]) {
+            if let a = r.string(1) { actors.insert(a) }
+            add(r.string(0) == "sourceIncluded" ? "documentsAdmitted" : "documentsExcluded", r.int(2))
+        }
+        for r in try db.query("""
+            SELECT revises_link_id IS NULL, created_by, COUNT(*) FROM case_map_links WHERE case_id = ? AND created_at > ? AND created_at <= ? GROUP BY 1, 2;
+            """, [c, from, to]) {
+            if let a = r.string(1) { actors.insert(a) }
+            add((r.int(0) ?? 1) == 1 ? "linksDrawn" : "linksRevised", r.int(2))
+        }
+        for r in try db.query("""
+            SELECT withdrawn_by, COUNT(*) FROM case_map_links WHERE case_id = ? AND withdrawn_at > ? AND withdrawn_at <= ?
+              AND coalesce(withdrawn_reason, '') NOT LIKE 'Revised:%' GROUP BY 1;
+            """, [c, from, to]) {
+            if let a = r.string(0) { actors.insert(a) }
+            add("linksWithdrawn", r.int(1))
+        }
+        for r in try db.query("SELECT actor, COUNT(*) FROM investigation_review_decisions WHERE case_id = ? AND decided_at > ? AND decided_at <= ? GROUP BY 1;", [c, from, to]) {
+            if let a = r.string(0) { actors.insert(a) }
+            add("decisions", r.int(1))
+        }
+        if try exists("case_map_link_dismissals") {
+            for r in try db.query("""
+                SELECT action, recorded_by, COUNT(*) FROM case_map_link_dismissals WHERE case_id = ? AND recorded_at > ? AND recorded_at <= ? GROUP BY 1, 2;
+                """, [c, from, to]) {
+                if let a = r.string(1) { actors.insert(a) }
+                add(r.string(0) == "restored" ? "linesShown" : "linesDismissed", r.int(2))
+            }
+        }
+        if try exists("case_autofill_runs") {
+            for r in try db.query("""
+                SELECT i.kind, r.actor, COUNT(*) FROM case_autofill_items i JOIN case_autofill_runs r ON r.id = i.run_id
+                WHERE upper(r.case_id) = upper(?) AND r.finished_at > ? AND r.finished_at <= ? GROUP BY 1, 2;
+                """, [c, from, to]) {
+                if let a = r.string(1) { actors.insert(a) }
+                if let k = r.string(0) { add("autofill:" + k, r.int(2)) }
+            }
+            for r in try db.query("SELECT undone_by, COUNT(*) FROM case_autofill_runs WHERE upper(case_id) = upper(?) AND undone_at > ? AND undone_at <= ? GROUP BY 1;", [c, from, to]) {
+                if let a = r.string(0) { actors.insert(a) }
+                add("autofillUndone", r.int(1))
+            }
+        }
+        if try CaseMapRepository.hasLayoutLog(db) {
+            let keys: [CaseMapLayoutChange: String] = [.move: "cardsMoved", .arrange: "cardsArranged", .pin: "cardsPinned", .unpin: "cardsPinned",
+                                                       .placed: "cardsPlaced", .reset: "cardsReset", .restore: "cardsRestored", .undo: "cardsUndone"]
+            for r in try db.query("""
+                SELECT kind, COUNT(DISTINCT frame_key || '|' || record_kind || ':' || record_id) FROM case_map_layout_events
+                WHERE case_id = ? AND recorded_at > ? AND recorded_at <= ? GROUP BY 1;
+                """, [c, from, to]) {
+                guard let k = r.string(0).flatMap(CaseMapLayoutChange.init(rawValue:)), let key = keys[k] else { continue }
+                add(key, r.int(1))
+            }
+            for r in try db.query("SELECT DISTINCT recorded_by FROM case_map_layout_events WHERE case_id = ? AND recorded_at > ? AND recorded_at <= ?;", [c, from, to]) {
+                if let a = r.string(0), a != CaseMapRepository.appActor { actors.insert(a) }   // the app placing new cards is not a person
+            }
+        }
+        t.actors = actors.sorted()
+        return t
     }
 }
 
@@ -443,8 +632,12 @@ public actor CaseHistoryService {
 
     /// Record the case map as it is now. Built from one consistent load and written only if the case's
     /// revision fence inside the write is the one the load saw; tried three times, then refused.
+    /// Map history (v231): every version names the one before it (`parent_id`, the newest version written before it), what
+    /// made it (`trigger_json`, counted since that version), the content digest it was recorded with and the layout log's
+    /// position — all fixed once written. `restoredFrom` marks a version made by "Put the cards back as they were".
     @discardableResult
-    public func record(caseID: UUID, kind: CaseCheckpointKind, name: String? = nil, actor: String, at date: Date = Date()) async throws -> CaseCheckpointSummary {
+    public func record(caseID: UUID, kind: CaseCheckpointKind, name: String? = nil, actor: String, at date: Date = Date(),
+                       restoredFrom: UUID? = nil) async throws -> CaseCheckpointSummary {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
         let who = actor.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !who.isEmpty else { throw CaseHistoryError.blankActor }
@@ -452,7 +645,15 @@ public actor CaseHistoryService {
         if kind == .milestone, (label ?? "").isEmpty { throw CaseHistoryError.blankName }
         let baseline = try await self.baseline(caseID: caseID).effective
         for attempt in 1...3 {
-            let load = await map.load(caseID: caseID, generation: UInt64(attempt))
+            let markBefore = try await layoutMark(caseID)
+            var load = await map.load(caseID: caseID, generation: UInt64(attempt))
+            // A load that placed new cards moved the layout log: read once more (it places nothing now), so the version holds
+            // the places it names. This is not a retry of the attempt.
+            var mark = try await layoutMark(caseID)
+            if mark != markBefore {
+                load = await map.load(caseID: caseID, generation: UInt64(attempt) + 100)
+                mark = try await layoutMark(caseID)
+            }
             switch load.state {
             case .failed(let why):
                 if load.projection == nil, why.contains("not in the ledger") { throw CaseHistoryError.caseNotFound }
@@ -469,73 +670,130 @@ public actor CaseHistoryService {
             let manifestJSON = String(decoding: try CaseCheckpointPayload.encoder.encode(manifest), as: UTF8.self)
             await hooks.beforeCommit?(attempt)
             let id = UUID()
+            let written: (parent: UUID?, trigger: CaseVersionTrigger?)
             do {
-                try await database.withSavepoint("chk_\(id.uuidString.prefix(8))") { db in
+                written = try await database.withSavepoint("chk_\(id.uuidString.prefix(8))") { db in
                     // Late work cannot recreate an erased case's history.
                     guard try db.query("SELECT 1 FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first != nil else { throw CaseHistoryError.caseNotFound }
-                    // The validated revision fence: nothing changed between the read and this write.
-                    guard try CaseMapRepository.fence(db, caseID: caseID) == fence else { throw FenceMoved() }
+                    // The validated revision fence: nothing changed between the read and this write (records, and the layout).
+                    guard try CaseMapRepository.fence(db, caseID: caseID) == fence, try CaseMapRepository.layoutMark(db, caseID: caseID) == mark else { throw FenceMoved() }
+                    let base: [SQLValue] = [.uuid(id), .uuid(caseID), .text(kind.rawValue), .optionalText(label?.isEmpty == false ? label : nil), .text(fence), .text(scope),
+                                            .text(digest), .text(manifestJSON), .text(json), .integer(Int64(CaseCheckpointPayload.format)), .text(who), .date(date)]
+                    guard try Self.hasVersionColumns(db) else {
+                        try db.exec("""
+                            INSERT INTO case_checkpoints (id, case_id, kind, name, fence, scope_fingerprint, content_digest, manifest_json, payload_json,
+                                                          format_version, recorded_by, recorded_at)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?);
+                            """, base)
+                        return (nil, nil)
+                    }
+                    // v231 — the chain: the version written before this one (insertion order), and what happened since it, written
+                    // with the version (case_checkpoints_v231_fixed refuses any later change to them).
+                    let parent = try db.query("SELECT id, recorded_at FROM case_checkpoints WHERE case_id = ? ORDER BY rowid DESC LIMIT 1;", [.uuid(caseID)]).first
+                    var trigger = try CaseVersionTrigger.count(db, caseID: caseID, since: parent?.date(1) ?? baseline, until: date)
+                    trigger.restoredFrom = restoredFrom
                     try db.exec("""
                         INSERT INTO case_checkpoints (id, case_id, kind, name, fence, scope_fingerprint, content_digest, manifest_json, payload_json,
-                                                      format_version, recorded_by, recorded_at)
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?);
-                        """, [.uuid(id), .uuid(caseID), .text(kind.rawValue), .optionalText(label?.isEmpty == false ? label : nil), .text(fence), .text(scope),
-                              .text(digest), .text(manifestJSON), .text(json), .integer(Int64(CaseCheckpointPayload.format)), .text(who), .date(date)])
+                                                      format_version, recorded_by, recorded_at, parent_id, trigger_json, version_digest, layout_mark)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+                        """, base + [parent?.uuid(0).map { .uuid($0) } ?? .null, .optionalText(trigger.encoded()), .text(digest), .text(mark)])
+                    return (parent?.uuid(0), trigger)
                 }
             } catch is FenceMoved {
                 KalsmritikoshLog.app.notice("Case checkpoint: the case changed between the read and the write (attempt \(attempt, privacy: .public)); reading again")
                 continue
             }
-            return CaseCheckpointSummary(id: id, caseID: caseID, kind: kind, name: label?.isEmpty == false ? label : nil, recordedAt: Date(timeIntervalSince1970: date.timeIntervalSince1970), recordedBy: who,
-                                         contentDigest: digest, scopeFingerprint: scope, fence: fence, nodeCount: payload.nodes.count,
-                                         linkCount: payload.links.count, erasedAt: nil, erasedReason: nil)
+            var summary = CaseCheckpointSummary(id: id, caseID: caseID, kind: kind, name: label?.isEmpty == false ? label : nil, recordedAt: Date(timeIntervalSince1970: date.timeIntervalSince1970), recordedBy: who,
+                                                contentDigest: digest, scopeFingerprint: scope, fence: fence, nodeCount: payload.nodes.count,
+                                                linkCount: payload.links.count, erasedAt: nil, erasedReason: nil)
+            summary.parentID = written.parent
+            summary.trigger = written.trigger
+            summary.layoutMark = mark
+            summary.versionDigest = digest
+            return summary
         }
         throw CaseHistoryError.keptChanging
     }
 
-    /// The daily record: written when the map is opened, the case changed since its newest recorded state, and
-    /// no daily record was made today. Never throws; nil when nothing was recorded (with the reason logged).
+    static func hasVersionColumns(_ db: isolated Database) throws -> Bool {
+        !(try db.query("SELECT 1 FROM pragma_table_info('case_checkpoints') WHERE name = 'parent_id';", []).isEmpty)
+    }
+
+    /// The layout log's position for the case (map history, v231).
+    private func layoutMark(_ caseID: UUID) async throws -> String {
+        try await database.withSavepoint("chmark_\(UUID().uuidString.prefix(8))") { db in try CaseMapRepository.layoutMark(db, caseID: caseID) }
+    }
+
+    /// Map history (owner 2026-12-10): a version is recorded whenever the case changed since its newest version — its records
+    /// (the revision fence) or the places of its cards (the layout log). No longer at most once a day: the caller coalesces a
+    /// burst of changes into one call (CaseVersionScheduler: after the changes go quiet, when the map closes, the app goes to
+    /// the background or another case opens). Never throws; nil when nothing changed or nothing could be recorded (logged).
+    /// `calendar` is kept for older callers and no longer used.
     @discardableResult
     public func recordAutomaticIfChanged(caseID: UUID, actor: String, at date: Date = Date(), calendar: Calendar = .current) async -> CaseCheckpointSummary? {
         do {
             try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: nil, .read)
-            let list = try await checkpoints(caseID: caseID)
-            let fence = try await map.repository.revisionFence(caseID: caseID)
-            if let newest = list.last, newest.fence == fence { return nil }
-            if let auto = list.last(where: { $0.kind == .automatic }), calendar.isDate(auto.recordedAt, inSameDayAs: date) { return nil }
+            guard try await changedSinceNewest(caseID: caseID) else { return nil }
             return try await record(caseID: caseID, kind: .automatic, actor: actor, at: date)
         } catch {
-            KalsmritikoshLog.app.error("Case daily record not made: \(error.localizedDescription, privacy: .public)")
+            KalsmritikoshLog.app.error("Case version not recorded: \(error.localizedDescription, privacy: .public)")
             return nil
         }
+    }
+
+    /// Whether the case's records or the places of its cards changed since its newest version (true when it has none).
+    public func changedSinceNewest(caseID: UUID) async throws -> Bool {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        guard let newest = try await checkpoints(caseID: caseID).max(by: { $0.order < $1.order }) else { return true }
+        let fence = try await map.repository.revisionFence(caseID: caseID)
+        if newest.fence != fence { return true }
+        // A version recorded before v231 has no layout mark: only a record change makes the next one.
+        guard let mark = newest.layoutMark else { return false }
+        return try await layoutMark(caseID) != mark
     }
 
     /// The case's recorded states, oldest first (erased ones are listed as erased).
     public func checkpoints(caseID: UUID) async throws -> [CaseCheckpointSummary] {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let v231 = try await database.withSavepoint("chcols_\(UUID().uuidString.prefix(8))") { db in try Self.hasVersionColumns(db) }
         return try await database.query("""
-            SELECT id, case_id, kind, name, recorded_at, recorded_by, content_digest, scope_fingerprint, fence, manifest_json, erased_at, erased_reason
+            SELECT id, case_id, kind, name, recorded_at, recorded_by, content_digest, scope_fingerprint, fence, manifest_json, erased_at, erased_reason,
+                   \(Self.extraColumns(v231))
             FROM case_checkpoints WHERE case_id = ? ORDER BY recorded_at ASC, rowid ASC;
-            """, [.uuid(caseID)]).compactMap(Self.summary)
+            """, [.uuid(caseID)]).compactMap { Self.summary($0, extra: 12) }
     }
 
-    static func summary(_ r: SQLRow) -> CaseCheckpointSummary? {
+    /// The columns read after a summary's twelve: its insertion order, then (v231) its parent, trigger, layout mark and digest.
+    static func extraColumns(_ v231: Bool) -> String { "rowid" + (v231 ? ", parent_id, trigger_json, layout_mark, version_digest" : "") }
+
+    static func summary(_ r: SQLRow, extra: Int? = nil) -> CaseCheckpointSummary? {
         guard let id = r.uuid(0), let c = r.uuid(1), let kind = r.string(2).flatMap(CaseCheckpointKind.init(rawValue:)), let at = r.date(4),
               let by = r.string(5), let digest = r.string(6), let scope = r.string(7), let fence = r.string(8) else { return nil }
         let manifest = r.string(9).flatMap { try? CaseCheckpointPayload.decoder.decode(CaseCheckpointManifest.self, from: Data($0.utf8)) }
-        return CaseCheckpointSummary(id: id, caseID: c, kind: kind, name: r.string(3), recordedAt: at, recordedBy: by, contentDigest: digest,
-                                     scopeFingerprint: scope, fence: fence, nodeCount: manifest?.nodeCount ?? 0, linkCount: manifest?.linkCount ?? 0,
-                                     erasedAt: r.date(10), erasedReason: r.string(11))
+        var s = CaseCheckpointSummary(id: id, caseID: c, kind: kind, name: r.string(3), recordedAt: at, recordedBy: by, contentDigest: digest,
+                                      scopeFingerprint: scope, fence: fence, nodeCount: manifest?.nodeCount ?? 0, linkCount: manifest?.linkCount ?? 0,
+                                      erasedAt: r.date(10), erasedReason: r.string(11))
+        guard let e = extra else { return s }
+        if r.values.count > e { s.order = r.int(e) ?? 0 }
+        if r.values.count > e + 4 {
+            s.parentID = r.uuid(e + 1)
+            s.trigger = CaseVersionTrigger.decode(r.string(e + 2))
+            s.layoutMark = r.string(e + 3)
+            s.versionDigest = r.string(e + 4)
+        }
+        return s
     }
 
     /// Open a recorded state for reading. Its content must match its digest; retained versions no longer in the
     /// ledger are named and shown as unavailable.
     public func open(id: UUID, caseID: UUID) async throws -> CaseCheckpointView {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let v231 = try await database.withSavepoint("chcols_\(UUID().uuidString.prefix(8))") { db in try Self.hasVersionColumns(db) }
         guard let r = try await database.query("""
-            SELECT id, case_id, kind, name, recorded_at, recorded_by, content_digest, scope_fingerprint, fence, manifest_json, erased_at, erased_reason, payload_json
+            SELECT id, case_id, kind, name, recorded_at, recorded_by, content_digest, scope_fingerprint, fence, manifest_json, erased_at, erased_reason, payload_json,
+                   \(Self.extraColumns(v231))
             FROM case_checkpoints WHERE id = ? AND case_id = ?;
-            """, [.uuid(id), .uuid(caseID)]).first, let summary = Self.summary(r) else { throw CaseHistoryError.notFound }
+            """, [.uuid(id), .uuid(caseID)]).first, let summary = Self.summary(r, extra: 13) else { throw CaseHistoryError.notFound }
         if summary.erasedAt != nil { throw CaseHistoryError.erased(summary.erasedReason ?? "erasure") }
         guard let json = r.string(12), StudioRecordRepository.sha256(Data(json.utf8)) == summary.contentDigest else { throw CaseHistoryError.digestMismatch }
         let payload = try CaseCheckpointPayload.decode(json)
@@ -595,4 +853,83 @@ public actor CaseHistoryService {
         guard let nearest = list.last else { return .noRecordedStateYet(baseline: base) }
         return .recorded(nearest, exact: abs(nearest.recordedAt.timeIntervalSince(moment)) < 0.001)
     }
+
+    // MARK: Map history — versions, putting the cards back, a version as a saved view
+
+    /// Every version of the case in the order it was written, each with its recorded content (nil when a person erasure cleared
+    /// it, or when it no longer matches its digest — such a version is listed, never shown).
+    public func versions(caseID: UUID) async throws -> [CaseMapVersion] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        let list = try await checkpoints(caseID: caseID).sorted { $0.order < $1.order }
+        var out: [CaseMapVersion] = []
+        for s in list {
+            var payload: CaseCheckpointPayload?
+            var problem: String?
+            if s.erasedAt != nil {
+                problem = CaseHistoryError.erased(s.erasedReason ?? "erasure").localizedDescription
+            } else if let json = try await database.query("SELECT payload_json FROM case_checkpoints WHERE id = ?;", [.uuid(s.id)]).first?.string(0),
+                      StudioRecordRepository.sha256(Data(json.utf8)) == s.contentDigest {
+                do { payload = try CaseCheckpointPayload.decode(json) } catch {
+                    KalsmritikoshLog.app.error("Case version \(s.id.uuidString, privacy: .public) could not be read: \(error.localizedDescription, privacy: .public)")
+                    problem = "This version could not be read."
+                }
+            } else {
+                problem = CaseHistoryError.digestMismatch.localizedDescription
+            }
+            out.append(CaseMapVersion(summary: s, payload: payload, problem: problem))
+        }
+        return out
+    }
+
+    /// "Put the cards back as they were": every card of the case that the version placed goes back to that place (and pin), as
+    /// one new layout batch ("restore") — then a new version is recorded at once, naming the version it came from. Nothing is
+    /// rewritten: the earlier places stay in the layout log and Undo puts them back. Only the case's own map (not frames or the
+    /// Story); cards no longer in the case are left out. Returns the places as they were before, the count, and the new version.
+    public func restorePositions(caseID: UUID, versionID: UUID, actor: String, at date: Date = Date()) async throws -> CaseVersionRestore {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .read)
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !who.isEmpty else { throw CaseHistoryError.blankActor }
+        let view = try await open(id: versionID, caseID: caseID)
+        let live = await map.load(caseID: caseID, generation: 1)
+        guard let p = live.projection else { throw CaseHistoryError.readFailed("the case map could not be read") }
+        let now = try await map.repository.layout(caseID: caseID)
+        var wanted: [CaseMapNodeID: CaseMapPlacement] = [:]
+        var before: [CaseMapNodeID: CaseMapPlacement] = [:]
+        for n in p.nodes {
+            guard let place = view.payload.placements[n.id.key] else { continue }
+            let target = CaseMapPlacement(point: CaseMapPoint(x: place.x, y: place.y), pinned: place.pinned)
+            if now[n.id] != target { wanted[n.id] = target; before[n.id] = now[n.id] ?? live.placements[n.id] }
+        }
+        guard !wanted.isEmpty else { return CaseVersionRestore(moved: 0, before: [:], version: nil) }
+        try await map.repository.savePlacements(caseID: caseID, wanted, kind: .restore, actor: who, at: date)
+        let version = try await record(caseID: caseID, kind: .automatic, actor: who, at: date, restoredFrom: versionID)
+        return CaseVersionRestore(moved: wanted.count, before: before, version: version)
+    }
+
+    /// "Save this version as a view": a saved view of the Overview that hides every item in the case now that was not in the
+    /// version — so it shows what the case had then that is still in it. Positions are not part of a view.
+    @discardableResult
+    public func saveVersionAsView(caseID: UUID, versionID: UUID, name: String, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .read)
+        let view = try await open(id: versionID, caseID: caseID)
+        guard let p = await map.load(caseID: caseID, generation: 1).projection else { throw CaseHistoryError.readFailed("the case map could not be read") }
+        let then = Set(view.payload.nodes.map(\.key))
+        let hidden = p.nodes.map(\.id).filter { !then.contains($0.key) }.sorted()
+        return try await map.repository.saveView(caseID: caseID, name: name, base: .overview, filter: CaseMapFilter(hidden: hidden), actor: actor, at: date)
+    }
+}
+
+/// Map history — one version of the case map with its content (nil: erased or not readable, with the reason).
+public nonisolated struct CaseMapVersion: Identifiable, Sendable {
+    public let summary: CaseCheckpointSummary
+    public let payload: CaseCheckpointPayload?
+    public let problem: String?
+    public var id: UUID { summary.id }
+}
+
+/// What "Put the cards back as they were" did: how many cards moved, where they were (for Undo), and the version it made.
+public nonisolated struct CaseVersionRestore: Sendable {
+    public let moved: Int
+    public let before: [CaseMapNodeID: CaseMapPlacement]
+    public let version: CaseCheckpointSummary?
 }

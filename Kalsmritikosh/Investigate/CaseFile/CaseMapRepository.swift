@@ -75,6 +75,46 @@ public nonisolated struct CaseMapPlacement: Equatable, Sendable, Codable {
     public init(point: CaseMapPoint, pinned: Bool = false) { self.point = point; self.pinned = pinned }
 }
 
+/// Map history (v231) — what one layout change did to a card.
+public nonisolated enum CaseMapLayoutChange: String, Sendable, CaseIterable, Codable {
+    /// The app gave a new card its first place.
+    case placed
+    case move, pin, unpin, arrange
+    /// "Reset view" removed the card's place.
+    case reset
+    /// "Put the cards back as they were" (a version's places).
+    case restore
+    /// Undo put the card back.
+    case undo
+    public var label: String {
+        switch self {
+        case .placed: return "placed by the app"
+        case .move: return "moved"
+        case .pin: return "pinned"
+        case .unpin: return "unpinned"
+        case .arrange: return "arranged"
+        case .reset: return "place forgotten by Reset view"
+        case .restore: return "put back as it was"
+        case .undo: return "put back by Undo"
+        }
+    }
+}
+
+/// Map history (v231) — one card's change in the layout log: where it went (nil: its place was forgotten) and where it was
+/// (nil: it had no stored place).
+public nonisolated struct CaseMapLayoutEvent: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let caseID: UUID
+    public let batchID: UUID
+    public let frame: String
+    public let node: CaseMapNodeID
+    public let kind: CaseMapLayoutChange
+    public let after: CaseMapPlacement?
+    public let before: CaseMapPlacement?
+    public let recordedBy: String
+    public let recordedAt: Date
+}
+
 public actor CaseMapRepository {
     let database: Database
     public init(database: Database) { self.database = database }
@@ -167,30 +207,121 @@ public actor CaseMapRepository {
     }
 
     /// Store positions (and pins) for the given items in one frame (the root frame by default), in one savepoint. Geometry only.
-    public func savePlacements(caseID: UUID, frame: String = "", _ placements: [CaseMapNodeID: CaseMapPlacement], at date: Date = Date()) async throws {
+    /// Map history (v231): every card whose place or pin really changes is also written to the append-only layout log, with
+    /// where it was before, as one batch (`kind` names the gesture; nil: a move, a pin or unpin, or "placed" for a card with no
+    /// stored place yet). Returns the batch id (nil when nothing changed).
+    @discardableResult
+    public func savePlacements(caseID: UUID, frame: String = "", _ placements: [CaseMapNodeID: CaseMapPlacement], kind: CaseMapLayoutChange? = nil,
+                               actor: String = CaseMapRepository.personActor, at date: Date = Date()) async throws -> UUID? {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: nil, .read)
-        guard !placements.isEmpty else { return }
+        guard !placements.isEmpty else { return nil }
         let rows = placements.filter { $0.key.caseID == caseID }.sorted { $0.key < $1.key }
-        try await database.withSavepoint("cmlayout_\(UUID().uuidString.prefix(8))") { db in
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.personActor : actor
+        let batch = UUID()
+        return try await database.withSavepoint("cmlayout_\(batch.uuidString.prefix(8))") { db in
             // Late work cannot recreate an erased case's map state.
             guard try db.query("SELECT 1 FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first != nil else { throw CaseMapError.caseNotFound }
+            let logs = try Self.hasLayoutLog(db)
+            var logged = 0
             for (id, p) in rows {
+                let before = logs ? try Self.stored(db, caseID: caseID, frame: frame, id) : nil
                 try db.exec("""
                     INSERT INTO case_map_layout (case_id, frame_key, record_kind, record_id, x, y, pinned, updated_at) VALUES (?,?,?,?,?,?,?,?)
                     ON CONFLICT(case_id, frame_key, record_kind, record_id) DO UPDATE SET x = excluded.x, y = excluded.y, pinned = excluded.pinned, updated_at = excluded.updated_at;
                     """, [.uuid(caseID), .text(frame), .text(id.kind.rawValue), .text(id.recordID), .real(p.point.x), .real(p.point.y), .bool(p.pinned), .date(date)])
+                guard logs, before != p else { continue }
+                let change = kind ?? (before == nil ? .placed : (before?.point == p.point && before?.pinned != p.pinned ? (p.pinned ? .pin : .unpin) : .move))
+                try Self.logLayout(db, caseID: caseID, batch: batch, frame: frame, id, change, after: p, before: before, by: who, at: date)
+                logged += 1
             }
+            return logged > 0 ? batch : nil
         }
     }
 
-    /// "Reset view": forget the case's positions and pins — every frame's, or one frame's (no case record is touched).
-    public func resetLayout(caseID: UUID, frame: String? = nil) async throws {
+    /// "Reset view": forget the case's positions and pins — every frame's, or one frame's (no case record is touched). Map
+    /// history (v231): every place it removes is written to the layout log first ("reset", with where the card was), so a reset
+    /// is a version like any other and "Put the cards back as they were" can bring the places back. Returns how many it removed.
+    @discardableResult
+    public func resetLayout(caseID: UUID, frame: String? = nil, actor: String = CaseMapRepository.personActor, at date: Date = Date()) async throws -> Int {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: nil, .read)
-        if let frame {
-            try await database.exec("DELETE FROM case_map_layout WHERE case_id = ? AND frame_key = ?;", [.uuid(caseID), .text(frame)])
-        } else {
-            try await database.exec("DELETE FROM case_map_layout WHERE case_id = ?;", [.uuid(caseID)])
+        let who = actor.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.personActor : actor
+        let batch = UUID()
+        return try await database.withSavepoint("cmreset_\(batch.uuidString.prefix(8))") { db in
+            let filter = frame == nil ? "case_id = ?" : "case_id = ? AND frame_key = ?"
+            let binds: [SQLValue] = frame.map { [.uuid(caseID), .text($0)] } ?? [.uuid(caseID)]
+            let removed = try db.query("SELECT frame_key, record_kind, record_id, x, y, pinned FROM case_map_layout WHERE \(filter) ORDER BY frame_key, record_kind, record_id;", binds)
+            if try Self.hasLayoutLog(db), try db.query("SELECT 1 FROM investigation_cases WHERE id = ?;", [.uuid(caseID)]).first != nil {
+                for r in removed {
+                    guard let f = r.string(0), let kind = r.string(1).flatMap(CaseMapRecordKind.init(rawValue:)), let rid = r.string(2),
+                          let x = r.double(3), let y = r.double(4) else { continue }
+                    try Self.logLayout(db, caseID: caseID, batch: batch, frame: f, CaseMapNodeID(caseID: caseID, kind: kind, recordID: rid), .reset,
+                                       after: nil, before: CaseMapPlacement(point: CaseMapPoint(x: x, y: y), pinned: (r.int(5) ?? 0) == 1), by: who, at: date)
+                }
+            }
+            try db.exec("DELETE FROM case_map_layout WHERE \(filter);", binds)
+            return removed.count
         }
+    }
+
+    // MARK: Map history — the layout log (v231 case_map_layout_events)
+
+    /// Who a layout change is written under when the person's name is not passed (the map's own gestures pass it).
+    public nonisolated static let personActor = "the investigator"
+    /// The app placing a new card for the first time (no person moved it).
+    public nonisolated static let appActor = "the app (new cards placed)"
+
+    static func hasLayoutLog(_ db: isolated Database) throws -> Bool {
+        !(try db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'case_map_layout_events';", []).isEmpty)
+    }
+
+    static func stored(_ db: isolated Database, caseID: UUID, frame: String, _ id: CaseMapNodeID) throws -> CaseMapPlacement? {
+        guard let r = try db.query("SELECT x, y, pinned FROM case_map_layout WHERE case_id = ? AND frame_key = ? AND record_kind = ? AND record_id = ?;",
+                                   [.uuid(caseID), .text(frame), .text(id.kind.rawValue), .text(id.recordID)]).first,
+              let x = r.double(0), let y = r.double(1) else { return nil }
+        return CaseMapPlacement(point: CaseMapPoint(x: x, y: y), pinned: (r.int(2) ?? 0) == 1)
+    }
+
+    static func logLayout(_ db: isolated Database, caseID: UUID, batch: UUID, frame: String, _ id: CaseMapNodeID, _ kind: CaseMapLayoutChange,
+                          after: CaseMapPlacement?, before: CaseMapPlacement?, by who: String, at date: Date) throws {
+        try db.exec("""
+            INSERT INTO case_map_layout_events (id, case_id, batch_id, frame_key, record_kind, record_id, kind, x, y, pinned, before_x, before_y, before_pinned,
+                                                recorded_by, recorded_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+            """, [.uuid(UUID()), .uuid(caseID), .uuid(batch), .text(frame), .text(id.kind.rawValue), .text(id.recordID), .text(kind.rawValue),
+                  after.map { .real($0.point.x) } ?? .null, after.map { .real($0.point.y) } ?? .null, after.map { .bool($0.pinned) } ?? .null,
+                  before.map { .real($0.point.x) } ?? .null, before.map { .real($0.point.y) } ?? .null, before.map { .bool($0.pinned) } ?? .null,
+                  .text(who), .date(date)])
+    }
+
+    /// The case's layout log, oldest first (`since`: only events after that moment).
+    public func layoutEvents(caseID: UUID, since: Date? = nil) async throws -> [CaseMapLayoutEvent] {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        return try await database.withSavepoint("cmlayoutlog_\(UUID().uuidString.prefix(8))") { db in
+            guard try Self.hasLayoutLog(db) else { return [] }
+            return try db.query("""
+                SELECT id, batch_id, frame_key, record_kind, record_id, kind, x, y, pinned, before_x, before_y, before_pinned, recorded_by, recorded_at
+                FROM case_map_layout_events WHERE case_id = ? AND recorded_at > ? ORDER BY recorded_at ASC, rowid ASC;
+                """, [.uuid(caseID), since.map { .date($0) } ?? .real(-1)]).compactMap { Self.layoutEvent($0, caseID: caseID) }
+        }
+    }
+
+    nonisolated static func layoutEvent(_ r: SQLRow, caseID: UUID) -> CaseMapLayoutEvent? {
+        guard let id = r.uuid(0), let batch = r.uuid(1), let frame = r.string(2), let kind = r.string(3).flatMap(CaseMapRecordKind.init(rawValue:)),
+              let rid = r.string(4), let change = r.string(5).flatMap(CaseMapLayoutChange.init(rawValue:)), let by = r.string(12), let at = r.date(13) else { return nil }
+        func place(_ x: Int) -> CaseMapPlacement? {
+            guard let px = r.double(x), let py = r.double(x + 1) else { return nil }
+            return CaseMapPlacement(point: CaseMapPoint(x: px, y: py), pinned: (r.int(x + 2) ?? 0) == 1)
+        }
+        return CaseMapLayoutEvent(id: id, caseID: caseID, batchID: batch, frame: frame, node: CaseMapNodeID(caseID: caseID, kind: kind, recordID: rid),
+                                  kind: change, after: place(6), before: place(9), recordedBy: by, recordedAt: at)
+    }
+
+    /// Where the case's layout log stands (its row count and newest row): a version records it, so a version is due when it
+    /// moved even if no case record changed. "-" on a ledger before v231.
+    static func layoutMark(_ db: isolated Database, caseID: UUID) throws -> String {
+        guard try hasLayoutLog(db) else { return "-" }
+        let r = try db.query("SELECT COUNT(*), coalesce(MAX(rowid), 0) FROM case_map_layout_events WHERE case_id = ?;", [.uuid(caseID)]).first
+        return "\(r?.int(0) ?? 0):\(r?.int(1) ?? 0)"
     }
 
     // MARK: Investigator links

@@ -733,6 +733,19 @@ public actor CaseEraser {
                 counts["case_map_link_dismissals", default: 0] += n
             }
         }
+        // v231 (map history) — the layout log of the person's own cards (and of every card inside a frame anchored on one of
+        // their rows) goes with their places in case_map_layout; the log's guard stands aside only while this marker is held.
+        if tables.contains("case_map_layout_events"), tables.contains("ledger_person_erase") {
+            let w = "(record_kind = 'person' AND lower(record_id) IN (\(personRows))) OR frame_key IN (SELECT 'person:' || lower(id) FROM case_people WHERE entity_id IN (\(marks)))"
+            let n = try count(db, "SELECT COUNT(*) FROM case_map_layout_events WHERE \(w);", binds + binds)
+            if n > 0 {
+                let marker = UUID()
+                try db.exec("INSERT INTO ledger_person_erase (erasure_id) VALUES (?);", [.uuid(marker)])
+                try db.exec("DELETE FROM case_map_layout_events WHERE \(w);", binds + binds)
+                try db.exec("DELETE FROM ledger_person_erase WHERE erasure_id = ?;", [.uuid(marker)])
+                counts["case_map_layout_events", default: 0] += n
+            }
+        }
         for (t, w, b) in steps where tables.contains(t) {
             let n = try count(db, "SELECT COUNT(*) FROM \"\(t)\" WHERE \(w);", b)
             try db.exec("DELETE FROM \"\(t)\" WHERE \(w);", b)

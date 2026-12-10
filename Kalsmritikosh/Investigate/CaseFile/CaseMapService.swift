@@ -449,7 +449,7 @@ public actor CaseMapService {
             placements = CaseMapLayout.placeNew(projection, existing: stored)
             let added = placements.filter { stored[$0.key] == nil }
             if !added.isEmpty {
-                do { try await sources.map.savePlacements(caseID: caseID, added) } catch {
+                do { try await sources.map.savePlacements(caseID: caseID, added, kind: .placed, actor: CaseMapRepository.appActor) } catch {
                     // Not saved (e.g. the case was erased meanwhile): shown for now, placed again next time.
                     KalsmritikoshLog.app.error("Case map positions not saved: \(error.localizedDescription, privacy: .public)")
                 }
@@ -546,7 +546,7 @@ public actor CaseMapService {
         let placements = CaseMapLayout.placeFrame(frame, existing: stored)
         let added = placements.filter { stored[$0.key] == nil }
         if store, problem == nil, !added.isEmpty {
-            do { try await sources.map.savePlacements(caseID: caseID, frame: frame.key, added) } catch {
+            do { try await sources.map.savePlacements(caseID: caseID, frame: frame.key, added, kind: .placed, actor: CaseMapRepository.appActor) } catch {
                 KalsmritikoshLog.app.error("Case map frame positions not saved: \(error.localizedDescription, privacy: .public)")
             }
         }

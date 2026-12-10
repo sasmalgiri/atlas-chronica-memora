@@ -29,7 +29,7 @@ typealias MigrationFaultHook = @Sendable (MigrationFaultPoint) async throws -> V
 
 public enum SchemaMigrations {
 
-    public static let latestVersion = 230   // Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
+    public static let latestVersion = 231   // Map history (owner 2026-12-10): case_map_layout_events (every move, pin, arrangement, reset and restore of the map's cards, append-only), case_checkpoints.parent_id/trigger_json/version_digest/layout_mark (each version names the one before it and what made it), audit_chain rebuilt with mapVersion/mapLayout/mapLineDismissal/autofillRun and made append-only itself. v230: Map story P8 (2026-12-10): case_map_links rebuilt with parentOf and spouseOf (the family tree). v229: Map story P4 (2026-12-10): case_map_links rebuilt (source passage + label columns, the wider drawable link types) + case_map_link_dismissals. v228: Owner 2026-12-08 (audit A6): case_approvals (who approved a payment or a decision, with its source). v227: Owner 2026-12-07: case_profiles.references_json (a case's labelled reference numbers). v226: Owner 2026-12-07: answer_feedback ("This answer is wrong", the pilot's reports). v225: Owner 2026-12-06: case_autofill_runs + case_autofill_items (Auto-fill this case, undoable). v224: Owner 2026-11-30: ai_page_readings (the AI's reading of page images). v223 answer_checks. Before: ALCOA ALC-21 (owner 2026-11-24): key_rotations + audit_chain_keys + audit_chain rebuilt with keyRotation.
 
     /// True when the registered migration list is internally consistent: a
     /// gap-free `1...latestVersion` sequence whose head equals `latestVersion`.
@@ -971,7 +971,8 @@ public enum SchemaMigrations {
         (227, v227),  // Owner 2026-12-07: case_profiles.references_json — claim / policy / court numbers in the persona's labels.
         (228, v228),  // Owner 2026-12-08 (audit A6): case_approvals — who approved a payment or a decision, with its source.
         (229, v229),  // Map story P4 (2026-12-10): hand-drawn links with a source + the wider link types; dismissed automatic lines.
-        (230, v230)   // Map story P8 (2026-12-10): parentOf and spouseOf may be drawn by hand (the genealogist's family tree).
+        (230, v230),  // Map story P8 (2026-12-10): parentOf and spouseOf may be drawn by hand (the genealogist's family tree).
+        (231, v231)   // Map history (2026-12-10): every change is a version — the layout log, the version chain, more of the map sealed, audit_chain append-only.
     ]
 
     // MARK: - v1 — initial 11-table schema + FTS5
@@ -13092,4 +13093,100 @@ public enum SchemaMigrations {
 
     """ + (auditSealTombstoneSources + [("case_access_events", "accessEvent")])
         .map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
+
+    // MARK: - v231 — map history (owner 2026-12-10): every change is a version, and the audit trail proves it
+    //
+    // • `case_map_layout_events`: one row per card a move, a pin or unpin, an Arrange, a Reset view, a "Put the cards back as
+    //   they were" or an Undo touched — the frame, the card's identity, where it went (NULL when Reset view removed its place),
+    //   where it was before (NULL when it had no stored place), who and when, and the batch it was part of (one gesture is one
+    //   batch). Positions in `case_map_layout` are still overwritten in place; this log keeps every earlier place. Append-only:
+    //   removed only by a full erase, a case erasure or a person erasure (the person's own cards). No CHECK on the coordinates,
+    //   so a backup round-trip restores any row unchanged.
+    // • `case_checkpoints` gains `parent_id` (the version before it: the history is a chain), `trigger_json` (what made it —
+    //   counts and who, never a record's wording, so a person erasure has nothing to clear there), `version_digest` (the
+    //   content digest it was recorded with; kept when a person erasure clears the content, so its seal still verifies) and
+    //   `layout_mark` (the layout log's position when it was recorded). Fixed once written (case_checkpoints_v231_fixed).
+    // • `audit_chain` is rebuilt verbatim (as v216 and v222 did; the seal-tombstone triggers are dropped first and made again,
+    //   with the four newly sealed tables) to admit 'mapVersion' (a recorded version), 'mapLayout' (layout events),
+    //   'mapLineDismissal' (an automatic line dismissed or shown again) and 'autofillRun' (a finished Auto-fill run; its undo is
+    //   its own event). Map-link withdrawals and revisions are sealed as their own 'mapLink' events (no CHECK change needed).
+    // • `audit_chain` itself becomes append-only: an UPDATE is always refused and a DELETE only while a full erase holds its
+    //   marker (case and person erasures never delete seals — they leave tombstones; key rotation adds keys, never re-seals).
+    //   A later migration that rebuilds audit_chain must make these two triggers again (DROP TABLE removes them).
+    static let auditSealTombstoneSourcesV231: [(table: String, source: String)] = auditSealTombstoneSources + [
+        ("case_access_events", "accessEvent"), ("case_map_layout_events", "mapLayout"), ("case_map_link_dismissals", "mapLineDismissal"),
+        ("case_checkpoints", "mapVersion"), ("case_autofill_runs", "autofillRun"),
+    ]
+
+    private static let v231: String = auditSealTombstoneSources.map { "DROP TRIGGER IF EXISTS audit_seal_tombstone_\($0.table);\n" }.joined()
+        + "DROP TRIGGER IF EXISTS audit_seal_tombstone_case_access_events;\n" + """
+    CREATE TABLE IF NOT EXISTS case_map_layout_events (
+        id             TEXT PRIMARY KEY NOT NULL,
+        case_id        TEXT NOT NULL,
+        batch_id       TEXT NOT NULL,
+        frame_key      TEXT NOT NULL DEFAULT '',
+        record_kind    TEXT NOT NULL,
+        record_id      TEXT NOT NULL,
+        kind           TEXT NOT NULL CHECK (kind IN ('placed','move','pin','unpin','arrange','reset','restore','undo')),
+        x              REAL,
+        y              REAL,
+        pinned         INTEGER,
+        before_x       REAL,
+        before_y       REAL,
+        before_pinned  INTEGER,
+        recorded_by    TEXT NOT NULL CHECK (length(trim(recorded_by)) > 0),
+        recorded_at    REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_case_map_layout_events_case ON case_map_layout_events(case_id, recorded_at);
+    CREATE INDEX IF NOT EXISTS idx_case_map_layout_events_batch ON case_map_layout_events(batch_id);
+    CREATE TRIGGER IF NOT EXISTS case_map_layout_events_case BEFORE INSERT ON case_map_layout_events
+    WHEN NOT EXISTS (SELECT 1 FROM investigation_cases WHERE id IN (NEW.case_id, upper(NEW.case_id), lower(NEW.case_id)))
+    BEGIN SELECT RAISE(ABORT, 'case_map_layout_events: the case does not exist'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_layout_events_fixed BEFORE UPDATE ON case_map_layout_events
+    BEGIN SELECT RAISE(ABORT, 'case_map_layout_events is append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS case_map_layout_events_kept BEFORE DELETE ON case_map_layout_events
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase) AND NOT EXISTS (SELECT 1 FROM ledger_case_erase) AND NOT EXISTS (SELECT 1 FROM ledger_person_erase)
+    BEGIN SELECT RAISE(ABORT, 'case_map_layout_events is append-only'); END;
+    ALTER TABLE case_checkpoints ADD COLUMN parent_id TEXT;
+    ALTER TABLE case_checkpoints ADD COLUMN trigger_json TEXT;
+    ALTER TABLE case_checkpoints ADD COLUMN version_digest TEXT;
+    ALTER TABLE case_checkpoints ADD COLUMN layout_mark TEXT;
+    CREATE TRIGGER IF NOT EXISTS case_checkpoints_v231_fixed BEFORE UPDATE ON case_checkpoints
+    WHEN NEW.parent_id IS NOT OLD.parent_id OR NEW.trigger_json IS NOT OLD.trigger_json OR NEW.version_digest IS NOT OLD.version_digest
+      OR NEW.layout_mark IS NOT OLD.layout_mark
+    BEGIN SELECT RAISE(ABORT, 'case_checkpoints: a version names its parent, its trigger and its digest once'); END;
+    CREATE TABLE audit_chain__v231 (
+        seq          INTEGER PRIMARY KEY,
+        source       TEXT NOT NULL,
+        event_id     TEXT NOT NULL,
+        occurred_at  REAL NOT NULL,
+        payload_hash TEXT NOT NULL,
+        prev_hash    TEXT NOT NULL,
+        entry_hash   TEXT NOT NULL,
+        sealed_at    REAL NOT NULL,
+        public_prev  TEXT,
+        public_hash  TEXT,
+        key_id       TEXT,
+        CHECK(source IN ('custody','review','governance','caseAction','caseEvent','findingsApproval','hypothesisDecision','mapLink','reviewDecision','caseOutput',
+                         'aiRecord','aiRun','aiDecision','outbound','sourceVersion','erasure','recordRevision','accessEvent','clockEvent','keyRotation',
+                         'mapVersion','mapLayout','mapLineDismissal','autofillRun')),
+        CHECK(seq >= 1),
+        CHECK(length(entry_hash) > 0),
+        CHECK(length(prev_hash) > 0)
+    );
+    INSERT INTO audit_chain__v231 (seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id)
+        SELECT seq, source, event_id, occurred_at, payload_hash, prev_hash, entry_hash, sealed_at, public_prev, public_hash, key_id FROM audit_chain;
+    DROP TABLE audit_chain;
+    ALTER TABLE audit_chain__v231 RENAME TO audit_chain;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_chain_event ON audit_chain(source, event_id);
+    CREATE TRIGGER IF NOT EXISTS audit_chain_fixed BEFORE UPDATE ON audit_chain
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is never edited'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_chain_kept BEFORE DELETE ON audit_chain
+    WHEN NOT EXISTS (SELECT 1 FROM ledger_full_erase)
+    BEGIN SELECT RAISE(ABORT, 'audit_chain: a seal is removed only by a full erase'); END;
+    INSERT OR IGNORE INTO append_only_logs (table_name, since_version, exceptions) VALUES
+        ('case_map_layout_events', 231, 'removed only by a full erase, a case erasure or a person erasure'),
+        ('audit_chain', 231, 'removed only by a full erase');
+
+    """ + auditSealTombstoneSourcesV231.map { auditSealTombstoneTrigger(table: $0.table, source: $0.source) }.joined(separator: "\n")
 }
