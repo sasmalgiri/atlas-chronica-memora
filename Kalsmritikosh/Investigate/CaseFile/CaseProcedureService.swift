@@ -622,7 +622,8 @@ extension CaseProcedureService {
     /// the same id the map shows.
     @discardableResult
     public func openEnquiry(caseID: UUID, question: String, whyItMatters: String, competingAccount: String? = nil, responsible: String,
-                            reviewer: String? = nil, acknowledgedGeneral: Bool = false, actor: String, at date: Date = Date()) async throws -> UUID {
+                            reviewer: String? = nil, fromContradiction: UUID? = nil, acknowledgedGeneral: Bool = false, actor: String,
+                            at date: Date = Date()) async throws -> UUID {
         try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
         let q = try Self.clean(question, CaseContextText.text("procedure.ew.field.question", "Question"))
         let why = try Self.clean(whyItMatters, CaseContextText.text("procedure.ew.field.why", "Why it matters"))
@@ -633,6 +634,8 @@ extension CaseProcedureService {
             responsible: owner, reviewer: CaseFileRepository.blankToNil(reviewer)), actor: actor, at: date)
         var fields = ["question": q, "whyItMatters": why, "responsible": owner]
         if let c = CaseFileRepository.blankToNil(competingAccount) { fields["competingAccount"] = c }
+        // CS5 slice 1 — an enquiry opened from a contradiction names it (the map and the register show the same link).
+        if let c = fromContradiction { fields["fromContradiction"] = c.uuidString }
         do {
             try await writeRecord(caseID: caseID, state: g.state, pack: g.pack, kind: .enquiry, subjectID: task, fields: fields,
                                   action: "enquiryOpened", detail: q, actor: actor, at: date)

@@ -1160,6 +1160,16 @@ extension CaseOutputService {
         return .matches(outputID: outputID, issuance: row.string(2).flatMap(CaseOutputManifest.decode)?.issuance)
     }
 
+    /// The written output whose manifest records exactly this selection (a persona work's saved content, template, language
+    /// and format), or nil.
+    public func writtenOutput(caseID: UUID, selection: String) async throws -> (id: UUID, fileSHA256: String?)? {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        for r in try await database.query("SELECT id, file_sha256, manifest_json FROM case_document_outputs WHERE case_id = ? AND status = 'written';", [.uuid(caseID)]) {
+            if let id = r.uuid(0), let m = r.string(2).flatMap(CaseOutputManifest.decode), m.selection == selection { return (id, r.string(1)) }
+        }
+        return nil
+    }
+
     /// The case's written outputs with their issuance (newest first) — every recorded artifact, translations included.
     public func issuedOutputs(caseID: UUID) async throws -> [(id: UUID, kind: String, fileSHA256: String?, issuance: CaseIssuanceContext?)] {
         try await CaseAccessPolicy.requireRead(database, caseID: caseID)
