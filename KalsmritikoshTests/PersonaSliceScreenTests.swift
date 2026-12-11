@@ -180,7 +180,7 @@ struct PersonaSliceScreenTests {
         _ = try await procedures.returnAction(caseID: inv, actionID: a1, outcome: .partial, summary: "January received; February outstanding", actor: "Ada")
         let reg = try #require(try await procedures.register(caseID: inv).first { $0.id == e })
         #expect(reg.actions.count == 2 && reg.isOpen)
-        let panel = CaseProcedurePanel(caseID: inv) {}
+        let panel = CaseProcedurePanel(caseID: inv, done: {}, startingResponsible: "Ada")   // never this Mac's account name
         let rep = try await Self.draw("slice-investigator-procedure-panel", panel, state: rig.state, width: 860, height: 2200)
         #expect(CaseWorkflowRenderTests.inked(rep) > 3000)
         await rig.state.shutdown()

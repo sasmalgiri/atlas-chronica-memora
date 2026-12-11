@@ -93,6 +93,8 @@ struct CaseProcedurePanel: View {
     @State private var why = ""
     @State private var competing = ""
     @State private var responsible = InvestigatorProfile.name
+    /// The name "Responsible person" starts with, when given (the off-screen pictures act as the case lead, never as this Mac's account).
+    var startingResponsible: String? = nil
     @State private var actionTitle: [UUID: String] = [:]
     @State private var allocateTo: [UUID: String] = [:]
     @State private var returnSummary: [UUID: String] = [:]
@@ -165,7 +167,10 @@ struct CaseProcedurePanel: View {
             HStack { Spacer(); Button(CaseContextText.text("procedure.done", "Done")) { done() }.keyboardShortcut(.defaultAction) }.padding(20)
         }
         .frame(minWidth: 640, idealWidth: 720, minHeight: 640, idealHeight: 760)
-        .task { await load() }
+        .task {
+            if let startingResponsible { responsible = startingResponsible }
+            await load()
+        }
         .sheet(item: $asking) { ask in reasonSheet(ask) }
         .sheet(item: $issueRequest) { request in
             CaseIssueSheet(request: request, caseID: caseID, onIssue: { choice in issueRequest = nil; issue(request.deliverable.templateID, choice) },
