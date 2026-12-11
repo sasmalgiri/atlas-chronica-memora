@@ -61,6 +61,14 @@ public nonisolated enum HelpText {
     public static func caseMapStatus(_ k: CaseMapStatus.Kind) -> String { text(stateKey(k), HelpRegistry.caseMapStatusHelp(k)) }
     public static func caseMapReview(_ r: CaseMapReviewState) -> String { text(reviewKey(r), HelpRegistry.caseMapReviewHelp(r)) }
 
+    /// The case map's keyboard lines in the interface language: they are the keyboard topic's steps, so the legend and the
+    /// Guide read the same translated text.
+    public static func caseMapKeyboard(_ lines: [String]) -> [String] {
+        var out: [String] = []
+        for (i, line) in lines.enumerated() { out.append(text(stepKey("task-case-map-keyboard", i), line)) }
+        return out
+    }
+
     /// A control's tooltip and VoiceOver hint in the interface language (empty when it has none).
     static func control(_ control: String) -> String {
         guard let e = CaseMapControlHelp.entry(control) else { return "" }

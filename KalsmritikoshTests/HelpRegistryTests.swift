@@ -207,7 +207,9 @@ import Testing
         #expect(HelpRegistry.search("keyboard case map").contains { $0.id == "task-case-map-keyboard" })
         // The legend renders the explanations (not hover-only) and is always in the footer.
         let view = (try? String(contentsOf: Self.repoRoot.appendingPathComponent("Kalsmritikosh/UI/CaseMapWorkspaceView.swift"), encoding: .utf8)) ?? ""
-        #expect(view.contains("HelpRegistry.caseMapLinkHelp(t)") && view.contains("HelpRegistry.caseMapStatusHelp(k)") && view.contains("CaseMapKeyboard.lines"))
+        // CS3c: the same explanations, in the interface language (HelpText reads the Help table, English = the registry's).
+        #expect(view.contains("HelpText.caseMapLink(t)") && view.contains("HelpText.caseMapStatus(k)") && view.contains("CaseMapKeyboard.lines"))
+        for t in CaseMapLinkType.allCases { #expect(L10n.withLanguage(.en) { HelpText.caseMapLink(t) } == HelpRegistry.caseMapLinkHelp(t)) }
         #expect(view.contains("accessibilityIdentifier(\"case.map.legend\")"))
     }
 
@@ -260,6 +262,93 @@ import Testing
         #expect(onDiskManual == manual, "docs/USER_MANUAL.md differs from the registry rendering; run scripts/help-docs-from-console.py on this run's console log")
         #expect(onDiskMatrix == matrix, "docs/HELP_COVERAGE_MATRIX.md differs from the registry rendering; run scripts/help-docs-from-console.py on this run's console log")
         #expect(manual.contains("# Investigations Made Easy — user manual") && !manual.lowercased().contains("team review"))
+    }
+
+    // MARK: - CS3c: Help in the interface language
+
+    /// The Help table's English is generated from the registry: l10n/help-source.json must be the current rendering (then
+    /// `l10n.py sources` writes it into Help.xcstrings). Regenerate from this run's console with
+    /// scripts/help-docs-from-console.py, as the manual.
+    @Test("l10n/help-source.json is the registry's English, by stable key (topic id + field)")
+    func helpSourceMatches() throws {
+        let json = HelpText.sourceJSON()
+        let url = Self.repoRoot.appendingPathComponent("l10n/help-source.json")
+        let onDisk = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        if onDisk != json {
+            print("===HELP_DOCS_BEGIN l10n/help-source.json===\n" + json + "===HELP_DOCS_END===")
+            Attachment.record(Data(json.utf8), named: "help-source.json")
+        }
+        #expect(onDisk == json, "l10n/help-source.json differs from the registry; run scripts/help-docs-from-console.py on this run's console log, then l10n.py sources + merge")
+        let entries = HelpText.sourceEntries()
+        #expect(Set(entries.map(\.key)).count == entries.count)
+        for t in HelpRegistry.all {
+            #expect(entries.contains { $0.key == HelpText.titleKey(t.id) }, "\(t.id)")
+        }
+        // In English the registry's own words are shown, never a catalogue copy.
+        let get = try #require(HelpRegistry.topic("get-started"))
+        #expect(L10n.withLanguage(.en) { get.localized } == get)
+    }
+
+    /// The translation of a control's label in one language: its Localizable key, or a Shell phrase whose English is it.
+    static func controlLabel(_ control: String, _ lang: String, localizable: [String: [String: Any]], shell: [String: [String: Any]]) -> String? {
+        if let e = localizable[control] {
+            return L10nTestSupport.values((e["localizations"] as? [String: Any])?[lang] as? [String: Any])[""]
+        }
+        for (key, e) in shell where L10nTestSupport.english(key, e).value == control {
+            return L10nTestSupport.values((e["localizations"] as? [String: Any])?[lang] as? [String: Any])[""]
+        }
+        return nil
+    }
+
+    /// Help shows the interface language: each translated field comes from the Help table, and every control a topic
+    /// quotes is named in that language exactly as the control's own translated label (from Localizable or Shell).
+    @Test("Help in each interface language: topics from the Help table; quoted controls match the translated labels")
+    func helpInEveryLanguage() throws {
+        let help = try L10nTestSupport.strings("Kalsmritikosh/Localization/Help.xcstrings")
+        let localizable = try L10nTestSupport.strings("Kalsmritikosh/Localizable.xcstrings")
+        let shell = try L10nTestSupport.strings("Kalsmritikosh/Localization/Shell.xcstrings")
+        let source = HelpText.sourceEntries()
+        let missing = source.filter { help[$0.key] == nil }.map(\.key)
+        #expect(missing.isEmpty, "Help keys not in Help.xcstrings (run l10n.py sources): \(missing.prefix(5))")
+        var problems: [String] = []
+        var translatedFields = 0
+        for lang in L10nTestSupport.targets {
+            let language = try #require(AppLanguage(rawValue: lang))
+            for topic in HelpRegistry.all {
+                let shown = L10n.withLanguage(language) { topic.localized }
+                var fields: [(String, String, String)] = [(HelpText.titleKey(topic.id), topic.title, shown.title),
+                                                          (HelpText.summaryKey(topic.id), topic.summary, shown.summary)]
+                for (i, s) in topic.steps.enumerated() { fields.append((HelpText.stepKey(topic.id, i), s, shown.steps[i])) }
+                for (i, n) in topic.notes.enumerated() { fields.append((HelpText.noteKey(topic.id, i), n, shown.notes[i])) }
+                for (key, english, mine) in fields {
+                    let want = L10nTestSupport.values((help[key]?["localizations"] as? [String: Any])?[lang] as? [String: Any])[""]
+                    guard let want else { continue }
+                    translatedFields += 1
+                    if mine != want { problems.append("[\(lang)] \(key) does not show its translation") }
+                    for c in topic.controls where english.contains("“\(c)”") {
+                        guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell) else { continue }
+                        if !mine.contains(label) { problems.append("[\(lang)] \(key) quotes “\(c)” but not its label “\(label)”") }
+                    }
+                }
+            }
+            for s in HelpTutorial.steps + HelpTutorial.caseMapSteps + HelpTutorial.smartMapSteps {
+                let mine = L10n.withLanguage(language) { HelpText.localized(s) }
+                guard mine.instruction != s.instruction else { continue }
+                for c in s.controls where s.instruction.contains("“\(c)”") {
+                    guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell) else { continue }
+                    if !mine.instruction.contains(label) { problems.append("[\(lang)] tutorial \(s.id) quotes “\(c)” but not “\(label)”") }
+                }
+            }
+        }
+        #expect(problems.isEmpty, "\(problems.count) problems:\n\(problems.prefix(25).joined(separator: "\n"))")
+        #expect(translatedFields > 0, "no Help field is translated in any language")
+        // The Guide's section titles and search speak the interface language; an English word still finds its topic.
+        for lang in [AppLanguage.de, .ja] {
+            let title = L10n.withLanguage(lang) { HelpText.kindTitle(.getStarted) }
+            #expect(title != HelpKind.getStarted.title, "\(lang)")
+            let found = L10n.withLanguage(lang) { HelpText.search("export") }
+            #expect(!found.isEmpty && found.first?.title != HelpRegistry.topic(found.first?.id ?? "")?.title, "\(lang): search returns the shown language")
+        }
     }
 
     /// S12 (HELP-06) — the beginner guide is a separate, short document generated from the same registry; ADAPT-04/09 — the

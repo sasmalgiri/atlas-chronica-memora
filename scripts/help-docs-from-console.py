@@ -20,7 +20,8 @@ while i < len(log):
         docs[name] = "\n".join(body) + "\n"
     i += 1
 for name, text in docs.items():
-    path = os.path.join(root, "docs", name)
+    # docs/<name>, or a repository path for the Help table's English (l10n/help-source.json, CS3c)
+    path = os.path.join(root, name) if name.startswith("l10n/") else os.path.join(root, "docs", name)
     open(path, "w", encoding="utf-8").write(text)
     print("wrote", path, len(text), "bytes")
 if not docs:

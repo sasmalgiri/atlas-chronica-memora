@@ -50,13 +50,18 @@ CATALOGUES = collections.OrderedDict([
     ("Shell", "Kalsmritikosh/Localization/Shell.xcstrings"),
     ("CaseContext", "Kalsmritikosh/Localization/CaseContext.xcstrings"),
     ("WorkCenterJobs", "Kalsmritikosh/Localization/WorkCenterJobs.xcstrings"),
+    ("Help", "Kalsmritikosh/Localization/Help.xcstrings"),
     ("InfoPlist", "Kalsmritikosh/InfoPlist.xcstrings"),
     ("AppShortcuts", "Kalsmritikosh/AppShortcuts.xcstrings"),
     ("ShareInfoPlist", "KalsmritikoshShare/InfoPlist.xcstrings"),
     ("NetworkHelperInfoPlist", "KalsmritikoshNetworkHelper/InfoPlist.xcstrings"),
     ("ViewerInfoPlist", "KalsmritikoshViewer/KalsmritikoshViewer-InfoPlist.xcstrings"),
 ])
-GENERATED = {"CaseContext", "WorkCenterJobs"}
+GENERATED = {"CaseContext", "WorkCenterJobs", "Help"}
+# CS3c — the Help table's English: rendered from the registry by HelpRegistryTests.helpSourceMatches (drift-checked).
+HELP_SOURCE = os.path.join(L10N, "help-source.json")
+# The English each Help translation was made from; a translation whose English changed since is not merged (stale).
+HELP_ENGLISH = os.path.join(L10N, "translations", "Help", "_english.json")
 
 # Plural categories each language needs (CLDR cardinal rules as Xcode uses them for integers).
 PLURALS = {"en": ["one", "other"], "de": ["one", "other"], "es": ["one", "other"], "fr": ["one", "other"],
@@ -204,7 +209,13 @@ def unescape_swift(s):
 
 def generated_sources():
     """English source entries of the generated tables: {table: OrderedDict(key -> (english, comment))}."""
-    out = {"CaseContext": collections.OrderedDict(), "WorkCenterJobs": collections.OrderedDict()}
+    out = {"CaseContext": collections.OrderedDict(), "WorkCenterJobs": collections.OrderedDict(),
+           "Help": collections.OrderedDict()}
+    # Help (CS3c) — every topic field, tutorial step, control tooltip and case-map explanation, by stable key.
+    if os.path.exists(HELP_SOURCE):
+        with open(HELP_SOURCE, encoding="utf-8") as f:
+            for key, en in json.load(f, object_pairs_hook=collections.OrderedDict).items():
+                out["Help"][key] = (en, help_comment(key))
     # CaseContext — literal keys, assignment types.
     ctx_files = glob.glob(os.path.join(ROOT, "Kalsmritikosh", "**", "*.swift"), recursive=True)
     lit = re.compile(r'CaseContextText\.text\(\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
@@ -261,6 +272,29 @@ def generated_sources():
         pairs[f"wc.docType.{m.group(1)}"] = (unescape_swift(m.group(2)), f"Name of the document type {m.group(1)}.")
     out["WorkCenterJobs"] = pairs
     return out
+
+
+def help_comment(key):
+    parts = key.split(".")
+    if parts[1] == "kind":
+        return "Help: the title of a section of the Guide."
+    if parts[1] == "tutorialPath":
+        return "Help: the name of a tutorial."
+    if parts[1] == "tutorial":
+        return f"Help: a tutorial step's {parts[-1]} (step '{parts[2]}'). Keep control names in quotation marks as the controls show them."
+    if parts[1] == "control":
+        return "Help: the tooltip and VoiceOver hint of the control named in the key. Keep control names as the controls show them."
+    if parts[1] == "caseMap":
+        return f"Help: the case map's explanation of a {parts[2]} ('{parts[3]}')."
+    field = parts[-1] if not parts[-1].isdigit() else parts[-2]
+    return f"Help topic '{'.'.join(parts[1:-1] if field in ('title', 'summary') else parts[1:-2])}': its {field}. Keep control names in quotation marks as the controls show them."
+
+
+def help_english():
+    if not os.path.exists(HELP_ENGLISH):
+        return {}
+    with open(HELP_ENGLISH, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def cmd_sources():
@@ -391,6 +425,8 @@ def translation_files():
     for path in sorted(glob.glob(os.path.join(L10N, "translations", "*", "*.json"))):
         cat = os.path.basename(os.path.dirname(path))
         lang = os.path.splitext(os.path.basename(path))[0]
+        if lang.startswith("_"):      # bookkeeping (Help/_english.json), not a language
+            continue
         out.append((cat, lang, path))
     return out
 
@@ -456,10 +492,11 @@ def cmd_merge():
     by_cat = collections.defaultdict(list)
     for cat, lang, path in translation_files():
         by_cat[cat].append(lang)
+    made_from = help_english()
     for name in CATALOGUES:
         d = load_catalogue(name)
         strings = d["strings"]
-        applied = skipped = 0
+        applied = skipped = stale = 0
         # do-not-translate marks
         for key in dnt.get(name, {}):
             if key in strings and strings[key].get("shouldTranslate") is not False:
@@ -477,14 +514,22 @@ def cmd_merge():
                     continue
                 entry = collections.OrderedDict(strings[key])
                 locs = collections.OrderedDict(entry.get("localizations", {}))
+                if name == "Help" and lang != "en" and made_from.get(key) != english_value(key, entry):
+                    # The English changed since this was translated: the new English shows until it is translated again.
+                    locs.pop(lang, None)
+                    entry["localizations"] = locs
+                    strings[key] = entry
+                    stale += 1
+                    continue
                 st = "translated" if lang == "en" else state
                 locs[lang] = localization_for(value, st)
                 entry["localizations"] = collections.OrderedDict(sorted(locs.items(), key=lambda kv: kv[0]))
                 strings[key] = entry
                 applied += 1
         changed = save_catalogue(name, d)
-        if applied or skipped or changed:
-            print(f"{name}: {applied} translations merged, {skipped} keys not in the catalogue{' (written)' if changed else ''}")
+        if applied or skipped or changed or stale:
+            extra = f", {stale} stale (English changed since translated; not merged)" if stale else ""
+            print(f"{name}: {applied} translations merged, {skipped} keys not in the catalogue{extra}{' (written)' if changed else ''}")
 
 
 # ---------------------------------------------------------------- check
@@ -504,6 +549,11 @@ def cmd_check(write=True, out_path=None):
         gen_cov[t] = (len(set(entries) & have), len(entries))
         if set(entries) - have:
             failures.append(f"{t}: {len(set(entries) - have)} generated keys missing from the catalogue (run `l10n.py sources`)")
+        if t == "Help":
+            cat = load_catalogue(t)["strings"]
+            changed = [k for k, (en, _) in entries.items() if k in cat and english_value(k, cat[k]) != en]
+            if changed:
+                failures.append(f"Help: {len(changed)} keys whose English differs from l10n/help-source.json (run `l10n.py sources` then `merge`)")
     help_ids = set(re.findall(r'id: "([a-z0-9-]+)"', open(os.path.join(ROOT, "Kalsmritikosh/UI/Help/HelpRegistry.swift"), encoding="utf-8").read()))
     for name in CATALOGUES:
         strings = load_catalogue(name)["strings"]
