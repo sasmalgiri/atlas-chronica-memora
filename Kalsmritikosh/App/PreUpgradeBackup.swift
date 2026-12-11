@@ -60,7 +60,10 @@ enum PreUpgradeBackup {
             try json.write(to: staging.appendingPathComponent(BackupService.manifestName))
             try BackupService.writeSignature(manifestData: json, key: signingKey, in: staging)
             // Only the newest copy is kept.
-            for old in (try? fm.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)) ?? [] where old != staging {
+            // Compared by name: the listing can spell the same folder differently (/private/var vs /var — on CI run
+            // 48731897063 the copy being written was taken for an old one and removed).
+            for old in (try? fm.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)) ?? []
+            where old.lastPathComponent != staging.lastPathComponent {
                 do { try fm.removeItem(at: old) } catch {
                     KalsmritikoshLog.storage.error("Pre-update copy: an older copy was not removed: \(error.localizedDescription, privacy: .private)")
                 }

@@ -268,7 +268,9 @@ jobs:
     # By 2026-11-12 successful builds took 55–59 minutes and 60 cancelled five runs; 90 leaves room.
     # 2026-11-25 (run 45438080976): successful builds had grown to 72–87 minutes (one whole-module swift-frontend for the
     # app target, no hang) and 90 cancelled one in its CompileSwift step; 120.
-    timeout-minutes: 120
+    # 2026-12-11 (run 48731897063): the whole-module CompileSwift ran past 120 with no output (locally, Xcode 27: 14 min);
+    # 150, and a compile watch samples the compiler from minute 60 so the log shows where it is.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -284,6 +286,21 @@ jobs:
           NSUnbufferedIO: YES
         run: |
           set -o pipefail
+          # Compile watch (2026-12-11): a whole-module swift-frontend alive for 60 minutes is sampled every 20 minutes; the
+          # top of its stack is printed as RELEASE-WATCH lines (two samples in the same place = a hang, not a slow build).
+          (
+            while sleep 60; do
+              for pid in $(pgrep -x swift-frontend || true); do
+                secs=$(ps -o etime= -p "$pid" 2>/dev/null | awk -F'[-:]' '{ n=NF; s=$n+($(n-1))*60; if (n>=3) s+=$(n-2)*3600; print s }')
+                [ -n "$secs" ] && [ "$secs" -ge 3600 ] && [ $(( secs % 1200 )) -lt 60 ] || continue
+                echo "RELEASE-WATCH pid $pid running ${secs}s"
+                sample "$pid" 5 -file "/tmp/release-watch-$pid.txt" >/dev/null 2>&1 || true
+                grep -E '^ +[+!:| ]*[0-9]+ ' "/tmp/release-watch-$pid.txt" 2>/dev/null | head -100 | sed 's/^/RELEASE-WATCH /'
+              done
+            done
+          ) &
+          WATCH_PID=$!
+          trap 'kill "$WATCH_PID" 2>/dev/null || true' EXIT
           xcodebuild \
             -project Kalsmritikosh.xcodeproj \
             -scheme Kalsmritikosh \
