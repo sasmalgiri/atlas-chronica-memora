@@ -109,6 +109,9 @@ public nonisolated enum CaseMapStoryRules {
     struct Outcome {
         var foundNamesTotal = 0
         var foundNamesDrawn = 0
+        /// CS6 — candidates set aside as ordinary words ("Bank transfer", "Bill"), and those a person marked "Not a name".
+        var foundNamesSetAside = 0
+        var foundNamesMarkedNotNames = 0
         var notes: [String] = []
     }
 
@@ -352,9 +355,15 @@ public nonisolated enum CaseMapStoryRules {
         }
 
         // Names found in the documents that are not people of this case: a few faded cards, the rest counted. Never added.
+        // CS6 (Deep Engineering §8.5) — candidates only: ordinary words read as names are set aside (counted), and a name a
+        // person marked "Not a name" is not drawn (the ledger's entity and mentions are unchanged).
         let caseNames = Set(s.people.map { normalizedName($0.name) })
+        let notNames = CaseMapFoundNameReview.notNames(input.dismissals.filter { $0.caseID == caseID })
+        var setAside: [String] = []
         let ranked = foundMentions.compactMap { (entity, ms) -> (CaseMapLedgerFacts.Entity, [CaseMapLedgerFacts.Mention], Int)? in
             guard let e = f.entities[entity] else { return nil }
+            if notNames.contains(e.id.uuidString.lowercased()) { out.foundNamesMarkedNotNames += 1; return nil }
+            if CaseMapFoundNameReview.isOrdinaryWords(e.name) { setAside.append(e.name); return nil }
             return (e, ms, Set(ms.map(\.objectID)).count)
         }.sorted { a, b in
             if a.2 != b.2 { return a.2 > b.2 }
@@ -367,6 +376,13 @@ public nonisolated enum CaseMapStoryRules {
         var seenNames = Set<String>()
         let distinct = ranked.filter { seenNames.insert(normalizedName($0.0.name)).inserted }
         out.foundNamesTotal = distinct.count
+        let asideNames = Array(Set(setAside.map { $0.trimmingCharacters(in: .whitespaces) })).sorted()
+        out.foundNamesSetAside = asideNames.count
+        if !asideNames.isEmpty {
+            out.notes.append(CaseContextText.text("workspace.found.setAside", "%lld word(s) the document reader took for names are set aside as ordinary words, not drawn as names: %@.")
+                .replacingOccurrences(of: "%lld", with: String(asideNames.count))
+                .replacingOccurrences(of: "%@", with: asideNames.prefix(4).map { "“\($0)”" }.joined(separator: ", ") + (asideNames.count > 4 ? "…" : "")))
+        }
         for (e, ms, docs) in distinct.prefix(foundNamesCap) {
             let nid = id(.ledgerEntity, e.id)
             let sorted = ms.sorted { $0.id.uuidString < $1.id.uuidString }

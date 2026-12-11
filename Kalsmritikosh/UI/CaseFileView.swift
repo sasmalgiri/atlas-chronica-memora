@@ -34,6 +34,8 @@ final class CaseFileModel {
     var error: String?
     /// §4 — what happened to the last release (exported and recorded, refused, pending record…).
     var outputNotice: String?
+    /// CS6 — the receipt behind the notice of the last "Add documents…" (its files and reasons), while that notice shows.
+    var addNotice: CaseAddNotice?
     var busy = false
     /// The custody manifest could not be read: reports must not present an empty custody record.
     var custodyReadFailed = false
@@ -403,15 +405,17 @@ final class CaseFileModel {
             defer { busy = false }
             switch await app.addDocumentsToCase(caseID: caseID, urls: urls, actor: actor) {
             case .success(let receipt):
-                outputNotice = receipt.summary
+                // CS6 — the counts stay in view; the files and reasons are behind "Which files, and why…".
+                outputNotice = receipt.shortSummary
                 error = nil
                 // Owner 2026-12-06: the case's "Auto-fill after every new document" switch.
                 if AppState.autoFillsOnNewDocuments(caseID: caseID) {
                     switch await app.autoFillCase(caseID: caseID, actor: actor, trigger: "newDocuments") {
-                    case .success(let filled): outputNotice = receipt.summary + " " + filled.summary
+                    case .success(let filled): outputNotice = receipt.shortSummary + ". " + filled.summary
                     case .failure(let why): error = why.reason
                     }
                 }
+                if let n = outputNotice { addNotice = CaseAddNotice(text: n, receipt: receipt) }
             case .failure(let why):
                 error = why.reason
             }
@@ -591,6 +595,13 @@ public struct CaseFileView: View {
         self.onBack = onBack
     }
 
+    /// CS6 — the case window over a model already read (the off-screen pictures of the whole workspace: header, map,
+    /// details and footer together, at the recorded window size).
+    init(model: CaseFileModel, onBack: @escaping () -> Void) {
+        _model = State(initialValue: model)
+        self.onBack = onBack
+    }
+
     /// The words of this case's persona (the list's name, the stage, the case's own buttons).
     private var caseWords: ShellWords { ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store)) }
 
@@ -605,9 +616,13 @@ public struct CaseFileView: View {
                     .keyboardShortcut("[", modifiers: [.command, .option])
                     .help("Back to the list of cases (⌥⌘[)")
                 if let s = model.snapshot {
+                    // CS6 (Deep Engineering §8.1) — the one case title and status of the case workspace (the map no longer repeats them).
                     Text(s.caseHeader.title).font(.title3.bold()).lineLimit(1)
                         .help(s.caseHeader.title)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("case.title")
                     StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: caseWords)
+                        .fixedSize()
                 }
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
@@ -630,11 +645,15 @@ public struct CaseFileView: View {
             }
             .padding(.horizontal, 20).padding(.top, 12)
             // CS2 (owner 2026-12-10) — the case's own professional context, from the ledger, compactly, with Change….
-            CaseContextStrip(caseID: model.caseID)
-                .padding(.horizontal, 20).padding(.top, 4)
             // CS4 (owner 2026-12-10) — the case's procedure: the pilot pack it follows, or the general workflow and why.
-            CaseProcedureLine(caseID: model.caseID)
-                .padding(.horizontal, 20).padding(.top, 2)
+            // CS6 (Deep Engineering §8.1) — one line: the context names the procedure; "Procedure…" beside it opens it.
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                CaseContextStrip(caseID: model.caseID)
+                CaseProcedureLine(caseID: model.caseID, compact: true)
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20).padding(.top, 4)
             // Persona walk 2026-12-07 — the case's actions on their own line: on one line with the title they squeezed it
             // to "Was the supp…" and broke their own labels ("Add document / s…") at an ordinary window width.
             HStack(spacing: 14) {
@@ -667,6 +686,8 @@ public struct CaseFileView: View {
                     .buttonStyle(.borderless)
                     .fixedSize()
                     .help("Searches the text and recorded details of this case's documents only, and says what it could not search.")
+                    // CS6 (Deep Engineering §8.2) — not "Find on this map": VoiceOver says which one this is.
+                    .accessibilityHint(CaseContextText.text("workspace.search.a11y.hint", "Searches inside this case's documents. Find on this map only finds items drawn on the map."))
                     .accessibilityIdentifier("case.search.open")
                 // Navigation merge (scope §3): Ask lives in the case's context. L2 (owner 2026-12-06): it opens over the
                 // case, scoped to it, so the map stays where it was; "Open in Search" there gives the full screen.
@@ -692,8 +713,13 @@ public struct CaseFileView: View {
                 Text(e).foregroundStyle(.red).font(.callout).padding(.horizontal, 20).padding(.top, 8)
                     .accessibilityIdentifier("case.output.error")
             } else if let n = model.outputNotice {
-                Text(n).foregroundStyle(.secondary).font(.callout).padding(.horizontal, 20).padding(.top, 8)
-                    .accessibilityIdentifier("case.output.notice")
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(n).foregroundStyle(.secondary).font(.callout).lineLimit(3).help(n)
+                        .accessibilityIdentifier("case.output.notice")
+                    // CS6 — the unreadable-file count stays visible; the names and reasons are one accessible action away.
+                    if let d = model.addNotice, d.text == n, d.receipt.hasDetails { CaseAddNoticeDetailsButton(receipt: d.receipt) }
+                }
+                .padding(.horizontal, 20).padding(.top, 8)
             }
             Divider().padding(.top, 10)
             if model.showsMap(previewOn: mapPreview), let s = model.snapshot {

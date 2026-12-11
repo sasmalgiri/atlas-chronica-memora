@@ -305,13 +305,18 @@ struct CaseMapWorkspaceView: View {
         let counts = map.headerCounts
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "map").accessibilityHidden(true)
-                Text(s.caseHeader.title).font(.headline).lineLimit(1)
-                    .help(s.caseHeader.title)   // CS3: the whole title stays one hover away when a longer label row shortens it
-                StageChip(stage: s.caseHeader.status == .closed ? .closed : s.profile.stage, words: words)
-                Text("Preview").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(.quaternary, in: Capsule())
-                    .help("The case map is a preview. The case sections stay available and hold the same records.")
+                // CS6 (Deep Engineering §8.1) — the case's title and stage are shown once, in the case's own header above (the
+                // walk found them three times: window, case header, map header). This row names the map and holds its commands.
+                Label(CaseContextText.text("workspace.map.heading", "Case map"), systemImage: "map")
+                    .font(.callout.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("case.map.heading")
+                if !compactChrome {
+                    // Explanatory metadata: with the case details, not in the folded row.
+                    Text("Preview").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(.quaternary, in: Capsule())
+                        .help("The case map is a preview. The case sections stay available and hold the same records.")
+                }
                 Spacer()
                 if map.loading { ProgressView().controlSize(.small) }
                 if compactChrome {
@@ -548,10 +553,20 @@ struct CaseMapWorkspaceView: View {
                     .accessibilityLabel("Location: " + map.breadcrumb.joined(separator: ", "))
                 Spacer()
                 @Bindable var m = map
-                TextField("Find on this map", text: $m.search)
-                    .textFieldStyle(.roundedBorder).frame(maxWidth: 220)
-                    .focused($findFocused)
-                    .help("Finds items of this whole case by their words, including those in collapsed groups. It does not search inside the documents.")
+                // CS6 (Deep Engineering §8.2) — "Find on this map" is not "Search case records": its own icon (a scope, not
+                // the magnifier over a page), its place in the map's strip, its own VoiceOver words and identifier.
+                HStack(spacing: 4) {
+                    Image(systemName: "scope").foregroundStyle(.secondary).accessibilityHidden(true)
+                    TextField("Find on this map", text: $m.search)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($findFocused)
+                        .accessibilityLabel(Text("Find on this map"))
+                        .accessibilityHint(CaseContextText.text("workspace.find.a11y.hint", "Finds items drawn on this map by their words. It does not search inside the documents; “%@” does.")
+                            .replacingOccurrences(of: "%@", with: words.searchCaseLabel))
+                        .accessibilityIdentifier("case.map.find")
+                }
+                .frame(maxWidth: 220)
+                .help("Finds items of this whole case by their words, including those in collapsed groups. It does not search inside the documents.")
                 Toggle("Waiting for me", isOn: $m.awaitingOnly).toggleStyle(.checkbox).controlSize(.small)
                     .help("Only items not reviewed yet, deferred, reopened or pending.")
             }
@@ -824,23 +839,53 @@ struct CaseMapWorkspaceView: View {
 
     // MARK: Footer: counts and legend
 
+    /// CS6 (CS3A finding: the count line was cut at 900 pt in every language) — the counts keep their whole line: beside the
+    /// commands when both fit, otherwise on their own line above them (wrapping if they must), with Coverage and Legend
+    /// falling back to their icons last. VoiceOver reads the same words in every arrangement.
     private var footer: some View {
-        HStack(spacing: 10) {
-            if let r = map.result {
-                Text(r.counts.summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    .accessibilityIdentifier("case.map.counts")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                countsLine(wraps: false).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 10)
+                footerControls(iconOnly: false).fixedSize(horizontal: true, vertical: false)
             }
-            Spacer()
+            VStack(alignment: .leading, spacing: 4) {
+                countsLine(wraps: true)
+                HStack(spacing: 10) { Spacer(minLength: 0); footerControls(iconOnly: false) }
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                countsLine(wraps: true)
+                HStack(spacing: 10) { Spacer(minLength: 0); footerControls(iconOnly: true) }
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        // One anchor each for the two popovers, whichever arrangement of the footer is shown.
+        .popover(isPresented: $showCoverage) { CaseMapCoveragePopover(coverage: map.coverage).padding(14).frame(width: 520) }
+        .background { Color.clear.popover(isPresented: $showLegend) { CaseMapLegend().padding(14).frame(width: 420) } }
+    }
+
+    @ViewBuilder private func countsLine(wraps: Bool) -> some View {
+        if let r = map.result {
+            Text(r.counts.summary).font(.caption).foregroundStyle(.secondary)
+                .lineLimit(wraps ? 3 : 1)
+                .fixedSize(horizontal: false, vertical: wraps)
+                .frame(maxWidth: wraps ? .infinity : nil, alignment: .leading)
+                .accessibilityIdentifier("case.map.counts")
+        }
+    }
+
+    @ViewBuilder private func footerControls(iconOnly: Bool) -> some View {
             Button { showCoverage.toggle(); if showCoverage { Task { await map.refreshCoverage(repository) } } } label: { Label("Coverage", systemImage: "square.grid.3x3.topleft.filled") }
+                .labelStyle(CaseMapFooterLabelStyle(iconOnly: iconOnly))
                 .buttonStyle(.borderless)
                 .help("Every store of this case, how many records it holds, and how many of them are on the map — so the map's count is never read as the whole case.")
                 .accessibilityIdentifier("case.map.coverage")
-                .popover(isPresented: $showCoverage) { CaseMapCoveragePopover(coverage: map.coverage).padding(14).frame(width: 520) }
             Button { showLegend.toggle() } label: { Label("Legend", systemImage: "info.square") }
+                .labelStyle(CaseMapFooterLabelStyle(iconOnly: iconOnly))
                 .buttonStyle(.borderless)
                 .help("Every icon, line and state, with what each means; and the keys.")
                 .accessibilityIdentifier("case.map.legend")
-                .popover(isPresented: $showLegend) { CaseMapLegend().padding(14).frame(width: 420) }
             // Map story P5 — a model hypothesis (no passage verified) is drawn only when asked.
             Toggle("Show unsupported suggestions", isOn: Binding(get: { map.showUnsupportedSuggestions }, set: { map.showUnsupportedSuggestions = $0 }))
                 .toggleStyle(.checkbox).font(.caption)
@@ -898,8 +943,6 @@ struct CaseMapWorkspaceView: View {
                 }
             }
             .menuStyle(.borderlessButton).fixedSize()
-        }
-        .padding(.horizontal, 16).padding(.vertical, 6)
     }
 
     private func exportCaseReport(_ format: CaseReportDocumentFormat) {
@@ -1245,5 +1288,13 @@ struct CaseMapWrappingRow: Layout {
         }
         if !current.items.isEmpty { lines.append(current) }
         return lines
+    }
+}
+
+/// CS6 — a label that shows its words, or only its icon when the row has no room (VoiceOver reads the words either way).
+struct CaseMapFooterLabelStyle: LabelStyle {
+    let iconOnly: Bool
+    @ViewBuilder func makeBody(configuration: Configuration) -> some View {
+        if iconOnly { Label(configuration).labelStyle(.iconOnly) } else { Label(configuration).labelStyle(.titleAndIcon) }
     }
 }

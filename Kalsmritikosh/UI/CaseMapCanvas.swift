@@ -147,8 +147,8 @@ struct CaseMapCanvas: View {
                         .accessibilityHidden(true)
                 }
                 if let target = map.cardTarget, let card = card(for: target) {
-                    CaseMapHoverCardView(card: card, opaque: reduceTransparency)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // CS6 — the card never runs past the map (over the footer): it fits the map's height, with "N more" when cut.
+                    CaseMapHoverCardView(card: card, opaque: reduceTransparency, maxHeight: geo.size.height - 8)
                         .frame(width: 320, alignment: .topLeading)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
                         .offset(cardOffset(target, vp: vp, size: geo.size))
@@ -610,11 +610,18 @@ struct CaseMapCanvas: View {
         }
     }
 
+    /// CS6 — "Not a name" on a found name, then the map is read again.
+    private func markNotAName(_ id: CaseMapNodeID) {
+        Task {
+            await map.markNotAName(id, repository: repository, actor: actor)
+            await reload?()
+        }
+    }
+
     /// L — the keyboard path: the link editor for the selected item, choosing the other item from a list.
     private func linkFromKeyboard(vp: CaseMapViewport) -> KeyPress.Result {
-        guard case .node(let id)? = map.selection, CaseMapRecordKind.linkable.contains(id.kind), !map.isHistorical, !projection.isClosed else { return .ignored }
-        map.linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: id), anchor: handleCentre(id, vp: vp))
-        return .handled
+        guard case .node(let id)? = map.selection else { return .ignored }
+        return map.startLinkFromCommand(id, anchor: handleCentre(id, vp: vp)) ? .handled : .ignored
     }
 
     // MARK: Map story P6: the Story's lanes, slots and timeline
@@ -937,7 +944,8 @@ struct CaseMapCanvas: View {
                     .accessibilityAction { map.select(.node(id)) }
                     .accessibilityAction(named: "Show links") { map.select(.node(id)); map.quickLook = true }
                     .modifier(CaseMapCardContent(card: nodeCard))
-                    .modifier(CaseMapAddFoundAction(id: id, add: CaseMapStoryRules.isFoundName(id) ? addFoundName : nil))
+                    .modifier(CaseMapAddFoundAction(id: id, add: CaseMapStoryRules.isFoundName(id) ? addFoundName : nil,
+                                                    notAName: CaseMapStoryRules.isFoundName(id) ? { id in markNotAName(id) } : nil))
             }
         }
         let drawnSet = Set(drawn)
@@ -1004,8 +1012,8 @@ struct CaseMapCanvas: View {
                     linkDragFrom = nil
                     let w = vp.toWorld(x: v.location.x, y: v.location.y)
                     if let to = CaseMapLayout.hit(w, ids: drawn, positions: map.displayPlacements, size: cardSize), to != from {
-                        map.hideCard()
-                        map.linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: from, to: to), anchor: v.location)
+                        // CS6 — the drag path and the explicit command open the same editor (CaseMapWorkspaceModel.startLink…).
+                        map.startLinkFromDrag(from: from, to: to, anchor: v.location)
                     }
                     return
                 }
@@ -1131,6 +1139,11 @@ struct CaseMapCanvas: View {
                     .buttonStyle(.borderedProminent).controlSize(.small)
                     .help(CaseNoun.from(conceptWord: caseWord).addFoundNameHelp())
                     .accessibilityIdentifier("case.map.addFoundName")
+                // CS6 (Deep Engineering §8.5) — a candidate that is not a name at all ("Bank transfer"): recorded, not drawn.
+                Button { markNotAName(id) } label: { Label(CaseMapFoundNameWords.notAName, systemImage: "person.crop.circle.badge.xmark") }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .help(CaseMapFoundNameWords.notANameHelp)
+                    .accessibilityIdentifier("case.map.notAName")
             }
             // GUI walk 2026-12-10: up to six of these notes stacked down the map and covered its cards in a 720 pt window.
             // One note shows as it is; two or more fold into one line the person opens (the limits come first, the
@@ -1160,6 +1173,19 @@ struct CaseMapCanvas: View {
                 .buttonStyle(.plain).padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
                 .help(notes.map(\.text).joined(separator: "\n"))
                 .accessibilityIdentifier("case.map.notes")
+            }
+            // CS6 — found names marked "Not a name": counted, each can be shown again (the marking stays in the record).
+            if !projection.notANames.isEmpty {
+                Menu {
+                    ForEach(projection.notANames) { d in
+                        Button(CaseMapFoundNameWords.showAgain(d.described)) { Task { await map.restoreName(d, repository: repository, actor: actor); await reload?() } }
+                    }
+                } label: {
+                    Text(CaseMapFoundNameWords.marked(projection.notANames.count)).font(.caption2)
+                }
+                .menuStyle(.borderlessButton).fixedSize()
+                .padding(4).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4))
+                .accessibilityIdentifier("case.map.notANames")
             }
             // Map story P4 — automatic lines the person dismissed: counted, each can be shown again (the record is unchanged).
             if !projection.dismissedLines.isEmpty {
@@ -1228,25 +1254,75 @@ struct CaseMapHoverCardView: View {
     let card: CaseMapHoverCard
     /// Reduce Transparency: an opaque background.
     var opaque = false
+    /// CS6 (GUI walk 2026-12-10: the card ran over the map's footer) — the height the card may take (the map's own height);
+    /// a longer card shows its first lines and says how many more there are. nil: no limit (the card's natural height).
+    var maxHeight: CGFloat? = nil
+
+    /// The line counts tried, longest first, when the card must fit a height.
+    static let lineSteps: [Int] = [12, 8, 5, 3, 1, 0]
+
+    /// "3 more — select the item to see them all in its details."
+    static func moreLine(_ n: Int) -> String {
+        CaseContextText.text("workspace.card.more", "%lld more — select the item to see them all in its details.").replacingOccurrences(of: "%lld", with: String(n))
+    }
+
+    /// The measured height of the card with each line count (-1: every line).
+    @State private var heights: [Int: CGFloat] = [:]
+
+    /// The line counts this card can be shown with, longest first (-1: every line).
+    private var steps: [Int] { [-1] + Self.lineSteps.filter { $0 < card.lines.count } }
+
+    /// The longest form whose measured height fits; a form not measured yet counts as fitting (the first pass shows the
+    /// whole card, the next the form that fits).
+    static func chosenStep(_ steps: [Int], heights: [Int: CGFloat], maxHeight: CGFloat?) -> Int {
+        guard let maxHeight else { return -1 }
+        return steps.first { (heights[$0] ?? 0) <= maxHeight } ?? (steps.last ?? -1)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label(card.heading, systemImage: card.symbol).font(.callout.weight(.semibold)).lineLimit(3)
-            ForEach(card.lines, id: \.self) { line in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(line.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(line.text).font(.caption).fixedSize(horizontal: false, vertical: true)
+        let chosen = Self.chosenStep(steps, heights: heights, maxHeight: maxHeight)
+        content(limit: chosen < 0 ? nil : chosen)
+            .background(alignment: .topLeading) {
+                if maxHeight != nil {
+                    // Each form measured once, never drawn (hidden), at the card's own width.
+                    ZStack(alignment: .topLeading) {
+                        ForEach(steps, id: \.self) { n in
+                            content(limit: n < 0 ? nil : n).hidden()
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[n] = $0 }
+                        }
+                    }
+                    .accessibilityHidden(true)
                 }
             }
-            Text(card.hint).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(10)
+            .onChange(of: card) { _, _ in heights = [:] }
         .frame(maxWidth: 320, alignment: .leading)
         .background(opaque ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor)) : AnyShapeStyle(.regularMaterial), in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.secondary.opacity(0.3), lineWidth: 0.5))
         .shadow(radius: 4, y: 2)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("case.map.hoverCard")
+    }
+
+    /// The card with its first `limit` lines (nil: all), and how many more there are.
+    private func content(limit: Int?) -> some View {
+        let shown = limit.map { Array(card.lines.prefix($0)) } ?? card.lines
+        let more = card.lines.count - shown.count
+        return VStack(alignment: .leading, spacing: 5) {
+            Label(card.heading, systemImage: card.symbol).font(.callout.weight(.semibold)).lineLimit(3)
+            ForEach(shown, id: \.self) { line in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(line.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(line.text).font(.caption).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if more > 0 {
+                Text(Self.moreLine(more)).font(.caption2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("case.map.hoverCard.more")
+            }
+            Text(card.hint).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -1282,8 +1358,34 @@ struct CaseMapSuggestionAccessibility: ViewModifier {
 struct CaseMapAddFoundAction: ViewModifier {
     let id: CaseMapNodeID
     let add: ((CaseMapNodeID) -> Void)?
+    /// CS6 — "Not a name" on the same candidate (nil: not offered).
+    var notAName: ((CaseMapNodeID) -> Void)? = nil
     func body(content: Content) -> some View {
-        if let add { content.accessibilityAction(named: "Add to the case") { add(id) } } else { content }
+        if let add {
+            if let notAName {
+                content.accessibilityAction(named: "Add to the case") { add(id) }
+                    .accessibilityAction(named: CaseMapFoundNameWords.notAName) { notAName(id) }
+            } else {
+                content.accessibilityAction(named: "Add to the case") { add(id) }
+            }
+        } else { content }
+    }
+}
+
+/// CS6 — the words of the found-name review (catalogue: CaseContext, stable keys).
+enum CaseMapFoundNameWords {
+    static var notAName: String { CaseContextText.text("workspace.found.notAName", "Not a name") }
+    static var notANameHelp: String {
+        CaseContextText.text("workspace.found.notAName.help", "Records that these words are not a person's or organisation's name, with who and when. The card is no longer drawn; the documents and what was read from them are unchanged.")
+    }
+    static var candidate: String {
+        CaseContextText.text("workspace.found.candidate", "A name read from the documents — a candidate, not a confirmed person or organisation. It joins the case only when you add it.")
+    }
+    static func marked(_ n: Int) -> String {
+        CaseContextText.text("workspace.found.marked", "Words marked not a name: %lld").replacingOccurrences(of: "%lld", with: String(n))
+    }
+    static func showAgain(_ described: String) -> String {
+        CaseContextText.text("workspace.found.showAgain", "Show again: %@").replacingOccurrences(of: "%@", with: described)
     }
 }
 
@@ -1392,7 +1494,10 @@ struct CaseMapList: View {
         .accessibilityAction(named: "Open as frame") { openFrame(n.id) }
         .contextMenu {
             Button("Open as frame") { openFrame(n.id) }
-            if CaseMapStoryRules.isFoundName(n.id), let addFoundName { Button("Add to the case") { addFoundName(n.id) } }
+            if CaseMapStoryRules.isFoundName(n.id), let addFoundName {
+                Button("Add to the case") { addFoundName(n.id) }
+                Button(CaseMapFoundNameWords.notAName) { Task { await map.markNotAName(n.id, repository: repository, actor: actor); await reload() } }
+            }
             if !CaseMapFolds.descendants(of: n.id, in: projection).isEmpty, map.frame == nil {
                 Button(map.isFolded(n.id) ? "Unfold branch" : "Fold branch") { Task { await map.toggleFold(n.id, repository: repository, actor: actor) } }
             }

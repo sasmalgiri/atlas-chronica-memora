@@ -46,6 +46,20 @@ public nonisolated struct CaseDocumentsAddReceipt: Sendable, Equatable {
         if !alreadyDecided.isEmpty { parts.append("\(alreadyDecided.count) already decided for this case and left as they are: " + alreadyDecided.joined(separator: ", ")) }
         return parts.joined(separator: ". ") + "."
     }
+
+    /// CS6 (Deep Engineering §8.2) — the counts only, for the case's notice: the walk's notice named every file and its reason in
+    /// one long line over the map. The names and reasons are one accessible action away ("Which files, and why…").
+    public var shortSummary: String {
+        func n(_ format: String, _ count: Int) -> String { format.replacingOccurrences(of: "%lld", with: String(count)) }
+        var parts = [n(CaseContextText.text("workspace.added.count", "%lld document(s) added to the case"), added.count + notRead.count)]
+        if !notRead.isEmpty { parts.append(n(CaseContextText.text("workspace.added.notRead", "%lld not read"), notRead.count)) }
+        if !notTakenIn.isEmpty { parts.append(n(CaseContextText.text("workspace.added.notTakenIn", "%lld not taken in"), notTakenIn.count)) }
+        if !alreadyDecided.isEmpty { parts.append(n(CaseContextText.text("workspace.added.alreadyDecided", "%lld already decided for this case"), alreadyDecided.count)) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Whether there are files to name with their reasons (not read, not taken in, already decided).
+    public var hasDetails: Bool { !notRead.isEmpty || !notTakenIn.isEmpty || !alreadyDecided.isEmpty }
 }
 
 public struct CaseDocumentAdder: Sendable {

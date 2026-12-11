@@ -23,6 +23,9 @@ import AppKit
 struct CaseProcedureLine: View {
     @Environment(AppState.self) private var appState
     let caseID: UUID
+    /// CS6 (Deep Engineering §8.1) — beside the case's context line, which already names the procedure: the icon, any decision
+    /// needed and "Procedure…"; the whole statement is in the help and read by VoiceOver.
+    var compact = false
     @State private var state: CaseProcedureState?
     @State private var showPanel = false
 
@@ -32,15 +35,18 @@ struct CaseProcedureLine: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: state?.resolution.isGeneral == false ? "building.columns" : "list.bullet.rectangle")
                 .foregroundStyle(.secondary).accessibilityHidden(true)
-            Text(state?.statement ?? CaseContextText.text("procedure.reading", "Reading the case's procedure…"))
-                .font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.tail)
                 .help(state?.statement ?? "")
+            if !compact {
+                Text(state?.statement ?? CaseContextText.text("procedure.reading", "Reading the case's procedure…"))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.tail)
+                    .help(state?.statement ?? "")
+            }
             if let s = state, !s.resolution.undecidedOverlaps.isEmpty {
                 Text(CaseContextText.text("procedure.overlap.badge", "Decision needed")).font(.caption.bold()).foregroundStyle(.orange)
             }
             Button(CaseContextText.text("procedure.open", "Procedure…")) { showPanel = true }
-                .buttonStyle(.link).font(.caption)
-                .help(CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
+                .buttonStyle(.link).font(.caption).fixedSize()
+                .help(compact ? (state?.statement ?? "") : CaseContextText.text("procedure.open.help", "The case's procedure: its rules, and the records and dates it keeps."))
                 .accessibilityIdentifier("caseProcedure.open")
         }
         .accessibilityElement(children: .contain)

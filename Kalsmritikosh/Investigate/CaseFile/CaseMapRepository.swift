@@ -610,6 +610,32 @@ public actor CaseMapRepository {
         return id
     }
 
+    /// CS6 (Deep Engineering §8.5) — "Not a name": a name found in the case's documents is marked as not a name, with the
+    /// reason, who and when (append-only; the latest row per name holds). The ledger's entity and its mentions are unchanged.
+    @discardableResult
+    public func markNotAName(caseID: UUID, entity: CaseMapNodeID, name: String, reason: String, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        guard CaseMapStoryRules.isFoundName(entity), entity.caseID == caseID else { throw CaseMapError.notInCase("name") }
+        let id = UUID()
+        let caseKey = CaseMapNodeID(caseID: caseID, kind: .caseFile, recordID: caseID.uuidString.lowercased()).key
+        try await insertDismissal(id: id, caseID: caseID, linkID: CaseMapFoundNameReview.dismissalID(entity: entity.recordID), action: .dismissed,
+                                  type: CaseMapFoundNameReview.typeWord, from: entity.key, to: caseKey, described: "Not a name: \(name)",
+                                  reason: reason, actor: actor, at: date)
+        return id
+    }
+
+    /// Show a name marked "Not a name" again (the marking stays in the record, with this restoring after it).
+    @discardableResult
+    public func restoreName(caseID: UUID, _ d: CaseMapLinkDismissal, reason: String, actor: String, at date: Date = Date()) async throws -> UUID {
+        try await CaseAccessPolicy.requireChange(database, caseID: caseID, actor: actor, .work)
+        guard d.linkID.hasPrefix(CaseMapFoundNameReview.linkPrefix),
+              CaseMapFoundNameReview.activeRows(try await dismissals(caseID: caseID)).contains(where: { $0.linkID == d.linkID }) else { throw CaseMapError.notDismissed }
+        let id = UUID()
+        try await insertDismissal(id: id, caseID: caseID, linkID: d.linkID, action: .restored, type: CaseMapFoundNameReview.typeWord, from: d.fromKey, to: d.toKey,
+                                  described: d.described, reason: reason, actor: actor, at: date)
+        return id
+    }
+
     private func writeDismissal(caseID: UUID, link: CaseMapLink, action: CaseMapLinkDismissal.Action, described: String, reason: String,
                                 actor: String, at date: Date) async throws -> UUID {
         guard link.caseID == caseID else { throw CaseMapError.notInCase("line") }

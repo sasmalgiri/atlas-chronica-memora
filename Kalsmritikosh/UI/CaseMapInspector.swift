@@ -29,7 +29,6 @@ struct CaseMapInspector: View {
 
     @State private var reason: CaseReviewReason?
     @State private var note = ""
-    @State private var linking = false
     @State private var withdrawing: CaseMapLink?
     @State private var withdrawReason = ""
     @State private var creatingRequest = false
@@ -51,23 +50,32 @@ struct CaseMapInspector: View {
     private var closed: Bool { s.caseHeader.status == .closed }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                switch map.selection {
-                case .node(let id)?:
-                    if let n = projection.node(id) { nodeView(n) } else { gone }
-                case .link(let id)?:
-                    if let l = projection.link(id) { linkView(l) } else { gone }
-                case nil:
-                    Text("Choose an item or a link on the map or in the list to see its sources, its state and what you can do with it.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        // CS6 (Deep Engineering §8.3) — the details are anchored to the height they are given: the body scrolls, and the
+        // footer with Close, Open source and Link to another item… stays in view (each with its key) however long the body is.
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    switch map.selection {
+                    case .node(let id)?:
+                        if let n = projection.node(id) { nodeView(n) } else { gone }
+                    case .link(let id)?:
+                        if let l = projection.link(id) { linkView(l) } else { gone }
+                    case nil:
+                        Text("Choose an item or a link on the map or in the list to see its sources, its state and what you can do with it.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 0, maxHeight: .infinity)
+            .accessibilityIdentifier("case.map.inspector")
+            if map.selection != nil {
+                Divider()
+                footerBar
+            }
         }
-        .accessibilityIdentifier("case.map.inspector")
-        .sheet(isPresented: $linking) { if case .node(let id)? = map.selection { linkSheet(from: id) } }
+        .frame(maxHeight: .infinity, alignment: .top)
         .sheet(item: $dismissing) { l in reasonSheet("This automatic line is wrong", CaseMapRuleLineWords.dismissExplanation(l, in: projection), "Hide this line") { why in
             guard let repository else { return }
             let caseID = model.caseID, actor = model.actor
@@ -95,6 +103,58 @@ struct CaseMapInspector: View {
         .onChange(of: map.selection) { _, _ in reason = nil; note = ""; history = []; omitted = [:]; omittedError = nil }
     }
 
+    /// CS6 — the details' footer: Close (⌃⌘W), Open source (⌃⌘O) and Link to another item… (⌃⌘L), reachable from the
+    /// keyboard and by VoiceOver whatever the body's length. The words fall back to icons when the column is narrow.
+    private var footerBar: some View {
+        let selection = map.selection
+        let source = selection.flatMap { Self.firstOpenableSource($0, in: projection) }
+        let linkFrom: CaseMapNodeID? = { if case .node(let id)? = selection, map.canStartLink(from: id) { return id }; return nil }()
+        func row(iconOnly: Bool) -> some View {
+            HStack(spacing: 8) {
+                Button { close() } label: { Label("Close", systemImage: "xmark.circle") }
+                    .keyboardShortcut("w", modifiers: [.command, .control])
+                    .help(CaseContextText.text("workspace.inspector.close.help", "Closes these details (⌃⌘W). Nothing in the case changes."))
+                    .accessibilityIdentifier("case.map.inspector.close")
+                if let source {
+                    Button { openSource(source) } label: { Label("Open source", systemImage: "doc.text") }
+                        .keyboardShortcut("o", modifiers: [.command, .control])
+                        .help(CaseContextText.text("workspace.inspector.openSource.help", "Opens the first source of this item at its passage (⌃⌘O)."))
+                        .accessibilityIdentifier("case.map.inspector.openSource")
+                }
+                if let linkFrom {
+                    Button { map.startLinkFromCommand(linkFrom) } label: { Label("Link to another item…", systemImage: "link") }
+                        .keyboardShortcut("l", modifiers: [.command, .control])
+                        .help(CaseContextText.text("workspace.inspector.link.help", "Opens the same link editor as dragging the ○ of a card: choose the other item, the kind of line and where it is said (⌃⌘L; L on the map)."))
+                        .accessibilityIdentifier("case.map.inspector.link")
+                }
+                Spacer(minLength: 0)
+            }
+            .labelStyle(CaseMapFooterLabelStyle(iconOnly: iconOnly))
+        }
+        return ViewThatFits(in: .horizontal) {
+            row(iconOnly: false).fixedSize(horizontal: true, vertical: false)
+            row(iconOnly: true)
+        }
+        .buttonStyle(.bordered).controlSize(.small)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(CaseContextText.text("workspace.inspector.footer.a11y", "Details commands"))
+        .accessibilityIdentifier("case.map.inspector.footer")
+    }
+
+    /// The first source of the selected item or line that has a readable document to open (nil: none).
+    static func firstOpenableSource(_ selection: CaseMapWorkspaceModel.Selection, in projection: CaseMapProjection) -> CaseMapSourceRef? {
+        switch selection {
+        case .node(let id): return projection.node(id)?.sources.first { $0.objectID != nil }
+        case .link(let id): return projection.link(id)?.sources.first { $0.objectID != nil }
+        }
+    }
+
+    private func close() {
+        map.select(nil)
+        map.drawerOpen = false
+    }
+
     private var gone: some View {
         Text("This item is no longer in the case's map (it was removed, erased or left the case scope).").font(.callout).foregroundStyle(.secondary)
     }
@@ -107,6 +167,20 @@ struct CaseMapInspector: View {
             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
         Text(n.title).font(.headline).fixedSize(horizontal: false, vertical: true)
         stateLine(n.status, review: n.review)
+        // CS6 (Deep Engineering §8.5) — a found name is a candidate, never shown as a confirmed identity.
+        if CaseMapStoryRules.isFoundName(n.id) {
+            Label(CaseMapFoundNameWords.candidate, systemImage: "questionmark.circle")
+                .font(.caption).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("case.map.inspector.candidate")
+            if !map.isHistorical, !closed {
+                Button { Task { await map.markNotAName(n.id, repository: repository, actor: model.actor); await reload() } } label: {
+                    Label(CaseMapFoundNameWords.notAName, systemImage: "person.crop.circle.badge.xmark")
+                }
+                .controlSize(.small)
+                .help(CaseMapFoundNameWords.notANameHelp)
+                .accessibilityIdentifier("case.map.inspector.notAName")
+            }
+        }
         if let w = n.changedSourceWarning {
             Label(w, systemImage: "exclamationmark.arrow.triangle.2.circlepath").font(.caption).foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
@@ -484,7 +558,7 @@ struct CaseMapInspector: View {
         .controlSize(.small)
         HStack {
             if CaseMapRecordKind.linkable.contains(n.id.kind) {
-                Button("Link to another item…") { linking = true }
+                Button("Link to another item…") { map.startLinkFromCommand(n.id) }
                     .disabled(reason: closed ? "The case is closed." : nil)
                     .help("Draws a typed link with your reason, for a connection no other record holds.")
             }
@@ -646,18 +720,6 @@ struct CaseMapInspector: View {
     }
 
     // MARK: Sheets
-
-    /// "Link to another item…" — the keyboard path to the link editor: choose the other item from a list, then the same
-    /// editor as dragging the ○ (map story P4).
-    private func linkSheet(from id: CaseMapNodeID) -> some View {
-        CaseMapLinkEditor(projection: projection, caseID: model.caseID, request: CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: id))) { draft in
-            let actor = model.actor
-            Task {
-                await map.recordLink(draft, repository: repository, actor: actor)
-                await reload()
-            }
-        } cancel: { linking = false }
-    }
 
     // MARK: S3 sheets
 

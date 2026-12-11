@@ -278,12 +278,69 @@ struct CaseMapLinkEditor: View {
 }
 
 extension CaseMapWorkspaceModel {
+    /// Whether a line may be drawn by hand from this item now (a linkable kind, the live map, an open case).
+    func canStartLink(from id: CaseMapNodeID) -> Bool {
+        guard CaseMapRecordKind.linkable.contains(id.kind), !isHistorical, let p = projection, !p.isClosed else { return false }
+        return p.node(id) != nil
+    }
+
+    /// CS6 (Deep Engineering §8.3) — the explicit link command ("Link to another item…", L on the map, ⌃⌘L in the details):
+    /// the same editor as dragging the ○ with the other item still to choose. Both paths end in `saveFromEditor(_:mode: .new…)`.
+    @discardableResult
+    func startLinkFromCommand(_ id: CaseMapNodeID, anchor: CGPoint? = nil) -> Bool {
+        guard canStartLink(from: id) else { return false }
+        hideCard()
+        linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: id), anchor: anchor)
+        return true
+    }
+
+    /// The drag path: the ○ of one card dropped on another — the editor opens with both ends chosen.
+    @discardableResult
+    func startLinkFromDrag(from: CaseMapNodeID, to: CaseMapNodeID, anchor: CGPoint) -> Bool {
+        guard from != to, canStartLink(from: from) else { return false }
+        hideCard()
+        linkEditor = CaseMapLinkEditorRequest(draft: CaseMapLinkDraft(from: from, to: to), anchor: anchor)
+        return true
+    }
+
     /// What the link editor saves: a new line by hand (or, map story P5, a corrected AI suggestion).
     func saveFromEditor(_ d: CaseMapLinkDraft, mode: CaseMapLinkEditorRequest.Mode, repository: CaseMapRepository?, actor: String) async {
         linkEditor = nil
         switch mode {
         case .new: await recordLink(d, repository: repository, actor: actor)
         case .correct(let proposalID): await saveCorrection(d, proposalID: proposalID, actor: actor)
+        }
+    }
+
+    /// CS6 (Deep Engineering §8.5) — "Not a name" on a name found in the documents: recorded append-only with who and why;
+    /// the card is no longer drawn; the ledger's entity and its mentions are unchanged. Returns why not, or nil.
+    @discardableResult
+    func markNotAName(_ id: CaseMapNodeID, repository: CaseMapRepository?, actor: String) async -> String? {
+        guard let repository else { return "The library isn't open yet; nothing was recorded." }
+        guard CaseMapStoryRules.isFoundName(id), let n = projection?.node(id), !isHistorical else { return "Not a name found in the documents." }
+        do {
+            _ = try await repository.markNotAName(caseID: caseID, entity: id, name: n.title, reason: CaseMapFoundNameReview.mapReason, actor: actor)
+            if selection == .node(id) { select(nil, recordBack: false) }
+            error = nil
+            notice = CaseContextText.text("workspace.found.notAName.done", "“%@” is marked as not a name and is no longer drawn. The documents and what was read from them are unchanged; “Words marked not a name” shows it again.")
+                .replacingOccurrences(of: "%@", with: n.title)
+            return nil
+        } catch {
+            KalsmritikoshLog.ui.error("Case map: not-a-name not recorded: \(error.localizedDescription, privacy: .public)")
+            self.error = "Not recorded: \(error.localizedDescription)"
+            return error.localizedDescription
+        }
+    }
+
+    /// Show a name marked "Not a name" again (the marking stays in the record, with this restoring after it).
+    func restoreName(_ d: CaseMapLinkDismissal, repository: CaseMapRepository?, actor: String) async {
+        guard let repository else { return }
+        do {
+            _ = try await repository.restoreName(caseID: caseID, d, reason: "Shown again from the map", actor: actor)
+            notice = CaseContextText.text("workspace.found.notAName.restored", "The name is drawn again as a candidate. Its marking stays in the case record.")
+        } catch {
+            KalsmritikoshLog.ui.error("Case map name not shown again: \(error.localizedDescription, privacy: .public)")
+            self.error = "Not shown again: \(error.localizedDescription)"
         }
     }
 

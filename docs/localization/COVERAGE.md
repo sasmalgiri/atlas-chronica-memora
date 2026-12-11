@@ -10,39 +10,39 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Needed | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 2550 | 2550 | 100.0 % |
-| Español (es) | 2550 | 2550 | 100.0 % |
-| Français (fr) | 2550 | 2550 | 100.0 % |
-| हिन्दी (hi) | 2550 | 2550 | 100.0 % |
-| Italiano (it) | 2550 | 2550 | 100.0 % |
-| 日本語 (ja) | 2550 | 2550 | 100.0 % |
-| 한국어 (ko) | 2550 | 2550 | 100.0 % |
-| Português (Brasil) (pt-BR) | 2550 | 2550 | 100.0 % |
-| 简体中文 (zh-Hans) | 2550 | 2550 | 100.0 % |
-| 繁體中文 (zh-Hant) | 2550 | 2550 | 100.0 % |
+| Deutsch (de) | 2576 | 2576 | 100.0 % |
+| Español (es) | 2576 | 2576 | 100.0 % |
+| Français (fr) | 2576 | 2576 | 100.0 % |
+| हिन्दी (hi) | 2576 | 2576 | 100.0 % |
+| Italiano (it) | 2576 | 2576 | 100.0 % |
+| 日本語 (ja) | 2576 | 2576 | 100.0 % |
+| 한국어 (ko) | 2576 | 2576 | 100.0 % |
+| Português (Brasil) (pt-BR) | 2576 | 2576 | 100.0 % |
+| 简体中文 (zh-Hans) | 2576 | 2576 | 100.0 % |
+| 繁體中文 (zh-Hant) | 2576 | 2576 | 100.0 % |
 
 ## Every key in every catalogue (reported, not failed)
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 10492 | 10492 | 100.0 % |
-| Español (es) | 10492 | 10492 | 100.0 % |
-| Français (fr) | 10492 | 10492 | 100.0 % |
-| हिन्दी (hi) | 10492 | 10492 | 100.0 % |
-| Italiano (it) | 10492 | 10492 | 100.0 % |
-| 日本語 (ja) | 10492 | 10492 | 100.0 % |
-| 한국어 (ko) | 10492 | 10492 | 100.0 % |
-| Português (Brasil) (pt-BR) | 10492 | 10492 | 100.0 % |
-| 简体中文 (zh-Hans) | 10492 | 10492 | 100.0 % |
-| 繁體中文 (zh-Hant) | 10492 | 10492 | 100.0 % |
+| Deutsch (de) | 10518 | 10518 | 100.0 % |
+| Español (es) | 10518 | 10518 | 100.0 % |
+| Français (fr) | 10518 | 10518 | 100.0 % |
+| हिन्दी (hi) | 10518 | 10518 | 100.0 % |
+| Italiano (it) | 10518 | 10518 | 100.0 % |
+| 日本語 (ja) | 10518 | 10518 | 100.0 % |
+| 한국어 (ko) | 10518 | 10518 | 100.0 % |
+| Português (Brasil) (pt-BR) | 10518 | 10518 | 100.0 % |
+| 简体中文 (zh-Hans) | 10518 | 10518 | 100.0 % |
+| 繁體中文 (zh-Hant) | 10518 | 10518 | 100.0 % |
 
 ## Per catalogue
 
 | Catalogue | Keys | Valid fallbacks | de | es | fr | hi | it | ja | ko | pt-BR | zh-Hans | zh-Hant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 4445 | 83 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 4444 | 82 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 905 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 775 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 801 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | InfoPlist (`Kalsmritikosh/InfoPlist.xcstrings`) | 7 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | AppShortcuts (`Kalsmritikosh/AppShortcuts.xcstrings`) | 2 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
@@ -54,7 +54,7 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 Keys the generators emit that are present in their catalogue (the English source of every Work Center job and every professional-context label):
 
-- CaseContext: 775 / 775
+- CaseContext: 801 / 801
 - WorkCenterJobs: 4441 / 4441
 
 ## Checks

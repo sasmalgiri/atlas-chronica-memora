@@ -55800,6 +55800,1878 @@
           }
         }
       }
+    },
+    "workspace.added.alreadyDecided" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld für diesen Fall bereits entschieden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld already decided for this case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld ya decidido(s) para este caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld déjà décidé(s) pour cette affaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld इस केस के लिए पहले से तय"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld già deciso/i per questo caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 件はこの案件で判断済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개는 이 사건에서 이미 결정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld já decidido(s) para este caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份此前已为本案件作出决定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份先前已為本案件作出決定"
+          }
+        }
+      }
+    },
+    "workspace.added.count" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld Dokument(e) zum Fall hinzugefügt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld document(s) added to the case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento(s) añadido(s) al caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld document(s) ajouté(s) à l’affaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld दस्तावेज़ केस में जोड़े गए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento/i aggiunto/i al caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 件の文書を案件に追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건에 문서 %lld개 추가됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld documento(s) adicionado(s) ao caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已向案件添加 %lld 份文档"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已向案件加入 %lld 份文件"
+          }
+        }
+      }
+    },
+    "workspace.added.group.alreadyDecided" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für diesen Fall bereits entschieden, unverändert gelassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already decided for this case, left as they are"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya decididos para este caso, se dejan como están"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déjà décidés pour cette affaire, laissés tels quels"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस के लिए पहले से तय, जैसे थे वैसे छोड़े गए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Già decisi per questo caso, lasciati come sono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件で判断済み（そのまま）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건에서 이미 결정됨, 그대로 둠"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Já decididos para este caso, deixados como estão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此前已为本案件作出决定，保持原样"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "先前已為本案件作出決定，維持原樣"
+          }
+        }
+      }
+    },
+    "workspace.added.group.notRead" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht gelesen (im Fall, als nicht gelesen gezählt)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not read (in the case, counted as not read)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin leer (en el caso, contados como no leídos)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non lus (dans l’affaire, comptés comme non lus)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "पढ़े नहीं गए (केस में हैं, न पढ़े गए के रूप में गिने गए)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non letti (nel caso, contati come non letti)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未読（案件に含まれ、未読として数えます）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "읽지 못함 (사건에 있으며 읽지 않은 것으로 집계)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não lidos (no caso, contados como não lidos)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未读取（在案件中，计为未读取）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未讀取（在案件中，計為未讀取）"
+          }
+        }
+      }
+    },
+    "workspace.added.group.notTakenIn" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht übernommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not taken in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No incorporados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non pris en charge"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "लिए नहीं गए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non acquisiti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取り込めなかったもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가져오지 못함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não incorporados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未纳入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未納入"
+          }
+        }
+      }
+    },
+    "workspace.added.notRead" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld nicht gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld not read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld sin leer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld non lu(s)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld पढ़े नहीं गए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld non letto/i"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 件未読"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개 읽지 못함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld não lido(s)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份未读取"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份未讀取"
+          }
+        }
+      }
+    },
+    "workspace.added.notTakenIn" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld nicht übernommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld not taken in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld no incorporado(s)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld non pris en charge"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld लिए नहीं गए"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld non acquisito/i"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 件取り込めず"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개 가져오지 못함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld não incorporado(s)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份未纳入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 份未納入"
+          }
+        }
+      }
+    },
+    "workspace.added.which" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Welche Dateien und warum…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which files, and why…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué archivos y por qué…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quels fichiers, et pourquoi…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "कौन-सी फ़ाइलें, और क्यों…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quali file, e perché…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どのファイルか、その理由…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "어떤 파일이며 왜인지…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quais arquivos e por quê…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "哪些文件，为什么…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "哪些檔案，為什麼…"
+          }
+        }
+      }
+    },
+    "workspace.added.which.footnote" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein hier nicht gelesenes Dokument wurde nicht durchsucht, zitiert oder an eine KI gesendet. Quellen ▸ Braucht Aufmerksamkeit kann einige davon erneut lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A document not read here was not searched, quoted or sent to an AI. Sources ▸ Needs attention can read some of them again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un documento que no se leyó aquí no se buscó, no se citó ni se envió a una IA. Fuentes ▸ Requiere atención puede volver a leer algunos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un document non lu ici n’a pas été recherché, cité ni envoyé à une IA. Sources ▸ À traiter peut en relire certains."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यहाँ न पढ़ा गया दस्तावेज़ न खोजा गया, न उद्धृत किया गया, न किसी AI को भेजा गया। स्रोत ▸ ध्यान चाहिए उनमें से कुछ को फिर पढ़ सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un documento non letto qui non è stato cercato, citato né inviato a un’IA. Fonti ▸ Da controllare può rileggerne alcuni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ここで読めなかった文書は、検索・引用されず、AI にも送られていません。ソース ▸ 要対応 で一部を読み直せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "여기서 읽지 못한 문서는 검색, 인용되지 않았고 AI에도 보내지지 않았습니다. 원본 ▸ 확인 필요에서 일부를 다시 읽을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um documento não lido aqui não foi pesquisado, citado nem enviado a uma IA. Fontes ▸ Precisa de atenção pode ler alguns de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此处未读取的文档未被搜索、引用，也未发送给 AI。来源 ▸ 需要处理 可以重新读取其中一部分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此處未讀取的文件未被搜尋、引用，也未傳送給 AI。來源 ▸ 需要處理 可以重新讀取其中一部分。"
+          }
+        }
+      }
+    },
+    "workspace.added.which.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Listet jede nicht gelesene, nicht übernommene oder bereits entschiedene Datei mit ihrem Grund auf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists each file not read, not taken in or already decided, with its reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista cada archivo no leído, no incorporado o ya decidido, con su motivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liste chaque fichier non lu, non pris en charge ou déjà décidé, avec sa raison."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "हर न पढ़ी गई, न ली गई या पहले से तय फ़ाइल को उसके कारण के साथ दिखाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elenca ogni file non letto, non acquisito o già deciso, con il suo motivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未読、取り込めず、判断済みの各ファイルを理由とともに一覧にします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "읽지 못했거나, 가져오지 못했거나, 이미 결정된 파일을 각각 이유와 함께 나열합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista cada arquivo não lido, não incorporado ou já decidido, com o motivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "列出每个未读取、未纳入或此前已决定的文件及其原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "列出每個未讀取、未納入或先前已決定的檔案及其原因。"
+          }
+        }
+      }
+    },
+    "workspace.card.more" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld weitere – wählen Sie das Element aus, um alle in seinen Details zu sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more — select the item to see them all in its details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld más: selecciona el elemento para verlos todos en sus detalles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld de plus — sélectionnez l’élément pour tous les voir dans ses détails."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld और — सब देखने के लिए आइटम चुनें, वे उसके विवरण में हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Altri %lld — seleziona l’elemento per vederli tutti nei suoi dettagli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ほか %lld 件 — 項目を選ぶと詳細ですべて見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개 더 — 항목을 선택하면 세부 정보에서 모두 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mais %lld — selecione o item para ver todos nos detalhes dele."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "另有 %lld 行 — 选择该项目即可在详情中查看全部。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "另有 %lld 行 — 選取該項目即可在詳細資料中查看全部。"
+          }
+        }
+      }
+    },
+    "workspace.find.a11y.hint" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Findet auf dieser Karte gezeichnete Elemente anhand ihrer Wörter. Es durchsucht nicht die Dokumente; das tut „%@“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finds items drawn on this map by their words. It does not search inside the documents; “%@” does."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encuentra elementos dibujados en este mapa por sus palabras. No busca dentro de los documentos; eso lo hace «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trouve les éléments dessinés sur cette carte par leurs mots. Ne cherche pas dans les documents ; « %@ » le fait."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस मैप पर बने आइटम उनके शब्दों से ढूँढता है। यह दस्तावेज़ों के भीतर नहीं खोजता; वह काम “%@” करता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trova gli elementi disegnati su questa mappa in base alle loro parole. Non cerca nei documenti; lo fa «%@»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このマップに描かれた項目を言葉で探します。文書の中は検索しません。文書の中は「%@」で検索します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 맵에 그려진 항목을 단어로 찾습니다. 문서 안은 검색하지 않으며, 그것은 “%@”에서 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encontra itens desenhados neste mapa pelas palavras deles. Não pesquisa dentro dos documentos; “%@” faz isso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "按文字查找此图谱上绘制的项目。它不搜索文档内部；文档内部用“%@”搜索。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "依文字尋找此案件圖上繪製的項目。它不搜尋文件內部；文件內部請用「%@」搜尋。"
+          }
+        }
+      }
+    },
+    "workspace.found.candidate" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein aus den Dokumenten gelesener Name – ein Kandidat, keine bestätigte Person oder Organisation. Er kommt erst in den Fall, wenn Sie ihn hinzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name read from the documents — a candidate, not a confirmed person or organisation. It joins the case only when you add it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un nombre leído de los documentos: un candidato, no una persona u organización confirmada. Solo entra en el caso cuando lo añades."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un nom lu dans les documents — un candidat, pas une personne ou une organisation confirmée. Il n’entre dans l’affaire que si vous l’ajoutez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों से पढ़ा गया एक नाम — एक संभावित नाम, पुष्टि किया हुआ व्यक्ति या संगठन नहीं। यह केस में तभी आता है जब आप इसे जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un nome letto dai documenti — un candidato, non una persona o un’organizzazione confermata. Entra nel caso solo quando lo aggiungi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文書から読み取った名前です — 候補であり、確認済みの人物や組織ではありません。追加したときにだけ案件に入ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서에서 읽은 이름 — 후보일 뿐, 확인된 사람이나 조직이 아닙니다. 추가할 때만 사건에 들어갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Um nome lido dos documentos — um candidato, não uma pessoa ou organização confirmada. Só entra no caso quando você o adiciona."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从文档中读出的名称 — 只是候选，不是已确认的人员或组织。只有你添加后才会进入案件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "從文件中讀出的名稱 — 只是候選，不是已確認的人員或組織。只有你加入後才會進入案件。"
+          }
+        }
+      }
+    },
+    "workspace.found.marked" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Als „kein Name“ markierte Wörter: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words marked not a name: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Palabras marcadas como no nombre: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mots marqués « pas un nom » : %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“नाम नहीं” चिह्नित शब्द: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Parole segnate come non nome: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「名前ではない」とした語: %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "‘이름 아님’으로 표시한 단어: %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Palavras marcadas como não nome: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标记为“不是名称”的词：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "標記為「不是名稱」的詞：%lld"
+          }
+        }
+      }
+    },
+    "workspace.found.notAName" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kein Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No es un nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas un nom"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "नाम नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non è un nome"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "名前ではない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이름 아님"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não é um nome"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不是名称"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不是名稱"
+          }
+        }
+      }
+    },
+    "workspace.found.notAName.done" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„%@“ ist als kein Name markiert und wird nicht mehr gezeichnet. Die Dokumente und was daraus gelesen wurde, bleiben unverändert; „Als ‚kein Name‘ markierte Wörter“ zeigt es wieder."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is marked as not a name and is no longer drawn. The documents and what was read from them are unchanged; “Words marked not a name” shows it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«%@» está marcado como no nombre y ya no se dibuja. Los documentos y lo que se leyó de ellos no cambian; «Palabras marcadas como no nombre» lo vuelve a mostrar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "« %@ » est marqué comme n’étant pas un nom et n’est plus dessiné. Les documents et ce qui en a été lu sont inchangés ; « Mots marqués “pas un nom” » le montre à nouveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%@” को नाम नहीं के रूप में चिह्नित किया गया है और अब यह नहीं बनाया जाता। दस्तावेज़ और उनसे पढ़ी गई बातें नहीं बदलीं; “‘नाम नहीं’ चिह्नित शब्द” इसे फिर दिखाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«%@» è segnato come non nome e non viene più disegnato. I documenti e ciò che ne è stato letto non cambiano; «Parole segnate come non nome» lo mostra di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「%@」を名前ではないと記録し、描画しなくなりました。文書と読み取った内容は変わりません。「『名前ではない』とした語」で再表示できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%@”을(를) 이름이 아닌 것으로 표시했으며 더 이상 그리지 않습니다. 문서와 문서에서 읽은 내용은 바뀌지 않습니다. ‘이름 아님’으로 표시한 단어에서 다시 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%@” está marcado como não nome e não é mais desenhado. Os documentos e o que foi lido deles não mudam; “Palavras marcadas como não nome” mostra de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“%@”已标记为不是名称，不再绘制。文档及从中读出的内容不变；“标记为‘不是名称’的词”可以重新显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「%@」已標記為不是名稱，不再繪製。文件及從中讀出的內容不變；「標記為『不是名稱』的詞」可以重新顯示。"
+          }
+        }
+      }
+    },
+    "workspace.found.notAName.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hält fest, dass diese Wörter nicht der Name einer Person oder Organisation sind, mit wem und wann. Die Karte wird nicht mehr gezeichnet; die Dokumente und was daraus gelesen wurde, bleiben unverändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records that these words are not a person's or organisation's name, with who and when. The card is no longer drawn; the documents and what was read from them are unchanged."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra que estas palabras no son el nombre de una persona u organización, con quién y cuándo. La tarjeta ya no se dibuja; los documentos y lo que se leyó de ellos no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistre que ces mots ne sont pas le nom d’une personne ou d’une organisation, avec qui et quand. La carte n’est plus dessinée ; les documents et ce qui en a été lu sont inchangés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दर्ज करता है कि ये शब्द किसी व्यक्ति या संगठन का नाम नहीं हैं, किसने और कब। कार्ड अब नहीं बनाया जाता; दस्तावेज़ और उनसे पढ़ी गई बातें नहीं बदलतीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra che queste parole non sono il nome di una persona o di un’organizzazione, con chi e quando. La scheda non viene più disegnata; i documenti e ciò che ne è stato letto non cambiano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この語が人物や組織の名前ではないことを、誰がいつ判断したかとともに記録します。カードは描画されなくなりますが、文書と読み取った内容は変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 단어가 사람이나 조직의 이름이 아님을 누가 언제 판단했는지와 함께 기록합니다. 카드는 더 이상 그려지지 않으며, 문서와 문서에서 읽은 내용은 바뀌지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Registra que estas palavras não são o nome de uma pessoa ou organização, com quem e quando. O cartão deixa de ser desenhado; os documentos e o que foi lido deles não mudam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录这些词不是人员或组织的名称，以及由谁、何时记录。卡片不再绘制；文档及从中读出的内容不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "記錄這些詞不是人員或組織的名稱，以及由誰、何時記錄。卡片不再繪製；文件及從中讀出的內容不變。"
+          }
+        }
+      }
+    },
+    "workspace.found.notAName.restored" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Name wird wieder als Kandidat gezeichnet. Seine Markierung bleibt in der Fallakte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is drawn again as a candidate. Its marking stays in the case record."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El nombre vuelve a dibujarse como candidato. Su marca queda en el registro del caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le nom est de nouveau dessiné comme candidat. Son marquage reste dans le dossier de l’affaire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "नाम फिर से संभावित नाम के रूप में बनाया गया है। उसका चिह्न केस रिकॉर्ड में रहता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il nome è di nuovo disegnato come candidato. Il suo contrassegno resta nel registro del caso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "名前を候補として再び描画しました。記録はケースの記録に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이름을 다시 후보로 그립니다. 표시 기록은 사건 기록에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O nome é desenhado de novo como candidato. A marcação continua no registro do caso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该名称已重新作为候选绘制。其标记保留在案件记录中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該名稱已重新作為候選繪製。其標記保留在案件記錄中。"
+          }
+        }
+      }
+    },
+    "workspace.found.setAside" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld Wort/Wörter, die das Lesen der Dokumente für Namen hielt, sind als gewöhnliche Wörter beiseitegelegt und nicht als Namen gezeichnet: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld word(s) the document reader took for names are set aside as ordinary words, not drawn as names: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld palabra(s) que la lectura de los documentos tomó por nombres se apartan como palabras comunes, no se dibujan como nombres: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld mot(s) que la lecture des documents a pris pour des noms sont mis de côté comme mots ordinaires, non dessinés comme noms : %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ पढ़ते समय नाम समझे गए %lld शब्द साधारण शब्दों के रूप में अलग रखे गए, नाम के रूप में नहीं बनाए गए: %@।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld parola/e che la lettura dei documenti ha preso per nomi sono messe da parte come parole comuni, non disegnate come nomi: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文書の読み取りで名前とされた %lld 語を一般語として除外し、名前として描画していません: %@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서를 읽을 때 이름으로 본 단어 %lld개를 일반 단어로 제외했으며 이름으로 그리지 않았습니다: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld palavra(s) que a leitura dos documentos tomou por nomes foram postas de lado como palavras comuns, não desenhadas como nomes: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "阅读文档时被当作名称的 %lld 个词已作为普通词放在一边，不作为名称绘制：%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "閱讀文件時被當作名稱的 %lld 個詞已作為一般詞放在一旁，不作為名稱繪製：%@。"
+          }
+        }
+      }
+    },
+    "workspace.found.showAgain" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wieder zeigen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show again: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar de nuevo: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher à nouveau : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "फिर दिखाएँ: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra di nuovo: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再表示: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 보기: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar de novo: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新显示：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新顯示：%@"
+          }
+        }
+      }
+    },
+    "workspace.inspector.close.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schließt diese Details (⌃⌘W). Am Fall ändert sich nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closes these details (⌃⌘W). Nothing in the case changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cierra estos detalles (⌃⌘W). No cambia nada del caso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ferme ces détails (⌃⌘W). Rien ne change dans l’affaire."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह विवरण बंद करता है (⌃⌘W)। केस में कुछ नहीं बदलता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiude questi dettagli (⌃⌘W). Nel caso non cambia nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この詳細を閉じます（⌃⌘W）。案件は何も変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 세부 정보를 닫습니다(⌃⌘W). 사건에는 아무 변화가 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fecha estes detalhes (⌃⌘W). Nada muda no caso."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭这些详情（⌃⌘W）。案件不会有任何变化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "關閉這些詳細資料（⌃⌘W）。案件不會有任何變化。"
+          }
+        }
+      }
+    },
+    "workspace.inspector.footer.a11y" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Befehle der Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details commands"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comandos de los detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commandes des détails"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "विवरण के आदेश"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comandi dei dettagli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "詳細のコマンド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "세부 정보 명령"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comandos dos detalhes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "详情命令"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "詳細資料指令"
+          }
+        }
+      }
+    },
+    "workspace.inspector.link.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet denselben Verknüpfungseditor wie das Ziehen des ○ einer Karte: das andere Element, die Art der Linie und wo es steht wählen (⌃⌘L; L auf der Karte)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the same link editor as dragging the ○ of a card: choose the other item, the kind of line and where it is said (⌃⌘L; L on the map)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre el mismo editor de enlaces que arrastrar el ○ de una tarjeta: elige el otro elemento, el tipo de línea y dónde se dice (⌃⌘L; L en el mapa)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre le même éditeur de lien que le glisser du ○ d’une carte : choisissez l’autre élément, le type de ligne et où c’est dit (⌃⌘L ; L sur la carte)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "वही लिंक संपादक खोलता है जो कार्ड का ○ खींचने पर खुलता है: दूसरा आइटम, रेखा का प्रकार और यह कहाँ कहा गया है चुनें (⌃⌘L; मैप पर L)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apre lo stesso editor di collegamento del trascinamento del ○ di una scheda: scegli l’altro elemento, il tipo di linea e dove è detto (⌃⌘L; L sulla mappa)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "カードの ○ をドラッグしたときと同じリンクエディタを開きます。相手の項目、線の種類、どこに書かれているかを選びます（⌃⌘L、マップ上では L）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "카드의 ○를 드래그할 때와 같은 연결 편집기를 엽니다. 다른 항목, 선의 종류, 어디에 적혀 있는지를 선택합니다(⌃⌘L, 맵에서는 L)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre o mesmo editor de vínculo que arrastar o ○ de um cartão: escolha o outro item, o tipo de linha e onde isso é dito (⌃⌘L; L no mapa)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开与拖动卡片 ○ 相同的链接编辑器：选择另一个项目、连线类型以及出处（⌃⌘L；在图谱上按 L）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟與拖曳卡片 ○ 相同的連結編輯器：選擇另一個項目、連線類型以及出處（⌃⌘L；在案件圖上按 L）。"
+          }
+        }
+      }
+    },
+    "workspace.inspector.openSource.help" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet die erste Quelle dieses Elements an ihrer Stelle (⌃⌘O)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the first source of this item at its passage (⌃⌘O)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre la primera fuente de este elemento en su pasaje (⌃⌘O)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre la première source de cet élément à son passage (⌃⌘O)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस आइटम का पहला स्रोत उसके अंश पर खोलता है (⌃⌘O)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apre la prima fonte di questo elemento al suo passo (⌃⌘O)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この項目の最初のソースを該当箇所で開きます（⌃⌘O）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 항목의 첫 번째 원본을 해당 구절에서 엽니다(⌃⌘O)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre a primeira fonte deste item no trecho dela (⌃⌘O)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在其段落处打开此项目的第一个来源（⌃⌘O）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在其段落處開啟此項目的第一個來源（⌃⌘O）。"
+          }
+        }
+      }
+    },
+    "workspace.map.heading" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fallkarte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa del caso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carte de l’affaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "केस मैप"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mappa del caso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件マップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사건 맵"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa do caso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件图谱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "案件圖"
+          }
+        }
+      }
+    },
+    "workspace.search.a11y.hint" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Durchsucht die Dokumente dieses Falls. „Auf dieser Karte suchen“ findet nur die auf der Karte gezeichneten Elemente."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches inside this case's documents. Find on this map only finds items drawn on the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Busca dentro de los documentos de este caso. «Buscar en este mapa» solo encuentra elementos dibujados en el mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cherche dans les documents de cette affaire. « Rechercher sur cette carte » ne trouve que les éléments dessinés sur la carte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "इस केस के दस्तावेज़ों के भीतर खोजता है। “इस मैप पर खोजें” केवल मैप पर बने आइटम ढूँढता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerca nei documenti di questo caso. «Trova su questa mappa» trova solo gli elementi disegnati sulla mappa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この案件の文書の中を検索します。「このマップで検索」はマップに描かれた項目だけを探します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 사건의 문서 안을 검색합니다. ‘이 맵에서 찾기’는 맵에 그려진 항목만 찾습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pesquisa dentro dos documentos deste caso. “Encontrar neste mapa” só encontra itens desenhados no mapa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜索本案件文档的内部。“在此图谱上查找”只查找图谱上绘制的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜尋本案件文件的內部。「在此案件圖上尋找」只尋找案件圖上繪製的項目。"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

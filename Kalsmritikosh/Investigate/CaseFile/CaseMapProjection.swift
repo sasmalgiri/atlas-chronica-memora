@@ -730,6 +730,9 @@ public nonisolated struct CaseMapProjection: Sendable {
     /// Map story P4 — automatic lines the person dismissed: hidden from the map, counted ("2 automatic lines you dismissed"),
     /// each restorable. The records they come from are unchanged.
     public internal(set) var dismissedLines: [CaseMapLinkDismissal] = []
+    /// CS6 — found names a person marked "Not a name" (each can be shown again), and ordinary words set aside by the filter.
+    public internal(set) var notANames: [CaseMapLinkDismissal] = []
+    public internal(set) var foundNamesSetAside: Int = 0
     private let index: [CaseMapNodeID: Int]
     /// M9 (§13.3): link id → position, and each item's links by position, so a lookup is not a scan of every
     /// link (the stress case holds tens of thousands).
@@ -1642,6 +1645,8 @@ public nonisolated enum CaseMapProjector {
         projection.foundNamesDrawn = story.foundNamesDrawn
         projection.ledgerNotes = story.notes
         projection.dismissedLines = dismissedShown
+        projection.notANames = CaseMapFoundNameReview.activeRows(input.dismissals.filter { $0.caseID == caseID })
+        projection.foundNamesSetAside = story.foundNamesSetAside
         return (projection, CaseMapProjectionMemo(caseID: caseID, documents: input.documents, journal: nextJournal, previous: projection,
                                                          reusedEntries: reusedEntries))
     }
