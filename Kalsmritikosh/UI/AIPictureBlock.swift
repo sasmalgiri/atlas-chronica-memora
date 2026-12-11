@@ -85,15 +85,22 @@ private struct AIPictureRow: View {
 
 /// Above anything the app's rules made: a hint, not checked, never a fact.
 struct RuleHintBanner: View {
-    /// What the rules made here, in plain words (e.g. "the gaps and causes below").
-    let what: String
+    /// "Hint (rule-made, not checked) — what": the label and the phrase, each a complete phrase of the catalogue.
+    static func heading(_ what: LocalizedStringResource) -> String {
+        let label = String(localized: "ai.hint.label", defaultValue: "Hint (rule-made, not checked)", bundle: L10n.bundle)
+        let phrase = String(localized: what)
+        return String(localized: "\(label) — \(phrase)", bundle: L10n.bundle)
+    }
+
+    /// What the rules made here, in plain words (e.g. "the gaps and causes below"); a catalogue phrase (CS3c).
+    let what: LocalizedStringResource
 
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "lightbulb").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(AIFindingLabels.hint + " — " + what).font(.caption.weight(.semibold))
-                Text(AIFindingLabels.hintExplanation).font(.caption2).foregroundStyle(.secondary)
+                Text(Self.heading(what)).font(.caption.weight(.semibold))
+                Text(String(localized: "ai.hint.explanation", defaultValue: "Made by the app's rules from words in your documents. A hint is not checked and is not a finding: open the source to check it, or ask the AI inside a case.", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

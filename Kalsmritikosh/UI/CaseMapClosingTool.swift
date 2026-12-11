@@ -44,7 +44,7 @@ struct CaseMapClosingTool: View {
 
             Text("Position at each closure").font(.headline)
             if positions.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No closure position is recorded.", next: "Close the case in Case sections ▸ Overview, then record its position here."))
+                CaseToolStateView(state: .empty(what: String(localized: "No closure position is recorded.", bundle: L10n.bundle), next: String(localized: "Close the case in Case sections ▸ Overview, then record its position here.", bundle: L10n.bundle)))
             }
             ForEach(positions, id: \.id) { p in
                 VStack(alignment: .leading, spacing: 2) {
@@ -136,14 +136,14 @@ struct CaseMapClosingTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file, let history else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             positions = try await history.closurePositions(caseID: caseID)
             late = try await file.lateContributions(caseID: caseID)
             proposals = try await file.reopenProposals(caseID: caseID)
             state = .ready
-        } catch { KalsmritikoshLog.ui.error("Closing tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading closures") }
+        } catch { KalsmritikoshLog.ui.error("Closing tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading closures", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func fail(_ error: Error, _ doing: String) {
         KalsmritikoshLog.ui.error("Closing tool, \(doing, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -152,11 +152,11 @@ struct CaseMapClosingTool: View {
 
     private func recordPosition() async {
         guard let history else { return }
-        guard let w = Self.waivedWork(waived) else { notice = "Write each waived item as: item — reason."; return }
+        guard let w = Self.waivedWork(waived) else { notice = String(localized: "Write each waived item as: item — reason.", bundle: L10n.bundle); return }
         let open = unresolved.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         do {
             let p = try await history.recordClosurePosition(caseID: caseID, disposition: disposition, authorizedBy: authorizedBy, waived: w, unresolved: open, actor: actor)
-            notice = "Closure \(p.closureSequence)'s position is recorded and fixed."
+            notice = String(localized: "Closure \(p.closureSequence)'s position is recorded and fixed.", bundle: L10n.bundle)
             disposition = ""; authorizedBy = ""; waived = ""; unresolved = ""
             await load()
         } catch { fail(error, "recording closure positions") }
@@ -165,13 +165,13 @@ struct CaseMapClosingTool: View {
         guard let file = appState.caseFiles?.file else { return }
         do {
             _ = try await file.queueLateContribution(caseID: caseID, kind: lateKind, sourceRef: nil, description: lateDescription, contributedBy: actor)
-            notice = "Recorded as waiting; nothing was added to the case."; lateDescription = ""
+            notice = String(localized: "Recorded as waiting; nothing was added to the case.", bundle: L10n.bundle); lateDescription = ""
             await load()
         } catch { fail(error, "recording late material") }
     }
     private func decideLate(_ id: UUID, _ d: CaseLateContribution.Decision) async {
         guard let file = appState.caseFiles?.file else { return }
-        do { try await file.decideLateContribution(caseID: caseID, id: id, decision: d, reason: reason, actor: actor); reason = ""; notice = "Decision recorded."; await load() }
+        do { try await file.decideLateContribution(caseID: caseID, id: id, decision: d, reason: reason, actor: actor); reason = ""; notice = String(localized: "Decision recorded.", bundle: L10n.bundle); await load() }
         catch { fail(error, "deciding late material") }
     }
     private func propose() async {
@@ -181,7 +181,7 @@ struct CaseMapClosingTool: View {
     }
     private func decideReopen(_ id: UUID, _ d: CaseReopenProposal.Decision) async {
         guard let svc = appState.caseFiles else { return }
-        do { _ = try await svc.decideReopening(caseID: caseID, proposalID: id, d, reason: reason, actor: actor); reason = ""; notice = "Decision recorded."; await load() }
+        do { _ = try await svc.decideReopening(caseID: caseID, proposalID: id, d, reason: reason, actor: actor); reason = ""; notice = String(localized: "Decision recorded.", bundle: L10n.bundle); await load() }
         catch { fail(error, "deciding reopenings") }
     }
 }

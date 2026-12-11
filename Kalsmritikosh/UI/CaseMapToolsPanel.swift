@@ -313,7 +313,7 @@ struct CaseAutomationTool: View {
             if let notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
             Text("Queued and held work").font(.headline)
             if queue.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "Nothing is queued.", next: "Automatic work appears here when a new document version arrives and the mode allows it."))
+                CaseToolStateView(state: .empty(what: String(localized: "Nothing is queued.", bundle: L10n.bundle), next: String(localized: "Automatic work appears here when a new document version arrives and the mode allows it.", bundle: L10n.bundle)))
             }
             ForEach(queue) { item in
                 HStack(alignment: .firstTextBaseline) {
@@ -343,7 +343,7 @@ struct CaseAutomationTool: View {
     }
 
     private func load() async {
-        guard let auto = appState.caseAutomation else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then choose Refresh."); return }
+        guard let auto = appState.caseAutomation else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then choose Refresh.", bundle: L10n.bundle)); return }
         do {
             let p = try await auto.policy(caseID: caseID)
             mode = p.policy.mode; version = p.version
@@ -352,23 +352,23 @@ struct CaseAutomationTool: View {
             state = .ready
         } catch {
             KalsmritikoshLog.ui.error("Automation tool: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "reading the automation policy")
+            state = .from(error, doing: String(localized: "reading the automation policy", bundle: L10n.bundle))
         }
     }
     private func setMode() async {
         guard let auto = appState.caseAutomation else { return }
-        do { version = try await auto.setMode(caseID: caseID, mode, actor: actor); notice = "Mode recorded as policy version \(version)."; state = .ready }
-        catch { KalsmritikoshLog.ui.error("Automation mode not set: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "changing the case's policy") }
+        do { version = try await auto.setMode(caseID: caseID, mode, actor: actor); notice = String(localized: "Mode recorded as policy version \(version).", bundle: L10n.bundle); state = .ready }
+        catch { KalsmritikoshLog.ui.error("Automation mode not set: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "changing the case's policy", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func cancel(_ id: UUID) async {
         guard let auto = appState.caseAutomation else { return }
         do { try await auto.cancel(caseID: caseID, id: id, reason: "Cancelled from Case tools", actor: actor); await load() }
-        catch { KalsmritikoshLog.ui.error("Automation cancel failed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "cancelling work") }
+        catch { KalsmritikoshLog.ui.error("Automation cancel failed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "cancelling work", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func resume() async {
         guard let auto = appState.caseAutomation else { return }
-        do { let n = try await auto.resumeHeld(caseID: caseID, actor: actor); notice = "\(n) item(s) resumed."; await load() }
-        catch { KalsmritikoshLog.ui.error("Automation resume failed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "resuming work") }
+        do { let n = try await auto.resumeHeld(caseID: caseID, actor: actor); notice = String(localized: "\(n) items resumed.", bundle: L10n.bundle); await load() }
+        catch { KalsmritikoshLog.ui.error("Automation resume failed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "resuming work", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -437,7 +437,7 @@ struct CaseAssistantTool: View {
             Text("Proposals waiting for you").font(.headline)
             let open = proposals.filter { $0.state == .proposed || $0.state == .deferred }
             if open.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No proposal is waiting.", next: "Ask the assistant from the case when it is on; everything else works by hand."))
+                CaseToolStateView(state: .empty(what: String(localized: "No proposal is waiting.", bundle: L10n.bundle), next: String(localized: "Ask the assistant from the case when it is on; everything else works by hand.", bundle: L10n.bundle)))
             }
             if !open.isEmpty {
                 TextField("Reason (needed to reject or defer)", text: $reason).textFieldStyle(.roundedBorder)
@@ -464,16 +464,16 @@ struct CaseAssistantTool: View {
 
     private func load() async {
         guard let ai = appState.caseAIAssist else {
-            state = .aiFailed(reason: "the assistant is not available on this Mac now.", next: "Work on the case by hand; the assistant is optional.")
+            state = .aiFailed(reason: String(localized: "the assistant is not available on this Mac now.", bundle: L10n.bundle), next: String(localized: "Work on the case by hand; the assistant is optional.", bundle: L10n.bundle))
             return
         }
         do { policy = try await ai.policy(caseID: caseID).policy; proposals = try await ai.proposals(caseID: caseID); state = .ready }
-        catch { KalsmritikoshLog.ui.error("Assistant tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the assistant's proposals") }
+        catch { KalsmritikoshLog.ui.error("Assistant tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading the assistant's proposals", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func setMode() async {
         guard let auto = appState.caseAutomation else { return }
         do { _ = try await auto.setAIPolicy(caseID: caseID, policy, actor: actor); await load() }
-        catch { KalsmritikoshLog.ui.error("Assistant mode not set: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "changing the case's policy") }
+        catch { KalsmritikoshLog.ui.error("Assistant mode not set: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "changing the case's policy", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 
     /// Shows what the run sends besides the documents first; with nothing besides the documents it runs at once.
@@ -519,12 +519,22 @@ struct CaseAssistantTool: View {
     static func reportLine(_ r: CaseAIRunReport) -> String {
         var s: String
         switch r.outcome {
-        case .done: s = "Done: \(r.proposals.count) proposal(s) to review below."
-        case .cached: s = "Answered already for the same documents and policy; nothing was sent."
-        case .notRun, .declined, .refused, .failed, .cancelled: s = r.reason ?? "Nothing was kept."
+        // CS3c: complete sentences from the catalogue, joined with a space; the excluded documents' names stay as recorded.
+        case .done: s = String(localized: "Done: \(r.proposals.count) proposals to review below.", bundle: L10n.bundle)
+        case .cached: s = String(localized: "Answered already for the same documents and policy; nothing was sent.", bundle: L10n.bundle)
+        case .notRun, .declined, .refused, .failed, .cancelled: s = r.reason ?? String(localized: "Nothing was kept.", bundle: L10n.bundle)
         }
-        if let c = r.coverage { s += " Documents: \(c.sent) of \(c.caseDocuments) sent" + (c.excluded.isEmpty ? "." : "; not sent: " + c.excluded.joined(separator: ", ") + ".") }
-        if !r.suppressed.isEmpty { s += " \(r.suppressed.count) suggestion(s) already decided were not offered again." }
+        if let c = r.coverage {
+            if c.excluded.isEmpty {
+                s += " " + String(localized: "Documents: \(c.sent) of \(c.caseDocuments) sent.", bundle: L10n.bundle)
+            } else {
+                let names = c.excluded.joined(separator: ", ")
+                s += " " + String(localized: "Documents: \(c.sent) of \(c.caseDocuments) sent; not sent: \(names).", bundle: L10n.bundle)
+            }
+        }
+        if !r.suppressed.isEmpty {
+            s += " " + String(localized: "\(r.suppressed.count) suggestions already decided were not offered again.", bundle: L10n.bundle)
+        }
         return s
     }
 
@@ -535,7 +545,7 @@ struct CaseAssistantTool: View {
             else { try await ai.decline(caseID: caseID, proposalID: id, deferring: deferring, reason: reason, actor: actor) }
             reason = ""
             await load()
-        } catch { KalsmritikoshLog.ui.error("Proposal decision not recorded: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "deciding proposals") }
+        } catch { KalsmritikoshLog.ui.error("Proposal decision not recorded: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "deciding proposals", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -653,13 +663,13 @@ struct CaseMoneyTool: View {
             guard let file = appState.caseFiles?.file else { return }
             do {
                 guard let object = try await file.moneySourceObjectID(caseID: caseID, sourceVersionID: v) else {
-                    notice = "This entry's document is no longer readable in the case; it cannot be opened."
+                    notice = String(localized: "This entry's document is no longer readable in the case; it cannot be opened.", bundle: L10n.bundle)
                     return
                 }
                 openingSource = CaseMoneySourceTarget(objectID: object, sourceVersionID: v, quote: r.quote, blockID: r.blockID)
             } catch {
                 KalsmritikoshLog.ui.error("Money source not opened: \(error.localizedDescription, privacy: .public)")
-                notice = "The source could not be opened: \(error.localizedDescription)"
+                notice = String(localized: "The source could not be opened: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -732,7 +742,7 @@ struct CaseMoneyTool: View {
         guard let l = ledger else { return }
         finding = true; defer { finding = false }
         let offered = await appState.caseFoundAmounts(caseID: caseID, existing: l.records)
-        if offered.isEmpty { notice = "No new amounts were found in the case documents (amounts already recorded are not offered again)." }
+        if offered.isEmpty { notice = String(localized: "No new amounts were found in the case documents (amounts already recorded are not offered again).", bundle: L10n.bundle) }
         else { found = offered }
     }
 
@@ -744,8 +754,13 @@ struct CaseMoneyTool: View {
             do { _ = try await file.recordMoney(caseID: caseID, f.input, actor: actor); added += 1 }
             catch { refused.append("\(f.amountText): \(error.localizedDescription)") }
         }
-        notice = "Brought in \(added) amount\(added == 1 ? "" : "s"), unclassified — choose each one's kind to count it in the figures."
-            + (refused.isEmpty ? "" : " Not brought in: " + refused.prefix(3).joined(separator: "; ") + (refused.count > 3 ? " …" : ""))
+        var text = String(localized: "\(added) amounts brought in, unclassified — choose each one's kind to count it in the figures.", bundle: L10n.bundle)
+        if !refused.isEmpty {
+            var list = refused.prefix(3).joined(separator: "; ")
+            if refused.count > 3 { list += " …" }
+            text += " " + String(localized: "Not brought in: \(list)", bundle: L10n.bundle)
+        }
+        notice = text
         await load()
     }
 
@@ -753,7 +768,7 @@ struct CaseMoneyTool: View {
         let outcomes = l.outcomes()
         Text("Figures by currency").font(.headline)
         if outcomes.byCurrency.isEmpty {
-            CaseToolStateView(state: .empty(what: "No classified movement yet.", next: "Record a payment, receipt, transfer, refund, reversal or fee; other kinds are mentions of money and enter no figure."))
+            CaseToolStateView(state: .empty(what: String(localized: "No classified movement yet.", bundle: L10n.bundle), next: String(localized: "Record a payment, receipt, transfer, refund, reversal or fee; other kinds are mentions of money and enter no figure.", bundle: L10n.bundle)))
         }
         // S15 (ARCH-10) — the same canonical lines the map, the report and the AI's money tool show (net included).
         // Case plan 2026-11-16 (MONEY-13): each figure opens to every entry it counts, with where each comes from.
@@ -798,7 +813,7 @@ struct CaseMoneyTool: View {
             }
         }
         let replaced = l.amended.count
-        if replaced > 0 { Text("\(replaced) record(s) replaced by a revision are kept and shown in the money report; they count in no figure.").font(.caption).foregroundStyle(.secondary) }
+        if replaced > 0 { Text("\(replaced) records replaced by a revision are kept and shown in the money report; they count in no figure.").font(.caption).foregroundStyle(.secondary) }
         Divider()
         // A6 (owner audit 2026-12-08): who approved each payment or decision, with its source.
         CaseApprovalsBlock(caseID: caseID, actor: actor, ledger: l) { Task { await load() } }
@@ -855,7 +870,7 @@ struct CaseMoneyTool: View {
     }
 
     static func notCountedText(_ n: Int) -> String {
-        "\(n) entr\(n == 1 ? "y" : "ies") not counted: choose a kind (“Change kind…”)."
+        String(localized: "\(n) entries not counted: choose a kind (“Change kind…”).", bundle: L10n.bundle)
     }
 
     static func recordLine(_ r: CaseMoneyRecord) -> String {
@@ -866,12 +881,12 @@ struct CaseMoneyTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do {
             ledger = try await file.moneyLedger(caseID: caseID)
             documents = try await file.moneyCaseDocuments(caseID: caseID)
             state = .ready
-        } catch { KalsmritikoshLog.ui.error("Money tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading money records") }
+        } catch { KalsmritikoshLog.ui.error("Money tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading money records", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 
     private func record() async {
@@ -891,7 +906,7 @@ struct CaseMoneyTool: View {
             amount = ""; quote = ""; locator = ""; self.kind = nil
             notice = "Recorded."
             await load()
-        } catch { KalsmritikoshLog.ui.error("Money not recorded: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "recording money") }
+        } catch { KalsmritikoshLog.ui.error("Money not recorded: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "recording money", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 
     /// The source's name with the place in it ("Statement March.pdf, p. 3").
@@ -907,12 +922,12 @@ struct CaseMoneyTool: View {
         do {
             let text = try await file.moneyDocumentText(caseID: caseID, document: document.id)
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                notice = "Nothing was imported: no text was read from “\(document.name)”."; return
+                notice = String(localized: "Nothing was imported: no text was read from “\(document.name)”.", bundle: L10n.bundle); return
             }
             pendingImport = CaseStatementImportDraft(fileName: document.name, text: text, sha256: document.contentHash, document: document)
         } catch {
             KalsmritikoshLog.ui.error("Statement document not read: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "importing a statement")
+            state = .from(error, doing: String(localized: "importing a statement", bundle: L10n.bundle))
         }
     }
 
@@ -924,14 +939,14 @@ struct CaseMoneyTool: View {
         do {
             let data = try Data(contentsOf: url)
             guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
-                notice = "Nothing was imported: the file is not text."; return
+                notice = String(localized: "Nothing was imported: the file is not text.", bundle: L10n.bundle); return
             }
             let digest = CaseStatementImportDraft.sha256(data)
             let match = try await file.moneyCaseDocument(caseID: caseID, sha256: digest)
             pendingImport = CaseStatementImportDraft(fileName: url.lastPathComponent, text: text, sha256: digest, document: match)
         } catch {
             KalsmritikoshLog.ui.error("Statement file not read: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "importing a statement")
+            state = .from(error, doing: String(localized: "importing a statement", bundle: L10n.bundle))
         }
     }
 }
@@ -951,7 +966,7 @@ struct CasePeopleRolesTool: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if grants.filter(\.isActive).isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "Working alone: you hold every role.", next: "Give a role to a person only when someone else works on this case."))
+                CaseToolStateView(state: .empty(what: String(localized: "Working alone: you hold every role.", bundle: L10n.bundle), next: String(localized: "Give a role to a person only when someone else works on this case.", bundle: L10n.bundle)))
             }
             ForEach(grants.filter(\.isActive)) { g in
                 HStack {
@@ -976,19 +991,19 @@ struct CasePeopleRolesTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do { grants = try await file.accessGrants(caseID: caseID); state = .ready }
-        catch { KalsmritikoshLog.ui.error("Roles tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the case's roles") }
+        catch { KalsmritikoshLog.ui.error("Roles tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading the case's roles", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func grant() async {
         guard let file = appState.caseFiles?.file else { return }
         do { _ = try await file.grantAccess(caseID: caseID, to: name, role: role, reason: reason, actor: actor); name = ""; reason = ""; await load() }
-        catch { KalsmritikoshLog.ui.error("Role not given: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "giving roles") }
+        catch { KalsmritikoshLog.ui.error("Role not given: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "giving roles", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func revoke(_ id: UUID) async {
         guard let file = appState.caseFiles?.file else { return }
         do { try await file.revokeAccess(caseID: caseID, grantID: id, reason: reason, actor: actor); reason = ""; await load() }
-        catch { KalsmritikoshLog.ui.error("Role not removed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "removing roles") }
+        catch { KalsmritikoshLog.ui.error("Role not removed: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "removing roles", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -1034,7 +1049,7 @@ struct CasePatternTool: View {
                     }
                 }
             } else {
-                CaseToolStateView(state: .empty(what: "The map has fewer than two items.", next: "Record a question and bring documents into the case; patterns connect what is on the map."))
+                CaseToolStateView(state: .empty(what: String(localized: "The map has fewer than two items.", bundle: L10n.bundle), next: String(localized: "Record a question and bring documents into the case; patterns connect what is on the map.", bundle: L10n.bundle)))
             }
             CaseToolStateView(state: state)
         }
@@ -1049,8 +1064,8 @@ struct CasePatternTool: View {
         case .failure(let e):
             lastQuery = nil
             switch e {
-            case .rejected(let why): state = .blocked(reason: why.joined(separator: " "), next: "Change the start, end or limits and choose Find paths again.")
-            case .notInMap(let what): state = .empty(what: "\(what) is not on the map now.", next: "Choose Refresh on the map, then pick the items again.")
+            case .rejected(let why): state = .blocked(reason: why.joined(separator: " "), next: String(localized: "Change the start, end or limits and choose Find paths again.", bundle: L10n.bundle))
+            case .notInMap(let what): state = .empty(what: String(localized: "\(what) is not on the map now.", bundle: L10n.bundle), next: String(localized: "Choose Refresh on the map, then pick the items again.", bundle: L10n.bundle))
             }
         }
     }
@@ -1060,7 +1075,7 @@ struct CasePatternTool: View {
     private func save() async {
         guard let db = appState.database, let q = lastQuery else { return }
         do { _ = try await CaseSearchRepository(database: db).savePattern(caseID: caseID, name: name, kind: .live, query: q, result: nil, fence: nil, actor: actor); name = ""; state = .ready }
-        catch { KalsmritikoshLog.ui.error("Pattern not saved: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "saving patterns") }
+        catch { KalsmritikoshLog.ui.error("Pattern not saved: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "saving patterns", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -1082,7 +1097,7 @@ struct CaseHistorySetTool: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if sources.filter(\.isActive).isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No other case is in this case's history set.", next: "Add one below with the purpose you need it for."))
+                CaseToolStateView(state: .empty(what: String(localized: "No other case is in this case's history set.", bundle: L10n.bundle), next: String(localized: "Add one below with the purpose you need it for.", bundle: L10n.bundle)))
             }
             ForEach(sources.filter(\.isActive)) { s in
                 Text("\(s.kind.label): \(historySourceName(s)) — \(s.purpose) (\(s.scope.label))").font(.callout)
@@ -1117,18 +1132,18 @@ struct CaseHistorySetTool: View {
 
     private func load() async {
         guard let svc = appState.caseFiles else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             sources = try await svc.file.historySources(caseID: caseID)
             cases = try await svc.caseload(includeArchived: true)
             state = .ready
-        } catch { KalsmritikoshLog.ui.error("History set tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the history set") }
+        } catch { KalsmritikoshLog.ui.error("History set tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading the history set", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func add() async {
         guard let file = appState.caseFiles?.file, let other else { return }
         do { _ = try await file.addHistorySource(caseID: caseID, kind: .case, originCaseID: other, purpose: purpose, scope: scope, actor: actor); purpose = ""; await load() }
-        catch { KalsmritikoshLog.ui.error("History source not added: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "changing the history set") }
+        catch { KalsmritikoshLog.ui.error("History source not added: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "changing the history set", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -1147,7 +1162,7 @@ struct CaseBriefingsTool: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if briefings.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No briefing yet.", next: "Create one below, then add items to it from the Brief (“Add step”)."))
+                CaseToolStateView(state: .empty(what: String(localized: "No briefing yet.", bundle: L10n.bundle), next: String(localized: "Create one below, then add items to it from the Brief (“Add step”).", bundle: L10n.bundle)))
             }
             ForEach(briefings) { b in
                 HStack {
@@ -1171,17 +1186,17 @@ struct CaseBriefingsTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do { briefings = try await file.briefLedger(caseID: caseID).briefings.filter { $0.withdrawnAt == nil }; state = .ready }
-        catch { KalsmritikoshLog.ui.error("Briefings tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading briefings") }
+        catch { KalsmritikoshLog.ui.error("Briefings tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading briefings", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func create() async {
         guard let file = appState.caseFiles?.file else { return }
         do { _ = try await file.createBriefing(caseID: caseID, title: title, purpose: nil, actor: actor); title = ""; await load() }
-        catch { KalsmritikoshLog.ui.error("Briefing not created: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "creating briefings") }
+        catch { KalsmritikoshLog.ui.error("Briefing not created: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "creating briefings", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func export(_ b: CaseBriefing) {
-        guard let outputs = appState.caseOutputs, let service else { notice = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let service else { notice = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let caseID = caseID, actor = actor
         Task { notice = await CaseMapExportRoutes.exportBriefing(outputs: outputs, caseID: caseID, briefingID: b.id, title: b.title, actor: actor, service: service) }
     }
@@ -1211,11 +1226,11 @@ struct CaseExchangeTool: View {
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true) }
             Text("Import receipts").font(.headline)
             if receipts.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "Nothing imported yet.", next: "Import a file exported from this app or written to the documented format."))
+                CaseToolStateView(state: .empty(what: String(localized: "Nothing imported yet.", bundle: L10n.bundle), next: String(localized: "Import a file exported from this app or written to the documented format.", bundle: L10n.bundle)))
             }
             ForEach(receipts, id: \.id) { r in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("From \(r.sourceSystem): " + r.summary).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    Text("From \(r.sourceSystem): \(r.summary)").font(.callout).fixedSize(horizontal: false, vertical: true)
                     ForEach(r.skipped + r.unsupportedFields.map { "Unsupported field: \($0)" } + r.limitations, id: \.self) {
                         Text($0).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
@@ -1229,12 +1244,12 @@ struct CaseExchangeTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do { receipts = try await file.exchangeImports(caseID: caseID); state = .ready }
-        catch { KalsmritikoshLog.ui.error("Exchange tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading import receipts") }
+        catch { KalsmritikoshLog.ui.error("Exchange tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading import receipts", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func export() {
-        guard let outputs = appState.caseOutputs, let file = appState.caseFiles?.file else { notice = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let file = appState.caseFiles?.file else { notice = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let caseID = caseID, actor = actor, title = title
         Task { notice = await CaseMapExportRoutes.exportExchange(outputs: outputs, file: file, caseID: caseID, title: title, actor: actor) }
     }
@@ -1250,7 +1265,7 @@ struct CaseExchangeTool: View {
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Exchange import refused: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "importing into the case")
+            state = .from(error, doing: String(localized: "importing into the case", bundle: L10n.bundle))
         }
     }
 }
@@ -1423,7 +1438,7 @@ struct CaseMoneyIdentitySheet: View {
     }
 
     private func save() async {
-        guard let file = appState.caseFiles?.file else { error = "The library isn't open."; return }
+        guard let file = appState.caseFiles?.file else { error = String(localized: "The library isn't open.", bundle: L10n.bundle); return }
         do {
             try await file.decideMoneyIdentity(caseID: caseID, recordA: choice.a.id, recordB: choice.b.id, decision: choice.decision,
                                                reason: reason, actor: actor)
@@ -1488,9 +1503,9 @@ struct CaseFoundInDocumentsTool: View {
             CaseAutoFillPanel(model: model)
             Divider()
             if model.named == nil {
-                CaseToolStateView(state: .empty(what: "The case's documents are still being read for dates and names.", next: "Open the case's sections once; this list fills in."))
+                CaseToolStateView(state: .empty(what: String(localized: "The case's documents are still being read for dates and names.", bundle: L10n.bundle), next: String(localized: "Open the case's sections once; this list fills in.", bundle: L10n.bundle)))
             } else if dates.isEmpty {
-                CaseToolStateView(state: .empty(what: "No new dates were found in the case's documents.", next: "Add documents to the case, or ask the AI below to look for events and people."))
+                CaseToolStateView(state: .empty(what: String(localized: "No new dates were found in the case's documents.", bundle: L10n.bundle), next: String(localized: "Add documents to the case, or ask the AI below to look for events and people.", bundle: L10n.bundle)))
             }
             if !dates.isEmpty {
                 Text("Dates found in the documents (\(dates.count))").font(.headline)

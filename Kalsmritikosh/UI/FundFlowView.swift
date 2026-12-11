@@ -71,7 +71,7 @@ public struct FundFlowView: View {
                             links: edges.map { Link(from: $0.fromLabel, to: $0.toLabel, weight: Double($0.weight)) },
                             labelFor: nil)
                     if omitted > 0 {
-                        Text("Showing the top \(maxPerSide) payers and payees by corroboration. \(omitted) smaller flow(s) are not drawn.")
+                        Text("Showing the top payers and payees by corroboration (\(maxPerSide) on each side). Smaller flows not drawn: \(omitted).")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     edgeList
@@ -220,7 +220,7 @@ public struct FundFlowView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(figures) { n in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(n.side == .payer ? "Paid by" : "Received by") \(n.display) — \(n.edges.count) flow(s)").font(.caption.weight(.semibold))
+                            Group { if n.side == .payer { Text("Paid by \(n.display) — flows: \(n.edges.count)") } else { Text("Received by \(n.display) — flows: \(n.edges.count)") } }.font(.caption.weight(.semibold))
                             sources(factIDs: n.factIDs, documentIDs: n.documentIDs)
                         }
                     }
@@ -561,7 +561,7 @@ public struct FundFlowView: View {
             amountsError = nil
         } catch {
             KalsmritikoshLog.ui.error("Fund flow amounts failed: \(error.localizedDescription, privacy: .public)")
-            amountsError = "Couldn't read the amounts from the library: \(error.localizedDescription)"
+            amountsError = String(localized: "Couldn't read the amounts from the library: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

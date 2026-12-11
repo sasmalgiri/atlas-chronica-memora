@@ -61,7 +61,7 @@ public struct ChangesView: View {
                     Text("Mark reviewed, then next time you'll see only what's new.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else if r.hasChanges {
-                    Text("\(r.newContradictions.count) new conflict(s), \(r.newGaps.count) new gap(s)")
+                    Text("New conflicts: \(r.newContradictions.count), new gaps: \(r.newGaps.count)")
                         .font(.headline)
                     Text("Resolved since last check: \(r.resolvedContradictionCount) conflict(s), \(r.resolvedGapCount) gap(s)"
                          + (r.previousDate.map { " · last reviewed \($0.formatted(date: .abbreviated, time: .shortened))" } ?? ""))

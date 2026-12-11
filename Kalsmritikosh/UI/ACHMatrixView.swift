@@ -78,7 +78,7 @@ public struct ACHMatrixView: View {
             loaded = true
         } catch {
             KalsmritikoshLog.ui.error("ACH load failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't read the analyses from the library: \(error.localizedDescription)"
+            notice = String(localized: "Couldn't read the analyses from the library: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -95,15 +95,15 @@ public struct ACHMatrixView: View {
                 guard let data = blob.data(using: .utf8) else { return }
                 do { decoded = try JSONDecoder().decode([ACHAnalysis].self, from: data) } catch {
                     KalsmritikoshLog.ui.error("ACH legacy store unreadable: \(error.localizedDescription, privacy: .public)")
-                    notice = "An older on-device ACH store couldn't be read, so it was not imported. It is left untouched."
+                    notice = String(localized: "An older on-device ACH store couldn't be read, so it was not imported. It is left untouched.", bundle: L10n.bundle)
                     return
                 }
             }
             let n = try await repo.importLegacy(decoded, actor: actor)
-            if n > 0 { notice = "Moved \(n) analysis\(n == 1 ? "" : "es") from this Mac's old store into the library." }
+            if n > 0 { notice = String(localized: "\(n) analyses moved from this Mac's old store into the library.", bundle: L10n.bundle) }
         } catch {
             KalsmritikoshLog.ui.error("ACH legacy import failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't move the older on-device analyses into the library: \(error.localizedDescription)"
+            notice = String(localized: "Couldn't move the older on-device analyses into the library: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -134,7 +134,7 @@ public struct ACHMatrixView: View {
             try await repo.save(a, caseID: scope, actor: actor)
         } catch {
             KalsmritikoshLog.ui.error("ACH save failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Couldn't save to the library: \(error.localizedDescription)"
+            notice = String(localized: "Couldn't save to the library: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -225,7 +225,7 @@ public struct ACHMatrixView: View {
         Task { @MainActor in
             do { try await repo.retract(analysisID: a.id, actor: who) } catch {
                 KalsmritikoshLog.ui.error("ACH retract failed: \(error.localizedDescription, privacy: .public)")
-                notice = "Couldn't remove the analysis: \(error.localizedDescription)"
+                notice = String(localized: "Couldn't remove the analysis: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -294,10 +294,10 @@ public struct ACHMatrixView: View {
                 scopes[a.id] = choice.id
                 citationChoicesFor = nil
                 await loadCitationChoices(for: a)
-                notice = "Filed under “\(choice.title)”. Evidence rows can now cite that case's sources; copies, prints and exports are recorded in its log."
+                notice = String(localized: "Filed under “\(choice.title)”. Evidence rows can now cite that case's sources; copies, prints and exports are recorded in its log.", bundle: L10n.bundle)
             } catch {
                 KalsmritikoshLog.ui.error("ACH case assignment failed: \(error.localizedDescription, privacy: .public)")
-                notice = "Couldn't file the analysis under that case: \(error.localizedDescription)"
+                notice = String(localized: "Couldn't file the analysis under that case: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -692,7 +692,7 @@ public struct ACHMatrixView: View {
     private func release(_ a: ACHAnalysis, route: CaseOutputRoute) {
         #if os(macOS)
         flushSave()
-        guard let outputs = appState.caseOutputs else { notice = "The library isn't open yet; nothing was released."; return }
+        guard let outputs = appState.caseOutputs else { notice = String(localized: "The library isn't open yet; nothing was released.", bundle: L10n.bundle); return }
         var destination: URL?
         if route == .file {
             let panel = NSSavePanel()

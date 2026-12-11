@@ -127,7 +127,7 @@ struct CaseDraftsSection: View {
     }
 
     private func appearance(_ m: CaseDraftCastMember) -> String {
-        var t = "Named in \(m.documentCount) document\(m.documentCount == 1 ? "" : "s")"
+        var t = String(localized: "Documents naming them: \(m.documentCount)", bundle: L10n.bundle)
         if let f = m.firstAppearance {
             t += " · first \(CaseFileDocuments.d(f))"
             if let l = m.lastAppearance, l != f { t += ", last \(CaseFileDocuments.d(l))" }
@@ -265,7 +265,7 @@ struct CaseDraftsSection: View {
             try? await appState.caseFiles?.file.logAction(caseID: model.caseID, action: "drafts made", detail: summary, actor: model.actor)
         } catch {
             KalsmritikoshLog.ui.error("Case drafts failed: \(String(describing: error), privacy: .public)")
-            summary = "The drafts could not be made: \(error.localizedDescription)"
+            summary = String(localized: "The drafts could not be made: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -287,7 +287,7 @@ struct CaseDraftsSection: View {
             if !ids.isEmpty, let repo = appState.objects { names.merge(try await repo.sourceFilenames(for: ids)) { a, _ in a } }
         } catch {
             KalsmritikoshLog.ui.error("Interview plan failed: \(String(describing: error), privacy: .public)")
-            interviewSummary = "The questions could not be drafted: \(error.localizedDescription)"
+            interviewSummary = String(localized: "The questions could not be drafted: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

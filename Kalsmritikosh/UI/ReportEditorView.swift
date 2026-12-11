@@ -37,7 +37,7 @@ public struct ReportEditorView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.title).font(.headline)
-                Text("\(product.template.displayName) · \(product.sections.count) section(s)")
+                Text("\(product.template.displayName) · sections: \(product.sections.count)")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

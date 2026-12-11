@@ -437,7 +437,10 @@ public nonisolated enum CaseAuditOrdering {
 
 public nonisolated enum CaseAuditSources {
     /// What the chain can and cannot show — printed with every verification result.
-    public static let trustStatement = "Tamper-evident, not tamper-proof: each sealed event is linked to the one before it with a key kept in this Mac's Keychain for this ledger. The check shows whether sealed records changed since they were sealed; it cannot show that what was recorded is true, and anyone holding this Mac's key and ledger could rebuild the chain. Events recorded before sealing began are not covered."
+    /// CS3c: the same words in one bundle (the interface's on screen, English in reports).
+    public static func trustText(_ b: Bundle) -> String { String(localized: "audit.trustStatement", defaultValue: "Tamper-evident, not tamper-proof: each sealed event is linked to the one before it with a key kept in this Mac's Keychain for this ledger. The check shows whether sealed records changed since they were sealed; it cannot show that what was recorded is true, and anyone holding this Mac's key and ledger could rebuild the chain. Events recorded before sealing began are not covered.", bundle: b) }
+
+    public static let trustStatement = trustText(L10n.englishBundle)
 
     /// Investigator-drawn map links (as drawn), review decisions and produced outputs, as audit-chain events. Only fields
     /// that never change after the row is written enter the payload; free text enters as a digest.

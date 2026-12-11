@@ -112,7 +112,7 @@ struct CaseApprovalsBlock: View {
             if ledger == nil { own = try await file.moneyLedger(caseID: caseID) }
         } catch {
             KalsmritikoshLog.ui.error("Approvals not read: \(error.localizedDescription, privacy: .public)")
-            notice = "The approvals could not be read: \(error.localizedDescription)"
+            notice = String(localized: "The approvals could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -121,11 +121,11 @@ struct CaseApprovalsBlock: View {
         do {
             try await file.withdrawApproval(caseID: caseID, id: a.id, reason: reason, actor: actor)
             withdrawing = nil
-            notice = "Withdrawn (kept, with your reason)."
+            notice = String(localized: "Withdrawn (kept, with your reason).", bundle: L10n.bundle)
             reload()
         } catch {
             KalsmritikoshLog.ui.error("Approval not withdrawn: \(error.localizedDescription, privacy: .public)")
-            notice = "Not withdrawn: \(error.localizedDescription)"
+            notice = String(localized: "Not withdrawn: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

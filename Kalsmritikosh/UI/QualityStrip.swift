@@ -118,11 +118,12 @@ public struct QualityStrip: View {
 
     private var conflictsButtonTitle: String {
         let ai = answer.aiVerifiedConflicts.count, hints = answer.conflictHints.count
-        if conflictsExpanded { return "Hide conflicts" }
-        var parts: [String] = []
-        if ai > 0 { parts.append("\(ai) conflict\(ai == 1 ? "" : "s") found by AI") }
-        if hints > 0 { parts.append("\(hints) rule hint\(hints == 1 ? "" : "s")") }
-        return "Show " + parts.joined(separator: " and ")
+        if conflictsExpanded { return String(localized: "Hide conflicts", bundle: L10n.bundle) }
+        if ai > 0 && hints > 0 {
+            return String(localized: "Show conflicts found by AI (\(ai)) and rule hints (\(hints))", bundle: L10n.bundle)
+        }
+        if ai > 0 { return String(localized: "Show \(ai) conflicts found by AI", bundle: L10n.bundle) }
+        return String(localized: "Show \(hints) rule hints", bundle: L10n.bundle)
     }
 
     @ViewBuilder
@@ -450,15 +451,16 @@ public struct QualityStrip: View {
     /// `Confidence: strong · Evidence: N claims, M files [, K dropped] · Agreement: X% · Timeliness: newest <date>, fresh X%, covers Y%, gap <range> · Conflicts: 0`
     public static func formatLine(_ answer: VerifiedAnswer) -> String {
         var parts: [String] = []
-        parts.append("Confidence: \(confidenceWord(answer.confidence))")
+        let word = confidenceWord(answer.confidence)
+        parts.append(String(localized: "Confidence: \(word)", bundle: L10n.bundle))
 
         let claimCount = answer.citations.count
         let fileCount = Set(answer.citations.map(\.objectID)).count
-        var evidence = "Evidence: \(claimCount) passage\(plural(claimCount)), \(fileCount) file\(plural(fileCount))"
         if let dropped = answer.report?.droppedUnverifiable, dropped > 0 {
-            evidence += ", \(dropped) dropped"
+            parts.append(String(localized: "Evidence: passages \(claimCount), files \(fileCount), dropped \(dropped)", bundle: L10n.bundle))
+        } else {
+            parts.append(String(localized: "Evidence: passages \(claimCount), files \(fileCount)", bundle: L10n.bundle))
         }
-        parts.append(evidence)
 
         if let report = answer.report {
             // G2-5 — surface agreement when it's actually informative.
@@ -466,40 +468,47 @@ public struct QualityStrip: View {
             // other. A perfect 1.0 is the boring default; below ~0.9
             // means at least one pairwise conflict slipped through.
             if report.agreementScore < 0.99, claimCount > 1 {
-                parts.append("Agreement: \(Int(report.agreementScore * 100))%")
+                let agreement = Int(report.agreementScore * 100)
+                parts.append(String(localized: "Agreement: \(agreement)%", bundle: L10n.bundle))
             }
 
             var timeliness: [String] = []
             if let newest = report.newestEvidenceDate {
-                timeliness.append("newest \(newest.formatted(date: .abbreviated, time: .omitted))")
+                let date = newest.formatted(date: .abbreviated, time: .omitted)
+                timeliness.append(String(localized: "newest \(date)", bundle: L10n.bundle))
             }
             // G2-5 — freshness is the exponential-decay factor on age.
             // nil for historical intents where staleness is expected.
             if let fresh = report.freshness {
-                timeliness.append("fresh \(Int(fresh * 100))%")
+                let percent = Int(fresh * 100)
+                timeliness.append(String(localized: "fresh \(percent)%", bundle: L10n.bundle))
             }
             // Only surface "covers X%" when there's a real intent-window
             // signal — otherwise `coverage` is nil and the line is misleading.
             if let coverage = report.coverage, coverage > 0 {
-                timeliness.append("covers \(Int(coverage * 100))% of window")
+                let percent = Int(coverage * 100)
+                timeliness.append(String(localized: "covers \(percent)% of window", bundle: L10n.bundle))
             }
             // G2-5 — surface up to three coverage gaps; older code only
             // showed one even when several existed. Beyond three the line
             // becomes noise.
             let gaps = report.coverageGaps.prefix(3)
             for gap in gaps {
-                timeliness.append("gap \(formatInterval(gap))")
+                let interval = formatInterval(gap)
+                timeliness.append(String(localized: "gap \(interval)", bundle: L10n.bundle))
             }
             if report.coverageGaps.count > gaps.count {
-                timeliness.append("+\(report.coverageGaps.count - gaps.count) more gap\(plural(report.coverageGaps.count - gaps.count))")
+                let more = report.coverageGaps.count - gaps.count
+                timeliness.append(String(localized: "\(more) more gaps", bundle: L10n.bundle))
             }
             if !timeliness.isEmpty {
-                parts.append("Timeliness: \(timeliness.joined(separator: ", "))")
+                let list = timeliness.joined(separator: ", ")
+                parts.append(String(localized: "Timeliness: \(list)", bundle: L10n.bundle))
             }
         }
 
         // AI split AI-49 — only conflicts the AI found and the app quote-checked are counted; rule-made ones are hints.
-        parts.append("Conflicts: \(answer.aiVerifiedConflicts.count)")
+        parts.append(String(localized: "Conflicts: \(answer.aiVerifiedConflicts.count)", bundle: L10n.bundle))
         // ALCOA ALC-09 — a reading stopped before the AI was done says so here too.
         if let why = CaseReader.stoppedEarlyReasons(answer.body) { parts.append(CaseReader.stoppedEarlyLead + " " + why) }
         return parts.joined(separator: " · ")
@@ -507,13 +516,11 @@ public struct QualityStrip: View {
 
     static func confidenceWord(_ c: Confidence) -> String {
         switch c.value {
-        case 0.7...: return "strong"
-        case 0.4..<0.7: return "moderate"
-        default: return "weak"
+        case 0.7...: return String(localized: "strong", bundle: L10n.bundle, comment: "Confidence word")
+        case 0.4..<0.7: return String(localized: "moderate", bundle: L10n.bundle, comment: "Confidence word")
+        default: return String(localized: "weak", bundle: L10n.bundle, comment: "Confidence word")
         }
     }
-
-    private static func plural(_ n: Int) -> String { n == 1 ? "" : "s" }
 
     /// G3 Phase 5 polish — map raw bond names (snake_case ontology
     /// keys) to short English phrases for the walk-path UI. Unknown

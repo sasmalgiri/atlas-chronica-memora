@@ -23,6 +23,18 @@ final class CaseMapRulesPass {
     /// Why the last pass of each case was asked for ("after Auto-fill", "after documents were added").
     private(set) var reasons: [UUID: String] = [:]
 
+    /// CS3c: the map's notice as one complete phrase per reason (the reasons are stable English codes, never shown as such).
+    nonisolated static func notice(count: Int, reason: String?) -> String {
+        switch reason {
+        case "after Auto-fill":
+            return String(localized: "\(count) new lines your records prove, after Auto-fill.", bundle: L10n.bundle)
+        case "after documents were added":
+            return String(localized: "\(count) new lines your records prove, after documents were added.", bundle: L10n.bundle)
+        default:
+            return String(localized: "\(count) new lines your records prove.", bundle: L10n.bundle)
+        }
+    }
+
     func request(caseID: UUID, after reason: String) {
         requests[caseID, default: 0] += 1
         reasons[caseID] = reason
@@ -183,21 +195,21 @@ extension CaseMapWorkspaceModel {
 
     /// Accept: the person's own link is drawn with the suggestion's passage (the proposal is recorded as accepted).
     func acceptSuggestion(_ l: CaseMapLink, actor: String) async {
-        guard let ai, let id = proposalID(l) else { error = "The AI assistant is not available here; nothing was decided."; return }
+        guard let ai, let id = proposalID(l) else { error = String(localized: "The AI assistant is not available here; nothing was decided.", bundle: L10n.bundle); return }
         do {
             _ = try await ai.accept(caseID: caseID, proposalID: id, actor: actor)
-            notice = "Accepted: the line is now yours, drawn solid with the passage it cites."
+            notice = String(localized: "Accepted: the line is now yours, drawn solid with the passage it cites.", bundle: L10n.bundle)
             error = nil
             advanceSuggestionReview(past: l.id)
         } catch {
             KalsmritikoshLog.ui.error("Suggestion not accepted: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not accepted: \(error.localizedDescription)"
+            self.error = String(localized: "Not accepted: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     /// Reject (or Later): kept in the case's proposal memory, so the same suggestion is not offered again unchanged.
     func declineSuggestion(_ l: CaseMapLink, later: Bool, reason: String, actor: String) async {
-        guard let ai, let id = proposalID(l) else { error = "The AI assistant is not available here; nothing was decided."; return }
+        guard let ai, let id = proposalID(l) else { error = String(localized: "The AI assistant is not available here; nothing was decided.", bundle: L10n.bundle); return }
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             try await ai.decline(caseID: caseID, proposalID: id, deferring: later,
@@ -207,7 +219,7 @@ extension CaseMapWorkspaceModel {
             advanceSuggestionReview(past: l.id)
         } catch {
             KalsmritikoshLog.ui.error("Suggestion not decided: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -223,23 +235,23 @@ extension CaseMapWorkspaceModel {
 
     /// Save a corrected suggestion: accepted as edited, with the person's kind, words, passage and reason.
     func saveCorrection(_ d: CaseMapLinkDraft, proposalID: UUID, actor: String) async {
-        guard let ai else { error = "The AI assistant is not available here; nothing was decided."; return }
+        guard let ai else { error = String(localized: "The AI assistant is not available here; nothing was decided.", bundle: L10n.bundle); return }
         guard let to = d.to, let type = d.type, d.problem == nil else { error = d.problem; return }
         do {
             let correction = CaseAILinkCorrection(type: type, from: d.from, to: to, rationale: d.rationale, certainty: d.certainty, validity: d.validity,
                                                   source: d.source, label: d.cleanLabel)
             _ = try await ai.accept(caseID: caseID, proposalID: proposalID, editedText: d.rationale, correction: correction, actor: actor)
-            notice = "Corrected and accepted: the line is yours; the suggestion is recorded as edited."
+            notice = String(localized: "Corrected and accepted: the line is yours; the suggestion is recorded as edited.", bundle: L10n.bundle)
             error = nil
             if let lid = suggestionReview?.current { advanceSuggestionReview(past: lid) }
         } catch {
             KalsmritikoshLog.ui.error("Suggestion not corrected: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     func startSuggestionReview(_ queue: [String]) {
-        guard !queue.isEmpty else { notice = "No suggestion is waiting."; return }
+        guard !queue.isEmpty else { notice = String(localized: "No suggestion is waiting.", bundle: L10n.bundle); return }
         suggestionReview = CaseMapSuggestionReview(queue: queue)
         focusSuggestion()
     }
@@ -255,7 +267,7 @@ extension CaseMapWorkspaceModel {
         } else {
             r.position += 1
         }
-        if r.current == nil { suggestionReview = nil; quickLook = false; notice = "Every suggestion has been decided or kept for later."; return }
+        if r.current == nil { suggestionReview = nil; quickLook = false; notice = String(localized: "Every suggestion has been decided or kept for later.", bundle: L10n.bundle); return }
         suggestionReview = r
         focusSuggestion()
     }

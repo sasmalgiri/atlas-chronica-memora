@@ -129,7 +129,9 @@ struct CaseMapClusterTests {
         #expect(CaseMapScale.capLinks(Array(links.prefix(10))).heldBack == 0)
         // The footer says it as the cards' limit does.
         let words = CaseMapCanvas.heldBackLine(drawn: 1_500, heldBack: 501)
-        #expect(words.contains("display limit 1500") && words.contains("501 more are here") && words.contains("zoom in, or use the list"))
+        // CS3c: the numbers are formatted for the interface language ("1,500" in English).
+        #expect(words.contains("display limit 1,500") || words.contains("display limit 1500"))
+        #expect(words.contains("501 more are here") && words.contains("zoom in, or use the list"))
     }
 
     // MARK: Level of detail

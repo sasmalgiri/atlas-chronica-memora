@@ -199,7 +199,7 @@ public struct DossierView: View {
             if d.isEmpty {
                 Text("Nothing changed since the previous reconstruction.").font(.callout).foregroundStyle(.secondary)
             } else {
-                Text("\(d.newItems.count) new · \(d.retractedItems.count) no longer supported · \(d.changedItems.count) changed · \(d.newGaps.count) new gap(s) · \(d.resolvedGaps.count) gap(s) filled")
+                Text("New: \(d.newItems.count) · no longer supported: \(d.retractedItems.count) · changed: \(d.changedItems.count) · new gaps: \(d.newGaps.count) · gaps filled: \(d.resolvedGaps.count)")
                     .font(.callout).foregroundStyle(.secondary)
                 ForEach(Array(d.changedItems.prefix(5).enumerated()), id: \.offset) { _, c in
                     Text("• " + c.changes.joined(separator: "; ")).font(.caption).foregroundStyle(.secondary)
@@ -264,7 +264,7 @@ public struct DossierView: View {
         case .ambiguous(let cands):
             candidates = cands
         case .notFound, .none:
-            error = "No subject found for “\(trimmed)”. Try a different name, or add sources first."
+            error = String(localized: "No subject found for “\(trimmed)”. Try a different name, or add sources first.", bundle: L10n.bundle)
         }
     }
 
@@ -305,7 +305,7 @@ public struct DossierView: View {
             }
         }
         if narrative == nil, error == nil {
-            error = "No history could be reconstructed for \(name)."
+            error = String(localized: "No history could be reconstructed for \(name).", bundle: L10n.bundle)
         }
     }
 }

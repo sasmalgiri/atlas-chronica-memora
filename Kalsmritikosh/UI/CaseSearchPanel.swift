@@ -181,7 +181,7 @@ struct CaseSearchPanel: View {
                     ForEach(p.errors, id: \.self) { Text("• " + $0).font(.caption).fixedSize(horizontal: false, vertical: true) }
                     if let r = p.repair {
                         Text("A repaired search is offered: \(r.text)").font(.caption.monospaced()).textSelection(.enabled)
-                        Text("Changes: " + r.changes.joined(separator: "; ") + "." + (r.broadens ? " It searches more broadly than what you typed." : ""))
+                        Text(r.broadens ? String(localized: "Changes: \(r.changes.joined(separator: "; ")). It searches more broadly than what you typed.", bundle: L10n.bundle) : String(localized: "Changes: \(r.changes.joined(separator: "; ")).", bundle: L10n.bundle))
                             .font(.caption2).foregroundStyle(r.broadens ? .orange : .secondary).fixedSize(horizontal: false, vertical: true)
                         Button("Use the repaired query") { model.useRepair(r) }.controlSize(.small)
                             .help("Puts the repaired search in the text field. It runs only when you choose Search.")
@@ -211,7 +211,7 @@ struct CaseSearchPanel: View {
     @ViewBuilder private var results: some View {
         switch model.outcome {
         case .rejected(let why, _)?:
-            Label("Not run: " + why.joined(separator: " "), systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange)
+            Label(String(localized: "Not run: \(why.joined(separator: " "))", bundle: L10n.bundle), systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange)
         case .failed(let why)?:
             Label(why, systemImage: "xmark.octagon").font(.callout).foregroundStyle(.red)
         case .ran(let run)?:
@@ -283,12 +283,12 @@ struct CaseSearchPanel: View {
                 ForEach(Array(run.receipt.lines.dropFirst().enumerated()), id: \.offset) { _, l in
                     Text(l).font(.caption).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Matching: " + run.options.summary + ". Index \(run.indexRevision), run \(run.executedAt.formatted(date: .abbreviated, time: .standard)).")
+                Text(Self.matchingLine(run))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .padding(.top, 4)
         } label: {
-            Label("What was searched — " + run.receipt.headline, systemImage: run.receipt.complete ? "checkmark.seal" : "exclamationmark.circle")
+            Label(String(localized: "What was searched — \(run.receipt.shownHeadline)", bundle: L10n.bundle), systemImage: run.receipt.complete ? "checkmark.seal" : "exclamationmark.circle")
                 .font(.caption)
         }
         .accessibilityIdentifier("case.search.receipt")
@@ -335,7 +335,7 @@ struct CaseSearchPanel: View {
                 .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 6))
             }
             if hit.occurrences > hit.witnesses.count {
-                Text("\(hit.occurrences - hit.witnesses.count) more occurrence(s) in this document; open the source to see them.").font(.caption2).foregroundStyle(.secondary)
+                Text("\(hit.occurrences - hit.witnesses.count) more occurrences in this document; open the source to see them.").font(.caption2).foregroundStyle(.secondary)
             }
         }
         .padding(8)
@@ -386,6 +386,14 @@ struct CaseSearchPanel: View {
         return out
     }
 
+    /// CS3c: the run's matching rule, index and time, as one phrase in the interface language.
+    static func matchingLine(_ run: CaseSearchRun) -> String {
+        let rule = run.options.summary
+        let index = run.indexRevision
+        let when = run.executedAt.formatted(date: .abbreviated, time: .standard)
+        return String(localized: "Matching: \(rule). Index \(index), run \(when).", bundle: L10n.bundle)
+    }
+
     static func locator(_ w: CaseSearchWitness) -> String {
         var parts: [String] = []
         if let p = w.page { parts.append("page \(p)") }
@@ -408,12 +416,12 @@ struct CaseSearchPanel: View {
     }
 
     private func selectForReport(_ hit: CaseSearchHit, _ w: CaseSearchWitness) async {
-        guard let caseFiles = appState.caseFiles else { model.error = "The case file isn't ready yet."; return }
+        guard let caseFiles = appState.caseFiles else { model.error = String(localized: "The case file isn't ready yet.", bundle: L10n.bundle); return }
         do {
             let r = try await PassageReportSelection.add(caseID: caseID, objectID: hit.objectID, sourceVersionID: hit.versionIDs.first,
                                                          quote: w.matchedText, text: "\(hit.name): \u{201C}\(w.matchedText)\u{201D}",
                                                          caseFiles: caseFiles, actor: actor)
-            model.notice = "Selected for the report, with its citation" + (r.support.isDocumentary ? " (verified in the document)." : " (not verified — check the passage).")
+            model.notice = r.support.isDocumentary ? String(localized: "Selected for the report, with its citation (verified in the document).", bundle: L10n.bundle) : String(localized: "Selected for the report, with its citation (not verified — check the passage).", bundle: L10n.bundle)
             model.error = nil
         } catch {
             KalsmritikoshLog.ui.error("Case search select for report failed: \(error.localizedDescription, privacy: .public)")
@@ -435,7 +443,7 @@ struct CaseSearchPanel: View {
                         Image(systemName: s.kind == .live ? "arrow.triangle.2.circlepath" : "lock.doc").accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(s.name).font(.callout)
-                            Text((s.kind == .live ? "Live search" : "Frozen result") + " · \(s.result.documents) document(s) · run \(s.executedAt.formatted(date: .abbreviated, time: .shortened))")
+                            Text(Self.savedLine(s))
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -491,7 +499,7 @@ struct CaseSearchPanel: View {
             Text("As run \(s.executedAt.formatted(date: .abbreviated, time: .standard)) over the case's documents then. The case may have changed since; this record does not.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text(s.queryText).font(.caption.monospaced()).textSelection(.enabled)
-            Text("\(s.result.documents) matching document(s) · \(s.result.occurrences) occurrence(s) · \(s.result.passages) passage(s)" + (s.result.complete ? "" : " · incomplete"))
+            Text(Self.frozenCounts(s))
                 .font(.caption)
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
@@ -562,5 +570,25 @@ struct CaseSearchGroupEditor: View {
         }
         .padding(8)
         .background(Color.primary.opacity(depth % 2 == 0 ? 0.03 : 0.06), in: RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+// CS3c: the saved-search lines as complete phrases from the catalogue (counts labelled, so no plural is chosen in code).
+extension CaseSearchPanel {
+    static func savedLine(_ s: CaseSavedSearch) -> String {
+        let when = s.executedAt.formatted(date: .abbreviated, time: .shortened)
+        let n = s.result.documents
+        if s.kind == .live {
+            return String(localized: "Live search · documents: \(n) · run \(when)", bundle: L10n.bundle)
+        }
+        return String(localized: "Frozen result · documents: \(n) · run \(when)", bundle: L10n.bundle)
+    }
+
+    static func frozenCounts(_ s: CaseSavedSearch) -> String {
+        let r = s.result
+        if r.complete {
+            return String(localized: "Matching documents: \(r.documents) · occurrences: \(r.occurrences) · passages: \(r.passages)", bundle: L10n.bundle)
+        }
+        return String(localized: "Matching documents: \(r.documents) · occurrences: \(r.occurrences) · passages: \(r.passages) · incomplete", bundle: L10n.bundle)
     }
 }

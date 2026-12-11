@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "カードの ○ をドラッグしたときと同じリンクエディタを開きます。相手の項目、線の種類、どこに書かれているかを選びます（⌃⌘L、マップ上では L）。",
  "workspace.inspector.openSource.help": "この項目の最初のソースを該当箇所で開きます（⌃⌘O）。",
  "workspace.map.heading": "案件マップ",
- "workspace.search.a11y.hint": "この案件の文書の中を検索します。「このマップで検索」はマップに描かれた項目だけを探します。"
+ "workspace.search.a11y.hint": "この案件の文書の中を検索します。「このマップで検索」はマップに描かれた項目だけを探します。",
+ "context.error.conflict.now": "現在：%1$@（変更%2$lld、%3$@による）。",
+ "context.legacy.summarySuggested": "%1$@（%2$@） · 業務コンテキストは未確認 · 一般ワークフロー"
 }

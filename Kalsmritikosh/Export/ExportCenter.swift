@@ -77,11 +77,14 @@ public nonisolated struct LedgerExportPreflight: Sendable {
     public let originalsReadable: Int
     public let originalsMissing: [String]
     public var summary: String {
-        var s = "\(rows) row\(rows == 1 ? "" : "s") will be exported."
+        let b = L10n.bundle
+        var s = String(localized: "\(rows) rows will be exported.", bundle: b)
         if originalsReadable + originalsMissing.count > 0 {
-            s += " \(originalsReadable) original email\(originalsReadable == 1 ? "" : "s") readable"
-            if !originalsMissing.isEmpty { s += "; \(originalsMissing.count) not readable and will be listed, not exported" }
-            s += "."
+            if originalsMissing.isEmpty {
+                s += " " + String(localized: "\(originalsReadable) original emails readable.", bundle: b)
+            } else {
+                s += " " + String(localized: "\(originalsReadable) original emails readable; not readable and listed, not exported: \(originalsMissing.count).", bundle: b)
+            }
         }
         return s
     }

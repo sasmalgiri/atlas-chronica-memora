@@ -81,11 +81,11 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
         Task {
             defer { filling = false }
             if let bind, !(await bind(choice)) {
-                message = "Not filled: this draft belongs to another case."
+                message = String(localized: "Not filled: this draft belongs to another case.", bundle: L10n.bundle)
                 return
             }
             guard let facts = await appState.studioCaseFacts(choice, includePrivileged: M.needsPrivilegedSources) else {
-                message = "The case could not be read."
+                message = String(localized: "The case could not be read.", bundle: L10n.bundle)
                 return
             }
             var m = model
@@ -140,7 +140,7 @@ final class StudioProvenanceGate {
             }
             // The live draft must still be the one that was checked.
             guard let validated, (try? encoder.encode(model.wrappedValue)) == validated else {
-                notice = "The draft changed while it was being checked, so nothing was done. Try again."
+                notice = String(localized: "The draft changed while it was being checked, so nothing was done. Try again.", bundle: L10n.bundle)
                 isPresented = true
                 return
             }

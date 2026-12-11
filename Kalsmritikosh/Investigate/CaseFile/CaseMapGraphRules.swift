@@ -76,10 +76,11 @@ public nonisolated struct CaseMapCoverage: Sendable, Equatable {
                 if !names.contains(n) { names.append(n) }
             }
             let n = recordsNotOnMap
-            parts.append("\(n) administrative record\(n == 1 ? "" : "s") (" + names.joined(separator: ", ") + (undrawn.count > names.count ? "…" : "")
-                         + ") " + (n == 1 ? "is" : "are") + " listed under Coverage, not drawn")
+            var list = names.joined(separator: ", ")
+            if undrawn.count > names.count { list += "…" }
+            parts.append(String(localized: "\(n) administrative records (\(list)) are listed under Coverage, not drawn", bundle: L10n.bundle))
         }
-        if !uncounted.isEmpty { parts.append("\(uncounted.count) store\(uncounted.count == 1 ? "" : "s") could not be counted — see Coverage") }
+        if !uncounted.isEmpty { parts.append(String(localized: "\(uncounted.count) stores could not be counted — see Coverage", bundle: L10n.bundle)) }
         return parts.isEmpty ? nil : parts.joined(separator: "; ")
     }
 

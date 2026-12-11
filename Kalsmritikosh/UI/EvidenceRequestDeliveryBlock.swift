@@ -70,12 +70,12 @@ struct EvidenceRequestDeliveryBlock: View {
         guard let auto = appState.caseAutomation else { return }
         do { effect = try await auto.requestDelivery(caseID: caseID, request: file.request) } catch {
             KalsmritikoshLog.ui.error("Request delivery read failed: \(error.localizedDescription, privacy: .public)")
-            message = "Whether it was sent could not be read: \(error.localizedDescription)"
+            message = String(localized: "Whether it was sent could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     private func prepare() async {
-        guard let auto = appState.caseAutomation else { message = "The library isn't open."; return }
+        guard let auto = appState.caseAutomation else { message = String(localized: "The library isn't open.", bundle: L10n.bundle); return }
         do {
             effect = try await auto.prepareRequestDelivery(caseID: caseID, request: file, channel: channel, text: text(), actor: actor)
             message = nil

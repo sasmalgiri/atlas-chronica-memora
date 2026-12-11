@@ -198,14 +198,14 @@ public struct SourceProvenanceChainView: View {
             let planned = try await ingest.ensureUpgrade(sourceVersionID: sourceVersionID, goal: .evidenceReady, execution: .foreground)
             let outcome = try await ingest.reprocess(sourceVersionID: sourceVersionID)
             if planned.isEmpty, outcome == .upToDate {
-                status = "Already read with the current reader — nothing changed. Open the original to check the pages listed."
+                status = String(localized: "Already read with the current reader — nothing changed. Open the original to check the pages listed.", bundle: L10n.bundle)
             } else {
-                status = "Read again."
+                status = String(localized: "Read again.", bundle: L10n.bundle)
             }
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Re-read failed for \(sourceVersionID.uuidString, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            status = "Could not read it again: \(error.localizedDescription). The original and everything read before are kept."
+            status = String(localized: "Could not read it again: \(error.localizedDescription). The original and everything read before are kept.", bundle: L10n.bundle)
         }
     }
 
@@ -213,7 +213,7 @@ public struct SourceProvenanceChainView: View {
         guard let unlock = appState.protectedSourceUnlock else { return }
         // S14 (SRC-01) — the exact original of a KNOWN version only; with no version recorded nothing is opened.
         guard givenVersionID ?? resolvedVersionID != nil else {
-            status = "No source version is recorded for this document, so its exact original cannot be opened. Nothing else was opened in its place."
+            status = String(localized: "No source version is recorded for this document, so its exact original cannot be opened. Nothing else was opened in its place.", bundle: L10n.bundle)
             return
         }
         working = true
@@ -228,7 +228,7 @@ public struct SourceProvenanceChainView: View {
             #endif
         } catch {
             KalsmritikoshLog.ui.error("Open original failed for \(sourceVersionID.uuidString, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            status = "The exact original could not be opened (\(error.localizedDescription)). Nothing else was opened in its place."
+            status = String(localized: "The exact original could not be opened (\(error.localizedDescription)). Nothing else was opened in its place.", bundle: L10n.bundle)
         }
     }
 

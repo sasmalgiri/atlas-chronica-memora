@@ -81,7 +81,7 @@ struct SeeAlsoPanel: View {
                 status = r.isEmpty ? "No other document is close enough to show." : nil
             case .notYetEmbedded:
                 similar = []
-                status = "This document has not been read for meaning yet; suggestions appear once it has."
+                status = String(localized: "This document has not been read for meaning yet; suggestions appear once it has.", bundle: L10n.bundle)
             case .noConfidentSuggestion, .notCalibrated:
                 similar = []
             }
@@ -89,13 +89,13 @@ struct SeeAlsoPanel: View {
             case .results(let s): suggestions = s
             case .notCalibrated:
                 suggestions = []
-                filingNote = "Filing suggestions need the language model that ships with the app; this Mac is using Apple's built-in one, which is not reliable enough to suggest where things belong."
+                filingNote = String(localized: "Filing suggestions need the language model that ships with the app; this Mac is using Apple's built-in one, which is not reliable enough to suggest where things belong.", bundle: L10n.bundle)
             default: suggestions = []
             }
             names = (try? await appState.objects?.sourceFilenames(for: Set(similar.map(\.objectID)))) ?? [:]
         } catch {
             KalsmritikoshLog.app.error("See Also failed: \(error.localizedDescription, privacy: .public)")
-            status = "Suggestions could not be worked out: \(error.localizedDescription)"
+            status = String(localized: "Suggestions could not be worked out: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

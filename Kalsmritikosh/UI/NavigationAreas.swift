@@ -42,7 +42,7 @@ final class ActiveCaseModel {
         } catch {
             KalsmritikoshLog.ui.error("Open case read failed: \(error.localizedDescription, privacy: .public)")
             clear()
-            loadError = "The open case could not be read, so this shows the whole library."
+            loadError = String(localized: "The open case could not be read, so this shows the whole library.", bundle: L10n.bundle)
         }
     }
 
@@ -68,7 +68,7 @@ struct CaseContextBar: View {
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(ContextLabel.libraryHeadline).font(.callout.weight(.semibold))
-                    Text(model.loadError ?? (model.missing ? "The case last open is not in this library. " + ContextLabel.libraryDetail : ContextLabel.libraryDetail))
+                    Text(model.loadError ?? (model.missing ? String(localized: "The case last open is not in this library. \(ContextLabel.libraryDetail)", bundle: L10n.bundle) : ContextLabel.libraryDetail))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }

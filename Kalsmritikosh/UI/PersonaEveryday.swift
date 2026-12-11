@@ -220,18 +220,34 @@ nonisolated enum PersonaEveryday {
     /// "Search my file's papers", "Guided steps"), so Help says those. Only quoted names change; an investigator's or
     /// compliance investigator's help is unchanged.
     static func personalised(_ text: String, _ p: WorkPersona) -> String {
-        // CS3: the registry's text is English, so the names replaced in it are the English ones (a translated help topic
-        // carries its own words; Help ▸ in another language never mixes English names into it).
-        let mine = ShellWords.for(p, bundle: L10n.englishBundle), base = ShellWords.for(.investigator, bundle: L10n.englishBundle)
+        // CS3c: Help is shown in the interface language (HelpTopic.localized), so the names replaced are the interface's
+        // own; a paragraph not yet translated is English, so the English names are replaced too.
+        var t = personalisedNames(text, p, bundle: L10n.englishBundle)
+        // Get started's second step opens with what it does: "Start a case." → "Start a matter." (English wording only).
+        let mineEn = ShellWords.for(p, bundle: L10n.englishBundle)
+        if mineEn.caseWord != ShellWords.for(.investigator, bundle: L10n.englishBundle).caseWord {
+            t = t.replacingOccurrences(of: "Start a case. ", with: "Start \(mineEn.oneCase). ")
+        }
+        if !HelpText.speaksEnglish { t = personalisedNames(t, p, bundle: L10n.bundle) }
+        return t
+    }
+
+    /// The control names of one language: the investigator's quoted names → this persona's.
+    private static func personalisedNames(_ text: String, _ p: WorkPersona, bundle: Bundle) -> String {
+        let mine = ShellWords.for(p, bundle: bundle), base = ShellWords.for(.investigator, bundle: bundle)
         guard mine.caseWord != base.caseWord || mine.jobsTitle != base.jobsTitle else { return text }
         var t = text
         let pairs: [(String, String)] = [
             (base.newLabel, mine.newLabel), (base.askCaseLabel, mine.askCaseLabel),
             (base.searchCaseLabel, mine.searchCaseLabel), (base.autoFillLabel, mine.autoFillLabel),
         ]
-        for (from, to) in pairs where from != to { t = t.replacingOccurrences(of: "“\(from)”", with: "“\(to)”") }
-        // Get started's second step opens with what it does: "Start a case." → "Start a matter."
-        t = t.replacingOccurrences(of: "Start a case. ", with: "Start \(mine.oneCase). ")
+        for (from, to) in pairs where from != to {
+            t = t.replacingOccurrences(of: "“\(from)”", with: "“\(to)”")
+            t = t.replacingOccurrences(of: "„\(from)“", with: "„\(to)“")
+            t = t.replacingOccurrences(of: "«\u{00A0}\(from)\u{00A0}»", with: "«\u{00A0}\(to)\u{00A0}»")
+            t = t.replacingOccurrences(of: "「\(from)」", with: "「\(to)」")
+            t = t.replacingOccurrences(of: "\"\(from)\"", with: "\"\(to)\"")
+        }
         if mine.jobsTitle != base.jobsTitle { t = t.replacingOccurrences(of: base.jobsTitle, with: mine.jobsTitle) }
         return t
     }

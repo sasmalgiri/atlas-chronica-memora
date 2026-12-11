@@ -67,7 +67,7 @@ struct CaseSliceView: View {
             if let data = try? Data(contentsOf: url), let s = try? JSONDecoder().decode(CaseSlice.self, from: data) {
                 opened = s; openCheck = s.verify()
             } else {
-                status = "That file is not an Investigations Made Easy slice."
+                status = String(localized: "That file is not an Investigations Made Easy slice.", bundle: L10n.bundle)
             }
         }
     }
@@ -75,7 +75,7 @@ struct CaseSliceView: View {
     private func export() async {
         let list = terms.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         guard let slice = await appState.caseSlice(tagName: tag, customTerms: list) else {
-            status = "Could not build the slice (no tagged documents, or no signing key)."
+            status = String(localized: "Could not build the slice (no tagged documents, or no signing key).", bundle: L10n.bundle)
             return
         }
         #if canImport(AppKit)
@@ -94,7 +94,7 @@ struct CaseSliceView: View {
             // S18 (SEC-06): checked again at write against the register read now (a signed slice is refused, never altered).
             switch await ProtectedExport.writeRechecked(json, to: url, refuseIfPresent: true, names: { try await appState.protectedNamesNow() }) {
             case .success:
-                status = "Saved: \(slice.documents.count) documents, \(slice.events.count) events, \(slice.passages.count) passages."
+                status = String(localized: "Saved: \(slice.documents.count) documents, \(slice.events.count) events, \(slice.passages.count) passages.", bundle: L10n.bundle)
             case .failure(let refusal):
                 status = refusal.reason
                 KalsmritikoshLog.ui.error("Slice save refused at write")

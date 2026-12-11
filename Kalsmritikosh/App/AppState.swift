@@ -181,7 +181,7 @@ public final class AppState {
         case .ask:
             guard !maintenanceAskPending else { return false }
             maintenanceAskPending = true
-            maintenanceStatus = "Run maintenance now? Your Mac is idle."
+            maintenanceStatus = String(localized: "Run maintenance now? Your Mac is idle.", bundle: L10n.bundle)
             maintenanceLastEventAt = Date()
             let answer = await withCheckedContinuation { cont in
                 maintenanceAskContinuation = cont
@@ -276,14 +276,14 @@ public final class AppState {
         defer { finishProcess(activity) }
         let bannerWasActive = maintenanceActive
         maintenanceActive = true
-        maintenanceStatus = "Distilling memory…"
+        maintenanceStatus = String(localized: "Distilling memory…", bundle: L10n.bundle)
         maintenanceLastEventAt = Date()
 
         let produced = await distiller.distillTopSubjects(maxPerKind: maxPerKind)
 
         isDistillingMemory = false
         maintenanceActive = bannerWasActive
-        maintenanceStatus = "Memory distilled · \(produced.count) subject(s) refreshed"
+        maintenanceStatus = String(localized: "Memory distilled · \(produced.count) subject(s) refreshed", bundle: L10n.bundle)
         maintenanceLastEventAt = Date()
         KalsmritikoshLog.app.info("Memory distillation complete: \(produced.count, privacy: .public) subject(s)")
         return produced.count
@@ -1265,7 +1265,7 @@ public final class AppState {
                 }
             }
             if LedgerFileState.of(resolvedDBURL) == .plaintext {
-                bootNote = "Encrypting your ledger (one time — this can take a few minutes for a large archive)…"
+                bootNote = String(localized: "Encrypting your ledger (one time — this can take a few minutes for a large archive)…", bundle: L10n.bundle)
             }
             defer { bootNote = nil }
             let opened = try await Task.detached { try LedgerOpener.open(at: resolvedDBURL, recoveryKey: recoveryKey) }.value

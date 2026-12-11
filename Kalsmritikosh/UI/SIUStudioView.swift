@@ -106,10 +106,17 @@ public struct SIUStudioView: View {
         .navigationTitle("SIU")
     }
 
+    /// CS3c: the claim number (or that there is none), the red flags and the disposition, in the interface language.
+    static func claimLine(_ r: SIUReferral) -> String {
+        let number = r.claimNumber.isEmpty ? String(localized: "No claim no.", bundle: L10n.bundle) : r.claimNumber
+        let disposition = r.disposition?.label ?? String(localized: "no disposition", bundle: L10n.bundle)
+        return String(localized: "\(number) · red flags: \(r.redFlags.count) · \(disposition)", bundle: L10n.bundle)
+    }
+
     private func card(_ r: SIUReferral) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(r.title.trimmed.isEmpty ? "Untitled" : r.title).font(.headline).lineLimit(1)
-            Text("\(r.claimNumber.isEmpty ? "No claim no." : r.claimNumber) · \(r.redFlags.count) red flag(s) · \(r.disposition?.label ?? "no disposition")")
+            Text(r.title.trimmed.isEmpty ? String(localized: "Untitled", bundle: L10n.bundle) : r.title).font(.headline).lineLimit(1)
+            Text(Self.claimLine(r))
                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             ProgressView(value: r.completionFraction).tint(.green)
             HStack {
@@ -344,7 +351,7 @@ public struct SIUStudioView: View {
             if !r.wrappedValue.isComplete(.disposition) {
                 Label(r.wrappedValue.disposition?.isExternalReferral == true && (r.wrappedValue.contraryFacts ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                       ? "An external referral needs the contrary facts and innocent explanations considered (Discrepancies stage), as well as the rationale and acknowledgments."
-                      : "The report unlocks when a disposition, its rationale, and the acknowledgment(s) are recorded.",
+                      : "The report unlocks when a disposition, its rationale, and the acknowledgments are recorded.",
                       systemImage: "lock.fill")
                     .font(.caption).foregroundStyle(.orange)
             }

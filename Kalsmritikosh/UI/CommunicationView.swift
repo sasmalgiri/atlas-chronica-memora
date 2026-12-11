@@ -136,7 +136,7 @@ struct PhoneCommunicationSection: View {
             rereading = true
             Task {
                 let r = await appState.rereadPhoneReports()
-                status = "Re-read \(r.reprocessed) report(s); \(r.upToDate) already up to date; \(r.failed) kept their earlier reading."
+                status = String(localized: "Reports re-read: \(r.reprocessed); already up to date: \(r.upToDate); kept their earlier reading: \(r.failed).", bundle: L10n.bundle)
                 rereading = false
                 await load()
             }
@@ -195,7 +195,7 @@ struct PhoneCommunicationSection: View {
                             case .passage(let passage): opened = passage
                             }
                         } else {
-                            status = "The source of this record is not in the library's current reading."
+                            status = String(localized: "The source of this record is not in the library's current reading.", bundle: L10n.bundle)
                         }
                     }
                 }
@@ -219,7 +219,7 @@ struct PhoneCommunicationSection: View {
             List(r.parties) { p in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label(p.party, r)).font(.caption).lineLimit(1)
-                    Text("\(p.calls) call(s), \(p.missedCalls) missed, \(PhoneCommunicationAnalysis.formatSeconds(p.callSeconds)) talk · \(p.messages) message(s)")
+                    Text("Calls: \(p.calls), missed: \(p.missedCalls), talk time: \(PhoneCommunicationAnalysis.formatSeconds(p.callSeconds)) · messages: \(p.messages)")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

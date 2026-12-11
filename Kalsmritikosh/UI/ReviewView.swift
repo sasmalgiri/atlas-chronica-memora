@@ -417,7 +417,7 @@ public struct ReviewView: View {
         guard let n = documentsRead, n > 0 else {
             return ("Contradictions and gaps are found as your files are read and questions are asked — an empty archive has nothing to disagree yet.", true)
         }
-        return ("Nothing found to disagree in the \(n) document\(n == 1 ? "" : "s") read so far. New contradictions and gaps appear here as more files are read and questions are asked.", false)
+        return (String(localized: "Nothing found to disagree in the \(n) documents read so far. New contradictions and gaps appear here as more files are read and questions are asked.", bundle: L10n.bundle), false)
     }
 
     // MARK: - I/O

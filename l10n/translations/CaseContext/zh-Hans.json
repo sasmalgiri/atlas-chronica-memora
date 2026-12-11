@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "打开与拖动卡片 ○ 相同的链接编辑器：选择另一个项目、连线类型以及出处（⌃⌘L；在图谱上按 L）。",
  "workspace.inspector.openSource.help": "在其段落处打开此项目的第一个来源（⌃⌘O）。",
  "workspace.map.heading": "案件图谱",
- "workspace.search.a11y.hint": "搜索本案件文档的内部。“在此图谱上查找”只查找图谱上绘制的项目。"
+ "workspace.search.a11y.hint": "搜索本案件文档的内部。“在此图谱上查找”只查找图谱上绘制的项目。",
+ "context.error.conflict.now": "现在是：%1$@（更改 %2$lld，由 %3$@ 做出）。",
+ "context.legacy.summarySuggested": "%1$@（%2$@）· 专业背景尚未确认 · 通用流程"
 }

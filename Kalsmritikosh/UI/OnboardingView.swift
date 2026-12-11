@@ -375,7 +375,7 @@ public struct OnboardingView: View {
                     .frame(maxWidth: 520, alignment: .leading)
             }
             if !appState.bookmarks.roots.isEmpty {
-                Text("\(appState.bookmarks.roots.count) folder(s) added.")
+                Text("\(appState.bookmarks.roots.count) folders added.")
                     .font(.caption)
                     .foregroundStyle(.green)
             }
@@ -419,10 +419,10 @@ public struct OnboardingView: View {
     /// Love programme L1 (2026-12-06): the last page says what is really happening — a folder is read only when a plan
     /// allows it; with no folder the person starts from the sample case or a new case.
     static func doneText(folders: Int, canRead: Bool) -> String {
-        let next = "Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word."
-        if folders == 0 { return "You can try the sample case at any time from Help ▸ Replay the Tutorial (Sample Case). " + next }
-        if canRead { return "Your folder is being read (Evidence ▸ Sources shows “Ready” when done). " + next }
-        return "Your folder is saved. Reading it starts when you choose a plan — Workbench starts with a 14-day free trial. " + next
+        // CS3c: each case is one complete paragraph in the catalogue (the next steps included).
+        if folders == 0 { return String(localized: "You can try the sample case at any time from Help ▸ Replay the Tutorial (Sample Case). Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.", bundle: L10n.bundle) }
+        if canRead { return String(localized: "Your folder is being read (Evidence ▸ Sources shows “Ready” when done). Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.", bundle: L10n.bundle) }
+        return String(localized: "Your folder is saved. Reading it starts when you choose a plan — Workbench starts with a 14-day free trial. Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.", bundle: L10n.bundle)
     }
 
     private var footer: some View {

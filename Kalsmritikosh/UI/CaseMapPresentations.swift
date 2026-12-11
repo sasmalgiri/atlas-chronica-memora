@@ -51,7 +51,7 @@ struct CaseMapTable: View {
                 TableColumn("Sources", value: \.sources) { r in Text("\(r.sources)").monospacedDigit() }.width(56)
             }
             .accessibilityIdentifier("case.map.table")
-            Text("\(rows.count) row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.")
+            Text("\(rows.count) rows — the records this view shows; the footer counts the rest. Amounts are each in their own currency.")
                 .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 8).padding(.bottom, 4)
         }
     }
@@ -63,11 +63,20 @@ struct CaseMapTable: View {
 struct CaseMapSubsetBar: View {
     let map: CaseMapWorkspaceModel
     let bucket: CaseMapBucket
+
+    /// CS3c: complete phrases in the interface language (the count, and the total when the range has one).
+    static func rangeLine(_ bucket: CaseMapBucket) -> String {
+        let n = bucket.members.count
+        guard let t = bucket.total else {
+            return String(localized: "Chosen range: \(bucket.label) — records: \(n)", bundle: L10n.bundle)
+        }
+        let money = CaseMapMoney(amount: t, currency: bucket.currency ?? FundsMoney.unstated).display
+        return String(localized: "Chosen range: \(bucket.label) — records: \(n) · total \(money)", bundle: L10n.bundle)
+    }
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "largecircle.fill.circle").accessibilityHidden(true)
-            Text("Chosen range: \(bucket.label) — \(bucket.members.count) record(s)"
-                 + (bucket.total.map { t in " · total " + CaseMapMoney(amount: t, currency: bucket.currency ?? FundsMoney.unstated).display } ?? ""))
+            Text(Self.rangeLine(bucket))
                 .font(.caption)
             Spacer()
             Button("Clear range") { map.subset = nil }.buttonStyle(.borderless).font(.caption)
@@ -101,7 +110,7 @@ struct CaseMapTimeline: View {
                     .pickerStyle(.segmented).frame(maxWidth: 220)
                     Spacer()
                 }
-                Text("Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. \(dates.undated) record(s) in this view have no recorded date.")
+                Text("Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. \(dates.undated) records in this view have no recorded date.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if let s = map.subset { CaseMapSubsetBar(map: map, bucket: s) }
                 bars(dates.buckets)
@@ -163,7 +172,7 @@ struct CaseMapTimeline: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(b.label): \(b.members.count) record(s)")
+                .accessibilityLabel("\(b.label) — records: \(b.members.count)")
                 .accessibilityHint("Highlights these records in every presentation.")
                 .accessibilityAddTraits(map.subset?.id == b.id ? [.isSelected] : [])
             }

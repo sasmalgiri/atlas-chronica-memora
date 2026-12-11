@@ -110,7 +110,7 @@ public struct JournalistStudioView: View {
             ProgressView(value: m.completionFraction).tint(.green)
             HStack {
                 let flagged = m.claims.filter { $0.status?.mustBeLabelledAlleged == true }.count
-                Text("\(m.claims.count) claim(s) · \(flagged) to run as alleged")
+                Text("Claims: \(m.claims.count) · to run as alleged: \(flagged)")
                     .font(.caption2).foregroundStyle(.tertiary)
                 Spacer()
                 Button(role: .destructive) { memos.removeAll { $0.id == m.id }; persist() } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }

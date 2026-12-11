@@ -263,34 +263,49 @@ public nonisolated struct ACHAnalysis: Codable, Identifiable, Hashable, Sendable
 
     /// The preference in words, for the screen and the report. Descriptive of the ratings; it
     /// never turns a score into a probability or a finding.
-    public var preferenceStatement: String {
+    public var preferenceStatement: String { preferenceText(L10n.bundle) }
+
+    /// The preference in the words of one bundle: the interface's on screen, English in the report (CS3c).
+    public func preferenceText(_ b: Bundle) -> String {
         let unrated = unassessedCellCount
         switch preference {
         case .noAssessment:
-            return cellCount == 0 ? "No cells to rate yet."
-                : "No cell is rated yet (\(cellCount) unassessed). No preference is established."
+            if cellCount == 0 { return String(localized: "No cells to rate yet.", bundle: b) }
+            return String(localized: "No cell is rated yet (\(cellCount) unassessed). No preference is established.", bundle: b)
         case .noDiscriminatingEvidence:
-            var s = "No assessed evidence distinguishes the hypotheses, so no preference is established."
-            if unrated > 0 { s += " \(unrated) cell\(unrated == 1 ? " is" : "s are") still unassessed." }
+            var s = String(localized: "No assessed evidence distinguishes the hypotheses, so no preference is established.", bundle: b)
+            if unrated > 0 { s += " " + String(localized: "\(unrated) cells are still unassessed.", bundle: b) }
             return s
         case .tied(let hs, let score):
-            var s = hs.map { label(of: $0) }.joined(separator: ", ") + " tie at \(score) inconsistency point\(score == 1 ? "" : "s"); no preference is established between them."
-            if unrated > 0 { s += " \(unrated) cell\(unrated == 1 ? " is" : "s are") still unassessed." }
+            let names = hs.map { label(of: $0) }.joined(separator: ", ")
+            let points = String(localized: "\(score) inconsistency points", bundle: b)
+            var s = String(localized: "\(names) tie at \(points); no preference is established between them.", bundle: b)
+            if unrated > 0 { s += " " + String(localized: "\(unrated) cells are still unassessed.", bundle: b) }
             return s
         case .notSettled(let hs, let unrated):
             let names = hs.map { label(of: $0) }
-            var s = "\(names.first ?? "") has the fewest inconsistency points so far, but \(unrated) of its cell\(unrated == 1 ? " is" : "s are") unassessed and could still give it as many as \(names.dropFirst().first ?? "the next") — no preference is established yet."
-            if let h = hs.first, !contraryEvidence(h).isEmpty { s += " Rated against it: " + contraryEvidence(h).prefix(4).map { String($0.text.prefix(60)) }.joined(separator: "; ") + "." }
+            let first = names.first ?? ""
+            let next = names.dropFirst().first ?? String(localized: "the next", bundle: b)
+            var s = String(localized: "\(first) has the fewest inconsistency points so far, but some of its cells are unassessed (\(unrated)) and could still give it as many as \(next) — no preference is established yet.", bundle: b)
+            if let h = hs.first, !contraryEvidence(h).isEmpty {
+                let list = contraryEvidence(h).prefix(4).map { String($0.text.prefix(60)) }.joined(separator: "; ")
+                s += " " + String(localized: "Rated against it: \(list).", bundle: b)
+            }
             return s
         case .leading(let h, let score, let runnerUp, let diagnostic):
             let items = diagnostic.prefix(4).map { e in
                 "\(e.text.prefix(60))\(e.text.count > 60 ? "…" : "") (" + hypotheses.map { "\(label(of: $0)) \(symbol(e, $0))" }.joined(separator: ", ") + ")"
             }
-            var s = "\(label(of: h)) has the fewest inconsistency points (\(score), against \(runnerUp) for the next), on \(diagnostic.count) diagnostic item\(diagnostic.count == 1 ? "" : "s"): " + items.joined(separator: "; ") + "."
-            if unrated > 0 { s += " \(unrated) cell\(unrated == 1 ? " is" : "s are") still unassessed, so this can change." }
+            let name = label(of: h)
+            let list = items.joined(separator: "; ")
+            var s = String(localized: "\(name) has the fewest inconsistency points (\(score), against \(runnerUp) for the next), on diagnostic items (\(diagnostic.count)): \(list).", bundle: b)
+            if unrated > 0 { s += " " + String(localized: "\(unrated) cells are still unassessed, so this can change.", bundle: b) }
             let against = contraryEvidence(h)
-            if !against.isEmpty { s += " Rated against \(label(of: h)): " + against.prefix(4).map { String($0.text.prefix(60)) }.joined(separator: "; ") + "." }
-            s += " A score describes the ratings; it is not a probability or a finding."
+            if !against.isEmpty {
+                let againstList = against.prefix(4).map { String($0.text.prefix(60)) }.joined(separator: "; ")
+                s += " " + String(localized: "Rated against \(name): \(againstList).", bundle: b)
+            }
+            s += " " + String(localized: "A score describes the ratings; it is not a probability or a finding.", bundle: b)
             return s
         }
     }
@@ -378,7 +393,7 @@ public enum ACHReportRenderer {
                 let idx = (a.hypotheses.firstIndex { $0.id == entry.hypothesis.id } ?? 0) + 1
                 out += "\(i + 1). H\(idx) — \(entry.hypothesis.text): **\(entry.score)** inconsistency point\(entry.score == 1 ? "" : "s") (\(a.assessedCount(entry.hypothesis)) of \(a.evidence.count) cells rated)\n"
             }
-            out += "\n**What the ratings establish:** \(a.preferenceStatement)\n"
+            out += "\n**What the ratings establish:** \(a.preferenceText(L10n.englishBundle))\n"
             out += "\n_Legend: CC very consistent · C consistent · N neutral · I inconsistent · II very inconsistent · — unassessed. Only I/II count against a hypothesis; an unassessed cell counts for nothing and is not neutral._\n\n"
         }
 

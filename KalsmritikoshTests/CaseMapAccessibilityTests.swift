@@ -158,7 +158,7 @@ struct CaseMapAccessibilityTests {
         #expect(CaseMapSpoken.stripValue(index: 0, count: 6, selected: true) == "1 of 6, current view")
         // The views use them (canvas children for items, links and groups; list rows; header counts; strip buttons).
         let canvas = source("Kalsmritikosh/UI/CaseMapCanvas.swift"), view = source("Kalsmritikosh/UI/CaseMapWorkspaceView.swift")
-        #expect(canvas.contains("CaseMapSpoken.nodeValue") && canvas.contains("CaseMapSpoken.linkLabel") && canvas.contains("item(s), collapsed"))
+        #expect(canvas.contains("CaseMapSpoken.nodeValue") && canvas.contains("CaseMapSpoken.linkLabel") && canvas.contains("items in \\(g.title), collapsed"))
         #expect(view.contains(".accessibilityValue(String(n))") && view.contains("CaseMapSpoken.stripValue"))
     }
 

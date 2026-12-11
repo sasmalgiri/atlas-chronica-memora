@@ -348,27 +348,31 @@ public nonisolated enum ContextLabel {
     public static let libraryDetail = "These lists cover every document you added. Open a case in Cases to work within it."
 
     public static func caseHeadline(_ c: CaseFacts) -> String {
-        "Active case: \(c.title)" + (c.closed ? " (closed)" : "")
+        c.closed ? String(localized: "Active case: \(c.title) (closed)", bundle: L10n.bundle)
+                 : String(localized: "Active case: \(c.title)", bundle: L10n.bundle)
     }
 
     /// The Evidence area in a case: the lists are still the whole library, and the case's own documents
     /// are counted, with excluded ones kept excluded.
     public static func evidenceDetail(_ c: CaseFacts) -> String {
-        let docs = "\(c.inScope) document\(c.inScope == 1 ? "" : "s") in this case"
-        let excl = c.excluded > 0 ? "; \(c.excluded) excluded, and they stay excluded" : ""
-        return "\(docs)\(excl). The lists below cover the whole library; the case's own evidence is in the case file."
+        if c.excluded > 0 {
+            return String(localized: "\(c.inScope) documents in this case; \(c.excluded) excluded, and they stay excluded. The lists below cover the whole library; the case's own evidence is in the case file.", bundle: L10n.bundle)
+        }
+        return String(localized: "\(c.inScope) documents in this case. The lists below cover the whole library; the case's own evidence is in the case file.", bundle: L10n.bundle)
     }
 
     public static func searchDetail(_ scope: SearchScope, mode: SearchMode, caseTitle: String?) -> String {
         switch (scope, mode) {
         case (.activeCase, .find):
-            return "Searching only the documents in \(caseTitle.map { "“\($0)”" } ?? "this case"). Choose “Whole library” to search everything."
+            if let t = caseTitle { return String(localized: "Searching only the documents in “\(t)”. Choose “Whole library” to search everything.", bundle: L10n.bundle) }
+            return String(localized: "Searching only the documents in this case. Choose “Whole library” to search everything.", bundle: L10n.bundle)
         case (.activeCase, .ask):
-            return "Answers come only from the documents in \(caseTitle.map { "“\($0)”" } ?? "this case"). Choose “Whole library” to ask across everything."
+            if let t = caseTitle { return String(localized: "Answers come only from the documents in “\(t)”. Choose “Whole library” to ask across everything.", bundle: L10n.bundle) }
+            return String(localized: "Answers come only from the documents in this case. Choose “Whole library” to ask across everything.", bundle: L10n.bundle)
         case (.library, .find):
-            return "Searching every document in the library, not only one case."
+            return String(localized: "Searching every document in the library, not only one case.", bundle: L10n.bundle)
         case (.library, .ask):
-            return "Answers may come from any document in the library, not only one case."
+            return String(localized: "Answers may come from any document in the library, not only one case.", bundle: L10n.bundle)
         }
     }
 }

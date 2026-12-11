@@ -80,7 +80,8 @@ struct CaseMapInspector: View {
             guard let repository else { return }
             let caseID = model.caseID, actor = model.actor
             let described = CaseMapSpoken.linkLabel(l, in: projection)
-            await perform("The line is hidden and counted under the map (“automatic lines you dismissed”). The record it comes from is unchanged — " + CaseMapRuleLineWords.whereToCorrect(l, in: projection)) {
+            let correct = CaseMapRuleLineWords.whereToCorrect(l, in: projection)
+            await perform(String(localized: "The line is hidden and counted under the map (“automatic lines you dismissed”). The record it comes from is unchanged — \(correct)", bundle: L10n.bundle)) {
                 _ = try await repository.dismissLine(caseID: caseID, l, described: described, reason: why, actor: actor)
                 await MainActor.run { map.select(nil, recordBack: false) }
             }
@@ -137,6 +138,15 @@ struct CaseMapInspector: View {
     }
 
     /// The first source of the selected item or line that has a readable document to open (nil: none).
+    /// CS3c: the record's identifier (kind and id are identifiers, kept as they are) under a translated label.
+    static func recordLine(_ n: CaseMapNode) -> String {
+        let kind = n.id.kind.rawValue
+        let id = String(n.id.recordID.prefix(8))
+        guard let rev = n.revision else { return String(localized: "Record: \(kind) \(id)", bundle: L10n.bundle) }
+        let revision = String(rev.prefix(12))
+        return String(localized: "Record: \(kind) \(id) · revision \(revision)", bundle: L10n.bundle)
+    }
+
     static func firstOpenableSource(_ selection: CaseMapWorkspaceModel.Selection, in projection: CaseMapProjection) -> CaseMapSourceRef? {
         switch selection {
         case .node(let id): return projection.node(id)?.sources.first { $0.objectID != nil }
@@ -221,7 +231,7 @@ struct CaseMapInspector: View {
                 if let at = n.recordedAt { Text("Recorded \(at.formatted(date: .abbreviated, time: .shortened))").font(.caption) }
                 if let d = n.dateLabel { Text("Date recorded for it: \(d)").font(.caption).fixedSize(horizontal: false, vertical: true) }
                 if let m = n.money { Text("Amount as the documents state it: \(m.display) — not a verified payment").font(.caption).fixedSize(horizontal: false, vertical: true) }
-                Text("Record: \(n.id.kind.rawValue) \(n.id.recordID.prefix(8))" + (n.revision.map { " · revision \($0.prefix(12))" } ?? ""))
+                Text(Self.recordLine(n))
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
@@ -292,7 +302,7 @@ struct CaseMapInspector: View {
                 omittedError = nil
             } catch {
                 KalsmritikoshLog.ui.error("Case map other records not read: \(error.localizedDescription, privacy: .public)")
-                omittedError = "Not read: \(error.localizedDescription). Nothing is shown as if there were none."
+                omittedError = String(localized: "Not read: \(error.localizedDescription). Nothing is shown as if there were none.", bundle: L10n.bundle)
             }
         }
     }
@@ -301,7 +311,7 @@ struct CaseMapInspector: View {
         guard PurchaseCenter.shared.allowPaidAction("edit the case file") else { return }
         do { try await body(); map.error = nil; map.notice = done } catch {
             KalsmritikoshLog.ui.error("Case map change not recorded: \(error.localizedDescription, privacy: .public)")
-            map.error = "Not recorded: \(error.localizedDescription)"
+            map.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
         await reload()
     }
@@ -328,7 +338,7 @@ struct CaseMapInspector: View {
         .font(.callout).lineLimit(2)
         stateLine(l.status, review: l.review)
         // M9 — what this kind of link means, in words (not only on hover).
-        Text(HelpRegistry.caseMapLinkHelp(l.type)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(HelpText.caseMapLink(l.type)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         section("Why this link exists") { Text(l.basis).font(.callout).fixedSize(horizontal: false, vertical: true) }
         // GRAPH-04 / SM-04 — kind of relationship, stated certainty, when it holds, when recorded. A path is not a cause.
         section("What it is and is not") {
@@ -426,7 +436,7 @@ struct CaseMapInspector: View {
         Task {
             do { history = try await repository.linkHistory(caseID: caseID, id: id) } catch {
                 KalsmritikoshLog.ui.error("Case map link history not read: \(error.localizedDescription, privacy: .public)")
-                map.error = "The link's history could not be read: \(error.localizedDescription)"
+                map.error = String(localized: "The link's history could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -437,7 +447,7 @@ struct CaseMapInspector: View {
         VStack(alignment: .leading, spacing: 2) {
             Label("\(st.kind.label): \(st.text)", systemImage: st.kind.symbol).font(.caption).fixedSize(horizontal: false, vertical: true)
             if st.kind != .recorded {
-                Text(HelpRegistry.caseMapStatusHelp(st.kind)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(HelpText.caseMapStatus(st.kind)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if review != .notApplicable { Label(review.label, systemImage: review.awaitingReview ? "hourglass" : "checkmark.circle").font(.caption) }
         }
@@ -502,7 +512,7 @@ struct CaseMapInspector: View {
     @ViewBuilder private func sharedWorkLine(_ n: CaseMapNode) -> some View {
         let reach = CaseMapSharedWork.resultsReach(n.id, in: projection)
         if !reach.questions.isEmpty || !reach.results.isEmpty {
-            Text("Serves \(reach.questions.count) question(s) or hypothesis(es); \(reach.results.count) result(s) recorded — each result counts once for all of them.")
+            Text("Questions or hypotheses served: \(reach.questions.count). Results recorded: \(reach.results.count) — each result counts once for all of them.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -720,7 +730,7 @@ struct CaseMapInspector: View {
     /// "Place in frame…": choose the branch (any other record of the case) to place this item in, with a purpose.
     private func placeSheet(_ id: CaseMapNodeID) -> some View {
         CaseMapPlaceSheet(projection: projection, member: id) { frame, purpose in
-            guard let file = appState.caseFiles?.file else { map.error = "The library isn't open yet; nothing was placed."; return }
+            guard let file = appState.caseFiles?.file else { map.error = String(localized: "The library isn't open yet; nothing was placed.", bundle: L10n.bundle); return }
             let caseID = model.caseID, actor = model.actor
             Task { await perform("Placed in the branch. The item is stored once; it now also appears in that branch.") {
                 _ = try await file.placeInFrame(caseID: caseID, frame: frame, member: id, purpose: purpose, actor: actor)
@@ -773,7 +783,7 @@ struct CaseMapInspector: View {
                     Task {
                         do { try await repository.withdrawLink(caseID: caseID, id: id, reason: why, actor: actor); map.select(nil, recordBack: false) } catch {
                             KalsmritikoshLog.ui.error("Case map link not withdrawn: \(error.localizedDescription, privacy: .public)")
-                            map.error = "Not withdrawn: \(error.localizedDescription)"
+                            map.error = String(localized: "Not withdrawn: \(error.localizedDescription)", bundle: L10n.bundle)
                         }
                         await reload()
                     }

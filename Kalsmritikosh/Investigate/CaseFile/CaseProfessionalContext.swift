@@ -379,8 +379,8 @@ public nonisolated struct CaseContextSuggestion: Sendable, Equatable {
     public let provenance: String
     public var persona: WorkPersona? { WorkPersona(rawValue: personaID) }
 
-    public static let fromEarlierChoice = CaseContextText.text("context.provenance.earlierChoice", "from your earlier choice for this case")
-    public static let fromJobsRun = CaseContextText.text("context.provenance.jobs", "from the professional jobs already done in this case")
+    public static var fromEarlierChoice: String { CaseContextText.text("context.provenance.earlierChoice", "from your earlier choice for this case") }
+    public static var fromJobsRun: String { CaseContextText.text("context.provenance.jobs", "from the professional jobs already done in this case") }
 }
 
 /// A case's context as the app resolves it, by case id, from the ledger.
@@ -411,7 +411,10 @@ public nonisolated enum CaseContextResolution: Sendable, Equatable {
         case .legacy(let s, _):
             let base = CaseContextText.text("context.legacy.summary", "Professional context not confirmed yet · General workflow")
             guard let s, let p = s.persona else { return base }
-            return "\(p.title) (\(s.provenance)) · " + base
+            // CS3c: one complete phrase (profession, where the suggestion comes from, then the neutral summary).
+            let format = CaseContextText.text("context.legacy.summarySuggested",
+                                              "%1$@ (%2$@) · Professional context not confirmed yet · General workflow")
+            return String(format: format, p.title, s.provenance)
         }
     }
 }
@@ -428,9 +431,13 @@ public nonisolated enum CaseContextError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .conflict(_, let current):
-            let now = current.map { " It is now: \($0.summary) (change \($0.revision), by \($0.actor))." } ?? ""
-            return CaseContextText.text("context.error.conflict", "Someone else changed this case's professional context first, so your change was not recorded.")
-                + now + " " + CaseContextText.text("context.error.conflict.next", "Look at it again, then make your change if it is still needed.")
+            // CS3c: complete sentences, each from the table; the current context's own words are filled in, never glued.
+            let first = CaseContextText.text("context.error.conflict", "Someone else changed this case's professional context first, so your change was not recorded.")
+            let next = CaseContextText.text("context.error.conflict.next", "Look at it again, then make your change if it is still needed.")
+            guard let c = current else { return first + " " + next }
+            let nowFormat = CaseContextText.text("context.error.conflict.now", "It is now: %1$@ (change %2$lld, by %3$@).")
+            let now = String(format: nowFormat, c.summary, Int64(c.revision), c.actor)
+            return first + " " + now + " " + next
         case .caseNotFound: return CaseContextText.text("context.error.case", "That case is not in this library.")
         case .blankReason: return CaseContextText.text("context.error.reason", "Say why the context changes.")
         case .blankActor: return CaseContextText.text("context.error.actor", "A change needs the name of the person making it.")

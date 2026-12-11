@@ -671,20 +671,20 @@ public struct WorkspacesView: View {
             candidates = []; loadingCandidates = true; showingAddSources = true
         }
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { loadingCandidates = false; sourceError = "Source service is not ready." }
+            await MainActor.run { loadingCandidates = false; sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }
             return
         }
         do {
             let list = try await coord.candidates(for: ws.id)
             await MainActor.run { candidates = list; loadingCandidates = false }
         } catch {
-            await MainActor.run { loadingCandidates = false; sourceError = "Couldn't load files: \(error.localizedDescription)" }
+            await MainActor.run { loadingCandidates = false; sourceError = String(localized: "Couldn't load files: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
     private func applyAddSources(_ ws: Workspace) async {
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { sourceError = "Source service is not ready." }; return
+            await MainActor.run { sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }; return
         }
         let selection = candidateSelection
         await MainActor.run { applyingSources = true; sourceError = nil }
@@ -695,13 +695,13 @@ public struct WorkspacesView: View {
             await reloadWorkspaces()               // updated_at changed → list re-orders
         } catch {
             // Keep the sheet open and show an actionable error — never close silently.
-            await MainActor.run { applyingSources = false; sourceError = "Couldn't add sources: \(error.localizedDescription)" }
+            await MainActor.run { applyingSources = false; sourceError = String(localized: "Couldn't add sources: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
     private func removeSource(_ src: WorkspaceSourceCandidate, from ws: Workspace) async {
         guard let coord = appState.workspaceSourceCoordinator else {
-            await MainActor.run { sourceError = "Source service is not ready." }; return
+            await MainActor.run { sourceError = String(localized: "Source service is not ready.", bundle: L10n.bundle) }; return
         }
         do {
             try await coord.removeSource(src.fileID, from: ws.id, at: Date())
@@ -709,7 +709,7 @@ public struct WorkspacesView: View {
             await reloadDetail()
             await reloadWorkspaces()
         } catch {
-            await MainActor.run { sourceError = "Couldn't remove source: \(error.localizedDescription)" }
+            await MainActor.run { sourceError = String(localized: "Couldn't remove source: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
@@ -816,7 +816,7 @@ public struct WorkspacesView: View {
         defer { Task { @MainActor in composing = false } }
 
         guard let assembly = makeAssemblyService() else {
-            await MainActor.run { reportStatus = "Export unavailable — the data store is not ready." }
+            await MainActor.run { reportStatus = String(localized: "Export unavailable — the data store is not ready.", bundle: L10n.bundle) }
             return
         }
         let assembled: AssembledWorkProduct
@@ -832,13 +832,13 @@ public struct WorkspacesView: View {
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             // Fail CLOSED — an unsupported material claim blocks the export; nothing written.
             KalsmritikoshLog.storage.error("Export blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = "Export blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was written." }
+            await MainActor.run { reportStatus = String(localized: "Export blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was written.", bundle: L10n.bundle) }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
-            await MainActor.run { reportStatus = "Export blocked: a sensitivity scope error prevented access. Nothing was written." }
+            await MainActor.run { reportStatus = String(localized: "Export blocked: a sensitivity scope error prevented access. Nothing was written.", bundle: L10n.bundle) }
             return
         } catch {
-            await MainActor.run { reportStatus = "Export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
 
@@ -871,7 +871,7 @@ public struct WorkspacesView: View {
         panel.nameFieldStringValue = "\(sanitized(ws.title))-\(reportTemplate.rawValue).\(reportFormat.fileExtension)"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { reportStatus = "Export cancelled." }
+            await MainActor.run { reportStatus = String(localized: "Export cancelled.", bundle: L10n.bundle) }
             return
         }
         // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
@@ -883,7 +883,7 @@ public struct WorkspacesView: View {
             await MainActor.run { reportStatus = refusal.reason }
         }
         #else
-        await MainActor.run { reportStatus = "Export is available on macOS." }
+        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
         #endif
     }
 
@@ -895,7 +895,7 @@ public struct WorkspacesView: View {
         defer { Task { @MainActor in composing = false } }
 
         guard let assembly = makeAssemblyService() else {
-            await MainActor.run { reportStatus = "Receipt unavailable — the data store is not ready." }
+            await MainActor.run { reportStatus = String(localized: "Receipt unavailable — the data store is not ready.", bundle: L10n.bundle) }
             return
         }
         // SAME assembly method as the report export — a receipt is sealed over the identical
@@ -912,13 +912,13 @@ public struct WorkspacesView: View {
                     purpose: .export)))
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             KalsmritikoshLog.storage.error("Receipt blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = "Receipt blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was sealed.", bundle: L10n.bundle) }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
-            await MainActor.run { reportStatus = "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed.", bundle: L10n.bundle) }
             return
         } catch {
-            await MainActor.run { reportStatus = "Receipt export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Receipt export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
         // Build the receipt from the assembled + custody-hash-enriched product. Fails CLOSED
@@ -927,14 +927,14 @@ public struct WorkspacesView: View {
         do {
             sealed = try WorkProductReceiptBuilder().build(from: assembled)
         } catch let WorkProductReceiptError.missingCustodyHashes(count) {
-            await MainActor.run { reportStatus = "Receipt blocked: \(count) cited source version(s) have no recorded custody hash. Nothing was sealed." }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) cited source version(s) have no recorded custody hash. Nothing was sealed.", bundle: L10n.bundle) }
             return
         } catch {
-            await MainActor.run { reportStatus = "Receipt export failed: \(error.localizedDescription)" }
+            await MainActor.run { reportStatus = String(localized: "Receipt export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             return
         }
         guard !sealed.entries.isEmpty else {
-            await MainActor.run { reportStatus = "Nothing to receipt yet — compose finds no claims in scope." }
+            await MainActor.run { reportStatus = String(localized: "Nothing to receipt yet — compose finds no claims in scope.", bundle: L10n.bundle) }
             return
         }
         let json = ReceiptSigner.exportJSON(sealed)
@@ -948,19 +948,19 @@ public struct WorkspacesView: View {
         panel.nameFieldStringValue = "receipt-\(sanitized(ws.title))-\(reportTemplate.rawValue).json"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { reportStatus = "Receipt export cancelled." }
+            await MainActor.run { reportStatus = String(localized: "Receipt export cancelled.", bundle: L10n.bundle) }
             return
         }
         // Deep dive batch 4: checked again at write (a sealed receipt is refused, never altered).
         switch await ProtectedExport.writeRechecked(json, to: url, refuseIfPresent: true, names: { try await appState.protectedNamesNow() }) {
         case .success:
-            await MainActor.run { reportStatus = "Sealed \(sealed.entries.count) claim(s) into \(url.lastPathComponent) — verify it anytime in Verify Receipt." }
+            await MainActor.run { reportStatus = String(localized: "Sealed \(sealed.entries.count) claim(s) into \(url.lastPathComponent) — verify it anytime in Verify Receipt.", bundle: L10n.bundle) }
         case .failure(let refusal):
             KalsmritikoshLog.ui.error("Receipt export refused at write")
             await MainActor.run { reportStatus = refusal.reason }
         }
         #else
-        await MainActor.run { reportStatus = "Export is available on macOS." }
+        await MainActor.run { reportStatus = String(localized: "Export is available on macOS.", bundle: L10n.bundle) }
         #endif
     }
 

@@ -331,7 +331,7 @@ public struct ForensicStudioView: View {
                 }
             }
             if !summary.unclassified.isEmpty || !summary.notMovements.isEmpty || !summary.duplicateCopies.isEmpty {
-                Text("Not in the totals: \(summary.unclassified.count) unclassified, \(summary.notMovements.count) not a movement, \(summary.duplicateCopies.count) duplicate copy(ies).")
+                Text("Not in the totals — unclassified: \(summary.unclassified.count), not a movement: \(summary.notMovements.count), duplicate copies: \(summary.duplicateCopies.count).")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let note = f.wrappedValue.prefillNote { Text(note).font(.caption).foregroundStyle(.orange) }

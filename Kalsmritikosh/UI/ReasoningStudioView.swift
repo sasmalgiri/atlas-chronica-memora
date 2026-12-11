@@ -751,9 +751,9 @@ public struct ReasoningStudioView: View {
         let suggestions = await RootCauseAIAssist.suggestCauses(
             problem: rca.wrappedValue.problemStatement, existing: existing, capabilities: caps)
         aiBusy = false
-        if suggestions.isEmpty { aiNote = "No suggestions right now — add causes manually, or try again."; return }
+        if suggestions.isEmpty { aiNote = String(localized: "No suggestions right now — add causes manually, or try again.", bundle: L10n.bundle); return }
         for s in suggestions { rca.wrappedValue.brainstorm.append(RCAIdea(text: s)) }
-        aiNote = "Added \(suggestions.count) AI suggestion\(suggestions.count == 1 ? "" : "s") — review, edit or remove each."
+        aiNote = String(localized: "\(suggestions.count) AI suggestions added — review, edit or remove each.", bundle: L10n.bundle)
     }
 
     private func aiSuggestWhy(_ rca: Binding<RootCauseAnalysis>) async {
@@ -828,15 +828,15 @@ public struct ReasoningStudioView: View {
     private func raiseRequest(_ rca: RootCauseAnalysis, asking: String) async {
         requestingFor = nil
         guard let caseID = storage.caseOf[rca.id], let service = appState.investigationAnalysis else {
-            requestNote = "Not requested: this analysis has no case open in the app."
+            requestNote = String(localized: "Not requested: this analysis has no case open in the app.", bundle: L10n.bundle)
             return
         }
         do {
             _ = try await StudioEvidenceRequest.raise(service, caseID: caseID, asking: asking, analysis: rca, actor: InvestigatorProfile.name)
-            requestNote = "Requested — it is listed in the case's evidence requests."
+            requestNote = String(localized: "Requested — it is listed in the case's evidence requests.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Studio evidence request failed: \(error.localizedDescription, privacy: .public)")
-            requestNote = "Not requested: \(error.localizedDescription)"
+            requestNote = String(localized: "Not requested: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

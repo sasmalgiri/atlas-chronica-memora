@@ -29,7 +29,7 @@ public struct GuideView: View {
     /// Persona walk 2026-12-07 — a working day for this profession, naming the screens, with its recipe one click away.
     private var workingDay: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle("Your working day — \(persona.title)", "sun.max")
+            sectionTitle(String(localized: "Your working day — \(persona.title)", bundle: L10n.bundle), "sun.max")
             Text(PersonaEveryday.workingDay(persona))
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -50,7 +50,7 @@ public struct GuideView: View {
         .accessibilityIdentifier("help.workingDay")
     }
 
-    private var results: [HelpTopic] { HelpRegistry.search(query) }
+    private var results: [HelpTopic] { HelpText.search(query) }
     private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     public var body: some View {
@@ -64,8 +64,10 @@ public struct GuideView: View {
                         workingDay
                         ForEach(HelpKind.allCases, id: \.self) { kind in
                             // Persona walk 2026-12-07: the person's own recipe first; every other one follows.
-                            let topics = kind == .persona ? PersonaEveryday.recipesFirst(HelpRegistry.topics(of: kind), persona: persona)
-                                                          : HelpRegistry.topics(of: kind)
+                            // CS3c: the topics in the interface language (the recipes are ordered by their English profession).
+                            let ordered = kind == .persona ? PersonaEveryday.recipesFirst(HelpRegistry.topics(of: kind), persona: persona)
+                                                           : HelpRegistry.topics(of: kind)
+                            let topics = ordered.map(\.localized)
                             if !topics.isEmpty { section(kind: kind, topics: topics) }
                         }
                         caseTemplates
@@ -167,7 +169,7 @@ public struct GuideView: View {
 
     private var searchResults: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(results.isEmpty ? "No help topic matches “\(query)”" : "\(results.count) topic\(results.count == 1 ? "" : "s")", "text.magnifyingglass")
+            sectionTitle(Self.resultsTitle(count: results.count, query: query), "text.magnifyingglass")
             if results.isEmpty {
                 Text("Try another word, or the screen’s name. The support page explains how to ask for help without sending your documents.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -178,7 +180,7 @@ public struct GuideView: View {
 
     private func section(kind: HelpKind, topics: [HelpTopic]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(kind.title, kind.symbol)
+            sectionTitle(HelpText.kindTitle(kind), kind.symbol)
             if kind == .persona {
                 Text("Each recipe is derived from the jobs the profession ships with and their documentation: prerequisites, steps, the work product, what you review, and the professional limits.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -245,18 +247,19 @@ public struct GuideView: View {
     /// U-3 — how each kind of investigation is set up, from the same templates a new case uses.
     private var caseTemplates: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Case templates", "folder.badge.person.crop")
+            sectionTitle(String(localized: "Case templates", bundle: L10n.bundle), "folder.badge.person.crop")
             Text("What a new case of each kind starts with: method, evidence to collect, interviews, usual tasks and retention. The app organises, finds and documents — the decisions are yours.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ForEach(CaseTemplate.all) { t in
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 6) {
+                        // CS3c: the labels follow the interface; the templates' own text is the template's recorded wording.
                         if let m = t.plan.method { Text("How: \(m)") }
                         if let e = t.plan.evidenceToCollect { Text("Evidence: \(e)") }
                         if let i = t.plan.interviewsToHold { Text("Interviews: \(i)") }
                         Text("Usual tasks:").fontWeight(.semibold)
                         ForEach(t.tasks, id: \.title) { task in
-                            Text("• \(task.title)" + (task.dueInDays.map { " — day \($0)" } ?? ""))
+                            Text(Self.templateTaskLine(task.title, dueInDays: task.dueInDays))
                         }
                         Text("Retention: \(t.retentionPolicy)").foregroundStyle(.secondary)
                     }
@@ -269,6 +272,18 @@ public struct GuideView: View {
             }
             Button { onNavigate(.cases) } label: { Label("Open Cases", systemImage: "arrow.right.circle") }
         }
+    }
+
+    /// The search results' heading: a count with its plural forms, or the query that found nothing.
+    static func resultsTitle(count: Int, query: String) -> String {
+        if count == 0 { return String(localized: "No help topic matches “\(query)”", bundle: L10n.bundle) }
+        return String(localized: "\(count) help topics", bundle: L10n.bundle, comment: "Help search: how many topics match (plural forms)")
+    }
+
+    /// One usual task of a case template, with the day it is due when it has one.
+    static func templateTaskLine(_ title: String, dueInDays: Int?) -> String {
+        guard let d = dueInDays else { return "• \(title)" }
+        return String(localized: "• \(title) — day \(d)", bundle: L10n.bundle, comment: "A case template's usual task and the day it is due")
     }
 
     private func sectionTitle(_ text: String, _ icon: String) -> some View {

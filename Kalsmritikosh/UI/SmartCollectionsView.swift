@@ -112,14 +112,14 @@ extension AppState {
                 case .tag:
                     guard let tags = tagsRepository else {
                         // Never a silent no-op: say why the rule did not act.
-                        try await alertsRepository?.add(kind: "rule", title: "\(rule.name) did not tag \(hits.count) new document\(hits.count == 1 ? "" : "s")",
-                                                        detail: "Tags is switched off in Settings → Modules.", objectID: hits.first)
+                        try await alertsRepository?.add(kind: "rule", title: String(localized: "\(rule.name) did not tag the new documents: \(hits.count)", bundle: L10n.bundle),
+                                                        detail: String(localized: "Tags is switched off in Settings → Modules.", bundle: L10n.bundle), objectID: hits.first)
                         continue
                     }
                     let tag = try await tags.tag(named: rule.value)
                     for id in hits { try await tags.attach(tagID: tag, to: .object, id) }
                 case .alert:
-                    try await alertsRepository?.add(kind: "rule", title: "\(rule.name): \(hits.count) new document\(hits.count == 1 ? "" : "s")",
+                    try await alertsRepository?.add(kind: "rule", title: String(localized: "\(rule.name): new documents: \(hits.count)", bundle: L10n.bundle),
                                                     detail: rule.value.isEmpty ? nil : rule.value, objectID: hits.first)
                 }
             } catch {

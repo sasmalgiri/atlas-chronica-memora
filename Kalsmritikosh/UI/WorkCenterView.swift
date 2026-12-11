@@ -1200,7 +1200,7 @@ public struct WorkCenterView: View {
                                                  revision: run.defRevision ?? 1)
                 await reloadLists()
             } catch {
-                errorMessage = "Could not save the variant: \(error)"
+                errorMessage = String(localized: "Could not save the variant: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1266,7 +1266,7 @@ public struct WorkCenterView: View {
             if case .runRevisionChanged = wcError, let fresh = try? await repo.run(run.id) { open(fresh) }
         } catch {
             KalsmritikoshLog.workflow.error("Work Center: save failed: \(error.localizedDescription, privacy: .public)")
-            errorMessage = "Could not save: \(error)"
+            errorMessage = String(localized: "Could not save: \(error)", bundle: L10n.bundle)
         }
     }
 
@@ -1482,7 +1482,7 @@ public struct WorkCenterView: View {
                 open(run)
                 showIntro = !introSeen(def)
             } catch {
-                errorMessage = "Could not start the workflow: \(error)"
+                errorMessage = String(localized: "Could not start the workflow: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1566,7 +1566,7 @@ public struct WorkCenterView: View {
             } catch let wcError as WorkCenterError {
                 errorMessage = friendly(wcError)
             } catch {
-                errorMessage = "Could not confirm: \(error)"
+                errorMessage = String(localized: "Could not confirm: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1585,7 +1585,7 @@ public struct WorkCenterView: View {
     private func friendly(_ error: WorkCenterError) -> String {
         switch error {
         case .missingRequiredFields(let labels):
-            return "Fill the required field\(labels.count == 1 ? "" : "s") first: \(labels.joined(separator: ", "))."
+            return String(localized: "Fill the required fields first: \(labels.joined(separator: ", ")).", bundle: L10n.bundle)
         case .assertionUnsatisfied(let reasons):
             return reasons.joined(separator: " ")
         case .gatesLocked(let reasons):
@@ -1662,7 +1662,7 @@ public struct WorkCenterView: View {
                 errorMessage = friendly(wcError)
             } catch {
                 KalsmritikoshLog.workflow.error("Work Center: run could not follow the new steps: \(error.localizedDescription, privacy: .public)")
-                errorMessage = "Could not move the run: \(error.localizedDescription)"
+                errorMessage = String(localized: "Could not move the run: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -1680,7 +1680,7 @@ public struct WorkCenterView: View {
                 await reloadLists()
             } catch {
                 KalsmritikoshLog.workflow.error("Work Center: new run could not be started: \(error.localizedDescription, privacy: .public)")
-                errorMessage = "Could not start the new run: \(error.localizedDescription)"
+                errorMessage = String(localized: "Could not start the new run: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }

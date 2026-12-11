@@ -970,12 +970,12 @@ public struct SettingsView: View {
     private func runRealDataProbe() async {
         realDataProbeRunning = true
         realDataProbeURL = nil
-        realDataProbeStatus = "Probing your archive (read-only) — asking questions about your real entities…"
+        realDataProbeStatus = String(localized: "Probing your archive (read-only) — asking questions about your real entities…", bundle: L10n.bundle)
         defer { realDataProbeRunning = false }
         let result = await RealDataProbe.run(appState)
         realDataProbeURL = result.reportURL
         if result.results.isEmpty {
-            realDataProbeStatus = "No questions could be built — is anything ingested yet?"  // jargon-ok: developer diagnostics
+            realDataProbeStatus = String(localized: "No questions could be built — is anything ingested yet?", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
             return
         }
         realDataProbeStatus = """
@@ -989,10 +989,10 @@ public struct SettingsView: View {
     /// the index returns a chunk when queried with text drawn from it. Read-only.
     private func runRetrievalSelfEval() async {
         selfEvalRunning = true
-        selfEvalStatus = "Sampling your chunks and measuring retrieval recall (read-only)…"  // jargon-ok: developer diagnostics
+        selfEvalStatus = String(localized: "Sampling your chunks and measuring retrieval recall (read-only)…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { selfEvalRunning = false }
         guard let report = await appState.runRetrievalSelfEval() else {
-            selfEvalStatus = "Retrieval self-check unavailable — the vector layer isn't ready yet."
+            selfEvalStatus = String(localized: "Retrieval self-check unavailable — the vector layer isn't ready yet.", bundle: L10n.bundle)
             return
         }
         selfEvalStatus = """
@@ -1006,7 +1006,7 @@ public struct SettingsView: View {
     /// never deletes.
     private func runMilestoneBackfill() async {
         milestoneRunning = true
-        milestoneStatus = "Scanning documents for filed / hearing / objection / grant milestones…"
+        milestoneStatus = String(localized: "Scanning documents for filed / hearing / objection / grant milestones…", bundle: L10n.bundle)
         defer { milestoneRunning = false }
         let n = await appState.backfillLegalMilestones()
         milestoneStatus = n > 0
@@ -1018,7 +1018,7 @@ public struct SettingsView: View {
     /// landed. Idempotent + per-document atomic.
     private func runLegacyRecovery() async {
         legacyRecoveryRunning = true
-        legacyRecoveryStatus = "Re-ingesting legacy .doc / .xls files that failed before…"  // jargon-ok: developer diagnostics
+        legacyRecoveryStatus = String(localized: "Re-ingesting legacy .doc / .xls files that failed before…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { legacyRecoveryRunning = false }
         legacyRecoveryStatus = await appState.recoverLegacyDocuments()
     }
@@ -1026,14 +1026,14 @@ public struct SettingsView: View {
     /// Start fresh: erase all ingested data + force a full re-ingest.
     private func runWipeReingest() async {
         wipeReingestRunning = true
-        wipeReingestStatus = "Erasing all data, then re-ingesting every source folder…"  // jargon-ok: developer diagnostics
+        wipeReingestStatus = String(localized: "Erasing all data, then re-ingesting every source folder…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { wipeReingestRunning = false }
         wipeReingestStatus = await appState.wipeAndReingestEverything()
     }
 
     private func runFastEval() async {
         fastEvalRunning = true
-        fastEvalStatus = "Booting isolated AppState + running 4 questions…"
+        fastEvalStatus = String(localized: "Booting isolated AppState + running 4 questions…", bundle: L10n.bundle)
         defer { fastEvalRunning = false }
         do {
             let result = try await Gate1Baseline.generateFast()
@@ -1056,7 +1056,7 @@ public struct SettingsView: View {
 
     private func runAllDiagnostics() async {
         allDiagnosticsRunning = true
-        allDiagnosticsStatus = "Running smoke + Fast Eval + Gate 3 Multi-hop… (~10–12 min)"  // jargon-ok: developer diagnostics
+        allDiagnosticsStatus = String(localized: "Running smoke + Fast Eval + Gate 3 Multi-hop… (~10–12 min)", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { allDiagnosticsRunning = false }
         do {
             let result = try await Gate1Baseline.generateAllDiagnostics()
@@ -1088,7 +1088,7 @@ public struct SettingsView: View {
 
     private func runInventory() async {
         inventoryRunning = true
-        inventoryStatus = "Reading every KO and dumping extracted facts…"  // jargon-ok: developer diagnostics
+        inventoryStatus = String(localized: "Reading every KO and dumping extracted facts…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { inventoryRunning = false }
         do {
             let result = try await KnowledgeInventory.generate(appState)
@@ -1109,7 +1109,7 @@ public struct SettingsView: View {
 
     private func runFixedPointCheck() async {
         fixedPointRunning = true
-        fixedPointStatus = "Running every pass three times…"
+        fixedPointStatus = String(localized: "Running every pass three times…", bundle: L10n.bundle)
         defer { fixedPointRunning = false }
         do {
             let result = try await FixedPointCheck.run(appState)
@@ -1174,7 +1174,7 @@ public struct SettingsView: View {
 
     private func runHealthCheck() async {
         healthCheckRunning = true
-        healthCheckStatus = "Auditing live database…"
+        healthCheckStatus = String(localized: "Auditing live database…", bundle: L10n.bundle)
         defer { healthCheckRunning = false }
         do {
             let result = try await DataHealthCheck.run(appState)
@@ -1202,7 +1202,7 @@ public struct SettingsView: View {
 
     private func rebuildSyntheticQuestions() async {
         rebuildSynthQRunning = true
-        rebuildSynthQStatus = "Generating synthetic questions for existing chunks…"  // jargon-ok: developer diagnostics
+        rebuildSynthQStatus = String(localized: "Generating synthetic questions for existing chunks…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         defer { rebuildSynthQRunning = false }
         guard let objects = appState.objects,
               let chunks = appState.chunks,
@@ -1231,7 +1231,7 @@ public struct SettingsView: View {
 
     private func rebuildBonds() async {
         rebuildBondsRunning = true
-        rebuildBondsStatus = "Walking knowledge_objects + writing bonds…"
+        rebuildBondsStatus = String(localized: "Walking knowledge_objects + writing bonds…", bundle: L10n.bundle)
         defer { rebuildBondsRunning = false }
         guard let objects = appState.objects,
               let entities = appState.entities,
@@ -1263,7 +1263,7 @@ public struct SettingsView: View {
 
     private func runGate3Multihop() async {
         gate3Running = true
-        gate3Status = "Booting isolated AppState + running M1..M4…"
+        gate3Status = String(localized: "Booting isolated AppState + running M1..M4…", bundle: L10n.bundle)
         defer { gate3Running = false }
         do {
             let result = try await Gate1Baseline.generateGate3Multihop()
@@ -1286,7 +1286,7 @@ public struct SettingsView: View {
 
     private func runSmokeTest() async {
         smokeRunning = true
-        smokeStatus = "Booting isolated AppState + ingesting fixture…"  // jargon-ok: developer diagnostics
+        smokeStatus = String(localized: "Booting isolated AppState + ingesting fixture…", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
         smokeFailures = []
         defer { smokeRunning = false }
         do {
@@ -1304,7 +1304,7 @@ public struct SettingsView: View {
 
     private func runBaseline() async {
         baselineRunning = true
-        baselineStatus = "Booting isolated AppState…"
+        baselineStatus = String(localized: "Booting isolated AppState…", bundle: L10n.bundle)
         defer { baselineRunning = false }
         do {
             let result = try await Gate1Baseline.generate()
@@ -1927,7 +1927,7 @@ public struct SettingsView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
         panel.prompt = "Restore This Backup"
-        panel.message = "Choose a backup folder made by “Back up now…” or “Back up everything…”."
+        panel.message = String(localized: "Choose a backup folder made by “Back up now…” or “Back up everything…”.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         let scoped = dir.startAccessingSecurityScopedResource()
         defer { if scoped { dir.stopAccessingSecurityScopedResource() } }
@@ -1952,7 +1952,7 @@ public struct SettingsView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
-        panel.message = "Choose a folder for a complete backup: the library and a copy of every original file."
+        panel.message = String(localized: "Choose a folder for a complete backup: the library and a copy of every original file.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         backingUp = true; backupStatus = nil
         Task {
@@ -1963,7 +1963,7 @@ public struct SettingsView: View {
             guard await StudioStorage.flushAll() else {
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again."
+                    backupStatus = String(localized: "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again.", bundle: L10n.bundle)
                 }
                 return
             }
@@ -2009,7 +2009,7 @@ public struct SettingsView: View {
                         + (unlisted.map { " " + $0 } ?? "")
                 }
             } catch {
-                await MainActor.run { backingUp = false; backupStatus = "Complete backup failed: \(error.localizedDescription)" }
+                await MainActor.run { backingUp = false; backupStatus = String(localized: "Complete backup failed: \(error.localizedDescription)", bundle: L10n.bundle) }
             }
         }
         #endif
@@ -2022,7 +2022,7 @@ public struct SettingsView: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
-        panel.message = "Choose a folder to save your Investigations Made Easy backup into."
+        panel.message = String(localized: "Choose a folder to save your Investigations Made Easy backup into.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         backingUp = true
         backupStatus = nil
@@ -2035,7 +2035,7 @@ public struct SettingsView: View {
             guard await StudioStorage.flushAll() else {
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again."
+                    backupStatus = String(localized: "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again.", bundle: L10n.bundle)
                 }
                 return
             }
@@ -2061,13 +2061,13 @@ public struct SettingsView: View {
                 let unlisted = appState.recordBackup(folder: dest, kind: .ledger, createdAt: manifest.createdAtEpoch)
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backed up the library to “\(dest.lastPathComponent)” (a consistent, verified snapshot). Original files and the evidence vault are not included."
+                    backupStatus = String(localized: "Backed up the library to “\(dest.lastPathComponent)” (a consistent, verified snapshot). Original files and the evidence vault are not included.", bundle: L10n.bundle)
                         + (unlisted.map { " " + $0 } ?? "")
                 }
             } catch {
                 await MainActor.run {
                     backingUp = false
-                    backupStatus = "Backup failed: \(error.localizedDescription)"
+                    backupStatus = String(localized: "Backup failed: \(error.localizedDescription)", bundle: L10n.bundle)
                 }
             }
         }
@@ -2091,7 +2091,7 @@ public struct SettingsView: View {
                 let summary = try await appState.exportCompanionSnapshot(to: dir, includeOriginals: include, passphrase: passphrase)
                 backupStatus = summary
             } catch {
-                backupStatus = "Snapshot failed: \(error.localizedDescription)"
+                backupStatus = String(localized: "Snapshot failed: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             backingUp = false
         }
@@ -2119,9 +2119,9 @@ public struct SettingsView: View {
             alert.window.initialFirstResponder = first
             guard alert.runModal() == .alertFirstButtonReturn else { return nil }
             if first.stringValue.count < AppState.minimumSnapshotPassphrase {
-                note = "The passphrase is too short."
+                note = String(localized: "The passphrase is too short.", bundle: L10n.bundle)
             } else if first.stringValue != second.stringValue {
-                note = "The two passphrases do not match."
+                note = String(localized: "The two passphrases do not match.", bundle: L10n.bundle)
             } else {
                 return first.stringValue
             }
@@ -2139,10 +2139,10 @@ public struct SettingsView: View {
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         switch CompanionSnapshot.verify(folder: dir) {
         case .valid(let fp, let store, let files):
-            backupStatus = "Snapshot OK — signed by key \(fp) (\(store)); all \(files) files match."
-        case .unsigned: backupStatus = "This snapshot is not signed."
-        case .badSignature: backupStatus = "Signature check FAILED — the snapshot was changed or signed by a different key."
-        case .damaged(let why): backupStatus = "Snapshot damaged — \(why)."
+            backupStatus = String(localized: "Snapshot OK — signed by key \(fp) (\(store)); all \(files) files match.", bundle: L10n.bundle)
+        case .unsigned: backupStatus = String(localized: "This snapshot is not signed.", bundle: L10n.bundle)
+        case .badSignature: backupStatus = String(localized: "Signature check FAILED — the snapshot was changed or signed by a different key.", bundle: L10n.bundle)
+        case .damaged(let why): backupStatus = String(localized: "Snapshot damaged — \(why).", bundle: L10n.bundle)
         }
         #endif
     }
@@ -2155,7 +2155,7 @@ public struct SettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.prompt = "Check Backup"
-        panel.message = "Choose a backup folder to verify."
+        panel.message = String(localized: "Choose a backup folder to verify.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         Task {
             do {
@@ -2163,7 +2163,7 @@ public struct SettingsView: View {
                 await MainActor.run {
                     // F17 — the verdict now checks every file's size + checksum; say exactly what failed.
                     if verdict.ok {
-                        backupStatus = "Backup OK — format \(manifest.schemaVersion). \(verdict.note)"
+                        backupStatus = String(localized: "Backup OK — format \(manifest.schemaVersion). \(verdict.note)", bundle: L10n.bundle)
                     } else if !verdict.unsafe.isEmpty {
                         backupStatus = "Backup refused — unsafe paths in its manifest: \(verdict.unsafe.joined(separator: ", "))."
                     } else if !verdict.corrupt.isEmpty {
@@ -2174,7 +2174,7 @@ public struct SettingsView: View {
                 }
             } catch {
                 await MainActor.run {
-                    backupStatus = "That folder isn't a valid backup (no manifest.json)."
+                    backupStatus = String(localized: "That folder isn't a valid backup (no manifest.json).", bundle: L10n.bundle)
                 }
             }
         }
@@ -2203,9 +2203,9 @@ public struct SettingsView: View {
                         await MainActor.run {
                             cleaningUp = false
                             if let r = result {
-                                cleanupStatus = "Tidied — \(r.before) → \(r.after) facts."
+                                cleanupStatus = String(localized: "Tidied — \(r.before) → \(r.after) facts.", bundle: L10n.bundle)
                             } else {
-                                cleanupStatus = "Nothing to tidy yet."
+                                cleanupStatus = String(localized: "Nothing to tidy yet.", bundle: L10n.bundle)
                             }
                         }
                     }
@@ -2232,10 +2232,11 @@ public struct SettingsView: View {
                             if let n {
                                 // M3 — show how many topics the AI actually polished.
                                 let polished = appState.lastTopicBuild?.polished ?? 0
-                                let aiNote = polished > 0 ? " · \(polished) AI-polished" : " · none AI-polished (model off?)"
-                                topicsStatus = "Built \(n) topic\(n == 1 ? "" : "s") from your facts\(aiNote)."
+                                topicsStatus = polished > 0
+                                    ? String(localized: "Topics built from your facts: \(n) · polished by the AI: \(polished).", bundle: L10n.bundle)
+                                    : String(localized: "Topics built from your facts: \(n) · none polished by the AI (is the AI off?).", bundle: L10n.bundle)
                             } else {
-                                topicsStatus = "Nothing to build yet."
+                                topicsStatus = String(localized: "Nothing to build yet.", bundle: L10n.bundle)
                             }
                         }
                     }
@@ -2321,12 +2322,12 @@ public struct SettingsView: View {
                     // it is only made when the rows were counted back to zero.
                     let residue = appState.eraseResidue
                     if residue.isEmpty {
-                        deleteAllStatus = "Erased and verified — \(n) tables cleared, all confirmed empty. Re-add folders in Sources to start fresh."
+                        deleteAllStatus = String(localized: "Erased and verified — \(n) tables cleared, all confirmed empty. Re-add folders in Sources to start fresh.", bundle: L10n.bundle)
                     } else {
                         let worst = residue.prefix(4)
                             .map { "\($0.table) (\($0.rows < 0 ? "unreadable" : "\($0.rows) rows")" + ")" }
                             .joined(separator: ", ")
-                        deleteAllStatus = "⚠️ ERASE INCOMPLETE — \(residue.count) of \(n) tables still hold data: \(worst)"
+                        deleteAllStatus = String(localized: "⚠️ ERASE INCOMPLETE — \(residue.count) of \(n) tables still hold data: \(worst)", bundle: L10n.bundle)
                             + (residue.count > 4 ? " and \(residue.count - 4) more." : ".")
                             + " Do NOT add documents again yet: new data would be added on top of rows that survived. Try the erase again, and if it keeps failing, quit the app first so nothing is writing during the wipe."
                     }
@@ -2621,9 +2622,9 @@ public struct SettingsView: View {
             HStack {
                 Button {
                     Task {
-                        distillStatus = "Distilling memory…"
+                        distillStatus = String(localized: "Distilling memory…", bundle: L10n.bundle)
                         let count = await appState.distillMemory()
-                        distillStatus = "Distilled \(count) subject(s)."
+                        distillStatus = String(localized: "Distilled \(count) subject(s).", bundle: L10n.bundle)
                     }
                 } label: {
                     Label("Distill memory now", systemImage: "brain.head.profile")
@@ -2812,10 +2813,10 @@ public struct SettingsView: View {
                 ollamaPullStatus = progress.status
                 ollamaPullFraction = progress.fractionComplete
                 if progress.isComplete {
-                    ollamaPullStatus = "Downloaded \(modelTag). Relaunch Investigations Made Easy to start using it."
+                    ollamaPullStatus = String(localized: "Downloaded \(modelTag). Relaunch Investigations Made Easy to start using it.", bundle: L10n.bundle)
                 }
             case .failure(let err):
-                ollamaPullStatus = "Download failed: \(err)"
+                ollamaPullStatus = String(localized: "Download failed: \(err)", bundle: L10n.bundle)
             }
         }
     }
@@ -3118,11 +3119,11 @@ public struct SettingsView: View {
         guard !newCloudName.isEmpty, !newCloudBaseURL.isEmpty,
               !newCloudModelName.isEmpty, !newCloudAPIKey.isEmpty
         else {
-            cloudFormError = "All fields are required."
+            cloudFormError = String(localized: "All fields are required.", bundle: L10n.bundle)
             return
         }
         guard let ctx = Int(newCloudContextWindow), ctx > 0 else {
-            cloudFormError = "Context window must be a positive integer."
+            cloudFormError = String(localized: "Context window must be a positive integer.", bundle: L10n.bundle)
             return
         }
         let id = "provider.cloud.byo.\(newCloudName.replacingOccurrences(of: " ", with: "_").lowercased())"
@@ -3144,7 +3145,7 @@ public struct SettingsView: View {
             newCloudAPIKey = ""
             newCloudName = ""
         } catch {
-            cloudFormError = "Save failed: \(error)"
+            cloudFormError = String(localized: "Save failed: \(error)", bundle: L10n.bundle)
         }
     }
 

@@ -88,11 +88,11 @@ struct AnnotationBar: View {
             try await repo.add(objectID: objectID, sourceURL: sourceURL.absoluteString, quote: q,
                                note: note, color: color, stance: stance)
             note = ""; stance = .note
-            message = "Saved beside the source; the source itself is unchanged."
+            message = String(localized: "Saved beside the source; the source itself is unchanged.", bundle: L10n.bundle)
             await reload()
         } catch {
             KalsmritikoshLog.app.error("Annotation save failed: \(error.localizedDescription, privacy: .public)")
-            message = "Could not save the highlight."
+            message = String(localized: "Could not save the highlight.", bundle: L10n.bundle)
         }
     }
 

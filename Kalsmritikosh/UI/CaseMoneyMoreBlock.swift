@@ -210,7 +210,7 @@ struct CaseMoneyMoreBlock: View {
         guard let account else { return }
         let f = validFrom.trimmingCharacters(in: .whitespaces), t = validTo.trimmingCharacters(in: .whitespaces)
         if (!f.isEmpty && CaseMoneyLedger.date(f) == nil) || (!t.isEmpty && CaseMoneyLedger.date(t) == nil) {
-            state = .blocked(reason: "a period day is not written yyyy-MM-dd.", next: "Write the days as yyyy-MM-dd, or leave them empty."); return
+            state = .blocked(reason: String(localized: "a period day is not written yyyy-MM-dd.", bundle: L10n.bundle), next: String(localized: "Write the days as yyyy-MM-dd, or leave them empty.", bundle: L10n.bundle)); return
         }
         let q = quote.trimmingCharacters(in: .whitespaces), by = suppliedBy.trimmingCharacters(in: .whitespaces)
         await run("recording account relationships", "Relationship recorded with its source and period.") { file in
@@ -237,7 +237,7 @@ struct CaseMoneyMoreBlock: View {
             try await svc.file.decideMoneyGapProposal(caseID: caseID, id: p.id, accept: true, reason: "Action created", taskID: task, actor: actor)
             state = .ready
             changed("Action created: \(title).")
-        } catch { KalsmritikoshLog.ui.error("Money gap not accepted: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "creating actions") }
+        } catch { KalsmritikoshLog.ui.error("Money gap not accepted: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "creating actions", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func dismiss(_ id: UUID) async {
         await run("dismissing money gaps", "Dismissed with your reason; it is not proposed again.") {

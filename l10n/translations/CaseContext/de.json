@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "Öffnet denselben Verknüpfungseditor wie das Ziehen des ○ einer Karte: das andere Element, die Art der Linie und wo es steht wählen (⌃⌘L; L auf der Karte).",
  "workspace.inspector.openSource.help": "Öffnet die erste Quelle dieses Elements an ihrer Stelle (⌃⌘O).",
  "workspace.map.heading": "Fallkarte",
- "workspace.search.a11y.hint": "Durchsucht die Dokumente dieses Falls. „Auf dieser Karte suchen“ findet nur die auf der Karte gezeichneten Elemente."
+ "workspace.search.a11y.hint": "Durchsucht die Dokumente dieses Falls. „Auf dieser Karte suchen“ findet nur die auf der Karte gezeichneten Elemente.",
+ "context.error.conflict.now": "Jetzt ist es: %1$@ (Änderung %2$lld, von %3$@).",
+ "context.legacy.summarySuggested": "%1$@ (%2$@) · Beruflicher Kontext noch nicht bestätigt · Allgemeiner Ablauf"
 }

@@ -212,11 +212,13 @@ private struct AnswerCard: View {
     }
 
     private func evidenceSummary(sources: Int, events: Int, blocks: Int) -> String {
+        // CS3c: each part is a complete counted phrase with plural forms; " · " joins them as a list.
         var parts: [String] = []
-        if sources > 0 { parts.append("\(sources) source\(sources == 1 ? "" : "s")") }
-        if events > 0 { parts.append("\(events) event\(events == 1 ? "" : "s")") }
-        if blocks > 0 { parts.append("\(blocks) evidence block\(blocks == 1 ? "" : "s")") }
-        return parts.isEmpty ? "no linked evidence" : parts.joined(separator: " · ")
+        if sources > 0 { parts.append(String(localized: "\(sources) sources", bundle: L10n.bundle)) }
+        if events > 0 { parts.append(String(localized: "\(events) events", bundle: L10n.bundle)) }
+        if blocks > 0 { parts.append(String(localized: "\(blocks) evidence blocks", bundle: L10n.bundle)) }
+        if parts.isEmpty { return String(localized: "no linked evidence", bundle: L10n.bundle) }
+        return parts.joined(separator: " · ")
     }
 
     private func loadEvidence() async {

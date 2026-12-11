@@ -327,7 +327,7 @@ extension CaseMapWorkspaceModel {
             return nil
         } catch {
             KalsmritikoshLog.ui.error("Case map: not-a-name not recorded: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
             return error.localizedDescription
         }
     }
@@ -340,7 +340,7 @@ extension CaseMapWorkspaceModel {
             notice = CaseContextText.text("workspace.found.notAName.restored", "The name is drawn again as a candidate. Its marking stays in the case record.")
         } catch {
             KalsmritikoshLog.ui.error("Case map name not shown again: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not shown again: \(error.localizedDescription)"
+            self.error = String(localized: "Not shown again: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -349,10 +349,10 @@ extension CaseMapWorkspaceModel {
         guard let repository else { return }
         do {
             _ = try await repository.restoreLine(caseID: caseID, d, reason: "Shown again from the map", actor: actor)
-            notice = "The automatic line is shown again. Its dismissal stays in the case record."
+            notice = String(localized: "The automatic line is shown again. Its dismissal stays in the case record.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Case map line not shown again: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not shown again: \(error.localizedDescription)"
+            self.error = String(localized: "Not shown again: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -372,7 +372,7 @@ extension CaseMapWorkspaceModel {
             return nil
         } catch {
             KalsmritikoshLog.ui.error("Case map link not recorded: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
             return error.localizedDescription
         }
     }

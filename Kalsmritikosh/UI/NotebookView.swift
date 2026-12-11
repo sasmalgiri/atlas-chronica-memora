@@ -334,7 +334,7 @@ public struct NotebookView: View {
                     .textSelection(.enabled)
                     .padding(.leading, 18)
                 let pct = Int(answer.confidence.value * 100)
-                Text("Confidence \(pct)% · \(answer.citations.count) citation(s)")
+                Text("Confidence \(pct)% · citations: \(answer.citations.count)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .padding(.leading, 18)

@@ -67,11 +67,11 @@ extension AppState {
     /// Handle a `kalsmritikosh://` link: open the source at the passage, or explain why not.
     public func handleDeepLink(_ url: URL) async {
         guard ProductModuleFlags.isEnabled(.deepLinks) else {
-            deepLinkMessage = "Links to passages are switched off. Turn on “Links to passages” in Settings ▸ Modules."
+            deepLinkMessage = String(localized: "Links to passages are switched off. Turn on “Links to passages” in Settings ▸ Modules.", bundle: L10n.bundle)
             return
         }
         guard let link = DeepLink(url: url) else {
-            deepLinkMessage = "This link is not an Investigations Made Easy link this version understands."
+            deepLinkMessage = String(localized: "This link is not an Investigations Made Easy link this version understands.", bundle: L10n.bundle)
             return
         }
         switch link {
@@ -82,7 +82,7 @@ extension AppState {
                 known = false
             }
             guard known else {
-                deepLinkMessage = "This document is not in this archive. It may have been removed, or the link came from another Mac."
+                deepLinkMessage = String(localized: "This document is not in this archive. It may have been removed, or the link came from another Mac.", bundle: L10n.bundle)
                 KalsmritikoshLog.app.info("Deep link to missing document \(id.uuidString, privacy: .public)")
                 return
             }
@@ -103,17 +103,17 @@ extension AppState {
     /// this person may not open, is refused with a reason. Passage links still never change the screen.
     func openCaseLink(_ id: UUID) async {
         guard let contexts = caseContexts else {
-            deepLinkMessage = "The library isn't open yet."
+            deepLinkMessage = String(localized: "The library isn't open yet.", bundle: L10n.bundle)
             return
         }
         do {
             _ = try await contexts.resolve(caseID: id)
             deepLinkCaseID = id
         } catch CaseContextError.caseNotFound {
-            deepLinkMessage = "This case is not in this library. It may have been erased, or the link came from another Mac."
+            deepLinkMessage = String(localized: "This case is not in this library. It may have been erased, or the link came from another Mac.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.error("Deep link: the case could not be opened: \(error.localizedDescription, privacy: .public)")
-            deepLinkMessage = "This case could not be opened: \(error.localizedDescription)"
+            deepLinkMessage = String(localized: "This case could not be opened: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

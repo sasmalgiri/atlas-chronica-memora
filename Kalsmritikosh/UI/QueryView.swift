@@ -379,7 +379,7 @@ public struct QueryView: View {
     }
 
     private func run() {
-        guard let db = appState.database else { errorMessage = "The library isn't open yet."; return }
+        guard let db = appState.database else { errorMessage = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         running = true; errorMessage = nil
         let q = LedgerQuery(subjectID: subjectID, filters: filters, columns: [],
                             sortFieldKey: sortFieldKey, sortDescending: sortDescending, limit: limit)

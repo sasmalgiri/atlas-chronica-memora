@@ -116,7 +116,7 @@ public struct InsightsView: View {
                         CountUpText(gapCount)
                             .font(Theme.display(20, .bold))
                             .foregroundStyle(Theme.brand)
-                        Text(gapCount == 1 ? "gap" : "gaps")
+                        Text(gapCount == 1 ? String(localized: "gap", bundle: L10n.bundle) : String(localized: "gaps", bundle: L10n.bundle))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -239,7 +239,7 @@ public struct InsightsView: View {
                         CountUpText(contradictions.count)
                             .font(Theme.display(20, .bold))
                             .foregroundStyle(Theme.brandAlt)
-                        Text(contradictions.count == 1 ? "conflict" : "conflicts")
+                        Text(contradictions.count == 1 ? String(localized: "conflict", bundle: L10n.bundle) : String(localized: "conflicts", bundle: L10n.bundle))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

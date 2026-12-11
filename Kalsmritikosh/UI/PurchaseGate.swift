@@ -72,8 +72,8 @@ struct PurchaseGate: ViewModifier {
     @ViewBuilder private var statusStrip: some View {
         if SampleArchiveMode.isActive && !store.entitlement.allowsPaidUse {
             // §6.3 — the sample is free to work on; subscribing is for the person's own documents.
-            strip(icon: "graduationcap", text: "Sample case: everything here can be tried without a subscription. Subscribe to work on your own documents.",
-                  action: "See plans") { store.paywallRequested = "work on your own documents" }
+            strip(icon: "graduationcap", text: String(localized: "Sample case: everything here can be tried without a subscription. Subscribe to work on your own documents.", bundle: L10n.bundle),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
         } else {
             entitlementStrip
         }
@@ -82,24 +82,41 @@ struct PurchaseGate: ViewModifier {
     @ViewBuilder private var entitlementStrip: some View {
         switch store.entitlement {
         case .introductoryTrial(_, _, let willRenew):
-            strip(icon: "clock", text: "Free trial: \(store.entitlement.daysLeft() ?? 1) day(s) left. \(willRenew ? "It renews automatically unless cancelled a day before it ends." : "Renewal is off; nothing will be charged.")",
-                  action: "Manage subscription") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
+            strip(icon: "clock", text: Self.trialLine(days: store.entitlement.daysLeft() ?? 1, willRenew: willRenew),
+                  action: String(localized: "Manage subscription", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
         case .grace:
-            strip(icon: "exclamationmark.triangle", text: store.statusText, action: "Update payment") { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
+            strip(icon: "exclamationmark.triangle", text: store.statusText, action: String(localized: "Update payment", bundle: L10n.bundle)) { NSWorkspace.shared.open(PurchaseProducts.manageSubscriptionsURL) }
         case .billingRetry, .lapsed:
-            strip(icon: "lock.open", text: "Read-only: " + store.statusText, action: "Subscribe") { store.paywallRequested = "edit and analyse again" }
+            strip(icon: "lock.open", text: Self.readOnlyLine(store.statusText), action: String(localized: "Subscribe", bundle: L10n.bundle)) { store.paywallRequested = "edit and analyse again" }
         case .notStarted where store.payAsYouGoSignedTransaction != nil, .unknown where store.payAsYouGoSignedTransaction != nil:
-            strip(icon: "creditcard", text: "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).",
-                  action: "See plans") { store.paywallRequested = "add documents, edit and run jobs" }
+            strip(icon: "creditcard", text: String(localized: "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).", bundle: L10n.bundle),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "add documents, edit and run jobs" }
         case .notStarted, .unknown:
             // Love programme L1: the gentle strip, never a blocked window; "See plans" opens the plans as a sheet.
-            strip(icon: "sparkles", text: store.entitlement == .unknown
-                  ? "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan."
-                  : "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.",
-                  action: "See plans") { store.paywallRequested = "work on your own documents" }
+            strip(icon: "sparkles", text: Self.notStartedLine(storeAnswered: store.entitlement != .unknown),
+                  action: String(localized: "See plans", bundle: L10n.bundle)) { store.paywallRequested = "work on your own documents" }
         default:
             EmptyView()
         }
+    }
+
+    // CS3c: the strip's sentences, complete and from the catalogue (the trial's days with plural forms).
+    static func trialLine(days: Int, willRenew: Bool) -> String {
+        if willRenew {
+            return String(localized: "Free trial: \(days) days left. It renews automatically unless cancelled a day before it ends.", bundle: L10n.bundle)
+        }
+        return String(localized: "Free trial: \(days) days left. Renewal is off; nothing will be charged.", bundle: L10n.bundle)
+    }
+
+    static func readOnlyLine(_ status: String) -> String {
+        String(localized: "Read-only: \(status)", bundle: L10n.bundle, comment: "The purchase strip: read-only, then why (the plan's status)")
+    }
+
+    static func notStartedLine(storeAnswered: Bool) -> String {
+        if storeAnswered {
+            return String(localized: "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.", bundle: L10n.bundle)
+        }
+        return String(localized: "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.", bundle: L10n.bundle)
     }
 
     private func strip(icon: String, text: String, action: String, _ run: @escaping () -> Void) -> some View {

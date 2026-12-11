@@ -30,7 +30,7 @@ enum CaseMapExportRoutes {
             if format == .png {
                 let csvPanel = NSSavePanel()
                 csvPanel.nameFieldStringValue = base + " — relationships.csv"
-                csvPanel.message = "Save the relationship and evidence table that goes with the image."
+                csvPanel.message = String(localized: "Save the relationship and evidence table that goes with the image.", bundle: L10n.bundle)
                 if csvPanel.runModal() == .OK, let csvURL = csvPanel.url {
                     let table = try await outputs.prepareMap(request, format: .csv, route: .file, actor: actor)
                     summary += " " + (await write(outputs, table, to: csvURL))

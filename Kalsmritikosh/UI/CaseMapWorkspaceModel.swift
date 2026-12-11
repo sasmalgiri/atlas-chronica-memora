@@ -97,7 +97,7 @@ final class CaseMapWorkspaceModel {
     /// Refuse a change while a recorded state is shown (nothing about the past or the present is edited from it).
     private func refuseInHistory() -> Bool {
         guard isHistorical else { return false }
-        notice = "This is a recorded state and it is read-only. Choose “Return to current” to work on the case."
+        notice = String(localized: "This is a recorded state and it is read-only. Choose “Return to current” to work on the case.", bundle: L10n.bundle)
         return true
     }
 
@@ -230,12 +230,12 @@ final class CaseMapWorkspaceModel {
         do {
             try await service.markSeen(feed, actor: actor, projection: liveProjection)
             feedViewer = actor
-            notice = "Marked as seen. Nothing was reviewed, accepted or decided — the items keep their review state."
+            notice = String(localized: "Marked as seen. Nothing was reviewed, accepted or decided — the items keep their review state.", bundle: L10n.bundle)
             if retry == .markSeen { retry = nil; error = nil }
             await refreshFeed(service)
         } catch {
             KalsmritikoshLog.ui.error("Case changes not marked seen: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not marked as seen: \(error.localizedDescription). Nothing was reviewed either way — choose “Try again”."
+            self.error = String(localized: "Not marked as seen: \(error.localizedDescription). Nothing was reviewed either way — choose “Try again”.", bundle: L10n.bundle)
             retry = .markSeen
         }
     }
@@ -283,7 +283,7 @@ final class CaseMapWorkspaceModel {
         diff = d
         if d != nil, isStoryView {
             go(to: .builtIn(.overview))
-            notice = "Changes are shown on the Overview, where cards keep the places you gave them."
+            notice = String(localized: "Changes are shown on the Overview, where cards keep the places you gave them.", bundle: L10n.bundle)
         }
     }
 
@@ -315,7 +315,7 @@ final class CaseMapWorkspaceModel {
             if keepDiff { showDiff(diffFor(index)) }
         } catch {
             KalsmritikoshLog.ui.error("Version not opened: \(error.localizedDescription, privacy: .public)")
-            self.error = "That version could not be opened: \(error.localizedDescription)"
+            self.error = String(localized: "That version could not be opened: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -337,29 +337,29 @@ final class CaseMapWorkspaceModel {
             returnToCurrent()
             if let service { await refresh(service) }
             if r.moved == 0 {
-                notice = "The cards are already where they were in the version of \(when). Nothing was moved."
+                notice = String(localized: "The cards are already where they were in the version of \(when). Nothing was moved.", bundle: L10n.bundle)
             } else {
                 undoStack.append(.placements(r.before))
-                notice = "\(r.moved) card\(r.moved == 1 ? "" : "s") put back as they were in the version of \(when). This is a new version; Undo puts them back where they were. No record was changed."
+                notice = String(localized: "\(r.moved) cards put back as they were in the version of \(when). This is a new version; Undo puts them back where they were. No record was changed.", bundle: L10n.bundle)
                 onWrite?()
             }
         } catch {
             KalsmritikoshLog.ui.error("Cards not put back: \(error.localizedDescription, privacy: .public)")
-            self.error = "The cards were not put back: \(error.localizedDescription)"
+            self.error = String(localized: "The cards were not put back: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     /// "Save this version as a view": a saved view of the Overview showing the items the version had that are still in the case.
     func saveVersionAsView(history: CaseHistoryService, repository: CaseMapRepository?, actor: String) async {
         guard let h = self.history else { return }
-        let name = "As on " + h.summary.recordedAt.formatted(date: .abbreviated, time: .shortened)
+        let name = "As on " + h.summary.recordedAt.formatted(date: .abbreviated, time: .shortened)   // l10n-exempt: stored view name (a record)
         do {
             _ = try await history.saveVersionAsView(caseID: caseID, versionID: h.summary.id, name: name, actor: actor)
             if let repository { savedViews = try await repository.views(caseID: caseID) }
-            notice = "Saved the view “\(name)”: the Overview with only the items this version had that are still in the case. Positions are not part of a view."
+            notice = String(localized: "Saved the view “\(name)”: the Overview with only the items this version had that are still in the case. Positions are not part of a view.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Version not saved as a view: \(error.localizedDescription, privacy: .public)")
-            self.error = "The view was not saved: \(error.localizedDescription)"
+            self.error = String(localized: "The view was not saved: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -525,7 +525,7 @@ final class CaseMapWorkspaceModel {
             if m.selectedNode == id { m.selectedNode = nil }
             memory = m
         }
-        notice = "Hidden from this view only. Nothing in the case changed."
+        notice = String(localized: "Hidden from this view only. Nothing in the case changed.", bundle: L10n.bundle)
     }
 
     func showHidden(repository: CaseMapRepository?, actor: String) async {
@@ -573,7 +573,7 @@ final class CaseMapWorkspaceModel {
             if let i = savedViews.firstIndex(where: { $0.id == saved.id }) { savedViews[i].filter = filter }
         } catch {
             KalsmritikoshLog.ui.error("Case map view not saved: \(error.localizedDescription, privacy: .public)")
-            self.error = "The change to the view “\(saved.name)” was not saved: \(error.localizedDescription). Do it again, or choose Refresh to see the view as saved."
+            self.error = String(localized: "The change to the view “\(saved.name)” was not saved: \(error.localizedDescription). Do it again, or choose Refresh to see the view as saved.", bundle: L10n.bundle)
         }
     }
 
@@ -593,12 +593,12 @@ final class CaseMapWorkspaceModel {
             savedViews = try await repository.views(caseID: caseID)
             search = ""; awaitingOnly = false
             go(to: .saved(id))
-            notice = "Saved the view “\(name.trimmingCharacters(in: .whitespacesAndNewlines))”."
+            notice = String(localized: "Saved the view “\(name.trimmingCharacters(in: .whitespacesAndNewlines))”.", bundle: L10n.bundle)
             if case .saveView? = retry { retry = nil; self.error = nil }
             return id
         } catch {
             KalsmritikoshLog.ui.error("Case map view not saved: \(error.localizedDescription, privacy: .public)")
-            self.error = "The view “\(name)” was not saved: \(error.localizedDescription). The name and the view are kept — choose “Try again”."
+            self.error = String(localized: "The view “\(name)” was not saved: \(error.localizedDescription). The name and the view are kept — choose “Try again”.", bundle: L10n.bundle)
             retry = .saveView(name)
             return nil
         }
@@ -612,7 +612,7 @@ final class CaseMapWorkspaceModel {
             if case .saved(id) = view { var m = memory; m.view = CaseMapViewKind.story.rawValue; memory = m; syncStory() }
         } catch {
             KalsmritikoshLog.ui.error("Case map view not removed: \(error.localizedDescription, privacy: .public)")
-            self.error = "The view was not removed: \(error.localizedDescription). It is still in the strip; choose Refresh, then remove it again."
+            self.error = String(localized: "The view was not removed: \(error.localizedDescription). It is still in the strip; choose Refresh, then remove it again.", bundle: L10n.bundle)
         }
     }
 
@@ -732,7 +732,11 @@ final class CaseMapWorkspaceModel {
         for (id, p) in after { placements[id] = p }
         noteStory(after)
         await store(after, repository: repository)
-        notice = (pinned ? "Pinned" : "Unpinned") + " \(after.count) item(s). Undo puts them back."
+        if pinned {
+            notice = String(localized: "Pinned \(after.count) items. Undo puts them back.", bundle: L10n.bundle)
+        } else {
+            notice = String(localized: "Unpinned \(after.count) items. Undo puts them back.", bundle: L10n.bundle)
+        }
     }
 
     var foldedHere: [CaseMapNodeID] { savedView?.filter.folded ?? memory.folded?[view.key] ?? [] }
@@ -740,7 +744,7 @@ final class CaseMapWorkspaceModel {
 
     /// Fold or unfold the branch under a record in this view (nested folds keep their own state). Changes no record.
     func toggleFold(_ id: CaseMapNodeID, repository: CaseMapRepository?, actor: String) async {
-        guard frame == nil else { notice = "Folding works on the case map's views; inside a frame every related item is listed."; return }
+        guard frame == nil else { notice = String(localized: "Folding works on the case map's views; inside a frame every related item is listed.", bundle: L10n.bundle); return }
         if let saved = savedView {
             if refuseInHistory() { return }
             var f = saved.filter
@@ -757,7 +761,7 @@ final class CaseMapWorkspaceModel {
             m.folded = all.isEmpty ? nil : all
             memory = m
         }
-        if let s = result?.folds[id] { notice = "Folded: " + s.label + ". Nothing in the case changed." }
+        if let s = result?.folds[id] { notice = String(localized: "Folded: \(s.label). Nothing in the case changed.", bundle: L10n.bundle) }
     }
 
     private func pushBack() {
@@ -880,7 +884,7 @@ final class CaseMapWorkspaceModel {
     /// opened from is remembered exactly (selection and viewport) for the way back.
     func openFrame(_ id: CaseMapNodeID, service: CaseMapService?) async {
         guard let p = projection, p.node(id) != nil else {
-            notice = "That item is not in this case's map any more, so it can't be opened as a frame."
+            notice = String(localized: "That item is not in this case's map any more, so it can't be opened as a frame.", bundle: L10n.bundle)
             return
         }
         guard frameStack.last?.anchor != id else { return }
@@ -952,7 +956,7 @@ final class CaseMapWorkspaceModel {
     @discardableResult
     func reveal(_ id: CaseMapNodeID) -> Bool {
         guard let p = projection, p.node(id) != nil else {
-            notice = "That item is not in this case's map (it may have been removed, erased or left the case scope)."
+            notice = String(localized: "That item is not in this case's map (it may have been removed, erased or left the case scope).", bundle: L10n.bundle)
             return false
         }
         var steps: [String] = []
@@ -1014,7 +1018,7 @@ final class CaseMapWorkspaceModel {
         if let pt = displayPlacements[id]?.point {
             setViewport(CaseMapLayout.centred(on: pt, current: viewport(), width: canvasSize.width, height: canvasSize.height))
         }
-        notice = steps.isEmpty ? "Shown and selected." : "Shown and selected — " + steps.joined(separator: ", ") + ". No case record changed."
+        notice = steps.isEmpty ? String(localized: "Shown and selected.", bundle: L10n.bundle) : String(localized: "Shown and selected — \(steps.joined(separator: ", ")). No case record changed.", bundle: L10n.bundle)
         return true
     }
 
@@ -1042,14 +1046,14 @@ final class CaseMapWorkspaceModel {
     func showDocumentOnMap(object: UUID) {
         guard let p = liveProjection else {
             pendingRevealObject = object
-            notice = "Opening the map; the document is shown once the case is read."
+            notice = String(localized: "Opening the map; the document is shown once the case is read.", bundle: L10n.bundle)
             return
         }
         pendingRevealObject = nil
         if let doc = p.nodes.first(where: { $0.id.kind == .document && $0.sources.contains { $0.objectID == object } }) {
             _ = reveal(doc.id)
         } else {
-            notice = "That document is not on this case's map (it may not be in the case scope)."
+            notice = String(localized: "That document is not on this case's map (it may not be in the case scope).", bundle: L10n.bundle)
         }
     }
 
@@ -1147,7 +1151,7 @@ final class CaseMapWorkspaceModel {
             if storyStored[key] != stored { storyStored[key] = stored; rebuildStory() }
         } catch {
             KalsmritikoshLog.ui.error("Case map story positions not read: \(error.localizedDescription, privacy: .public)")
-            self.error = "Your own positions in this layout could not be read: \(error.localizedDescription). The layout is shown as the app lays it out; nothing was saved over your positions — choose Refresh."
+            self.error = String(localized: "Your own positions in this layout could not be read: \(error.localizedDescription). The layout is shown as the app lays it out; nothing was saved over your positions — choose Refresh.", bundle: L10n.bundle)
         }
     }
 
@@ -1285,7 +1289,7 @@ final class CaseMapWorkspaceModel {
         for (id, p) in after { placements[id] = p }
         noteStory(after)
         await store(after, repository: repository, kind: .arrange)
-        notice = "Arranged \(after.count) item(s). Pinned items stayed. Undo puts them back."
+        notice = String(localized: "Arranged \(after.count) items. Pinned items stayed. Undo puts them back.", bundle: L10n.bundle)
         return after.count
     }
 
@@ -1332,20 +1336,20 @@ final class CaseMapWorkspaceModel {
             do {
                 try await repository.withdrawLink(caseID: caseID, id: id, reason: CaseMapRepository.undoneReason, actor: actor)
                 select(nil, recordBack: false)
-                notice = "Undone: the link is withdrawn with the reason “Undone”. It stays in the case record, counted as withdrawn."
+                notice = String(localized: "Undone: the link is withdrawn with the reason “Undone”. It stays in the case record, counted as withdrawn.", bundle: L10n.bundle)
             } catch {
                 KalsmritikoshLog.ui.error("Case map link not undone: \(error.localizedDescription, privacy: .public)")
-                self.error = "Not undone: \(error.localizedDescription)"
+                self.error = String(localized: "Not undone: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         case .linkRevised(let revision):
             guard let repository else { return }
             do {
                 _ = try await repository.undoRevision(caseID: caseID, revision: revision, actor: actor)
                 select(nil, recordBack: false)
-                notice = "Undone: your revision is withdrawn (“Undone”) and the earlier link is drawn again. Both stay in the case record."
+                notice = String(localized: "Undone: your revision is withdrawn (“Undone”) and the earlier link is drawn again. Both stay in the case record.", bundle: L10n.bundle)
             } catch {
                 KalsmritikoshLog.ui.error("Case map revision not undone: \(error.localizedDescription, privacy: .public)")
-                self.error = "Not undone: \(error.localizedDescription)"
+                self.error = String(localized: "Not undone: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }
@@ -1375,12 +1379,12 @@ final class CaseMapWorkspaceModel {
                 onWrite?()
             } catch {
                 KalsmritikoshLog.ui.error("Case map reset failed: \(error.localizedDescription, privacy: .public)")
-                self.error = "The positions were not reset: \(error.localizedDescription). The zoom and filters were reset; choose “Try again” for the positions."
+                self.error = String(localized: "The positions were not reset: \(error.localizedDescription). The zoom and filters were reset; choose “Try again” for the positions.", bundle: L10n.bundle)
                 retry = .resetLayout
             }
         }
         if let service { await refresh(service) }
-        notice = "The view was reset. No case record was changed."
+        notice = String(localized: "The view was reset. No case record was changed.", bundle: L10n.bundle)
     }
 
     /// Map history — `kind` names the gesture in the layout log (nil: a move, or a pin or unpin).
@@ -1392,7 +1396,7 @@ final class CaseMapWorkspaceModel {
             onWrite?()
         } catch {
             KalsmritikoshLog.ui.error("Case map positions not saved: \(error.localizedDescription, privacy: .public)")
-            self.error = "The new position was not saved: \(error.localizedDescription). It is kept on screen — choose “Try again”."
+            self.error = String(localized: "The new position was not saved: \(error.localizedDescription). It is kept on screen — choose “Try again”.", bundle: L10n.bundle)
             var pending: [CaseMapNodeID: CaseMapPlacement] = [:]
             if case .placements(let earlier)? = retry { pending = earlier }
             for (id, p) in changes { pending[id] = p }

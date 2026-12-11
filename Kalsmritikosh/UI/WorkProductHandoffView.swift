@@ -119,7 +119,7 @@ public final class WorkProductHandoffModel {
     /// mid-run; a new choice governs the next build.
     public func selectProtocol(sutraID: String?) {
         guard frozenSutra == nil else {
-            lastError = "This run's constitution is already frozen — the choice applies from the next build."
+            lastError = String(localized: "This run's constitution is already frozen — the choice applies from the next build.", bundle: L10n.bundle)
             return
         }
         selectedProtocolID = sutraID
@@ -334,7 +334,7 @@ public final class WorkProductHandoffModel {
 
     /// Build the case's findings work product over the shared assembly engine (does not approve or close).
     public func buildFindings(actor: String, at date: Date) async {
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let access = exportAccess(workspaceID: snap.workspaceID)
         // Run-start freeze: the constitution this run will be assessed against is
         // fixed the moment findings are first built — never a live value. The
@@ -346,7 +346,7 @@ public final class WorkProductHandoffModel {
                 let governingID = selectedProtocolID ?? SutraCompiler.shared().id
                 resolved = try? await protocols.activeSutra(id: governingID)
                 if resolved == nil && selectedProtocolID != nil {
-                    lastError = "The selected protocol '\(governingID)' has no active version — the built-in doctrine governs this run."
+                    lastError = String(localized: "The selected protocol '\(governingID)' has no active version — the built-in doctrine governs this run.", bundle: L10n.bundle)
                 }
             }
             let candidate = resolved ?? SutraCompiler.shared()
@@ -373,14 +373,14 @@ public final class WorkProductHandoffModel {
     /// Record the human approval of the built findings run as the matter's findings.
     public func approve(actor: String, at date: Date) async {
         do { try PaidUse.require("approve findings") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let snap = snapshot, let f = built else { lastError = "Build findings first."; return }
+        guard let snap = snapshot, let f = built else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for approval."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for approval.", bundle: L10n.bundle); return }
         guard let std = proofStandard else {
-            lastError = "Choose the standard of proof these findings meet before approving."; return
+            lastError = String(localized: "Choose the standard of proof these findings meet before approving.", bundle: L10n.bundle); return
         }
         if hasOpenItems && !acknowledgedOpenItems {
-            lastError = "\(openContradictionCount) open contradiction(s) and \(openGapCount) open gap(s) are still undecided in scope. Review them, then tick the acknowledgment before approving."
+            lastError = String(localized: "Still undecided in scope — open contradictions: \(openContradictionCount), open gaps: \(openGapCount). Review them, then tick the acknowledgment before approving.", bundle: L10n.bundle)
             return
         }
         let awareness = hasOpenItems
@@ -398,11 +398,16 @@ public final class WorkProductHandoffModel {
             case .conformant, .conformantWithDeviations:
                 break
             case .indeterminate:
-                lastError = "Approval blocked — \(projected.unevaluated.count) rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve."
+                lastError = String(localized: "Approval blocked — \(projected.unevaluated.count) rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.", bundle: L10n.bundle)
                 return
             case .notConformant:
                 let failed = projected.evaluations.filter { $0.outcome == .failed }
-                lastError = "Approval blocked — the run is not conformant: \(failed.map(\.rule.text).prefix(2).joined(separator: "; "))\(failed.count > 2 ? " (+\(failed.count - 2) more)" : "")."
+                let rules = failed.map(\.rule.text).prefix(2).joined(separator: "; ")
+                if failed.count > 2 {
+                    lastError = String(localized: "Approval blocked — the run is not conformant: \(rules) (+\(failed.count - 2) more).", bundle: L10n.bundle)
+                } else {
+                    lastError = String(localized: "Approval blocked — the run is not conformant: \(rules).", bundle: L10n.bundle)
+                }
                 return
             }
         }
@@ -485,9 +490,9 @@ public final class WorkProductHandoffModel {
     /// Withdraw a prior approval (a new recorded decision; the prior approval is preserved).
     public func withdraw(actor: String, at date: Date) async {
         do { try PaidUse.require("withdraw findings") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let snap = snapshot, let f = built else { lastError = "Build findings first."; return }
+        guard let snap = snapshot, let f = built else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for withdrawal."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for withdrawal.", bundle: L10n.bundle); return }
         await perform {
             // PHASE C — the withdrawal decision and its governance event are
             // one atom when the composer is wired; otherwise the legacy path.
@@ -515,9 +520,9 @@ public final class WorkProductHandoffModel {
     /// Optionally pins the built findings run + its receipt seal.
     public func close(actor: String, at date: Date) async {
         do { try PaidUse.require("close a matter") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for closure."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for closure.", bundle: L10n.bundle); return }
         let unresolved = unresolvedText.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         // Only APPROVED findings are pinned to the closure (brief §6); built-but-unapproved findings are
@@ -537,9 +542,9 @@ public final class WorkProductHandoffModel {
     /// Reopen a closed matter by a recorded human decision; the prior closure is preserved.
     public func reopen(actor: String, at date: Date) async {
         do { try PaidUse.require("reopen a matter") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let snap = snapshot else { lastError = "Load a matter first."; return }
+        guard let snap = snapshot else { lastError = String(localized: "Load a matter first.", bundle: L10n.bundle); return }
         let why = trimmed(rationale)
-        guard !why.isEmpty else { lastError = "Give a rationale for reopening."; return }
+        guard !why.isEmpty else { lastError = String(localized: "Give a rationale for reopening.", bundle: L10n.bundle); return }
         await perform {
             _ = try await self.closure.reopenCase(caseID: snap.caseID, expectedRevision: snap.revision, rationale: why, actor: actor, at: date)
             await self.refresh()
@@ -584,10 +589,10 @@ public final class WorkProductHandoffModel {
 
     /// Render the built findings and write them to a user-chosen file — after the export check.
     public func export(to url: URL) async {
-        guard let f = built, let doc = exportableDocument() else { lastError = "Build findings first."; return }
+        guard let f = built, let doc = exportableDocument() else { lastError = String(localized: "Build findings first.", bundle: L10n.bundle); return }
         if let exportCheck {
             do { try await exportCheck(f) } catch {
-                lastError = "Not exported: \(error.localizedDescription) Rebuild the findings to export the case as it is now."
+                lastError = String(localized: "Not exported: \(error.localizedDescription) Rebuild the findings to export the case as it is now.", bundle: L10n.bundle)
                 lastOutcome = nil
                 return
             }
@@ -603,14 +608,14 @@ public final class WorkProductHandoffModel {
                 else { lastError = receipt.summary; lastOutcome = nil }
             } catch {
                 KalsmritikoshLog.ui.error("Findings export refused: \(error.localizedDescription, privacy: .public)")
-                lastError = "Not exported: \(error.localizedDescription)"; lastOutcome = nil
+                lastError = String(localized: "Not exported: \(error.localizedDescription)", bundle: L10n.bundle); lastOutcome = nil
             }
             return
         }
         do {
             _ = try exporter.write(doc, format: exportFormat, to: url, redaction: redactionPolicy)
             lastOutcome = "Exported \(exportFormat.displayName) → \(url.lastPathComponent)"; lastError = nil
-        } catch { lastError = "Export failed: \(error)"; lastOutcome = nil }
+        } catch { lastError = String(localized: "Export failed: \(error)", bundle: L10n.bundle); lastOutcome = nil }
     }
 
     // MARK: - Internals
@@ -818,7 +823,7 @@ public struct WorkProductHandoffView: View {
             // unless the approver explicitly acknowledges them.
             if model.hasOpenItems {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("\(model.openContradictionCount) open contradiction(s) and \(model.openGapCount) open gap(s) are still undecided in this case's scope.",
+                    Label("Still undecided in this case's scope — open contradictions: \(model.openContradictionCount), open gaps: \(model.openGapCount).",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)

@@ -5,24 +5,23 @@
  },
  "“This case” looks only in “%@”. “Whole library” looks in every document you added.": "「此案件」只搜尋「%@」。「整個資料庫」會搜尋您加入的所有文件。",
  "%@ — %lld (collapsed)": "%1$@ — %2$lld（已收合）",
- "%@ — %lld item(s), collapsed. Expand": "%1$@ — %2$lld 個項目，已收合。展開",
  "%@ — opens %@. %@": "%1$@ — 開啟%2$@。%3$@",
  "%@ (kept as recorded)": "%@（依記錄保留）",
  "%@ (yours, version %lld)": "%1$@（您的，第 %2$lld 版）",
- "%@: %lld item(s), collapsed": "%1$@：%2$lld 個項目，已收合",
- "%@: %lld items shown as one bubble": "%1$@：%2$lld 個項目以一個泡泡顯示",
+ "%@: %lld items shown as one bubble": {
+  "other": "%1$@：%2$lld 個項目以一個泡泡顯示"
+ },
  "%@: type the question it is to answer, and the plan and tasks are set up for you.": "%@：輸入它要回答的問題，系統會為您建立計畫與任務。",
  "%lld d": "%lld 天",
- "%lld folder(s) added.": "已加入 %lld 個資料夾。",
  "%lld GB": "%lld GB",
- "%lld match(es) are in collapsed groups — show the first": "有 %lld 個符合項目位於已收合的群組中 — 顯示第一個",
- "%lld notes about this view": "關於此顯示方式的 %lld 則附註",
- "%lld of your map link(s) point at an item no longer in this case; they are not drawn.": "您有 %lld 條案件圖連結指向已不在此案件中的項目；這些連結不會繪出。",
+ "%lld notes about this view": {
+  "other": "關於此顯示方式的 %lld 則附註"
+ },
  "%lld open": "%lld 個未完成",
  "%lld overdue": "%lld 個逾期",
- "%lld shown item(s) are outside this area — Fit all brings them in.": "有 %lld 個顯示中的項目位於此區域之外 —「全部顯示」可將其納入。",
- "%lld source version(s) this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.": "此狀態引用的 %lld 個來源版本已不在資料庫中：其文字不會顯示，也不會以目前版本取代顯示。",
- "%lld tasks with due dates, a plan you can edit, and starter %@ wording. Nothing is decided for you.": "%1$lld 項含到期日的任務、一份可編輯的計畫，以及起始的%2$@措辭。不會替您做任何決定。",
+ "%lld tasks with due dates, a plan you can edit, and starter %@ wording. Nothing is decided for you.": {
+  "other": "%1$lld 項附到期日的任務、一份可編輯的計畫，以及 %2$@ 的起始用語。沒有任何事項替您決定。"
+ },
  "⌘K": "⌘K",
  "A document in the case": "案件中的一份文件",
  "A document in the case. Its presence does not establish that what it says is true.": "案件中的一份文件。文件存在並不代表其內容屬實。",
@@ -96,7 +95,9 @@
  "Case file report as PDF…": "案件卷宗報告（PDF）…",
  "Case file report as Word…": "案件卷宗報告（Word）…",
  "Case map": "案件圖",
- "Case map: %lld items drawn. The list shows the same items for the keyboard and VoiceOver.": "案件圖：已繪出 %lld 個項目。列表為鍵盤與 VoiceOver 顯示相同項目。",
+ "Case map: %lld items drawn. The list shows the same items for the keyboard and VoiceOver.": {
+  "other": "案件圖：已繪出 %lld 個項目。列表會為鍵盤與 VoiceOver 顯示相同的項目。"
+ },
  "Case maps": "案件圖",
  "Case sections": "案件章節",
  "Case Story": "案件故事",
@@ -494,7 +495,6 @@
  "Semantic index catching up — %lld of %lld": "語意索引更新中 — 第 %1$lld 個，共 %2$lld 個",
  "Semantic indexing paused — %lld waiting": "語意索引已暫停 — %lld 個等待中",
  "Send and run": "傳送並執行",
- "Serves %lld question(s) or hypothesis(es); %lld result(s) recorded — each result counts once for all of them.": "服務 %1$lld 個問題或假設；已記錄 %2$lld 個結果 — 每個結果對所有問題只計算一次。",
  "Set up for you": "為您設定",
  "Settings": "設定",
  "Show": "顯示",
@@ -638,8 +638,6 @@
  "%@ — needed: %@": "%1$@ — 所需結果：%2$@",
  "%@ (rule version %lld, %@)": "%1$@（規則版本 %2$lld，%3$@）",
  "%@ of %@": "%1$@ / %2$@",
- "%@: %lld record(s)": "%1$@：%2$lld 筆紀錄",
- "%lld row(s) — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": "%lld 列 — 此顯示範圍所顯示的紀錄；其餘由頁尾計數。金額各以其本身的貨幣表示。",
  "⌘↩ Accept · ⌘E Correct · ⌫ Reject · Space Later": "⌘↩ 接受 · ⌘E 更正 · ⌫ 拒絕 · 空白鍵 稍後",
  "A line from your records is a hint read from them, not a finding; a suggestion is the AI's, not a decision, until you accept it.": "來自您紀錄的連線是從紀錄中讀出的提示，而非調查結果；建議來自 AI，在您接受前並非決定。",
  "A point is what the report says — not that it is true. Unverified words are kept and labelled unverified.": "要點是報告所陳述的內容 — 不代表它屬實。未經驗證的文字會保留並標示為未驗證。",
@@ -687,7 +685,6 @@
  "Date": "日期",
  "Day": "日",
  "Draws on the map what changed: added in green, withdrawn as faded ghosts in red, changed in amber (hover for what), and a faint arrow from where a moved card was.": "在案件圖上繪出變更內容：新增的以綠色顯示，撤回的以紅色淡化殘影顯示，變更的以琥珀色顯示（游標停留可查看內容），並以淡色箭頭標示移動過的卡片原來的位置。",
- "Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. %lld record(s) in this view have no recorded date.": "每筆紀錄依其日期記錄時的精確度放置：只知道月份的日期會放在獨立的「（僅月份）」區間，絕不會放在虛構的日子上。此顯示範圍中有 %lld 筆紀錄沒有記錄日期。",
  "Earlier version": "較早的版本",
  "empty": "空白",
  "Event": "事件",
@@ -867,9 +864,10 @@
  "   unresolved: %@": "   未解決：%@",
  " posted. Quote it anywhere; find it in Work Center ▸ Documents.": " 已發布。可在任何地方引用；可在「工作中心 ▸ 文件」中找到。",
  "…and %lld more": "…以及另外 %lld 項",
- "…and %lld more pages": "…以及另外 %lld 頁",
+ "…and %lld more pages": {
+  "other": "…還有 %lld 頁"
+ },
  "· %lld shown": "· 顯示 %lld 項",
- "· +%lld citation(s)": "· +%lld 次引用",
  "· complete": "· 已完成",
  "· last run %@": "· 上次執行 %@",
  "· last: %@": "· 上次：%@",
@@ -880,9 +878,15 @@
  "“%@” ran again because the case's material changed: %@": "「%1$@」已重新執行，因為案件資料有所變更：%2$@",
  "“%@” stays in the case with its sources and links; the brief stops listing it and shows it under “Set aside”.": "「%@」仍保留在案件中，連同其來源和連結；簡報不再列出它，而是顯示在「擱置」之下。",
  "“Mark as seen” counts new matches from now on; it records nothing about the documents and reviews nothing.": "「標示為已檢視」會從現在起計算新的相符項目；它不會對文件做任何紀錄，也不會審閱任何內容。",
- "(%lld events in this chapter — no prose available.)": "（本章有 %lld 個事件 — 尚無文字敘述。）",
- "(%lld events recorded.)": "（已記錄 %lld 個事件。）",
- "(%lld item(s) recorded.)": "（已記錄 %lld 個項目。）",
+ "(%lld events in this chapter — no prose available.)": {
+  "other": "（此章節有 %lld 個事件 — 沒有可用的敘述文字。）"
+ },
+ "(%lld events recorded.)": {
+  "other": "（已記錄 %lld 個事件。）"
+ },
+ "(%lld item(s) recorded.)": {
+  "other": "（已記錄 %lld 個項目。）"
+ },
  "(%lld src)": "（%lld 個來源）",
  "(%lld) → this event": "（%lld）→ 此事件",
  "(no answer recorded)": "（未記錄回答）",
@@ -892,13 +896,14 @@
  "%@ — Created by %@": "%1$@ — 由 %2$@ 建立",
  "%@ — from %@": "%1$@ — 來自 %2$@",
  "%@ — frozen result": "%@ — 已凍結的結果",
- "%@ · %@ · %@ · %lld bytes": "%1$@ · %2$@ · %3$@ · %4$lld 位元組",
+ "%@ · %@ · %@ · %lld bytes": {
+  "other": "%1$@ · %2$@ · %3$@ · %4$lld 位元組"
+ },
  "%@ · %@ · sha256 %@…": "%1$@ · %2$@ · sha256 %3$@…",
- "%@ · %lld red flag(s) · %@": "%1$@ · %2$lld 個警訊 · %3$@",
- "%@ · %lld row(s) · saved %@ by %@": "%1$@ · %2$lld 列 · %4$@ 於 %3$@ 儲存",
- "%@ · %lld section(s)": "%1$@ · %2$lld 個部分",
  "%@ · %lld sources · %lld subjects": "%1$@ · %2$lld 個來源 · %3$lld 個主題",
- "%@ · %lld steps": "%1$@ · %2$lld 個步驟",
+ "%@ · %lld steps": {
+  "other": "%1$@ · %2$lld 個步驟"
+ },
  "%@ · ctx %lld": "%1$@ · 上下文 %2$lld",
  "%@ · ctx %lld · %@": "%1$@ · 上下文 %2$lld · %3$@",
  "%@ · read %@": "%1$@ · 讀取於 %2$@",
@@ -906,7 +911,6 @@
  "%@ “%@” — not read yet": "%1$@「%2$@」— 尚未讀取",
  "%@ (%lld%%) — because of: %@": "%1$@（%2$lld%%）— 原因：%3$@",
  "%@ (optional)": "%@（選填）",
- "%@ %@ — %lld flow(s)": "%1$@ %2$@ — %3$lld 筆資金流",
  "%@ → %@ by %@": "%1$@ → %2$@，由 %3$@",
  "%@ added": "已加入 %@",
  "%@ AI credits every month · no free trial": "每月 %@ 點 AI 點數 · 無免費試用",
@@ -925,8 +929,12 @@
  "%@ v%lld · %@": "%1$@ v%2$lld · %3$@",
  "%@ will stop holding its phase open. The reason is written to the case's log and the decision can be reversed.": "%@ 將不再讓其階段保持開放。原因會寫入案件記錄，此決定可以撤銷。",
  "%@, %@ to %@, %@": "%1$@，%2$@ 至 %3$@，%4$@",
- "%@, %lld documents": "%1$@，%2$lld 份文件",
- "%@, %lld links": "%1$@，%2$lld 條連結",
+ "%@, %lld documents": {
+  "other": "%1$@，%2$lld 份文件"
+ },
+ "%@, %lld links": {
+  "other": "%1$@，%2$lld 條連結"
+ },
  "%@, built in": "%@，內建",
  "%@: %@ — basis: %@": "%1$@：%2$@ — 依據：%3$@",
  "%@: %@ — from %@, %@": "%1$@：%2$@ — 來自 %3$@，%4$@",
@@ -935,112 +943,190 @@
  "%@: %lld inconsistency points, %lld of %lld cells rated": "%1$@：%2$lld 個不一致分，已評等 %3$lld/%4$lld 個儲存格",
  "%@: %lld notes, %lld links (%lld point to notes that are not in the folder and are kept as text), %lld tags applied.": "%1$@：%2$lld 則附註，%3$lld 條連結（其中 %4$lld 條指向不在該資料夾中的附註，已保留為文字），已套用 %5$lld 個標籤。",
  "%@: %lld of %lld subjects (%lld%%)": "%1$@：%2$lld/%3$lld 個主題（%4$lld%%）",
- "%@: %lld stored documents.": "%1$@：已儲存 %2$lld 份文件。",
+ "%@: %lld stored documents.": {
+  "other": "%1$@：%2$lld 份已儲存的文件。"
+ },
  "%@: gross %@ · returned %@ · net %@": "%1$@：總額 %2$@ · 退回 %3$@ · 淨額 %4$@",
  "%@: two people changed it from the same version.": "%@：兩個人根據同一版本進行了變更。",
  "%@: unchanged": "%@：未變更",
  "%@Workbench — %@": "%1$@Workbench — %2$@",
  "%lld added": "已加入 %lld 項",
- "%lld allegation(s) · %lld evidence": "%1$lld 項指控 · %2$lld 項證據",
- "%lld allegation(s) have no disposition yet.": "%lld 項指控尚無處置結果。",
- "%lld bytes": "%lld 位元組",
- "%lld call(s), %lld missed, %@ talk · %lld message(s)": "%1$lld 通通話，%2$lld 通未接，通話 %3$@ · %4$lld 則訊息",
+ "%lld bytes": {
+  "other": "%lld 位元組"
+ },
  "%lld causal": "%lld 個因果",
- "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": "%lld 項變更仍需審閱備註：有紀錄依賴這些變更，或有審閱被重新開啟。標示為已檢視不會清除它們。",
- "%lld characters": "%lld 個字元",
- "%lld claim(s)": "%lld 個說法",
- "%lld claim(s) · %lld to run as alleged": "%1$lld 個說法 · %2$lld 個將以指控形式刊出",
- "%lld claim(s) need evidence": "%lld 個說法需要證據",
- "%lld conflict(s) found by AI": "AI 發現了 %lld 處衝突",
+ "%lld change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "other": "%lld 項變更仍需要審閱附註：有紀錄以其為依據，或審閱已重新開啟。標示為已看過並不會清除它們。"
+ },
+ "%lld characters": {
+  "other": "%lld 個字元"
+ },
+ "%lld claim(s)": {
+  "other": "%lld 項主張"
+ },
+ "%lld claim(s) need evidence": {
+  "other": "%lld 項主張需要證據"
+ },
+ "%lld conflict(s) found by AI": {
+  "other": "AI 發現 %lld 項衝突"
+ },
  "%lld connected": "已連接 %lld 個",
- "%lld contact(s)": "%lld 位聯絡人",
- "%lld contradiction(s) preserved — both accounts kept, none merged.": "保留了 %lld 處矛盾 — 兩種說法都保留，未合併。",
+ "%lld contradiction(s) preserved — both accounts kept, none merged.": {
+  "other": "已保留 %lld 項矛盾 — 雙方說法都保留，沒有合併。"
+ },
  "%lld could not be read — see Needs attention": "%lld 個無法讀取 — 請參閱「需要注意」",
- "%lld custody event(s)": "%lld 個保管事件",
+ "%lld custody event(s)": {
+  "other": "%lld 個保管事件"
+ },
  "%lld dated": "%lld 個有日期",
- "%lld dated events across %lld year(s).": "%1$lld 個有日期的事件，橫跨 %2$lld 年。",
  "%lld detected": "已偵測到 %lld 個",
- "%lld docs · %@": "%1$lld 份文件 · %2$@",
- "%lld document(s)": "%lld 份文件",
+ "%lld docs · %@": {
+  "other": "%1$lld 份文件 · %2$@"
+ },
+ "%lld document(s)": {
+  "other": "%lld 份文件"
+ },
  "%lld event · %lld assertion · %lld fact": "%1$lld 個事件 · %2$lld 個主張 · %3$lld 個事實",
- "%lld events": "%lld 個事件",
+ "%lld events": {
+  "other": "%lld 個事件"
+ },
  "%lld evidence": "%lld 項證據",
- "%lld excluded (stay excluded)": "%lld 個已排除（維持排除）",
- "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": "%1$lld 個欄位需要您做出決定。其中一些引用的來源無法驗證 — %2$@。將它們標示為您自己的條目後，列印時會顯示為您的內容，而非文件證據。",
- "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": "此資料夾中有 %lld 個檔案在您的資料庫中。「停止並忘記」也會移除 App 儲存的這些檔案副本，但其他來源或案件仍在使用的副本除外。",
- "%lld file(s) to share": "%lld 個要分享的檔案",
- "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": "%1$lld 個已填寫的欄位既非取自案件文件，也未標示為您自己的條目：%2$@%3$@。離開 App 的報告必須針對每一行說明它屬於哪一種。",
+ "%lld excluded (stay excluded)": {
+  "other": "%lld 個已排除（持續排除）"
+ },
+ "%lld field(s) need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "other": "%1$lld 個欄位需要決定。部分欄位引用的來源無法核對 — %2$@。將它們標示為您的項目後，會以您的輸入列印，而非文件證據。"
+ },
+ "%lld file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "other": "此資料夾中有 %lld 個檔案在您的資料庫中。「停止並忘記」也會移除 App 儲存的這些檔案副本，但其他來源或案件仍在使用的副本除外。"
+ },
+ "%lld file(s) to share": {
+  "other": "%lld 個要分享的檔案"
+ },
+ "%lld filled field(s) are neither taken from the case's documents nor marked as your own entry: %@%@. A report that leaves the app must say, for every line, which it is.": {
+  "other": "%1$lld 個已填寫的欄位既非取自案件文件，也未標示為您自己的輸入：%2$@%3$@。離開 App 的報告必須說明每一行屬於哪一種。"
+ },
  "%lld found": "找到 %lld 個",
  "%lld found so far": "目前已找到 %lld 個",
- "%lld hop(s)": "%lld 跳",
+ "%lld hop(s)": {
+  "other": "%lld 跳"
+ },
  "%lld hypotheses · %lld evidence": "%1$lld 個假設 · %2$lld 項證據",
  "%lld in scope now": "目前範圍內有 %lld 份",
- "%lld item(s), %lld link(s) · recorded by %@ · fingerprint %@…": "%1$lld 個項目，%2$lld 條連結 · 由 %3$@ 記錄 · 指紋 %4$@…",
- "%lld mention(s)": "%lld 次提及",
+ "%lld mention(s)": {
+  "other": "%lld 次提及"
+ },
  "%lld more — search the case for a date to add it from its passage.": "另有 %lld 個 — 在案件中搜尋日期，即可從其段落中加入。",
- "%lld more features are planned and will appear here as they are built.": "另有 %lld 項功能已在計畫中，建置完成後會顯示在這裡。",
- "%lld more occurrence(s) in this document; open the source to see them.": "此文件中還有 %lld 處出現；開啟來源即可查看。",
+ "%lld more features are planned and will appear here as they are built.": {
+  "other": "另有 %lld 項功能已在規劃中，建置完成後會顯示在這裡。"
+ },
  "%lld msg": "%lld 則訊息",
  "%lld never sent (privileged or restricted)": "%lld 個從未傳送（保密特權或受限）",
  "%lld new": "%lld 個新的",
- "%lld new · %lld no longer supported · %lld changed · %lld new gap(s) · %lld gap(s) filled": "%1$lld 個新增 · %2$lld 個不再有支持 · %3$lld 個已變更 · %4$lld 個新缺口 · %5$lld 個缺口已填補",
- "%lld new conflict(s), %lld new gap(s)": "%1$lld 處新衝突，%2$lld 個新缺口",
  "%lld of %lld characters — shorten it.": "%1$lld/%2$lld 個字元 — 請縮短。",
  "%lld of %lld checks · all formats": "%1$lld/%2$lld 項檢查 · 所有格式",
  "%lld of %lld coded": "已編碼 %1$lld/%2$lld",
  "%lld of %lld credits used this month": "本月已使用 %1$lld/%2$lld 點點數",
  "%lld of %lld decided": "已決定 %1$lld/%2$lld",
- "%lld of %lld item(s) were made under an earlier scope.": "%2$lld 個項目中有 %1$lld 個是在先前的範圍下建立的。",
  "%lld of %lld jobs match “%@”.": "%2$lld 項工作中有 %1$lld 項與「%3$@」相符。",
  "%lld of %lld jobs resolved": "已解決 %1$lld/%2$lld 項工作",
  "%lld of %lld reviewed": "已審閱 %1$lld/%2$lld",
  "%lld of %lld shown · %lld total": "顯示 %1$lld/%2$lld · 共 %3$lld",
  "%lld of %lld steps done": "已完成 %1$lld/%2$lld 個步驟",
  "%lld of %lld terms found": "找到 %1$lld/%2$lld 個詞語",
- "%lld older change(s) are not listed here; the case log has them all.": "有 %lld 項較早的變更未在此列出；案件記錄中有完整紀錄。",
- "%lld older change(s) beyond the list are counted in “Show what changed…”.": "列表之外有 %lld 項較早的變更，已計入「顯示變更內容…」。",
- "%lld open contradiction(s) and %lld open gap(s) are still undecided in this case's scope.": "此案件範圍內仍有 %1$lld 處未解決的矛盾和 %2$lld 個未解決的缺口尚待決定。",
- "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": "另有 %lld 列在文件中連結到同一人物；在您做出決定之前，它們維持獨立。",
- "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": "%lld 頁不含可擷取的文字 — 可能是掃描影像。文字遮蔽無法看到或移除隱藏在影像中的詞語。在認證此文件之前，請對這些頁面進行 OCR 或人工審閱。",
- "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": "有 %lld 筆付款僅依金額和當事方在文件之間比對（沒有日期或編號可區分）；如果它們是不同的付款，總額就少計了該金額。",
- "%lld people and things": "%lld 個人物和事物",
- "%lld person(s) in the case": "案件中有 %lld 位人物",
- "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": "%lld 個可能的相符項目 — 姓名相符並不等於身分確認；請比對出生日期、國籍和識別號碼。",
- "%lld questions": "%lld 個問題",
- "%lld record(s) replaced by a revision are kept and shown in the money report; they count in no figure.": "有 %lld 筆紀錄已被修訂版取代，它們會被保留並顯示在金流報告中；它們不計入任何數字。",
+ "%lld older change(s) are not listed here; the case log has them all.": {
+  "other": "有 %lld 項較早的變更未列在這裡；案件日誌中有完整紀錄。"
+ },
+ "%lld older change(s) beyond the list are counted in “Show what changed…”.": {
+  "other": "列表之外有 %lld 項較早的變更，已計入「顯示變更內容…」。"
+ },
+ "%lld other row(s) are linked to the same person in the documents; they stay separate until you decide.": {
+  "other": "另有 %lld 列與文件中的同一人相連；在您決定之前，它們會保持分開。"
+ },
+ "%lld page(s) contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "other": "有 %lld 頁不含可擷取的文字 — 可能是掃描影像。文字遮蔽無法看見或移除隱藏在影像中的詞語。在認證此文件之前，請對這些頁面執行 OCR 或手動審閱。"
+ },
+ "%lld payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "other": "有 %lld 筆付款僅依金額與當事人在文件間比對（沒有可區分的日期或參考編號）；如果它們是不同的付款，總額就少算了該金額。"
+ },
+ "%lld people and things": {
+  "other": "%lld 個人員與事物"
+ },
+ "%lld person(s) in the case": {
+  "other": "案件中有 %lld 個人"
+ },
+ "%lld possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "other": "%lld 個可能的符合項目 — 名稱相符不等於身分確認；請比對出生日期、國籍與識別碼。"
+ },
+ "%lld questions": {
+  "other": "%lld 個問題"
+ },
  "%lld rows × %lld cols · v%lld": "%1$lld 列 × %2$lld 欄 · v%3$lld",
- "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": "%lld 條規則等待您逐一確認 — 每條都會以您的名義連同理由記錄，並與評估一起封存。沒有「全部確認」的捷徑。",
+ "%lld rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "other": "有 %lld 條規則等待您逐一證明 — 每條都會以您的姓名連同理由記錄，並隨評估一併封存。沒有全部證明的捷徑。"
+ },
  "%lld running": "%lld 個正在執行",
- "%lld runs": "%lld 次執行",
- "%lld scanned pages read by text recognition — some words may be missed": "%lld 頁掃描頁面已透過文字辨識讀取 — 可能遺漏部分文字",
- "%lld segments": "%lld 個片段",
+ "%lld runs": {
+  "other": "%lld 次執行"
+ },
+ "%lld scanned pages read by text recognition — some words may be missed": {
+  "other": "%lld 頁掃描頁面以文字辨識讀取 — 可能有部分字詞遺漏"
+ },
+ "%lld segments": {
+  "other": "%lld 個片段"
+ },
  "%lld selected": "已選取 %lld 個",
- "%lld sentence(s) cite no passage — treat them as unsupported.": "%lld 個句子未引用任何段落 — 請將它們視為無依據。",
- "%lld shared document(s) — both appear here": "%lld 份共用文件 — 兩者都顯示在這裡",
+ "%lld shared document(s) — both appear here": {
+  "other": "%lld 份共用文件 — 兩者都會顯示在這裡"
+ },
  "%lld shown": "顯示 %lld 項",
  "%lld similar": "%lld 個相似",
- "%lld SOP edition(s) due for re-verification — open Compliance Board": "%lld 個 SOP 版本需要重新驗證 — 開啟法遵看板",
- "%lld SOP(s) due for periodic re-verification.": "%lld 個 SOP 需要定期重新驗證。",
- "%lld source(s)": "%lld 個來源",
- "%lld source(s) mention “%@”": "%1$lld 個來源提及「%2$@」",
+ "%lld SOP edition(s) due for re-verification — open Compliance Board": {
+  "other": "%lld 個 SOP 版本需要重新驗證 — 開啟法遵看板"
+ },
+ "%lld SOP(s) due for periodic re-verification.": {
+  "other": "%lld 個 SOP 需要定期重新驗證。"
+ },
+ "%lld source(s)": {
+  "other": "%lld 個來源"
+ },
+ "%lld source(s) mention “%@”": {
+  "other": "%1$lld 個來源提及「%2$@」"
+ },
  "%lld sources": {
   "other": "%lld 個來源"
  },
  "%lld src": "%lld 個來源",
- "%lld steps — a longer link, found by searching deeper. Check each step's document.": "%lld 個步驟 — 透過更深入的搜尋找到的較長關聯。請逐一查核每個步驟的文件。",
- "%lld steps · posts %@": "%1$lld 個步驟 · 發布 %2$@",
- "%lld streams": "%lld 個資料流",
+ "%lld steps — a longer link, found by searching deeper. Check each step's document.": {
+  "other": "%lld 個步驟 — 一條較長的連結，透過更深入搜尋找到。請檢查每個步驟的文件。"
+ },
+ "%lld steps · posts %@": {
+  "other": "%1$lld 個步驟 · 過帳 %2$@"
+ },
+ "%lld streams": {
+  "other": "%lld 個串流"
+ },
  "%lld supported · %lld contradicted · %lld unsupported": "%1$lld 個有支持 · %2$lld 個被反駁 · %3$lld 個無依據",
- "%lld transaction(s) · %@": "%1$lld 筆交易 · %2$@",
+ "%lld transaction(s) · %@": {
+  "other": "%1$lld 筆交易 · %2$@"
+ },
  "%lld undated": "%lld 個無日期",
- "%lld value(s) differ from the base": "%lld 個值與基準不同",
- "%lld value(s) were redacted when this slice was made.": "建立此切片時已遮蔽 %lld 個值。",
+ "%lld value(s) differ from the base": {
+  "other": "%lld 個值與基準不同"
+ },
+ "%lld value(s) were redacted when this slice was made.": {
+  "other": "建立此切片時已遮蔽 %lld 個值。"
+ },
  "%lld versions": {
   "other": "%lld 個版本"
  },
  "%lld versions · at least %lld%% alike": "%1$lld 個版本 · 相似度至少 %2$lld%%",
- "%lld withdrawn briefing(s) are kept in the case record.": "%lld 份已撤回的簡報保留在案件紀錄中。",
- "%lld withheld document(s)": "%lld 份被保留的文件",
+ "%lld withdrawn briefing(s) are kept in the case record.": {
+  "other": "%lld 份已撤回的簡報保留在案件紀錄中。"
+ },
+ "%lld withheld document(s)": {
+  "other": "%lld 份保留未提供的文件"
+ },
  "%lld. order only": "%lld. 僅順序",
  "%lld/%lld rated": "已評等 %1$lld/%2$lld",
  "%lld/%lld resolved": "已解決 %1$lld/%2$lld",
@@ -1131,8 +1217,12 @@
  "Active tasks": "進行中的任務",
  "Add .gguf file…": "加入 .gguf 檔案…",
  "Add %@": "加入%@",
- "Add %lld documents to this case": "將 %lld 份文件加入此案件",
- "Add %lld suggested views": "加入 %lld 個建議的檢視",
+ "Add %lld documents to this case": {
+  "other": "將 %lld 份文件加入此案件"
+ },
+ "Add %lld suggested views": {
+  "other": "加入 %lld 個建議的檢視"
+ },
  "Add 1 document to this case": "將 1 份文件加入此案件",
  "Add a field (column)": "加入欄位（欄）",
  "Add a finding": "加入發現",
@@ -1175,7 +1265,6 @@
  "Add event": "加入事件",
  "Add evidence": "加入證據",
  "Add evidence or an interview": "加入證據或訪談",
- "Add file(s)…": "加入檔案…",
  "Add files to Investigations Made Easy": "將檔案加入 Investigations Made Easy",
  "Add files to your archive. They are read on this Mac and an import receipt is written when receipts are on.": "將檔案加入您的資料庫。檔案在這台 Mac 上讀取；開啟收據時會寫入匯入收據。",
  "Add filter": "加入篩選條件",
@@ -1420,7 +1509,9 @@
  "Becomes": "變為",
  "Before approval: %@": "核准前：%@",
  "Besides the documents you allowed, this run sends the AI the case text below.": "除了您允許的文件之外，此次執行還會將以下案件文字傳送給 AI。",
- "Big-picture thread: %@, %lld connected people and things": "全局線索：%1$@，%2$lld 個相關聯的人物與事物",
+ "Big-picture thread: %@, %lld connected people and things": {
+  "other": "全局脈絡：%1$@，%2$lld 個相連的人員與事物"
+ },
  "Bind to a source document…": "連結至來源文件…",
  "Binder preview": "卷宗預覽",
  "Blank table": "空白表格",
@@ -1458,7 +1549,9 @@
  "By": "方式",
  "By allowing, you confirm: %@.": "允許即表示您確認：%@。",
  "By due date until you move one.": "依截止日期排列，直到您移動其中一項。",
- "Calibrated to THIS Mac (%lld LLM calls, %@s/call).": "已針對這台 Mac 校準（%1$lld 次 LLM 呼叫，每次 %2$@ 秒）。",
+ "Calibrated to THIS Mac (%lld LLM calls, %@s/call).": {
+  "other": "已針對這台 Mac 校準（%1$lld 次 LLM 呼叫，每次 %2$@ 秒）。"
+ },
  "Call time": "通話時間",
  "Calls": "通話",
  "Calls and messages per month": "每月通話與訊息數",
@@ -1469,7 +1562,6 @@
  "Capture": "擷取",
  "Cards": "卡片",
  "Carry this reviewed row into the case file without retyping: to an allegation as a passage-level link, to the chronology, or into the report's selection.": "將這一已審閱的列直接帶入案件檔案，無須重新輸入：以段落層級連結加入某項指控、加入年表，或加入報告的選取內容。",
- "Case “%@” · %lld member(s)": "案件「%1$@」· %2$lld 位成員",
  "Case / matter name": "案件 / 委任案件名稱",
  "Case brief": "案件摘要",
  "Case file report…": "案件檔案報告…",
@@ -1503,7 +1595,9 @@
  "Charting the %@ result above.": "正在為上方的 %@ 結果繪製圖表。",
  "Chat exports (WhatsApp, Signal, Slack TXT)": "聊天匯出（WhatsApp、Signal、Slack TXT）",
  "Check": "查核",
- "Check %lld person(s) against the saved lists": "將 %lld 位人物與已儲存的名單進行查核",
+ "Check %lld person(s) against the saved lists": {
+  "other": "將 %lld 個人與已儲存的名單比對"
+ },
  "Check a backup folder against its manifest: every file must be present with the recorded size and SHA-256. This reads the backup only; it changes nothing.": "依清單查核備份資料夾：每個檔案都必須存在，且大小與 SHA-256 符合記錄。此操作只會讀取備份，不會變更任何內容。",
  "Check a backup folder…": "查核備份資料夾…",
  "Check a backup…": "查核備份…",
@@ -1611,7 +1705,9 @@
  "Company": "公司",
  "Company name": "公司名稱",
  "Compare": "比較",
- "Compare %lld documents": "比較 %lld 份文件",
+ "Compare %lld documents": {
+  "other": "比較 %lld 份文件"
+ },
  "Compare the next documents": "比較接下來的文件",
  "Compare version": "比較版本",
  "Compare version %lld with version %lld": "比較第 %1$lld 版與第 %2$lld 版",
@@ -1638,7 +1734,6 @@
  "conf: %@": "信賴度：%@",
  "Confidence": "信賴度",
  "confidence %lld%%": "信賴度 %lld%%",
- "Confidence %lld%% · %lld citation(s)": "信賴度 %1$lld%% · %2$lld 條引用",
  "Confidence the AI stated: %@ — its own word, not a measured figure.": "AI 陳述的信賴度：%@ — 這是它自己的說法，而非測量所得的數值。",
  "Confirm & post %@": "確認並記入%@",
  "Confirm due date": "確認截止日期",
@@ -1713,7 +1808,9 @@
  "Count": "計數",
  "Count by": "計數依據",
  "Count due dates from": "截止日期起算日",
- "Counted once each: %lld more document record(s) of the same payment(s) — every document is listed below.": "每筆只計一次：同一筆付款還有 %lld 份文件紀錄 — 每份文件都列在下方。",
+ "Counted once each: %lld more document record(s) of the same payment(s) — every document is listed below.": {
+  "other": "各只計算一次：同一筆付款還有 %lld 份文件紀錄 — 所有文件都列在下方。"
+ },
  "Counting your %@": "正在統計您的%@",
  "Counts of recorded work states. There is no percentage and no verdict: a bigger map is not a more finished case, and new contrary evidence moves a question back to “needs review”. The case's stage and approvals stay where you recorded them.": "已記錄工作狀態的計數。沒有百分比，也沒有結論：案件圖更大並不代表案件更完整，新的相反證據會讓問題回到「需要審閱」。案件的階段與核准維持您記錄時的狀態。",
  "Counts records past their retention period; nothing is deleted": "統計超過保留期限的紀錄；不會刪除任何內容",
@@ -1783,7 +1880,9 @@
  "Default ON: Investigations Made Easy keeps a private copy of each file it reads, so a citation always opens the exact version it cites — even after the file is moved, edited or replaced. The copies are encrypted with a key derived from your library key and kept beside the library on this Mac. They take about as much disk space as the files themselves (identical files are stored once). Turn OFF to keep only a link, a fingerprint and the extracted text: a moved or changed file may then no longer open as cited. Applies to files read from now on; existing copies stay until erased. “Stop and forget” on a folder in Sources removes the copies of its files that no other source or case uses.": "預設開啟：Investigations Made Easy 會為讀取的每個檔案保留一份私密副本，因此引用一律會開啟其所引用的確切版本 — 即使檔案已被移動、編輯或取代。這些副本以從您的資料庫金鑰衍生的金鑰加密，並存放在這台 Mac 上的資料庫旁。它們佔用的磁碟空間與檔案本身大致相同（相同的檔案只儲存一次）。關閉後只保留連結、指紋與擷取的文字：被移動或變更的檔案可能就無法依引用開啟。適用於從現在起讀取的檔案；現有副本會保留，直到被清除。對「來源」中的資料夾使用「停止並遺忘」會移除其中未被其他來源或案件使用的檔案副本。",
  "Defer proposal": "延後提議",
  "Define a type and its fields. Values fill in from your documents only where they are written; empty means no document says it.": "定義類型及其欄位。只有文件中寫明的值才會填入；空白表示沒有文件提到它。",
- "Delete %lld backup(s) made before this erasure?": "刪除此次清除之前製作的 %lld 個備份？",
+ "Delete %lld backup(s) made before this erasure?": {
+  "other": "要刪除此次清除之前製作的 %lld 個備份嗎？"
+ },
  "Delete All My Data…": "刪除我的所有資料…",
  "Delete all your data?": "刪除您的所有資料？",
  "Delete backups": "刪除備份",
@@ -1831,7 +1930,9 @@
  "Documents: reading the case's scope…": "文件：正在讀取案件範圍…",
  "Don’t send": "不傳送",
  "Download a reasoning model": "下載推理模型",
- "Download size: %@  •  context: %lld tokens": "下載大小：%1$@  •  上下文：%2$lld 個詞元",
+ "Download size: %@  •  context: %lld tokens": {
+  "other": "下載大小：%1$@  •  上下文：%2$lld 個 token"
+ },
  "Download with Ollama": "使用 Ollama 下載",
  "Downloading…": "正在下載…",
  "Downloading… %lld%%": "正在下載… %lld%%",
@@ -2186,7 +2287,6 @@
  "I have written the recovery key down and stored it somewhere safe (not only on this Mac).": "我已寫下復原密鑰，並將其存放在安全的地方（不僅是在這台 Mac 上）。",
  "I'm looking at…": "我正在檢視…",
  "I've reviewed the open items and am approving with them recorded as open": "我已審閱未結項目，並在將其記錄為未結的情況下核准",
- "Identified %lld · duplicates %lld · screened %lld · full text assessed %lld · included %lld report(s) of %lld study(ies)%@": "已識別 %1$lld · 重複 %2$lld · 已篩選 %3$lld · 已評估全文 %4$lld · 已納入 %6$lld 項研究的 %5$lld 份報告%7$@",
  "Identifier (e.g. sutra.acme.hr)": "識別碼（例如 sutra.acme.hr）",
  "Identifiers to look for in other cases": "要在其他案件中尋找的識別碼",
  "If %@: %@": "如果%1$@：%2$@",
@@ -2207,7 +2307,9 @@
  "Import structured exchange (JSON)…": "匯入結構化交換檔案（JSON）…",
  "Import without AI": "不使用 AI 匯入",
  "Import…": "匯入…",
- "in %lld groups": "位於 %lld 個群組中",
+ "in %lld groups": {
+  "other": "位於 %lld 個群組中"
+ },
  "In the case": "在案件中",
  "In the order you gave them.": "依您提供的順序。",
  "In the workspace": "在工作區中",
@@ -2270,7 +2372,9 @@
  "Justification…": "理由…",
  "Keep as": "保留為",
  "Keep each email thread as one document": "將每個電子郵件對話保留為一份文件",
- "Keep for %lld year(s)": "保留 %lld 年",
+ "Keep for %lld year(s)": {
+  "other": "保留 %lld 年"
+ },
  "Keep mine": "保留我的版本",
  "KEEP ROWS WHERE…": "保留符合以下條件的列…",
  "Keep them": "保留它們",
@@ -2316,7 +2420,9 @@
  "Let the AI read documents for this question?": "讓 AI 為此問題閱讀文件？",
  "Let the AI read this case?": "讓 AI 閱讀此案件？",
  "Library": "資料庫",
- "Library kept up to date · %lld gaps · %@": "資料庫保持最新 · %1$lld 處缺口 · %2$@",
+ "Library kept up to date · %lld gaps · %@": {
+  "other": "資料庫保持最新 · %1$lld 個缺口 · %2$@"
+ },
  "Library location": "資料庫位置",
  "Likelihood %lld%% — inferred": "可能性 %lld%% — 推斷",
  "Likely missing (gaps)": "可能缺漏（缺口）",
@@ -2468,7 +2574,9 @@
  "Need more evidence": "需要更多證據",
  "Needed to dismiss: why the two statements do not conflict, or why you cannot decide yet.": "駁回時必填：為何這兩項陳述並不衝突，或為何您暫時無法決定。",
  "Needs attention": "需要注意",
- "Needs attention — %lld file(s) could not be read": "需要注意 — 有 %lld 個檔案無法讀取",
+ "Needs attention — %lld file(s) could not be read": {
+  "other": "需要注意 — 有 %lld 個檔案無法讀取"
+ },
  "Needs date, description, amount, and a source document.": "需要日期、描述、金額與一份來源文件。",
  "Needs date, type, author, and a description.": "需要日期、類型、作者與描述。",
  "Needs evidence or a note": "需要證據或備註",
@@ -2533,7 +2641,9 @@
  "No co-occurrences yet — the cooccurrence builder may not have run.": "尚無共現關係 — 共現建構器可能尚未執行。",
  "No confirmed facts yet": "尚無已確認的事實",
  "No conflicting claims found — tap Scan above.": "未發現相互衝突的說法 — 請點按上方的「掃描」。",
- "No connection found within %lld steps.": "在 %lld 步之內找不到關聯。",
+ "No connection found within %lld steps.": {
+  "other": "在 %lld 個步驟內未找到關聯。"
+ },
  "No connections yet — entities and related documents appear as background analysis completes.": "尚無關聯 — 背景分析完成後會顯示實體與相關文件。",
  "No contradiction matches.": "沒有符合的矛盾。",
  "No contradictions found by the checks run. That does not prove the documents agree.": "已執行的查核未發現矛盾。這並不能證明文件彼此一致。",
@@ -2657,7 +2767,6 @@
  "Not fully assessed": "尚未完全評估",
  "Not fully assessed — rate every cell of this row first": "尚未完全評估——請先為此列的每個儲存格評分",
  "Not in any group": "不在任何群組中",
- "Not in the totals: %lld unclassified, %lld not a movement, %lld duplicate copy(ies).": "未計入總計：%1$lld 項未分類，%2$lld 項不是資金異動，%3$lld 項重複副本。",
  "Not in this profession's list: %@. Tick “Show all jobs” to list them too.": "不在此職業的列表中：%@。勾選「顯示所有工作」即可一併列出。",
  "Not rated": "未評分",
  "Not read yet.": "尚未讀取。",
@@ -2734,7 +2843,9 @@
  "Once you allow this case, your questions in it are sent without a further prompt. You can stop AI for this case at any time in its case file.": "一旦您允許此案件，您在其中提出的問題將直接傳送，不再另行提示。您可以隨時在案件檔案中停止此案件的 AI。",
  "One button checks whether the app is ready to share. It runs the built-in tests and audits, then shows a single verdict — **green means ready**. Takes a couple of minutes; no internet.": "只需一個按鈕即可檢查 App 是否已準備好分享。它會執行內建的測試和稽核，然後給出一個結論——**綠色表示已就緒**。需要幾分鐘；無需網路。",
  "One case's record": "單一案件的紀錄",
- "One check for %lld proposals asking for the same thing.": "一項查核，合併了 %lld 個要求相同內容的提議。",
+ "One check for %lld proposals asking for the same thing.": {
+  "other": "針對要求相同內容的 %lld 項建議，只進行一次檢查。"
+ },
  "One engine, many subjects — each discipline is authored as a Sūtra alone (no new screens). Switch and watch the same inspector render a different constitution; the clinical differential's analysis phase reuses the very same Competing-Hypotheses matrix.": "一個引擎，多種學科——每個學科都單獨撰寫為一部 Sūtra（無需新畫面）。切換後，可以看到同一個檢閱器呈現出不同的結構；臨床鑑別診斷的分析階段重複使用的正是同一個競爭性假設矩陣。",
  "One per line, or comma-separated — names, numbers, addresses. Every occurrence is removed.": "每行一個，或以逗號分隔——名稱、號碼、地址。每一處出現都會被移除。",
  "One question, one row per source — the best-matching passage from each document, verbatim and cited. No summarizing, no guessing.": "一個問題，每個來源一列——每份文件中最符合的段落，逐字引用並註明出處。不摘要，不猜測。",
@@ -2837,7 +2948,6 @@
  "Optional reading": "選讀",
  "Options": "選項",
  "Or a note for the reader": "或給讀者的備註",
- "or click **Add file(s)…** below": "或按一下下方的**加入檔案…**",
  "Or email %@ directly. Never include privileged or confidential case material in a report.": "或直接寄送電子郵件至 %@。切勿在回報中包含受保密特權保護或機密的案件資料。",
  "or run:": "或執行：",
  "Or start a new one:": "或新增一個：",
@@ -2869,7 +2979,9 @@
  "Park — keep but set aside": "擱置 — 保留但暫放一旁",
  "Park idea": "擱置想法",
  "part of a filename (optional)": "檔名的一部分（選填）",
- "Partial diagram: %lld smaller flow(s) are not drawn, so the party figures above leave them out; all are listed below.": "部分圖示：%lld 筆較小的資金流未繪出，因此上方的當事方數據不包含它們；全部列於下方。",
+ "Partial diagram: %lld smaller flow(s) are not drawn, so the party figures above leave them out; all are listed below.": {
+  "other": "部分圖表：有 %lld 筆較小的資金流未繪出，因此上方的當事人數字未將其計入；全部列在下方。"
+ },
  "Party": "當事方",
  "passage sha256: %@…": "段落 sha256：%@…",
  "Passage to highlight (exact text from the source)": "要醒目標示的段落（來源中的原文）",
@@ -2937,7 +3049,9 @@
  "Plan": "計畫",
  "Plan interview": "規劃訪談",
  "Planning sub-questions…": "正在規劃子問題…",
- "Plot of %lld photo locations": "%lld 個照片位置的分布圖",
+ "Plot of %lld photo locations": {
+  "other": "%lld 個照片地點的分布圖"
+ },
  "Policy / rule engaged": "涉及的政策 / 規則",
  "Policy version %lld": "政策版本 %lld",
  "Position at each closure": "每次結案時的狀態",
@@ -2951,7 +3065,9 @@
  "Prepare for sending": "準備傳送",
  "Preservation notices, redaction log and review batches": "保全通知、遮蔽記錄與審閱批次",
  "Pressing “Email these files…” opens a draft in your own Mail app with them attached. You can open the files first, remove any of them from the draft, or not send it at all.": "按下「以電子郵件傳送這些檔案…」會在您自己的「郵件」App 中開啟一封附有這些檔案的草稿。您可以先開啟這些檔案、從草稿中移除其中任何一個，或完全不傳送。",
- "Preview (%lld row(s))": "預覽（%lld 列）",
+ "Preview (%lld row(s))": {
+  "other": "預覽（%lld 列）"
+ },
  "Preview: %@.%@": "預覽：%1$@.%2$@",
  "Previous page": "上一頁",
  "Print": "列印",
@@ -3095,7 +3211,6 @@
  "Received document": "已接收的文件",
  "Received hops": "接收躍點",
  "Recently read": "最近讀取",
- "Recipient(s)": "收件人",
  "Recommendation": "建議",
  "Recommendations": "建議",
  "Recommendations (authorised by the mandate)": "建議（經委任書授權）",
@@ -3179,7 +3294,9 @@
  "Reference this question": "引用此問題",
  "Reference, optional": "參考編號，選填",
  "References to its questions": "對其問題的引用",
- "Refreshing %lld records with newer rules in the background": "正在背景使用較新的規則重新整理 %lld 筆紀錄",
+ "Refreshing %lld records with newer rules in the background": {
+  "other": "正在背景中以較新的規則重新整理 %lld 筆紀錄"
+ },
  "Refused changes (%lld)": "已拒絕的變更（%lld）",
  "Refused: %@": "已拒絕：%@",
  "Register": "登錄",
@@ -3438,7 +3555,9 @@
  "Seal: %@…": "封存：%@…",
  "Seals what was just recorded, then checks the whole chain and counts this case's events: sealed, waiting for the next seal, and any changed or removed after they were sealed.": "封存剛剛記錄的內容，然後檢查整條鏈並統計此案件的事件：已封存、等待下次封存，以及封存後遭變更或移除的事件。",
  "Search (e.g. type:email org:acme) or #tag": "搜尋（例如 type:email org:acme）或 #標籤",
- "Search %lld jobs by name or profession…": "依名稱或職業搜尋 %lld 項工作…",
+ "Search %lld jobs by name or profession…": {
+  "other": "依名稱或職業搜尋 %lld 項工作…"
+ },
  "Search against it": "搜尋反證",
  "Search all": "全部搜尋",
  "Search all your %@": "搜尋您的所有%@",
@@ -3531,8 +3650,12 @@
  "Show %lld more": "再顯示 %lld 項",
  "Show a converted figure in": "換算後的數字顯示為",
  "Show all": "全部顯示",
- "Show all %lld checks": "顯示全部 %lld 項查核",
- "Show all %lld methods": "顯示全部 %lld 種方法",
+ "Show all %lld checks": {
+  "other": "顯示全部 %lld 項檢查"
+ },
+ "Show all %lld methods": {
+  "other": "顯示全部 %lld 種方法"
+ },
  "Show all analyses": "顯示所有分析",
  "Show all jobs": "顯示所有工作",
  "Show answer & evidence": "顯示回答與證據",
@@ -3558,11 +3681,12 @@
  "Show version %lld": "顯示版本 %lld",
  "Show what changed…": "顯示變更內容…",
  "Showing %lld of %lld.": "正在顯示 %1$lld 項，共 %2$lld 項。",
- "Showing all %lld jobs.": "正在顯示全部 %lld 項工作。",
+ "Showing all %lld jobs.": {
+  "other": "顯示全部 %lld 項工作。"
+ },
  "Showing the first %lld of %lld, most other cases first.": "正在顯示前 %1$lld 項，共 %2$lld 項，出現在其他案件最多者排在前面。",
  "Showing the first 60 — refine your search to narrow.": "正在顯示前 60 項 — 請調整搜尋以縮小範圍。",
  "Showing the jobs for the next step; every other phase is one click away. ⌥⌘F finds any job by name.": "正在顯示下一步的工作；其他每個階段只需按一下即可前往。⌥⌘F 可依名稱尋找任何工作。",
- "Showing the top %lld payers and payees by corroboration. %lld smaller flow(s) are not drawn.": "依佐證程度顯示前 %1$lld 個付款方與收款方。另有 %2$lld 筆較小的資金流未繪製。",
  "Shown by (document)": "依據（文件）",
  "Shown, not added: onward hops %@ · between own accounts %@": "僅顯示，未加入：後續轉移 %1$@ · 本人帳戶之間 %2$@",
  "Shows how the answer was built and the raw identifiers behind it.": "顯示回答是如何建構的，以及其背後的原始識別碼。",
@@ -3649,7 +3773,6 @@
  "Statement history (%lld)": "陳述歷程（%lld）",
  "Statements": "陳述",
  "Status": "狀態",
- "Status: %@  ·  %lld evidence block(s)": "狀態：%1$@  ·  %2$lld 個證據區塊",
  "Step %lld of %lld": "第 %1$lld 步，共 %2$lld 步",
  "Step %lld of 4": "第 %lld 步，共 4 步",
  "Step 1 — install Ollama": "第 1 步 — 安裝 Ollama",
@@ -3657,7 +3780,9 @@
  "Still current — app matches": "仍為最新 — 與 App 一致",
  "Stop AI for this case": "停止此案件的 AI",
  "Stop and forget everything from this folder": "停止並忘記來自此資料夾的所有內容",
- "Stop and summarise (%lld samples)": "停止並彙整（%lld 個樣本）",
+ "Stop and summarise (%lld samples)": {
+  "other": "停止並摘要（%lld 個樣本）"
+ },
  "Stop reading": "停止讀取",
  "Stop syncing on this Mac": "在這台 Mac 上停止同步",
  "Stop the tutorial. Replay it any time from Help ▸ Replay the Tutorial.": "停止教學。可隨時透過「輔助說明 ▸ 重播教學」再次觀看。",
@@ -3748,7 +3873,9 @@
  "Text recognition": "文字辨識",
  "That file isn’t an Investigations Made Easy receipt.": "該檔案不是 Investigations Made Easy 收據。",
  "The 8D “escape” cause: why existing checks didn't detect this earlier. Fixing it prevents recurrence, not just this instance.": "8D「逃逸」原因：現有檢查為何沒有更早發現此問題。修正它可以防止問題再次發生，而不只是解決這一次。",
- "The AI may search your archive and read the documents it finds for this question, up to %lld documents. Privileged and restricted documents are never sent. You are asked once for this question; the AI's reading steps then run without asking again.": "AI 可以為這個問題搜尋您的資料庫並閱讀找到的文件，最多 %lld 份。保密特權文件與受限文件絕不會被傳送。每個問題只會詢問您一次；之後 AI 的閱讀步驟將不再詢問。",
+ "The AI may search your archive and read the documents it finds for this question, up to %lld documents. Privileged and restricted documents are never sent. You are asked once for this question; the AI's reading steps then run without asking again.": {
+  "other": "AI 可以為此問題搜尋您的封存資料並讀取找到的文件，最多 %lld 份。受保密特權保護與受限的文件絕不會傳送。此問題只會詢問您一次；之後 AI 的讀取步驟會直接執行，不再詢問。"
+ },
  "The AI only mapped your steps onto known phases; the engine assigned the tooling. Ratify it by keeping it, or discard it.": "AI 只是將您的步驟對應到已知階段；工具由引擎分配。保留即表示認可，也可以捨棄。",
  "The AI reads this case's documents and lists conflicts of any kind. Every quote it gives is checked word for word against its document before anything is kept; what does not check out is dropped. What it finds are proposals until you confirm them. The rules run as well, on this Mac.": "AI 會閱讀此案件的文件並列出各類衝突。它提供的每則引文在保留之前都會與其文件逐字核對；核對不通過的會被捨棄。在您確認之前，它的發現都只是建議。規則也會在這台 Mac 上同時執行。",
  "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile; everything else keeps working.": "AI 服務已達到本月容量上限，將暫停至下個月 1 日。在此期間不會收費；其他所有功能照常運作。",
@@ -3820,7 +3947,6 @@
  "The quoted words were found in this source as it is in the case now.": "引用的文字在此來源（依案件中的目前版本）中找到。",
  "The reading engine in real time — stages, throughput, reading depth, gaps, service health and the internal checks.": "即時檢視閱讀引擎 — 階段、處理量、閱讀深度、缺口、服務健康狀況和內部檢查。",
  "The reading engine's own counters, background services and checks — for support or if something looks wrong.": "閱讀引擎本身的計數器、背景服務和檢查 — 供支援使用，或在出現異常時查看。",
- "The report unlocks when a disposition, its rationale, and the acknowledgment(s) are recorded.": "記錄處置決定、其理由及確認後，報告即可解鎖。",
  "The report will say the analysis is inconclusive on the available evidence and name no established root cause. You may still note a leading candidate below.": "報告將說明根據現有證據分析無法得出結論，且不指明任何已確立的根本原因。您仍可在下方記下一個主要候選原因。",
  "The respondent had a fair opportunity to respond before findings": "在作出調查結論之前，被調查人已獲得公平的回應機會",
  "The respondent was given notice of the allegations": "被調查人已獲告知相關指控",
@@ -3829,7 +3955,9 @@
  "The same amount with the same payee or reference on different days. Check each against its documents: it may be one payment recorded twice, or a payment made more than once.": "同一金額、同一收款人或參考編號出現在不同日期。請逐一對照其文件查核：可能是同一筆付款被記錄了兩次，也可能是同一筆款項被支付了不只一次。",
  "The same key is under Settings ▸ Data ▸ Encryption ▸ Show recovery key. Showing it asks for Touch ID or your Mac password.": "同一密鑰位於「設定 ▸ 資料 ▸ 加密 ▸ 顯示復原密鑰」。顯示時需要 Touch ID 或您的 Mac 密碼。",
  "The search stopped at a limit (text passages, or 2,000 documents for one name); there may be more documents.": "搜尋在達到上限時停止（文字段落上限，或單一名字 2,000 份文件）；可能還有更多文件。",
- "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": "搜尋在達到 %lld 個人物和機構的上限時停止，因此可能仍存在更長的連結鏈。",
+ "The search stopped at its limit of %lld people and organisations, so a longer link may still exist.": {
+  "other": "搜尋已達到 %lld 個人員與組織的上限而停止，因此可能仍存在更長的連結。"
+ },
  "The selected item: %@": "所選項目：%@",
  "The shelf is empty.": "書架是空的。",
  "The start of this version's content fingerprint": "此版本內容指紋的開頭",
@@ -3880,7 +4008,9 @@
  "This is the report exactly as it will be saved. Nothing is saved or recorded until you choose Save…; the case is checked again at that moment.": "這是報告儲存時的確切樣子。在您選擇「儲存…」之前，不會儲存或記錄任何內容；屆時會再次查核案件。",
  "This job has no saved result yet": "此工作尚無已儲存的結果",
  "This job never: %@": "此工作絕不會：%@",
- "This library is missing %lld part(s) of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": "此資料庫缺少 %1$lld 個無法自動加入的結構部分：%2$@。在核准調查結論或匯出之前，請先備份並聯絡支援。",
+ "This library is missing %lld part(s) of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "other": "此資料庫缺少 %1$lld 個無法自動加入的結構部分：%2$@。在核准調查結果或匯出之前，請先備份並聯絡支援人員。"
+ },
  "This Mac: %@ · %@ GB RAM · %@ tier": "這台 Mac：%1$@ · %2$@ GB 記憶體 · %3$@ 等級",
  "This Mac's clock was earlier than for an action recorded before it; the order shown is the device's.": "這台 Mac 的時鐘早於先前記錄的某項動作的時間；顯示的順序以裝置為準。",
  "This month: about %@ (estimated on this Mac from Anthropic's replies at its published prices; Anthropic's own bill is the record). When the limit is reached, nothing more is sent until the next month or until you raise it. Each send shows its estimated cost first.": "本月：約 %@（由這台 Mac 根據 Anthropic 的回覆依其公布的價格估算；以 Anthropic 本身的帳單為準）。達到限額後，在下個月或您提高限額之前不會再傳送任何內容。每次傳送前都會先顯示其估計費用。",
@@ -3899,7 +4029,9 @@
  "This text will be sent to %@ (model %@) with your own key, and billed to your provider account. Nothing else leaves your Mac for this request.": "此文字將使用您自己的密鑰傳送給 %1$@（模型 %2$@），並計入您的供應商帳戶。此請求不會有其他任何內容離開您的 Mac。",
  "This value comes from a source — it can be questioned in a scenario, but not edited away.": "此值來自某個來源 — 可以在情境中質疑它，但不能透過編輯將其刪除。",
  "Threshold": "臨界值",
- "Throughput (last %lld samples)": "處理量（最近 %lld 個樣本）",
+ "Throughput (last %lld samples)": {
+  "other": "處理量（最近 %lld 個樣本）"
+ },
  "Tick all": "全部勾選",
  "Tidy up now": "立即整理",
  "Tidy up the knowledge index": "整理知識索引",
@@ -3991,7 +4123,9 @@
  "Unresolved: %@": "未解決：%@",
  "Untick all": "全部取消勾選",
  "Untrust signer": "取消信任簽署者",
- "Up to %lld documents": "最多 %lld 份文件",
+ "Up to %lld documents": {
+  "other": "最多 %lld 份文件"
+ },
  "Up to 18 MB (m4a, mp3, wav, aac, aiff, flac, ogg, mp4, mov). Sent — shown to you first — through your AI plan (AI Included, AI Pro or Highest Precision) to Google Gemini; the transcript, with speaker labels and timecodes, is added as a marked document. Speaker labels are guesses, not identifications.": "最大 18 MB（m4a、mp3、wav、aac、aiff、flac、ogg、mp4、mov）。透過您的 AI 方案（AI Included、AI Pro 或 Highest Precision）傳送至 Google Gemini（傳送前會先向您顯示）；附有說話者標籤與時間碼的逐字稿會以已標記的文件加入。說話者標籤只是推測，並非身分識別。",
  "Update required": "需要更新",
  "updated %@": "更新於 %@",
@@ -4031,7 +4165,9 @@
  "Verifiable receipt…": "可驗證的收據…",
  "Verification history (%lld)": "驗證歷史（%lld）",
  "Verified — no matching text remains": "已驗證 — 沒有殘留的相符文字",
- "Verified %@ · re-check every %lld days": "已於 %1$@ 驗證 · 每 %2$lld 天重新查核",
+ "Verified %@ · re-check every %lld days": {
+  "other": "已驗證 %1$@ · 每 %2$lld 天重新查核"
+ },
  "Verified: the quoted words are in this source as it is in the case now.": "已驗證：引用的文字存在於此來源在案件中的目前版本中。",
  "Verifies and imports the pack into this Mac's registry — activate it on the Compliance Board to govern new runs.": "驗證該套件並將其匯入這台 Mac 的登錄表 — 在「法遵看板」上啟用它以管理新的執行。",
  "Verify a receipt": "驗證收據",
@@ -4186,18 +4322,24 @@
  "Withdraw the verification, with the reason. The earlier mark stays in the history.": "撤回驗證，並附上原因。先前的標記會保留在歷史中。",
  "Withdraw verification": "撤回驗證",
  "Withdraw…": "撤回…",
- "within %lld words of": "在 %lld 個字詞以內",
+ "within %lld words of": {
+  "other": "在 %lld 個字以內"
+ },
  "Word endings, approximate and meaning-based matching: off (not available in case search).": "字尾、近似與依含義的比對：關閉（案件搜尋中無法使用）。",
  "Word report (.docx)": "Word 報告（.docx）",
  "Wording": "措辭",
  "Words as the document writes them, optional": "文件中的原文，選填",
  "Words as written, optional": "原文，選填",
  "Words from the passage": "段落中的文字",
- "Words on the line (optional, up to %lld characters)": "該行的文字（選填，最多 %lld 個字元）",
+ "Words on the line (optional, up to %lld characters)": {
+  "other": "線上的文字（選填，最多 %lld 個字元）"
+ },
  "Work a referred claim the way an SIU really does: record red flags against objective criteria (indicators, never proof), build the loss chronology, document the investigation, preserve discrepancies, and file the exact report — whether it returns to claims or refers out.": "依 SIU 的實際做法處理轉介的理賠案：對照客觀標準記錄警訊（只是指標，絕非證據）、建立損失年表、記錄調查過程、保留差異，並提交確切的報告 — 無論是退回理賠部門還是向外轉介。",
  "Work history": "工作歷史",
  "Work history of %@": "%@ 的工作歷史",
- "Work log — %lld action(s) on this matter": "工作記錄 — 此委任案件中有 %lld 項操作",
+ "Work log — %lld action(s) on this matter": {
+  "other": "工作記錄 — 此委任案件中有 %lld 項操作"
+ },
  "Work on one case with other reviewers through a folder you all can reach. Each reviewer writes a signed log of their own; nothing goes through a server.": "透過一個大家都能存取的資料夾與其他審閱者共同處理一個案件。每位審閱者各自寫入一份簽署記錄；不經過任何伺服器。",
  "Work products this template offers (produced by the export engine):": "此範本提供的工作成果（由匯出引擎產生）：",
  "Work through items one at a time — decide with the number keys, and it advances for you": "逐項處理 — 用數字鍵做出決定，它會自動前進到下一項",
@@ -4363,9 +4505,6 @@
  "%lld new files added": {
   "other": "已加入 %lld 個新檔案"
  },
- "%lld new lines your records prove": {
-  "other": "您的紀錄證實了 %lld 條新連線"
- },
  "%lld occurrences": {
   "other": "%lld 處出現"
  },
@@ -4485,8 +4624,12 @@
  },
  "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off, and the step marks itself done once its required fields are filled.": "%@\n\nApp 會切換到該畫面。請在那裡完成工作，然後返回工作中心 — 此執行會準確地從您離開的地方重新開啟，必填欄位填好後，此步驟會自動標示為完成。",
  "%@\n\nThe app switches to that screen. Do the work there, then come back to Work Center — this run reopens exactly where you left off.": "%@\n\nApp 會切換到該畫面。請在那裡完成工作，然後返回工作中心 — 此執行會準確地從您離開的地方重新開啟。",
- "%@: asserted %lld times — interpreted as %@ (%@)": "%1$@：聲稱 %2$lld 次 — 解釋為 %3$@（%4$@）",
- "%@: asserted %lld times — no interpretation chosen": "%1$@：聲稱 %2$lld 次 — 未選擇解釋",
+ "%@: asserted %lld times — interpreted as %@ (%@)": {
+  "other": "%1$@：被主張 %2$lld 次 — 解讀為 %3$@（%4$@）"
+ },
+ "%@: asserted %lld times — no interpretation chosen": {
+  "other": "%1$@：被主張 %2$lld 次 — 尚未選擇解讀"
+ },
  "%lld of %lld passed": "已通過 %1$lld/%2$lld 項",
  "Allowed %@ for %@": "已於 %1$@ 允許 %2$@",
  "Complainant": "投訴人",
@@ -4518,5 +4661,1064 @@
  "Witness": "證人",
  "Witnesses": "證人",
  "Your entry — added by hand": "您的條目 — 手動加入",
- "Your entry — added by hand, no source linked": "您的條目 — 手動加入，未連結來源"
+ "Your entry — added by hand, no source linked": "您的條目 — 手動加入，未連結來源",
+ "· +%lld citations": {
+  "other": "· +%lld 次引用"
+ },
+ "“%@” is in the text field. Choose Search to run it over the case's documents now.": "「%@」已在文字欄位中。選擇「搜尋」即可立即在此案件的文件中執行。",
+ "“%@” is marked privileged. Exports that cite it are refused until the mark is withdrawn.": "「%@」已標示為保密特權。引用它的匯出會被拒絕，直到撤回該標示為止。",
+ "[%lld] %@": "[%1$lld] %2$@",
+ "%@ — %@  [%lld]": "%1$@ — %2$@  [%3$lld]",
+ "%@ — records: %lld": "%@ — 紀錄：%lld",
+ "%@ · credits charged for the last request: %lld": "%@ · 上次請求扣除的點數：%lld",
+ "%@ · entry %@": "%1$@ · 項目 %2$@",
+ "%@ · red flags: %lld · %@": "%@ · 警訊：%lld · %@",
+ "%@ · rows: %lld · saved %@ by %@": "%1$@ · 列數：%2$lld · 由 %4$@ 於 %3$@ 儲存",
+ "%@ · sections: %lld": "%@ · 章節：%lld",
+ "%@ · Verified by %@": "%1$@ · 由 %2$@ 驗證",
+ "%@ · Withdrawn by %@": "%1$@ · 由 %2$@ 撤回",
+ "%@ (%lld)": "%1$@（%2$lld）",
+ "%@ / %@  ·  %lld%%": "%1$@ / %2$@  ·  %3$lld%%",
+ "%@ could not be started: %@": "%1$@ 無法啟動：%2$@",
+ "%@ credits added. Credit packs never expire.": "已加入 %@ 點點數。點數包永不過期。",
+ "%@ did not tag the new documents: %lld": "%@ 未替新文件加上標籤：%lld",
+ "%@ has the fewest inconsistency points (%lld, against %lld for the next), on diagnostic items (%lld): %@.": "%@ 的不一致分最少（%lld，下一個為 %lld），依據診斷性項目（%lld）：%@。",
+ "%@ has the fewest inconsistency points so far, but some of its cells are unassessed (%lld) and could still give it as many as %@ — no preference is established yet.": "%@ 目前的不一致分最少，但有部分儲存格尚未評估（%lld），仍可能使其多達 %@ — 尚未確立任何偏好。",
+ "%@ is not on the map now.": "%@ 目前不在案件圖上。",
+ "%@ is now the active constitution for new runs.": "%@ 現在是新執行所使用的有效章程。",
+ "%@ is started as a draft run in this case. It is not complete until its steps are recorded and reviewed.": "%@ 已在此案件中以草稿執行的方式開始。在其步驟記錄並經審閱之前，它尚未完成。",
+ "%@ Nothing was written.": "%@ 未寫入任何內容。",
+ "%@ since %@.": "%@，自 %@ 起。",
+ "%@ tie at %@; no preference is established between them.": "%@ 在 %@ 時平手；兩者之間尚未確立任何偏好。",
+ "%@ What was copied is kept; choose “Finish the cut-off copy” when the files are available.": "%@ 已複製的內容會保留；檔案可用時，請選擇「補完被截斷的副本」。",
+ "%@, %@ — reason removed by an erasure": "%1$@，%2$@ — 理由已因清除而移除",
+ "%@: %@ (%lld)": "%1$@：%2$@（%3$lld）",
+ "%@: %lld": "%1$@：%2$lld",
+ "%@: new documents: %lld": "%@：新文件：%lld",
+ "%lld %@": "%1$lld %2$@",
+ "%lld %@%@": "%1$lld %2$@%3$@",
+ "%lld × %@": "%1$lld × %2$@",
+ "%lld administrative records (%@) are listed under Coverage, not drawn": {
+  "other": "%lld 筆行政紀錄（%@）列於「涵蓋範圍」下，未繪出"
+ },
+ "%lld AI suggestions added — review, edit or remove each.": {
+  "other": "已加入 %lld 項 AI 建議 — 請逐一審閱、編輯或移除。"
+ },
+ "%lld allegations have no disposition yet.": {
+  "other": "%lld 項指控尚無處理結果。"
+ },
+ "%lld amounts brought in, unclassified — choose each one's kind to count it in the figures.": {
+  "other": "已匯入 %lld 筆未分類的金額 — 選擇各筆的類型即可計入數字。"
+ },
+ "%lld amounts given a kind by the AI.": {
+  "other": "%lld 筆金額已由 AI 指定類型。"
+ },
+ "%lld analyses moved from this Mac's old store into the library.": {
+  "other": "已將 %lld 項分析從這台 Mac 的舊儲存區移入資料庫。"
+ },
+ "%lld are waiting for the next seal (recorded just now; this is not a fault).": {
+  "other": "%lld 個正在等待下次封存（剛剛記錄；這不是錯誤）。"
+ },
+ "%lld awaiting review": "%lld 個待審閱",
+ "%lld bank statements in the case imported whole, under the account each names, tied to its document.": {
+  "other": "案件中有 %lld 份銀行對帳單已完整匯入，歸在各自所載的帳戶下，並與其文件相連。"
+ },
+ "%lld cards put back as they were in the version of %@. This is a new version; Undo puts them back where they were. No record was changed.": {
+  "other": "已將 %lld 張卡片恢復為 %@ 版本中的樣子。這是新的版本；「還原」會將它們放回原處。沒有任何紀錄被變更。"
+ },
+ "%lld cells are still unassessed, so this can change.": {
+  "other": "仍有 %lld 個儲存格尚未評估，因此結果可能改變。"
+ },
+ "%lld cells are still unassessed.": {
+  "other": "仍有 %lld 個儲存格尚未評估。"
+ },
+ "%lld contacts": {
+  "other": "%lld 位聯絡人"
+ },
+ "%lld documents are in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview.": {
+  "other": "有 %lld 份文件在工作區中但不在此案件中。請在「專業工作」中按「審閱新文件」，並確認範圍預覽。"
+ },
+ "%lld documents held.": {
+  "other": "已保留 %lld 份文件。"
+ },
+ "%lld documents in scope, each with its content fingerprint.": {
+  "other": "範圍內有 %lld 份文件，各附其內容指紋。"
+ },
+ "%lld documents in this case; %lld excluded, and they stay excluded. The lists below cover the whole library; the case's own evidence is in the case file.": "此案件有 %lld 份文件；%lld 份已排除，並會持續排除。以下列表涵蓋整個資料庫；案件本身的證據在案件檔案中。",
+ "%lld documents in this case. The lists below cover the whole library; the case's own evidence is in the case file.": {
+  "other": "此案件有 %lld 份文件。以下列表涵蓋整個資料庫；案件本身的證據在案件檔案中。"
+ },
+ "%lld documents of this case searched in full, %lld in part.": "此案件已完整搜尋 %lld 份文件，部分搜尋 %lld 份。",
+ "%lld documents of this case searched in full.": {
+  "other": "已完整搜尋此案件的 %lld 份文件。"
+ },
+ "%lld documents read like privileged material: a review task each, nothing marked or sent.": {
+  "other": "%lld 份文件看起來像保密特權資料：各建立一項審閱任務，未標示或傳送任何內容。"
+ },
+ "%lld entries not counted: choose a kind (“Change kind…”).": {
+  "other": "%lld 個項目未計入：請選擇類型（「變更類型…」）。"
+ },
+ "%lld events exported to %@.": {
+  "other": "已將 %lld 個事件匯出至 %@。"
+ },
+ "%lld evidence blocks": {
+  "other": "%lld 個證據區塊"
+ },
+ "%lld file(s) submitted. The asker's receipt appears here once their case has read the folder.": {
+  "other": "已提交 %lld 個檔案。提問者的案件讀取資料夾後，其收據會顯示在這裡。"
+ },
+ "%lld files failed to read — see Needs attention in Evidence ▸ Sources for each reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again.": {
+  "other": "有 %lld 個檔案無法讀取 — 請在「證據 ▸ 來源」的「需要注意」中查看各自的原因（格式已保留但未讀取、密碼、檔案損毀、無文字的掃描檔、文字辨識失敗），然後按「再次讀取」。"
+ },
+ "%lld folders added.": {
+  "other": "已加入 %lld 個資料夾。"
+ },
+ "%lld help topics": {
+  "other": "%lld 個說明主題"
+ },
+ "%lld hops in the chain, verified.": {
+  "other": "鏈中的 %lld 跳已驗證。"
+ },
+ "%lld inconsistency points": {
+  "other": "%lld 個不一致分"
+ },
+ "%lld items in %@, collapsed": {
+  "other": "%2$@ 中的 %1$lld 個項目，已收合"
+ },
+ "%lld items in %@, collapsed. Expand": {
+  "other": "%2$@ 中的 %1$lld 個項目，已收合。展開"
+ },
+ "%lld items resumed.": {
+  "other": "已恢復 %lld 個項目。"
+ },
+ "%lld matches are in collapsed groups — show the first": {
+  "other": "有 %lld 個符合項目位於已收合的群組中 — 顯示第一個"
+ },
+ "%lld matching documents": {
+  "other": "%lld 份符合的文件"
+ },
+ "%lld messages tagged “Recovered”.": {
+  "other": "已將 %lld 封郵件標記為「已復原」。"
+ },
+ "%lld more gaps": {
+  "other": "另有 %lld 個缺口"
+ },
+ "%lld more occurrences in this document; open the source to see them.": {
+  "other": "此文件中還有 %lld 處；開啟來源即可查看。"
+ },
+ "%lld names in the documents are not people of %@ — drawn faded; select one to add it.": {
+  "other": "文件中有 %lld 個名稱不是 %@ 的人員 — 以淡色繪出；選取一個即可加入。"
+ },
+ "%lld names in the documents are not people of %@ — the %lld named most often are drawn faded (select one to add it); the other %lld are counted, not drawn.": "文件中有 %lld 個名稱不是 %@ 的人員 — 最常出現的 %lld 個以淡色繪出（選取一個即可加入）；其餘 %lld 個僅計數，不繪出。",
+ "%lld new lines your records prove, after Auto-fill.": {
+  "other": "自動填入後，您的紀錄證明了 %lld 行新內容。"
+ },
+ "%lld new lines your records prove, after documents were added.": {
+  "other": "加入文件後，您的紀錄證明了 %lld 行新內容。"
+ },
+ "%lld new lines your records prove.": {
+  "other": "您的紀錄證明了 %lld 行新內容。"
+ },
+ "%lld new matching documents": {
+  "other": "%lld 份新的符合文件"
+ },
+ "%lld of %lld done": "已完成 %1$lld/%2$lld",
+ "%lld of this case's recorded events are sealed.": {
+  "other": "此案件已記錄的事件中有 %lld 個已封存。"
+ },
+ "%lld of your map links point at an item no longer in this case; they are not drawn.": {
+  "other": "您有 %lld 條案件圖連結指向已不在此案件中的項目；這些連結不會繪出。"
+ },
+ "%lld older seals were made with a key kept only on the Mac that sealed them; here only their order and public links could be checked.": {
+  "other": "有 %lld 個較早的封存是以僅保存在封存它的那台 Mac 上的金鑰製作；在這裡只能檢查其順序與公開連結。"
+ },
+ "%lld open questions": {
+  "other": "%lld 個未解決的問題"
+ },
+ "%lld original emails readable; not readable and listed, not exported: %lld.": "%lld 封原始郵件可讀取；無法讀取並已列出、未匯出：%lld。",
+ "%lld original emails readable.": {
+  "other": "%lld 封原始郵件可讀取。"
+ },
+ "%lld outstanding requests": {
+  "other": "%lld 項未完成的請求"
+ },
+ "%lld overdue actions": {
+  "other": "%lld 項逾期行動"
+ },
+ "%lld passages linked to your issues (supporting or contrary), not reviewed.": {
+  "other": "有 %lld 個段落與您的爭點相連（支持或相反），尚未審閱。"
+ },
+ "%lld passages you set aside not searched.": {
+  "other": "您擱置的 %lld 個段落未被搜尋。"
+ },
+ "%lld pieces of evidence in this case point at something that isn't a source, exhibit or note of this case. They are kept as written; relink or retract each one.": {
+  "other": "此案件中有 %lld 項證據指向的內容不是此案件的來源、證物或筆記。它們會依原樣保留；請逐一重新連結或撤回。"
+ },
+ "%lld possible contradictions wait for your decision in Contradictions.": {
+  "other": "有 %lld 項可能的矛盾在「矛盾」中等待您決定。"
+ },
+ "%lld recorded people or organisations matched": {
+  "other": "符合 %lld 個已記錄的人員或組織"
+ },
+ "%lld records replaced by a revision are kept and shown in the money report; they count in no figure.": {
+  "other": "有 %lld 筆紀錄已被修訂版取代，它們會被保留並顯示在金流報告中；它們不計入任何數字。"
+ },
+ "%lld results must be reviewed and saved before they count or can be carried into the report.": {
+  "other": "有 %lld 個結果必須經審閱並儲存後，才會計入或可帶入報告。"
+ },
+ "%lld roles from the documents added to people.": {
+  "other": "已將文件中的 %lld 個角色加入人員。"
+ },
+ "%lld rows — the records this view shows; the footer counts the rest. Amounts are each in their own currency.": {
+  "other": "%lld 列 — 此檢視顯示的紀錄；頁尾會計算其餘部分。各金額以其自身的幣別表示。"
+ },
+ "%lld rows erased (recorded): removed by a recorded erasure, each matched by its seal tombstone.": {
+  "other": "已清除 %lld 列（已記錄）：由已記錄的清除操作移除，並各自與其封存墓碑相符。"
+ },
+ "%lld rows will be exported.": {
+  "other": "將匯出 %lld 列。"
+ },
+ "Snapshot failed: %@": "快照失敗：%@",
+ "Snapshot OK — signed by key %@ (%@); all %lld files match.": {
+  "other": "快照正常 — 由金鑰 %1$@（%2$@）簽署；全部 %3$lld 個檔案都相符。"
+ },
+ "Source service is not ready.": "來源服務尚未就緒。",
+ "Sources in the case": "案件中的來源",
+ "Split the case's documents into batches; a second person checks each finished batch.": "將案件的文件分成多個批次；每個完成的批次由第二個人檢查。",
+ "Statements in this case's documents that may not both be true — check each pair. Both sides are shown with their sources; nothing is averaged or decided for you.": "此案件文件中可能無法同時成立的陳述 — 請逐對查核。雙方都會連同其來源一起顯示；不會取平均值，也不會替您決定。",
+ "Status: %@  ·  evidence blocks: %lld": "狀態：%@  ·  證據區塊：%lld",
+ "Still undecided in scope — open contradictions: %lld, open gaps: %lld. Review them, then tick the acknowledgment before approving.": "範圍內仍未決定 — 未解決的矛盾：%lld，未解決的缺口：%lld。請審閱它們，然後在核准前勾選確認。",
+ "Still undecided in this case's scope — open contradictions: %lld, open gaps: %lld.": "此案件範圍內仍未決定 — 未解決的矛盾：%lld，未解決的缺口：%lld。",
+ "strong": "強",
+ "Subjects are not ready yet — they appear once your documents have been read. Reading progress shows how far it has got.": "主題尚未就緒 — 文件讀取完成後才會顯示。讀取進度會顯示目前的進展。",
+ "Suggestions could not be worked out: %@": "無法得出建議：%@",
+ "Tags applied: %lld · documents tagged: %lld.": "已套用的標籤：%lld · 已加上標籤的文件：%lld。",
+ "Tags are switched off in Settings ▸ Modules.": "「標籤」已在「設定 ▸ 模組」中關閉。",
+ "That data set could not be read: %@": "無法讀取該資料集：%@",
+ "That data set is no longer on file.": "該資料集已不在檔案中。",
+ "That document is not on this case's map (it may not be in the case scope).": "該文件不在此案件的案件圖上（它可能不在案件範圍內）。",
+ "That file is not an Investigations Made Easy slice.": "該檔案不是 Investigations Made Easy 切片。",
+ "That folder could not be read.": "無法讀取該資料夾。",
+ "That folder isn't a valid backup (no manifest.json).": "該資料夾不是有效的備份（沒有 manifest.json）。",
+ "That folder isn't a valid backup (no readable manifest.json).": "該資料夾不是有效的備份（沒有可讀取的 manifest.json）。",
+ "That item is not in this case's map (it may have been removed, erased or left the case scope).": "該項目不在此案件的案件圖中（它可能已被移除、清除或離開案件範圍）。",
+ "That item is not in this case's map any more, so it can't be opened as a frame.": "該項目已不在此案件的案件圖中，因此無法以框架開啟。",
+ "That revision is current again (saved as a new revision).": "該修訂版已再次成為目前版本（儲存為新的修訂版）。",
+ "That version could not be opened: %@": "無法開啟該版本：%@",
+ "The AI assistant is not available here; nothing was decided.": "AI 助理在此無法使用；未決定任何事項。",
+ "The AI could not draft from that text — structure it manually below.": "AI 無法根據該文字起草 — 請在下方手動整理結構。",
+ "The AI did not answer: %@": "AI 未回答：%@",
+ "The AI plans have reached this month's capacity and are not taking new subscribers until the 1st. Nothing was charged. Workbench is available, and its Online AI can use your own Anthropic key.": "AI 方案已達本月容量，在下個月 1 日之前不接受新訂閱者。未收取任何費用。可使用 Workbench，其線上 AI 可以使用您自己的 Anthropic 金鑰。",
+ "The AI service could not be reached to confirm it is open to new subscribers. Nothing was charged; try again in a minute, or choose Workbench.": "無法連線至 AI 服務以確認是否開放新訂閱者。未收取任何費用；請一分鐘後再試，或選擇 Workbench。",
+ "The analysis failed: %@": "分析失敗：%@",
+ "The App Store did not answer, so nothing could be restored. Check the connection and try again.": "App Store 沒有回應，因此無法回復任何項目。請檢查連線後再試一次。",
+ "The App Store is not reachable right now, so the credit pack cannot be confirmed. Try again in a moment.": "目前無法連線至 App Store，因此無法確認點數包。請稍後再試。",
+ "The App Store is not reachable right now, so the price and the plan cannot be confirmed. Try again in a moment.": "目前無法連線至 App Store，因此無法確認價格與方案。請稍後再試。",
+ "The approvals could not be read: %@": "無法讀取核准紀錄：%@",
+ "the assistant is not available on this Mac now.": "助理目前無法在這台 Mac 上使用。",
+ "The automatic line is shown again. Its dismissal stays in the case record.": "自動連線已再次顯示。其忽略紀錄仍保留在案件紀錄中。",
+ "The backup was written but did not verify (%@). Try again, ideally on a different drive.": "備份已寫入但未通過驗證（%@）。請再試一次，最好使用不同的磁碟。",
+ "The briefs could not be read: %@. Nothing is shown as if there were none.": "無法讀取摘要：%@。不會將任何內容顯示為彷彿沒有任何項目。",
+ "The cards are already where they were in the version of %@. Nothing was moved.": "卡片已位於 %@ 版本中的位置。沒有移動任何內容。",
+ "The cards were not put back: %@": "卡片未恢復原位：%@",
+ "The case could not be read.": "無法讀取案件。",
+ "The case file isn't ready yet.": "案件檔案尚未就緒。",
+ "the case is closed.": "案件已結案。",
+ "The case is closed. Reopen the case to record decisions.": "案件已結案。請重新開啟案件以記錄決定。",
+ "The case last open is not in this library. %@": "上次開啟的案件不在此資料庫中。%@",
+ "The case picture the AI built while reading this case's documents. Every line is quote checked; nothing here is decided for you.": "AI 在讀取此案件文件時建立的案件全貌。每一行都經過引文查核；這裡沒有任何事項替您決定。",
+ "The case's documents are still being read for dates and names.": "仍在讀取案件文件中的日期與名稱。",
+ "the case's documents changed": "案件的文件已變更",
+ "The chain fails at position %lld, one of this case's events.": "鏈在位置 %lld 處失敗，該位置是此案件的事件之一。",
+ "The chain fails at position %lld, which is not one of this case's events.": "鏈在位置 %lld 處失敗，該位置不是此案件的事件。",
+ "The chain fails at position %lld.": "鏈在位置 %lld 處失敗。",
+ "The change to the view “%@” was not saved: %@. Do it again, or choose Refresh to see the view as saved.": "檢視「%1$@」的變更未儲存：%2$@。請再做一次，或選擇「重新整理」查看已儲存的檢視。",
+ "the chapters below were assembled by the app's rules": "下方的章節由 App 的規則組成",
+ "The cited version could not be checked (%@); the cited passage is shown from the library.": "無法查核所引用的版本（%@）；所引用的段落從資料庫中顯示。",
+ "The contradiction is not in the case's review list; choose Refresh.": "該矛盾不在案件的審閱列表中；請選擇「重新整理」。",
+ "The contradictions could not be read: %@": "無法讀取矛盾：%@",
+ "The credit pack was bought but the AI service could not add it yet (%@). It is kept and added automatically next time the app opens.": "點數包已購買，但 AI 服務目前還無法加入（%@）。它會保留，並在下次開啟 App 時自動加入。",
+ "The credit pack was bought; it will be added once an AI plan is confirmed for this account.": "點數包已購買；確認此帳號的 AI 方案後就會加入。",
+ "The current case has not been read yet.": "目前的案件尚未讀取。",
+ "The data integrity report (archival PDF, JSON and the evidence files' manifest) is written into a new folder here.": "資料完整性報告（封存用 PDF、JSON 及證據檔案的清單）會寫入此處的新資料夾。",
+ "the dates below were read by the app's rules": "下方的日期由 App 的規則讀出",
+ "The day must be written yyyy-MM-dd.": "日期格式必須是 yyyy-MM-dd。",
+ "The draft changed while it was being checked, so nothing was done. Try again.": "草稿在檢查期間已變更，因此未執行任何操作。請再試一次。",
+ "The drafts could not be made: %@": "無法製作草稿：%@",
+ "the events and dates below were read by the app's rules": "下方的事件與日期由 App 的規則讀出",
+ "The evidence does not settle this": "證據無法確定此事",
+ "The exact original could not be opened (%@). Nothing else was opened in its place.": "無法開啟確切的原始檔案（%@）。也沒有開啟其他任何內容來代替。",
+ "The file has no header row — the first row must name the columns.": "該檔案沒有標題列 — 第一列必須為欄位命名。",
+ "The file holds the template, its version and a checksum — no case content.": "該檔案包含範本、其版本與校驗碼 — 不含任何案件內容。",
+ "The folder could not be removed.": "無法移除該資料夾。",
+ "the gaps, contradictions and causes below": "下方的缺口、矛盾與原因",
+ "The history could not be read: %@. This is not an empty history.": "無法讀取歷史：%@。這不代表歷史是空的。",
+ "The history could not be read.": "無法讀取歷史。",
+ "The identifier '%@' is reserved for a built-in doctrine — choose your own (e.g. sutra.acme.hr).": "識別碼「%@」保留給內建準則使用 — 請選擇您自己的識別碼（例如 sutra.acme.hr）。",
+ "The library is not open.": "資料庫未開啟。",
+ "The library isn't open yet; nobody was added.": "資料庫尚未開啟；未加入任何人。",
+ "The library isn't open yet; nothing was approved.": "資料庫尚未開啟；未核准任何內容。",
+ "The library isn't open yet; nothing was copied.": "資料庫尚未開啟；未拷貝任何內容。",
+ "The library isn't open yet; nothing was exported.": "資料庫尚未開啟；未匯出任何內容。",
+ "The library isn't open yet; nothing was placed.": "資料庫尚未開啟；未放置任何內容。",
+ "The library isn't open yet; nothing was printed.": "資料庫尚未開啟；未列印任何內容。",
+ "The library isn't open yet; nothing was recorded.": "資料庫尚未開啟；未記錄任何內容。",
+ "The library isn't open yet; nothing was released.": "資料庫尚未開啟；未解除任何內容。",
+ "The library isn't open yet; nothing was saved.": "資料庫尚未開啟；未儲存任何內容。",
+ "the library isn't open yet.": "資料庫尚未開啟。",
+ "The library isn't open yet.": "資料庫尚未開啟。",
+ "the library isn't open.": "資料庫未開啟。",
+ "The library isn't open.": "資料庫未開啟。",
+ "The line is hidden and counted under the map (“automatic lines you dismissed”). The record it comes from is unchanged — %@": "此連線已隱藏，並計入案件圖下方（「您已忽略的自動連線」）。其來源紀錄未變更 — %@",
+ "The link's history could not be read: %@": "無法讀取連結的歷史：%@",
+ "The map has fewer than two items.": "案件圖上的項目少於兩個。",
+ "The map has not been read yet.": "尚未讀取案件圖。",
+ "The method engine is not available.": "無法使用方法引擎。",
+ "The new position was not saved: %@. It is kept on screen — choose “Try again”.": "新的位置未儲存：%@。它會保留在畫面上 — 請選擇「再試一次」。",
+ "the next": "下一個",
+ "The open case could not be read, so this shows the whole library.": "無法讀取開啟的案件，因此這裡顯示整個資料庫。",
+ "The original file is not readable from here (moved, or its folder is no longer shared with the app).": "無法從這裡讀取原始檔案（已移動，或其資料夾不再與 App 共享）。",
+ "The passphrase is too short.": "密語太短。",
+ "The positions were not reset: %@. The zoom and filters were reset; choose “Try again” for the positions.": "位置未重設：%@。縮放與篩選條件已重設；請選擇「再試一次」重設位置。",
+ "the possible disagreements below": "下方可能的不一致之處",
+ "The print preview could not be drawn. Export the document and print it from another app. Nothing was recorded.": "無法繪製列印預覽。請匯出文件，然後從其他 App 列印。未記錄任何內容。",
+ "The professional context could not be read.": "無法讀取專業背景。",
+ "The protocol compiles to zero rules — add at least one obligation, decision, prohibition or global requirement.": "此協定編譯後沒有任何規則 — 請至少加入一項義務、決定、禁止事項或全域要求。",
+ "The questions could not be drafted: %@": "無法起草問題：%@",
+ "The repaired search is in the text field. Read its explanation, then choose Search to run it.": "修復後的搜尋已在文字欄位中。請閱讀其說明，然後選擇「搜尋」執行。",
+ "The report unlocks when a disposition, its rationale, and the acknowledgments are recorded.": "記錄處理結果、其理由及確認事項後，報告就會解鎖。",
+ "The saved searches could not be read.": "無法讀取已儲存的搜尋。",
+ "The selected protocol '%@' has no active version — the built-in doctrine governs this run.": "所選的協定「%@」沒有有效版本 — 本次執行由內建準則規範。",
+ "The shelf could not be read.": "無法讀取書架。",
+ "The source could not be opened: %@": "無法開啟來源：%@",
+ "The source of this record is not in the library's current reading.": "此紀錄的來源不在資料庫目前的讀取結果中。",
+ "the statuses below (Proven, Inferred, Contradicted, Missing) are worked out by the app's rules": "下方的狀態（已證實、推斷、相矛盾、缺漏）由 App 的規則判定",
+ "the story below was assembled by the app's rules from what it extracted": "下方的敘事由 App 的規則根據其擷取的內容組成",
+ "The submission is complete.": "提交已完成。",
+ "The two passphrases do not match.": "兩組密語不相符。",
+ "The versions could not be read: %@": "無法讀取版本：%@",
+ "The view “%@” was not saved: %@. The name and the view are kept — choose “Try again”.": "檢視「%1$@」未儲存：%2$@。名稱與檢視都會保留 — 請選擇「再試一次」。",
+ "The view was not removed: %@. It is still in the strip; choose Refresh, then remove it again.": "檢視未移除：%@。它仍在列中；請選擇「重新整理」，然後再移除一次。",
+ "The view was not saved: %@": "檢視未儲存：%@",
+ "The view was reset. No case record was changed.": "檢視已重設。沒有任何案件紀錄被變更。",
+ "These documents don't share comparable fields yet. Pick documents of a similar kind, or add more files.": "這些文件尚無可比較的共同欄位。請挑選類似類型的文件，或加入更多檔案。",
+ "these names and their kind were found by the app's rules": "這些名稱及其類型由 App 的規則找到",
+ "This case could not be opened: %@": "無法開啟此案件：%@",
+ "This case has no documents yet, so there is little to report.": "此案件尚無文件，因此沒有多少內容可報告。",
+ "This case is not in this library. It may have been erased, or the link came from another Mac.": "此案件不在此資料庫中。它可能已被清除，或連結來自另一台 Mac。",
+ "This case is not on your case list (it may be archived).": "此案件不在您的案件列表中（它可能已封存）。",
+ "This case was erased. Close and reopen this studio; its drafts for that case are gone.": "此案件已被清除。請關閉並重新開啟此工作室；它為該案件準備的草稿已不存在。",
+ "This case works through no shared folder.": "此案件不透過任何共享資料夾運作。",
+ "This case's own changes since your seen position, with where each comes from. Seeing them is not reviewing them.": "自您上次看過的位置以來，此案件本身的變更，以及每項變更的來源。看過不等於審閱。",
+ "This case's professional context is now the team's (change %lld).": "此案件的專業背景現在採用團隊的設定（變更 %lld）。",
+ "This document has not been read for meaning yet; suggestions appear once it has.": "此文件尚未進行語意讀取；讀取後就會出現建議。",
+ "This document is not in this archive. It may have been removed, or the link came from another Mac.": "此文件不在此資料庫中。它可能已被移除，或連結來自另一台 Mac。",
+ "This entry's document is no longer readable in the case; it cannot be opened.": "此項目的文件在案件中已無法讀取；無法開啟。",
+ "This folder is not a team case (no case.json).": "此資料夾不是團隊案件（沒有 case.json）。",
+ "This is a recorded state and it is read-only. Choose “Return to current” to work on the case.": "這是已記錄的狀態，為唯讀。請選擇「返回目前」以處理案件。",
+ "This link is not an Investigations Made Easy link this version understands.": "此連結不是此版本可辨識的 Investigations Made Easy 連結。",
+ "This Mac's Keychain could not keep the AI account the credits would belong to. Nothing was charged; try again.": "這台 Mac 的鑰匙圈無法保存點數所屬的 AI 帳號。未收取任何費用；請再試一次。",
+ "This Mac's team key could not be made in the Keychain; team folders can't be used now.": "無法在鑰匙圈中建立這台 Mac 的團隊金鑰；目前無法使用團隊資料夾。",
+ "This Mac's team key could not be made in the Keychain.": "無法在鑰匙圈中建立這台 Mac 的團隊金鑰。",
+ "This PDF is locked with a password, so it cannot be marked.": "此 PDF 受密碼保護，因此無法加上標記。",
+ "This person was already in the case; the role was added to them.": "此人已在案件中；已為其加入該角色。",
+ "This run's constitution is already frozen — the choice applies from the next build.": "本次執行的章程已凍結 — 此選擇會從下一次建立時套用。",
+ "This saved search cannot be read by this version; it is not reinterpreted.": "此版本無法讀取這個已儲存的搜尋；不會重新解讀。",
+ "This says nothing about what was not searched: %@ (listed in the receipt).": "這對未搜尋的部分不提供任何結論：%@（列於收據中）。",
+ "This snapshot is not signed.": "此快照未簽署。",
+ "This source has no readable document in the case; it cannot be opened.": "此來源在案件中沒有可讀取的文件；無法開啟。",
+ "Tidied — %lld → %lld facts.": "已整理 — %1$lld → %2$lld 項事實。",
+ "Timeliness: %@": "時效性：%@",
+ "Timestamped (%@).": "已加上時間戳記（%@）。",
+ "Topics built from your facts: %lld · none polished by the AI (is the AI off?).": "根據您的事實建立的主題：%lld · 沒有經 AI 潤飾（AI 是否已關閉？）。",
+ "Topics built from your facts: %lld · polished by the AI: %lld.": "根據您的事實建立的主題：%lld · 經 AI 潤飾：%lld。",
+ "Transcribed %lld segments.": {
+  "other": "已轉錄 %lld 個片段。"
+ },
+ "Transcribing on-device…": "正在裝置上轉錄…",
+ "Transcription failed: %@": "轉錄失敗：%@",
+ "Triage": "分流",
+ "Undated entries — order only (no date)": "無日期的項目 — 僅依順序（無日期）",
+ "Undone: the link is withdrawn with the reason “Undone”. It stays in the case record, counted as withdrawn.": "已還原：此連結已以「已還原」為理由撤回。它仍保留在案件紀錄中，並計為已撤回。",
+ "Undone: your revision is withdrawn (“Undone”) and the earlier link is drawn again. Both stay in the case record.": "已還原：您的修訂已撤回（「已還原」），較早的連結會再次繪出。兩者都保留在案件紀錄中。",
+ "Unpinned %lld items. Undo puts them back.": {
+  "other": "已取消釘選 %lld 個項目。「還原」會將它們恢復原狀。"
+ },
+ "Untitled": "未命名",
+ "Up to %lld credits a request, %@ for a confirmed whole-case read and %@ a day": {
+  "other": "每次請求最多 %lld 點，確認的整個案件讀取 %@，每天 %@"
+ },
+ "Wait for the case to finish opening, then choose Refresh.": "請等待案件開啟完成，然後選擇「重新整理」。",
+ "Wait for the case to finish opening, then reopen Case tools.": "請等待案件開啟完成，然後重新開啟案件工具。",
+ "Walking knowledge_objects + writing bonds…": "正在遍歷 knowledge_objects 並寫入關聯…",
+ "weak": "弱",
+ "What %@ is to answer, what limits what the app could read, and what is waiting for you.": "%@ 要回答的問題、限制 App 讀取範圍的因素，以及等待您處理的事項。",
+ "What changed (%lld)": "變更內容（%lld）",
+ "What changed since you last looked": "自您上次查看以來的變更",
+ "What the AI found in this case": "AI 在此案件中的發現",
+ "What was redacted, where and why — produced with any redacted set.": "遮蔽了什麼、在哪裡以及原因 — 隨任何已遮蔽的文件集一併產出。",
+ "What was searched — %@": "搜尋的範圍 — %@",
+ "What you have asked for, from whom, and what has arrived. Whether a request is fulfilled is your recorded decision — an arrival never changes it, and nothing is sent from here.": "您向誰要求了什麼，以及已收到什麼。請求是否已完成由您記錄決定 — 收到資料絕不會改變它，也不會從這裡傳送任何內容。",
+ "When the review date passes the case shows in Cases for review. Nothing is deleted automatically.": "審閱日期到期後，案件會顯示在「待審閱案件」中。不會自動刪除任何內容。",
+ "Where it started": "起始處",
+ "Whether it was sent could not be read: %@": "無法讀取是否已傳送：%@",
+ "Whether the AI may read this case's documents. You are asked once per case (and again when its documents or the AI destination change); stopping it here sends nothing more from this case until you allow it again.": "AI 是否可以讀取此案件的文件。每個案件會詢問您一次（文件或 AI 目的地變更時會再次詢問）；在這裡停止後，在您再次允許之前，不會再從此案件傳送任何內容。",
+ "Whether to take it on": "是否受理",
+ "Who is working on it": "誰正在處理",
+ "Who opened the case, an original or an export, made an export or reviewed AI findings — when, and in which time zone. Names and contents are never recorded here; it can't be edited and is erased with the case.": "誰開啟了案件、原始檔案或匯出檔案、進行了匯出或審閱了 AI 發現 — 時間及所在時區。這裡絕不記錄名稱與內容；無法編輯，並會隨案件一併清除。",
+ "Withdrawn (kept, with your reason).": "已撤回（連同您的理由保留）。",
+ "Work on the case by hand; the assistant is optional.": "手動處理案件；助理為選用功能。",
+ "Working alone: you hold every role.": "獨自作業：您擔任所有角色。",
+ "Write both days yyyy-MM-dd.": "請以 yyyy-MM-dd 格式填寫兩個日期。",
+ "Write each waived item as: item — reason.": "每個豁免項目請寫成：項目 — 理由。",
+ "Write the days as yyyy-MM-dd, or leave them empty.": "請以 yyyy-MM-dd 格式填寫日期，或留空。",
+ "Write the note first.": "請先撰寫附註。",
+ "You can try the sample case at any time from Help ▸ Replay the Tutorial (Sample Case). Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.": "您隨時可以從「輔助說明 ▸ 重播教學（範例案件）」試用範例案件。接下來：「案件 ▸ 新增案件…」可為案件及其問題命名，「加入文件…」可將檔案帶入案件，「就此案件提問」會以可開啟的引文回答。準備就緒後，即可從案件將報告匯出為 PDF 或 Word。",
+ "Your folder is being read (Evidence ▸ Sources shows “Ready” when done). Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.": "正在讀取您的資料夾（完成時「證據 ▸ 來源」會顯示「就緒」）。接下來：「案件 ▸ 新增案件…」可為案件及其問題命名，「加入文件…」可將檔案帶入案件，「就此案件提問」會以可開啟的引文回答。準備就緒後，即可從案件將報告匯出為 PDF 或 Word。",
+ "Your folder is saved. Reading it starts when you choose a plan — Workbench starts with a 14-day free trial. Next: Cases ▸ “New case…” names your case and its question, “Add documents…” brings files into it, and “Ask about this case” answers with quotes you can open. When you are ready, export the report from the case as PDF or Word.": "您的資料夾已儲存。選擇方案後就會開始讀取 — Workbench 提供 14 天免費試用。接下來：「案件 ▸ 新增案件…」可為案件及其問題命名，「加入文件…」可將檔案帶入案件，「就此案件提問」會以可開啟的引文回答。準備就緒後，即可從案件將報告匯出為 PDF 或 Word。",
+ "Your own positions in this layout could not be read: %@. The layout is shown as the app lays it out; nothing was saved over your positions — choose Refresh.": "無法讀取您在此版面中自訂的位置：%@。版面會以 App 的排列方式顯示；您的位置沒有被覆寫 — 請選擇「重新整理」。",
+ "Your templates are first; the built-in ones follow.": "您的範本排在前面，內建範本在後。",
+ "Your templates could not be read: %@": "無法讀取您的範本：%@",
+ "Your working day — %@": "您的工作日 — %@",
+ "From the next launch, Investigations Made Easy will use the copy on this Mac. The disk copy was left in place.": "從下次啟動起，Investigations Made Easy 將使用這台 Mac 上的副本。磁碟上的副本保留在原處。",
+ "From version %lld to version %lld:": "從第 %lld 版到第 %lld 版：",
+ "From what this case holds now. They suggest; you decide. Choose one to go to the tab where it is done.": "依據此案件目前的內容。它們只是建議；由您決定。選擇其中一項即可前往執行它的分頁。",
+ "Frozen result · documents: %lld · run %@": "凍結的結果 · 文件：%1$lld · 執行 %2$@",
+ "gap %@": "缺口 %@",
+ "Gaps aren't available yet.": "缺口功能尚無法使用。",
+ "Generating synthetic questions for existing chunks…": "正在為現有區塊產生合成問題…",
+ "Give a rationale for approval.": "請提供核准理由。",
+ "Give a rationale for closure.": "請提供結案理由。",
+ "Give a rationale for reopening.": "請提供重新開啟的理由。",
+ "Give a rationale for withdrawal.": "請提供撤回理由。",
+ "Give a role to a person only when someone else works on this case.": "只有在其他人也處理此案件時，才需要為人員指派角色。",
+ "Give the matter a title.": "請為委任案件命名。",
+ "giving roles": "指派角色",
+ "Goes to the contradiction list below.": "前往下方的矛盾列表。",
+ "Groups built: %lld · documents filed: %lld.": "已建立的群組：%lld · 已歸檔的文件：%lld。",
+ "Groups you had removed, left out: %lld.": "您先前移除而略過的群組：%lld。",
+ "Hidden from this view only. Nothing in the case changed.": "僅在此顯示方式中隱藏。案件中沒有任何變更。",
+ "Holding it open: %@": "使其保持未決的原因：%@",
+ "How the %@ will be run. Scope is on the %@ itself.": "%1$@ 的執行方式。範圍設定在%2$@本身。",
+ "Identified %lld · duplicates %lld · screened %lld · full text assessed %lld · reports included: %lld · studies: %lld": "已識別 %lld · 重複 %lld · 已篩選 %lld · 已評估全文 %lld · 納入的報告：%lld · 研究：%lld",
+ "Identified %lld · duplicates %lld · screened %lld · full text assessed %lld · reports included: %lld · studies: %lld · not yet screened: %lld": "已識別 %lld · 重複 %lld · 已篩選 %lld · 已評估全文 %lld · 納入的報告：%lld · 研究：%lld · 尚未篩選：%lld",
+ "Import a file exported from this app or written to the documented format.": "匯入從此 App 匯出、或依文件說明格式撰寫的檔案。",
+ "Import refused: %@": "匯入遭拒：%@",
+ "Imported %@ — signature verified, rules check out. Activate it below to govern new runs.": "已匯入 %@ — 簽章已驗證，規則檢查無誤。請在下方啟用它，以規範新的執行。",
+ "importing a statement": "匯入對帳單",
+ "importing into the case": "匯入至案件",
+ "incomplete: see what was not searched": "未完成：查看未搜尋的部分",
+ "Intake": "受理",
+ "Integrity chain unavailable on this build.": "此版本無法使用完整性鏈。",
+ "Interviews": "訪談",
+ "Issue a notice per custodian, record when they acknowledge, release it when the matter ends.": "向每位保管人發出通知，記錄其確認收到的時間，並在委任案件結束時解除。",
+ "items missing: %lld": "缺少的項目：%lld",
+ "Items: %lld, links: %lld · recorded by %@ · fingerprint %@…": "項目：%lld，連結：%lld · 由 %@ 記錄 · 指紋 %@…",
+ "Its receipt could not be written (%@); the export itself is complete.": "無法寫入其收據（%@）；匯出本身已完成。",
+ "Its receipt is beside it (%@).": "其收據就在旁邊（%@）。",
+ "Kinds of output approved: %lld, at case revision %@. Any change to the case makes them drafts again.": "已核准的輸出類型：%lld，於案件修訂 %@。案件的任何變更都會使它們重新成為草稿。",
+ "Links to passages are switched off. Turn on “Links to passages” in Settings ▸ Modules.": "段落連結已關閉。請在「設定 ▸ 模組」中開啟「段落連結」。",
+ "listing who could take work": "列出可接手工作的人",
+ "Live search · documents: %lld · run %@": "即時搜尋 · 文件：%1$lld · 執行 %2$@",
+ "Load a matter first.": "請先載入委任案件。",
+ "Location: %@": "位置：%@",
+ "Machine artifacts": "機器產生的檔案",
+ "macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (%@).": "macOS 只允許 App 寫入您選擇的檔案，因此其收據保存在 App 的「匯出收據」資料夾中（%@）。",
+ "Made under an earlier scope: %lld of %lld.": "在較早範圍下製作：%lld/%lld。",
+ "making the data integrity report": "製作資料完整性報告",
+ "Marked as seen. New matches are counted from now on. Seeing a match is not reviewing it.": "已標示為已看過。從現在起計算新的符合項目。看過符合項目不等於審閱它。",
+ "Marked as seen. Nothing was reviewed, accepted or decided — the items keep their review state.": "已標示為已看過。沒有審閱、接受或決定任何內容 — 項目保留其審閱狀態。",
+ "Matching documents: %lld · occurrences: %lld · passages: %lld": "符合的文件：%1$lld · 出現次數：%2$lld · 段落：%3$lld",
+ "Matching documents: %lld · occurrences: %lld · passages: %lld · incomplete": "符合的文件：%1$lld · 出現次數：%2$lld · 段落：%3$lld · 未完成",
+ "Matching: %@. Index %@, run %@.": "比對：%@。索引 %@，執行 %@。",
+ "Memory distilled · %lld subject(s) refreshed": {
+  "other": "已提煉記憶 · 已重新整理 %lld 個主題"
+ },
+ "Mode recorded as policy version %lld.": "模式已記錄為政策版本 %lld。",
+ "moderate": "中等",
+ "Named in the case documents": "在案件文件中被提及",
+ "Needs more evidence.": "需要更多證據。",
+ "New conflicts: %lld, new gaps: %lld": "新衝突：%lld，新缺口：%lld",
+ "New: %lld · no longer supported: %lld · changed: %lld · new gaps: %lld · gaps filled: %lld": "新增：%lld · 不再有依據：%lld · 已變更：%lld · 新缺口：%lld · 已填補的缺口：%lld",
+ "newest %@": "最新 %@",
+ "Next steps": "後續步驟",
+ "No AI findings in this case yet.": "此案件尚無 AI 發現。",
+ "No AI suggestions yet.": "尚無 AI 建議。",
+ "No ARC headers.": "沒有 ARC 標頭。",
+ "No assessed evidence distinguishes the hypotheses, so no preference is established.": "沒有經評估的證據能區分各假設，因此尚未確立任何偏好。",
+ "No briefing yet.": "尚無簡報。",
+ "No cell is rated yet (%lld unassessed). No preference is established.": "尚未評等任何儲存格（%lld 個尚未評估）。尚未確立任何偏好。",
+ "No cells to rate yet.": "尚無可評等的儲存格。",
+ "No change detected in %lld sealed events (just recorded, pending the next seal: %lld).": "在 %lld 個已封存的事件中未偵測到變更（剛剛記錄、等待下次封存：%lld）。",
+ "No change detected in %lld sealed events.": {
+  "other": "在 %lld 個已封存的事件中未偵測到變更。"
+ },
+ "No changes to save.": "沒有要儲存的變更。",
+ "No claim no.": "沒有理賠編號。",
+ "No classified movement yet.": "尚無已分類的資金流動。",
+ "No closure position is recorded.": "未記錄結案立場。",
+ "no disposition": "無處理結果",
+ "No documents yet": "尚無文件",
+ "No help topic matches “%@”": "沒有符合「%@」的說明主題",
+ "No history could be reconstructed for %@.": "無法為 %@ 重建任何歷史。",
+ "no linked evidence": "沒有連結的證據",
+ "no longer matching: %lld": "不再符合：%lld",
+ "No match among the %lld documents searched.": {
+  "other": "在已搜尋的 %lld 份文件中沒有符合項目。"
+ },
+ "No matching evidence yet — add documents in Sources, then build again once they are read.": "尚無符合的證據 — 請在「來源」中加入文件，讀取完成後再次建立。",
+ "No new AI reading this time (%@): only what the AI found earlier, if anything, was used. Without an AI reading the app finds little by itself.": "這次沒有新的 AI 讀取（%@）：只使用了 AI 先前找到的內容（如果有的話）。沒有 AI 讀取時，App 自己能找到的很少。",
+ "No new amounts were found in the case documents (amounts already recorded are not offered again).": "在案件文件中未找到新的金額（已記錄的金額不會再次提供）。",
+ "No new dates were found in the case's documents.": "在案件的文件中未找到新的日期。",
+ "No new matches": "沒有新的符合項目",
+ "No notes from this folder are in the library yet. Add it in Sources first, then try again.": "資料庫中尚無來自此資料夾的筆記。請先在「來源」中加入它，然後再試一次。",
+ "No other case is in this case's history set.": "此案件的歷史集中沒有其他案件。",
+ "No passage in the documents in scope supports an answer. Nothing is guessed; the closest passages are shown so you can judge, and Missing Proof lists what would settle it.": "範圍內文件中沒有任何段落能支持回答。不做任何猜測；會顯示最接近的段落供您判斷，「缺漏的證明」則會列出能確定此事的內容。",
+ "No people are recorded in this case.": "此案件中未記錄任何人員。",
+ "No person is recorded in this case.": "此案件中未記錄任何人員。",
+ "No proposal is waiting.": "沒有等待中的建議。",
+ "No questions could be built — is anything ingested yet?": "無法建立任何問題 — 是否已匯入任何內容？",
+ "No signing key available (Keychain unreachable).": "沒有可用的簽署金鑰（無法存取鑰匙圈）。",
+ "No single-message email files (.eml, .emlx) found. Messages inside mailbox files cannot be checked here yet, because their exact original bytes are needed.": "未找到單封郵件檔案（.eml、.emlx）。郵件信箱檔案內的郵件目前還無法在這裡檢查，因為需要其確切的原始位元組。",
+ "No source version is recorded for this document, so its exact original cannot be opened. Nothing else was opened in its place.": "此文件未記錄來源版本，因此無法開啟其確切的原始檔案。也沒有開啟其他任何內容來代替。",
+ "No speech recognized (or timings unavailable for this file).": "未辨識到語音（或此檔案無法取得時間資訊）。",
+ "No subject found for “%@”. Try a different name, or add sources first.": "找不到「%@」的主題。請嘗試其他名稱，或先加入來源。",
+ "No suggestion is waiting.": "沒有等待中的建議。",
+ "No suggestions right now — add causes manually, or try again.": "目前沒有建議 — 請手動加入原因，或再試一次。",
+ "No tasks yet.": "尚無任務。",
+ "No team is recorded: the case counts as worked alone, and anyone using this Mac may act.": "未記錄團隊：此案件視為獨自處理，任何使用這台 Mac 的人都可以操作。",
+ "None of this case's sealed events was changed.": "此案件已封存的事件都沒有被變更。",
+ "Not accepted: %@": "未接受：%@",
+ "Not added: %@.": "未加入：%@。",
+ "Not allowed: %@": "不允許：%@",
+ "Not applied: a log failed verification (see above).": "未套用：有一份日誌未通過驗證（見上方）。",
+ "Not brought in: %@": "未匯入：%@",
+ "Not converted: %@": "未轉換：%@",
+ "Not done (%@): %@": "未完成（%1$@）：%2$@",
+ "Not exported (no readable original email): %@.": "未匯出（沒有可讀取的原始郵件）：%@。",
+ "Not exported: %@": "未匯出：%@",
+ "Not exported: %@ Rebuild the findings to export the case as it is now.": "未匯出：%@ 請重新建立調查結果，以匯出案件目前的狀態。",
+ "Not exported: a source this data set rests on is privileged, restricted beyond export, or its link to the evidence could not be checked.": "未匯出：此資料集所依據的某個來源受保密特權保護、受限而不得匯出，或無法查核其與證據的連結。",
+ "Not filled: this draft belongs to another case.": "未填入：此草稿屬於另一個案件。",
+ "Not in the totals — unclassified: %lld, not a movement: %lld, duplicate copies: %lld.": "未計入總額 — 未分類：%lld，非資金流動：%lld，重複副本：%lld。",
+ "Not marked as seen: %@. Nothing was reviewed either way — choose “Try again”.": "未標示為已看過：%@。無論如何都沒有審閱任何內容 — 請選擇「再試一次」。",
+ "Not proposed: %@": "未提出建議：%@",
+ "Not proposed: a later proposal replaced it.": "未提出建議：已被較新的建議取代。",
+ "Not proposed: a newer version was written meanwhile, or your own draft is waiting. Accept or replace it first.": "未提出建議：在此期間寫入了較新的版本，或您自己的草稿正在等待。請先接受或取代它。",
+ "Not proposed: the case changed while the proposal was made. Try again.": "未提出建議：提出建議期間案件已變更。請再試一次。",
+ "Not proposed: the case is closed; the proposal waits under Case tools ▸ Closing and reopening.": "未提出建議：案件已結案；建議會在「案件工具 ▸ 結案與重新開啟」下等待。",
+ "Not proposed: the rules changed while the proposal was made. Try again.": "未提出建議：提出建議期間規則已變更。請再試一次。",
+ "Not read: %@. Nothing is shown as if there were no overlap.": "未讀取：%@。不會將任何內容顯示為彷彿沒有重疊。",
+ "Not read: %@. Nothing is shown as if there were none.": "未讀取：%@。不會將任何內容顯示為彷彿沒有任何項目。",
+ "Not recorded: %@": "未記錄：%@",
+ "Not recorded: %@. What you typed is kept.": "未記錄：%@。您輸入的內容會保留。",
+ "Not removed: %@": "未移除：%@",
+ "Not requested: %@": "未請求：%@",
+ "Not requested: this analysis has no case open in the app.": "未請求：此分析在 App 中沒有開啟的案件。",
+ "Not run: %@": "未執行：%@",
+ "Not saved: %@": "未儲存：%@",
+ "not searched: %lld": "未搜尋：%lld",
+ "Not searched: %lld.": "未搜尋：%lld。",
+ "Not shown again: %@": "未設為不再顯示：%@",
+ "Not timestamped: %@": "未加上時間戳記：%@",
+ "Not undone: %@": "未還原：%@",
+ "Not withdrawn: %@": "未撤回：%@",
+ "Nothing could be written in this format.": "無法以此格式寫入任何內容。",
+ "Nothing found to disagree in the %lld documents read so far. New contradictions and gaps appear here as more files are read and questions are asked.": {
+  "other": "在目前已讀取的 %lld 份文件中沒有發現不一致之處。隨著讀取更多檔案及提出問題，新的矛盾與缺口會顯示在這裡。"
+ },
+ "Nothing has been made in this case yet.": "此案件尚未製作任何內容。",
+ "Nothing imported yet.": "尚未匯入任何內容。",
+ "Nothing is queued.": "沒有排入佇列的項目。",
+ "Nothing to build yet.": "尚無可建立的內容。",
+ "Nothing to hold: give a tag the documents carry, or code them first.": "沒有可保全的內容：請提供文件所帶的標籤，或先為文件編碼。",
+ "Nothing to produce: no documents are coded Responsive, Hot or Privileged, or carry that tag.": "沒有可提出的內容：沒有文件被編碼為「相關」、「重要」或「保密特權」，或帶有該標籤。",
+ "Nothing to receipt yet — compose finds no claims in scope.": "尚無可製作收據的內容 — 撰寫時在範圍內找不到任何主張。",
+ "Nothing to tidy yet.": "尚無需要整理的內容。",
+ "Nothing was imported: %@": "未匯入任何內容：%@",
+ "Nothing was imported: no text was read from “%@”.": "未匯入任何內容：未從「%@」讀取到任何文字。",
+ "Nothing was imported: the file is not text.": "未匯入任何內容：該檔案不是文字。",
+ "Nothing was kept.": "未保留任何內容。",
+ "Nothing was removed: the whole chain checks out from the first seal to the last.": "未移除任何內容：整條鏈從第一次封存到最後一次都檢查無誤。",
+ "Open a matter first.": "請先開啟委任案件。",
+ "Open Evidence ▸ Sources": "開啟「證據 ▸ 來源」",
+ "Open evidence requests": "未完成的證據請求",
+ "Open Findings ▸ Missing Proof": "開啟「調查結果 ▸ 缺漏的證明」",
+ "Open Investigations Made Easy to see which one.": "開啟 Investigations Made Easy 以查看是哪一項。",
+ "Open questions": "未解決的問題",
+ "Open Review": "開啟審閱",
+ "Open the case again.": "請再次開啟案件。",
+ "Open the case's sections once; this list fills in.": "開啟一次案件的各章節後，此列表就會填入內容。",
+ "Opening the map; the document is shown once the case is read.": "正在開啟案件圖；讀取案件後就會顯示該文件。",
+ "Opens %@, where job results are reviewed.": "開啟%@，在那裡審閱工作結果。",
+ "or click **Add files…** below": "或按一下下方的 **加入檔案…**",
+ "Other cases could not be checked: %@": "無法檢查其他案件：%@",
+ "Outcomes as recorded: %@": "記錄的結果：%@",
+ "Outstanding requests": "未完成的請求",
+ "Overdue actions": "逾期的行動",
+ "overdue: %lld": "逾期：%lld",
+ "Paid by %@ — flows: %lld": "由 %@ 支付 — 資金流：%lld",
+ "Pasted the first %lld values — paste the rest in a second block.": {
+  "other": "已貼上前 %lld 個值 — 請以第二組貼上其餘的值。"
+ },
+ "PDFs re-read: %lld; already up to date: %lld; kept their earlier reading: %lld.": "已重新讀取的 PDF：%lld；已是最新：%lld；保留先前讀取結果：%lld。",
+ "People and organisations the documents name. Add the ones who matter, in the role you decide.": "文件中提及的人員與組織。依您決定的角色加入重要人物。",
+ "People in the case": "案件中的人員",
+ "People the AI found (%lld)": "AI 找到的人員（%lld）",
+ "People, organisations, phone numbers and email addresses in this case's documents that also appear in another case on this Mac, or in documents that are in no case. Counts and case names only — nothing from another case's documents is shown.": "此案件文件中的人員、組織、電話號碼與電子郵件地址，同時出現在這台 Mac 上的另一個案件中，或出現在不屬於任何案件的文件中。只顯示數量與案件名稱 — 不會顯示其他案件文件中的任何內容。",
+ "Personal data about someone": "關於某人的個人資料",
+ "Pinned %lld items. Undo puts them back.": {
+  "other": "已釘選 %lld 個項目。「還原」會將它們恢復原狀。"
+ },
+ "Plan → schedule → hold → summarise → statement confirmed by the interviewee.": "規劃 → 安排時間 → 進行 → 摘要 → 由受訪者確認陳述。",
+ "Preservation (hold) notices": "保全（法律保全）通知",
+ "Probing your archive (read-only) — asking questions about your real entities…": "正在探查您的封存資料（唯讀）— 針對您的真實實體提出問題…",
+ "Produced %lld documents, %lld pages, %@–%@.": "已提出 %1$lld 份文件、%2$lld 頁，%3$@–%4$@。",
+ "Production failed: %@": "提出失敗：%@",
+ "Proposed as a new version, not accepted. Read it below and accept it, or write your own.": "已建議為新版本，尚未接受。請閱讀下方內容並接受，或撰寫您自己的版本。",
+ "Questions or hypotheses served: %lld. Results recorded: %lld — each result counts once for all of them.": "服務的問題或假設：%lld。已記錄的結果：%lld — 每個結果對所有問題或假設只計算一次。",
+ "Rate it and decide whether to investigate. Declining or referring needs a reason.": "請評等並決定是否展開調查。拒絕或轉介需要理由。",
+ "Rated against %@: %@.": "依 %@ 評等：%@。",
+ "Rated against it: %@.": "依此評等：%@。",
+ "Re-ingesting legacy .doc / .xls files that failed before…": "正在重新匯入先前失敗的舊版 .doc / .xls 檔案…",
+ "Re-reading %lld of %lld…": "正在重新讀取 %1$lld/%2$lld…",
+ "Read %lld file(s). Use “Check every file is accounted for” when reading finishes.": {
+  "other": "已讀取 %lld 個檔案。讀取完成後，請使用「查核每個檔案是否都已列帳」。"
+ },
+ "Read again.": "再次讀取。",
+ "Read by the app from the documents, not yet in your chronology. Check each against its document before relying on it.": "由 App 從文件中讀出，尚未加入您的年表。依賴之前請逐一對照其文件查核。",
+ "Reading a case the first time costs about 1–2 credits per 1,000 words of its text; a question within an hour of the last one in that case usually costs 5–30 credits, because the AI re-uses the case it already read (after an idle hour the first question pays the first-read cost again). The app shows the estimate before a case is read.": "首次讀取案件時，每 1,000 字文字約花費 1–2 點；在同一案件中距上次提問一小時內的問題通常花費 5–30 點，因為 AI 會重複使用已讀取的案件（閒置一小時後，第一個問題會再次支付首次讀取的費用）。App 會在讀取案件前顯示預估值。",
+ "reading briefings": "讀取簡報",
+ "reading closures": "讀取結案紀錄",
+ "Reading every KO and dumping extracted facts…": "正在讀取每個 KO 並傾印擷取出的事實…",
+ "reading import receipts": "讀取匯入收據",
+ "reading money records": "讀取金流紀錄",
+ "reading the assistant's proposals": "讀取助理的建議",
+ "reading the automation policy": "讀取自動化政策",
+ "reading the case team": "讀取案件團隊",
+ "reading the case's people": "讀取案件的人員",
+ "reading the case's roles": "讀取案件的角色",
+ "reading the history set": "讀取歷史集",
+ "reading the team folder": "讀取團隊資料夾",
+ "reading the way this case is worked": "讀取此案件的工作方式",
+ "reading work histories": "讀取工作歷史",
+ "Receipt blocked: %lld cited source version(s) have no recorded custody hash. Nothing was sealed.": {
+  "other": "收據受阻：有 %lld 個引用的來源版本沒有記錄保管雜湊值。未封存任何內容。"
+ },
+ "Receipt blocked: %lld material claim(s) cite a source that cannot be reopened. Nothing was sealed.": {
+  "other": "收據受阻：有 %lld 項重要主張引用了無法重新開啟的來源。未封存任何內容。"
+ },
+ "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed.": "收據受阻：敏感度範圍錯誤導致無法存取。未封存任何內容。",
+ "Receipt export cancelled.": "已取消收據匯出。",
+ "Receipt export failed: %@": "收據匯出失敗：%@",
+ "Receipt unavailable — the data store is not ready.": "無法取得收據 — 資料儲存區尚未就緒。",
+ "Received by %@ — flows: %lld": "由 %@ 收受 — 資金流：%lld",
+ "Recipients": "收件人",
+ "Record a payment, receipt, transfer, refund, reversal or fee; other kinds are mentions of money and enter no figure.": "記錄付款、收款、轉帳、退款、沖回或費用；其他類型屬於提及金錢，不計入任何數字。",
+ "Record a question and bring documents into the case; patterns connect what is on the map.": "記錄問題並將文件帶入案件；模式會連結案件圖上的內容。",
+ "Record: %@ %@": "紀錄：%@ %@",
+ "Record: %@ %@ · revision %@": "紀錄：%@ %@ · 修訂 %@",
+ "Recorded as an explained difference, with both documents' versions.": "已記錄為可解釋的差異，並附上兩份文件的版本。",
+ "Recorded as waiting; nothing was added to the case.": "已記錄為等待中；未加入任何內容至案件。",
+ "Recorded: %@ by %@.": "已記錄：%1$@（由 %2$@）。",
+ "Recorded: %@.": "已記錄：%@。",
+ "recording money": "記錄金流",
+ "Records of a computer rather than documents a person wrote — registry, event logs, file tables, shortcuts, Prefetch and similar. They show what the machine recorded; most show that a file was present, not that someone used it.": "電腦產生的紀錄，而非人撰寫的文件 — 登錄檔、事件紀錄、檔案表、捷徑、Prefetch 等。它們顯示機器記錄的內容；大多只能證明某個檔案曾經存在，而不能證明有人使用過它。",
+ "Records parsed: %lld, failed: %lld": "已剖析的紀錄：%lld，失敗：%lld",
+ "Records store unavailable.": "無法使用紀錄儲存區。",
+ "Redaction log": "遮蔽記錄",
+ "References to repair": "需要修復的參照",
+ "Removes everything recorded for this case — its work, notes, results and history, the AI permission and the case text kept in “What was sent” (that record keeps only when, where, the size and a fingerprint) — and keeps only a record that it was erased (who, when, why; never the content). A legal hold refuses it. Documents another case or workspace uses are always kept.": "移除此案件記錄的所有內容 — 其工作、筆記、結果與歷史、AI 權限，以及保存在「傳送的內容」中的案件文字（該紀錄只保留時間、位置、大小與指紋）— 並只保留一筆已清除的紀錄（由誰、何時、為何；絕不包含內容）。法律保全會拒絕此操作。其他案件或工作區使用的文件一律保留。",
+ "removing roles": "移除角色",
+ "Reopen Case tools.": "重新開啟案件工具。",
+ "Reopen the case": "重新開啟案件",
+ "Reopen the case in Case sections ▸ Overview to change it.": "請在「案件章節 ▸ 概覽」中重新開啟案件以進行變更。",
+ "reopened: %lld": "已重新開啟：%lld",
+ "Reopening is a new recorded decision; the closure stays in the record.": "重新開啟是一項新的記錄決定；結案紀錄仍保留在紀錄中。",
+ "Reports re-read: %lld; already up to date: %lld; kept their earlier reading: %lld.": "已重新讀取的報告：%lld；已是最新：%lld；保留先前讀取結果：%lld。",
+ "Requested — it is listed in the case's evidence requests.": "已請求 — 它已列在案件的證據請求中。",
+ "Results are waiting for your review": "有結果等待您審閱",
+ "Results from %@ not yet reviewed": "來自%@的結果尚未審閱",
+ "resuming work": "恢復工作",
+ "Retention": "保留期限",
+ "Retrieval self-check unavailable — the vector layer isn't ready yet.": "無法進行檢索自我檢查 — 向量層尚未就緒。",
+ "Review batches": "審閱批次",
+ "Reviewed %@. Nothing was deleted.": "已審閱 %@。未刪除任何內容。",
+ "Revocation failed: %@": "撤銷失敗：%@",
+ "Row %lld added to the case as an open question (%@); it decides nothing.": "第 %lld 列已作為未解決的問題加入案件（%@）；它不決定任何事項。",
+ "Row %lld added to the case chronology as your entry with every citation (%@).": "第 %lld 列已作為您的項目並附上所有引用加入案件年表（%@）。",
+ "Row %lld added to the case's money records as unclassified (%@): it is in no figure until you classify it.": "第 %lld 列已以未分類的形式加入案件的金流紀錄（%@）：在您分類之前不會計入任何數字。",
+ "Row %lld linked to %@ as “%@”: passages carried: %lld (verified against the source: %lld), %@, revision kept.": "第 %1$lld 列已以「%3$@」連結至 %2$@：帶入的段落：%4$lld（已對照來源驗證：%5$lld），%6$@，已保留修訂版。",
+ "Run maintenance now? Your Mac is idle.": "要立即執行維護嗎？您的 Mac 目前閒置。",
+ "Running every pass three times…": "正在將每個階段執行三次…",
+ "Running smoke + Fast Eval + Gate 3 Multi-hop… (~10–12 min)": "正在執行 smoke + Fast Eval + Gate 3 Multi-hop…（約 10–12 分鐘）",
+ "Sampling your chunks and measuring retrieval recall (read-only)…": "正在抽樣您的區塊並測量檢索召回率（唯讀）…",
+ "Save failed: %@": "儲存失敗：%@",
+ "Save the relationship and evidence table that goes with the image.": "儲存隨附於圖片的關係與證據表。",
+ "Saved “%@” — marks: %lld; the original is unchanged.": "已儲存「%@」— 標記：%lld；原始檔案未變更。",
+ "Saved “%@” — marks: %lld. Warning: the original's bytes differ from before the export.": "已儲存「%@」— 標記：%lld。警告：原始檔案的位元組與匯出前不同。",
+ "Saved “%@”.": "已儲存「%@」。",
+ "Saved (revision %lld).": "已儲存（修訂 %lld）。",
+ "Saved beside the source; the source itself is unchanged.": "已儲存在來源旁；來源本身未變更。",
+ "Saved the view “%@”: the Overview with only the items this version had that are still in the case. Positions are not part of a view.": "已儲存檢視「%@」：只包含此版本中仍在案件內之項目的「總覽」。位置不屬於檢視的一部分。",
+ "Saved the view “%@”.": "已儲存檢視「%@」。",
+ "Saved; the earlier setting is kept.": "已儲存；較早的設定會保留。",
+ "Saved: %lld documents, %lld events, %lld passages.": "已儲存：%1$lld 份文件、%2$lld 個事件、%3$lld 個段落。",
+ "saving patterns": "儲存模式",
+ "Scanning documents for filed / hearing / objection / grant milestones…": "正在掃描文件中的提出 / 聽證 / 異議 / 核准里程碑…",
+ "Sealed %lld claim(s) into %@ — verify it anytime in Verify Receipt.": {
+  "other": "已將 %1$lld 項主張封存至 %2$@ — 隨時可在「驗證收據」中驗證。"
+ },
+ "Searched %lld of %lld documents…": "已搜尋 %lld/%lld 份文件…",
+ "searched only in part: %lld": "僅部分搜尋：%lld",
+ "Searching every document in the library, not only one case.": "正在搜尋資料庫中的每份文件，而不只是某一個案件。",
+ "Searching only the documents in “%@”. Choose “Whole library” to search everything.": "只搜尋「%@」中的文件。選擇「整個資料庫」即可搜尋所有內容。",
+ "Searching only the documents in this case. Choose “Whole library” to search everything.": "只搜尋此案件中的文件。選擇「整個資料庫」即可搜尋所有內容。",
+ "Selected for the report, with its citation (not verified — check the passage).": "已選入報告，並附上其引用（未驗證 — 請查核該段落）。",
+ "Selected for the report, with its citation (verified in the document).": "已選入報告，並附上其引用（已在文件中驗證）。",
+ "Show %lld conflicts found by AI": {
+  "other": "顯示 AI 發現的 %lld 項衝突"
+ },
+ "Show %lld rule hints": {
+  "other": "顯示 %lld 個規則提示"
+ },
+ "Show conflicts found by AI (%lld) and rule hints (%lld)": "顯示 AI 發現的衝突（%lld）與規則提示（%lld）",
+ "Showing %lld of the lines in this area (display limit %lld); %lld more are here — zoom in, or use the list.": "正在顯示此區域中的 %lld 條線（顯示上限 %lld）；這裡還有 %lld 條 — 請放大，或使用列表。",
+ "Showing the top payers and payees by corroboration (%lld on each side). Smaller flows not drawn: %lld.": "依佐證程度顯示前幾名付款人與收款人（每邊 %lld 名）。未繪出的較小資金流：%lld。",
+ "Shown and selected — %@. No case record changed.": "已顯示並選取 — %@。沒有任何案件紀錄被變更。",
+ "Shown and selected.": "已顯示並選取。",
+ "Signature check FAILED — the snapshot was changed or signed by a different key.": "簽章檢查失敗 — 快照已遭變更，或由不同的金鑰簽署。",
+ "Signer fingerprint copied: %@ (%@)": "已拷貝簽署者指紋：%1$@（%2$@）",
+ "Snapshot damaged — %@.": "快照已損壞 — %@。",
+ "%lld sealed events were changed after they were sealed: the record no longer matches its seal.": {
+  "other": "有 %lld 個已封存的事件在封存後遭到變更：紀錄已與其封存不符。"
+ },
+ "%lld sealed events were removed by a recorded erasure in this library, each matched by its tombstone (not a fault).": {
+  "other": "有 %lld 個已封存的事件已由此資料庫中已記錄的清除操作移除，並各自與其墓碑相符（這不是錯誤）。"
+ },
+ "%lld sentences cite no passage — treat them as unsupported.": {
+  "other": "有 %lld 個句子未引用任何段落 — 請視為缺乏依據。"
+ },
+ "%lld shown items are outside this area — Fit all brings them in.": {
+  "other": "有 %lld 個顯示中的項目在此區域外 — 「全部顯示」會將它們帶入。"
+ },
+ "%lld signed entries published.": {
+  "other": "已發布 %lld 個已簽署的項目。"
+ },
+ "%lld source versions this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.": {
+  "other": "此狀態引用的 %lld 個來源版本已不在資料庫中：其文字不會顯示，目前的版本也不會代替顯示。"
+ },
+ "%lld stores could not be counted — see Coverage": {
+  "other": "有 %lld 個儲存區無法計數 — 請參閱「涵蓋範圍」"
+ },
+ "%lld suggestions already decided were not offered again.": {
+  "other": "已決定過的 %lld 項建議不會再次提供。"
+ },
+ "%lld terms: screening exported to %@.": {
+  "other": "%lld 個詞語：篩查結果已匯出至 %@。"
+ },
+ "%lld. %@": "%1$lld. %2$@",
+ "%lld. %@ → %@%@%@": "%1$lld. %2$@ → %3$@%4$@%5$@",
+ "%lld/%lld": "%1$lld/%2$lld",
+ "%lld/%lld · %lld%%": "%1$lld/%2$lld · %3$lld%%",
+ "• %@ — day %lld": "• %1$@ — 第 %2$lld 天",
+ "⚠️ ERASE INCOMPLETE — %lld of %lld tables still hold data: %@": "⚠️ 清除未完成 — %2$lld 個資料表中仍有 %1$lld 個保有資料：%3$@",
+ "✅ %@ ready — records: %lld, %@.\nUse “Save as…” to write the file.": "✅ %@ 已就緒 — 紀錄：%lld，%@。\n使用「儲存為…」寫入檔案。",
+ "A case task is due today": "有一項案件任務今天到期",
+ "a line below joins two names that appear in the same documents; that alone is not a relationship": "下方的一條線連接了出現在相同文件中的兩個名稱；僅此一點並不構成關係",
+ "a period day is not written yyyy-MM-dd.": "期間日期的格式不是 yyyy-MM-dd。",
+ "A proposed chronology, cast, open points and interview questions from this case's documents. Each item quotes its document; nothing is added to the case until you accept it, and nothing here decides guilt or cause.": "根據此案件文件擬出的年表、相關人物、未決要點與訪談問題。每個項目都會引用其文件；在您接受之前不會加入案件，這裡的內容也不會判定罪責或原因。",
+ "A refunded credit pack was removed from your balance.": "已退款的點數包已從您的餘額中移除。",
+ "A score describes the ratings; it is not a probability or a finding.": "分數描述的是評等；它不是機率，也不是調查結果。",
+ "A sealed event is missing from the record (position %lld), and it is one of this case's.": "記錄中缺少一個已封存的事件（位置 %lld），且它屬於此案件。",
+ "A sealed event is missing from the record (position %lld). It may belong to this case or another one; a removed event no longer says which.": "記錄中缺少一個已封存的事件（位置 %lld）。它可能屬於此案件或其他案件；已移除的事件不再顯示其歸屬。",
+ "A sealed record of this answer and its passages. Open it later in Verify Receipt to check nothing was changed. To keep a readable copy, use Save answer as text.": "此回答及其段落的封存紀錄。稍後可在「驗證收據」中開啟，以確認沒有任何內容被變更。若要保留可閱讀的副本，請使用「將回答儲存為文字」。",
+ "A target is yours; an external deadline needs the notice, rule or order that sets it; nothing is inferred.": "目標由您設定；外部期限需要有設定它的通知、規定或命令；不會自行推斷任何內容。",
+ "Accepted: the line is now yours, drawn solid with the passage it cites.": "已接受：此線條現在屬於您，以實線繪出並附上其引用的段落。",
+ "Access log": "存取紀錄",
+ "Activation refused: %@": "啟用遭拒：%@",
+ "Active case: %@": "目前案件：%@",
+ "Active case: %@ (closed)": "目前案件：%@（已結案）",
+ "Add a folder in Evidence ▸ Sources. Files are read where they are; nothing is moved or copied.": "在「證據 ▸ 來源」中加入資料夾。檔案會在原處讀取；不會移動或拷貝任何內容。",
+ "Add an entry": "加入項目",
+ "Add columns before pasting.": "請先加入欄位再貼上。",
+ "Add documents to the case, or ask the AI below to look for events and people.": "將文件加入案件，或請下方的 AI 尋找事件與人員。",
+ "Add documents to the case, then make the report again.": "將文件加入案件，然後重新製作報告。",
+ "Add files…": "加入檔案…",
+ "Add one above with the role they have in this case.": "請在上方加入一位，並註明其在此案件中的角色。",
+ "Add one below with the purpose you need it for.": "請在下方加入一個，並註明您需要它的用途。",
+ "Add one below, or use a template.": "請在下方加入一個，或使用範本。",
+ "Add people in People in the case, then come back.": "請在「案件中的人員」中加入人員，然後再回來。",
+ "Added as a source. Reading %lld documents…": {
+  "other": "已加入為來源。正在讀取 %lld 份文件…"
+ },
+ "Added to the chronology of “%@” as your entry, citing this passage (%@).": "已以您的項目加入「%1$@」的年表，並引用此段落（%2$@）。",
+ "Agreement: %lld%%": "一致率：%lld%%",
+ "AI for this case": "此案件的 AI",
+ "AI is not set up, so only what an earlier AI reading found, if anything, was used. Without AI the app finds little by itself; set up AI in Settings ▸ Online.": "尚未設定 AI，因此只使用了先前 AI 讀取時找到的內容（如果有的話）。沒有 AI 時，App 自己能找到的很少；請在「設定 ▸ 線上」中設定 AI。",
+ "ai.hint.explanation": "由 App 的規則根據您文件中的字詞產生。提示未經查核，也不是調查結果：請開啟來源查核，或在案件中詢問 AI。",
+ "ai.hint.label": "提示（規則產生，未經查核）",
+ "All data was erased. Close and reopen this studio; nothing shown here is saved any more.": "所有資料都已清除。請關閉並重新開啟此工作室；這裡顯示的內容都不會再儲存。",
+ "All fields are required.": "所有欄位都是必填。",
+ "Allegations: %lld · evidence: %lld": "指控：%lld · 證據：%lld",
+ "Already read with the current reader — nothing changed. Open the original to check the pages listed.": "已使用目前的讀取器讀取 — 沒有任何變更。請開啟原始檔案查看列出的頁面。",
+ "Also in other cases": "也出現在其他案件中",
+ "An older on-device ACH store couldn't be read, so it was not imported. It is left untouched.": "無法讀取較舊的裝置內 ACH 儲存區，因此未匯入。它保持原樣。",
+ "Anonymous intake: no identity is stored.": "匿名受理：不儲存任何身分資料。",
+ "Answered already for the same documents and policy; nothing was sent.": "已針對相同的文件與政策回答過；未傳送任何內容。",
+ "Answers come only from the documents in “%@”. Choose “Whole library” to ask across everything.": "回答只來自「%@」中的文件。選擇「整個資料庫」即可針對所有內容提問。",
+ "Answers come only from the documents in this case. Choose “Whole library” to ask across everything.": "回答只來自此案件中的文件。選擇「整個資料庫」即可針對所有內容提問。",
+ "Answers may come from any document in the library, not only one case.": "回答可能來自資料庫中的任何文件，而不只是某一個案件。",
+ "Approval blocked — %lld rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "other": "核准受阻 — 有 %lld 條規則等待證明或經授權的偏離。請在符合性面板中逐一處理，然後再核准。"
+ },
+ "Approval blocked — the run is not conformant: %@ (+%lld more).": "核准受阻 — 本次執行不符合規定：%@（另有 %lld 項）。",
+ "Approval blocked — the run is not conformant: %@.": "核准受阻 — 本次執行不符合規定：%@。",
+ "Arrange every item shown in this view (%lld)?": "要排列此檢視中顯示的所有項目（%lld）嗎？",
+ "Arrange the %lld chosen items?": {
+  "other": "要排列所選的 %lld 個項目嗎？"
+ },
+ "Arrange the selected item and the items linked to it?": "要排列所選項目及與其連結的項目嗎？",
+ "Arranged %lld items. Pinned items stayed. Undo puts them back.": {
+  "other": "已排列 %lld 個項目。已釘選的項目保持不動。「還原」會將它們放回原處。"
+ },
+ "Ask a question in this case with AI set up; the AI records what it finds, each quote checked, for you to review here.": "在已設定 AI 的情況下於此案件中提問；AI 會記錄它找到的內容，每段引文都經過查核，供您在這裡審閱。",
+ "Ask a question in this case with AI set up; the suggestions are made once per set of case documents, after the answer.": "在已設定 AI 的情況下於此案件中提問；建議會在回答之後，針對每組案件文件產生一次。",
+ "Ask a question or run a method; it appears here with its scope.": "提出問題或執行方法；它會連同其範圍顯示在這裡。",
+ "Ask the assistant from the case when it is on; everything else works by hand.": "助理開啟時，可從案件中向它提問；其他所有功能都可手動操作。",
+ "Ask the case's owner to give you a role that allows %@ (Case tools ▸ Access).": "請案件擁有者授予您允許%@的角色（案件工具 ▸ 存取權）。",
+ "Attach a document, spreadsheet, email, image, recording or video — it is added to your private documents and can be quoted.": "附加文件、試算表、電子郵件、影像、錄音或影片 — 它會加入您的私人文件，並可被引用。",
+ "audit.trustStatement": "可察覺竄改，但不能防止竄改：每個已封存的事件都會使用保存在這台 Mac 鑰匙圈中、專屬於此紀錄庫的金鑰與前一個事件相連。檢查會顯示已封存的紀錄在封存後是否有變更；它無法證明記錄的內容屬實，而且任何持有這台 Mac 金鑰與紀錄庫的人都可以重建這條鏈。開始封存之前記錄的事件不在涵蓋範圍內。",
+ "Auditing live database…": "正在稽核即時資料庫…",
+ "Auto-fill found nothing new to add.": "自動填入沒有找到可新增的內容。",
+ "Auto-filled %@ — each marked “not reviewed” until you accept it.": "已自動填入 %@ — 在您接受之前，每項都標示為「未審閱」。",
+ "Automatic work appears here when a new document version arrives and the mode allows it.": "當新的文件版本送達且模式允許時，自動處理的工作會顯示在這裡。",
+ "Awaiting review": "待審閱",
+ "Backed up and verified: “%@”. Keep this folder; you will need it on the new Mac.": "已備份並驗證：「%@」。請保留此資料夾；在新的 Mac 上會需要它。",
+ "Backed up the library to “%@” (a consistent, verified snapshot). Original files and the evidence vault are not included.": "已將資料庫備份至「%@」（一致且經驗證的快照）。不包含原始檔案與證據保管庫。",
+ "Backup failed: %@": "備份失敗：%@",
+ "Backup not made: a studio change has not been saved yet. Choose Retry in that studio, then back up again.": "未建立備份：有一項工作室變更尚未儲存。請在該工作室中選擇「重試」，然後再次備份。",
+ "Backup OK — format %lld. %@": "備份正常 — 格式 %1$lld。%2$@",
+ "Blocked: %@": "已受阻：%@",
+ "Booting isolated AppState + ingesting fixture…": "正在啟動隔離的 AppState 並匯入測試資料…",
+ "Booting isolated AppState + running 4 questions…": "正在啟動隔離的 AppState 並執行 4 個問題…",
+ "Booting isolated AppState + running M1..M4…": "正在啟動隔離的 AppState 並執行 M1..M4…",
+ "Booting isolated AppState…": "正在啟動隔離的 AppState…",
+ "Breaks at hop %lld: %@": "在第 %lld 跳中斷：%@",
+ "BROKEN — a sealed event (position %lld) is missing from the ledger. The record was changed or damaged after it was sealed.": "已損壞 — 紀錄庫中缺少一個已封存的事件（位置 %lld）。紀錄在封存後遭到變更或損壞。",
+ "BROKEN — the chain fails at position %lld. An event was altered or reordered after it was sealed.": "已損壞 — 鏈在位置 %lld 處失敗。有事件在封存後遭到修改或重新排序。",
+ "Build findings first.": "請先建立調查結果。",
+ "Calls: %lld, missed: %lld, talk time: %@ · messages: %lld": "通話：%lld，未接：%lld，通話時間：%@ · 訊息：%lld",
+ "Cancelling — what was searched so far is shown as incomplete, and can be continued.": "正在取消 — 目前已搜尋的內容會標示為未完成，並可繼續搜尋。",
+ "cancelling work": "取消工作",
+ "Case “%@” · members: %lld": "案件「%@」· 成員：%lld",
+ "Case log": "案件日誌",
+ "Case templates": "案件範本",
+ "Change several tasks at once": "一次變更多項任務",
+ "Change the start, end or limits and choose Find paths again.": "變更起點、終點或限制，然後再次選擇「尋找路徑」。",
+ "Changes are shown on the Overview, where cards keep the places you gave them.": "變更會顯示在「總覽」中，卡片會保留在您擺放的位置。",
+ "Changes: %@.": "變更：%@。",
+ "Changes: %@. It searches more broadly than what you typed.": "變更：%@。搜尋範圍比您輸入的更廣。",
+ "changing the case's policy": "變更案件的政策",
+ "changing the history set": "變更歷史集",
+ "Choose a backup folder made by “Back up now…” or “Back up everything…”.": "選擇以「立即備份…」或「備份所有內容…」建立的備份資料夾。",
+ "Choose a backup folder to verify.": "選擇要驗證的備份資料夾。",
+ "Choose a DEVONthink database (.dtBase2)": "選擇 DEVONthink 資料庫（.dtBase2）",
+ "Choose a folder for a complete backup: the library and a copy of every original file.": "選擇完整備份的資料夾：資料庫及每個原始檔案的副本。",
+ "Choose a folder to save your Investigations Made Easy backup into.": "選擇要儲存 Investigations Made Easy 備份的資料夾。",
+ "Choose a template file. It is checked: a file that was changed or carries case content is refused.": "選擇範本檔案。它會經過檢查：遭變更或含有案件內容的檔案會被拒絕。",
+ "Choose a template on the left.": "請在左側選擇範本。",
+ "Choose a workspace and a profession first.": "請先選擇工作區與職業。",
+ "Choose an external drive or folder to save your Investigations Made Easy backup into.": "選擇要儲存 Investigations Made Easy 備份的外接磁碟或資料夾。",
+ "Choose files or a folder inside the team folder. Only files already in the team folder can be shared out.": "選擇團隊資料夾中的檔案或資料夾。只有已在團隊資料夾中的檔案才能分享出去。",
+ "Choose Refresh on the map, then pick the items again.": "在案件圖上選擇「重新整理」，然後再次選取項目。",
+ "Choose Refresh. If it fails again, the case sections hold the same records.": "選擇「重新整理」。如果再次失敗，案件各區段中也有相同的紀錄。",
+ "Choose the documents or folders to add to this case.": "選擇要加入此案件的文件或資料夾。",
+ "Choose the matter first.": "請先選擇委任案件。",
+ "Choose the matter to produce.": "選擇要提出的委任案件。",
+ "Choose the standard of proof these findings meet before approving.": "核准前，請選擇這些調查結果所符合的證明標準。",
+ "Choose where to save the annotated copy and the list of marks.": "選擇要儲存註記副本與標記清單的位置。",
+ "Chosen range: %@ — records: %lld": "所選範圍：%@ — 紀錄：%lld",
+ "Chosen range: %@ — records: %lld · total %@": "所選範圍：%@ — 紀錄：%lld · 總計 %@",
+ "Chronology entries are events you establish. The dates the app found in the case documents are listed below — add any of them with one click; it cites its document. Notes are your dated working journal.": "年表項目是您確立的事件。App 在案件文件中找到的日期列在下方 — 按一下即可加入其中任何一個；它會引用其文件。筆記是您附日期的工作日誌。",
+ "Cited against it (%lld): %@": "反對引用（%lld）：%@",
+ "Cited against it (0): nothing yet — what would weaken it is not recorded": "反對引用（0）：尚無 — 未記錄可削弱它的內容",
+ "Cited for it (%lld): %@": "支持引用（%lld）：%@",
+ "Cited for it (0): nothing yet": "支持引用（0）：尚無",
+ "Claims: %lld · to run as alleged: %lld": "主張：%lld · 依指控執行：%lld",
+ "Clipboard is empty — copy a block of cells from Excel/Numbers first.": "剪貼簿是空的 — 請先從 Excel/Numbers 拷貝一組儲存格。",
+ "Close the case": "結案",
+ "Close the case in Case sections ▸ Overview, then record its position here.": "請在「案件章節 ▸ 概覽」中結案，然後在這裡記錄其立場。",
+ "Closure %lld's position is recorded and fixed.": "結案 %lld 的立場已記錄並固定。",
+ "Codes applied to documents here: %lld; documents not in this Mac's archive: %lld.": "此處套用到文件的代碼：%lld；不在這台 Mac 封存資料中的文件：%lld。",
+ "Compares the investigator and anyone they declare a relationship with against the people in this case. A match is recorded; a person may waive it with a reason.": "將調查人員及其申報有關係的任何人與此案件中的人員比對。符合項目會被記錄；當事人可以附上理由予以豁免。",
+ "Complete backup failed: %@": "完整備份失敗：%@",
+ "Confidence %lld%% · citations: %lld": "信心度 %lld%% · 引用：%lld",
+ "Confidence: %@": "信心度：%@",
+ "Confidence: %@ · sources: %lld": "信心度：%@ · 來源：%lld",
+ "Confirmed as a revision; both documents are kept.": "已確認為修訂版；兩份文件都會保留。",
+ "Conflict-of-interest check": "利益衝突檢查",
+ "Conflicts: %lld": "衝突：%lld",
+ "Contact log": "聯絡紀錄",
+ "Context window must be a positive integer.": "上下文視窗必須是正整數。",
+ "Contradictions aren't available yet.": "矛盾功能尚無法使用。",
+ "Contradictions waiting for a decision": "等待決定的矛盾",
+ "Converted into “%@”.": "已轉換為「%@」。",
+ "Copied and verified %lld files (%@) to %@. Quit and reopen Investigations Made Easy to use it.": {
+  "other": "已將 %1$lld 個檔案（%2$@）拷貝至 %3$@ 並完成驗證。請結束並重新開啟 Investigations Made Easy 以使用它。"
+ },
+ "Corrected and accepted: the line is yours; the suggestion is recorded as edited.": "已修正並接受：此線條屬於您；該建議記錄為已編輯。",
+ "Could not add rows: %@": "無法加入列：%@",
+ "Could not add the database as a source: %@": "無法將資料庫加入為來源：%@",
+ "Could not add the field: %@": "無法加入欄位：%@",
+ "Could not add the row: %@": "無法加入該列：%@",
+ "Could not apply the %@ template: %@": "無法套用 %1$@ 範本：%2$@",
+ "Could not apply the net-worth workpaper: %@": "無法套用淨資產工作底稿：%@",
+ "Could not be read: %@": "無法讀取：%@",
+ "Could not bind to the source: %@": "無法連結至來源：%@",
+ "Could not build from evidence: %@": "無法根據證據建立：%@",
+ "Could not build the %@ file.": "無法建立 %@ 檔案。",
+ "Could not build the slice (no tagged documents, or no signing key).": "無法建立切片（沒有已加標籤的文件，或沒有簽署金鑰）。",
+ "Could not confirm: %@": "無法確認：%@",
+ "Could not create the dataset: %@": "無法建立資料集：%@",
+ "Could not create the hold.": "無法建立保全。",
+ "Could not create the scenario: %@": "無法建立情境：%@",
+ "Could not create this Mac's signing key.": "無法建立這台 Mac 的簽署金鑰。",
+ "Could not import the file: %@": "無法匯入檔案：%@",
+ "Could not load the merges: %@": "無法載入合併項目：%@",
+ "Could not locate the cell to bind.": "找不到要連結的儲存格。",
+ "Could not move the run: %@": "無法移動執行：%@",
+ "Could not open the case: %@": "無法開啟案件：%@",
+ "Could not paste the table: %@": "無法貼上表格：%@",
+ "Could not read it again: %@. The original and everything read before are kept.": "無法再次讀取：%@。原始檔案及先前讀取的所有內容都會保留。",
+ "Could not read the library.": "無法讀取資料庫。",
+ "Could not record the override: %@": "無法記錄覆寫：%@",
+ "Could not record the review: %@": "無法記錄審閱：%@",
+ "Could not save the cell: %@": "無法儲存儲存格：%@",
+ "Could not save the highlight.": "無法儲存螢光標示。",
+ "Could not save the variant: %@": "無法儲存變體：%@",
+ "Could not save: %@": "無法儲存：%@",
+ "Could not start the new run: %@": "無法開始新的執行：%@",
+ "Could not start the workflow: %@": "無法開始工作流程：%@",
+ "Could not switch mode: %@": "無法切換模式：%@",
+ "Could not write to the case folder: %@": "無法寫入案件資料夾：%@",
+ "Couldn't add sources: %@": "無法加入來源：%@",
+ "Couldn't add the documents: %@": "無法加入文件：%@",
+ "Couldn't exclude the documents: %@": "無法排除文件：%@",
+ "Couldn't file the analysis under that case: %@": "無法將分析歸檔至該案件：%@",
+ "Couldn't load files: %@": "無法載入檔案：%@",
+ "Couldn't move the older on-device analyses into the library: %@": "無法將較舊的裝置內分析移入資料庫：%@",
+ "Couldn't read the amounts from the library: %@": "無法從資料庫讀取金額：%@",
+ "Couldn't read the analyses from the library: %@": "無法從資料庫讀取分析：%@",
+ "Couldn't read the case's documents: %@": "無法讀取案件的文件：%@",
+ "Couldn't remove source: %@": "無法移除來源：%@",
+ "Couldn't remove the analysis: %@": "無法移除分析：%@",
+ "Couldn't save to the library: %@": "無法儲存至資料庫：%@",
+ "covers %lld%% of window": "涵蓋視窗的 %lld%%",
+ "Create one below, then add items to it from the Brief (“Add step”).": "請在下方建立一個，然後從「摘要」中將項目加入其中（「加入步驟」）。",
+ "creating actions": "建立行動",
+ "creating briefings": "建立簡報",
+ "Credit packs are not offered in this build: the AI service that keeps their credits is not set up. Nothing was charged.": "此版本不提供點數包：保管其點數的 AI 服務尚未設定。未收取任何費用。",
+ "Dated events: %lld · years: %lld.": "有日期的事件：%lld · 年數：%lld。",
+ "Dates and what they are": "日期及其意義",
+ "Dates found in the case documents (%lld)": "在案件文件中找到的日期（%lld）",
+ "deciding proposals": "決定建議",
+ "Decision recorded.": "已記錄決定。",
+ "deferred: %lld": "已延後：%lld",
+ "Distilled %lld subject(s).": {
+  "other": "已提煉 %lld 個主題。"
+ },
+ "Distilling memory…": "正在提煉記憶…",
+ "Documents added to the case's scope: %lld (revision %lld). Results and approvals made before this were produced over the earlier scope — run the jobs again to cover the new documents.": "已加入案件範圍的文件：%lld（修訂 %lld）。在此之前產生的結果與核准是根據較早的範圍 — 請再次執行工作以涵蓋新文件。",
+ "Documents added, but none could be read": "已加入文件，但沒有任何一份可以讀取",
+ "Documents excluded from the case: %lld (revision %lld): %@": "已從案件中排除的文件：%lld（修訂 %lld）：%@",
+ "Documents exist, but none are in this case’s scope": "有文件存在，但沒有任何一份在此案件的範圍內",
+ "Documents naming them: %lld": "提及他們的文件：%lld",
+ "documents were read again": "文件已重新讀取",
+ "Documents: %lld of %lld sent; not sent: %@.": "文件：已傳送 %1$lld/%2$lld 份；未傳送：%3$@。",
+ "Documents: %lld of %lld sent.": "文件：已傳送 %1$lld/%2$lld 份。",
+ "Done: %lld proposals to review below.": {
+  "other": "完成：下方有 %lld 項建議待審閱。"
+ },
+ "Download failed: %@": "下載失敗：%@",
+ "Downloaded %@. Relaunch Investigations Made Easy to start using it.": "已下載 %@。請重新啟動 Investigations Made Easy 以開始使用。",
+ "Draft applied — review every line before compiling; the AI only drafts.": "已套用草稿 — 編譯前請審閱每一行；AI 只負責起草。",
+ "Drafted “%@” with %lld phases — review it above, then keep or discard.": {
+  "other": "已起草「%1$@」，共 %2$lld 個階段 — 請在上方審閱，然後保留或捨棄。"
+ },
+ "Drafts": "草稿",
+ "Due dates become reminders on this Mac on the morning they are due.": "到期日會在到期當天早上成為這台 Mac 上的提醒事項。",
+ "Each export is frozen, re-checked against the case's sources and access, scrubbed of protected identities, written, read back and recorded in the case log.": "每次匯出都會先凍結、再依案件的來源與存取權重新檢查、清除受保護的身分、寫入、讀回，並記錄在案件日誌中。",
+ "Each task reports its own result; one that cannot change does not stop the others.": "每項任務會回報自己的結果；無法變更的任務不會阻止其他任務。",
+ "Encrypting your ledger (one time — this can take a few minutes for a large archive)…": "正在加密您的紀錄庫（僅此一次 — 大型封存資料可能需要幾分鐘）…",
+ "Enter an amount such as 1250.00.": "請輸入金額，例如 1250.00。",
+ "Enter your name first.": "請先輸入您的姓名。",
+ "Erase this case": "清除此案件",
+ "Erased and verified — %lld tables cleared, all confirmed empty. Re-add folders in Sources to start fresh.": {
+  "other": "已清除並驗證 — 已清空 %lld 個資料表，全部確認為空。請在「來源」中重新加入資料夾以重新開始。"
+ },
+ "Erased: the draft, its earlier versions (%lld) and export snapshots (%lld) no longer hold its content; the erasure itself is recorded.": "已清除：草稿、其較早的版本（%lld）與匯出快照（%lld）都不再保有其內容；清除操作本身會被記錄。",
+ "Erasing all data, then re-ingesting every source folder…": "正在清除所有資料，然後重新匯入每個來源資料夾…",
+ "Events the AI found (%lld)": "AI 找到的事件（%lld）",
+ "Every attempt to reach a person, with when and how.": "每次嘗試聯絡某人的紀錄，包括時間與方式。",
+ "Every change, view and export, in order. It can't be edited.": "每次變更、檢視與匯出，依序排列。無法編輯。",
+ "every match is listed": "列出所有符合項目",
+ "Every suggestion has been decided or kept for later.": "每項建議都已決定或保留待之後處理。",
+ "Everything in the case still works by hand; check Settings ▸ Online, then try again.": "案件中的所有功能仍可手動操作；請檢查「設定 ▸ 線上」，然後再試一次。",
+ "Evidence requests": "證據請求",
+ "Evidence: passages %lld, files %lld": "證據：段落 %lld，檔案 %lld",
+ "Evidence: passages %lld, files %lld, dropped %lld": "證據：段落 %lld，檔案 %lld，捨棄 %lld",
+ "excluded from the case: %lld": "已從案件中排除：%lld",
+ "Excluded from the case: %lld.": "已從案件中排除：%lld。",
+ "Exhibit register": "證物登記表",
+ "Export blocked: %lld material claim(s) cite a source that cannot be reopened. Nothing was written.": {
+  "other": "匯出受阻：有 %lld 項重要主張引用了無法重新開啟的來源。未寫入任何內容。"
+ },
+ "Export blocked: a sensitivity scope error prevented access. Nothing was written.": "匯出受阻：敏感度範圍錯誤導致無法存取。未寫入任何內容。",
+ "Export cancelled.": "已取消匯出。",
+ "Export failed: %@": "匯出失敗：%@",
+ "Export is blocked": "匯出受阻",
+ "Export unavailable — the data store is not ready.": "無法匯出 — 資料儲存區尚未就緒。",
+ "Exported %lld of %lld rows to %@.": "已將 %lld/%lld 列匯出至 %@。",
+ "Exported %lld quotes to %@.": {
+  "other": "已將 %1$lld 段引文匯出至 %2$@。"
+ },
+ "Exported signed pack: %@": "已匯出簽署套件：%@",
+ "Failed: %@": "失敗：%@",
+ "Filed under “%@”. Evidence rows can now cite that case's sources; copies, prints and exports are recorded in its log.": "已歸檔至「%@」。證據列現在可以引用該案件的來源；拷貝、列印與匯出都會記錄在其日誌中。",
+ "Filing suggestions need the language model that ships with the app; this Mac is using Apple's built-in one, which is not reliable enough to suggest where things belong.": "歸檔建議需要 App 隨附的語言模型；這台 Mac 正在使用 Apple 內建的模型，其可靠度不足以建議項目的歸屬位置。",
+ "Fill the analysis inputs first: %@": "請先填寫分析輸入：%@",
+ "Fill the required fields first: %@.": "請先填寫必填欄位：%@。",
+ "Fix the search text first; the rules show a valid search only.": "請先修正搜尋文字；規則只會顯示有效的搜尋。",
+ "Folded: %@. Nothing in the case changed.": "已收合：%@。案件中沒有任何變更。",
+ "Folding works on the case map's views; inside a frame every related item is listed.": "收合功能適用於案件圖的各種顯示方式；在框架內會列出每個相關項目。",
+ "Follow-up action created, linked to both accounts.": "已建立後續行動，並連結至兩個帳戶。",
+ "For a data-subject request: everything this case file records about one named person. Documents that mention them are found with Search and the person's dossier.": "用於資料當事人請求：此案件檔案中關於某一位指名人士的所有紀錄。提及此人的文件可透過「搜尋」及此人的檔案彙編找到。",
+ "For each %@, link the evidence that supports or contradicts it, then record your finding and why.": "針對每個%@，連結支持或反駁它的證據，然後記錄您的結論及理由。",
+ "Found by AI · quote checked, not yet in your chronology. Add any with one click; it cites its document.": "由 AI 找到 · 引文已查核，尚未加入您的年表。按一下即可加入任何一個；它會引用其文件。",
+ "Found by AI · quote checked. Add the ones who matter, in the role you decide; nothing is added by itself.": "由 AI 找到 · 引文已查核。依您決定的角色加入重要人物；不會自動加入任何人。",
+ "fresh %lld%%": "新鮮度 %lld%%",
+ "From %@: %@": "來自 %@：%@",
+ "Each record sits at the precision its date was recorded with: a date known only to the month is in its own “(month only)” band, never placed on an invented day. %lld records in this view have no recorded date.": {
+  "other": "每筆紀錄都依其日期記錄時的精確度排列：只知道月份的日期會放在自己的「（僅月份）」區段，絕不會放在虛構的日期上。此檢視中有 %lld 筆紀錄沒有記錄日期。"
+ },
+ "%lld distinct texts": {
+  "other": "%lld 份不同文字"
+ },
+ "%lld repeated copies": {
+  "other": "%lld 份重複副本"
+ },
+ "Free trial: %lld days left. It renews automatically unless cancelled a day before it ends.": {
+  "other": "免費試用：剩下 %lld 天。除非在結束前一天取消，否則會自動續訂。"
+ },
+ "Free trial: %lld days left. Renewal is off; nothing will be charged.": {
+  "other": "免費試用：剩下 %lld 天。自動續訂已關閉，不會收取任何費用。"
+ },
+ "Pay as you go: AI questions use your credit packs when Online AI is set to AI credits. Adding documents, editing and jobs need Workbench (14-day free trial for new subscribers).": "按用量付費：當線上 AI 設為「AI 點數」時，AI 提問會使用你的點數包。加入文件、編輯和執行工作需要 Workbench（新訂閱者可免費試用 14 天）。",
+ "Read-only: %@": "唯讀：%@",
+ "Sample case: everything here can be tried without a subscription. Subscribe to work on your own documents.": "範例案件：這裡的一切都能免訂閱試用。訂閱後即可處理你自己的文件。",
+ "Subscribe": "訂閱",
+ "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.": "App Store 尚未回應。你可以試用範例案件、閱讀輔助說明並四處看看；加入你自己的文件和提問需要方案。",
+ "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.": "免費試用範例案件、閱讀輔助說明並四處看看。加入你自己的文件和提問需要方案；Workbench 提供 14 天免費試用。",
+ "Update payment": "更新付款資訊"
 }

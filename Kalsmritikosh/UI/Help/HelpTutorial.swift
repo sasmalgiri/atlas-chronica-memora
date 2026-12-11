@@ -109,11 +109,11 @@ public nonisolated enum HelpTutorial {
     public static let steps: [TutorialStep] = [
         TutorialStep(id: "open-sample", title: "You are in the sample case",
                      instruction: "The purple banner says this is the sample archive: its own library with eight bundled Project Delta documents (a supply contract, Amendment 7, two invoices, four emails). Open Evidence ▸ Sources to see them read.",
-                     expect: "Sources lists the ProjectDelta folder, “8 file(s) read”, and the indicator reads “Ready”. Your own documents are not here and were not opened.",
+                     expect: "Sources lists the ProjectDelta folder, “8 file(s) read”, and the indicator reads “Ready”. Your own documents are not here and were not opened.", // l10n-exempt: quotes the screen's own words
                      destination: .sources, controls: ["Ready"]),
         TutorialStep(id: "question", title: "Choose the investigation question",
                      instruction: "Open Professional Jobs, choose the “Investigator” card and press “New case…”. Type the question “Why did the first delivery slip, and who approved the change?” and the title “Project Delta slip”, then press “Create case”.",
-                     expect: "“Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done.",
+                     expect: "“Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done.", // l10n-exempt: quotes the screen's own words
                      destination: .work, controls: ["New case…", "Create case", "Start here — open a case"]),
         TutorialStep(id: "authorise", title: "Inspect and authorise the case documents",
                      instruction: "Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this Mac straight into a case, open it and press “Add documents…”.)",
@@ -287,10 +287,10 @@ struct TutorialPanel: View {
     var body: some View {
         if let index = progress.index {
             let steps = progress.steps
-            let step = steps[min(index, steps.count - 1)]
+            let step = HelpText.localized(steps[min(index, steps.count - 1)])
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label(progress.path.title, systemImage: "graduationcap").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Label(HelpText.pathTitle(progress.path), systemImage: "graduationcap").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
                     Text("Step \(index + 1) of \(steps.count)").font(.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("tutorial.position")

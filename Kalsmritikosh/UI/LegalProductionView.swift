@@ -131,9 +131,9 @@ struct LegalProductionView: View {
         panel.prompt = "Produce here"
         guard panel.runModal() == .OK, let parent = panel.url else { return }
         running = true; defer { running = false }
-        guard let matter else { status = "Choose the matter to produce."; return }
+        guard let matter else { status = String(localized: "Choose the matter to produce.", bundle: L10n.bundle); return }
         let docs = await appState.productionDocuments(tag: tag.trimmingCharacters(in: .whitespaces), caseID: matter)
-        guard !docs.isEmpty else { status = "Nothing to produce: no documents are coded Responsive, Hot or Privileged, or carry that tag."; return }
+        guard !docs.isEmpty else { status = String(localized: "Nothing to produce: no documents are coded Responsive, Hot or Privileged, or carry that tag.", bundle: L10n.bundle); return }
         let p = prefix.trimmingCharacters(in: .whitespaces)
         do {
             let start = try await repo.nextNumber(prefix: p)
@@ -155,13 +155,13 @@ struct LegalProductionView: View {
                                                           actor: InvestigatorProfile.name,
                                                           detail: "legal production \(result.firstBates)–\(result.lastBates)\(options.includeNatives ? " with natives" : "")")
             }
-            status = "Produced \(result.documents) documents, \(result.pages) pages, \(result.firstBates)–\(result.lastBates)."
+            status = String(localized: "Produced \(result.documents) documents, \(result.pages) pages, \(result.firstBates)–\(result.lastBates).", bundle: L10n.bundle)
                 + (result.withheld > 0 ? " \(result.withheld) withheld as privileged." : "")
                 + (result.redactions > 0 ? " \(result.redactions) redactions." : "")
                 + (result.nativesSkipped > 0 ? " \(result.nativesSkipped) natives not included (redacted or unreadable)." : "")
         } catch {
             KalsmritikoshLog.app.error("Production failed: \(error.localizedDescription, privacy: .public)")
-            status = "Production failed: \(error.localizedDescription)"
+            status = String(localized: "Production failed: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }
@@ -215,18 +215,18 @@ struct LegalHoldsSection: View {
 
     private func createHold() async {
         guard let repo else { return }
-        guard let matter else { status = "Choose the matter first."; return }
+        guard let matter else { status = String(localized: "Choose the matter first.", bundle: L10n.bundle); return }
         let docs = await appState.productionDocuments(tag: tag, caseID: matter)
-        guard !docs.isEmpty else { status = "Nothing to hold: give a tag the documents carry, or code them first."; return }
+        guard !docs.isEmpty else { status = String(localized: "Nothing to hold: give a tag the documents carry, or code them first.", bundle: L10n.bundle); return }
         do {
             let id = try await repo.createHold(name: newHoldName.trimmingCharacters(in: .whitespaces))
             try await repo.addToHold(id, objects: docs.map(\.id))
             newHoldName = ""
-            status = "Held \(docs.count) document\(docs.count == 1 ? "" : "s")."
+            status = String(localized: "\(docs.count) documents held.", bundle: L10n.bundle)
             await loadHolds()
         } catch {
             KalsmritikoshLog.app.error("Legal hold failed: \(error.localizedDescription, privacy: .public)")
-            status = "Could not create the hold."
+            status = String(localized: "Could not create the hold.", bundle: L10n.bundle)
         }
     }
 

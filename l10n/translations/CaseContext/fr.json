@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "Ouvre le même éditeur de lien que le glisser du ○ d’une carte : choisissez l’autre élément, le type de ligne et où c’est dit (⌃⌘L ; L sur la carte).",
  "workspace.inspector.openSource.help": "Ouvre la première source de cet élément à son passage (⌃⌘O).",
  "workspace.map.heading": "Carte de l’affaire",
- "workspace.search.a11y.hint": "Cherche dans les documents de cette affaire. « Rechercher sur cette carte » ne trouve que les éléments dessinés sur la carte."
+ "workspace.search.a11y.hint": "Cherche dans les documents de cette affaire. « Rechercher sur cette carte » ne trouve que les éléments dessinés sur la carte.",
+ "context.error.conflict.now": "Il est désormais : %1$@ (modification %2$lld, par %3$@).",
+ "context.legacy.summarySuggested": "%1$@ (%2$@) · Contexte professionnel pas encore confirmé · Flux de travail général"
 }

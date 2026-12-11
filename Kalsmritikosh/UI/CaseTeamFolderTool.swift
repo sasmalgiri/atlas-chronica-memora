@@ -63,7 +63,7 @@ struct CaseTeamFolderTool: View {
             Text("A folder everyone can reach — a file share, an external disk or a synced folder. Each Mac signs what it writes there. Whoever can open the folder can read it; a contribution folder holds only requests and what comes back, never the case.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if links.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "This case works through no shared folder.",
+                CaseToolStateView(state: .empty(what: String(localized: "This case works through no shared folder.", bundle: L10n.bundle),
                                                 next: "Create a team folder (or join one someone made) below."))
             }
             ForEach(links) { l in linkRow(l) }
@@ -266,7 +266,7 @@ struct CaseTeamFolderTool: View {
     // MARK: Actions
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open.", next: "Open the case again."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open.", bundle: L10n.bundle), next: String(localized: "Open the case again.", bundle: L10n.bundle)); return }
         do {
             links = try await file.teamLinks(caseID: caseID)
             requests = try await file.teamRequests(caseID: caseID)
@@ -284,13 +284,13 @@ struct CaseTeamFolderTool: View {
             state = .ready
         } catch {
             KalsmritikoshLog.ui.error("Team folder tool failed to load: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "reading the team folder")
+            state = .from(error, doing: String(localized: "reading the team folder", bundle: L10n.bundle))
         }
     }
 
     private func run(_ what: String, _ body: (CaseTeamService, Curve25519.Signing.PrivateKey) async throws -> String?) async {
-        guard let team = appState.caseTeam else { notice = "The library isn't open."; return }
-        guard let key else { notice = "This Mac's team key could not be made in the Keychain; team folders can't be used now."; return }
+        guard let team = appState.caseTeam else { notice = String(localized: "The library isn't open.", bundle: L10n.bundle); return }
+        guard let key else { notice = String(localized: "This Mac's team key could not be made in the Keychain; team folders can't be used now.", bundle: L10n.bundle); return }
         do {
             notice = try await body(team, key)
         } catch {
@@ -333,7 +333,7 @@ struct CaseTeamFolderTool: View {
             let now = try await contexts.resolve(caseID: caseID)
             let c = try await contexts.adoptTeamContext(caseID: caseID, expectedRevision: now.revision, team: t, actor: actor)
             teamContext = nil
-            notice = "This case's professional context is now the team's (change \(c.revision))."
+            notice = String(localized: "This case's professional context is now the team's (change \(c.revision)).", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.error("Team folder: the team's context was not taken: \(error.localizedDescription, privacy: .public)")
             notice = error.localizedDescription
@@ -489,7 +489,7 @@ struct TeamContributeSheet: View {
             if scoped { url.stopAccessingSecurityScopedResource(); scoped = false }
             return
         }
-        guard let key = TeamIdentity.key() else { notice = "This Mac's team key could not be made in the Keychain."; return }
+        guard let key = TeamIdentity.key() else { notice = String(localized: "This Mac's team key could not be made in the Keychain.", bundle: L10n.bundle); return }
         do {
             member = try folder.join(displayName: name.trimmingCharacters(in: .whitespaces), key: key)
             folderURL = url
@@ -511,11 +511,11 @@ struct TeamContributeSheet: View {
         defer { for (u, s) in zip(urls, scopes) where s { u.stopAccessingSecurityScopedResource() } }
         do {
             let m = try folder.submit(requestID: requestID, files: urls, note: note.trimmingCharacters(in: .whitespaces).isEmpty ? nil : note, member: member, key: key)
-            notice = "\(m.files.count) file(s) submitted. The asker's receipt appears here once their case has read the folder."
+            notice = String(localized: "\(m.files.count) file(s) submitted. The asker's receipt appears here once their case has read the folder.", bundle: L10n.bundle)
             note = ""
         } catch {
             KalsmritikoshLog.ui.error("Submission not finished: \(error.localizedDescription, privacy: .private)")
-            notice = "\(error.localizedDescription) What was copied is kept; choose “Finish the cut-off copy” when the files are available."
+            notice = String(localized: "\(error.localizedDescription) What was copied is kept; choose “Finish the cut-off copy” when the files are available.", bundle: L10n.bundle)
         }
         refresh()
     }
@@ -524,7 +524,7 @@ struct TeamContributeSheet: View {
         guard let folderURL, let folder = TeamCase.open(folderURL), let key = TeamIdentity.key() else { return }
         do {
             _ = try folder.resumeSubmission(m, key: key)
-            notice = "The submission is complete."
+            notice = String(localized: "The submission is complete.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Cut-off submission still not finished: \(error.localizedDescription, privacy: .private)")
             notice = error.localizedDescription

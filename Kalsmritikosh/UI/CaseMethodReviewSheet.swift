@@ -255,14 +255,14 @@ struct CaseMethodReviewSheet: View {
 
     /// Creates a draft run of the method in this case (the existing lifecycle); the review then shows it to continue.
     private func start(_ a: CaseMethodAssessment) async {
-        guard let methods = appState.investigationMethods else { notice = "The method engine is not available."; return }
+        guard let methods = appState.investigationMethods else { notice = String(localized: "The method engine is not available.", bundle: L10n.bundle); return }
         do {
             _ = try await methods.startMethod(caseID: target.caseID, methodDefinitionID: a.methodID, evidenceSpecs: [], createdBy: actor, now: Date())
-            notice = "\(a.label) is started as a draft run in this case. It is not complete until its steps are recorded and reviewed."
+            notice = String(localized: "\(a.label) is started as a draft run in this case. It is not complete until its steps are recorded and reviewed.", bundle: L10n.bundle)
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Start method failed: \(error.localizedDescription, privacy: .public)")
-            notice = "\(a.label) could not be started: \(error.localizedDescription)"
+            notice = String(localized: "\(a.label) could not be started: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

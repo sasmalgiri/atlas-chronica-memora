@@ -26,7 +26,7 @@ enum AppPrinting {
         var released: Bool { self == .printed || self == .savedAsPDF }
     }
 
-    static let unavailableMessage = "The print preview could not be drawn. Export the document and print it from another app. Nothing was recorded."
+    static let unavailableMessage = String(localized: "The print preview could not be drawn. Export the document and print it from another app. Nothing was recorded.", bundle: L10n.bundle)
 
     /// True when this process may print: not sandboxed, or sandboxed with the print entitlement.
     static let isEntitled: Bool = {

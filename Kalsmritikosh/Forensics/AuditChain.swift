@@ -91,23 +91,28 @@ public struct AuditChainVerification: Sendable, Equatable {
     public var erasedRecordedCount: Int = 0
     public var isIntact: Bool { firstBrokenSeq == nil && missingEventSeq == nil }
     /// S5 (TIME-07) — the result in words with what the check cannot show (tamper-evident, not tamper-proof).
-    public var statusLine: String {
+    /// As recorded (reports, the integrity report): English. On screen: `shownStatusLine` (CS3c).
+    public var statusLine: String { statusText(L10n.englishBundle) }
+    public var shownStatusLine: String { statusText(L10n.bundle) }
+
+    public func statusText(_ b: Bundle) -> String {
         var s: String
-        if let seq = missingEventSeq { s = "BROKEN — a sealed event (position \(seq)) is missing from the ledger. The record was changed or damaged after it was sealed." }
-        else if let seq = firstBrokenSeq { s = "BROKEN — the chain fails at position \(seq). An event was altered or reordered after it was sealed." }
+        if let seq = missingEventSeq { s = String(localized: "BROKEN — a sealed event (position \(seq)) is missing from the ledger. The record was changed or damaged after it was sealed.", bundle: b) }
+        else if let seq = firstBrokenSeq { s = String(localized: "BROKEN — the chain fails at position \(seq). An event was altered or reordered after it was sealed.", bundle: b) }
         else {
-            s = "No change detected in \(sealedCount) sealed event\(sealedCount == 1 ? "" : "s")"
-            if unsealedCount > 0 { s += " (\(unsealedCount) just-recorded event\(unsealedCount == 1 ? "" : "s") pending the next seal)" }
-            s += "."
+            if unsealedCount > 0 {
+                s = String(localized: "No change detected in \(sealedCount) sealed events (just recorded, pending the next seal: \(unsealedCount)).", bundle: b)
+            } else {
+                s = String(localized: "No change detected in \(sealedCount) sealed events.", bundle: b)
+            }
             if erasedRecordedCount > 0 {
-                s += " \(erasedRecordedCount) row\(erasedRecordedCount == 1 ? "" : "s") erased (recorded): removed by a recorded erasure, each matched by its seal tombstone."
+                s += " " + String(localized: "\(erasedRecordedCount) rows erased (recorded): removed by a recorded erasure, each matched by its seal tombstone.", bundle: b)
             }
             if keyUnavailableCount > 0 {
-                s += " \(keyUnavailableCount) older seal\(keyUnavailableCount == 1 ? " was" : "s were") made with a key kept only on the Mac that sealed "
-                    + "\(keyUnavailableCount == 1 ? "it" : "them"); here only their order and public links could be checked."
+                s += " " + String(localized: "\(keyUnavailableCount) older seals were made with a key kept only on the Mac that sealed them; here only their order and public links could be checked.", bundle: b)
             }
         }
-        return s + " " + CaseAuditSources.trustStatement
+        return s + " " + CaseAuditSources.trustText(b)
     }
 }
 
@@ -439,22 +444,31 @@ public actor AuditChainService {
         /// The result in plain words.
         public var lines: [String] {
             var out: [String] = []
-            out.append("\(sealed) of this case's recorded event\(sealed == 1 ? " is" : "s are") sealed.")
-            if waiting > 0 { out.append("\(waiting) \(waiting == 1 ? "is" : "are") waiting for the next seal (recorded just now; this is not a fault).") }
+            let b = L10n.bundle
+            out.append(String(localized: "\(sealed) of this case's recorded events are sealed.", bundle: b))
+            if waiting > 0 { out.append(String(localized: "\(waiting) are waiting for the next seal (recorded just now; this is not a fault).", bundle: b)) }
             if changed > 0 {
-                out.append("\(changed) sealed event\(changed == 1 ? " was" : "s were") changed after \(changed == 1 ? "it was" : "they were") sealed: the record no longer matches its seal.")
+                out.append(String(localized: "\(changed) sealed events were changed after they were sealed: the record no longer matches its seal.", bundle: b))
             } else {
-                out.append("None of this case's sealed events was changed.")
+                out.append(String(localized: "None of this case's sealed events was changed.", bundle: b))
             }
             if chain.erasedRecordedCount > 0 {
-                out.append("\(chain.erasedRecordedCount) sealed event\(chain.erasedRecordedCount == 1 ? " was" : "s were") removed by a recorded erasure in this library, each matched by its tombstone (not a fault).")
+                out.append(String(localized: "\(chain.erasedRecordedCount) sealed events were removed by a recorded erasure in this library, each matched by its tombstone (not a fault).", bundle: b))
             }
             if let seq = chain.missingEventSeq {
-                out.append("A sealed event is missing from the record (position \(seq))" + (breakIsThisCase == true ? ", and it is one of this case's." : ". It may belong to this case or another one; a removed event no longer says which."))
+                if breakIsThisCase == true {
+                    out.append(String(localized: "A sealed event is missing from the record (position \(seq)), and it is one of this case's.", bundle: b))
+                } else {
+                    out.append(String(localized: "A sealed event is missing from the record (position \(seq)). It may belong to this case or another one; a removed event no longer says which.", bundle: b))
+                }
             } else if let seq = chain.firstBrokenSeq {
-                out.append("The chain fails at position \(seq)" + (breakIsThisCase == true ? ", one of this case's events." : breakIsThisCase == false ? ", which is not one of this case's events." : "."))
+                switch breakIsThisCase {
+                case true: out.append(String(localized: "The chain fails at position \(seq), one of this case's events.", bundle: b))
+                case false: out.append(String(localized: "The chain fails at position \(seq), which is not one of this case's events.", bundle: b))
+                default: out.append(String(localized: "The chain fails at position \(seq).", bundle: b))
+                }
             } else {
-                out.append("Nothing was removed: the whole chain checks out from the first seal to the last.")
+                out.append(String(localized: "Nothing was removed: the whole chain checks out from the first seal to the last.", bundle: b))
             }
             return out
         }

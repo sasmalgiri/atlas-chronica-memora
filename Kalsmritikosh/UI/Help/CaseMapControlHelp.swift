@@ -435,7 +435,7 @@ nonisolated enum CaseMapControlHelp {
 
     static func entry(_ control: String) -> Entry? { entries.first { $0.control == control } }
     /// The tooltip and VoiceOver hint of a control (empty when it has none — the test keeps that from happening).
-    static func text(_ control: String) -> String { entry(control)?.text ?? "" }
+    static func text(_ control: String) -> String { HelpText.control(control) }
 
     /// Words that must not appear in help a person reads (internal names).
     static let jargon = ["projection", "fence", "node", "edge", "savepoint", "actor", "enum", "uuid", "sqlite", "outbox", "payload", "digest"]
@@ -469,10 +469,10 @@ nonisolated enum CaseToolState: Equatable, Sendable {
         switch self {
         case .loading, .ready: return nil
         case .empty(let what, let next): return (what, next, "tray")
-        case .failed(let reason, let next): return ("Could not be read: \(reason)", next, "xmark.octagon")
-        case .accessDenied(let reason, let next): return ("Not allowed: \(reason)", next, "lock")
-        case .aiFailed(let reason, let next): return ("The AI did not answer: \(reason)", next, "exclamationmark.bubble")
-        case .blocked(let reason, let next): return ("Blocked: \(reason)", next, "hand.raised")
+        case .failed(let reason, let next): return (String(localized: "Could not be read: \(reason)", bundle: L10n.bundle), next, "xmark.octagon")
+        case .accessDenied(let reason, let next): return (String(localized: "Not allowed: \(reason)", bundle: L10n.bundle), next, "lock")
+        case .aiFailed(let reason, let next): return (String(localized: "The AI did not answer: \(reason)", bundle: L10n.bundle), next, "exclamationmark.bubble")
+        case .blocked(let reason, let next): return (String(localized: "Blocked: \(reason)", bundle: L10n.bundle), next, "hand.raised")
         }
     }
 
@@ -480,15 +480,15 @@ nonisolated enum CaseToolState: Equatable, Sendable {
     static func from(_ error: Error, doing what: String) -> CaseToolState {
         let text = error.localizedDescription
         if error is CaseAccessError {
-            return .accessDenied(reason: text, next: "Ask the case's owner to give you a role that allows \(what) (Case tools ▸ Access).")
+            return .accessDenied(reason: text, next: String(localized: "Ask the case's owner to give you a role that allows \(what) (Case tools ▸ Access).", bundle: L10n.bundle))
         }
         if error is CaseAIAssistError {
-            return .aiFailed(reason: text, next: "Everything in the case still works by hand; check Settings ▸ Online, then try again.")
+            return .aiFailed(reason: text, next: String(localized: "Everything in the case still works by hand; check Settings ▸ Online, then try again.", bundle: L10n.bundle))
         }
         if let e = error as? CaseFileError, e == .caseClosed {
-            return .blocked(reason: "the case is closed.", next: "Reopen the case in Case sections ▸ Overview to change it.")
+            return .blocked(reason: String(localized: "the case is closed.", bundle: L10n.bundle), next: String(localized: "Reopen the case in Case sections ▸ Overview to change it.", bundle: L10n.bundle))
         }
-        return .failed(reason: text, next: "Choose Refresh. If it fails again, the case sections hold the same records.")
+        return .failed(reason: text, next: String(localized: "Choose Refresh. If it fails again, the case sections hold the same records.", bundle: L10n.bundle))
     }
 }
 
@@ -499,7 +499,7 @@ struct CaseToolStateView: View {
         if let m = state.message {
             VStack(alignment: .leading, spacing: 4) {
                 Label(m.title, systemImage: m.symbol).font(.callout.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-                Text("Next: " + m.next).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Next: \(m.next)").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("case.tools.state")

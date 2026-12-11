@@ -83,7 +83,7 @@ struct CaseMapWorkCommands: View {
                 Button("Check this claim…") { sheet = .checkClaim(text: node.wording ?? node.title) }
                     .caseMapControlHelp("Check this claim…")
                 Button("Investigate this discrepancy…") {
-                    methodReview = CaseMethodReviewTarget(caseID: model.caseID, question: "Investigate: " + node.title, title: node.title)
+                    methodReview = CaseMethodReviewTarget(caseID: model.caseID, question: "Investigate: " + node.title, title: node.title)   // l10n-exempt: stored question (a record)
                 }
                 .caseMapControlHelp("Investigate this discrepancy…")
             }

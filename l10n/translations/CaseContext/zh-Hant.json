@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "開啟與拖曳卡片 ○ 相同的連結編輯器：選擇另一個項目、連線類型以及出處（⌃⌘L；在案件圖上按 L）。",
  "workspace.inspector.openSource.help": "在其段落處開啟此項目的第一個來源（⌃⌘O）。",
  "workspace.map.heading": "案件圖",
- "workspace.search.a11y.hint": "搜尋本案件文件的內部。「在此案件圖上尋找」只尋找案件圖上繪製的項目。"
+ "workspace.search.a11y.hint": "搜尋本案件文件的內部。「在此案件圖上尋找」只尋找案件圖上繪製的項目。",
+ "context.error.conflict.now": "目前為：%1$@（變更 %2$lld，由 %3$@ 進行）。",
+ "context.legacy.summarySuggested": "%1$@（%2$@）· 專業背景尚未確認 · 一般工作流程"
 }

@@ -40,21 +40,34 @@ public nonisolated struct CaseAutoFillReceipt: Sendable, Equatable {
     public var added: Int { chronology + people + money + exhibits + tasks }
 
     public var summary: String {
+        // CS3c: each count is a complete phrase with plural forms in the interface language; the list is joined by the
+        // locale's own list format.
+        let b = L10n.bundle
         var parts: [String] = []
-        if chronology > 0 { parts.append("\(chronology) chronology entr\(chronology == 1 ? "y" : "ies")") }
-        if people > 0 { parts.append("\(people) \(people == 1 ? "person" : "people")") }
-        if money > 0 { parts.append("\(money) money record\(money == 1 ? "" : "s")") }
-        if exhibits > 0 { parts.append("\(exhibits) exhibit\(exhibits == 1 ? "" : "s")") }
-        if tasks > 0 { parts.append("\(tasks) task\(tasks == 1 ? "" : "s")") }
-        var s = parts.isEmpty ? "Auto-fill found nothing new to add." : "Auto-filled " + parts.joined(separator: ", ") + " — each marked “not reviewed” until you accept it."
-        if privilegeChecks > 0 { s += " \(privilegeChecks) document\(privilegeChecks == 1 ? " reads" : "s read") like privileged material: a review task each, nothing marked or sent." }
-        if statements > 0 { s += " \(statements) bank statement\(statements == 1 ? "" : "s") in the case imported whole, under the account each names, tied to its document." }
-        if issueLinks > 0 { s += " \(issueLinks) passage\(issueLinks == 1 ? "" : "s") linked to your issues (supporting or contrary), not reviewed." }
-        if conflicts > 0 { s += " \(conflicts) possible contradiction\(conflicts == 1 ? "" : "s") wait for your decision in Contradictions." }
-        if classified > 0 { s += " \(classified) amount\(classified == 1 ? "" : "s") given a kind by the AI." }
-        if roles > 0 { s += " \(roles) role\(roles == 1 ? "" : "s") from the documents added to people." }
+        if chronology > 0 { parts.append(String(localized: "\(chronology) chronology entries", bundle: b)) }
+        if people > 0 { parts.append(String(localized: "\(people) people", bundle: b)) }
+        if money > 0 { parts.append(String(localized: "\(money) money records", bundle: b)) }
+        if exhibits > 0 { parts.append(String(localized: "\(exhibits) exhibits", bundle: b)) }
+        if tasks > 0 { parts.append(String(localized: "\(tasks) tasks", bundle: b)) }
+        var s: String
+        if parts.isEmpty {
+            s = String(localized: "Auto-fill found nothing new to add.", bundle: b)
+        } else {
+            let list = parts.formatted(.list(type: .and).locale(L10n.locale))
+            s = String(localized: "Auto-filled \(list) — each marked “not reviewed” until you accept it.", bundle: b)
+        }
+        if privilegeChecks > 0 { s += " " + String(localized: "\(privilegeChecks) documents read like privileged material: a review task each, nothing marked or sent.", bundle: b) }
+        if statements > 0 { s += " " + String(localized: "\(statements) bank statements in the case imported whole, under the account each names, tied to its document.", bundle: b) }
+        if issueLinks > 0 { s += " " + String(localized: "\(issueLinks) passages linked to your issues (supporting or contrary), not reviewed.", bundle: b) }
+        if conflicts > 0 { s += " " + String(localized: "\(conflicts) possible contradictions wait for your decision in Contradictions.", bundle: b) }
+        if classified > 0 { s += " " + String(localized: "\(classified) amounts given a kind by the AI.", bundle: b) }
+        if roles > 0 { s += " " + String(localized: "\(roles) roles from the documents added to people.", bundle: b) }
         if let aiNote { s += " " + aiNote }
-        if !skipped.isEmpty { s += " Not added: " + skipped.prefix(3).joined(separator: "; ") + (skipped.count > 3 ? " …" : "") + "." }
+        if !skipped.isEmpty {
+            var list = skipped.prefix(3).joined(separator: "; ")
+            if skipped.count > 3 { list += " …" }
+            s += " " + String(localized: "Not added: \(list).", bundle: b)
+        }
         return s
     }
 }
@@ -103,10 +116,10 @@ extension AppState {
         if let answers = investigationAnswers, OneAI.isSetUp {
             switch await answers.readCasePicture(caseID: caseID) {
             case .read: break
-            case .noAI(let why): receipt.aiNote = "No new AI reading this time (\(why)): only what the AI found earlier, if anything, was used. Without an AI reading the app finds little by itself."
+            case .noAI(let why): receipt.aiNote = String(localized: "No new AI reading this time (\(why)): only what the AI found earlier, if anything, was used. Without an AI reading the app finds little by itself.", bundle: L10n.bundle)
             }
         } else {
-            receipt.aiNote = "AI is not set up, so only what an earlier AI reading found, if anything, was used. Without AI the app finds little by itself; set up AI in Settings ▸ Online."
+            receipt.aiNote = String(localized: "AI is not set up, so only what an earlier AI reading found, if anything, was used. Without AI the app finds little by itself; set up AI in Settings ▸ Online.", bundle: L10n.bundle)
         }
         updateProcess(activity, done: 1)
         let records = await caseAIRecords(caseID: caseID)
@@ -293,7 +306,7 @@ extension AppState {
                     switch r.kind {
                     case .task where r.text.hasPrefix(CaseAIRecord.missingPrefix): return (r.text, .evidenceRequest)
                     case .task: return (r.text, .action)
-                    case .question: return ("Ask: " + r.text, .followUp)
+                    case .question: return ("Ask: " + r.text, .followUp)   // l10n-exempt: stored task title (a record)
                     default: return nil
                     }
                 }

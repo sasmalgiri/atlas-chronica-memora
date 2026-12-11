@@ -35,7 +35,7 @@ struct LedgerRelocationSection: View {
                 if LedgerRelocation.relocatedPath != nil {
                     Button("Use the copy on this Mac") {
                         LedgerRelocation.useThisMac()
-                        status = "From the next launch, Investigations Made Easy will use the copy on this Mac. The disk copy was left in place."
+                        status = String(localized: "From the next launch, Investigations Made Easy will use the copy on this Mac. The disk copy was left in place.", bundle: L10n.bundle)
                     }
                 }
             }
@@ -57,7 +57,7 @@ struct LedgerRelocationSection: View {
         do {
             let r = try await LedgerRelocation.copy(database: db, sourceDatabaseURL: db.url, toParent: folder)
             let size = ByteCountFormatter.string(fromByteCount: r.bytesCopied, countStyle: .file)
-            status = "Copied and verified \(r.filesCopied) files (\(size)) to \(r.destination.path). Quit and reopen Investigations Made Easy to use it."
+            status = String(localized: "Copied and verified \(r.filesCopied) files (\(size)) to \(r.destination.path). Quit and reopen Investigations Made Easy to use it.", bundle: L10n.bundle)
         } catch {
             status = error.localizedDescription
             KalsmritikoshLog.storage.error("Moving the library failed: \(error.localizedDescription, privacy: .public)")

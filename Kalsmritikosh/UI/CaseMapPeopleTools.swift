@@ -71,7 +71,7 @@ struct CasePeopleInCaseTool: View {
             CaseToolStateView(state: state)
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.people.notice") }
             if people.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No person is recorded in this case.", next: "Add one above with the role they have in this case."))
+                CaseToolStateView(state: .empty(what: String(localized: "No person is recorded in this case.", bundle: L10n.bundle), next: String(localized: "Add one above with the role they have in this case.", bundle: L10n.bundle)))
             }
             ForEach(people) { v in
                 Button { Task { await choose(v.person.id) } } label: {
@@ -250,7 +250,7 @@ struct CasePeopleInCaseTool: View {
     // MARK: actions
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do {
             people = try await file.identityViews(caseID: caseID)
             documents = try await file.moneyCaseDocuments(caseID: caseID)
@@ -261,7 +261,7 @@ struct CasePeopleInCaseTool: View {
                 history = try await file.statementHistory(caseID: caseID, personID: s)
             } else { selected = nil; profile = nil; history = [] }
             state = .ready
-        } catch { KalsmritikoshLog.ui.error("People tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the case's people") }
+        } catch { KalsmritikoshLog.ui.error("People tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading the case's people", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func choose(_ id: UUID) async { selected = id; await load() }
 
@@ -276,7 +276,7 @@ struct CasePeopleInCaseTool: View {
         await run("adding people", "Recorded.") { file in
             switch try await file.addPersonOrRole(caseID: caseID, name: name, role: roleKind, context: ctx.isEmpty ? nil : ctx, entityID: nil, actor: actor) {
             case .added(let id): selected = id
-            case .roleAdded(let person, _): selected = person; notice = "This person was already in the case; the role was added to them."
+            case .roleAdded(let person, _): selected = person; notice = String(localized: "This person was already in the case; the role was added to them.", bundle: L10n.bundle)
             }
             name = ""; roleContext = ""
         }
@@ -300,7 +300,7 @@ struct CasePeopleInCaseTool: View {
     private func recordPlace() async {
         guard let person = selected else { return }
         let d = placeDay.trimmingCharacters(in: .whitespaces)
-        if !d.isEmpty, CaseMoneyLedger.date(d) == nil { notice = "The day must be written yyyy-MM-dd."; return }
+        if !d.isEmpty, CaseMoneyLedger.date(d) == nil { notice = String(localized: "The day must be written yyyy-MM-dd.", bundle: L10n.bundle); return }
         let u = uncertainty.trimmingCharacters(in: .whitespaces)
         await run("recording whereabouts", "Recorded as a past observation.") { file in
             _ = try await file.recordLocationObservation(caseID: caseID, personID: person, place: place, observedFrom: d.isEmpty ? nil : CaseMoneyLedger.date(d),
@@ -368,7 +368,7 @@ struct CaseTeamWorkTool: View {
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.team.notice") }
             Text("Case team").font(.headline)
             if team.isEmpty, state == .ready {
-                CaseToolStateView(state: .empty(what: "No team is recorded: the case counts as worked alone, and anyone using this Mac may act.",
+                CaseToolStateView(state: .empty(what: String(localized: "No team is recorded: the case counts as worked alone, and anyone using this Mac may act.", bundle: L10n.bundle),
                                                 next: "Add a person to the team below when someone else works on this case."))
             }
             ForEach(team) { m in
@@ -459,13 +459,13 @@ struct CaseTeamWorkTool: View {
     }
 
     private func load() async {
-        guard let file = appState.caseFiles?.file else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return }
+        guard let file = appState.caseFiles?.file else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return }
         do {
             team = try await file.teamMemberships(caseID: caseID)
             capabilities = try await file.capabilities()
             checks = try await file.conflictChecks(caseID: caseID)
             state = .ready
-        } catch { KalsmritikoshLog.ui.error("Team tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading the case team") }
+        } catch { KalsmritikoshLog.ui.error("Team tool: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading the case team", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func run(_ doing: String, _ done: String, _ body: (CaseFileRepository) async throws -> Void) async {
         guard let file = appState.caseFiles?.file else { return }
@@ -475,7 +475,7 @@ struct CaseTeamWorkTool: View {
     private func showHistory(_ name: String) async {
         guard let file = appState.caseFiles?.file else { return }
         do { historyOf = try await file.workHistory(caseID: caseID, person: name) }
-        catch { KalsmritikoshLog.ui.error("Work history not read: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "reading work histories") }
+        catch { KalsmritikoshLog.ui.error("Work history not read: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading work histories", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func addMember() async {
         await run("changing the team", "Added to the team.") { _ = try await $0.addTeamMember(caseID: caseID, member: member, role: memberRole, actor: actor); member = "" }
@@ -495,7 +495,7 @@ struct CaseTeamWorkTool: View {
     }
     private func away() async {
         guard let from = CaseMoneyLedger.date(awayFrom.trimmingCharacters(in: .whitespaces)), let to = CaseMoneyLedger.date(awayTo.trimmingCharacters(in: .whitespaces)) else {
-            notice = "Write both days yyyy-MM-dd."; return
+            notice = String(localized: "Write both days yyyy-MM-dd.", bundle: L10n.bundle); return
         }
         await run("recording absences", "Recorded.") { _ = try await $0.declareUnavailable(investigator: capName, from: from, to: to.addingTimeInterval(86_399), note: nil, actor: actor) }
     }
@@ -509,6 +509,6 @@ struct CaseTeamWorkTool: View {
         guard let file = appState.caseFiles?.file else { return }
         let c = routingCapability.trimmingCharacters(in: .whitespaces)
         do { candidates = try await file.routingCandidates(caseID: caseID, capability: c.isEmpty ? nil : c) }
-        catch { KalsmritikoshLog.ui.error("Routing not read: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: "listing who could take work") }
+        catch { KalsmritikoshLog.ui.error("Routing not read: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "listing who could take work", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }

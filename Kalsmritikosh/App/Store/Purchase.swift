@@ -132,7 +132,7 @@ nonisolated enum PlanTier: String, Equatable, Sendable, CaseIterable, Comparable
     }
     /// What credits buy, honestly (user evaluation US3): the first read of a case costs most; questions
     /// within an hour reuse the case the AI already read.
-    static let creditUseNote = "Reading a case the first time costs about 1–2 credits per 1,000 words of its text; a question within an hour of the last one in that case usually costs 5–30 credits, because the AI re-uses the case it already read (after an idle hour the first question pays the first-read cost again). The app shows the estimate before a case is read."
+    static let creditUseNote = String(localized: "Reading a case the first time costs about 1–2 credits per 1,000 words of its text; a question within an hour of the last one in that case usually costs 5–30 credits, because the AI re-uses the case it already read (after an idle hour the first question pays the first-read cost again). The app shows the estimate before a case is read.", bundle: L10n.bundle)
     static func < (a: PlanTier, b: PlanTier) -> Bool { a.rank < b.rank }
     private var rank: Int { switch self { case .workbench: 0; case .aiIncluded: 1; case .aiPro: 2; case .precision: 3 } }
 }
@@ -900,11 +900,11 @@ final class PurchaseCenter {
             let open: Bool
             do { open = try await aiSellable() } catch {
                 KalsmritikoshLog.app.error("AI Included availability check failed: \(error.localizedDescription, privacy: .public)")
-                message = "The AI service could not be reached to confirm it is open to new subscribers. Nothing was charged; try again in a minute, or choose Workbench."
+                message = String(localized: "The AI service could not be reached to confirm it is open to new subscribers. Nothing was charged; try again in a minute, or choose Workbench.", bundle: L10n.bundle)
                 return
             }
             guard open else {
-                message = "The AI plans have reached this month's capacity and are not taking new subscribers until the 1st. Nothing was charged. Workbench is available, and its Online AI can use your own Anthropic key."
+                message = String(localized: "The AI plans have reached this month's capacity and are not taking new subscribers until the 1st. Nothing was charged. Workbench is available, and its Online AI can use your own Anthropic key.", bundle: L10n.bundle)
                 return
             }
         }
@@ -928,16 +928,16 @@ final class PurchaseCenter {
         }
         // Owner decision 2026-11-15: packs are sold only when this build has the AI service that credits them.
         guard relayConfigured() else {
-            message = "Credit packs are not offered in this build: the AI service that keeps their credits is not set up. Nothing was charged."
+            message = String(localized: "Credit packs are not offered in this build: the AI service that keeps their credits is not set up. Nothing was charged.", bundle: L10n.bundle)
             return
         }
         let forPlan = entitlement.includesAI ? aiSubscriptionID : nil
         guard let token = PayAsYouGo.purchaseToken(aiSubscriptionID: forPlan, accountToken: { AIAccountToken.getOrCreate() }) else {
-            message = "This Mac's Keychain could not keep the AI account the credits would belong to. Nothing was charged; try again."
+            message = String(localized: "This Mac's Keychain could not keep the AI account the credits would belong to. Nothing was charged; try again.", bundle: L10n.bundle)
             return
         }
         guard let product = products[productID] else {
-            message = "The App Store is not reachable right now, so the credit pack cannot be confirmed. Try again in a moment."
+            message = String(localized: "The App Store is not reachable right now, so the credit pack cannot be confirmed. Try again in a moment.", bundle: L10n.bundle)
             return
         }
         busy = true
@@ -973,7 +973,7 @@ final class PurchaseCenter {
         case .finishRefunded:
             await t.finish(); return
         case .waitForPlan:
-            message = "The credit pack was bought; it will be added once an AI plan is confirmed for this account."
+            message = String(localized: "The credit pack was bought; it will be added once an AI plan is confirmed for this account.", bundle: L10n.bundle)
             return
         case .subscription:
             guard let s = aiSignedTransaction else { return }
@@ -990,15 +990,15 @@ final class PurchaseCenter {
             case .onAccount:
                 await t.finish()
                 if route == .payAsYouGo, t.revocationDate == nil { payAsYouGoSignedTransaction = credential; meter.payAsYouGoChanged(true) }
-                message = "\(credits.formatted()) credits added. Credit packs never expire."
+                message = String(localized: "\(credits.formatted()) credits added. Credit packs never expire.", bundle: L10n.bundle)
             case .revoked:
                 await t.finish()
-                message = "A refunded credit pack was removed from your balance."
+                message = String(localized: "A refunded credit pack was removed from your balance.", bundle: L10n.bundle)
             }
             await refreshAIStatus()
         } catch {
             KalsmritikoshLog.app.error("Credit pack credit failed: \(error.localizedDescription, privacy: .public)")
-            message = "The credit pack was bought but the AI service could not add it yet (\(error.localizedDescription)). It is kept and added automatically next time the app opens."
+            message = String(localized: "The credit pack was bought but the AI service could not add it yet (\(error.localizedDescription)). It is kept and added automatically next time the app opens.", bundle: L10n.bundle)
         }
     }
 
@@ -1035,7 +1035,7 @@ final class PurchaseCenter {
     private func buy(_ product: Product?, what: String) async {
         verifiedAIPurchase = false
         guard let product else {
-            message = "The App Store is not reachable right now, so the price and the plan cannot be confirmed. Try again in a moment."
+            message = String(localized: "The App Store is not reachable right now, so the price and the plan cannot be confirmed. Try again in a moment.", bundle: L10n.bundle)
             return
         }
         busy = true
@@ -1110,7 +1110,7 @@ final class PurchaseCenter {
             let payg = PayAsYouGo.restoreNote(packs: packs, recovered: recoveredAccountToken || payAsYouGoSignedTransaction != nil,
                                               keychainFailed: accountTokenNotKept)
             switch entitlement {
-            case .unknown: message = "The App Store did not answer, so nothing could be restored. Check the connection and try again."
+            case .unknown: message = String(localized: "The App Store did not answer, so nothing could be restored. Check the connection and try again.", bundle: L10n.bundle)
             case .notStarted, .lapsed, .billingRetry: message = payg ?? "No active subscription or purchase was found for this Apple account."
             default: message = "Restored: " + statusText
             }

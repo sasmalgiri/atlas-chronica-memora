@@ -969,7 +969,7 @@ struct CaseMapCanvas: View {
             }
         }
         ForEach(groups, id: \.0.id) { g, _ in
-            Rectangle().accessibilityLabel("\(g.title): \(g.members.count) item(s), collapsed")
+            Rectangle().accessibilityLabel("\(g.members.count) items in \(g.title), collapsed")
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Opens the group.")
                 .accessibilityAction { Task { await map.toggleCollapse(g.id, repository: repository, actor: actor) } }
@@ -1149,12 +1149,12 @@ struct CaseMapCanvas: View {
             // One note shows as it is; two or more fold into one line the person opens (the limits come first, the
             // display limits being the notes that matter most).
             let notes = Self.viewNotes(
-                overCap: cull.overCap > 0 ? "Showing \(cull.drawn.count) of the items in this area (display limit \(Self.drawCap)); \(cull.overCap) more are here — zoom in, or use the list." : nil,
+                overCap: cull.overCap > 0 ? String(localized: "Showing \(cull.drawn.count) of the items in this area (display limit \(Self.drawCap)); \(cull.overCap) more are here — zoom in, or use the list.", bundle: L10n.bundle) : nil,
                 heldBack: frame.scene.heldBack > 0 ? Self.heldBackLine(drawn: frame.scene.lines.count, heldBack: frame.scene.heldBack) : nil,
                 clusters: frame.clusters.isEmpty ? nil : Self.clustersLine(frame.clusters),
                 bundles: CaseMapZoomDetail.level(vp.scale) == .outline && !frame.bundles.isEmpty
-                    ? "Zoomed out: the lines between areas are drawn as one line each, with how many (×n). Zoom in to see each line." : nil,
-                offScreen: cull.offScreen > 0 ? "\(cull.offScreen) shown item(s) are outside this area — Fit all brings them in." : nil,
+                    ? String(localized: "Zoomed out: the lines between areas are drawn as one line each, with how many (×n). Zoom in to see each line.", bundle: L10n.bundle) : nil,
+                offScreen: cull.offScreen > 0 ? String(localized: "\(cull.offScreen) shown items are outside this area — Fit all brings them in.", bundle: L10n.bundle) : nil,
                 foundNames: projection.foundNamesTotal > 0 ? Self.foundNamesLine(total: projection.foundNamesTotal, drawn: projection.foundNamesDrawn, caseWord: caseWord) : nil,
                 ledgerNotes: projection.ledgerNotes)
             if notes.count == 1 || (notesOpen && notes.count > 1) {
@@ -1207,13 +1207,13 @@ struct CaseMapCanvas: View {
 
     /// Map story P8 — "Showing 1,500 of the lines in this area (display limit 1,500); 312 more are here — zoom in, or use the list."
     static func heldBackLine(drawn: Int, heldBack: Int) -> String {
-        "Showing \(drawn) of the lines in this area (display limit \(linkDrawCap)); \(heldBack) more are here — zoom in, or use the list."
+        String(localized: "Showing \(drawn) of the lines in this area (display limit \(linkDrawCap)); \(heldBack) more are here — zoom in, or use the list.", bundle: L10n.bundle)
     }
 
     /// Map story P8 — "More than 400 items in view: 3 bubbles hold 912 cards of one kind each — click a bubble to open it."
     static func clustersLine(_ clusters: [CaseMapClusterCard]) -> String {
         let cards = clusters.reduce(0) { $0 + $1.group.members.count }
-        return String(localized: "More than \(CaseMapScale.clusterThreshold) items in view, grouped into bubbles of one kind each (bubbles: \(clusters.count), cards: \(cards)) — click a bubble to open it.")
+        return String(localized: "More than \(CaseMapScale.clusterThreshold) items in view, grouped into bubbles of one kind each (bubbles: \(clusters.count), cards: \(cards)) — click a bubble to open it.", bundle: L10n.bundle)
     }
 
     /// One note about what the map shows; `isLimit` for the display limits (more cards or lines are there than drawn).
@@ -1243,9 +1243,11 @@ struct CaseMapCanvas: View {
     /// "14 other names in the documents are not people of this case — 12 are drawn faded; select one to add it."
     static func foundNamesLine(total: Int, drawn: Int, caseWord: String) -> String {
         let of = CaseMapHoverCard.thisCase(caseWord)
-        let lead = "\(total) name(s) in the documents are not people of \(of)"
-        if drawn >= total { return lead + " — drawn faded; select one to add it." }
-        return lead + " — the \(drawn) named most often are drawn faded (select one to add it); the other \(total - drawn) are counted, not drawn."
+        if drawn >= total {
+            return String(localized: "\(total) names in the documents are not people of \(of) — drawn faded; select one to add it.", bundle: L10n.bundle)
+        }
+        let counted = total - drawn
+        return String(localized: "\(total) names in the documents are not people of \(of) — the \(drawn) named most often are drawn faded (select one to add it); the other \(counted) are counted, not drawn.", bundle: L10n.bundle)
     }
 }
 
@@ -1422,7 +1424,7 @@ struct CaseMapList: View {
                 Section("Collapsed groups") {
                     ForEach(result.collapsedGroups) { g in
                         Button { Task { await map.toggleCollapse(g.id, repository: repository, actor: actor) } } label: {
-                            Label("\(g.title) — \(g.members.count) item(s), collapsed. Expand", systemImage: "square.stack.3d.up")
+                            Label("\(g.members.count) items in \(g.title), collapsed. Expand", systemImage: "square.stack.3d.up")
                         }
                         .buttonStyle(.borderless)
                     }

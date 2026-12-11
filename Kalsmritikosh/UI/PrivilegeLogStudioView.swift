@@ -242,7 +242,7 @@ public struct PrivilegeLogStudioView: View {
                     }
                     HStack(spacing: 8) {
                         TextField("Author", text: $e.author).textFieldStyle(.roundedBorder)
-                        TextField("Recipient(s)", text: $e.recipients).textFieldStyle(.roundedBorder)
+                        TextField("Recipients", text: $e.recipients).textFieldStyle(.roundedBorder)
                         TextField("CC", text: $e.cc).textFieldStyle(.roundedBorder).frame(width: 140)
                     }
                     TextField("Description — enough to assess the claim, without the protected content", text: $e.descriptionText, axis: .vertical)

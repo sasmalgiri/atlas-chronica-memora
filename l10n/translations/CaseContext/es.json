@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "Abre el mismo editor de enlaces que arrastrar el ○ de una tarjeta: elige el otro elemento, el tipo de línea y dónde se dice (⌃⌘L; L en el mapa).",
  "workspace.inspector.openSource.help": "Abre la primera fuente de este elemento en su pasaje (⌃⌘O).",
  "workspace.map.heading": "Mapa del caso",
- "workspace.search.a11y.hint": "Busca dentro de los documentos de este caso. «Buscar en este mapa» solo encuentra elementos dibujados en el mapa."
+ "workspace.search.a11y.hint": "Busca dentro de los documentos de este caso. «Buscar en este mapa» solo encuentra elementos dibujados en el mapa.",
+ "context.error.conflict.now": "Ahora es: %1$@ (cambio %2$lld, por %3$@).",
+ "context.legacy.summarySuggested": "%1$@ (%2$@) · Contexto profesional aún sin confirmar · Flujo de trabajo general"
 }

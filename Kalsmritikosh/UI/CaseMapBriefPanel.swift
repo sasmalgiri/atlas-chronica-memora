@@ -92,25 +92,25 @@ struct CaseMapBriefPanel: View {
     }
 
     private func reload() async {
-        guard let file else { error = "The library isn't open yet."; return }
+        guard let file else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do {
             ledger = try await file.briefLedger(caseID: model.caseID)
             handovers = try await file.briefHandovers(caseID: model.caseID)
             error = nil
         } catch {
             KalsmritikoshLog.ui.error("Briefs not read: \(error.localizedDescription, privacy: .public)")
-            self.error = "The briefs could not be read: \(error.localizedDescription). Nothing is shown as if there were none."
+            self.error = String(localized: "The briefs could not be read: \(error.localizedDescription). Nothing is shown as if there were none.", bundle: L10n.bundle)
         }
     }
 
     /// Deep dive batch 5 — `onSuccess` clears what was typed, only once the change is recorded (it was cleared as soon as
     /// the save started, so a failed save lost the words).
     private func run(_ done: String, onSuccess: @escaping () -> Void = {}, _ body: @escaping (CaseFileRepository) async throws -> Void) {
-        guard let file else { error = "The library isn't open yet; nothing was recorded."; return }
+        guard let file else { error = String(localized: "The library isn't open yet; nothing was recorded.", bundle: L10n.bundle); return }
         guard PurchaseCenter.shared.allowPaidAction("edit the case file") else { return }
         Task {
             if let failure = await CaseBriefPanelWrite.perform({ try await body(file) }, onSuccess: onSuccess) {
-                self.error = "Not recorded: \(failure). What you typed is kept."
+                self.error = String(localized: "Not recorded: \(failure). What you typed is kept.", bundle: L10n.bundle)
             } else {
                 notice = done; error = nil
             }
@@ -342,21 +342,21 @@ struct CaseMapBriefPanel: View {
     private func proposeGenerated(_ p: CaseMapProjection) {
         let text = CaseMapBrief.compute(p, anchor: map.briefAnchor, changed: map.changedRecords, setAside: ledger.setAside).generatedText
         let a = anchor, actor = model.actor, caseID = model.caseID
-        guard let file else { error = "The library isn't open yet; nothing was recorded."; return }
+        guard let file else { error = String(localized: "The library isn't open yet; nothing was recorded.", bundle: L10n.bundle); return }
         Task {
             do {
                 let fence = try await file.resultFence(caseID: caseID, anchor: a, policy: CaseMapBrief.drafterName, requestedBy: actor)
                 switch try await file.applyGeneratedBrief(fence, text: text, generatedBy: CaseMapBrief.drafterName, policyNow: CaseMapBrief.drafterName) {
-                case .applied: notice = "Proposed as a new version, not accepted. Read it below and accept it, or write your own."; error = nil
-                case .refusedNewerEdit: error = "Not proposed: a newer version was written meanwhile, or your own draft is waiting. Accept or replace it first."
-                case .refusedInputsChanged: error = "Not proposed: the case changed while the proposal was made. Try again."
-                case .refusedPolicyChanged: error = "Not proposed: the rules changed while the proposal was made. Try again."
-                case .refusedClosed: error = "Not proposed: the case is closed; the proposal waits under Case tools ▸ Closing and reopening."
-                case .superseded: error = "Not proposed: a later proposal replaced it."
+                case .applied: notice = String(localized: "Proposed as a new version, not accepted. Read it below and accept it, or write your own.", bundle: L10n.bundle); error = nil
+                case .refusedNewerEdit: error = String(localized: "Not proposed: a newer version was written meanwhile, or your own draft is waiting. Accept or replace it first.", bundle: L10n.bundle)
+                case .refusedInputsChanged: error = String(localized: "Not proposed: the case changed while the proposal was made. Try again.", bundle: L10n.bundle)
+                case .refusedPolicyChanged: error = String(localized: "Not proposed: the rules changed while the proposal was made. Try again.", bundle: L10n.bundle)
+                case .refusedClosed: error = String(localized: "Not proposed: the case is closed; the proposal waits under Case tools ▸ Closing and reopening.", bundle: L10n.bundle)
+                case .superseded: error = String(localized: "Not proposed: a later proposal replaced it.", bundle: L10n.bundle)
                 }
             } catch {
                 KalsmritikoshLog.ui.error("Generated brief not proposed: \(error.localizedDescription, privacy: .public)")
-                self.error = "Not proposed: \(error.localizedDescription)"
+                self.error = String(localized: "Not proposed: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             await reload()
         }
@@ -439,14 +439,14 @@ struct CaseMapBriefPanel: View {
                 }
                 .controlSize(.small)
                 Button("Freeze this briefing") {
-                    guard let load = map.current else { error = "The map has not been read yet."; return }
+                    guard let load = map.current else { error = String(localized: "The map has not been read yet.", bundle: L10n.bundle); return }
                     let proj = p, fence = load.fence
                     run("Frozen: every step is kept as it is now.") { try await $0.freezeBriefing(caseID: model.caseID, briefingID: b.id, projection: proj, fence: fence, actor: model.actor) }
                 }
                 .controlSize(.small)
                 .help("Records the state of every step now. A frozen briefing never changes; its steps still open into the live map.")
                 Button("Export this briefing…") {
-                    guard let outputs = appState.caseOutputs, let service else { error = "The library isn't open yet; nothing was exported."; return }
+                    guard let outputs = appState.caseOutputs, let service else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
                     let caseID = model.caseID, actor = model.actor, id = b.id, title = b.title
                     Task { notice = await CaseMapExportRoutes.exportBriefing(outputs: outputs, caseID: caseID, briefingID: id, title: title, actor: actor, service: service) }
                 }

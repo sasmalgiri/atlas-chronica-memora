@@ -65,9 +65,9 @@ struct CaseMapOriginsBlock: View {
                 Text("This explanation").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text("Recorded as \(alternative.status). Kept beside the other explanations; the app does not rank or vote between them.")
                     .font(.caption).fixedSize(horizontal: false, vertical: true)
-                Text("Cited for it (\(alternative.materialFor.count)): " + (alternative.materialFor.isEmpty ? "nothing yet" : alternative.materialFor.joined(separator: "; ")))
+                Text(alternative.materialFor.isEmpty ? String(localized: "Cited for it (0): nothing yet", bundle: L10n.bundle) : String(localized: "Cited for it (\(alternative.materialFor.count)): \(alternative.materialFor.joined(separator: "; "))", bundle: L10n.bundle))
                     .font(.caption2).fixedSize(horizontal: false, vertical: true)
-                Text("Cited against it (\(alternative.materialAgainst.count)): " + (alternative.materialAgainst.isEmpty ? "nothing yet — what would weaken it is not recorded" : alternative.materialAgainst.joined(separator: "; ")))
+                Text(alternative.materialAgainst.isEmpty ? String(localized: "Cited against it (0): nothing yet — what would weaken it is not recorded", bundle: L10n.bundle) : String(localized: "Cited against it (\(alternative.materialAgainst.count)): \(alternative.materialAgainst.joined(separator: "; "))", bundle: L10n.bundle))
                     .font(.caption2).fixedSize(horizontal: false, vertical: true)
                 inquiryEditor(alternative)
             }
@@ -126,10 +126,10 @@ struct CaseMapOriginsBlock: View {
         do {
             let rev = try await file.recordInquiryLine(caseID: caseID, hypothesisID: a.id, predictions: predictions, discriminator: discriminator,
                                                        assumptions: assumptions, methods: [], actor: actor)
-            notice = "Saved (revision \(rev))."
+            notice = String(localized: "Saved (revision \(rev)).", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Inquiry line not saved: \(error.localizedDescription, privacy: .public)")
-            notice = "Not saved: \(error.localizedDescription)"
+            notice = String(localized: "Not saved: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -142,7 +142,7 @@ struct CaseMapOriginsBlock: View {
             decisions = try await file.inquiryDecisions(caseID: caseID)
         } catch {
             KalsmritikoshLog.ui.error("Inquiry decision not recorded: \(error.localizedDescription, privacy: .public)")
-            notice = "Not recorded: \(error.localizedDescription)"
+            notice = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -178,7 +178,7 @@ struct CaseMapOriginsBlock: View {
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Dependence review failed: \(error.localizedDescription, privacy: .public)")
-            notice = "Not recorded: \(error.localizedDescription)"
+            notice = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

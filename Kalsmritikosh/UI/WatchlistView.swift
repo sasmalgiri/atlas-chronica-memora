@@ -229,7 +229,7 @@ struct WatchlistView: View {
         do {
             _ = try await appState.watchlists?.create(name: name, terms: lines)
             lists = (try await appState.watchlists?.all()) ?? []
-            status = "Saved “\(name)”."
+            status = String(localized: "Saved “\(name)”.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Watchlist save failed: \(error.localizedDescription, privacy: .public)")
             problem = "The list could not be saved: \(error.localizedDescription)"
@@ -275,7 +275,7 @@ struct WatchlistView: View {
         Task { @MainActor in
             switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
             case .success:
-                status = "Exported the screening of \(count) term\(count == 1 ? "" : "s") to \(url.lastPathComponent)."
+                status = String(localized: "\(count) terms: screening exported to \(url.lastPathComponent).", bundle: L10n.bundle)
             case .failure(let refusal):
                 KalsmritikoshLog.ui.error("Watchlist export refused at write")
                 problem = refusal.reason

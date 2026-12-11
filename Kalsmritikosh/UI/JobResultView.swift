@@ -81,7 +81,7 @@ final class JobResultModel {
     func restore(_ old: JobResultRecord, actor: String) async {
         do {
             try await repo.restore(old, over: current?.id, actor: actor)
-            message = "That revision is current again (saved as a new revision)."
+            message = String(localized: "That revision is current again (saved as a new revision).", bundle: L10n.bundle)
             viewing = nil
             await load()
         } catch { problem = error.localizedDescription }
@@ -119,7 +119,7 @@ final class JobResultModel {
             let label = allegations.first { $0.id == allegationID }?.label ?? "the allegation"
             let links = (try? await caseFiles.file.allegationEvidence(caseID: caseID).filter { ids.contains($0.id) }) ?? []
             let verified = links.filter(\.isDocumentary).count
-            message = "Row \(i + 1) linked to \(label) as “\(stance.label)”: \(ids.count) passage(s) carried (\(verified) verified against the source), \(reviewWord(record, i)), revision kept."
+            message = String(localized: "Row \(i + 1) linked to \(label) as “\(stance.label)”: passages carried: \(ids.count) (verified against the source: \(verified)), \(reviewWord(record, i)), revision kept.", bundle: L10n.bundle)
             problem = verified == ids.count ? nil : "\(ids.count - verified) passage(s) did not verify (\(links.compactMap(\.verificationDetail).first ?? "see the allegation")); they are linked as unverified and count for nothing."
         } catch { problem = error.localizedDescription; message = nil }
     }
@@ -128,7 +128,7 @@ final class JobResultModel {
         guard let caseFiles, let record = savedRecord() else { return }
         do {
             try await JobResultHandoff.addToChronology(record, row: i, results: repo, caseFiles: caseFiles, actor: actor)
-            message = "Row \(i + 1) added to the case chronology as your entry with every citation (\(reviewWord(record, i)))."; problem = nil
+            message = String(localized: "Row \(i + 1) added to the case chronology as your entry with every citation (\(reviewWord(record, i))).", bundle: L10n.bundle); problem = nil
         } catch { problem = error.localizedDescription; message = nil }
     }
 
@@ -137,7 +137,7 @@ final class JobResultModel {
         guard let caseFiles, let record = savedRecord() else { return }
         do {
             try await JobResultHandoff.addToQuestion(record, row: i, results: repo, caseFiles: caseFiles, actor: actor)
-            message = "Row \(i + 1) added to the case as an open question (\(reviewWord(record, i))); it decides nothing."; problem = nil
+            message = String(localized: "Row \(i + 1) added to the case as an open question (\(reviewWord(record, i))); it decides nothing.", bundle: L10n.bundle); problem = nil
             await loadAllegations()
         } catch { problem = error.localizedDescription; message = nil }
     }
@@ -147,7 +147,7 @@ final class JobResultModel {
         guard let caseFiles, let record = savedRecord() else { return }
         do {
             try await JobResultHandoff.addToMoney(record, row: i, results: repo, caseFiles: caseFiles, actor: actor)
-            message = "Row \(i + 1) added to the case's money records as unclassified (\(reviewWord(record, i))): it is in no figure until you classify it."; problem = nil
+            message = String(localized: "Row \(i + 1) added to the case's money records as unclassified (\(reviewWord(record, i))): it is in no figure until you classify it.", bundle: L10n.bundle); problem = nil
         } catch { problem = error.localizedDescription; message = nil }
     }
 
@@ -237,7 +237,7 @@ struct JobResultView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.jobTitle).font(.title3.weight(.semibold))
                 if let c = model.current {
-                    Text("\(Self.stateLabel(c.state)) · \(c.content.rows.count) row(s) · saved \(c.createdAt.formatted()) by \(c.createdBy)")
+                    Text("\(Self.stateLabel(c.state)) · rows: \(c.content.rows.count) · saved \(c.createdAt.formatted()) by \(c.createdBy)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

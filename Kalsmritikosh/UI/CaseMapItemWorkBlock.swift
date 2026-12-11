@@ -194,19 +194,19 @@ struct CaseMapItemWorkBlock: View {
         guard let desk = appState.investigationContradictionGap, let id = recordID else { return }
         do {
             _ = try await desk.reviewContradiction(caseID: caseID, contradictionID: id, decision: .explained, reason: nil, note: explainedNote, actor: actor, at: Date())
-            explainedNote = ""; message = "Recorded as an explained difference, with both documents' versions."
+            explainedNote = ""; message = String(localized: "Recorded as an explained difference, with both documents' versions.", bundle: L10n.bundle)
             await model.refreshGlance(appState); await reload()
         } catch { fail(error, "recording the decision") }
     }
     private func createFollowUp() async {
         guard let svc = appState.caseFiles, let id = recordID else { return }
         if !model.review.loaded, let desk = appState.investigationContradictionGap { await model.review.load(desk: desk, objects: appState.objects) }
-        guard let item = model.review.items.first(where: { $0.id == id }) else { message = "The contradiction is not in the case's review list; choose Refresh."; return }
+        guard let item = model.review.items.first(where: { $0.id == id }) else { message = String(localized: "The contradiction is not in the case's review list; choose Refresh.", bundle: L10n.bundle); return }
         let c = item.contradiction
         let va = c.evidenceA.flatMap { item.currentVersions[$0] ?? nil }, vb = c.evidenceB.flatMap { item.currentVersions[$0] ?? nil }
         do {
             _ = try await svc.createConflictFollowUp(caseID: caseID, contradiction: c, versionA: va, versionB: vb, question: followQuestion, neededResult: followResult, actor: actor)
-            followQuestion = ""; followResult = ""; message = "Follow-up action created, linked to both accounts."
+            followQuestion = ""; followResult = ""; message = String(localized: "Follow-up action created, linked to both accounts.", bundle: L10n.bundle)
             await loadFollowUps(); await reload()
         } catch { fail(error, "creating follow-up actions") }
     }
@@ -274,10 +274,10 @@ struct CaseMapItemWorkBlock: View {
                 else {
                     Text("Blocked \(r.blocked) · waiting \(r.waiting) · unassigned \(r.unassigned) · unresolved \(r.unresolved) · waiting for review \(r.reviewNeeded) · optional \(r.optional)")
                         .font(.caption2.monospacedDigit())
-                    Text("Outcomes as recorded: " + r.outcomes.map { "\($0.0.rawValue) \($0.1)" }.joined(separator: ", ")).font(.caption2).foregroundStyle(.secondary)
+                    Text("Outcomes as recorded: \(r.outcomes.map { "\($0.0.rawValue) \($0.1)" }.joined(separator: ", "))").font(.caption2).foregroundStyle(.secondary)
                     if let c = r.closureCriteria { Text("Closes when: \(c)").font(.caption2) }
                     if r.holdingClosure.isEmpty { Text("No required child holds it open.").font(.caption2) }
-                    else { Text("Holding it open: " + r.holdingClosure.map(\.title).joined(separator: "; ")).font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                    else { Text("Holding it open: \(r.holdingClosure.map(\.title).joined(separator: "; "))").font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                 }
             } else { ProgressView().controlSize(.small).task { await loadRollup() } }
         }
@@ -363,7 +363,7 @@ struct CaseMapItemWorkBlock: View {
         guard let db = appState.database else { return }
         do {
             _ = try await SourceSamenessRepository(database: db).confirmRevision(revised: revised, earlier: earlier, basis: revisionBasis, actor: actor, at: Date())
-            revisionBasis = ""; message = "Confirmed as a revision; both documents are kept."; sameness = nil
+            revisionBasis = ""; message = String(localized: "Confirmed as a revision; both documents are kept.", bundle: L10n.bundle); sameness = nil
         } catch { fail(error, "confirming revisions") }
     }
 
@@ -375,7 +375,7 @@ struct CaseMapItemWorkBlock: View {
     }
     private func fail(_ error: Error, _ doing: String) {
         KalsmritikoshLog.ui.error("Case map item work, \(doing, privacy: .public): \(error.localizedDescription, privacy: .public)")
-        message = "Not done (\(doing)): \(error.localizedDescription)"
+        message = String(localized: "Not done (\(doing)): \(error.localizedDescription)", bundle: L10n.bundle)
     }
 }
 

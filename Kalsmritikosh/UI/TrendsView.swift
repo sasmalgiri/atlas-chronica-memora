@@ -69,7 +69,7 @@ public struct TrendsView: View {
                     .foregroundStyle(Color.accentColor)
             }
             .frame(height: 220)
-            Text("\(totalEvents) dated events across \(byYear.count) year(s).")
+            Text("Dated events: \(totalEvents) · years: \(byYear.count).")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

@@ -1043,7 +1043,7 @@ public struct DataLabView: View {
                     reviewer: actorName, reason: reason, resultingReference: nil,
                     expectedRevision: active.scenario.revision, at: Date())
                 reviewingOpID = nil
-            } catch { errorMessage = "Could not record the review: \(error)" }
+            } catch { errorMessage = String(localized: "Could not record the review: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1123,7 +1123,7 @@ public struct DataLabView: View {
                                                              expectedRevision: rec.dataset.revision,
                                                              actor: actorName, at: Date())
                         record = updated
-                    } catch { errorMessage = "Could not switch mode: \(error)" }
+                    } catch { errorMessage = String(localized: "Could not switch mode: \(error)", bundle: L10n.bundle) }
                 }
             })
     }
@@ -1176,7 +1176,7 @@ public struct DataLabView: View {
                     await applyStarter(starter, to: rec)
                     selectedStarter = nil
                 }
-            } catch { errorMessage = "Could not create the dataset: \(error)" }
+            } catch { errorMessage = String(localized: "Could not create the dataset: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1221,13 +1221,13 @@ public struct DataLabView: View {
                         workspaceID: wsID, title: "Communications from evidence", actor: actorName, at: Date())
                 case .conflicts:
                     guard let repo = appState.contradictions else {
-                        errorMessage = "Contradictions aren't available yet."; return
+                        errorMessage = String(localized: "Contradictions aren't available yet.", bundle: L10n.bundle); return
                     }
                     result = try await builder.buildContradictions(
                         contradictions: repo, workspaceID: wsID, title: "Conflicts to resolve", actor: actorName, at: Date())
                 case .missingEvidence:
                     guard let repo = appState.gapNodes else {
-                        errorMessage = "Gaps aren't available yet."; return
+                        errorMessage = String(localized: "Gaps aren't available yet.", bundle: L10n.bundle); return
                     }
                     result = try await builder.buildGaps(
                         gaps: repo, workspaceID: wsID, title: "Missing evidence", actor: actorName, at: Date())
@@ -1235,9 +1235,9 @@ public struct DataLabView: View {
                 record = result.record
                 await loadSatellites(result.record.dataset.id)
                 if result.rowsAdded == 0 {
-                    errorMessage = "No matching evidence yet — add documents in Sources, then build again once they are read."
+                    errorMessage = String(localized: "No matching evidence yet — add documents in Sources, then build again once they are read.", bundle: L10n.bundle)
                 }
-            } catch { errorMessage = "Could not build from evidence: \(error)" }
+            } catch { errorMessage = String(localized: "Could not build from evidence: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1289,7 +1289,7 @@ public struct DataLabView: View {
                 record = try await repo.addField(datasetID: rec.dataset.id, name: name, valueShape: newFieldShape,
                                                  expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
                 newFieldName = ""
-            } catch { errorMessage = "Could not add the field: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add the field: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1323,7 +1323,7 @@ public struct DataLabView: View {
                 }
                 record = current
             } catch {
-                errorMessage = "Could not apply the net-worth workpaper: \(error)"
+                errorMessage = String(localized: "Could not apply the net-worth workpaper: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1356,7 +1356,7 @@ public struct DataLabView: View {
             }
             record = current
         } catch {
-            errorMessage = "Could not apply the \(template.displayName) template: \(error)"
+            errorMessage = String(localized: "Could not apply the \(template.displayName) template: \(error)", bundle: L10n.bundle)
         }
     }
 
@@ -1367,7 +1367,7 @@ public struct DataLabView: View {
             do {
                 record = try await repo.addRow(datasetID: rec.dataset.id,
                                                expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not add the row: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add the row: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1403,7 +1403,7 @@ public struct DataLabView: View {
                     kind: .sourceValue, value: value.isEmpty ? nil : value, status: .directlyObserved,
                     expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
                 guard let cell = updated.cells.first(where: { $0.rowID == selection.rowID && $0.fieldID == selection.fieldID }) else {
-                    errorMessage = "Could not locate the cell to bind."; return
+                    errorMessage = String(localized: "Could not locate the cell to bind.", bundle: L10n.bundle); return
                 }
                 updated = try await repo.bindSource(
                     cellID: cell.id, targetKind: .knowledgeObject, targetID: objectID.uuidString,
@@ -1412,7 +1412,7 @@ public struct DataLabView: View {
                 record = updated
                 bindingActive = false
             } catch {
-                errorMessage = "Could not bind to the source: \(error)"
+                errorMessage = String(localized: "Could not bind to the source: \(error)", bundle: L10n.bundle)
             }
         }
     }
@@ -1427,7 +1427,7 @@ public struct DataLabView: View {
                                                 fieldID: selection.fieldID, kind: .userEntered,
                                                 value: value.isEmpty ? nil : value, status: .humanConfirmed,
                                                 expectedRevision: rec.dataset.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not save the cell: \(error)" }
+            } catch { errorMessage = String(localized: "Could not save the cell: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1455,7 +1455,7 @@ public struct DataLabView: View {
                     selectedCell = nil
                     focusedCellKey = nil
                 }
-            } catch { errorMessage = "Could not save the cell: \(error)" }
+            } catch { errorMessage = String(localized: "Could not save the cell: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1472,7 +1472,7 @@ public struct DataLabView: View {
                                                     actor: actorName, at: Date())
                 }
                 record = current
-            } catch { errorMessage = "Could not add rows: \(error)" }
+            } catch { errorMessage = String(localized: "Could not add rows: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1483,14 +1483,14 @@ public struct DataLabView: View {
         guard let repo = appState.workbenchDatasets else { return }
         errorMessage = nil
         let fields = rec.fields.sorted { $0.ordinal < $1.ordinal }
-        guard !fields.isEmpty else { errorMessage = "Add columns before pasting."; return }
+        guard !fields.isEmpty else { errorMessage = String(localized: "Add columns before pasting.", bundle: L10n.bundle); return }
         #if os(macOS)
         let raw = NSPasteboard.general.string(forType: .string) ?? ""
         #else
         let raw = ""
         #endif
         guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            errorMessage = "Clipboard is empty — copy a block of cells from Excel/Numbers first."
+            errorMessage = String(localized: "Clipboard is empty — copy a block of cells from Excel/Numbers first.", bundle: L10n.bundle)
             return
         }
         let table = DataLabPasteParser.parse(raw)
@@ -1519,9 +1519,9 @@ public struct DataLabView: View {
                 }
                 record = current
                 if placed >= maxCells {
-                    errorMessage = "Pasted the first \(maxCells) values — paste the rest in a second block."
+                    errorMessage = String(localized: "Pasted the first \(maxCells) values — paste the rest in a second block.", bundle: L10n.bundle)
                 }
-            } catch { errorMessage = "Could not paste the table: \(error)" }
+            } catch { errorMessage = String(localized: "Could not paste the table: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1530,7 +1530,7 @@ public struct DataLabView: View {
         do {
             let spec = try WorkbenchModePresetCatalog.compile(preset.kind, parameters: presetParams)
             runTransform(spec, rec: rec, label: preset.title)
-        } catch { errorMessage = "Fill the analysis inputs first: \(error)" }
+        } catch { errorMessage = String(localized: "Fill the analysis inputs first: \(error)", bundle: L10n.bundle) }
     }
 
     /// Compute (pure) for immediate display AND persist through the transform
@@ -1557,7 +1557,7 @@ public struct DataLabView: View {
                                                             actor: actorName, at: Date())
                     await reload(rec.dataset.id)
                 }
-            } catch { errorMessage = "The analysis failed: \(error)" }
+            } catch { errorMessage = String(localized: "The analysis failed: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1574,7 +1574,7 @@ public struct DataLabView: View {
                 scenarioTitle = ""
                 activeScenario = created
                 await loadSatellites(rec.dataset.id)
-            } catch { errorMessage = "Could not create the scenario: \(error)" }
+            } catch { errorMessage = String(localized: "Could not create the scenario: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1596,7 +1596,7 @@ public struct DataLabView: View {
                     afterValue: value.isEmpty ? nil : value,
                     reason: reason.isEmpty ? nil : reason,
                     expectedRevision: active.scenario.revision, actor: actorName, at: Date())
-            } catch { errorMessage = "Could not record the override: \(error)" }
+            } catch { errorMessage = String(localized: "Could not record the override: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1711,7 +1711,7 @@ public struct DataLabView: View {
                 let text = try String(contentsOf: url, encoding: .utf8)
                 let grid = WorkbenchCSV.parse(text)
                 guard let header = grid.first, !header.isEmpty else {
-                    errorMessage = "The file has no header row — the first row must name the columns."
+                    errorMessage = String(localized: "The file has no header row — the first row must name the columns.", bundle: L10n.bundle)
                     return
                 }
                 let title = url.deletingPathExtension().lastPathComponent
@@ -1741,7 +1741,7 @@ public struct DataLabView: View {
                 }
                 record = rec
                 await loadSatellites(rec.dataset.id)
-            } catch { errorMessage = "Could not import the file: \(error)" }
+            } catch { errorMessage = String(localized: "Could not import the file: \(error)", bundle: L10n.bundle) }
         }
     }
 
@@ -1757,7 +1757,7 @@ public struct DataLabView: View {
     private func export(_ rec: WorkbenchDatasetRecord, format: ExportFormat) {
         #if os(macOS)
         errorMessage = nil
-        guard let outputs = appState.caseOutputs else { errorMessage = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs else { errorMessage = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let projection = activeProjection()
         let panel = NSSavePanel()
         panel.nameFieldStringValue = rec.dataset.title.replacingOccurrences(of: "/", with: "-")
@@ -1786,7 +1786,7 @@ public struct DataLabView: View {
                     }
                 }
                 guard permitted else {
-                    errorMessage = "Not exported: a source this data set rests on is privileged, restricted beyond export, or its link to the evidence could not be checked."
+                    errorMessage = String(localized: "Not exported: a source this data set rests on is privileged, restricted beyond export, or its link to the evidence could not be checked.", bundle: L10n.bundle)
                     return
                 }
             }
@@ -1813,7 +1813,7 @@ public struct DataLabView: View {
                     let text = try await outputs.protectedText(WorkbenchReport.render(rec, projection: projection, quality: qualityReport))
                     let record = ExportRecord(title: try await outputs.protectedText(title), sourceType: "dataset", text: text)
                     guard let data = format == .docx ? DocumentExporter.docx([record]) : DocumentExporter.pdf([record]) else {
-                        errorMessage = "Could not build the \(format.rawValue.uppercased()) file."; return
+                        errorMessage = String(localized: "Could not build the \(format.rawValue.uppercased()) file.", bundle: L10n.bundle); return
                     }
                     pkg = try await outputs.prepareData(caseID: nil, kind: .dataset, route: .file, actor: who, citations: [], texts: [record.title, text], data: data)
                 }

@@ -34,5 +34,17 @@
  "noun.ownFile.count": {
   "one": "%lld file",
   "other": "%lld files"
+ },
+ "map.card.family.events": {
+  "one": "%lld event",
+  "other": "%lld events"
+ },
+ "map.card.family.people": {
+  "one": "%lld person",
+  "other": "%lld people"
+ },
+ "map.card.origins": {
+  "one": "%1$lld record — %2$@",
+  "other": "%1$lld records — %2$@"
  }
 }

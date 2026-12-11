@@ -53,16 +53,16 @@ struct TrustedTimestampSection: View {
 
     private func stampNow() async {
         TrustedTimestampSettings.set(enabled: enabled, url: url)
-        guard let db = appState.database, let chain = appState.auditChain else { status = "The library is not open."; return }
+        guard let db = appState.database, let chain = appState.auditChain else { status = String(localized: "The library is not open.", bundle: L10n.bundle); return }
         working = true
         defer { working = false }
         do {
             let k = try await TrustedTimestamps.stampChainHead(db, chain: chain)
-            status = "Timestamped (\(k.subjectRef))."
+            status = String(localized: "Timestamped (\(k.subjectRef)).", bundle: L10n.bundle)
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Chain timestamp failed: \(error.localizedDescription, privacy: .private)")
-            status = "Not timestamped: \(error.localizedDescription)"
+            status = String(localized: "Not timestamped: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

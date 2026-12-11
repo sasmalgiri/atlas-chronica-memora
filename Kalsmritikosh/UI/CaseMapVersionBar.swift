@@ -123,7 +123,7 @@ struct CaseMapVersionBar: View {
         if map.versions.isEmpty || !map.versions.contains(where: { $0.id == map.history?.summary.id }) {
             do { map.versions = try await history.versions(caseID: map.caseID) } catch {
                 KalsmritikoshLog.ui.error("Versions not read: \(error.localizedDescription, privacy: .public)")
-                map.error = "The versions could not be read: \(error.localizedDescription)"
+                map.error = String(localized: "The versions could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             if let h = map.history { map.openHistory(h) }   // finds its place among the versions
         }

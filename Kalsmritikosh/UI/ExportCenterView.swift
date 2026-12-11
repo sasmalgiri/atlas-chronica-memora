@@ -162,7 +162,7 @@ struct ExportCenterView: View {
         let beside = url.appendingPathExtension("receipt.json")
         do {
             try data.write(to: beside, options: .atomic)
-            return "Its receipt is beside it (\(beside.lastPathComponent))."
+            return String(localized: "Its receipt is beside it (\(beside.lastPathComponent)).", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.info("Export receipt not allowed beside the file: \(error.localizedDescription, privacy: .public)")
         }
@@ -176,10 +176,10 @@ struct ExportCenterView: View {
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
             let kept = folder.appendingPathComponent("\(url.lastPathComponent) \(stamp).receipt.json")
             try data.write(to: kept, options: .atomic)
-            return "macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (\(kept.lastPathComponent))."
+            return String(localized: "macOS lets the app write only the file you chose, so its receipt is kept in the app's Export receipts folder (\(kept.lastPathComponent)).", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.error("Export receipt could not be kept: \(error.localizedDescription, privacy: .public)")
-            return "Its receipt could not be written (\(error.localizedDescription)); the export itself is complete."
+            return String(localized: "Its receipt could not be written (\(error.localizedDescription)); the export itself is complete.", bundle: L10n.bundle)
         }
     }
 
@@ -187,7 +187,7 @@ struct ExportCenterView: View {
         working = true; defer { working = false }
         status = nil
         table = await appState.exportTable(subject, query: query)
-        guard let table else { status = "Could not read the library."; preflight = nil; return }
+        guard let table else { status = String(localized: "Could not read the library.", bundle: L10n.bundle); preflight = nil; return }
         preflight = LedgerExportRenderer.preflight(table, format: format)
     }
 
@@ -207,15 +207,21 @@ struct ExportCenterView: View {
         }.value
         do {
             let (written, missing) = try result.get()
-            guard written > 0 || table.rows.isEmpty else { status = "Nothing could be written in this format."; return }
+            guard written > 0 || table.rows.isEmpty else { status = String(localized: "Nothing could be written in this format.", bundle: L10n.bundle); return }
             let sealed = VerifiableReceipt.seal(title: "Export: \(table.title) (\(fmt.label))", drafts: LedgerExportRenderer.receiptDrafts(table).filter { !Set(missing).contains($0.source) })
             let receiptPlace = Self.writeReceipt(Data(ReceiptSigner.exportJSON(sealed).utf8), besideExport: url)
             TrustedTimestamps.stampReceiptIfEnabled(appState.database, seal: sealed.seal)   // ALCOA ALC-12 (off by default)
-            status = "Exported \(table.rows.count - missing.count) of \(table.rows.count) rows to \(url.lastPathComponent). " + receiptPlace
-                + (missing.isEmpty ? "" : " Not exported (no readable original email): \(missing.prefix(5).joined(separator: ", "))\(missing.count > 5 ? " and \(missing.count - 5) more" : "").")
+            let exported = table.rows.count - missing.count
+            var text = String(localized: "Exported \(exported) of \(table.rows.count) rows to \(url.lastPathComponent).", bundle: L10n.bundle) + " " + receiptPlace
+            if !missing.isEmpty {
+                var list = missing.prefix(5).joined(separator: ", ")
+                if missing.count > 5 { list += " " + String(localized: "and \(missing.count - 5) more", bundle: L10n.bundle) }
+                text += " " + String(localized: "Not exported (no readable original email): \(list).", bundle: L10n.bundle)
+            }
+            status = text
         } catch {
             KalsmritikoshLog.app.error("Export failed: \(error.localizedDescription, privacy: .public)")
-            status = "Export failed: \(error.localizedDescription)"
+            status = String(localized: "Export failed: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

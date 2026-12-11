@@ -166,7 +166,7 @@ public final class PersonaJobsModel {
     /// Recorded in the case's log, so the decision is part of the record, not a hidden tick.
     public func markNotApplicable(_ job: PersonaJob, reason: String, actor: String, at date: Date) async {
         do { try PaidUse.require("record a job as not applicable") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let caseID = activeCaseID else { lastError = "Open a matter first."; return }
+        guard let caseID = activeCaseID else { lastError = String(localized: "Open a matter first.", bundle: L10n.bundle); return }
         let r = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !r.isEmpty else { lastError = "\(job.title): say why it does not apply to this matter."; return }
         var map = (UserDefaults.standard.dictionary(forKey: naKey(caseID)) as? [String: String]) ?? [:]
@@ -249,7 +249,7 @@ public final class PersonaJobsModel {
             if caseID == activeCaseID { scopePreview = p }
         } catch {
             KalsmritikoshLog.ui.error("Scope preview failed: \(error.localizedDescription, privacy: .public)")
-            if caseID == activeCaseID { lastError = "Couldn't read the case's documents: \(error.localizedDescription)" }
+            if caseID == activeCaseID { lastError = String(localized: "Couldn't read the case's documents: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
@@ -264,12 +264,12 @@ public final class PersonaJobsModel {
     /// moves, so approvals bound to the earlier scope are stale from here on.
     public func approveInclusion(_ approved: Set<UUID>, actor: String, at date: Date) async {
         do { try PaidUse.require("change a case's documents") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let caseID = activeCaseID, let intake else { lastError = "Open a matter first."; return }
+        guard let caseID = activeCaseID, let intake else { lastError = String(localized: "Open a matter first.", bundle: L10n.bundle); return }
         guard !approved.isEmpty else { inclusionReview = nil; return }
         busy = true; defer { busy = false }
         do {
             let (c, included) = try await intake.include(caseID: caseID, approved: approved, actor: actor, at: date)
-            let summary = "\(included) document(s) added to the case's scope (revision \(c.revision)). Results and approvals made before this were produced over the earlier scope — run the jobs again to cover the new documents."
+            let summary = String(localized: "Documents added to the case's scope: \(included) (revision \(c.revision)). Results and approvals made before this were produced over the earlier scope — run the jobs again to cover the new documents.", bundle: L10n.bundle)
             appendLog(jobTitle: "Documents added to case", summary: summary, at: date, in: caseID)
             if caseID == activeCaseID {
                 lastOutcome = summary; lastError = nil
@@ -279,7 +279,7 @@ public final class PersonaJobsModel {
                 await refreshCaseSteps()   // UI journey 2026-10-30b, D-6: the "Next" list follows the new scope at once
             }
         } catch {
-            lastError = "Couldn't add the documents: \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't add the documents: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -287,12 +287,12 @@ public final class PersonaJobsModel {
     /// trusted-source policy includes them again.
     public func excludeFromCase(_ chosen: Set<UUID>, reason: String, actor: String, at date: Date) async {
         do { try PaidUse.require("change a case's documents") } catch { lastError = error.localizedDescription; return }   // N4
-        guard let caseID = activeCaseID, let intake else { lastError = "Open a matter first."; return }
+        guard let caseID = activeCaseID, let intake else { lastError = String(localized: "Open a matter first.", bundle: L10n.bundle); return }
         guard !chosen.isEmpty else { return }
         busy = true; defer { busy = false }
         do {
             let (c, excluded) = try await intake.exclude(caseID: caseID, versions: chosen, note: reason, actor: actor, at: date)
-            let summary = "\(excluded) document(s) excluded from the case (revision \(c.revision)): \(reason)"
+            let summary = String(localized: "Documents excluded from the case: \(excluded) (revision \(c.revision)): \(reason)", bundle: L10n.bundle)
             appendLog(jobTitle: "Documents excluded from case", summary: summary, at: date, in: caseID)
             if caseID == activeCaseID {
                 lastOutcome = summary; lastError = nil
@@ -300,7 +300,7 @@ public final class PersonaJobsModel {
                 await refreshScope()
             }
         } catch {
-            lastError = "Couldn't exclude the documents: \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't exclude the documents: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -562,10 +562,10 @@ public final class PersonaJobsModel {
         guard PurchaseCenter.shared.allowPaidAction("start a matter") else { return }   // §11 — a paid action
         await ensureWorkspace()
         guard let intake = intakeJob, let wsID = selectedWorkspace else {
-            lastError = "Choose a workspace and a profession first."; return
+            lastError = String(localized: "Choose a workspace and a profession first.", bundle: L10n.bundle); return
         }
         let title = matterTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { lastError = "Give the matter a title."; return }
+        guard !title.isEmpty else { lastError = String(localized: "Give the matter a title.", bundle: L10n.bundle); return }
         busy = true; defer { busy = false }
         do {
             // CS2 — the case is opened with its professional context (the one confirmed in the sheet, else this profession's,
@@ -598,7 +598,7 @@ public final class PersonaJobsModel {
     public func run(_ job: PersonaJob, actor: String, at date: Date) async {
         guard PurchaseCenter.shared.allowPaidAction("run jobs") else { return }   // §11 — a paid action
         guard let caseID = activeCaseID, let wsID = selectedWorkspace else {
-            lastError = "Open a matter first."; return
+            lastError = String(localized: "Open a matter first.", bundle: L10n.bundle); return
         }
         let access = SensitiveAccessContext(scope: SensitiveScope(
             workspaceID: wsID, maximumSensitivity: .restricted, permitsPrivilegedMaterial: false, purpose: .export))

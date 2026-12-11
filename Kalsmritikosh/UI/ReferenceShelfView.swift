@@ -82,7 +82,7 @@ struct ReferenceShelfView: View {
             folders = fs; documents = docs
         } catch {
             KalsmritikoshLog.ui.error("Reference shelf view: \(String(describing: error), privacy: .public)")
-            message = "The shelf could not be read."
+            message = String(localized: "The shelf could not be read.", bundle: L10n.bundle)
         }
     }
 
@@ -126,7 +126,7 @@ struct ReferenceShelfView: View {
         Task {
             do { try await shelf.removeFolder(id: f.id) } catch {
                 KalsmritikoshLog.ui.error("Reference shelf remove failed: \(String(describing: error), privacy: .public)")
-                message = "The folder could not be removed."
+                message = String(localized: "The folder could not be removed.", bundle: L10n.bundle)
             }
             await reload()
         }

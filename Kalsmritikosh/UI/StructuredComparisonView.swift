@@ -142,7 +142,7 @@ public struct StructuredComparisonView: View {
                 self.result = outcome
             } else {
                 self.result = nil
-                self.note = "These documents don't share comparable fields yet. Pick documents of a similar kind, or add more files."
+                self.note = String(localized: "These documents don't share comparable fields yet. Pick documents of a similar kind, or add more files.", bundle: L10n.bundle)
             }
         }
     }

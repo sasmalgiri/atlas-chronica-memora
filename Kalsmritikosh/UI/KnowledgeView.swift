@@ -133,7 +133,7 @@ private struct KnowledgeListView: View {
                             entityRow(row)
                         }
                     } header: {
-                        RuleHintBanner(what: "these names and whether each is a \(kind.rawValue) were found by the app's rules")
+                        RuleHintBanner(what: "these names and their kind were found by the app's rules")
                     }
                     if showExcluded && !excluded.isEmpty {
                         Section("Excluded — hidden from answers, kept for the record") {

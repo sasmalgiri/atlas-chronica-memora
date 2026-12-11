@@ -28,6 +28,7 @@ nonisolated enum L10nTestSupport {
         ("Shell", "Kalsmritikosh/Localization/Shell.xcstrings"),
         ("CaseContext", "Kalsmritikosh/Localization/CaseContext.xcstrings"),
         ("WorkCenterJobs", "Kalsmritikosh/Localization/WorkCenterJobs.xcstrings"),
+        ("Help", "Kalsmritikosh/Localization/Help.xcstrings"),
         ("InfoPlist", "Kalsmritikosh/InfoPlist.xcstrings"),
         ("AppShortcuts", "Kalsmritikosh/AppShortcuts.xcstrings"),
         ("ShareInfoPlist", "KalsmritikoshShare/InfoPlist.xcstrings"),
@@ -343,6 +344,58 @@ struct LocalizationConceptTests {
         #expect(String(localized: "\(4) automatic lines you dismissed", bundle: de) == "4 automatische Linien, die Sie verworfen haben")
         let ja = try #require(L10n.languageBundle(.ja))
         #expect(String(localized: "\(4) documents", bundle: ja) == "書類4件")
+    }
+
+    /// CS3c — the core screens build no English sentence outside the catalogue: no plural ending chosen in code, no status
+    /// or message line assigned an English literal, no `Text(verbatim:)` with words, no English fragment glued to a value
+    /// with `+`. Text that is a record (a stored task title, a recorded search receipt) is marked `// l10n-exempt: why`.
+    static let coreScreenFiles = [
+        "UI/RootView.swift", "UI/HomeView.swift", "UI/OnboardingView.swift", "UI/WorkProfilePicker.swift", "UI/LanguageChooser.swift",
+        "UI/CaseContextViews.swift", "UI/CasesView.swift", "UI/NavigationAreas.swift", "UI/PaletteCatalog.swift",
+        "UI/CaseMapWorkspaceView.swift", "UI/CaseMapCanvas.swift", "UI/CaseMapInspector.swift", "UI/CaseFileView.swift",
+        "UI/CaseMapWorkCommands.swift", "UI/CaseMapItemWorkBlock.swift", "UI/CaseMapStoryViews.swift", "UI/CaseMapPresentations.swift",
+        "UI/CaseMapAccessibility.swift", "UI/CaseMapVersionBar.swift", "UI/CaseMapOriginsBlock.swift", "UI/CaseMapDrawStoryViews.swift",
+        "UI/AnswersView.swift", "UI/AskView.swift", "UI/QualityStrip.swift", "UI/TimelineView.swift", "UI/GuideView.swift",
+        "UI/ExportCenterView.swift", "UI/NavigationMap.swift", "UI/CaseMapWorkspaceModel.swift", "UI/KnowledgeView.swift",
+        "UI/CaseMapToolsPanel.swift", "UI/CaseSearchPanel.swift", "UI/Help/DisabledReason.swift", "UI/Help/HelpTutorial.swift",
+        "UI/Shared/InfoPopoverButton.swift", "Investigate/CaseFile/CaseMapHoverCard.swift", "Retrieval/CaseSearchService.swift",
+        "App/AppState+AutoFill.swift", "Forensics/AuditChain.swift",
+    ]
+
+    @Test("The core screens build no English sentence outside the catalogue (plural endings, status literals, verbatim text, glued fragments)")
+    func noEnglishBuiltOutsideTheCatalogue() throws {
+        // (name, rule, also applies inside String(localized:)) — a "(s)" ending is wrong even in a catalogue key: the key
+        // gets real plural forms instead.
+        let rules: [(String, NSRegularExpression, Bool)] = try [
+            ("plural ending chosen in code", NSRegularExpression(pattern: #"== 1 \? "(|s|es|y|ies| is| was)" : "(s|es|ies|s are|s were)"|!= 1 \? "s" : ""|> 1 \? "s" : ""|== 1 \? "[a-z]+" : "[a-z]+""#), false),
+            ("status line from an English literal", NSRegularExpression(pattern: #"\b\w*(?:[Ss]tatus|[Mm]essage|[Nn]otice|[Ee]rror|[Bb]anner|[Hh]int|[Oo]utcome|[Rr]esult)\s*(?:=|\+=)\s*\(?"(?:[A-Z]|\\\(|[a-z]+ )[^"]* [^"]*""#), false),
+            ("Text(verbatim:) with words", NSRegularExpression(pattern: #"Text\(verbatim:\s*"[^"]*[A-Za-z]{3}"#), false),
+            ("English fragment glued with +", NSRegularExpression(pattern: #""[A-Z][a-z]+[^"]* "\s*\+|\+\s*" [a-z]+[^"]*[a-z][^"]*"|\)\s*\+\s*"\s*[·,(—]?\s*[A-Za-z]"#), false),
+            ("\"(s)\" ending instead of plural forms", NSRegularExpression(pattern: #""[^"]*(?<![.\w])[a-z]+\((?:s|es|ies)\)"#), true),
+        ]
+        var problems: [String] = []
+        for f in Self.coreScreenFiles {
+            let src = try String(contentsOf: L10nTestSupport.repoRoot.appendingPathComponent("Kalsmritikosh/" + f), encoding: .utf8)
+            for (i, line) in src.components(separatedBy: "\n").enumerated() {
+                let t = line.trimmingCharacters(in: .whitespaces)
+                if t.hasPrefix("//") || line.contains("KalsmritikoshLog") || line.contains("l10n-exempt") || line.contains("L10n.table") { continue }
+                let localized = line.contains("String(localized")
+                let r = NSRange(line.startIndex..., in: line)
+                for (what, rx, always) in rules where (always || !localized) && rx.firstMatch(in: line, range: r) != nil {
+                    problems.append("\(f):\(i + 1) \(what): \(t.prefix(120))")
+                }
+            }
+        }
+        #expect(problems.isEmpty, "\(problems.count) English strings built outside the catalogue:\n\(problems.prefix(25).joined(separator: "\n"))")
+        // The messages moved into the catalogue speak the interface language.
+        let de = try #require(L10n.languageBundle(.de))
+        #expect(String(localized: "\(3) events exported to \("a.csv").", bundle: de) != "3 events exported to a.csv.")
+        #expect(L10n.withLanguage(.de) { ContextLabel.caseHeadline(.init(title: "Delta", inScope: 1, excluded: 0)) } != "Active case: Delta")
+        #expect(L10n.withLanguage(.fr) { CaseMapRulesPass.notice(count: 2, reason: "after Auto-fill") } != "2 new lines your records prove, after Auto-fill.")
+        #expect(CaseMapRulesPass.notice(count: 1, reason: "after Auto-fill") == "1 new line your records prove, after Auto-fill.")
+        #expect(ContextLabel.evidenceDetail(.init(title: "One", inScope: 1, excluded: 0)).hasPrefix("1 document in this case. "))
+        // A notification speaks the interface language too.
+        #expect(L10n.withLanguage(.ja) { CaseReminders.title } != "A case task is due today")
     }
 
     @Test("Each concept has its own phrases (open, resume, plural, column, alias, spoken) in every language; names and titles stay literal")

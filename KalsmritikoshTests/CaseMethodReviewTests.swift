@@ -134,7 +134,7 @@ struct CaseAssistantRunReportTests {
         var done = CaseAIRunReport(runID: UUID(), outcome: .done, reason: nil, proposals: [UUID(), UUID()])
         done.coverage = CaseAICoverage(caseDocuments: 5, sent: 4, excluded: ["memo.pdf (privileged)"])
         let line = CaseAssistantTool.reportLine(done)
-        #expect(line.contains("2 proposal(s)") && line.contains("4 of 5 sent") && line.contains("memo.pdf (privileged)"), "\(line)")
+        #expect(line.contains("2 proposals") && line.contains("4 of 5 sent") && line.contains("memo.pdf (privileged)"), "\(line)")
         #expect(CaseAssistantTool.reportLine(.notRun("The AI is not set up.")) == "The AI is not set up.")
         #expect(CaseAssistantTool.reportLine(CaseAIRunReport(runID: nil, outcome: .cached, reason: nil)).contains("nothing was sent"))
     }

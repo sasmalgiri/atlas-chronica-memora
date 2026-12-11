@@ -103,7 +103,7 @@ public struct TableWorkbenchView: View {
                 Divider()
                 Text("Selected · \(dataset.columns[safe: sel.col]?.name ?? "col \(sel.col)")")
                     .font(.caption2).foregroundStyle(.secondary)
-                Text("Status: \(cell.status.rawValue)  ·  \(cell.sourceBlockIDs.count) evidence block(s)")
+                Text("Status: \(cell.status.rawValue)  ·  evidence blocks: \(cell.sourceBlockIDs.count)")
                     .font(.caption2)
             }
         }

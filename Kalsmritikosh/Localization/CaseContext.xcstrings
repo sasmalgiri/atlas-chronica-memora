@@ -4249,6 +4249,78 @@
         }
       }
     },
+    "context.error.conflict.now" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetzt ist es: %1$@ (Änderung %2$lld, von %3$@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is now: %1$@ (change %2$lld, by %3$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ahora es: %1$@ (cambio %2$lld, por %3$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il est désormais : %1$@ (modification %2$lld, par %3$@)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अब यह है: %1$@ (बदलाव %2$lld, %3$@ द्वारा)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ora è: %1$@ (modifica %2$lld, da %3$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "現在：%1$@（変更%2$lld、%3$@による）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "현재: %1$@(변경 %2$lld, 변경자 %3$@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agora está assim: %1$@ (alteração %2$lld, por %3$@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "现在是：%1$@（更改 %2$lld，由 %3$@ 做出）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目前為：%1$@（變更 %2$lld，由 %3$@ 進行）。"
+          }
+        }
+      }
+    },
     "context.error.reason" : {
       "comment" : "Professional context of a case (CS2).",
       "extractionState" : "manual",
@@ -4821,6 +4893,78 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "尚未確認專業背景 · 一般工作流程"
+          }
+        }
+      }
+    },
+    "context.legacy.summarySuggested" : {
+      "comment" : "Professional context of a case (CS2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · Beruflicher Kontext noch nicht bestätigt · Allgemeiner Ablauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@) · Professional context not confirmed yet · General workflow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · Contexto profesional aún sin confirmar · Flujo de trabajo general"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · Contexte professionnel pas encore confirmé · Flux de travail général"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · पेशेवर संदर्भ की अभी पुष्टि नहीं हुई · सामान्य वर्कफ़्लो"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · Contesto professionale non ancora confermato · Procedura generale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@（%2$@） · 業務コンテキストは未確認 · 一般ワークフロー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · 직업 맥락 미확인 · 일반 워크플로"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ (%2$@) · Contexto profissional ainda não confirmado · Fluxo de trabalho geral"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@（%2$@）· 专业背景尚未确认 · 通用流程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@（%2$@）· 專業背景尚未確認 · 一般工作流程"
           }
         }
       }

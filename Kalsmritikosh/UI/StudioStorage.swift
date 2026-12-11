@@ -134,7 +134,7 @@ final class StudioStorage {
             s.approvedIDs = []
             s.caseOf = [:]
             s.problem = nil
-            s.notice = "All data was erased. Close and reopen this studio; nothing shown here is saved any more."
+            s.notice = String(localized: "All data was erased. Close and reopen this studio; nothing shown here is saved any more.", bundle: L10n.bundle)
         }
     }
 
@@ -150,7 +150,7 @@ final class StudioStorage {
             }
             s.erasedGeneration = true
             s.hasUnsavedChanges = false
-            s.notice = "This case was erased. Close and reopen this studio; its drafts for that case are gone."
+            s.notice = String(localized: "This case was erased. Close and reopen this studio; its drafts for that case are gone.", bundle: L10n.bundle)
         }
     }
 
@@ -537,7 +537,7 @@ final class StudioStorage {
             committed.removeValue(forKey: id)
             lastItems.removeAll { $0.0 == id }
             approvedIDs.remove(id)
-            var note = "Erased: the draft, \(r.revisionsCleared) earlier version(s) and \(r.exportsCleared) export snapshot(s) no longer hold its content; the erasure itself is recorded."
+            var note = String(localized: "Erased: the draft, its earlier versions (\(r.revisionsCleared)) and export snapshots (\(r.exportsCleared)) no longer hold its content; the erasure itself is recorded.", bundle: L10n.bundle)
             if r.legacyOriginalsCleared > 0 {
                 note += " \(r.legacyOriginalsCleared) captured store(s) from before the move into the library held a copy and were cleared too."
             }

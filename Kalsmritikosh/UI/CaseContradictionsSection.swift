@@ -178,7 +178,7 @@ final class CaseContradictionReviewModel {
             if selected == nil { workspace.state.selectedContradictionID = visible.first?.id }
         } catch {
             KalsmritikoshLog.ui.error("Case contradictions load failed: \(String(describing: error), privacy: .public)")
-            self.error = "The contradictions could not be read: \(error.localizedDescription)"
+            self.error = String(localized: "The contradictions could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -193,7 +193,7 @@ final class CaseContradictionReviewModel {
             let record = try await desk.reviewContradiction(caseID: caseID, contradictionID: item.id, decision: decision, reason: draftReason,
                                                             note: draftNote, actor: actor, at: date)
             error = nil
-            notice = "\(decision.label): \(JobResultHandoff.reviewText(item.contradiction))"
+            notice = String(localized: "\(decision.label): \(JobResultHandoff.reviewText(item.contradiction))", bundle: L10n.bundle)
             draftReason = nil; draftNote = ""
             let next = visible.first { $0.id != item.id && $0.status.awaitingReview }?.id
             await load(desk: desk, objects: objects)
@@ -202,7 +202,7 @@ final class CaseContradictionReviewModel {
             return record
         } catch {
             KalsmritikoshLog.ui.error("Contradiction decision failed: \(String(describing: error), privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
             return nil
         }
     }
@@ -623,7 +623,7 @@ struct CaseContradictionsSection: View {
     private var needMoreEvidenceButton: some View {
         Button("Need more evidence") {
             guard let desk = appState.investigationContradictionGap else { return }
-            if model.draftNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { model.draftNote = "Needs more evidence." }
+            if model.draftNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { model.draftNote = String(localized: "Needs more evidence.", bundle: L10n.bundle) }
             Task {
                 await model.decide(.unresolved, desk: desk, objects: appState.objects, actor: caseModel.actor)
                 await caseModel.refreshGlance(appState)
@@ -667,7 +667,7 @@ struct CaseContradictionsSection: View {
 
     private func perform(_ key: CaseReviewKey) async {
         guard let desk = appState.investigationContradictionGap else { return }
-        if key.decision != nil, closed { model.error = "The case is closed. Reopen the case to record decisions."; return }
+        if key.decision != nil, closed { model.error = String(localized: "The case is closed. Reopen the case to record decisions.", bundle: L10n.bundle); return }
         await model.perform(key, desk: desk, objects: appState.objects, actor: caseModel.actor)
         if key.decision != nil { await caseModel.refreshGlance(appState) }
     }

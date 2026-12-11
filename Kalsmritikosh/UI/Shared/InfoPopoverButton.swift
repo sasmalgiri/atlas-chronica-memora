@@ -40,7 +40,7 @@ public struct InfoPopoverButton: View {
     /// The information for a registered help topic: its summary as the message, its steps as bullets,
     /// and a link into the Guide. An unknown id shows a plain "see Help" message rather than nothing.
     public init(topic id: String, systemImage: String = "info.circle") {
-        let t = HelpRegistry.topic(id)
+        let t = HelpRegistry.topic(id)?.localized
         self.title = t?.title ?? "Help"
         self.message = t?.summary ?? "Open Help for this topic."
         self.systemImage = systemImage

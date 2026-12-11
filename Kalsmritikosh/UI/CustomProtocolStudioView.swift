@@ -78,7 +78,7 @@ public final class CustomProtocolStudioModel {
         drafting = true
         defer { drafting = false }
         guard let draft = await SutraDraftParser.draft(fromSOP: sopText, capabilities: capabilities) else {
-            status = "The AI could not draft from that text — structure it manually below."
+            status = String(localized: "The AI could not draft from that text — structure it manually below.", bundle: L10n.bundle)
             return
         }
         title = draft.title
@@ -91,7 +91,7 @@ public final class CustomProtocolStudioModel {
             phaseEdits[i].humanDecisionsText = d.humanDecisions.joined(separator: "\n")
             phaseEdits[i].prohibitionsText = d.prohibitedConclusions.joined(separator: "\n")
         }
-        status = "Draft applied — review every line before compiling; the AI only drafts."
+        status = String(localized: "Draft applied — review every line before compiling; the AI only drafts.", bundle: L10n.bundle)
     }
 
     /// Deterministic build of the edited constitution. nil until title,
@@ -104,7 +104,7 @@ public final class CustomProtocolStudioModel {
         guard !name.isEmpty, !id.isEmpty else { return nil }
         let base = SutraCompiler.shared()
         guard id != base.id, id != SutraCompiler.clinicalDifferential().id else {
-            status = "The identifier '\(id)' is reserved for a built-in doctrine — choose your own (e.g. sutra.acme.hr)."
+            status = String(localized: "The identifier '\(id)' is reserved for a built-in doctrine — choose your own (e.g. sutra.acme.hr).", bundle: L10n.bundle)
             return nil
         }
         let phases: [SutraPhase] = phaseEdits.filter(\.include).map { e in
@@ -130,7 +130,7 @@ public final class CustomProtocolStudioModel {
         sutra.requiredPhaseKinds = phases.map(\.kind)
         // A protocol with zero rules would be vacuously conformant — refuse.
         guard !SutraRuleCompiler.rules(for: sutra).isEmpty else {
-            status = "The protocol compiles to zero rules — add at least one obligation, decision, prohibition or global requirement."
+            status = String(localized: "The protocol compiles to zero rules — add at least one obligation, decision, prohibition or global requirement.", bundle: L10n.bundle)
             return nil
         }
         return sutra

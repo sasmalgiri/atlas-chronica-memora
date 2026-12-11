@@ -139,7 +139,7 @@ struct NotesImportView: View {
         working = true; defer { working = false }
         status = nil
         report = await appState.linkNotes(under: url, as: forced)
-        if report == nil { status = "No notes from this folder are in the library yet. Add it in Sources first, then try again." }
+        if report == nil { status = String(localized: "No notes from this folder are in the library yet. Add it in Sources first, then try again.", bundle: L10n.bundle) }
     }
 }
 

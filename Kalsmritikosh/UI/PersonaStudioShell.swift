@@ -403,12 +403,12 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
         Task {
             defer { filling = false }
             guard await storage.bind(m.wrappedValue.id, to: choice, app: appState) else {
-                fillMessage = "Not filled: this draft belongs to another case."
+                fillMessage = String(localized: "Not filled: this draft belongs to another case.", bundle: L10n.bundle)
                 return
             }
             guard let facts = await appState.studioCaseFacts(choice, includePrivileged: privileged),
                   var cb = m.wrappedValue as? any CaseBackedStudio else {
-                fillMessage = "The case could not be read."
+                fillMessage = String(localized: "The case could not be read.", bundle: L10n.bundle)
                 return
             }
             let before = cb.provenance?.count ?? 0

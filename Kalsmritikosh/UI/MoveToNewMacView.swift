@@ -134,7 +134,7 @@ struct MoveToNewMacView: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Back Up Here"
-        panel.message = "Choose an external drive or folder to save your Investigations Made Easy backup into."
+        panel.message = String(localized: "Choose an external drive or folder to save your Investigations Made Easy backup into.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         guard let database = appState.database else { return }
         backingUp = true
@@ -167,13 +167,13 @@ struct MoveToNewMacView: View {
                 backupFolder = dest
                 if verdict.ok {
                     backupVerified = true
-                    backupStatus = "Backed up and verified: \u{201C}\(dest.lastPathComponent)\u{201D}. Keep this folder; you will need it on the new Mac."
+                    backupStatus = String(localized: "Backed up and verified: \u{201C}\(dest.lastPathComponent)\u{201D}. Keep this folder; you will need it on the new Mac.", bundle: L10n.bundle)
                 } else {
-                    backupStatus = "The backup was written but did not verify (\(Self.describe(verdict))). Try again, ideally on a different drive."
+                    backupStatus = String(localized: "The backup was written but did not verify (\(Self.describe(verdict))). Try again, ideally on a different drive.", bundle: L10n.bundle)
                 }
             } catch {
                 KalsmritikoshLog.ui.error("Move to new Mac: backup failed: \(error.localizedDescription, privacy: .public)")
-                backupStatus = "Backup failed: \(error.localizedDescription)"
+                backupStatus = String(localized: "Backup failed: \(error.localizedDescription)", bundle: L10n.bundle)
             }
             backingUp = false
         }
@@ -276,7 +276,7 @@ struct MoveToNewMacView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.prompt = "Check Backup"
-        panel.message = "Choose a backup folder to verify."
+        panel.message = String(localized: "Choose a backup folder to verify.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         check(dir)
         #endif
@@ -294,7 +294,7 @@ struct MoveToNewMacView: View {
         } catch {
             KalsmritikoshLog.ui.error("Move to new Mac: backup check failed: \(error.localizedDescription, privacy: .public)")
             checkPassed = false
-            checkStatus = "That folder isn't a valid backup (no readable manifest.json)."
+            checkStatus = String(localized: "That folder isn't a valid backup (no readable manifest.json).", bundle: L10n.bundle)
         }
     }
 

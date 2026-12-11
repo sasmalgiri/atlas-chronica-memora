@@ -61,20 +61,20 @@ struct LegacyDatasetsSection: View {
         guard let repo else { return }
         do { opened = try await repo.load(id: id) } catch {
             KalsmritikoshLog.ui.error("Earlier data set not read: \(error.localizedDescription, privacy: .public)")
-            notice = "That data set could not be read: \(error.localizedDescription)"
+            notice = String(localized: "That data set could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     private func convert(_ id: UUID) async {
         guard let repo, let ws = workspaceID, let canonical = appState.workbenchDatasets else { return }
         do {
-            guard let legacy = try await repo.load(id: id) else { notice = "That data set is no longer on file."; return }
+            guard let legacy = try await repo.load(id: id) else { notice = String(localized: "That data set is no longer on file.", bundle: L10n.bundle); return }
             let rec = try await canonical.convertLegacy(legacy, workspaceID: ws, actor: actor, at: Date())
-            notice = "Converted into “\(rec.dataset.title)”."
+            notice = String(localized: "Converted into “\(rec.dataset.title)”.", bundle: L10n.bundle)
             await reload()
         } catch {
             KalsmritikoshLog.ui.error("Earlier data set not converted: \(error.localizedDescription, privacy: .public)")
-            notice = "Not converted: \(error.localizedDescription)"
+            notice = String(localized: "Not converted: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

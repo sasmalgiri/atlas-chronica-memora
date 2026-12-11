@@ -215,7 +215,7 @@ final class CaseSearchModel {
 
     /// Text → the tree → rules (only when the text is valid).
     func showAsRules() {
-        guard let q = parse.query else { builderError = "Fix the search text first; the rules show a valid search only."; return }
+        guard let q = parse.query else { builderError = String(localized: "Fix the search text first; the rules show a valid search only.", bundle: L10n.bundle); return }
         rules = CaseSearchRuleGroup.from(q.root)
         builderError = nil
     }
@@ -223,11 +223,11 @@ final class CaseSearchModel {
     /// The repaired query replaces the text; it still runs only when the person chooses Search.
     func useRepair(_ repair: CaseSearchParse.Repair) {
         text = repair.text
-        notice = "The repaired search is in the text field. Read its explanation, then choose Search to run it."
+        notice = String(localized: "The repaired search is in the text field. Read its explanation, then choose Search to run it.", bundle: L10n.bundle)
     }
 
     func search() {
-        guard let service else { error = "The library isn't open yet."; return }
+        guard let service else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         task?.cancel()
         running = true
         error = nil; notice = nil; changes = nil
@@ -251,7 +251,7 @@ final class CaseSearchModel {
         }
     }
 
-    func cancel() { task?.cancel(); notice = "Cancelling — what was searched so far is shown as incomplete, and can be continued." }
+    func cancel() { task?.cancel(); notice = String(localized: "Cancelling — what was searched so far is shown as incomplete, and can be continued.", bundle: L10n.bundle) }
 
     /// S4 (SEARCH-11): continue a stopped run from where it stopped (refused if the case's documents changed since).
     func resume() {
@@ -273,7 +273,7 @@ final class CaseSearchModel {
         guard let service else { return }
         do { try await service.repository.setRerunPolicy(id: s.id, caseID: caseID, policy); await loadSaved() } catch {
             KalsmritikoshLog.ui.error("Case search policy not saved: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not saved: \(error.localizedDescription)"
+            self.error = String(localized: "Not saved: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -287,7 +287,7 @@ final class CaseSearchModel {
         guard let service else { return }
         do { saved = try await service.repository.savedSearches(caseID: caseID) } catch {
             KalsmritikoshLog.ui.error("Saved case searches read failed: \(error.localizedDescription, privacy: .public)")
-            self.error = "The saved searches could not be read."
+            self.error = String(localized: "The saved searches could not be read.", bundle: L10n.bundle)
         }
     }
 
@@ -299,16 +299,16 @@ final class CaseSearchModel {
             await loadSaved()
         } catch {
             KalsmritikoshLog.ui.error("Case search save failed: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not saved: \(error.localizedDescription)"
+            self.error = String(localized: "Not saved: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
     func open(_ s: CaseSavedSearch) {
-        guard let q = s.query else { error = "This saved search cannot be read by this version; it is not reinterpreted."; return }
+        guard let q = s.query else { error = String(localized: "This saved search cannot be read by this version; it is not reinterpreted.", bundle: L10n.bundle); return }
         text = q.text
         if let o = s.options { options = o }
         rules = CaseSearchRuleGroup.from(q.root)
-        notice = "“\(s.name)” is in the text field. Choose Search to run it over the case's documents now."
+        notice = String(localized: "“\(s.name)” is in the text field. Choose Search to run it over the case's documents now.", bundle: L10n.bundle)
     }
 
     func checkForNewMatches(_ s: CaseSavedSearch) async {
@@ -331,11 +331,11 @@ final class CaseSearchModel {
         do {
             try await service.acknowledge(c.saved, run: c.current)
             changes = nil
-            notice = "Marked as seen. New matches are counted from now on. Seeing a match is not reviewing it."
+            notice = String(localized: "Marked as seen. New matches are counted from now on. Seeing a match is not reviewing it.", bundle: L10n.bundle)
             await loadSaved()
         } catch {
             KalsmritikoshLog.ui.error("Case search acknowledge failed: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not recorded: \(error.localizedDescription)"
+            self.error = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -343,7 +343,7 @@ final class CaseSearchModel {
         guard let service else { return }
         do { try await service.repository.deleteSavedSearch(id: s.id, caseID: caseID); await loadSaved() } catch {
             KalsmritikoshLog.ui.error("Case search remove failed: \(error.localizedDescription, privacy: .public)")
-            self.error = "Not removed: \(error.localizedDescription)"
+            self.error = String(localized: "Not removed: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

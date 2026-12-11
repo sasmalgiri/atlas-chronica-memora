@@ -537,7 +537,7 @@ public struct AskView: View {
         // Only offer the formats the app can actually read end to end.
         panel.allowedContentTypes = SourceType.attachableContentTypes
         panel.prompt = "Attach"
-        panel.message = "Attach a document, spreadsheet, email, image, recording or video — it is added to your private documents and can be quoted."
+        panel.message = String(localized: "Attach a document, spreadsheet, email, image, recording or video — it is added to your private documents and can be quoted.", bundle: L10n.bundle)
         guard PurchaseCenter.shared.allowPaidAction("attach documents", importing: true) else { return }   // N4
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
@@ -1036,7 +1036,7 @@ public struct AskView: View {
             .replacingOccurrences(of: "/", with: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         panel.nameFieldStringValue = "Verifiable receipt — \(safe.isEmpty ? "answer" : safe).json"
-        panel.message = "A sealed record of this answer and its passages. Open it later in Verify Receipt to check nothing was changed. To keep a readable copy, use Save answer as text."
+        panel.message = String(localized: "A sealed record of this answer and its passages. Open it later in Verify Receipt to check nothing was changed. To keep a readable copy, use Save answer as text.", bundle: L10n.bundle)
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         // Deep dive batch 4: checked again at write (a sealed receipt is refused, never altered).
@@ -1365,8 +1365,12 @@ public struct AskView: View {
         // source grammar (never "citation(s)", never a percent beside a word).
         let sources = Set(answer.citations.map(\.objectID)).count
         lines.append("")
-        lines.append("Confidence: \(QualityStrip.confidenceWord(answer.confidence))"
-            + (sources > 0 ? " · \(sources) source\(sources == 1 ? "" : "s")" : ""))
+        let confidence = QualityStrip.confidenceWord(answer.confidence)
+        if sources > 0 {
+            lines.append(String(localized: "Confidence: \(confidence) · sources: \(sources)", bundle: L10n.bundle))
+        } else {
+            lines.append(String(localized: "Confidence: \(confidence)", bundle: L10n.bundle))
+        }
         // W-5.5 — the ADAPTIVE DISCLAIMER: a model-free answer says so.
         // Signal: the reasoning trace recorded zero model calls, or the
         // deterministic composer stamped its no-model receipt in the body.
@@ -1639,7 +1643,7 @@ private struct InvestigationSheet: View {
                     .textSelection(.enabled)
                     .padding(.leading, 18)
                 let pct = Int(answer.confidence.value * 100)
-                Text("Confidence \(pct)% · \(answer.citations.count) citation(s)")
+                Text("Confidence \(pct)% · citations: \(answer.citations.count)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .padding(.leading, 18)
@@ -1740,7 +1744,7 @@ struct AIReviewSheet: View {
                         Text("Cites passages that were never sent: \(review.unknownCitations.joined(separator: ", ")) — treat those points as unsupported.")
                     }
                     if !review.uncitedSentences.isEmpty {
-                        Text("\(review.uncitedSentences.count) sentence(s) cite no passage — treat them as unsupported.")
+                        Text("\(review.uncitedSentences.count) sentences cite no passage — treat them as unsupported.")
                     }
                 }
                 .font(.caption).foregroundStyle(.orange)
@@ -1896,7 +1900,7 @@ struct AnswerWrongSheet: View {
     }
 
     private func save() {
-        guard let ledger = appState.answerLedger else { error = "The library isn't open yet; nothing was saved."; return }
+        guard let ledger = appState.answerLedger else { error = String(localized: "The library isn't open yet; nothing was saved.", bundle: L10n.bundle); return }
         let r = report, w = wrong, s = shouldSay
         Task {
             do {
@@ -1905,7 +1909,7 @@ struct AnswerWrongSheet: View {
                 done()
             } catch {
                 KalsmritikoshLog.ui.error("Answer report not saved: \(String(describing: error), privacy: .public)")
-                self.error = "Not saved: \(error.localizedDescription)"
+                self.error = String(localized: "Not saved: \(error.localizedDescription)", bundle: L10n.bundle)
             }
         }
     }

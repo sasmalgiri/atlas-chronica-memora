@@ -167,7 +167,7 @@ public struct AuditView: View {
                 let p = e.canonicalPayload.lowercased()
                 return hypotheses.contains { p.contains("hypothesisid=\($0)") }
             }
-            caseCheck = lines + result.lines + [CaseAuditSources.trustStatement]
+            caseCheck = lines + result.lines + [CaseAuditSources.trustText(L10n.bundle)]
             caseCheckIntact = result.isIntact
         } catch {
             KalsmritikoshLog.ui.error("Audit: case check failed: \(error.localizedDescription, privacy: .public)")
@@ -290,7 +290,7 @@ public struct AuditView: View {
 
     private func verifyIntegrity() async {
         guard let chain = appState.auditChain else {
-            integrityStatus = "Integrity chain unavailable on this build."
+            integrityStatus = String(localized: "Integrity chain unavailable on this build.", bundle: L10n.bundle)
             return
         }
         verifying = true
@@ -305,7 +305,7 @@ public struct AuditView: View {
             let v = try await chain.verify()
             integrityIntact = v.isIntact && sealProblem == nil
             // S5 (TIME-07) — the result names the key and trust limits: tamper-evident, not tamper-proof.
-            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + v.statusLine
+            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + v.shownStatusLine
         } catch {
             KalsmritikoshLog.ui.error("Audit: verification failed: \(error.localizedDescription, privacy: .public)")
             integrityIntact = false

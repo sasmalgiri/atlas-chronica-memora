@@ -67,7 +67,7 @@ enum CitedSourceOpening {
                 }
             } catch {
                 KalsmritikoshLog.ui.error("Cited source open failed: \(error.localizedDescription, privacy: .public)")
-                note = "The cited version could not be checked (\(error.localizedDescription)); the cited passage is shown from the library."
+                note = String(localized: "The cited version could not be checked (\(error.localizedDescription)); the cited passage is shown from the library.", bundle: L10n.bundle)
             }
         }
         return .passage(OpenedSource(citation: VerifiedAnswer.Citation(objectID: objectID, snippet: q ?? ""), note: note))

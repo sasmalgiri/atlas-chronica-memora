@@ -87,7 +87,7 @@ struct RetentionSettingsSection: View {
             try await RetentionRegister(database: db).set(classID: id, keepDays: keepUntilErased ? nil : years * 365,
                                                           by: InvestigatorProfile.name, reason: reason)
             editing = nil
-            notice = "Saved; the earlier setting is kept."
+            notice = String(localized: "Saved; the earlier setting is kept.", bundle: L10n.bundle)
             await load()
         } catch {
             KalsmritikoshLog.ui.error("Retention change not saved: \(error.localizedDescription, privacy: .private)")
@@ -100,7 +100,7 @@ struct RetentionSettingsSection: View {
         do {
             let list = try await RetentionRegister(database: db).review()
             reviews = Dictionary(list.map { ($0.classID, $0) }, uniquingKeysWith: { a, _ in a })
-            notice = "Reviewed \(ExportDateStyle.stamp(Date())). Nothing was deleted."
+            notice = String(localized: "Reviewed \(ExportDateStyle.stamp(Date())). Nothing was deleted.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.ui.error("Retention review failed: \(error.localizedDescription, privacy: .private)")
             notice = error.localizedDescription

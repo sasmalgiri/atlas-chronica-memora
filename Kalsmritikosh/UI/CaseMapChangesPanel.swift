@@ -309,7 +309,7 @@ struct CaseHistoryPanel: View {
                         Text(t.summary + (t.actors.isEmpty ? "" : " · by \(t.actors.joined(separator: ", "))")).font(.caption)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("\(cp.nodeCount) item(s), \(cp.linkCount) link(s) · recorded by \(cp.recordedBy) · fingerprint \(cp.contentDigest.prefix(10))…")
+                    Text("Items: \(cp.nodeCount), links: \(cp.linkCount) · recorded by \(cp.recordedBy) · fingerprint \(String(cp.contentDigest.prefix(10)))…")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -345,7 +345,7 @@ struct CaseHistoryPanel: View {
     }
 
     private func reload() async {
-        guard let history else { status = "The library isn't open yet."; return }
+        guard let history else { status = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do {
             baseline = try await history.baseline(caseID: caseID)
             list = try await history.checkpoints(caseID: caseID)
@@ -355,7 +355,7 @@ struct CaseHistoryPanel: View {
             findings = CaseMapTrackLoss.find(map.versions, hidden: hidden)
         } catch {
             KalsmritikoshLog.ui.error("Case history not read: \(error.localizedDescription, privacy: .public)")
-            status = "The history could not be read: \(error.localizedDescription). This is not an empty history."
+            status = String(localized: "The history could not be read: \(error.localizedDescription). This is not an empty history.", bundle: L10n.bundle)
         }
     }
 
@@ -372,7 +372,7 @@ struct CaseHistoryPanel: View {
         busy = true; defer { busy = false }
         do {
             let cp = try await history.record(caseID: caseID, kind: kind, name: name, actor: actor)
-            status = "Recorded: \(cp.title)."
+            status = String(localized: "Recorded: \(cp.title).", bundle: L10n.bundle)
             milestoneName = ""
             await reload()
         } catch {
@@ -407,7 +407,7 @@ struct CaseHistoryPanel: View {
     }
 
     private func compareWithCurrent(_ cp: CaseCheckpointSummary) async {
-        guard let history, let p = map.liveProjection else { status = "The current case has not been read yet."; return }
+        guard let history, let p = map.liveProjection else { status = String(localized: "The current case has not been read yet.", bundle: L10n.bundle); return }
         do {
             let x = try await history.open(id: cp.id, caseID: caseID)
             comparison = ("From \(cp.title) to the case now", CaseHistoryComparison.compare(x.payload, CaseCheckpointPayload.make(p, placements: map.placements)))

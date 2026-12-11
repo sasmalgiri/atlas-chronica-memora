@@ -99,8 +99,8 @@ struct TextRecognitionView: View {
 
     private func reread() async {
         working = true; defer { working = false }
-        let r = await appState.rereadScannedPDFs { done, total in status = "Re-reading \(done) of \(total)…" }
-        status = "Re-read \(r.reprocessed) PDF(s); \(r.upToDate) already up to date; \(r.failed) kept their earlier reading."
+        let r = await appState.rereadScannedPDFs { done, total in status = String(localized: "Re-reading \(done) of \(total)…", bundle: L10n.bundle) }
+        status = String(localized: "PDFs re-read: \(r.reprocessed); already up to date: \(r.upToDate); kept their earlier reading: \(r.failed).", bundle: L10n.bundle)
         items = await appState.scannedItems()
     }
 
@@ -120,7 +120,7 @@ struct TextRecognitionView: View {
             status = "Saved: \(r.pages) page(s), \(r.recognizedLines) lines recognised (mean confidence \(String(format: "%.2f", r.meanConfidence)))."
         } catch {
             KalsmritikoshLog.app.error("Searchable PDF failed: \(error.localizedDescription, privacy: .public)")
-            status = "Failed: \(error.localizedDescription)"
+            status = String(localized: "Failed: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

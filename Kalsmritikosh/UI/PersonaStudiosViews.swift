@@ -156,7 +156,13 @@ struct ResearchScreeningStage: View {
             Button { m.records = (m.records ?? []) + [RSRecord()] } label: { Label("Add record", systemImage: "plus") }
             if m.totalsDerived {
                 let f = m.flow
-                Text("Identified \(f.identified) · duplicates \(f.duplicates) · screened \(f.screened) · full text assessed \(f.fullTextAssessed) · included \(f.includedReports) report(s) of \(f.includedStudies) study(ies)\(f.pending > 0 ? " · \(f.pending) not yet screened" : "")")
+                Group {
+                    if f.pending > 0 {
+                        Text("Identified \(f.identified) · duplicates \(f.duplicates) · screened \(f.screened) · full text assessed \(f.fullTextAssessed) · reports included: \(f.includedReports) · studies: \(f.includedStudies) · not yet screened: \(f.pending)")
+                    } else {
+                        Text("Identified \(f.identified) · duplicates \(f.duplicates) · screened \(f.screened) · full text assessed \(f.fullTextAssessed) · reports included: \(f.includedReports) · studies: \(f.includedStudies)")
+                    }
+                }
                     .font(.callout.weight(.semibold))
             } else {
                 Text("No records recorded yet. An older review's typed counts:").font(.caption).foregroundStyle(.secondary)

@@ -204,7 +204,7 @@ struct CaseMapWorkspaceView: View {
 
     /// Read the case again (the view, selection and positions are kept), then what changed.
     func reload() async {
-        guard let service else { map.error = "The library isn't open yet."; return }
+        guard let service else { map.error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         guard !lock.locked else { return }
         await map.refresh(service)
         if let feedService { await map.refreshFeed(feedService) }
@@ -285,7 +285,7 @@ struct CaseMapWorkspaceView: View {
         guard let p = map.liveProjection else { return }
         let fresh = Set(p.links.filter(CaseMapDrawStory.isRecordLine).map(\.id)).subtracting(before)
         if !fresh.isEmpty {
-            map.notice = String(localized: "\(fresh.count) new lines your records prove") + " " + (CaseMapRulesPass.shared.reasons[model.caseID] ?? "") + "."
+            map.notice = CaseMapRulesPass.notice(count: fresh.count, reason: CaseMapRulesPass.shared.reasons[model.caseID])
             if !reduceMotion {
                 map.beginDrawIn(fresh)
                 Task { @MainActor in
@@ -432,17 +432,17 @@ struct CaseMapWorkspaceView: View {
                 } else {
                     Label("Reading coverage not loaded yet", systemImage: "doc.on.doc").font(.caption).foregroundStyle(.secondary)
                 }
-                countButton(counts.unresolvedQuestions, "open question(s)", .questions, "questionmark.circle")
-                countButton(counts.awaitingReview, "awaiting review", .review, "hourglass")
-                countButton(counts.outstandingRequests, "outstanding request(s)", .requests, "tray.and.arrow.down")
-                countButton(counts.overdueActions, "overdue action(s)", .overdue, "exclamationmark.circle")
+                countButton(String(localized: "\(counts.unresolvedQuestions) open questions", bundle: L10n.bundle), String(localized: "Open questions", bundle: L10n.bundle), counts.unresolvedQuestions, .questions, "questionmark.circle")
+                countButton(String(localized: "\(counts.awaitingReview) awaiting review", bundle: L10n.bundle), String(localized: "Awaiting review", bundle: L10n.bundle), counts.awaitingReview, .review, "hourglass")
+                countButton(String(localized: "\(counts.outstandingRequests) outstanding requests", bundle: L10n.bundle), String(localized: "Outstanding requests", bundle: L10n.bundle), counts.outstandingRequests, .requests, "tray.and.arrow.down")
+                countButton(String(localized: "\(counts.overdueActions) overdue actions", bundle: L10n.bundle), String(localized: "Overdue actions", bundle: L10n.bundle), counts.overdueActions, .overdue, "exclamationmark.circle")
                 Spacer()
             }
             // GUI walk 2026-12-08: the nine controls wrap onto a second line instead of being cut to "What…", "Hist…",
             // "Read…", "Next…" and "Retu…" in a 1,100 pt window.
             CaseMapWrappingRow(spacing: 8, lineSpacing: 6) {
                 Button { showChanges = true } label: {
-                    Label("What changed" + (map.feed.map { f in f.newChanges.isEmpty ? "" : " (\(f.newChanges.count))" } ?? ""), systemImage: "clock.arrow.circlepath")
+                    Label(whatChangedTitle, systemImage: "clock.arrow.circlepath")
                 }
                 .help("This case's changes since your seen position. Seeing them is not reviewing them.")
                 Button { showHistory = true } label: { Label("Changes over time", systemImage: "calendar.badge.clock") }
@@ -476,11 +476,12 @@ struct CaseMapWorkspaceView: View {
             .buttonStyle(.bordered).controlSize(.small)
     }
 
-    private func countButton(_ n: Int, _ label: String, _ which: CaseMapWorkspaceModel.HeaderCount, _ symbol: String) -> some View {
-        Button { map.open(which) } label: { Label("\(n) \(label)", systemImage: symbol).font(.caption.monospacedDigit()) }
+    /// CS3c: `text` is the complete counted phrase (plural forms in the catalogue); `spoken` names the count for VoiceOver.
+    private func countButton(_ text: String, _ spoken: String, _ n: Int, _ which: CaseMapWorkspaceModel.HeaderCount, _ symbol: String) -> some View {
+        Button { map.open(which) } label: { Label(text, systemImage: symbol).font(.caption.monospacedDigit()) }
             .buttonStyle(.borderless)
             .help("Open these items in the list.")
-            .accessibilityLabel(label)
+            .accessibilityLabel(spoken)
             .accessibilityValue(String(n))
             .accessibilityHint(CaseMapSpoken.countHint())
     }
@@ -550,7 +551,7 @@ struct CaseMapWorkspaceView: View {
                     .keyboardShortcut("]", modifiers: [.command, .control])
                     .help("Forward to where Back left (⌃⌘])")
                 Text(map.breadcrumb.joined(separator: " › ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    .accessibilityLabel("Location: " + map.breadcrumb.joined(separator: ", "))
+                    .accessibilityLabel(String(localized: "Location: \(map.breadcrumb.joined(separator: ", "))", bundle: L10n.bundle))
                 Spacer()
                 @Bindable var m = map
                 // CS6 (Deep Engineering §8.2) — "Find on this map" is not "Search case records": its own icon (a scope, not
@@ -576,7 +577,7 @@ struct CaseMapWorkspaceView: View {
             let held = map.collapsedMatches
             if !held.isEmpty {
                 Button { _ = map.reveal(held[0]) } label: {
-                    Label("\(held.count) match(es) are in collapsed groups — show the first", systemImage: "rectangle.expand.vertical")
+                    Label("\(held.count) matches are in collapsed groups — show the first", systemImage: "rectangle.expand.vertical")
                 }
                 .buttonStyle(.link).font(.caption)
                 .help("Opens the group that holds it, selects it and centres the map on it. Nothing in the case changes.")
@@ -701,7 +702,7 @@ struct CaseMapWorkspaceView: View {
                          "Next: record the question this case is to answer, then bring documents into the case (“Add documents…” at the top of the case), select passages and decide contradictions. Each appears here.",
                          "map")
         } else if let empty = CaseMapEmptyState.viewEmpty(result.counts, view: map.baseKind) {
-            stateMessage(empty.title, "Next: " + empty.next, "eye.slash")
+            stateMessage(empty.title, String(localized: "Next: \(empty.next)", bundle: L10n.bundle), "eye.slash")
         } else {
             switch map.presentation {
             case .list:
@@ -723,7 +724,7 @@ struct CaseMapWorkspaceView: View {
     /// in the case log like any person added by hand).
     private func addFoundName(_ id: CaseMapNodeID, in p: CaseMapProjection) {
         guard let file = appState.caseFiles?.file, let n = p.node(id), let entity = UUID(uuidString: id.recordID) else {
-            exportStatus = "The library isn't open yet; nobody was added."; return
+            exportStatus = String(localized: "The library isn't open yet; nobody was added.", bundle: L10n.bundle); return
         }
         let caseID = model.caseID, actor = model.actor, name = n.title
         Task {
@@ -783,7 +784,7 @@ struct CaseMapWorkspaceView: View {
                 // Map history — step through every version, see what changed, put the cards back, save it as a view.
                 CaseMapVersionBar(map: map, history: historyService, service: service, actor: model.actor)
                 if !h.unavailableVersions.isEmpty {
-                    Label("\(h.unavailableVersions.count) source version(s) this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.",
+                    Label("\(h.unavailableVersions.count) source versions this state cited are no longer in the library: their words are not shown and the current version is not shown in their place.",
                           systemImage: "questionmark.folder").foregroundStyle(.secondary)
                 }
             }
@@ -804,7 +805,7 @@ struct CaseMapWorkspaceView: View {
             }
             if let s = map.subset, map.presentation != .table, map.presentation != .timeline { CaseMapSubsetBar(map: map, bucket: s) }
             if p.danglingLinks > 0 {
-                Label("\(p.danglingLinks) of your map link(s) point at an item no longer in this case; they are not drawn.", systemImage: "link.badge.plus")
+                Label("\(p.danglingLinks) of your map links point at an item no longer in this case; they are not drawn.", systemImage: "link.badge.plus")
                     .foregroundStyle(.secondary)
             }
             if let e = exportStatus { Label(e, systemImage: "square.and.arrow.up").foregroundStyle(.secondary) }
@@ -952,12 +953,21 @@ struct CaseMapWorkspaceView: View {
         }
     }
 
+    /// CS3c: "What changed", with the number of new changes when there are any (one complete phrase each).
+    private var whatChangedTitle: String {
+        let n = map.feed?.newChanges.count ?? 0
+        if n == 0 { return String(localized: "What changed", bundle: L10n.bundle) }
+        return String(localized: "What changed (\(n))", bundle: L10n.bundle, comment: "The case map's What changed button with the number of new changes")
+    }
+
     private var arrangeTitle: String {
         switch confirmArrange {
-        case .branch?: return "Arrange the selected item and the items linked to it?"
-        case .view?: return "Arrange every item shown in this view (\(map.result?.shown.count ?? 0))?"
-        case .chosen(let ids)?: return "Arrange the \(ids.count) chosen item(s)?"
-        case nil: return "Arrange"
+        case .branch?: return String(localized: "Arrange the selected item and the items linked to it?", bundle: L10n.bundle)
+        case .view?:
+            let shown = map.result?.shown.count ?? 0
+            return String(localized: "Arrange every item shown in this view (\(shown))?", bundle: L10n.bundle)
+        case .chosen(let ids)?: return String(localized: "Arrange the \(ids.count) chosen items?", bundle: L10n.bundle)
+        case nil: return String(localized: "Arrange", bundle: L10n.bundle)
         }
     }
 
@@ -998,13 +1008,13 @@ struct CaseMapWorkspaceView: View {
     }
 
     private func export(_ format: CaseMapExportFormat) {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         Task { exportStatus = await CaseMapExportRoutes.exportFile(outputs: outputs, request: req, format: format, actor: model.actor) }
     }
 
     /// S11 — the case package (whole case or a branch), or the money report (nil), through CaseOutputService.
     private func exportProduct(_ selection: CasePackageSelection?) {
-        guard let outputs = appState.caseOutputs, let service else { exportStatus = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = appState.caseOutputs, let service else { exportStatus = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let caseID = model.caseID, actor = model.actor, title = map.projection?.title ?? "Case"
         Task {
             if let selection {
@@ -1018,7 +1028,7 @@ struct CaseMapWorkspaceView: View {
     /// S11 (OUTPUT-01) — a review case's own record, through the release check.
     private func exportReviewRecord() {
         guard let outputs = appState.caseOutputs, let db = appState.database, let file = appState.caseFiles?.file, let service else {
-            exportStatus = "The library isn't open yet; nothing was exported."; return
+            exportStatus = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return
         }
         let review = CaseHistoryReviewService(database: db, file: file, map: service)
         let caseID = model.caseID, actor = model.actor, title = map.projection?.title ?? "Case"
@@ -1028,12 +1038,13 @@ struct CaseMapWorkspaceView: View {
     /// S11 (OUTPUT-08) — approve the case's conclusion outputs at its current revision (a review decision; refused without
     /// the review role in a team case; labelled self-approved in a solo case).
     private func approveOutputs() {
-        guard let outputs = appState.caseOutputs else { exportStatus = "The library isn't open yet; nothing was approved."; return }
+        guard let outputs = appState.caseOutputs else { exportStatus = String(localized: "The library isn't open yet; nothing was approved.", bundle: L10n.bundle); return }
         let caseID = model.caseID, actor = model.actor
         Task {
             do {
                 let done = try await outputs.approve(caseID: caseID, kinds: [.caseFileReport, .casePackage, .moneyReport, .briefing, .reviewRecord], note: nil, actor: actor)
-                exportStatus = "Approved \(done.count) kind(s) of output at case revision \(done.first.map { String($0.revisionFence.prefix(12)) } ?? ""). Any change to the case makes them drafts again."
+                let revision = done.first.map { String($0.revisionFence.prefix(12)) } ?? ""
+                exportStatus = String(localized: "Kinds of output approved: \(done.count), at case revision \(revision). Any change to the case makes them drafts again.", bundle: L10n.bundle)
             } catch {
                 KalsmritikoshLog.ui.error("Output approval not recorded: \(error.localizedDescription, privacy: .public)")
                 exportStatus = error.localizedDescription
@@ -1042,19 +1053,19 @@ struct CaseMapWorkspaceView: View {
     }
 
     private func exportCopy() {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was copied."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = String(localized: "The library isn't open yet; nothing was copied.", bundle: L10n.bundle); return }
         Task { exportStatus = await CaseMapExportRoutes.copyTable(outputs: outputs, request: req, actor: model.actor) }
     }
 
     private func exportPrint() {
-        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = "The library isn't open yet; nothing was printed."; return }
+        guard let outputs = appState.caseOutputs, let req = exportRequest() else { exportStatus = String(localized: "The library isn't open yet; nothing was printed.", bundle: L10n.bundle); return }
         Task { exportStatus = await CaseMapExportRoutes.printTable(outputs: outputs, request: req, actor: model.actor) }
     }
 
     // MARK: Open a source (the existing source-reopen path; identifiers only in the preference)
 
     func open(_ ref: CaseMapSourceRef) {
-        guard let object = ref.objectID else { model.error = "This source has no readable document in the case; it cannot be opened."; return }
+        guard let object = ref.objectID else { model.error = String(localized: "This source has no readable document in the case; it cannot be opened.", bundle: L10n.bundle); return }
         model.workspace.state.lastSource = CaseSourcePosition(objectID: object, origin: nil, revision: ref.sourceVersionID)
         let quote = ref.quote
         Task { @MainActor in
@@ -1104,7 +1115,7 @@ struct CaseMapLegend: View {
                             .accessibilityLabel("\(t.stroke.rawValue) line" + (t.directed ? " with an arrow" : ""))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(t.label).font(.caption.weight(.medium))
-                            Text(HelpRegistry.caseMapLinkHelp(t)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            Text(HelpText.caseMapLink(t)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -1135,12 +1146,12 @@ struct CaseMapLegend: View {
                 ForEach(CaseMapStatus.Kind.allCases, id: \.self) { k in
                     VStack(alignment: .leading, spacing: 1) {
                         Label(k.label, systemImage: k.symbol).font(.caption.weight(.medium))
-                        Text(HelpRegistry.caseMapStatusHelp(k)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(HelpText.caseMapStatus(k)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Text("Review states").font(.caption.weight(.semibold))
                 ForEach(CaseMapReviewState.allCases, id: \.self) { r in
-                    Text("\(r.label) — \(HelpRegistry.caseMapReviewHelp(r))").font(.caption2).fixedSize(horizontal: false, vertical: true)
+                    Text("\(r.label) — \(HelpText.caseMapReview(r))").font(.caption2).fixedSize(horizontal: false, vertical: true)
                 }
                 // S12 (HELP-03) — folds, what changed and uncertainty, in the legend's own words (the same text as Help).
                 Text("Groups, changes and certainty").font(.caption.weight(.semibold))
@@ -1151,7 +1162,7 @@ struct CaseMapLegend: View {
                     }
                 }
                 Text("Keys").font(.caption.weight(.semibold))
-                ForEach(CaseMapKeyboard.lines, id: \.self) { Text($0).font(.caption2).fixedSize(horizontal: false, vertical: true) }
+                ForEach(HelpText.caseMapKeyboard(CaseMapKeyboard.lines), id: \.self) { Text($0).font(.caption2).fixedSize(horizontal: false, vertical: true) }
                 Text("Zoom changes how much of each item is shown — at close zoom a card adds its state, date, amount, sources and first line — never the records or their states. A folded branch shows how many items it holds and how many are new, blocked or waiting for review.")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Text(CaseMapLegendExtras.widthRule)

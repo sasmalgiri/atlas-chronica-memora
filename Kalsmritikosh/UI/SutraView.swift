@@ -122,7 +122,7 @@ public struct SutraView: View {
         customDrafts.removeAll { $0.id == s.id }
         customDrafts.append(s); persistDrafts()
         selectedID = s.id; sopText = ""
-        draftNote = "Drafted “\(s.title)” with \(s.phases.count) phases — review it above, then keep or discard."
+        draftNote = String(localized: "Drafted “\(s.title)” with \(s.phases.count) phases — review it above, then keep or discard.", bundle: L10n.bundle)
     }
 
     private var header: some View {

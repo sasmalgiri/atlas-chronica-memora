@@ -296,13 +296,13 @@ public struct TranscriptsView: View {
     }
 
     private func transcribe(_ file: FileRecord) async {
-        await MainActor.run { transcribing = true; status = "Transcribing on-device…" }
+        await MainActor.run { transcribing = true; status = String(localized: "Transcribing on-device…", bundle: L10n.bundle) }
         defer { Task { @MainActor in transcribing = false } }
         let engine = SpeechTranscriber()
         do {
             let asr = try await engine.transcribeSegments(audioAt: file.url)
             guard !asr.isEmpty else {
-                await MainActor.run { status = "No speech recognized (or timings unavailable for this file)." }
+                await MainActor.run { status = String(localized: "No speech recognized (or timings unavailable for this file).", bundle: L10n.bundle) }
                 return
             }
             let now = Date()
@@ -314,11 +314,11 @@ public struct TranscriptsView: View {
                 )
             }
             try await appState.transcripts?.replaceSegments(forSource: file.id, segs)
-            await MainActor.run { status = "Transcribed \(segs.count) segments." }
+            await MainActor.run { status = String(localized: "Transcribed \(segs.count) segments.", bundle: L10n.bundle) }
             await loadSegments(file)
             await reloadSources()
         } catch {
-            await MainActor.run { status = "Transcription failed: \(error.localizedDescription)" }
+            await MainActor.run { status = String(localized: "Transcription failed: \(error.localizedDescription)", bundle: L10n.bundle) }
         }
     }
 
@@ -380,13 +380,13 @@ public struct TranscriptsView: View {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "quotes-\(file.url.deletingPathExtension().lastPathComponent).md"
         guard panel.runModal() == .OK, let url = panel.url else {
-            await MainActor.run { status = "Export cancelled." }
+            await MainActor.run { status = String(localized: "Export cancelled.", bundle: L10n.bundle) }
             return
         }
         // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
         switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
         case .success:
-            await MainActor.run { status = "Exported \(quotes.count) quotes to \(url.lastPathComponent)." }
+            await MainActor.run { status = String(localized: "Exported \(quotes.count) quotes to \(url.lastPathComponent).", bundle: L10n.bundle) }
         case .failure(let refusal):
             KalsmritikoshLog.ui.error("Quote export refused at write")
             await MainActor.run { status = refusal.reason }

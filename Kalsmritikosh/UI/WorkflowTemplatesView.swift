@@ -163,7 +163,7 @@ struct WorkflowTemplatesView: View {
             if let left = WorkflowLeftOut.sentence(shown.leftOut) { Text(left).font(.caption).foregroundStyle(.secondary) }
             bodyView(shown.body)
         } else {
-            CaseToolStateView(state: .empty(what: "Choose a template on the left.", next: "Your templates are first; the built-in ones follow."))
+            CaseToolStateView(state: .empty(what: String(localized: "Choose a template on the left.", bundle: L10n.bundle), next: String(localized: "Your templates are first; the built-in ones follow.", bundle: L10n.bundle)))
         }
     }
 
@@ -198,10 +198,10 @@ struct WorkflowTemplatesView: View {
     private var library: CaseWorkflowLibrary? { appState.caseWorkflow?.library }
 
     private func load() async {
-        guard let library else { error = "The library isn't open yet."; return }
+        guard let library else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do { templates = try await library.templates() } catch {
             KalsmritikoshLog.ui.error("Templates not read: \(error.localizedDescription, privacy: .public)")
-            self.error = "Your templates could not be read: \(error.localizedDescription)"
+            self.error = String(localized: "Your templates could not be read: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -252,7 +252,7 @@ struct WorkflowTemplatesView: View {
     private func compare(_ a: WorkflowTemplateVersion, _ b: WorkflowTemplateVersion) async {
         guard let library else { return }
         let (older, newer) = a.version <= b.version ? (a, b) : (b, a)
-        do { compareLines = try await library.compare(older.id, newer.id); notice = "From version \(older.version) to version \(newer.version):" } catch {
+        do { compareLines = try await library.compare(older.id, newer.id); notice = String(localized: "From version \(older.version) to version \(newer.version):", bundle: L10n.bundle) } catch {
             KalsmritikoshLog.ui.error("Template compare failed: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription
         }
@@ -263,7 +263,7 @@ struct WorkflowTemplatesView: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "\(v.name) v\(v.version).json".replacingOccurrences(of: "/", with: "-")
-        panel.message = "The file holds the template, its version and a checksum — no case content."
+        panel.message = String(localized: "The file holds the template, its version and a checksum — no case content.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task {
             await act("exporting a template") {
@@ -284,7 +284,7 @@ struct WorkflowTemplatesView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a template file. It is checked: a file that was changed or carries case content is refused."
+        panel.message = String(localized: "Choose a template file. It is checked: a file that was changed or carries case content is refused.", bundle: L10n.bundle)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task {
             await act("importing a template") {
@@ -380,7 +380,7 @@ struct WorkflowTemplateEditor: View {
     }
 
     private func save() async {
-        guard let library = appState.caseWorkflow?.library else { error = "The library isn't open yet."; return }
+        guard let library = appState.caseWorkflow?.library else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do {
             let v = try await library.save(templateID: input.base.templateID, name: name, description: about.isEmpty ? nil : about, profession: input.base.profession,
                                            subject: input.base.subject, body: body_, origin: .edited, actor: InvestigatorProfile.name)

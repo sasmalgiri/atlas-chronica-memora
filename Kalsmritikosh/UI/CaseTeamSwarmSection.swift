@@ -106,7 +106,7 @@ struct CaseTeamSwarmSection: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.message = "Choose files or a folder inside the team folder. Only files already in the team folder can be shared out."
+        panel.message = String(localized: "Choose files or a folder inside the team folder. Only files already in the team folder can be shared out.", bundle: L10n.bundle)
         if let (url, scoped) = CaseTeamService.resolve(link.bookmark) {
             panel.directoryURL = url
             if scoped { url.stopAccessingSecurityScopedResource() }

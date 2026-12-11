@@ -41,29 +41,29 @@ public nonisolated enum EmptyStateKind: Sendable, Equatable {
 
     public var title: String {
         switch self {
-        case .noFiles: return "No documents yet"
-        case .unreadableFiles: return "Documents added, but none could be read"
-        case .outsideScope: return "Documents exist, but none are in this case’s scope"
-        case .insufficientEvidence: return "The evidence does not settle this"
-        case .pendingReview: return "Results are waiting for your review"
-        case .blockedExport: return "Export is blocked"
+        case .noFiles: return String(localized: "No documents yet", bundle: L10n.bundle)
+        case .unreadableFiles: return String(localized: "Documents added, but none could be read", bundle: L10n.bundle)
+        case .outsideScope: return String(localized: "Documents exist, but none are in this case’s scope", bundle: L10n.bundle)
+        case .insufficientEvidence: return String(localized: "The evidence does not settle this", bundle: L10n.bundle)
+        case .pendingReview: return String(localized: "Results are waiting for your review", bundle: L10n.bundle)
+        case .blockedExport: return String(localized: "Export is blocked", bundle: L10n.bundle)
         }
     }
 
     public var message: String {
         switch self {
         case .noFiles:
-            return "Add a folder in Evidence ▸ Sources. Files are read where they are; nothing is moved or copied."
+            return String(localized: "Add a folder in Evidence ▸ Sources. Files are read where they are; nothing is moved or copied.", bundle: L10n.bundle)
         case .unreadableFiles(let n):
-            return "\(n) file\(n == 1 ? "" : "s") failed to read — see Needs attention in Evidence ▸ Sources for each reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again."
+            return String(localized: "\(n) files failed to read — see Needs attention in Evidence ▸ Sources for each reason (format kept but not read, password, corrupt file, scan without text, text recognition failed) and press Read again.", bundle: L10n.bundle)
         case .outsideScope(let n):
-            return "\(n) document\(n == 1 ? " is" : "s are") in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview."
+            return String(localized: "\(n) documents are in the workspace but not in this case. Press “Review new documents” in Professional Jobs and confirm the scope preview.", bundle: L10n.bundle)
         case .insufficientEvidence:
-            return "No passage in the documents in scope supports an answer. Nothing is guessed; the closest passages are shown so you can judge, and Missing Proof lists what would settle it."
+            return String(localized: "No passage in the documents in scope supports an answer. Nothing is guessed; the closest passages are shown so you can judge, and Missing Proof lists what would settle it.", bundle: L10n.bundle)
         case .pendingReview(let n):
-            return "\(n) result\(n == 1 ? "" : "s") must be reviewed and saved before they count or can be carried into the report."
+            return String(localized: "\(n) results must be reviewed and saved before they count or can be carried into the report.", bundle: L10n.bundle)
         case .blockedExport(let reason):
-            return "\(reason) Nothing was written."
+            return String(localized: "\(reason) Nothing was written.", bundle: L10n.bundle)
         }
     }
 
@@ -80,10 +80,10 @@ public nonisolated enum EmptyStateKind: Sendable, Equatable {
 
     public var remedy: (title: String, destination: Destination)? {
         switch self {
-        case .noFiles, .unreadableFiles: return ("Open Evidence ▸ Sources", .sources)
+        case .noFiles, .unreadableFiles: return (String(localized: "Open Evidence ▸ Sources", bundle: L10n.bundle), .sources)
         case .outsideScope: return nil   // shown beside “Review new documents” itself
-        case .insufficientEvidence: return ("Open Findings ▸ Missing Proof", .findings)
-        case .pendingReview: return ("Open Review", .review)
+        case .insufficientEvidence: return (String(localized: "Open Findings ▸ Missing Proof", bundle: L10n.bundle), .findings)
+        case .pendingReview: return (String(localized: "Open Review", bundle: L10n.bundle), .review)
         case .blockedExport: return nil
         }
     }

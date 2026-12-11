@@ -370,13 +370,22 @@ struct AIIncludedStatusView: View {
 struct PayAsYouGoMeterView: View {
     let meter: AICreditMeter
 
+    /// CS3c: the limits, and the last request's charge when there was one, as complete phrases.
+    static func limitsLine(_ r: AIIncludedRelay.Receipt, lastCharged: Int?) -> String {
+        let perRequest = r.perRequestCredits
+        let caseRead = r.caseReadCredits.formatted()
+        let daily = r.dailyLimit.formatted()
+        let limits = String(localized: "Up to \(perRequest) credits a request, \(caseRead) for a confirmed whole-case read and \(daily) a day", bundle: L10n.bundle)
+        guard let c = lastCharged else { return limits }
+        return String(localized: "\(limits) · credits charged for the last request: \(c)", bundle: L10n.bundle)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let r = meter.receipt, r.plan == AIPricing.payAsYouGoPlanCode {
                 Text("Pay as you go: \(r.topUps.formatted()) credits left in your credit packs (they never expire)")
                     .font(.callout)
-                Text("Up to \(r.perRequestCredits) credits a request, \(r.caseReadCredits.formatted()) for a confirmed whole-case read and \(r.dailyLimit.formatted()) a day"
-                     + (meter.lastCharged.map { " · last request: \($0) credit\($0 == 1 ? "" : "s")" } ?? ""))
+                Text(Self.limitsLine(r, lastCharged: meter.lastCharged))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if meter.paused {
                     Text("The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile; everything else keeps working.")

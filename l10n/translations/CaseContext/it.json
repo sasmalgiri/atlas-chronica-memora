@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "Apre lo stesso editor di collegamento del trascinamento del ○ di una scheda: scegli l’altro elemento, il tipo di linea e dove è detto (⌃⌘L; L sulla mappa).",
  "workspace.inspector.openSource.help": "Apre la prima fonte di questo elemento al suo passo (⌃⌘O).",
  "workspace.map.heading": "Mappa del caso",
- "workspace.search.a11y.hint": "Cerca nei documenti di questo caso. «Trova su questa mappa» trova solo gli elementi disegnati sulla mappa."
+ "workspace.search.a11y.hint": "Cerca nei documenti di questo caso. «Trova su questa mappa» trova solo gli elementi disegnati sulla mappa.",
+ "context.error.conflict.now": "Ora è: %1$@ (modifica %2$lld, da %3$@).",
+ "context.legacy.summarySuggested": "%1$@ (%2$@) · Contesto professionale non ancora confermato · Procedura generale"
 }

@@ -48,7 +48,7 @@ public nonisolated enum DataIntegrityChecks {
         }
         do {
             let v = try await chain.verify()
-            return Line(title: "Audit chain", text: v.statusLine, issue: !v.isIntact)
+            return Line(title: "Audit chain", text: v.shownStatusLine, issue: !v.isIntact)
         } catch {
             KalsmritikoshLog.app.error("Health check: chain verify failed: \(error.localizedDescription, privacy: .private)")
             return Line(title: "Audit chain", text: "the check could not run (\(error.localizedDescription)).", issue: true)

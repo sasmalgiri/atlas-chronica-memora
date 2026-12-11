@@ -96,7 +96,7 @@ struct OnlineToolsView: View {
             }
             .textFieldStyle(.roundedBorder)
             Button("Convert at the ECB reference rate") {
-                guard let value = Decimal(string: amount.replacingOccurrences(of: ",", with: ""), locale: Locale(identifier: "en_US_POSIX")) else { message = "Enter an amount such as 1250.00."; return }
+                guard let value = Decimal(string: amount.replacingOccurrences(of: ",", with: ""), locale: Locale(identifier: "en_US_POSIX")) else { message = String(localized: "Enter an amount such as 1250.00.", bundle: L10n.bundle); return }
                 let (f, t, d) = (from.uppercased(), to.uppercased(), isoDate)
                 Task { @MainActor in
                     busy = true; defer { busy = false }

@@ -301,7 +301,7 @@ public struct LibraryView: View {
         lastError = nil
         defer { loading = false }
         guard let retriever = appState.topicRetriever else {
-            lastError = "Subjects are not ready yet — they appear once your documents have been read. Reading progress shows how far it has got."
+            lastError = String(localized: "Subjects are not ready yet — they appear once your documents have been read. Reading progress shows how far it has got.", bundle: L10n.bundle)
             return
         }
         topics = await retriever.listTopics(limit: 200)

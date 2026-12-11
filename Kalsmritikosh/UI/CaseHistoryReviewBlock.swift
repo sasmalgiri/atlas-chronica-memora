@@ -252,7 +252,7 @@ struct CaseOverlapIdentifiersBlock: View {
             overlaps = try await CaseHistoryReviewService(database: db, file: file, map: map).identifierOverlaps(caseID: caseID)
         } catch {
             KalsmritikoshLog.ui.error("Identifier overlaps not read: \(error.localizedDescription, privacy: .public)")
-            message = "Not read: \(error.localizedDescription). Nothing is shown as if there were no overlap."
+            message = String(localized: "Not read: \(error.localizedDescription). Nothing is shown as if there were no overlap.", bundle: L10n.bundle)
         }
     }
     private func choose() async {

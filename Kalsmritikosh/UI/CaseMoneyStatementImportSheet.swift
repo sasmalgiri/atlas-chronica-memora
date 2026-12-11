@@ -211,7 +211,7 @@ struct CaseStatementImportSheet: View {
             if receipt.written { done(receipt) } else { refusedReceipt = receipt }
         } catch {
             KalsmritikoshLog.ui.error("Statement not imported: \(error.localizedDescription, privacy: .public)")
-            self.error = "Nothing was imported: \(error.localizedDescription)"
+            self.error = String(localized: "Nothing was imported: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

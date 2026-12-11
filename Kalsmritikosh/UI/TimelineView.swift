@@ -466,7 +466,7 @@ public struct TimelineView: View {
         // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
         switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
         case .success:
-            exportStatus = "Exported \(table.rows.count) event\(table.rows.count == 1 ? "" : "s") to \(url.lastPathComponent)."
+            exportStatus = String(localized: "\(table.rows.count) events exported to \(url.lastPathComponent).", bundle: L10n.bundle)
         case .failure(let refusal):
             KalsmritikoshLog.ui.error("Timeline export refused at write")
             exportStatus = refusal.reason

@@ -803,5 +803,7 @@
  "workspace.inspector.link.help": "카드의 ○를 드래그할 때와 같은 연결 편집기를 엽니다. 다른 항목, 선의 종류, 어디에 적혀 있는지를 선택합니다(⌃⌘L, 맵에서는 L).",
  "workspace.inspector.openSource.help": "이 항목의 첫 번째 원본을 해당 구절에서 엽니다(⌃⌘O).",
  "workspace.map.heading": "사건 맵",
- "workspace.search.a11y.hint": "이 사건의 문서 안을 검색합니다. ‘이 맵에서 찾기’는 맵에 그려진 항목만 찾습니다."
+ "workspace.search.a11y.hint": "이 사건의 문서 안을 검색합니다. ‘이 맵에서 찾기’는 맵에 그려진 항목만 찾습니다.",
+ "context.error.conflict.now": "현재: %1$@(변경 %2$lld, 변경자 %3$@).",
+ "context.legacy.summarySuggested": "%1$@ (%2$@) · 직업 맥락 미확인 · 일반 워크플로"
 }

@@ -177,7 +177,7 @@ struct CaseWorkflowTool: View {
             Text("Tasks, in the order they are worked").font(.headline)
             Text(w.orderSet ? "In the order you gave them." : "By due date until you move one.").font(.caption).foregroundStyle(.secondary)
             if w.tasks.isEmpty {
-                CaseToolStateView(state: .empty(what: "No tasks yet.", next: "Add one below, or use a template."))
+                CaseToolStateView(state: .empty(what: String(localized: "No tasks yet.", bundle: L10n.bundle), next: String(localized: "Add one below, or use a template.", bundle: L10n.bundle)))
             }
             ForEach(Array(w.tasks.enumerated()), id: \.element.id) { index, t in
                 taskRow(t, index: index, count: w.tasks.count)
@@ -261,7 +261,7 @@ struct CaseWorkflowTool: View {
     }
 
     private func run(_ doing: String, _ body: @escaping @Sendable (CaseWorkflowService) async throws -> Void) async {
-        guard let svc = appState.caseWorkflow else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then choose Refresh."); return }
+        guard let svc = appState.caseWorkflow else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then choose Refresh.", bundle: L10n.bundle)); return }
         do { try await body(svc); await load() } catch {
             KalsmritikoshLog.ui.error("Way of working: \(doing, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             state = .from(error, doing: doing)
@@ -269,7 +269,7 @@ struct CaseWorkflowTool: View {
     }
 
     private func load() async {
-        guard let svc = appState.caseWorkflow else { state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then choose Refresh."); return }
+        guard let svc = appState.caseWorkflow else { state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then choose Refresh.", bundle: L10n.bundle)); return }
         do {
             let w = try await svc.workflow(caseID: caseID)
             workflow = w
@@ -277,7 +277,7 @@ struct CaseWorkflowTool: View {
             state = .ready
         } catch {
             KalsmritikoshLog.ui.error("Way of working not read: \(error.localizedDescription, privacy: .public)")
-            state = .from(error, doing: "reading the way this case is worked")
+            state = .from(error, doing: String(localized: "reading the way this case is worked", bundle: L10n.bundle))
         }
     }
 }
@@ -342,7 +342,7 @@ struct CaseWorkflowTaskSheet: View {
     }
 
     private func save() async {
-        guard let svc = appState.caseWorkflow else { error = "The library isn't open yet."; return }
+        guard let svc = appState.caseWorkflow else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do {
             var changed: [String] = []
             if title.trimmingCharacters(in: .whitespacesAndNewlines) != item.task.title {
@@ -415,7 +415,7 @@ struct CaseWorkflowQuestionSheet: View {
     }
 
     private func save() async {
-        guard let svc = appState.caseWorkflow else { error = "The library isn't open yet."; return }
+        guard let svc = appState.caseWorkflow else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         do {
             guard text.trimmingCharacters(in: .whitespacesAndNewlines) != question.text else { done(nil); return }
             try await svc.caseFiles.file.reviseAllegation(caseID: caseID, allegationID: question.id, text: text, actor: actor)
@@ -499,7 +499,7 @@ struct CaseWorkflowSaveSheet: View {
     }
 
     private func save() async {
-        guard let svc = appState.caseWorkflow else { error = "The library isn't open yet."; return }
+        guard let svc = appState.caseWorkflow else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         let layout = CaseWorkspaceStore.load(caseID: caseID, defaults: AppDefaults.store).map?.storyLayout
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalName = typed.isEmpty ? (templates.first { $0.templateID == newVersionOf }?.latest?.name ?? "") : typed

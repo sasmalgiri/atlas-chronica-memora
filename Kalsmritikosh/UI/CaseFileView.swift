@@ -148,7 +148,7 @@ final class CaseFileModel {
     }
 
     func load(_ app: AppState) async {
-        guard let svc = app.caseFiles else { error = "The library isn't open yet."; return }
+        guard let svc = app.caseFiles else { error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return }
         await loadAutoFill(app)
         do {
             // A custody read that fails is not an empty custody record (implementation brief §6): the
@@ -253,7 +253,7 @@ final class CaseFileModel {
             deconflictionError = nil
         } catch {
             KalsmritikoshLog.app.error("Case deconfliction failed: \(String(describing: error), privacy: .public)")
-            deconflictionError = "Other cases could not be checked: \(error.localizedDescription)"
+            deconflictionError = String(localized: "Other cases could not be checked: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 
@@ -301,7 +301,7 @@ final class CaseFileModel {
     /// writes and records nothing; a refusal is recorded with its reason.
     func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String,
                         render: @escaping @Sendable (CaseFileSnapshot) -> String) {
-        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
@@ -342,7 +342,7 @@ final class CaseFileModel {
 
     /// Prepare the report with the person's issue choices (then preview it; nothing is recorded until Save…).
     func issueReport(_ app: AppState, _ request: CaseIssueRequest, choice: CaseIssuanceChoice) {
-        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let caseID = caseID, actor = actor
         busy = true
         Task {
@@ -365,7 +365,7 @@ final class CaseFileModel {
     /// Save the previewed report: choose where, then the same re-checked write as before.
     func saveReportPreview(_ app: AppState) {
         guard let preview = reportPreview else { return }
-        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(preview.name.replacingOccurrences(of: "/", with: "-")).\(preview.format.fileExtension)"
         panel.canCreateDirectories = true
@@ -390,7 +390,7 @@ final class CaseFileModel {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true   // R6: a folder adds every file inside it
         panel.allowsMultipleSelection = true
-        panel.message = "Choose the documents or folders to add to this case."
+        panel.message = String(localized: "Choose the documents or folders to add to this case.", bundle: L10n.bundle)
         panel.prompt = "Add to case"
         guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }   // cancelled: nothing read, nothing recorded
         addDocuments(app, urls: panel.urls)
@@ -495,7 +495,7 @@ final class CaseFileModel {
                 error = why
             } else {
                 error = nil
-                outputNotice = "“\(request.name)” is marked privileged. Exports that cite it are refused until the mark is withdrawn."
+                outputNotice = String(localized: "“\(request.name)” is marked privileged. Exports that cite it are refused until the mark is withdrawn.", bundle: L10n.bundle)
             }
             await load(app)
         }
@@ -503,7 +503,7 @@ final class CaseFileModel {
 
     /// The same door for free text drafted on this screen (a preservation notice).
     func exportText(_ app: AppState, kind: CaseOutputKind, name: String, ext: String, text: String) {
-        guard let outputs = app.caseOutputs else { error = "The library isn't open yet; nothing was exported."; return }
+        guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
         panel.canCreateDirectories = true
@@ -846,8 +846,9 @@ public struct CaseFileView: View {
 // MARK: - Shared bits
 
 struct CaseSection<Content: View>: View {
-    let title: String
-    var subtitle: String?
+    /// CS3c: catalogue text (a literal is a key, extracted at build); a value already in words is passed as "\(value)".
+    let title: LocalizedStringResource
+    var subtitle: LocalizedStringResource?
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -955,7 +956,7 @@ struct CaseOverviewTab: View {
                 .id(CaseFileModel.contradictionsAnchor)
             CaseDraftsSection(model: model, s: s, closed: closed)
             let words = ShellWords.for(WorkProfile.persona(forCase: model.caseID, AppDefaults.store))
-            CaseSection(title: "Stage", subtitle: words.noun.moveAlong()) {
+            CaseSection(title: "Stage", subtitle: "\(words.noun.moveAlong())") {
                 HStack {
                     StageChip(stage: closed ? .closed : s.profile.stage, words: words)
                     TextField("Reason (optional)", text: $stageReason).frame(maxWidth: 260)
@@ -1066,7 +1067,7 @@ struct CaseOverviewTab: View {
                 if !closed {
                     TextField("Left unresolved (one per line)", text: $unresolved, axis: .vertical).lineLimit(1...4)
                     let pending = s.allegations.filter { $0.disposition == .pending }.count
-                    if pending > 0 { Text("\(pending) allegation(s) have no disposition yet.").font(.caption).foregroundStyle(.orange) }
+                    if pending > 0 { Text("\(pending) allegations have no disposition yet.").font(.caption).foregroundStyle(.orange) }
                 }
                 HStack {
                     Spacer()
@@ -1246,7 +1247,7 @@ struct CaseGlanceSection: View {
         let word = persona?.caseWord ?? "case"
         let work = persona == nil || persona == .investigator || persona == .compliance ? "the investigation" : "the \(word)"
         let reports = ShellWords.for(persona).takesInReports
-        CaseSection(title: (persona?.caseNoun ?? .case).atAGlance(), subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
+        CaseSection(title: "\((persona?.caseNoun ?? .case).atAGlance())", subtitle: "What \(work) is to answer, what limits what the app could read, and what is waiting for you.") {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Question").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(glance.question ?? (reports ? "No question recorded yet — write what was reported in Intake below, or give the \(word) a purpose."
@@ -1256,16 +1257,12 @@ struct CaseGlanceSection: View {
             }
             .accessibilityElement(children: .combine)
             HStack(alignment: .top, spacing: 18) {
-                metric("\(glance.contradictionsAwaiting)", "contradiction(s) waiting for a decision"
-                       + (glance.contradictionsReopened > 0 ? " (\(glance.contradictionsReopened) reopened)" : "")
-                       + (glance.contradictionsDeferred > 0 ? " (\(glance.contradictionsDeferred) deferred)" : ""),
-                       go: .contradictions, hint: "Goes to the contradiction list below.")
-                metric("\(glance.resultRowsUndecided)", "result(s) from \(ShellWords.for(persona).jobsTitle) not yet reviewed",
-                       go: .jobs, hint: "Opens \(ShellWords.for(persona).jobsTitle), where job results are reviewed.")
-                metric("\(glance.openRequests)", "open evidence request(s)"
-                       + (glance.missingItems > 0 ? ", \(glance.missingItems) item(s) missing" : "")
-                       + (glance.overdueRequests > 0 ? ", \(glance.overdueRequests) overdue" : ""),
-                       go: .tab(.evidence), hint: "Opens the \(CaseFileTab.evidence.rawValue) tab.")
+                metric("\(glance.contradictionsAwaiting)", Self.contradictionsLabel(glance),
+                       go: .contradictions, hint: String(localized: "Goes to the contradiction list below.", bundle: L10n.bundle))
+                metric("\(glance.resultRowsUndecided)", Self.resultsLabel(persona),
+                       go: .jobs, hint: Self.resultsHint(persona))
+                metric("\(glance.openRequests)", Self.requestsLabel(glance),
+                       go: .tab(.evidence), hint: Self.evidenceHint)
                 Spacer(minLength: 0)
             }
             if let c = model.coverage { CaseCoverageBlock(coverage: c) }
@@ -1292,6 +1289,37 @@ struct CaseGlanceSection: View {
 
     /// Where a count leads (UI walk 2026-11-06: every count is a control, as Help says).
     enum Place: Equatable { case contradictions, jobs, tab(CaseFileTab) }
+
+    // CS3c: the at-a-glance labels — complete phrases from the catalogue; the extra counts are labelled ("reopened: 2"),
+    // listed with " · ", so no plural or sentence is assembled in code.
+    static func contradictionsLabel(_ g: CaseGlance) -> String {
+        var parts = [String(localized: "Contradictions waiting for a decision", bundle: L10n.bundle)]
+        if g.contradictionsReopened > 0 { parts.append(String(localized: "reopened: \(g.contradictionsReopened)", bundle: L10n.bundle)) }
+        if g.contradictionsDeferred > 0 { parts.append(String(localized: "deferred: \(g.contradictionsDeferred)", bundle: L10n.bundle)) }
+        return parts.joined(separator: " · ")
+    }
+
+    static func resultsLabel(_ persona: WorkPersona?) -> String {
+        let jobs = ShellWords.for(persona).jobsTitle
+        return String(localized: "Results from \(jobs) not yet reviewed", bundle: L10n.bundle)
+    }
+
+    static func resultsHint(_ persona: WorkPersona?) -> String {
+        let jobs = ShellWords.for(persona).jobsTitle
+        return String(localized: "Opens \(jobs), where job results are reviewed.", bundle: L10n.bundle)
+    }
+
+    static var evidenceHint: String {
+        let tab = String(localized: "case.tab.evidence", defaultValue: "Evidence", table: "Shell", bundle: L10n.bundle, comment: "Tab of a case.")
+        return String(localized: "Opens the \(tab) tab.", bundle: L10n.bundle)
+    }
+
+    static func requestsLabel(_ g: CaseGlance) -> String {
+        var parts = [String(localized: "Open evidence requests", bundle: L10n.bundle)]
+        if g.missingItems > 0 { parts.append(String(localized: "items missing: \(g.missingItems)", bundle: L10n.bundle)) }
+        if g.overdueRequests > 0 { parts.append(String(localized: "overdue: \(g.overdueRequests)", bundle: L10n.bundle)) }
+        return parts.joined(separator: " · ")
+    }
 
     @ViewBuilder private func metric(_ value: String, _ label: String, go place: Place, hint: String) -> some View {
         Button { Self.go(place, model: model) } label: {
@@ -1412,7 +1440,7 @@ struct CasePlanTab: View {
     }
 
     @ViewBuilder private func planSection(_ persona: WorkPersona?) -> some View {
-            CaseSection(title: Self.planTitle(persona), subtitle: "How the \(persona?.caseWord ?? "case") will be run. Scope is on the \(persona?.caseWord ?? "case") itself.") {
+            CaseSection(title: "\(Self.planTitle(persona))", subtitle: "How the \(persona?.caseWord ?? "case") will be run. Scope is on the \(persona?.caseWord ?? "case") itself.") {
                 planField("Method", \.method)
                 planField("Evidence to collect", \.evidenceToCollect)
                 planField(ShellWords.for(persona).takesInReports ? "Interviews" : "People to speak to", \.interviewsToHold)
@@ -1442,7 +1470,7 @@ struct CasePlanTab: View {
     }
 
     @ViewBuilder private var issuesSection: some View {
-            CaseSection(title: lang.issuesTitle, subtitle: "For each \(lang.issue), link the evidence that supports or contradicts it, then record your finding and why.") {
+            CaseSection(title: "\(lang.issuesTitle)", subtitle: "For each \(lang.issue), link the evidence that supports or contradicts it, then record your finding and why.") {
                 HStack {
                     TextField(lang == .investigation ? "Add an allegation" : "Add \(lang.anIssue)", text: $newAllegation)
                     Button("Add") {
@@ -1710,7 +1738,7 @@ struct CasePeopleTab: View {
                                 Text(p.name)
                                 if let c = p.contact { Text(c).font(.caption).foregroundStyle(.secondary) }
                                 let n = s.contacts.filter { $0.personID == p.id }.count
-                                if n > 0 { Text("\(n) contact(s)").font(.caption).foregroundStyle(.secondary) }
+                                if n > 0 { Text("\(n) contacts").font(.caption).foregroundStyle(.secondary) }
                                 Spacer()
                                 personLink(p)
                                 Button("Plan interview") {
@@ -2078,7 +2106,7 @@ struct CaseEvidenceTab: View {
             }
             if !model.unresolvedRefs.isEmpty {
                 CaseSection(title: "References to repair",
-                            subtitle: "\(model.unresolvedRefs.count) piece(s) of evidence in this case point at something that isn't a source, exhibit or note of this case. They are kept as written; relink or retract each one.") {
+                            subtitle: "\(model.unresolvedRefs.count) pieces of evidence in this case point at something that isn't a source, exhibit or note of this case. They are kept as written; relink or retract each one.") {
                     ForEach(model.unresolvedRefs) { u in
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(u.record): “\(model.label(for: u.ref))”").lineLimit(2)
@@ -2087,7 +2115,7 @@ struct CaseEvidenceTab: View {
                     }
                 }
             }
-            CaseSection(title: "Sources in the case", subtitle: "\(s.custody.count) document(s) in scope, each with its content fingerprint.") {
+            CaseSection(title: "Sources in the case", subtitle: "\(s.custody.count) documents in scope, each with its content fingerprint.") {
                 ForEach(s.custody.prefix(200), id: \.sourceVersionID) { e in
                     let ref = e.sourceVersionID.uuidString
                     let ex = s.exhibits.first { $0.sourceRef == ref && $0.withdrawnAt == nil }
@@ -2422,7 +2450,7 @@ struct CaseChronologyTab: View {
     }
 
     private func list(_ title: String, _ entries: [CaseJournalEntry]) -> some View {
-        CaseSection(title: title) {
+        CaseSection(title: "\(title)") {
             if entries.isEmpty { Text("Nothing yet.").foregroundStyle(.secondary) }
             ForEach(Self.orderNotes(entries), id: \.self) { note in
                 Label(note, systemImage: "arrow.up.arrow.down.circle").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -2443,7 +2471,7 @@ struct CaseChronologyTab: View {
                                     .help("The app's check of the citation. A person's verification is shown separately as “Verified by …”.")
                                     .accessibilityIdentifier("chronology.entry.machineCheck")
                             }
-                            if e.citations.count > 1 { Text("· +\(e.citations.count - 1) citation(s)") }
+                            if e.citations.count > 1 { Text("· +\(e.citations.count - 1) citations") }
                             if let rs = e.reviewState.flatMap(CarriedReviewState.init(rawValue:)) { Text("· \(rs.label)") }
                             if s.isSuperseded(e.origin) { Text("· superseded — re-review").foregroundStyle(.orange) }
                         }.font(.caption).foregroundStyle(.secondary)
@@ -2501,6 +2529,21 @@ struct CaseChronologyTab: View {
     }
 
     /// The app's citation check, worded so it cannot be read as a person's verification.
+    /// CS3c: one verification record — date, verified or withdrawn, by whom, the note as written, the entry's fingerprint.
+    static func attestationLine(_ a: CaseFactAttestation) -> String {
+        let when = CaseFileDocuments.t(a.attestedAt)
+        let entry = String(a.entryDigest.prefix(12))
+        let who = a.attestedBy
+        var line: String
+        if a.state == .verified {
+            line = String(localized: "\(when) · Verified by \(who)", bundle: L10n.bundle)
+        } else {
+            line = String(localized: "\(when) · Withdrawn by \(who)", bundle: L10n.bundle)
+        }
+        if let note = a.note { line = String(localized: "\(line) — \(note)", bundle: L10n.bundle, comment: "A record line, then the note as written") }
+        return String(localized: "\(line) · entry \(entry)", bundle: L10n.bundle, comment: "A verification record, then the entry's fingerprint")
+    }
+
     static func machineCheckLabel(_ support: CaseEvidenceSupport) -> String {
         if case .documentary = support { return "quote found in source" }
         return support.label
@@ -2522,8 +2565,7 @@ struct CaseChronologyTab: View {
             DisclosureGroup("Verification history (\(history.count))") {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(history) { a in
-                        Text("\(CaseFileDocuments.t(a.attestedAt)) · \(a.state == .verified ? "Verified" : "Withdrawn") by \(a.attestedBy)"
-                             + (a.note.map { " — \($0)" } ?? "") + " · entry \(a.entryDigest.prefix(12))")
+                        Text(Self.attestationLine(a))
                             .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                     }
                 }
@@ -2808,7 +2850,7 @@ struct CaseAIPeopleSuggestions: View {
     }
 
     private func add(_ p: CaseAIUnderstanding.Party, role: CasePersonRole) {
-        let name = p.name, notes = p.roles.isEmpty ? "Found by AI (quote checked)." : "Found by AI (quote checked): " + p.roles.joined(separator: "; ")
+        let name = p.name, notes = p.roles.isEmpty ? "Found by AI (quote checked)." : "Found by AI (quote checked): " + p.roles.joined(separator: "; ")   // l10n-exempt: stored person note (a record)
         model.run(appState) { svc in
             let entity = await model.entityToLink(appState, name: name, contact: nil)   // N1 — one exact match only
             _ = try await svc.file.addPerson(caseID: model.caseID, name: name, role: role, entityID: entity, contact: nil, notes: notes, actor: model.actor)

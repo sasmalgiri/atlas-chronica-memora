@@ -16,7 +16,7 @@ enum IntegrityExportFolder {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Export the report here"
-        panel.message = "The data integrity report (archival PDF, JSON and the evidence files' manifest) is written into a new folder here."
+        panel.message = String(localized: "The data integrity report (archival PDF, JSON and the evidence files' manifest) is written into a new folder here.", bundle: L10n.bundle)
         return panel.runModal() == .OK ? panel.url : nil
     }
 

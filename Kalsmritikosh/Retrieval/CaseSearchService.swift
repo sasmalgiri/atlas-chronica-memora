@@ -186,13 +186,21 @@ public nonisolated struct CaseSearchReceipt: Codable, Sendable, Equatable {
     public var notSearched: Int { items.filter { $0.category != .partlySearched && $0.category != .excluded }.count }
     public var excluded: Int { items(.excluded).count }
 
-    public var headline: String {
-        var s = "Searched \(searched) document\(searched == 1 ? "" : "s") of this case in full"
-        if partlySearched > 0 { s += ", \(partlySearched) in part" }
-        s += "."
-        if notSearched > 0 { s += " \(notSearched) not searched." }
-        if excluded > 0 { s += " \(excluded) excluded from the case." }
-        if setAsidePassages > 0 { s += " \(setAsidePassages) passage\(setAsidePassages == 1 ? "" : "s") you set aside not searched." }
+    /// The headline as recorded (saved receipts, the AI's tool receipt): English, whatever the interface's language.
+    public var headline: String { headline(L10n.englishBundle) }
+    /// The headline on screen, in the interface language (CS3c).
+    public var shownHeadline: String { headline(L10n.bundle) }
+
+    public func headline(_ b: Bundle) -> String {
+        var s: String
+        if partlySearched > 0 {
+            s = String(localized: "\(searched) documents of this case searched in full, \(partlySearched) in part.", bundle: b)
+        } else {
+            s = String(localized: "\(searched) documents of this case searched in full.", bundle: b)
+        }
+        if notSearched > 0 { s += " " + String(localized: "Not searched: \(notSearched).", bundle: b) }
+        if excluded > 0 { s += " " + String(localized: "Excluded from the case: \(excluded).", bundle: b) }
+        if setAsidePassages > 0 { s += " " + String(localized: "\(setAsidePassages) passages you set aside not searched.", bundle: b) }
         return s
     }
 
@@ -255,26 +263,33 @@ public nonisolated struct CaseSearchRun: Sendable, Equatable {
 
     /// The counts line: documents, occurrences and passages kept apart, and whether the list is complete.
     public var countsLine: String {
-        let d = "\(documentCount) matching document\(documentCount == 1 ? "" : "s")"
-        let o = "\(occurrenceCount) occurrence\(occurrenceCount == 1 ? "" : "s")"
-        let p = "\(passageCount) passage\(passageCount == 1 ? "" : "s")"
-        var extra = ""
-        if !copyGroups.isEmpty { extra += " · \(distinctTexts) distinct text\(distinctTexts == 1 ? "" : "s") (\(documentCount - distinctTexts) repeated cop\(documentCount - distinctTexts == 1 ? "y" : "ies"))" }
-        if canonicalEntities > 0 { extra += " · \(canonicalEntities) recorded person or organisation\(canonicalEntities == 1 ? "" : "s") matched" }
-        return "\(d) · \(o) · \(p)" + extra + (isComplete ? " · every match is listed" : " · incomplete: see what was not searched")
+        // CS3c: each count a complete phrase with plural forms, joined by " · ".
+        let b = L10n.bundle
+        var parts = [String(localized: "\(documentCount) matching documents", bundle: b),
+                     String(localized: "\(occurrenceCount) occurrences", bundle: b),
+                     String(localized: "\(passageCount) passages", bundle: b)]
+        if !copyGroups.isEmpty {
+            let repeated = documentCount - distinctTexts
+            parts.append(String(localized: "\(distinctTexts) distinct texts", bundle: b))
+            parts.append(String(localized: "\(repeated) repeated copies", bundle: b))
+        }
+        if canonicalEntities > 0 { parts.append(String(localized: "\(canonicalEntities) recorded people or organisations matched", bundle: b)) }
+        parts.append(isComplete ? String(localized: "every match is listed", bundle: b) : String(localized: "incomplete: see what was not searched", bundle: b))
+        return parts.joined(separator: " · ")
     }
 
     /// What zero matches means — never more than what was searched.
     public var zeroMatchStatement: String? {
         guard hits.isEmpty else { return nil }
-        var s = "No match among the \(receipt.searched + receipt.partlySearched) document\(receipt.searched + receipt.partlySearched == 1 ? "" : "s") searched."
+        let b = L10n.bundle
+        var s = String(localized: "No match among the \(receipt.searched + receipt.partlySearched) documents searched.", bundle: b)
         if receipt.notSearched > 0 || receipt.excluded > 0 || receipt.partlySearched > 0 || stoppedEarly != nil {
-            s += " This says nothing about what was not searched: "
             var parts: [String] = []
-            if receipt.notSearched > 0 { parts.append("\(receipt.notSearched) not searched") }
-            if receipt.partlySearched > 0 { parts.append("\(receipt.partlySearched) searched only in part") }
-            if receipt.excluded > 0 { parts.append("\(receipt.excluded) excluded from the case") }
-            s += parts.joined(separator: ", ") + " (listed in the receipt)."
+            if receipt.notSearched > 0 { parts.append(String(localized: "not searched: \(receipt.notSearched)", bundle: b)) }
+            if receipt.partlySearched > 0 { parts.append(String(localized: "searched only in part: \(receipt.partlySearched)", bundle: b)) }
+            if receipt.excluded > 0 { parts.append(String(localized: "excluded from the case: \(receipt.excluded)", bundle: b)) }
+            let list = parts.joined(separator: ", ")
+            s += " " + String(localized: "This says nothing about what was not searched: \(list) (listed in the receipt).", bundle: b)
         }
         return s
     }
@@ -321,11 +336,14 @@ public nonisolated struct CaseSearchChanges: Sendable, Equatable {
 
     public var summary: String {
         var parts: [String] = []
-        parts.append(newMatches.isEmpty ? "No new matches" : "\(newMatches.count) new matching document\(newMatches.count == 1 ? "" : "s")")
-        if !noLongerMatching.isEmpty { parts.append("\(noLongerMatching.count) no longer match") }
-        if scopeChanged { parts.append("the case's documents changed") }
-        if indexChanged && !scopeChanged { parts.append("documents were read again") }
-        return parts.joined(separator: " · ") + " since \(saved.executedAt.formatted(date: .abbreviated, time: .shortened))."
+        let b = L10n.bundle
+        parts.append(newMatches.isEmpty ? String(localized: "No new matches", bundle: b) : String(localized: "\(newMatches.count) new matching documents", bundle: b))
+        if !noLongerMatching.isEmpty { parts.append(String(localized: "no longer matching: \(noLongerMatching.count)", bundle: b)) }
+        if scopeChanged { parts.append(String(localized: "the case's documents changed", bundle: b)) }
+        if indexChanged && !scopeChanged { parts.append(String(localized: "documents were read again", bundle: b)) }
+        let list = parts.joined(separator: " · ")
+        let when = saved.executedAt.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "\(list) since \(when).", bundle: b)
     }
 }
 
@@ -333,7 +351,7 @@ public nonisolated struct CaseSearchChanges: Sendable, Equatable {
 public nonisolated struct CaseSearchProgress: Sendable, Equatable {
     public let searched: Int
     public let total: Int
-    public var line: String { "Searched \(searched) of \(total) document\(total == 1 ? "" : "s")…" }
+    public var line: String { String(localized: "Searched \(searched) of \(total) documents…", bundle: L10n.bundle) }
 }
 
 /// S4 (SEARCH-11) — what a stopped run had done, so it can continue without searching anything twice.
@@ -570,12 +588,12 @@ public actor CaseSearchService {
             }
             for n in scope.excludedNames.sorted() { items.append(.init(name: n, category: .excluded, reason: "excluded from the case; never searched")) }
             notes += coverage?.notes ?? []
-            if undatedStated > 0 { notes.append("\(undatedStated) searched document\(undatedStated == 1 ? " states no date of its own" : "s state no date of their own"), so a stated-date clause cannot match \(undatedStated == 1 ? "it" : "them").") }
-            if undatedModified > 0 { notes.append("\(undatedModified) searched document\(undatedModified == 1 ? " has" : "s have") no file modified date, so a modified-date clause cannot match \(undatedModified == 1 ? "it" : "them").") }
+            if undatedStated > 0 { notes.append("\(undatedStated) searched document\(undatedStated == 1 ? " states no date of its own" : "s state no date of their own"), so a stated-date clause cannot match \(undatedStated == 1 ? "it" : "them").") }   // l10n-exempt: recorded search receipt (English record)
+            if undatedModified > 0 { notes.append("\(undatedModified) searched document\(undatedModified == 1 ? " has" : "s have") no file modified date, so a modified-date clause cannot match \(undatedModified == 1 ? "it" : "them").") }   // l10n-exempt: recorded search receipt (English record)
             if plan.usesEventDate {
                 let withEvents = try await repo.documentsWithEvents(objectIDs: ids)
                 let none = ids.count - withEvents.count
-                if none > 0 { notes.append("\(none) searched document\(none == 1 ? " has" : "s have") no extracted event, so an event-date clause cannot match \(none == 1 ? "it" : "them").") }
+                if none > 0 { notes.append("\(none) searched document\(none == 1 ? " has" : "s have") no extracted event, so an event-date clause cannot match \(none == 1 ? "it" : "them").") }   // l10n-exempt: recorded search receipt (English record)
             }
             if plan.needsAmounts { notes.append("Amounts are read only where a currency mark is written next to the number (₹, Rs, INR, $, €, £ …); amounts in words or in lakh/crore are not read, and currencies are never converted.") }
             if case .not = query.root { notes.append("This search lists documents that LACK what you typed; documents that were not searched are never listed as lacking it.") }
@@ -644,9 +662,9 @@ public actor CaseSearchService {
 
     /// SEARCH-04 — the banner of what this run searched: the mother case, the historical selection, every constraint.
     static func activeScope(_ scope: CaseSearchScope, plan: CaseSearchPlan, options: CaseSearchOptions, documents: Int) -> [String] {
-        var out = ["Mother case: \(scope.caseTitle ?? "this case") — only its \(scope.versionIDs.count) authorised source version\(scope.versionIDs.count == 1 ? "" : "s") (\(documents) document\(documents == 1 ? "" : "s")) are read."]
+        var out = ["Mother case: \(scope.caseTitle ?? "this case") — only its \(scope.versionIDs.count) authorised source version\(scope.versionIDs.count == 1 ? "" : "s") (\(documents) document\(documents == 1 ? "" : "s")) are read."]   // l10n-exempt: recorded search receipt (English record)
         out.append(scope.historicalSelection.isEmpty ? "Prior cases: none — a case search never reads another case's material, nor its names or counts."
-                                                     : "Prior cases included by your selection: " + scope.historicalSelection.joined(separator: ", "))
+                                                     : "Prior cases included by your selection: " + scope.historicalSelection.joined(separator: ", "))   // l10n-exempt: recorded search receipt (English record)
         if !scope.excludedNames.isEmpty { out.append("Excluded from the case (never read): \(scope.excludedNames.count)") }
         for (i, leaf) in plan.leaves.enumerated() {
             switch leaf {
@@ -655,7 +673,7 @@ public actor CaseSearchService {
             default: break
             }
         }
-        out.append("Matching: " + options.summary)
+        out.append("Matching: " + options.summary)   // l10n-exempt: recorded search receipt (English record)
         out.append("Limits of this run: at most \(options.maxDocuments) documents, \(options.maxCharactersPerDocument) characters each, \(Int(options.timeLimitSeconds)) seconds")
         return out
     }

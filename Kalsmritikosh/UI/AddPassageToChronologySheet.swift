@@ -130,7 +130,7 @@ struct AddPassageToChronologySheet: View {
                                                         datePrecision: .day, dateText: wording,
                                                         caseFiles: caseFiles, actor: actor)
                 problem = nil
-                message = "Added to the chronology of “\(title)” as your entry, citing this passage (\(r.support.label))."
+                message = String(localized: "Added to the chronology of “\(title)” as your entry, citing this passage (\(r.support.label)).", bundle: L10n.bundle)
             } catch {
                 KalsmritikoshLog.app.error("Add passage to chronology: \(error.localizedDescription, privacy: .public)")
                 problem = error.localizedDescription

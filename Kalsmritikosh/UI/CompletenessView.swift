@@ -235,7 +235,7 @@ public struct CompletenessView: View {
     static func technicalDetails(_ row: CompletenessRow) -> String {
         var parts = ["Technical details", "confidence \(String(format: "%.2f", row.confidence.value))"]
         if let loader = row.loader { parts.append("loader: \(loader)") }
-        if let streams = row.streamsScanned { parts.append("\(streams) streams") }
+        if let streams = row.streamsScanned { parts.append(String(localized: "\(streams) streams", bundle: L10n.bundle)) }
         if row.isStub { parts.append("stub") }
         return parts.joined(separator: " · ")
     }

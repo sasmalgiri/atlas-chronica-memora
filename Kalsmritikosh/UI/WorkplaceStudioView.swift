@@ -118,7 +118,7 @@ public struct WorkplaceStudioView: View {
                 .font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             ProgressView(value: c.completionFraction).tint(.green)
             HStack {
-                Text("\(c.allegations.count) allegation(s) · \(c.evidence.count) evidence")
+                Text("Allegations: \(c.allegations.count) · evidence: \(c.evidence.count)")
                     .font(.caption2).foregroundStyle(.tertiary)
                 Spacer()
                 Button(role: .destructive) { cases.removeAll { $0.id == c.id }; persist() } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }

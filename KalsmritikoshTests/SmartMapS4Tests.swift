@@ -132,7 +132,7 @@ struct SmartMapS4SearchTests {
         #expect(text.substring(with: NSRange(location: loc.range.lowerBound, length: loc.range.count)) == w.matchedText)
         // SEARCH-07: two documents, one distinct text; one canonical entity.
         #expect(run.copyGroups.count == 1 && run.distinctTexts == 1 && run.canonicalEntities == 1)
-        #expect(run.countsLine.contains("1 distinct text (1 repeated copy)") && run.countsLine.contains("1 recorded person or organisation"))
+        #expect(run.countsLine.contains("1 distinct text · 1 repeated copy") && run.countsLine.contains("1 recorded person or organisation"))
         // SEARCH-04: the banner names the mother case, says no prior case is read, the date meaning and the limits.
         let banner = run.activeScope.joined(separator: "\n")
         #expect(banner.contains("Mother case: Approval chain") && banner.contains("Prior cases: none") && banner.contains("file modified date"))

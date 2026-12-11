@@ -72,7 +72,7 @@ struct AutomaticMergesView: View {
             names = out
         } catch {
             KalsmritikoshLog.ui.error("Automatic merges not loaded: \(error.localizedDescription, privacy: .public)")
-            status = "Could not load the merges: \(error.localizedDescription)"
+            status = String(localized: "Could not load the merges: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 }

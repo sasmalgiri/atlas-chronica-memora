@@ -147,6 +147,20 @@ struct CaseContextStrip: View {
         }
     }
 
+    /// CS3c: who, when, why and (as recorded) where a suggestion came from — complete phrases from the catalogue; the
+    /// actor, the reason and the recorded provenance are records and stay as they were written.
+    static func historyLine(_ c: CaseProfessionalContext) -> String {
+        let when = c.recordedAt.formatted(date: .abbreviated, time: .shortened)
+        let line: String
+        if let reason = c.reason {
+            line = String(localized: "\(c.actor), \(when) — \(reason)", bundle: L10n.bundle, comment: "Context history: who, when, the reason they gave")
+        } else {
+            line = String(localized: "\(c.actor), \(when) — reason removed by an erasure", bundle: L10n.bundle, comment: "Context history: who, when; the reason was erased")
+        }
+        guard let provenance = c.provenance else { return line }
+        return String(localized: "\(line) (\(provenance))", bundle: L10n.bundle, comment: "Context history line, then where a suggestion came from (as recorded)")
+    }
+
     private var historyList: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Professional context history").font(.headline)
@@ -154,8 +168,7 @@ struct CaseContextStrip: View {
             ForEach(history.reversed()) { c in
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Change \(c.revision): \(c.summary)").font(.callout)
-                    Text("\(c.actor), \(c.recordedAt.formatted(date: .abbreviated, time: .shortened))" + (c.reason.map { " — \($0)" } ?? " — reason removed by an erasure")
-                         + (c.provenance.map { " (\($0))" } ?? ""))
+                    Text(Self.historyLine(c))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -167,7 +180,7 @@ struct CaseContextStrip: View {
         guard let contexts = appState.caseContexts else { return }
         do { _ = try await contexts.resolve(caseID: caseID); error = nil } catch {
             KalsmritikoshLog.app.error("Case context: not read: \(error.localizedDescription, privacy: .public)")
-            self.error = "The professional context could not be read."
+            self.error = String(localized: "The professional context could not be read.", bundle: L10n.bundle)
         }
     }
 
@@ -175,7 +188,7 @@ struct CaseContextStrip: View {
         guard let contexts = appState.caseContexts else { return }
         do { history = try await contexts.history(caseID: caseID); showHistory = true } catch {
             KalsmritikoshLog.app.error("Case context: history not read: \(error.localizedDescription, privacy: .public)")
-            self.error = "The history could not be read."
+            self.error = String(localized: "The history could not be read.", bundle: L10n.bundle)
         }
     }
 }

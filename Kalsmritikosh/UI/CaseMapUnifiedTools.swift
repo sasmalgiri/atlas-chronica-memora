@@ -39,14 +39,14 @@ struct CaseStudyDeeperTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             people = try await file.identityViews(caseID: caseID)
-            state = people.isEmpty ? .empty(what: "No people are recorded in this case.", next: "Add people in People in the case, then come back.") : .ready
+            state = people.isEmpty ? .empty(what: String(localized: "No people are recorded in this case.", bundle: L10n.bundle), next: String(localized: "Add people in People in the case, then come back.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("Study deeper: people not read: \(error.localizedDescription, privacy: .public)")
-            state = .failed(reason: error.localizedDescription, next: "Reopen Case tools.")
+            state = .failed(reason: error.localizedDescription, next: String(localized: "Reopen Case tools.", bundle: L10n.bundle))
         }
     }
 
@@ -99,14 +99,14 @@ struct CaseLocalEnrichmentTool: View {
 
     private func load() async {
         guard let file = appState.caseFiles?.file else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             people = try await file.identityViews(caseID: caseID)
-            state = people.isEmpty ? .empty(what: "No people are recorded in this case.", next: "Add people in People in the case, then come back.") : .ready
+            state = people.isEmpty ? .empty(what: String(localized: "No people are recorded in this case.", bundle: L10n.bundle), next: String(localized: "Add people in People in the case, then come back.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("Local enrichment: people not read: \(error.localizedDescription, privacy: .public)")
-            state = .failed(reason: error.localizedDescription, next: "Reopen Case tools.")
+            state = .failed(reason: error.localizedDescription, next: String(localized: "Reopen Case tools.", bundle: L10n.bundle))
         }
     }
 
@@ -144,14 +144,14 @@ struct CaseAISuggestionsTool: View {
 
     private func load() async {
         guard let db = appState.database else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             kept = try await CaseBriefingRepository(database: db).latestAISuggestions(caseID: caseID)
-            state = kept == nil ? .empty(what: "No AI suggestions yet.", next: "Ask a question in this case with AI set up; the suggestions are made once per set of case documents, after the answer.") : .ready
+            state = kept == nil ? .empty(what: String(localized: "No AI suggestions yet.", bundle: L10n.bundle), next: String(localized: "Ask a question in this case with AI set up; the suggestions are made once per set of case documents, after the answer.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("AI suggestions not read: \(error.localizedDescription, privacy: .public)")
-            state = .failed(reason: error.localizedDescription, next: "Reopen Case tools.")
+            state = .failed(reason: error.localizedDescription, next: String(localized: "Reopen Case tools.", bundle: L10n.bundle))
         }
     }
 }
@@ -168,7 +168,7 @@ struct CaseScopeCheckTool: View {
             CaseToolStateView(state: state)
             if !rows.isEmpty {
                 let stale = rows.filter(\.stale).count
-                Text(stale == 0 ? "Everything below was made under the case's current scope." : "\(stale) of \(rows.count) item(s) were made under an earlier scope.")
+                Text(stale == 0 ? "Everything below was made under the case's current scope." : "Made under an earlier scope: \(stale) of \(rows.count).")
                     .font(.headline)
                 ForEach(rows) { r in
                     HStack {
@@ -200,14 +200,14 @@ struct CaseScopeCheckTool: View {
 
     private func load() async {
         guard let answers = appState.investigationAnswers else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         do {
             rows = try await answers.scopeArtifactStatus(caseID: caseID).sorted { $0.recordedAt > $1.recordedAt }
-            state = rows.isEmpty ? .empty(what: "Nothing has been made in this case yet.", next: "Ask a question or run a method; it appears here with its scope.") : .ready
+            state = rows.isEmpty ? .empty(what: String(localized: "Nothing has been made in this case yet.", bundle: L10n.bundle), next: String(localized: "Ask a question or run a method; it appears here with its scope.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("Scope check not read: \(error.localizedDescription, privacy: .public)")
-            state = .failed(reason: error.localizedDescription, next: "Reopen Case tools.")
+            state = .failed(reason: error.localizedDescription, next: String(localized: "Reopen Case tools.", bundle: L10n.bundle))
         }
     }
 }
@@ -293,7 +293,7 @@ struct CaseAIReviewTool: View {
 
     private func load() async {
         guard let db = appState.database else {
-            state = .failed(reason: "the library isn't open yet.", next: "Wait for the case to finish opening, then reopen Case tools."); return
+            state = .failed(reason: String(localized: "the library isn't open yet.", bundle: L10n.bundle), next: String(localized: "Wait for the case to finish opening, then reopen Case tools.", bundle: L10n.bundle)); return
         }
         let repo = CaseAIRecordRepository(database: db)
         do {
@@ -302,10 +302,10 @@ struct CaseAIReviewTool: View {
             latest = try await repo.latestDecisions(caseID: caseID)
             refused = try await repo.rejected(caseID: caseID)
             runs = Dictionary(try await repo.runs(caseID: caseID).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-            state = records.isEmpty ? .empty(what: "No AI findings in this case yet.", next: "Ask a question in this case with AI set up; the AI records what it finds, each quote checked, for you to review here.") : .ready
+            state = records.isEmpty ? .empty(what: String(localized: "No AI findings in this case yet.", bundle: L10n.bundle), next: String(localized: "Ask a question in this case with AI set up; the AI records what it finds, each quote checked, for you to review here.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("AI findings not read: \(error.localizedDescription, privacy: .public)")
-            state = .failed(reason: error.localizedDescription, next: "Reopen Case tools.")
+            state = .failed(reason: error.localizedDescription, next: String(localized: "Reopen Case tools.", bundle: L10n.bundle))
         }
     }
 
@@ -314,7 +314,7 @@ struct CaseAIReviewTool: View {
         do {
             try await CaseAIRecordRepository(database: db).decide(caseID: caseID, recordID: r.id, d, correctedText: correction,
                                                                   reason: reason, approver: actor)
-            notice = "Recorded: \(d.rawValue) by \(actor)."
+            notice = String(localized: "Recorded: \(d.rawValue) by \(actor).", bundle: L10n.bundle)
             reason = ""; correction = ""
             await load()
         } catch {
@@ -404,10 +404,10 @@ struct CaseIntegrityReportTool: View {
         do {
             let r = try await appState.dataIntegrityReport(caseID: caseID, actor: actor)
             report = r
-            state = r.documents.isEmpty ? .empty(what: "This case has no documents yet, so there is little to report.", next: "Add documents to the case, then make the report again.") : .ready
+            state = r.documents.isEmpty ? .empty(what: String(localized: "This case has no documents yet, so there is little to report.", bundle: L10n.bundle), next: String(localized: "Add documents to the case, then make the report again.", bundle: L10n.bundle)) : .ready
         } catch {
             KalsmritikoshLog.ui.error("Integrity report not made: \(error.localizedDescription, privacy: .private)")
-            state = CaseToolState.from(error, doing: "making the data integrity report")
+            state = CaseToolState.from(error, doing: String(localized: "making the data integrity report", bundle: L10n.bundle))
         }
     }
 

@@ -249,7 +249,7 @@ struct CaseSearchTests {
         let slow = try #require(await f.service.run(caseID: f.caseID, text: "invoice", options: timed).run)
         #expect(slow.stoppedEarly?.contains("time limit") == true && slow.hits.isEmpty)
         #expect(slow.receipt.items(.notReached).count == 7 && slow.receipt.searched == 0)
-        #expect(slow.zeroMatchStatement?.contains("7 not searched") == true)
+        #expect(slow.zeroMatchStatement?.contains("not searched: 7") == true)  // CS3c: a labelled count, no plural chosen in code
         var stem = Self.utcOptions; stem.stemming = true
         if case .rejected(let why, _) = await f.service.run(caseID: f.caseID, text: "invoice", options: stem) {
             #expect(why.first?.contains("stemming") == true)

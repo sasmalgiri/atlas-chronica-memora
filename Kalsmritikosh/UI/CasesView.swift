@@ -92,7 +92,7 @@ public struct CasesView: View {
             }
         }
         if let row = rows.first(where: { $0.caseID == id }) { open = row } else {
-            appState.deepLinkMessage = "This case is not on your case list (it may be archived)."
+            appState.deepLinkMessage = String(localized: "This case is not on your case list (it may be archived).", bundle: L10n.bundle)
         }
         appState.deepLinkCaseID = nil
     }
@@ -489,7 +489,7 @@ struct NewCaseSheet: View {
             return
         }
         guard let cases = appState.investigationCases, let svc = appState.caseFiles, let wsRepo = appState.workspaces else {
-            error = "The library isn't open yet."; return
+            error = String(localized: "The library isn't open yet.", bundle: L10n.bundle); return
         }
         let actor = InvestigatorProfile.name
         let now = Date()
@@ -584,8 +584,9 @@ nonisolated struct SystemCaseReminderCenter: CaseReminderCenter {
 /// older build wrote with titles; erasing all data removes every case reminder.
 nonisolated enum CaseReminders {
     /// What every reminder shows (no case content).
-    static let title = "A case task is due today"
-    static let body = "Open Investigations Made Easy to see which one."
+    /// CS3c: the notification speaks the interface language (it still names no case, task or person).
+    static var title: String { String(localized: "A case task is due today", bundle: L10n.bundle, comment: "Notification title of a task reminder") }
+    static var body: String { String(localized: "Open Investigations Made Easy to see which one.", bundle: L10n.bundle, comment: "Notification body of a task reminder") }
     static let idPrefix = "case-"
     static func prefix(_ caseID: UUID) -> String { "\(idPrefix)\(caseID.uuidString)-" }
 
