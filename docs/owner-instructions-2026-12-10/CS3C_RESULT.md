@@ -163,3 +163,127 @@ stable keys"). Branch `investigations-next`, from `e9163abd`. Catalogue layout a
   test session reached `.subscribed`, not `.grace`, within its time budget. CS3c changed only message strings in
   `Purchase.swift`, not entitlement logic. Whether it also fails on the base commit was not checked.
 - **Not done here:** the on-screen walk in each language and the signed-build steps (owner / CS6 list).
+
+## CS3d · Homonyms and the less-used screens (2026-12-12)
+
+What §4 above left open, done on `investigations-next` after `2b0def22`.
+
+### 1. One English word, two meanings: one key per meaning
+Each meaning now has its own stable catalogue key at its call site, with a translator comment saying which meaning
+it is. The English is unchanged; the ten languages are translated per meaning.
+
+| English | Meaning | Key | Where |
+|---|---|---|---|
+| Dismiss | reject or set aside a finding, contradiction, gap or proposal | `action.dismiss.finding` | contradictions, the map's inspector and proposals, Insights, What is missing |
+| Dismiss | close a message, notice or error | `action.dismiss.notice` | the map's error line, Online, AI setup, ACH notices, sync conflicts |
+| Release | lift a legal hold | `hold.release` (+ `hold.releasedOn`, `hold.line.released`) | Legal holds, the case file's holds (was translated as a software version) |
+| Return | send the root-cause report back to its author | `rca.approval.return` | Reasoning studio (was "go back") |
+| Return | record what came back from an enquiry | `procedure.ew.return` (CaseContext, unchanged) | Help now quotes this label, not the "go back" one |
+| How an account changed | a person's account of events | `statementDrift.title` | the tool's title and its Tools menu entry (was "bank account") |
+| This automatic line is wrong… | a connector line drawn on the map | `map.line.dismiss` (Shell) | the map's inspector (was "a line of text" in de, ja, ko, zh-Hans) |
+
+- `ActionWords` (`UI/ShellWords.swift`) holds the two "Dismiss" meanings plus "Confirm" and "Defer". Those two were
+  passed as plain `String`s to the decision buttons, so they showed English; they are now localized too.
+- The Help translations quote each control exactly as its own meaning's label: 93 quoted labels in 10 languages were
+  corrected. `HelpRegistryTests.helpInEveryLanguage` now resolves a homonym control through the key of the meaning
+  Help quotes (`homonymControls`).
+- The unused English keys ("Dismiss", "Release", "Return", …) stay in the catalogue with their old translations,
+  because nothing reads them now.
+
+### 2. The less-used screens through the catalogue
+- **930 new `Localizable` keys** as complete phrases, 145 of them with English singular and plural forms. There is
+  1 new `Shell` key.
+- **Files converted (73).** The guard list `LocalizationConceptTests.lessUsedScreenFiles` has the full list. They
+  include:
+  - the screens named in §4: `SettingsView` (backup, Check Backup, recovery key), `StudioStorage`,
+    `WorkProductHandoffView`, `DossierView`, `PersonaSliceEditors`, the `CaseMoneyModel` notes, warnings and import
+    results, `AppState+Erasure` messages, `AICredits`;
+  - the `PersonaJobService` summaries: "Created case … with 8 sources in scope". The Help tutorial that quotes it
+    was updated in English and in es, fr, de and pt-BR;
+  - the jobs and studio screens;
+  - the case-map side panels: brief, changes, closing, people, unified tools, export routes;
+  - Sources, Audit, Capture, Data Lab, Work Center, Workflow templates, Reference shelf, Forensic, Privilege log and
+    Custom protocol studios;
+  - contradictions: the rules-run report is now complete sentences.
+- **The paywall.**
+  - `PaywallWords` gives each paid action (48 of them) its own complete title ("Subscribe to add documents") and
+    refusal sentence ("A subscription is needed to add documents."). `what` stays the action's identifier, so the
+    tests and the refusal record are unchanged.
+  - The paywall's title, lead, footer and VoiceOver plan label, and the purchase outcome messages ("could not
+    confirm", "Waiting for approval", "Restored: …", "Credit packs are not sold here."), are localized.
+- **The guard is extended.** `noEnglishBuiltOutsideTheCatalogue` now covers the 39 core files plus these 73. The
+  same test checks that the two "Dismiss" meanings differ in German, that "Release" is no longer "Version", that
+  the account title is no longer a bank account, and that the paywall title is translated.
+- **Lines deliberately left in English** carry `// l10n-exempt: why`. These are records written to the ledger
+  (audit details, draft history, approval rationale), markdown report content, and developer diagnostics in Settings.
+- **English wording changed only where "(s)" became real plurals, or where a sentence with two counts now labels
+  them.** Examples: "Resolved since last check: conflicts: N, gaps: M"; "In scope — contradictions: N, gaps: M"; the
+  rules-run text is now separate sentences. Tests that checked the old wording were updated:
+  - `AIConflictReviewFixesTests`, `CasePartialRowsTests`, `CaseErasureTests`, `DeepDiveBatch3Tests`;
+  - `HistoryOutlineBuilderTests` (the count is now formatted for the language: "1,200 events");
+  - `StudioRecordRepositoryTests`, `EaseFixesATests`, `SEC07ErasureReachTests`.
+  - `docs/JOB_OUTCOME_MATRIX.md` was regenerated: its job summaries now say "6 rows", not "6 row(s)".
+
+### 3. Translations
+- **893 keys in a first batch, 27 in a second**, translated by one Claude subagent per language.
+- They follow the glossary and the existing translations. Quoted control names match those controls' translated
+  labels.
+- They are `needs_review`. I wrote the homonym keys myself.
+- "Where track was lost" now uses the wording the Help translations had already chosen for that tab.
+- **Terms the translators flagged for the native reviewer:**
+  - "Ask to Buy" in each language;
+  - Debit and Credit on statement rows;
+  - "hop" in money tracing;
+  - "Cast of characters";
+  - "slice" (ko, hi);
+  - "briefing" (es, zh-Hans);
+  - "studio" (fr);
+  - "attestation" (hi);
+  - the French "l'AI" versus "IA".
+
+### 4. Still English, and why
+- **Report and answer content, records, diagnostics and the generated manuals,** as in §2 above.
+- **The subscription terms.** `PlanOffer.disclosure` and `aiTerms`, the plan status sentence (`statusText`), and the
+  plan-card price lines are App Store purchase terms. Translating them needs the owner's or a reviewer's sign-off,
+  because they are legal text.
+- **Module titles and details** (`ProductModule`, shown in Settings ▸ Modules and as most Tools-menu titles) are an
+  English data table. Only "How an account changed" was moved, because it is a homonym.
+- **String-typed helpers** (`header(…)`, `field(…)`, `stat(…)`, most `GuidanceTip` arguments, studio names and
+  blurbs) still take plain English `String`s. A follow-up changes the helpers to take localized text.
+- **The rest of the app outside these screens.** The scan now finds 823 sites (down from ~1,040). Of the 823, only 8
+  are under `UI/`, and those are Help registry and manual content, which are English by design. The others are
+  report and answer content, job deliverables, `Brain/*`, parsers and services.
+- **Old keys whose English is still "Release", "Return" or "Dismiss"** keep their old translations; no code reads
+  them.
+
+### 5. Coverage and checks
+- **Coverage** (`docs/localization/COVERAGE.md`, regenerated):
+  - every key of every catalogue: 14,206 / 14,206 translatable keys in each of the ten languages (100 %);
+  - core surfaces: 2,716 / 2,716.
+- **Checks:**
+  - `l10n.py check`: 0 problems.
+  - `bash ci/guards/localization-catalogues.sh` is clean, and `bash ci/guards/run-all.sh` ends "All architecture guards
+    clean".
+  - Model-name grep: 25 hits, the pre-existing 25.
+
+### 6. Tests (Xcode, `KalsmritikoshTests`)
+- **The suites named in the task: 131 / 131.**
+  - Localization: `LocalizationConceptTests` 6, `LocalizationCatalogueTests` 4, `InterfaceLanguageTests` 3,
+    `LocaleIndependentResolutionTests` 3, `HelpRegistryTests` 15.
+  - `LovableProgramTests` 31, `SmartMapAcceptanceJourneyTests` 2, `PersonaWalkCaseTests` 11,
+    `PersonaWalkEverydayTests` 14, `GUIWalkFixes20261209Tests` 9, `GUIWalkFixes20261210Tests` 5.
+  - `PurchaseTests` and `PurchaseStoreKitTests`: all passed. This includes
+    `billingRetryWithGraceKeepsAccessUntilGraceEnds`, which failed in CS3c.
+- **Suites using a type from a changed file, plus every suite asserting changed text** (about 190 suites, about
+  1,170 tests): all pass, with these notes.
+  - Four timed out or were left unrun when a 5-minute limit stopped the test host, and each passed when run on its
+    own:
+    - `CompanionViewerRoundTripTests.viewerVerifies…`;
+    - `DiagnosticEndToEndTests.dataHealthReportIsComplete`;
+    - the `JobDeliverableTests` and `JobAcceptanceScenarioTests` cases.
+  - `PersonaJobCoverageMeasuredTests.measured` fails with "You don't have permission to save the file
+    PERSONA_JOB_COVERAGE_MEASURED.csv" in the repository root. That is the test host's sandbox, not a CS3d change.
+    It was not checked on the base commit.
+  - `PlanJourneySimulationTests` is not built into the test target in this configuration, so it was not run.
+  - Skipped tests are the perf-only measurements (`CASE_MAP_PERF`, `SPEED_BENCH`).
+- **Not done:** the on-screen walk in each language and native review (owner / CS6 list, unchanged).
