@@ -9,7 +9,7 @@
   - the real `PersonaSliceSheet` (or, for the investigator, `CaseProcedurePanel`) is laid out in a borderless window that is never shown, then composited on white.
 - **Export.** The pictures were exported from the result bundle with `xcrun xcresulttool export attachments`.
 - **The acting person.** The pictures act as "Ada", the case's lead, through the sheet's `actorName`, so no name from this Mac appears in the slice sheets.
-  - The procedure panel's "Responsible person" field still defaults to the name in Settings, as it did before CS5b. On this Mac that is the account's full name.
+  - The procedure panel's picture was withdrawn: its "Responsible person" field showed this Mac's account name (the default from Settings). The panel now takes a starting name and its test acts as "Ada"; the picture is re-rendered with the next walk (CS6).
 - **Who has looked at them.** The agent looked at every picture. Two rounds of layout fixes followed (listed below).
 
 ## What they are not
@@ -32,7 +32,7 @@
 | `slice-researcher.png` | Archival sources | Repository, shelf mark and folio as labelled fields. The transcription sits beside the interpretation. An uncertain reading with alternatives, and the citation. The missing folio is listed under "Still open". |
 | `slice-genealogist.png` | Research question and proof | The research log includes a "found nothing" search with its scope. Events are kept as transcribed, with jurisdiction and reading. Outstanding searches are raised from a candidate, an event and a source. An unresolved parentage conflict is shown. The refusal decision is recorded (decided by Ada, recorded by Ada). |
 | `slice-individual.png` | My file | Organisation and what was asked for. What was sent. Their reference SR-88231 and the promised reply date, which puts the file in "Waiting for their reply". Their status is shown apart from what actually happened. Only the ticked papers go into the packet. |
-| `slice-investigator-procedure-panel.png` | The case's procedure | An England and Wales pack with its rules. The enquiry is marked "Opened from a contradiction in the case" and has two actions. One action has a request linked with two expected items; after its partial return the missing items are shown, and it is waiting for review. "Request a record" sits on each action. The decision log is shown, and "Documents of this procedure" has Issue… for the register and the decision log. |
+| (withdrawn) `slice-investigator-procedure-panel.png` | The case's procedure | Withdrawn — it showed this Mac's account name. `PersonaSliceScreenTests.investigator()` still draws and checks the panel (now as "Ada"); the picture is re-made with the next walk. |
 
 ## Layout problems found in the pictures and fixed
 
@@ -61,5 +61,5 @@
 ## Known and left as is
 
 - **Tall pictures, blank lower half.** The pictures are drawn tall (up to 1,800 points), so their lower part is empty. The sheet itself scrolls.
-- **Procedure panel default name.** The panel's "Responsible person" default comes from Settings (it predates CS5b).
+- **Procedure panel default name.** In the app the "Responsible person" default still comes from Settings (the person's own name, as intended); pictures and tests pass a starting name.
 - **"Decision" picker width.** The "Decision" picker keeps a fixed maximum width.
