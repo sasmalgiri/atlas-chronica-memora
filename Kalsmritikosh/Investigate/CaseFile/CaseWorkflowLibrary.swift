@@ -87,11 +87,11 @@ public actor CaseWorkflowLibrary {
     }
 
     /// People's names known in this library — every case's people and the people named in documents — that an imported or
-    /// hand-edited template may not carry.
+    /// hand-edited template may not carry. Every name is read (no cap): a name left unread could slip into a template.
     public func knownNames() async throws -> [String] {
         var names = Set<String>()
         for r in try await database.query("SELECT DISTINCT name FROM case_people;", []) { if let n = r.string(0) { names.insert(n) } }
-        for r in try await database.query("SELECT DISTINCT value FROM entities WHERE kind = 'person' LIMIT 20000;", []) { if let n = r.string(0) { names.insert(n) } }
+        for r in try await database.query("SELECT DISTINCT value FROM entities WHERE kind = 'person';", []) { if let n = r.string(0) { names.insert(n) } }
         return names.sorted()
     }
 

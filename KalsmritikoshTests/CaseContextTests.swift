@@ -492,7 +492,8 @@ struct CaseContextTests {
         try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,1,1);", [.uuid(UUID()), .text("Kept")])
         #expect(await PreUpgradeBackup.makeIfUpgrading(database: db, ledgerURL: url, signingKey: nil, latest: 233) == nil)
         #expect(!FileManager.default.fileExists(atPath: PreUpgradeBackup.folder(besideLedgerAt: url).path), "a current library makes no copy")
-        #expect(await PreUpgradeBackup.makeIfUpgrading(database: db, ledgerURL: url, signingKey: nil) == nil)
+        let made = await PreUpgradeBackup.makeIfUpgrading(database: db, ledgerURL: url, signingKey: nil)
+        #expect(made == nil, "the pre-update copy failed: \(made ?? "")")   // CI run 48664620737 failed here without saying why
         let folder = PreUpgradeBackup.folder(besideLedgerAt: url)
         let copies = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
         #expect(copies.count == 1)

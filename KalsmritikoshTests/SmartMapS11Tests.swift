@@ -766,6 +766,8 @@ struct SmartMapS11Tests {
             // v196 (IN-11): a supplier statement names at least one of who supplied it, its claimed author or its capture.
             "case_document_attributions": ["supplied_by": .text("Site manager")],
             "case_team_records": ["revision": .integer(2), "base_revision": .integer(1)],
+            // v235 (CS4): a supplied date names where it was supplied (CHECK date_kind <> 'supplied' OR source_ref).
+            "case_procedure_dates": ["source_ref": .text("Order of 3 March, page 2")],
         ]
         var pool: [String: SQLValue] = [:]   // table → the id of its row (children point to it)
         var failed: [String] = []

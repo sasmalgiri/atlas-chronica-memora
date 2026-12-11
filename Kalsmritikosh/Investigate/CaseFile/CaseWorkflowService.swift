@@ -266,7 +266,7 @@ public actor CaseWorkflowService {
             SELECT DISTINCT e.value FROM entities e JOIN entity_mentions m ON m.entity_id = e.id
             WHERE m.source_object_id IN (SELECT ko.id FROM knowledge_objects ko JOIN source_versions sv ON sv.logical_source_id = ko.file_id
                                          JOIN investigation_case_sources s ON s.source_ref IN (sv.id, upper(sv.id), lower(sv.id)) WHERE s.case_id = ? AND s.in_scope = 1)
-              AND length(e.value) >= 3 LIMIT 5000;
+              AND length(e.value) >= 3;   -- every name read in the case (no cap: one left out could reach a template)
             """, [.uuid(caseID)]).compactMap { $0.string(0) }
         return WorkflowContentGuard.Terms(names: names, otherNames: try await library.knownNames(), documents: documents, caseTitle: title, other: other,
                                           documentWords: read)
