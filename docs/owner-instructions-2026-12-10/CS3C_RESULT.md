@@ -145,10 +145,10 @@ stable keys"). Branch `investigations-next`, from `e9163abd`. Catalogue layout a
   - `LocalizationCatalogueTests` 4/4, `InterfaceLanguageTests` 3/3, `LocaleIndependentResolutionTests` 3/3;
   - `HelpRegistryTests` 15/15, including the new `helpSourceMatches` and `helpInEveryLanguage`.
 - **The suites named in the task:** 100/100.
-  - `LovableProgramTests` 31, `PersonaWalkCaseTests` 12, `PersonaWalkEverydayTests` 15, `GUIWalkFixes20261209Tests` 9,
+  - `LovableProgramTests` 31, `PersonaWalkCaseTests` 11, `PersonaWalkEverydayTests` 14, `GUIWalkFixes20261209Tests` 9,
     `GUIWalkFixes20261210Tests` 5;
-  - `CaseWorkspaceChromeTests` 4, `NavigationMergeTests` 14, `CaseMapStoryRenderTests` 5, `AuditChainTests` 8.
-- **Suites touching the changed files (134 suites, about 870 tests):** all pass, with these exceptions.
+  - `CaseWorkspaceChromeTests` 4, `NavigationMergeTests` 13, `CaseMapStoryRenderTests` 5, `AuditChainTests` 8.
+- **Suites touching the changed files (134 suites, about 880 tests):** all pass, with these exceptions.
   - Four tests asserted the old English and were updated to the new phrases:
     - `CaseAssistantRunReportTests` ("2 proposals");
     - `CaseMapAccessibilityTests` (the collapsed-group VoiceOver key);
