@@ -85,7 +85,7 @@ struct AIConflictReviewFixesTests {
         let text = CaseContradictionReviewModel.rulesRunText(run)
         #expect(text.hasPrefix("Compared 400 of this case's 512 documents on this Mac (the other 112 were not compared in this run)"), "\(text)")
         run.documentsInCase = 400
-        #expect(CaseContradictionReviewModel.rulesRunText(run).hasPrefix("Compared 400 document(s) on this Mac"))
+        #expect(CaseContradictionReviewModel.rulesRunText(run).hasPrefix("Compared 400 documents on this Mac"))
         let capped = InvestigationContradictionGapService.coverage(sent: 300, of: 512, withheld: 0, tooLarge: 0, rulesChecked: 400)
         #expect(!capped.contains("every document") && capped.contains("The rules checked 400 of the 512 documents; the other 112 were not compared in this run."), "\(capped)")
         #expect(InvestigationContradictionGapService.coverage(sent: 2, of: 2, withheld: 0, tooLarge: 0, rulesChecked: 2).hasSuffix("The rules checked every document."))
@@ -99,9 +99,9 @@ struct AIConflictReviewFixesTests {
         run.startingAt = 400
         #expect(run.continuation == 800)
         let page = CaseContradictionReviewModel.rulesRunText(run)
-        #expect(page.hasPrefix("Compared documents 401–800 of this case's 950 on this Mac (no earlier document shares a name, record identifier or reference with this page"), "\(page)")
+        #expect(page.hasPrefix("Compared documents 401–800 of this case's 950 on this Mac: 0 found by the rules. No earlier document shares a name, record identifier or reference with this page"), "\(page)")
         run.carried = 3; run.crossPageFindings = 1
-        #expect(CaseContradictionReviewModel.rulesRunText(run).contains("3 earlier document(s) sharing a name, record identifier or reference with this page were compared with it (1 found that way)"))
+        #expect(CaseContradictionReviewModel.rulesRunText(run).contains("3 earlier documents sharing a name, record identifier or reference with this page were compared with it (1 found that way)"))
         run.carried = 0
         run.startingAt = 800; run.documents = 150
         #expect(run.continuation == nil, "nothing left after the last page")

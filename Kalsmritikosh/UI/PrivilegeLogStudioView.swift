@@ -106,12 +106,12 @@ public struct PrivilegeLogStudioView: View {
 
     private func card(_ l: PrivilegeLog) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(l.title.trimmed.isEmpty ? "Untitled" : l.title).font(.headline).lineLimit(1)
-            Text(l.caption.trimmed.isEmpty ? "No caption yet." : l.caption)
+            Text(l.title.trimmed.isEmpty ? String(localized: "Untitled", bundle: L10n.bundle) : l.title).font(.headline).lineLimit(1)
+            Text(l.caption.trimmed.isEmpty ? String(localized: "No caption yet.", bundle: L10n.bundle) : l.caption)
                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             ProgressView(value: l.completionFraction).tint(.green)
             HStack {
-                Text("\(l.entries.count) withheld document(s)").font(.caption2).foregroundStyle(.tertiary)
+                Text("\(l.entries.count) withheld documents").font(.caption2).foregroundStyle(.tertiary)
                 Spacer()
                 Button(role: .destructive) { logs.removeAll { $0.id == l.id }; persist() } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }
                     .help(StudioEraseButton.removeHelp)
@@ -363,7 +363,7 @@ public struct PrivilegeLogStudioView: View {
     private func approveNow(_ v: PrivilegeLog) {
         Task {
             let why = await storage.approve(v, provenance: v.provenance, values: v.gateValues, privileged: PrivilegeLog.needsPrivilegedSources, mandatory: PrivilegeLog.mandatoryEvidence, app: appState)
-            storage.notice = why ?? "Approved — this exact version. Any change returns it to draft."
+            storage.notice = why ?? String(localized: "Approved — this exact version. Any change returns it to draft.", bundle: L10n.bundle)
         }
     }
     private var activeReport: String {

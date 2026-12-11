@@ -77,7 +77,7 @@ struct EaseFixesATests {
         req.fileSHA256 = EF.sha(EF.csv); req.sourceVersionID = match?.id
         let receipt = try await f.file.importStatement(caseID: f.caseID, req, actor: "Ada", at: EF.at)
         #expect(receipt.written && receipt.imported.count == 3 && receipt.refused.isEmpty && receipt.notRead == 0)
-        #expect(receipt.summary.hasPrefix("3 row(s) imported, 0 refused"))
+        #expect(receipt.summary.hasPrefix("3 rows imported, 0 refused"))
         #expect(receipt.source.contains("a document of this case"))
 
         let l = try await f.file.moneyLedger(caseID: f.caseID)
@@ -114,7 +114,7 @@ struct EaseFixesATests {
         req.newAccountIdentifier = "3391"
         let receipt = try await f.file.importStatement(caseID: f.caseID, req, actor: "Ada", at: EF.at)
         #expect(!receipt.written && receipt.imported.isEmpty && receipt.refused.count == 3)
-        #expect(receipt.summary.hasPrefix("Nothing was imported: 3 row(s) refused."))
+        #expect(receipt.summary.hasPrefix("Nothing was imported: 3 rows refused."))
         #expect(receipt.summary.contains("both a debit and a credit"))
         for table in ["case_money_accounts", "case_money_statements", "case_money_records"] {
             #expect(try await EF.count(f.db, "SELECT COUNT(*) FROM \(table) WHERE case_id = ?;", [.uuid(f.caseID)]) == 0, "\(table)")
@@ -139,7 +139,7 @@ struct EaseFixesATests {
         req.kindOverrides = [3: .transfer]
         let r = try await f.file.importStatement(caseID: f.caseID, req, actor: "Ada", at: EF.at)
         #expect(r.written && r.imported.count == 3 && r.refused.isEmpty && r.notRead == 1)
-        #expect(r.summary.contains("1 amount(s) could not be read without guessing"))
+        #expect(r.summary.contains("1 amount could not be read without guessing"))
         #expect(r.source.contains("supplied by Ada") && r.source.contains(String(EF.sha(text).prefix(16))))
         let l = try await f.file.moneyLedger(caseID: f.caseID)
         let byRow = Dictionary(uniqueKeysWithValues: l.records.compactMap { rec in rec.statementRow.map { ($0, rec) } })

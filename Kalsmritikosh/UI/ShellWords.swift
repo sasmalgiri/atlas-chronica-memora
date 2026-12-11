@@ -201,3 +201,26 @@ extension Destination {
         }
     }
 }
+
+/// CS3d — one English word, two meanings: each meaning has its own catalogue key, so each language can say it right.
+enum ActionWords {
+    /// "Dismiss" = close a message, notice or error (nothing is decided).
+    static var dismissNotice: String {
+        String(localized: "action.dismiss.notice", defaultValue: "Dismiss", bundle: L10n.bundle,
+               comment: "Button that closes (hides) a message, notice or error line. Nothing is rejected or decided. Not the \"reject a finding\" meaning.")
+    }
+
+    /// "Dismiss" = reject or set aside a finding, contradiction, gap or proposal (a recorded review decision).
+    static var dismissFinding: String {
+        String(localized: "action.dismiss.finding", defaultValue: "Dismiss", bundle: L10n.bundle,
+               comment: "Button that rejects / sets aside a finding, contradiction, gap or proposal — a recorded review decision, usually with a reason. Not \"close a message\".")
+    }
+
+    static var confirmFinding: String {
+        String(localized: "Confirm", bundle: L10n.bundle, comment: "Button: confirm a finding or contradiction (a recorded review decision).")
+    }
+
+    static var deferFinding: String {
+        String(localized: "Defer", bundle: L10n.bundle, comment: "Button: leave a finding or contradiction waiting for a decision.")
+    }
+}

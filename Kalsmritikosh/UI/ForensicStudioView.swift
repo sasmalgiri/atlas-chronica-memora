@@ -110,12 +110,12 @@ public struct ForensicStudioView: View {
 
     private func card(_ e: ForensicEngagement) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(e.title.trimmed.isEmpty ? "Untitled" : e.title).font(.headline).lineLimit(1)
-            Text(e.scope.trimmed.isEmpty ? "No scope yet." : e.scope)
+            Text(e.title.trimmed.isEmpty ? String(localized: "Untitled", bundle: L10n.bundle) : e.title).font(.headline).lineLimit(1)
+            Text(e.scope.trimmed.isEmpty ? String(localized: "No scope yet.", bundle: L10n.bundle) : e.scope)
                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             ProgressView(value: e.completionFraction).tint(.green)
             HStack {
-                Text("\(e.schedule.count) transaction(s) · \(e.method?.name ?? "no method")")
+                Text(Self.scheduleLine(e))
                     .font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
                 Spacer()
                 Button(role: .destructive) { engagements.removeAll { $0.id == e.id }; persist() } label: { Label("Remove", systemImage: "trash").labelStyle(.iconOnly) }
@@ -424,6 +424,15 @@ public struct ForensicStudioView: View {
 
     // MARK: Small pieces
 
+    /// The engagement card's line: transactions in the schedule and the tracing method (each variant a complete phrase).
+    private static func scheduleLine(_ e: ForensicEngagement) -> String {
+        let count = e.schedule.count
+        if let method = e.method?.name {
+            return String(localized: "\(count) transactions · \(method)", bundle: L10n.bundle, comment: "Forensic engagement card: number of transactions, then the tracing method's name")
+        }
+        return String(localized: "\(count) transactions · no method", bundle: L10n.bundle, comment: "Forensic engagement card: number of transactions; no tracing method chosen yet")
+    }
+
     private func header(_ title: String, _ blurb: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.title2.weight(.bold))
@@ -491,7 +500,7 @@ public struct ForensicStudioView: View {
     private func approveNow(_ v: ForensicEngagement) {
         Task {
             let why = await storage.approve(v, provenance: v.provenance, values: v.gateValues, privileged: ForensicEngagement.needsPrivilegedSources, mandatory: ForensicEngagement.mandatoryEvidence, app: appState)
-            storage.notice = why ?? "Approved — this exact version. Any change returns it to draft."
+            storage.notice = why ?? String(localized: "Approved — this exact version. Any change returns it to draft.", bundle: L10n.bundle)
         }
     }
     private var activeReport: String {

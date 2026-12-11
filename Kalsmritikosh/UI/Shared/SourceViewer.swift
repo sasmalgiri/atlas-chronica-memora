@@ -387,7 +387,8 @@ private struct TextInlineView: NSViewRepresentable {
         let didTruncate: Bool
         if raw.count > 5_000_000 {
             let cutIdx = raw.index(raw.startIndex, offsetBy: 5_000_000)
-            truncated = String(raw[..<cutIdx]) + "\n\n…[file truncated at 5 MB]"
+            let marker = String(localized: "…[file truncated at 5 MB]", bundle: L10n.bundle, comment: "Shown at the end of a very long text file that was cut for display")
+            truncated = String(raw[..<cutIdx]) + "\n\n" + marker
             didTruncate = true
         } else {
             truncated = raw
@@ -512,9 +513,19 @@ private struct CitedRecordingView: View {
     let end: Double?
     @State private var player: AVPlayer?
 
+    /// "Opened at the cited time 0:12[–0:20]" — each variant a complete phrase.
+    private static func citedTimeLine(start: Double, end: Double?) -> String {
+        let from = CitedSourceResolver.timecode(start)
+        if let end {
+            let to = CitedSourceResolver.timecode(end)
+            return String(localized: "Opened at the cited time \(from)–\(to)", bundle: L10n.bundle, comment: "Recording viewer: the cited span, start and end timecodes")
+        }
+        return String(localized: "Opened at the cited time \(from)", bundle: L10n.bundle, comment: "Recording viewer: the cited timecode")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Opened at the cited time \(CitedSourceResolver.timecode(start))" + (end.map { "–\(CitedSourceResolver.timecode($0))" } ?? ""),
+            Label(Self.citedTimeLine(start: start, end: end),
                   systemImage: "waveform")
                 .font(.callout).padding(.horizontal, 10).padding(.top, 6)
                 .accessibilityIdentifier("sourceViewer.citedTime")
@@ -590,7 +601,7 @@ private struct CitedSheetOrSlideView: View {
             case .sheet(let sheet)?: sheetView(sheet)
             case .slide(let slide)?: slideView(slide)
             case .missing(let why)?:
-                Label(why + " The document opens at its start; find the place by the cited words.", systemImage: "exclamationmark.triangle")
+                Label([why, String(localized: "The document opens at its start; find the place by the cited words.", bundle: L10n.bundle)].joined(separator: " "), systemImage: "exclamationmark.triangle")
                     .font(.callout).foregroundStyle(.orange).padding()
                     .accessibilityIdentifier("sourceViewer.citedPlaceMissing")
             case nil: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -631,7 +642,7 @@ private struct CitedSheetOrSlideView: View {
         let fill: Color
         if isCell { fill = Color.yellow.opacity(0.45) } else if inCitedRow { fill = Color.yellow.opacity(0.15) } else { fill = Color.clear }
         let edge: Color = isCell ? Color.orange : Color.secondary.opacity(0.2)
-        let label: String = isCell ? "Cited cell: \(value)" : value
+        let label: String = isCell ? String(localized: "Cited cell: \(value)", bundle: L10n.bundle, comment: "VoiceOver label of the cited spreadsheet cell; the argument is its value") : value
         return Text(value).font(.callout).lineLimit(2)
             .frame(minWidth: 80, maxWidth: 240, alignment: .leading).padding(4)
             .background(fill)
@@ -640,15 +651,20 @@ private struct CitedSheetOrSlideView: View {
     }
 
     static func sheetCaption(_ sheet: CitedPlaceReader.SheetPlace) -> String {
-        var place = "Sheet “\(sheet.sheet)”"
-        if let r = sheet.selectedRow {
-            if let c = sheet.selectedColumn {
-                place += ", cell \(XLSXExporter.columnLetters(c))\(r + 1)"
-            } else {
-                place += ", row \(r + 1)"
-            }
+        let name = sheet.sheet
+        let rows = sheet.totalRows
+        guard let r = sheet.selectedRow else {
+            return String(localized: "Opened at the cited place: Sheet “\(name)” (\(rows) rows in the sheet)", bundle: L10n.bundle,
+                          comment: "Spreadsheet viewer caption: sheet name, then the number of rows in the sheet")
         }
-        return "Opened at the cited place: " + place + " (\(sheet.totalRows) rows in the sheet)"
+        let rowNumber = r + 1
+        if let c = sheet.selectedColumn {
+            let cell = "\(XLSXExporter.columnLetters(c))\(rowNumber)"
+            return String(localized: "Opened at the cited place: Sheet “\(name)”, cell \(cell) (\(rows) rows in the sheet)", bundle: L10n.bundle,
+                          comment: "Spreadsheet viewer caption: sheet name, cell reference such as B7, then the number of rows in the sheet")
+        }
+        return String(localized: "Opened at the cited place: Sheet “\(name)”, row \(rowNumber) (\(rows) rows in the sheet)", bundle: L10n.bundle,
+                      comment: "Spreadsheet viewer caption: sheet name, row number, then the number of rows in the sheet")
     }
 
     private func slideView(_ slide: CitedPlaceReader.SlidePlace) -> some View {

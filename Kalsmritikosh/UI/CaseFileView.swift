@@ -2221,7 +2221,7 @@ struct CaseEvidenceTab: View {
                         Text("issued \(CaseFileDocuments.d(h.issuedAt))").font(.caption).foregroundStyle(.secondary)
                         if let a = h.acknowledgedAt { Text("acknowledged \(CaseFileDocuments.d(a))").font(.caption).foregroundStyle(.green) }
                         else if h.releasedAt == nil { Text("not acknowledged").font(.caption).foregroundStyle(.orange) }
-                        if let r = h.releasedAt { Text("released \(CaseFileDocuments.d(r))").font(.caption).foregroundStyle(.secondary) }
+                        if let r = h.releasedAt { Text(String(localized: "hold.releasedOn", defaultValue: "released \(CaseFileDocuments.d(r))", bundle: L10n.bundle, comment: "When a legal hold was lifted (released = the hold ended; not a software release). The argument is a date.")).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
                         if h.acknowledgedAt == nil && h.releasedAt == nil {
                             Button("Acknowledged") {
@@ -2230,7 +2230,7 @@ struct CaseEvidenceTab: View {
                             }.buttonStyle(.borderless)
                         }
                         if h.releasedAt == nil {
-                            Button("Release") {
+                            Button(LegalHoldsSection.releaseHoldLabel) {
                                 let id = h.id
                                 model.run(appState) { try await $0.file.releaseHold(caseID: model.caseID, id: id, reason: "Matter concluded", actor: model.actor) }
                             }.buttonStyle(.borderless)

@@ -59,8 +59,10 @@ struct LawyerSliceEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(review.scheme.label, systemImage: "building.columns").font(.caption).foregroundStyle(.secondary)
-            Text(String(format: CaseContextText.text("slice.ui.law.progress", "%1$lld of %2$lld document(s) classified"),
-                        review.items.count - review.remaining, review.items.count))
+            let classifiedCount = review.items.count - review.remaining
+            let totalCount = review.items.count
+            Text(String(localized: "Documents classified: \(classifiedCount) of \(totalCount)", bundle: L10n.bundle,
+                        comment: "Privilege review progress. Arguments: documents classified so far, documents in the review."))
                 .font(.caption.weight(.semibold))
             HStack(alignment: .top, spacing: 14) {
                 queue.frame(width: 230)
@@ -190,7 +192,7 @@ struct LawyerSliceEditor: View {
     }
 
     private func checkCopy(_ item: PrivilegeReviewItem) {
-        let original = "To: " + item.recipients.map(\.name).joined(separator: "; ") + "\nAttached: " + item.attachments.map(\.name).joined(separator: ", ") + "\n" + item.preview
+        let original = "To: " + item.recipients.map(\.name).joined(separator: "; ") + "\nAttached: " + item.attachments.map(\.name).joined(separator: ", ") + "\n" + item.preview   // l10n-exempt: the document text the redacted copy is made from
         do { _ = try review.redactedCopy(of: item.id, original: original) } catch { act.fail(error) }
     }
 }
@@ -246,7 +248,7 @@ struct WorkplaceSliceEditor: View {
             ForEach(Array(record.allegations.enumerated()), id: \.element.id) { i, a in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: "\(i + 1). \(a.allegation)").font(.callout.weight(.medium))
+                        Text(verbatim: "\(i + 1). \(a.allegation)").font(.callout.weight(.medium))   // l10n-exempt: a number and the person's own words
                         Spacer()
                         Text(a.outcome?.label ?? CaseContextText.text("slice.hr.undecided", "Not yet decided"))
                             .font(.caption.bold()).foregroundStyle(a.outcome == nil ? Color.orange : Color.green)
@@ -294,17 +296,23 @@ struct WorkplaceSliceEditor: View {
     private func kindLabel(_ k: WIProcessEvent.Kind) -> String { record.eventLabel(k) }
 
     private func eventDetail(_ e: WIProcessEvent) -> String {
-        var o = ""
-        if e.recordedBy != e.person { o += CaseContextText.text("slice.common.recordedBy", "recorded by") + " \(e.recordedBy)" }
-        if let a = e.authorityEvidence { o += " · " + CaseContextText.text("slice.common.authority", "evidence of authority") + ": \(a)" }
-        return o + " — \(e.summary)"
+        var parts: [String] = []
+        if e.recordedBy != e.person {
+            let recorder = e.recordedBy
+            parts.append(String(localized: "recorded by \(recorder)", bundle: L10n.bundle, comment: "A process event: who recorded it."))
+        }
+        if let a = e.authorityEvidence {
+            parts.append(String(localized: "evidence of authority: \(a)", bundle: L10n.bundle, comment: "A process event: the evidence that the person had authority."))
+        }
+        parts.append(e.summary)
+        return parts.joined(separator: " — ")
     }
 
     private var events: some View {
         SliceBox(title: CaseContextText.text("slice.hr.process", "Process")) {
             ForEach(record.events) { e in
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: "\(kindLabel(e.kind)) \(e.person)").font(.callout.weight(.medium))
+                    Text(verbatim: "\(kindLabel(e.kind)) \(e.person)").font(.callout.weight(.medium))   // l10n-exempt: a translated label and a name
                     Text(eventDetail(e))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
@@ -339,10 +347,18 @@ struct WorkplaceSliceEditor: View {
     }
 
     private func termLine(_ t: WITermBinding) -> String {
-        let meaning: String
-        if let c = t.concept { meaning = CaseContextText.text("slice.hr.boundTo", "same meaning as") + " " + c.label }
-        else { meaning = CaseContextText.text("slice.hr.unbound", "kept as a local term (meaning differs)") }
-        return "“\(t.localTerm)”: " + meaning + (t.note.isEmpty ? "" : " — \(t.note)")
+        let term = t.localTerm
+        let line: String
+        if let c = t.concept {
+            let concept = c.label
+            line = String(localized: "“\(term)”: same meaning as \(concept)", bundle: L10n.bundle,
+                          comment: "A workplace term. Arguments: the organisation's own term, the standard concept it means.")
+        } else {
+            line = String(localized: "“\(term)”: kept as a local term (meaning differs)", bundle: L10n.bundle,
+                          comment: "A workplace term kept apart from the standard concepts. Argument: the organisation's own term.")
+        }
+        guard !t.note.isEmpty else { return line }
+        return "\(line) — \(t.note)"
     }
 
     private var terms: some View {
@@ -435,9 +451,18 @@ struct ForensicSliceEditor: View {
     /// The line's pairing or reversal, in words (a reversal and its original are both left out of the totals).
     private func link(_ l: FAScheduleLine) -> String {
         func name(_ id: UUID) -> String { record.lines.first { $0.id == id }.map { "\($0.date) \($0.payee)" } ?? "—" }
-        if let o = l.reversalOf { return CaseContextText.text("slice.ui.fa.reverses", "reverses") + " " + name(o) }
-        if let r = record.lines.first(where: { $0.reversalOf == l.id }) { return CaseContextText.text("slice.ui.fa.reversedBy", "reversed by") + " " + name(r.id) }
-        if let p = l.pairedWith { return CaseContextText.text("slice.ui.fa.pairedWith", "paired with") + " " + name(p) }
+        if let o = l.reversalOf {
+            let other = name(o)
+            return String(localized: "reverses \(other)", bundle: L10n.bundle, comment: "A schedule line reverses another line. Argument: that line's date and payee.")
+        }
+        if let r = record.lines.first(where: { $0.reversalOf == l.id }) {
+            let other = name(r.id)
+            return String(localized: "reversed by \(other)", bundle: L10n.bundle, comment: "A schedule line is reversed by another line. Argument: that line's date and payee.")
+        }
+        if let p = l.pairedWith {
+            let other = name(p)
+            return String(localized: "paired with \(other)", bundle: L10n.bundle, comment: "A schedule line is paired with another line. Argument: that line's date and payee.")
+        }
         return ""
     }
 
@@ -458,11 +483,11 @@ struct ForensicSliceEditor: View {
                         .font(.callout).padding(12).frame(width: 320).fixedSize(horizontal: false, vertical: true)
                 }
             Menu(CaseContextText.text("slice.ui.fa.pair", "Pair with…")) {
-                ForEach(others) { o in Button { resolve(l.id, pair: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }
+                ForEach(others) { o in Button { resolve(l.id, pair: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }   // l10n-exempt: the record's own date, payee and amount
             }
             .fixedSize().controlSize(.small)
             Menu(CaseContextText.text("slice.ui.fa.reversal", "Reversal of…")) {
-                ForEach(others) { o in Button { resolve(l.id, reversal: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }
+                ForEach(others) { o in Button { resolve(l.id, reversal: o.id) } label: { Text(verbatim: "\(o.date) \(o.payee) \(o.amountAsWritten)") } }   // l10n-exempt: the record's own date, payee and amount
             }
             .fixedSize().controlSize(.small)
             if case .unpaired = e {} else {
@@ -510,7 +535,8 @@ struct ForensicSliceEditor: View {
                     .accessibilityElement(children: .combine)
             }
             if !exceptions.isEmpty {
-                Text(String(format: CaseContextText.text("slice.fa.openExceptions", "%lld exception(s) open — totals exclude them."), exceptions.count))
+                let exceptionCount = exceptions.count
+                Text(String(localized: "\(exceptionCount) exceptions open — totals exclude them.", bundle: L10n.bundle, comment: "Forensic schedule: open exceptions left out of the totals."))
                     .font(.caption).foregroundStyle(.orange)
             }
         }
@@ -579,6 +605,14 @@ struct SIUSliceEditor: View {
         }
     }
 
+    /// One logged search: its source, the authority it was made under (if any), its date and result.
+    private static func searchLine(_ s: SIUSearch) -> String {
+        let source = s.source, date = s.date, result = s.result
+        guard let authority = s.authority else { return "\(source) — \(date) — \(result)" }
+        return String(localized: "\(source) (under \(authority)) — \(date) — \(result)", bundle: L10n.bundle,
+                      comment: "A logged search. Arguments: the source searched, the authority it was made under, its date, its result.")
+    }
+
     private var searches: some View {
         SliceBox(title: CaseContextText.text("slice.siu.searches", "Searches")) {
             ForEach([SIUSearchKind.localRecords, .suppliedExternalReport, .authorizedExternalSearch], id: \.self) { k in
@@ -586,7 +620,7 @@ struct SIUSliceEditor: View {
                 if !of.isEmpty {
                     Text(k.label).font(.caption.weight(.semibold))
                     ForEach(of) { s in
-                        Text(verbatim: "\(s.source)" + (s.authority.map { " (" + CaseContextText.text("slice.siu.under", "under") + " \($0))" } ?? "") + " — \(s.date) — \(s.result)")
+                        Text(Self.searchLine(s))
                             .font(.caption).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -644,14 +678,25 @@ struct SIUSliceEditor: View {
         }
     }
 
+    /// The investigation's status, and its disposition once there is one.
+    private var siuStatusLine: String {
+        let status: String
+        if record.status == .closed {
+            status = String(localized: "SIU investigation: closed", bundle: L10n.bundle, comment: "SIU referral status.")
+        } else {
+            status = String(localized: "SIU investigation: open", bundle: L10n.bundle, comment: "SIU referral status.")
+        }
+        guard let d = record.disposition else { return status }
+        return "\(status) — \(record.scheme.label(d))"
+    }
+
     private var closure: some View {
         SliceBox(title: CaseContextText.text("slice.siu.disposition", "Disposition")) {
-            Text(CaseContextText.text("slice.siu.status", "SIU investigation") + ": "
-                 + (record.status == .closed ? CaseContextText.text("slice.siu.closed", "closed") : CaseContextText.text("slice.siu.open", "open"))
-                 + (record.disposition.map { " — " + record.scheme.label($0) } ?? ""))
+            Text(siuStatusLine)
                 .font(.callout.weight(.medium))
             if let s = record.claimStatusAsReported {
-                Text(CaseContextText.text("slice.siu.claimStatus", "Claim status (from the claims system, not set by SIU)") + ": " + s).font(.callout)
+                Text(String(localized: "Claim status (from the claims system, not set by SIU): \(s)", bundle: L10n.bundle,
+                            comment: "SIU referral. Argument: the claim's status as the claims system reports it.")).font(.callout)
             } else {
                 HStack {
                     TextField(CaseContextText.text("slice.siu.claimStatus", "Claim status (from the claims system, not set by SIU)"), text: $claimStatus)
@@ -718,8 +763,8 @@ struct StorySliceEditor: View {
             ForEach(story.replies) { r in
                 Button { selectedReply = r.id } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: "\(r.from), \(r.receivedOn)").font(.callout.weight(.medium))
-                        Text(verbatim: "“\(r.verbatim)”").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: "\(r.from), \(r.receivedOn)").font(.callout.weight(.medium))   // l10n-exempt: a name and a date
+                        Text(verbatim: "“\(r.verbatim)”")   // l10n-exempt: the reply's own words.font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -781,7 +826,7 @@ struct StorySliceEditor: View {
                 Image(systemName: "arrowshape.turn.up.left.fill").foregroundStyle(.orange)
                     .accessibilityLabel(CaseContextText.text("slice.ui.jrn.answered", "Answered by this reply"))
             }
-            Text(verbatim: "“\(c.wording)”").font(.caption).fontWeight(answered ? .semibold : .regular).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: "“\(c.wording)”").font(.caption).fontWeight(answered ? .semibold : .regular).fixedSize(horizontal: false, vertical: true)   // l10n-exempt: the claim's own words
             Spacer()
             Picker(CaseContextText.text("slice.ui.jrn.state", "Verification"), selection: Binding(
                 get: { story.claims.first { $0.id == c.id }?.status },
@@ -824,10 +869,19 @@ struct StorySliceEditor: View {
         }
     }
 
+    /// One source of the story: who they are, how they may be named, and (unless on the record) how print names them.
+    private static func sourceLine(_ s: StorySource) -> String {
+        let identity = s.identity, permission = s.permission.label
+        guard s.permission != .onRecord else { return "\(identity) — \(permission)" }
+        let attribution = s.publicAttribution
+        return String(localized: "\(identity) — \(permission) — in print: \(attribution)", bundle: L10n.bundle,
+                      comment: "A story's source. Arguments: who they are, how they may be named, how print names them.")
+    }
+
     private var sources: some View {
         SliceBox(title: CaseContextText.text("slice.ui.jrn.sources", "Sources and how they may be named")) {
             ForEach(story.sources) { s in
-                Text(verbatim: "\(s.identity) — \(s.permission.label)" + (s.permission == .onRecord ? "" : " — " + CaseContextText.text("slice.ui.jrn.publicAs", "in print") + ": \(s.publicAttribution)"))
+                Text(Self.sourceLine(s))
                     .font(.caption)
             }
             HStack {
@@ -854,6 +908,16 @@ struct StorySliceEditor: View {
 struct ArchivalSliceEditor: View {
     @Binding var research: ArchivalResearch
     let act: SliceActions
+
+    /// An uncertain reading: the span, its alternative readings, and the researcher's note.
+    static func uncertainLine(_ u: UncertainReading) -> String {
+        let span = u.span
+        let alternatives = u.alternatives.joined(separator: " / ")
+        let line = String(localized: "Uncertain reading: “\(span)” — \(alternatives)", bundle: L10n.bundle,
+                          comment: "Archival transcription. Arguments: the uncertain span, its possible readings separated by slashes.")
+        guard !u.note.isEmpty else { return line }
+        return "\(line) — \(u.note)"
+    }
     @State private var span: [UUID: String] = [:]
     @State private var alternatives: [UUID: String] = [:]
     @State private var note: [UUID: String] = [:]
@@ -895,7 +959,7 @@ struct ArchivalSliceEditor: View {
                 }
             }
             ForEach(Array(it.uncertain.enumerated()), id: \.offset) { _, u in
-                Text(CaseContextText.text("slice.res.uncertain", "Uncertain reading") + ": “\(u.span)” — " + u.alternatives.joined(separator: " / ") + (u.note.isEmpty ? "" : " — \(u.note)"))
+                Text(Self.uncertainLine(u))
                     .font(.caption).foregroundStyle(.orange)
             }
             HStack {
@@ -946,11 +1010,23 @@ struct GenealogySliceEditor: View {
         }
     }
 
+    /// One research-log entry: when, where, what was searched, and the result (or that there was none).
+    private static func logLine(_ s: GNSearch, none: Bool) -> String {
+        let date = s.date, repository = s.repository, source = s.source, result = s.result
+        guard none else { return "\(date) · \(repository) · \(source) — \(result)" }
+        if result.isEmpty {
+            return String(localized: "\(date) · \(repository) · \(source) — no result", bundle: L10n.bundle,
+                          comment: "A research-log entry with no result. Arguments: date, repository, collection searched.")
+        }
+        return String(localized: "\(date) · \(repository) · \(source) — no result (\(result))", bundle: L10n.bundle,
+                      comment: "A research-log entry with no result. Arguments: date, repository, collection searched, what was recorded.")
+    }
+
     private var log: some View {
         SliceBox(title: CaseContextText.text("slice.gen.log", "Research log")) {
             ForEach(file.log) { s in
                 let none = s.result.trimmingCharacters(in: .whitespaces).isEmpty || s.result.lowercased().hasPrefix("no ")
-                Label("\(s.date) · \(s.repository) · \(s.source) — " + (none ? CaseContextText.text("slice.gen.noResult", "no result") + (s.result.isEmpty ? "" : " (\(s.result))") : s.result),
+                Label(Self.logLine(s, none: none),
                       systemImage: none ? "circle.slash" : "doc.text.magnifyingglass")
                     .font(.caption).fixedSize(horizontal: false, vertical: true)
             }
@@ -965,7 +1041,7 @@ struct GenealogySliceEditor: View {
                                        : CaseContextText.text("slice.ui.gen.result", "What it found, with the record locator"), text: $search.result)
                 Button(CaseContextText.text("slice.ui.gen.log", "Log the search")) {
                     var s = search
-                    if foundNothing { s.result = "No entry found" + (blank(s.result) ? "" : " — " + s.result) }
+                    if foundNothing { s.result = "No entry found" + (blank(s.result) ? "" : " — " + s.result) }   // l10n-exempt: written into the research log record (exported)
                     file.log.append(s)
                     search = GNSearch(); foundNothing = false
                 }
@@ -1027,11 +1103,20 @@ struct GenealogySliceEditor: View {
         return o.linkedID
     }
 
+    /// One outstanding search: the plan, and what it was raised from.
+    private func outstandingLine(_ o: OutstandingSearch) -> String {
+        let plan = o.plan
+        let kind = linkLabel(o.linkKind).lowercased()
+        let name = linkedName(o)
+        return String(localized: "\(plan) — raised from \(kind) \(name)", bundle: L10n.bundle,
+                      comment: "An outstanding search. Arguments: the planned search, the kind of thing it was raised from (e.g. “a candidate”), that thing's name.")
+    }
+
     private var outstanding: some View {
         SliceBox(title: CaseContextText.text("slice.gen.outstanding", "Outstanding searches")) {
             ForEach(Array(file.outstanding.enumerated()), id: \.element.id) { i, o in
                 Toggle(isOn: Binding(get: { file.outstanding[i].done }, set: { file.outstanding[i].done = $0 })) {
-                    Text(verbatim: "\(o.plan) — " + CaseContextText.text("slice.gen.linkedFrom", "raised from") + " " + linkLabel(o.linkKind).lowercased() + " \(linkedName(o))")
+                    Text(outstandingLine(o))
                         .font(.caption)
                 }
                 .toggleStyle(.checkbox)
@@ -1046,7 +1131,7 @@ struct GenealogySliceEditor: View {
                 case .event:
                     Picker(CaseContextText.text("slice.ui.gen.kind", "Event"), selection: $linked) {
                         Text(CaseContextText.text("slice.ui.choose", "Choose…")).tag("")
-                        ForEach(file.events) { e in Text(verbatim: "\(e.kind), \(e.person)").tag(e.id.uuidString) }
+                        ForEach(file.events) { e in Text(verbatim: "\(e.kind), \(e.person)").tag(e.id.uuidString) }   // l10n-exempt: the record's own event and name
                     }
                     .labelsHidden()
                 case .source:
@@ -1074,7 +1159,7 @@ struct GenealogySliceEditor: View {
         SliceBox(title: CaseContextText.text("slice.gen.conflicts", "Unresolved parentage conflict")) {
             ForEach(Array(file.conflicts.enumerated()), id: \.element.id) { i, c in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "\(c.child): " + c.candidates.joined(separator: " / ") + " — \(c.evidence)").font(.callout)
+                    Text(verbatim: "\(c.child): " + c.candidates.joined(separator: " / ") + " — \(c.evidence)").font(.callout)   // l10n-exempt: the record's own names and evidence
                         .foregroundStyle(c.isResolved ? Color.primary : Color.orange)
                     TextField(CaseContextText.text("slice.ui.gen.resolution", "Conclusion, once the evidence resolves it"),
                               text: Binding(get: { file.conflicts[i].resolution ?? "" }, set: { file.conflicts[i].resolution = clean($0) }))
@@ -1102,6 +1187,15 @@ struct GenealogySliceEditor: View {
 struct DisputeSliceEditor: View {
     @Binding var record: PersonalDisputeRecord
     let act: SliceActions
+
+    /// The other side's reference, and the date they promised a reply by (if they did).
+    static func referenceLine(_ reference: String, promisedBy: String?) -> String {
+        guard let promised = promisedBy else {
+            return String(localized: "Their reference: \(reference)", bundle: L10n.bundle, comment: "Personal dispute. Argument: the other side's reference.")
+        }
+        return String(localized: "Their reference: \(reference) · Reply promised by \(promised)", bundle: L10n.bundle,
+                      comment: "Personal dispute. Arguments: the other side's reference, the date they promised a reply by.")
+    }
     @State private var paper = ""
     @State private var sentOn = ""
     @State private var via = ""
@@ -1126,7 +1220,7 @@ struct DisputeSliceEditor: View {
 
     private var sent: some View {
         SliceBox(title: CaseContextText.text("slice.ui.ind.sent", "What I sent")) {
-            ForEach(record.papersSent) { p in Text(verbatim: "\(p.name) — \(p.sentOn), \(p.via)").font(.caption) }
+            ForEach(record.papersSent) { p in Text(verbatim: "\(p.name) — \(p.sentOn), \(p.via)").font(.caption) }   // l10n-exempt: the person's own entries
             HStack {
                 TextField(CaseContextText.text("slice.ui.ind.paper", "What"), text: $paper)
                 TextField(CaseContextText.text("slice.ui.date", "Date"), text: $sentOn).frame(width: 120)
@@ -1144,7 +1238,7 @@ struct DisputeSliceEditor: View {
     private var replyBox: some View {
         SliceBox(title: CaseContextText.text("slice.ui.ind.replies", "Their reference and reply")) {
             if let r = record.externalReference {
-                Text(CaseContextText.text("slice.ind.reference", "Their reference") + ": \(r)" + (record.replyPromisedBy.map { " · " + CaseContextText.text("slice.ind.promised", "Reply promised by") + " \($0)" } ?? ""))
+                Text(Self.referenceLine(r, promisedBy: record.replyPromisedBy))
                     .font(.callout)
             }
             HStack {
@@ -1183,7 +1277,7 @@ struct DisputeSliceEditor: View {
                     var n = HouseholdDocument(name: d.name, member: d.member, linkedToDispute: v); n.id = d.id
                     record.documents[i] = n
                 })) {
-                    Text(verbatim: "\(d.name) — \(d.member)").font(.caption)
+                    Text(verbatim: "\(d.name) — \(d.member)").font(.caption)   // l10n-exempt: the person's own entries
                 }
                 .toggleStyle(.checkbox)
             }

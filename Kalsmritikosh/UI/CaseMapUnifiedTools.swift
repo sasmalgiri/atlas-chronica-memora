@@ -23,7 +23,7 @@ struct CaseStudyDeeperTool: View {
         VStack(alignment: .leading, spacing: 10) {
             CaseToolStateView(state: state)
             if !people.isEmpty {
-                Text("\(people.count) person(s) in the case").font(.headline)
+                Text(String(localized: "\(people.count) people in the case", bundle: L10n.bundle)).font(.headline)
                 ForEach(people.prefix(25), id: \.person.id) { v in
                     Text(v.person.name).font(.callout)
                 }
@@ -57,10 +57,16 @@ struct CaseStudyDeeperTool: View {
                                            triggeringObjectID: nil)
         // Unified path IN-16 (owner 2026-11-22) — not tested yet: the case's documents go on the deep-study queue too.
         let queued = await appState.enqueueDeepStudy(caseID: caseID)
-        notice = n == 0 && queued == 0
-            ? "Nothing was studied: the app has no memory distiller ready, or nothing new was found for these people."
-            : "\(n) person(s) studied or queued for deeper study" + (queued > 0 ? ", and \(queued) document(s) of the case queued for deep study in the background" : "")
-                + ". Their distilled memory refreshes in Ask and the briefing."
+        if n == 0 && queued == 0 {
+            notice = String(localized: "Nothing was studied: the app has no memory distiller ready, or nothing new was found for these people.", bundle: L10n.bundle)
+            return
+        }
+        var parts = [String(localized: "\(n) people studied or queued for deeper study.", bundle: L10n.bundle, comment: "Study deeper; the argument is a number of people")]
+        if queued > 0 {
+            parts.append(String(localized: "\(queued) documents of the case queued for deep study in the background.", bundle: L10n.bundle, comment: "Study deeper; the argument is a number of documents"))
+        }
+        parts.append(String(localized: "Their distilled memory refreshes in Ask and the briefing.", bundle: L10n.bundle))
+        notice = parts.joined(separator: " ")
     }
 }
 
@@ -77,7 +83,7 @@ struct CaseLocalEnrichmentTool: View {
         VStack(alignment: .leading, spacing: 10) {
             CaseToolStateView(state: state)
             if !people.isEmpty {
-                Button(running ? "Checking…" : "Check \(people.count) person(s) against the saved lists") { Task { await run() } }
+                Button(running ? String(localized: "Checking…", bundle: L10n.bundle) : String(localized: "Check \(people.count) people against the saved lists", bundle: L10n.bundle)) { Task { await run() } }
                     .disabled(running)
                     .help("Match each name against the sanctions lists saved on this Mac. Nothing is sent.")
                     .accessibilityIdentifier("case.tools.enrichment.run")
@@ -88,7 +94,7 @@ struct CaseLocalEnrichmentTool: View {
                     Text(r.result.summary).font(.caption).foregroundStyle(r.result.status == .matches ? .orange : .secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(r.result.candidates.prefix(5).enumerated()), id: \.offset) { _, c in
-                        Text("• \(c.label) — \(c.detail)\(c.exact ? "" : " (similar name)")").font(.caption2)
+                        Text(c.exact ? "• \(c.label) — \(c.detail)" : "• \(c.label) — \(c.detail) (similar name)").font(.caption2)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -132,14 +138,21 @@ struct CaseAISuggestionsTool: View {
         VStack(alignment: .leading, spacing: 10) {
             CaseToolStateView(state: state)
             if let kept {
-                Text("\(kept.items) suggestion(s) kept" + (kept.dropped > 0 ? ", \(kept.dropped) left out (they did not cite or quote the case's documents)" : "")
-                     + " · \(kept.at.formatted(date: .abbreviated, time: .shortened))")
+                Text(Self.keptLine(items: kept.items, dropped: kept.dropped, at: kept.at))
                     .font(.caption).foregroundStyle(.secondary)
                 Text(kept.body.replacingOccurrences(of: "## AI suggestions\n", with: ""))
                     .font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
         }
         .task { await load() }
+    }
+
+    private static func keptLine(items: Int, dropped: Int, at: Date) -> String {
+        let when = at.formatted(date: .abbreviated, time: .shortened)
+        if dropped > 0 {
+            return String(localized: "Suggestions kept: \(items), left out: \(dropped) (they did not cite or quote the case's documents) · \(when)", bundle: L10n.bundle, comment: "AI suggestions; arguments: suggestions kept, suggestions left out, when they were made")
+        }
+        return String(localized: "\(items) suggestions kept · \(when)", bundle: L10n.bundle, comment: "AI suggestions; arguments: number kept, when they were made")
     }
 
     private func load() async {
@@ -191,10 +204,10 @@ struct CaseScopeCheckTool: View {
 
     static func label(_ k: InvestigationScopeArtifactKind) -> String {
         switch k {
-        case .ask: return "Answer"
-        case .methodRun: return "Method"
-        case .workbenchDataset: return "Data set"
-        case .workProduct: return "Work product"
+        case .ask: return String(localized: "Answer", bundle: L10n.bundle, comment: "Kind of thing made in a case (scope check)")
+        case .methodRun: return String(localized: "Method", bundle: L10n.bundle, comment: "Kind of thing made in a case (scope check)")
+        case .workbenchDataset: return String(localized: "Data set", bundle: L10n.bundle, comment: "Kind of thing made in a case (scope check)")
+        case .workProduct: return String(localized: "Work product", bundle: L10n.bundle, comment: "Kind of thing made in a case (scope check)")
         }
     }
 
@@ -327,7 +340,7 @@ struct CaseAIReviewTool: View {
         guard let db = appState.database else { return }
         do {
             let text = CaseAIRecordRepository.reportText(try await CaseAIRecordRepository(database: db).reportRecords(caseID: caseID, final: final), final: final)
-            if AIFindingsCopy.copy(text) { notice = final ? "Final report copied." : "Draft report copied." }
+            if AIFindingsCopy.copy(text) { notice = final ? String(localized: "Final report copied.", bundle: L10n.bundle) : String(localized: "Draft report copied.", bundle: L10n.bundle) }
         } catch {
             KalsmritikoshLog.ui.error("AI findings report not made: \(error.localizedDescription, privacy: .public)")
             notice = error.localizedDescription
@@ -339,32 +352,68 @@ struct CaseAIReviewTool: View {
 nonisolated enum CaseAIReviewText {
     /// ALCOA ALC-18 — one refused write: what the AI sent and why the checker refused it (never shown as a finding).
     static func refused(_ w: CaseAIRecordRepository.RejectedRecord) -> String {
-        var s = "Refused \(w.tool)"
-        if let d = w.document { s += " (Document \(d))" }
-        if let t = w.text, !t.isEmpty { s += ": \u{201C}\(t)\u{201D}" }
-        if let q = w.quote, !q.isEmpty { s += " · quote \u{201C}\(q.prefix(160))\u{201D}" }
-        s += " · reason: \(w.reason) · \(ExportDateStyle.stamp(w.recordedAt))"
-        if let m = w.modelServed { s += " · answered by \(m)" }
-        return s
+        let tool = w.tool
+        var head: String
+        if let d = w.document {
+            head = String(localized: "Refused \(tool) (Document \(d))", bundle: L10n.bundle, comment: "AI write the checker refused; arguments: the tool, the document number")
+        } else {
+            head = String(localized: "Refused \(tool)", bundle: L10n.bundle, comment: "AI write the checker refused; the argument is the tool")
+        }
+        if let t = w.text, !t.isEmpty { head += ": \u{201C}\(t)\u{201D}" }
+        var parts = [head]
+        if let q = w.quote, !q.isEmpty {
+            let quote = String(q.prefix(160))
+            parts.append(String(localized: "quote \u{201C}\(quote)\u{201D}", bundle: L10n.bundle, comment: "AI write the checker refused; the argument is the quoted passage"))
+        }
+        let reason = w.reason
+        parts.append(String(localized: "reason: \(reason)", bundle: L10n.bundle, comment: "AI write the checker refused; the argument is why"))
+        parts.append(ExportDateStyle.stamp(w.recordedAt))
+        if let m = w.modelServed {
+            parts.append(String(localized: "answered by \(m)", bundle: L10n.bundle, comment: "Which AI answered; the argument is its name"))
+        }
+        return parts.joined(separator: " · ")
     }
 
     static func provenance(_ r: CaseAIRecord, run: CaseAIRecordRepository.Run?) -> String {
-        var parts = ["Found by AI · quote checked", r.origin == "picture" ? "case picture" : "while answering a question"]
-        if let m = r.modelRequested { parts.append("asked: \(m)") }
-        if let m = r.modelServed { parts.append("answered by \(m)" + (r.modelRequested.map { $0 != m } == true ? " (fallback)" : "")) }
-        if let who = r.requestedBy { parts.append("asked by \(who)") }
-        if r.runID == nil { parts.append("run not recorded (made before runs were kept)") }
-        else if let run { parts.append("run \(run.startedAt.formatted(date: .abbreviated, time: .shortened)), \(run.state)") }
+        var parts = [String(localized: "Found by AI · quote checked", bundle: L10n.bundle)]
+        if r.origin == "picture" {
+            parts.append(String(localized: "case picture", bundle: L10n.bundle, comment: "Where an AI finding was made"))
+        } else {
+            parts.append(String(localized: "while answering a question", bundle: L10n.bundle, comment: "Where an AI finding was made"))
+        }
+        if let m = r.modelRequested { parts.append(String(localized: "asked: \(m)", bundle: L10n.bundle, comment: "Which AI was asked; the argument is its name")) }
+        if let m = r.modelServed {
+            let fallback = r.modelRequested.map { $0 != m } == true
+            if fallback {
+                parts.append(String(localized: "answered by \(m) (fallback)", bundle: L10n.bundle, comment: "Which AI answered, another than the one asked; the argument is its name"))
+            } else {
+                parts.append(String(localized: "answered by \(m)", bundle: L10n.bundle, comment: "Which AI answered; the argument is its name"))
+            }
+        }
+        if let who = r.requestedBy { parts.append(String(localized: "asked by \(who)", bundle: L10n.bundle, comment: "Who asked; the argument is a person's name")) }
+        if r.runID == nil {
+            parts.append(String(localized: "run not recorded (made before runs were kept)", bundle: L10n.bundle))
+        } else if let run {
+            let started = run.startedAt.formatted(date: .abbreviated, time: .shortened)
+            let runState = run.state
+            parts.append(String(localized: "run \(started), \(runState)", bundle: L10n.bundle, comment: "An AI run; arguments: when it started, its state"))
+        }
         return parts.joined(separator: " · ")
     }
 
     static func decision(_ d: CaseAIRecordRepository.DecisionRecord?) -> String {
-        guard let d else { return "Not reviewed yet — a draft report only." }
+        guard let d else { return String(localized: "Not reviewed yet — a draft report only.", bundle: L10n.bundle) }
         let when = d.decidedAt.formatted(date: .abbreviated, time: .shortened)
+        let approver = d.approver
+        let reason = d.reason ?? ""
         switch d.decision {
-        case .accept: return "Accepted by \(d.approver), \(when)."
-        case .reject: return "Rejected by \(d.approver), \(when): \(d.reason ?? "")"
-        case .correct: return "Corrected by \(d.approver), \(when): “\(d.correctedText ?? "")” — \(d.reason ?? "")"
+        case .accept:
+            return String(localized: "Accepted by \(approver), \(when).", bundle: L10n.bundle, comment: "AI finding decision; arguments: who, when")
+        case .reject:
+            return String(localized: "Rejected by \(approver), \(when): \(reason)", bundle: L10n.bundle, comment: "AI finding decision; arguments: who, when, why")
+        case .correct:
+            let corrected = d.correctedText ?? ""
+            return String(localized: "Corrected by \(approver), \(when): “\(corrected)” — \(reason)", bundle: L10n.bundle, comment: "AI finding decision; arguments: who, when, the corrected wording, why")
         }
     }
 }

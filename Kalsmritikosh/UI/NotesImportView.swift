@@ -153,8 +153,8 @@ struct NoteLinksStrip: View {
         Group {
             if !links.out.isEmpty || !links.back.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    if !links.out.isEmpty { Text("Links to: " + links.out.joined(separator: " · ")).font(.caption2).lineLimit(2) }
-                    if !links.back.isEmpty { Text("Linked from: " + links.back.joined(separator: " · ")).font(.caption2).lineLimit(2) }
+                    if !links.out.isEmpty { Text("Links to: \(links.out.joined(separator: " · "))").font(.caption2).lineLimit(2) }
+                    if !links.back.isEmpty { Text("Linked from: \(links.back.joined(separator: " · "))").font(.caption2).lineLimit(2) }
                 }
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 10).padding(.vertical, 4)

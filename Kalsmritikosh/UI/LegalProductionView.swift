@@ -190,13 +190,12 @@ struct LegalHoldsSection: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(h.name).font(.callout)
-                            Text(verbatim: String(localized: "\(h.items) documents") + " · " + String(localized: "since \(h.createdAt.formatted(date: .abbreviated, time: .omitted))")
-                                 + (h.releasedAt.map { " · " + String(localized: "released \($0.formatted(date: .abbreviated, time: .omitted))") } ?? ""))
+                            Text(Self.holdLine(h))
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if h.releasedAt == nil {
-                            Button("Release") { Task { await release(h) } }.buttonStyle(.borderless)
+                            Button(Self.releaseHoldLabel) { Task { await release(h) } }.buttonStyle(.borderless)
                         }
                     }
                 }
@@ -233,6 +232,24 @@ struct LegalHoldsSection: View {
     private func release(_ h: LegalHold) async {
         do { try await repo?.release(h.id); await loadHolds() }
         catch { KalsmritikoshLog.app.error("Hold release failed: \(error.localizedDescription, privacy: .public)") }
+    }
+
+    /// CS3d homonym — "Release" here lifts a legal hold; its own key, never the software-release word.
+    static var releaseHoldLabel: String {
+        String(localized: "hold.release", defaultValue: "Release", bundle: L10n.bundle,
+               comment: "Button that lifts (ends) a legal hold on documents, so they are no longer preserved. Not a software release or version.")
+    }
+
+    /// One complete phrase per state: documents held, since when, and when the hold was lifted.
+    static func holdLine(_ h: LegalHold) -> String {
+        let since = h.createdAt.formatted(date: .abbreviated, time: .omitted)
+        guard let released = h.releasedAt else {
+            return String(localized: "\(h.items) documents · since \(since)", bundle: L10n.bundle,
+                          comment: "A legal hold's line: how many documents it holds and since which date.")
+        }
+        let ended = released.formatted(date: .abbreviated, time: .omitted)
+        return String(localized: "hold.line.released", defaultValue: "\(h.items) documents · since \(since) · released \(ended)", bundle: L10n.bundle,
+                      comment: "A legal hold's line after it was lifted: documents held, since which date, and the date the hold was lifted (released = the legal hold ended; not a software release).")
     }
 }
 

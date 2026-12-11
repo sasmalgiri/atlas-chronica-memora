@@ -140,11 +140,26 @@ public actor PersonaJobService {
                 if let workspaceIntake {
                     (c, included) = try await workspaceIntake.includeWorkspaceSources(caseID: c.id, actor: context.actor, at: context.at)
                 }
-                return PersonaJobLaunch(job: job, summary: "Created case \"\(title)\" (rev \(c.revision)) with \(included) source(s) in scope", producedID: c.id)
+                let revision = c.revision
+                let summary: String
+                if included == 0 {
+                    // UI journey 2026-10-30: a matter opened in an empty workspace has nothing in scope and every job blocks;
+                    // the launch says so, with the way to fix it (one complete sentence, not a suffix glued on in the jobs screen).
+                    summary = String(localized: "Created case \"\(title)\" (rev \(revision)) with 0 sources in scope — nothing is in scope yet: open the case in Cases and press “Add documents…” to bring files straight into it (or add them to this workspace and use “Review new documents”); until then every job will report that the case has no documents.",
+                                     bundle: L10n.bundle, comment: "Jobs screen: a new case was opened with no documents. Arguments: the case title, its revision number.")
+                } else {
+                    summary = String(localized: "Created case \"\(title)\" (rev \(revision)) with \(included) sources in scope",
+                                     bundle: L10n.bundle, comment: "Jobs screen: a new case was opened. Arguments: the case title, its revision number, the number of documents in scope.")
+                }
+                return PersonaJobLaunch(job: job, summary: summary, producedID: c.id)
             }
             let caseID = try requireCase(context)
             guard let record = try await cases.fetch(caseID: caseID) else { throw PersonaJobError.missingContext("case not found") }
-            return PersonaJobLaunch(job: job, summary: "Case \"\(record.caseHeader.title)\" — status \(record.caseHeader.status.rawValue)", producedID: caseID)
+            let caseTitle = record.caseHeader.title
+            let caseStatus = record.caseHeader.status.rawValue
+            let summary = String(localized: "Case \"\(caseTitle)\" — status \(caseStatus)", bundle: L10n.bundle,
+                                 comment: "Jobs screen: the open case. Arguments: the case title, its status code.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID)
 
         case .ask:
             guard let answers else { throw PersonaJobError.serviceUnavailable(.ask) }
@@ -161,14 +176,19 @@ public actor PersonaJobService {
             guard let access = context.access else { throw PersonaJobError.missingContext("dataLab requires an access context") }
             let (included, withheld) = try await dataLab.eligibleSourceVersions(caseID: caseID, access: access)
             let items = included.map { PersonaWorkItem(id: $0.uuidString, title: "Eligible source", sourceVersionIDs: [$0]) }
-            return PersonaJobLaunch(job: job, summary: "Eligible sources: \(included.count) included, \(withheld) withheld by sensitivity", producedID: caseID, items: items)
+            let includedCount = included.count
+            let summary = String(localized: "Eligible sources: \(includedCount) included, \(withheld) withheld by sensitivity", bundle: L10n.bundle,
+                                 comment: "Jobs screen: Data Lab sources. Arguments: sources included, sources withheld.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .subjectDossier:
             guard let subjectDossier else { throw PersonaJobError.serviceUnavailable(.subjectDossier) }
             let caseID = try requireCase(context)
             let subjects = try await subjectDossier.subjects(caseID: caseID)
             let items = subjects.map { PersonaWorkItem(id: $0.id.uuidString, title: $0.label, detail: "Identity \($0.identityStatus.rawValue)") }
-            return PersonaJobLaunch(job: job, summary: "\(subjects.count) subject(s) in scope", producedID: caseID, items: items)
+            let subjectCount = subjects.count
+            let summary = String(localized: "\(subjectCount) subjects in scope", bundle: L10n.bundle, comment: "Jobs screen: subjects in the case's scope.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .identityResolution:
             guard let identityResolution else { throw PersonaJobError.serviceUnavailable(.identityResolution) }
@@ -176,7 +196,9 @@ public actor PersonaJobService {
             let log = try await identityResolution.decisionLog(caseID: caseID)
             let items = log.map { PersonaWorkItem(id: $0.id.uuidString, title: "Identity decision #\($0.sequence): \($0.kind.rawValue)",
                                                   detail: $0.rationale ?? "by \($0.actor)") }
-            return PersonaJobLaunch(job: job, summary: "\(log.count) identity decision(s) recorded", producedID: caseID, items: items)
+            let decisionCount = log.count
+            let summary = String(localized: "\(decisionCount) identity decisions recorded", bundle: L10n.bundle, comment: "Jobs screen: identity decisions in the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .analysis:
             guard let analysis else { throw PersonaJobError.serviceUnavailable(.analysis) }
@@ -184,7 +206,9 @@ public actor PersonaJobService {
             let hypotheses = try await analysis.hypotheses(caseID: caseID)
             let items = hypotheses.map { PersonaWorkItem(id: $0.id.uuidString, title: $0.statement,
                                                          detail: "\($0.kind.rawValue), \($0.status.rawValue)") }
-            return PersonaJobLaunch(job: job, summary: "\(hypotheses.count) lead/hypothesis item(s)", producedID: caseID, items: items)
+            let hypothesisCount = hypotheses.count
+            let summary = String(localized: "\(hypothesisCount) lead/hypothesis items", bundle: L10n.bundle, comment: "Jobs screen: leads and hypotheses in the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .sourceReliability:
             guard let reliability else { throw PersonaJobError.serviceUnavailable(.sourceReliability) }
@@ -196,7 +220,9 @@ public actor PersonaJobService {
                                 detail: e.isSingleSource ? "Single source — corroboration needed" : e.assessment?.rationale,
                                 sourceVersionIDs: [e.sourceVersionID])
             }
-            return PersonaJobLaunch(job: job, summary: "\(schedule.count) source(s) on the reliability schedule", producedID: caseID, items: items)
+            let scheduleCount = schedule.count
+            let summary = String(localized: "\(scheduleCount) sources on the reliability schedule", bundle: L10n.bundle, comment: "Jobs screen: sources on the case's reliability schedule.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .contradictionGap:
             guard let contradictionGap else { throw PersonaJobError.serviceUnavailable(.contradictionGap) }
@@ -216,7 +242,11 @@ public actor PersonaJobService {
                 PersonaWorkItem(id: g.gap.id.uuidString, title: "Gap: \(g.gap.description)", detail: g.gap.reason,
                                 objectIDs: [g.gap.evidenceObjectID].compactMap { $0 })
             }
-            return PersonaJobLaunch(job: job, summary: "\(contradictions.count) contradiction(s), \(gaps.count) gap(s) in scope", producedID: caseID, items: items)
+            let contradictionCount = contradictions.count
+            let gapCount = gaps.count
+            let summary = String(localized: "In scope — contradictions: \(contradictionCount), gaps: \(gapCount)", bundle: L10n.bundle,
+                                 comment: "Jobs screen: contradictions and gaps found in the case. Arguments: the two counts.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .evidenceCustody:
             guard let custody else { throw PersonaJobError.serviceUnavailable(.evidenceCustody) }
@@ -228,7 +258,9 @@ public actor PersonaJobService {
                                 detail: m.custodyEvents.map(\.kind.rawValue).joined(separator: " → "),
                                 sourceVersionIDs: [m.sourceVersionID])
             }
-            return PersonaJobLaunch(job: job, summary: "\(manifest.count) custody manifest entr(y/ies)", producedID: caseID, items: items)
+            let manifestCount = manifest.count
+            let summary = String(localized: "\(manifestCount) custody manifest entries", bundle: L10n.bundle, comment: "Jobs screen: entries in the case's custody manifest.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         case .findings:
             guard let findings else { throw PersonaJobError.serviceUnavailable(.findings) }
@@ -236,7 +268,9 @@ public actor PersonaJobService {
             guard let access = context.access else { throw PersonaJobError.missingContext("findings requires an access context") }
             let f = try await findings.buildFindings(caseID: caseID, access: access, actor: context.actor, at: context.at)
             let items = f.authorizedSourceVersionIDs.map { PersonaWorkItem(id: $0.uuidString, title: "Source in the findings", sourceVersionIDs: [$0]) }
-            return PersonaJobLaunch(job: job, summary: "Built findings over \(f.authorizedSourceVersionIDs.count) authorized source version(s)", producedID: f.run.id, items: items)
+            let versionCount = f.authorizedSourceVersionIDs.count
+            let summary = String(localized: "Built findings over \(versionCount) authorized source versions", bundle: L10n.bundle, comment: "Jobs screen: findings were built.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: f.run.id, items: items)
 
         case .closure:
             guard let closure else { throw PersonaJobError.serviceUnavailable(.closure) }
@@ -246,7 +280,14 @@ public actor PersonaJobService {
                 [PersonaWorkItem(id: d.id.uuidString, title: "Closure #\(d.sequence): \(d.decision.rawValue)", detail: d.rationale)]
                     + d.unresolvedItems.enumerated().map { PersonaWorkItem(id: "\(d.id.uuidString)-open-\($0.offset)", title: "Unresolved: \($0.element)") }
             } ?? []
-            return PersonaJobLaunch(job: job, summary: latest.map { "Latest closure decision: \($0.decision.rawValue)" } ?? "No closure decision yet", producedID: caseID, items: items)
+            let summary: String
+            if let latest {
+                let decision = latest.decision.rawValue
+                summary = String(localized: "Latest closure decision: \(decision)", bundle: L10n.bundle, comment: "Jobs screen: the case's latest closure decision (its code).")
+            } else {
+                summary = String(localized: "No closure decision yet", bundle: L10n.bundle, comment: "Jobs screen: the case has no closure decision.")
+            }
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: items)
 
         // Method-engine-backed jobs — route into the SHARED ProfessionalMethod engine (booted in production).
         // Each launch resolves the case-scoped recommended methods, proving the real engine is reachable; the
@@ -255,31 +296,41 @@ public actor PersonaJobService {
             guard let methods else { throw PersonaJobError.serviceUnavailable(.methods) }
             let caseID = try requireCase(context)
             let recs = try await methods.recommendedMethods(caseID: caseID)
-            return PersonaJobLaunch(job: job, summary: "\(recs.count) professional method(s) available for this case", producedID: caseID, items: Self.methodItems(recs))
+            let methodCount = recs.count
+            let summary = String(localized: "\(methodCount) professional methods available for this case", bundle: L10n.bundle, comment: "Jobs screen: methods that apply to the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: Self.methodItems(recs))
 
         case .causalAnalysis:
             guard let causal else { throw PersonaJobError.serviceUnavailable(.causalAnalysis) }
             let caseID = try requireCase(context)
             let recs = try await causal.recommendedCausalMethods(caseID: caseID)
-            return PersonaJobLaunch(job: job, summary: "\(recs.count) causal method(s) available (Five Whys / Fishbone / Root-cause)", producedID: caseID, items: Self.methodItems(recs))
+            let methodCount = recs.count
+            let summary = String(localized: "\(methodCount) causal methods available (Five Whys / Fishbone / Root-cause)", bundle: L10n.bundle, comment: "Jobs screen: causal-analysis methods that apply to the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: Self.methodItems(recs))
 
         case .linkage:
             guard let linkage else { throw PersonaJobError.serviceUnavailable(.linkage) }
             let caseID = try requireCase(context)
             let recs = try await linkage.recommendedLinkageMethods(caseID: caseID)
-            return PersonaJobLaunch(job: job, summary: "\(recs.count) linkage method(s) available (Timeline / Relationship / Transaction)", producedID: caseID, items: Self.methodItems(recs))
+            let methodCount = recs.count
+            let summary = String(localized: "\(methodCount) linkage methods available (Timeline / Relationship / Transaction)", bundle: L10n.bundle, comment: "Jobs screen: linkage methods that apply to the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: Self.methodItems(recs))
 
         case .capaRegister:
             guard let capa else { throw PersonaJobError.serviceUnavailable(.capaRegister) }
             let caseID = try requireCase(context)
             let recs = try await capa.recommendedCAPAMethods(caseID: caseID)
-            return PersonaJobLaunch(job: job, summary: "\(recs.count) CAPA / effectiveness method(s) available", producedID: caseID, items: Self.methodItems(recs))
+            let methodCount = recs.count
+            let summary = String(localized: "\(methodCount) CAPA / effectiveness methods available", bundle: L10n.bundle, comment: "Jobs screen: CAPA methods that apply to the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: Self.methodItems(recs))
 
         case .effectivenessReview:
             guard let capa else { throw PersonaJobError.serviceUnavailable(.effectivenessReview) }
             let caseID = try requireCase(context)
             let recs = try await capa.recommendedCAPAMethods(caseID: caseID)
-            return PersonaJobLaunch(job: job, summary: "Effectiveness review available among \(recs.count) CAPA method(s)", producedID: caseID, items: Self.methodItems(recs))
+            let methodCount = recs.count
+            let summary = String(localized: "Effectiveness review available among \(methodCount) CAPA methods", bundle: L10n.bundle, comment: "Jobs screen: CAPA methods that apply to the case.")
+            return PersonaJobLaunch(job: job, summary: summary, producedID: caseID, items: Self.methodItems(recs))
         }
     }
 
@@ -289,8 +340,9 @@ public actor PersonaJobService {
     /// can start one from the list.
     nonisolated static func methodItems(_ methods: [ProfessionalMethodDefinition]) -> [PersonaWorkItem] {
         methods.map { m in
-            PersonaWorkItem(id: "\(m.id.rawValue)@\(m.version)", title: m.label,
-                            detail: "Needs: " + m.requiredInputRoles.map { String(describing: $0) }.joined(separator: ", "))
+            let needs = m.requiredInputRoles.map { String(describing: $0) }.joined(separator: ", ")
+            return PersonaWorkItem(id: "\(m.id.rawValue)@\(m.version)", title: m.label,
+                                   detail: String(localized: "Needs: \(needs)", bundle: L10n.bundle, comment: "A method's row: the inputs it needs from the case (a list of codes)."))
         }
     }
 
@@ -345,14 +397,23 @@ public actor PersonaJobService {
                                              actor: context.actor, at: context.at) {
         case .saved(let saved): id = saved
         case .queued:
-            return PersonaJobLaunch(job: job, summary: "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.")
+            return PersonaJobLaunch(job: job, summary: String(localized: "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.", bundle: L10n.bundle))
         }
         let items = run.content.rows.enumerated().map { i, row in
             PersonaWorkItem(id: "\(id.uuidString)#\(i)", title: [row.date, row.title].compactMap { $0 }.joined(separator: " — "),
                             detail: ([row.detail] + row.flags.map { "⚑ " + $0 }).compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
                             sourceVersionIDs: row.refs.compactMap(\.sourceVersionID), objectIDs: row.refs.compactMap(\.objectID))
         }
-        let summary = "\(run.state.rawValue): \(run.content.rows.count) row(s)" + (run.content.limitations.isEmpty ? "" : " — " + run.content.limitations.joined(separator: " "))
+        let state = run.state.rawValue
+        let rowCount = run.content.rows.count
+        let summary: String
+        if run.content.limitations.isEmpty {
+            summary = String(localized: "\(state): \(rowCount) rows", bundle: L10n.bundle, comment: "Jobs screen: a job's result. Arguments: the result's state code, its number of rows.")
+        } else {
+            let limits = run.content.limitations.joined(separator: " ")
+            summary = String(localized: "\(state): \(rowCount) rows — \(limits)", bundle: L10n.bundle,
+                             comment: "Jobs screen: a job's result. Arguments: the result's state code, its number of rows, its limitations (sentences).")
+        }
         return PersonaJobLaunch(job: job, summary: summary, producedID: id, items: items)
     }
 
@@ -360,15 +421,37 @@ public actor PersonaJobService {
     /// keeps it as the job's result when the result store is wired.
     private func askLaunch(_ job: PersonaJob, answer v: VerifiedAnswer, question: String, caseID: UUID,
                            context: PersonaJobLaunchContext) async throws -> PersonaJobLaunch {
-        let text = v.refused ? "Refused: " + (v.refusalReason ?? "the case's documents do not support an answer") : (v.answerText ?? v.body)
-        var rows = [JobResultRow(title: text, detail: "Question: " + question,
-                                 flags: v.refused ? ["refused"] : (v.contradictions.isEmpty ? [] : ["\(v.contradictions.count) conflict(s) shown"]))]
+        let text: String
+        if v.refused {
+            let reason = v.refusalReason ?? String(localized: "the case's documents do not support an answer", bundle: L10n.bundle, comment: "Why a question was refused (default reason).")
+            text = String(localized: "Refused: \(reason)", bundle: L10n.bundle, comment: "An Ask job's result row: the question was refused. Argument: why.")
+        } else {
+            text = v.answerText ?? v.body
+        }
+        let flags: [String]
+        if v.refused {
+            flags = ["refused"]   // a marker read by JobCompletion, not shown as a sentence
+        } else if v.contradictions.isEmpty {
+            flags = []
+        } else {
+            let conflictCount = v.contradictions.count
+            flags = [String(localized: "\(conflictCount) conflicts shown", bundle: L10n.bundle, comment: "A flag on an answer: conflicting passages shown with it.")]
+        }
+        var rows = [JobResultRow(title: text, detail: String(localized: "Question: \(question)", bundle: L10n.bundle, comment: "An Ask job's result row: the question asked."),
+                                 flags: flags)]
         rows += v.citations.map { c in JobResultRow(title: String(c.snippet.prefix(300)), flags: ["citation"], refs: [StudioEvidenceRef(objectID: c.objectID, quote: c.snippet)]) }
         let run: JobRun = (v.refused ? .blocked : .draft,
-                           JobResultContent(rows: rows, limitations: v.refused ? ["No supporting passage in the case's authorised sources."] : [],
-                                            nextActions: ["Read the answer against its citations; the judgement is yours."]))
+                           JobResultContent(rows: rows, limitations: v.refused ? [String(localized: "No supporting passage in the case's authorised sources.", bundle: L10n.bundle)] : [],
+                                            nextActions: [String(localized: "Read the answer against its citations; the judgement is yours.", bundle: L10n.bundle)]))
         if let jobResults { return try await persist(run, job: job, caseID: caseID, context: context, results: jobResults) }
-        return PersonaJobLaunch(job: job, summary: (v.refused ? "Refused" : "Answered") + " over the case's authorized scope: " + String(text.prefix(160)),
+        let answerText = String(text.prefix(160))
+        let askSummary: String
+        if v.refused {
+            askSummary = String(localized: "Refused over the case's authorized scope: \(answerText)", bundle: L10n.bundle, comment: "Jobs screen: a question was refused. Argument: the refusal text.")
+        } else {
+            askSummary = String(localized: "Answered over the case's authorized scope: \(answerText)", bundle: L10n.bundle, comment: "Jobs screen: a question was answered. Argument: the answer text itself.")
+        }
+        return PersonaJobLaunch(job: job, summary: askSummary,
                                 producedID: caseID, items: rows.enumerated().map { PersonaWorkItem(id: "\(caseID.uuidString)#\($0.offset)", title: $0.element.title,
                                                                                                     objectIDs: $0.element.refs.compactMap(\.objectID)) })
     }
@@ -377,15 +460,17 @@ public actor PersonaJobService {
     /// person's choice (the run itself is saved by the method engine).
     nonisolated static func methodReadiness(_ methods: [ProfessionalMethodDefinition]) -> JobRun {
         guard !methods.isEmpty else {
-            return JobText.blocked("No professional method applies to this case's evidence yet.", "Add evidence to the case, or choose a method from the catalog.")
+            return JobText.blocked(String(localized: "No professional method applies to this case's evidence yet.", bundle: L10n.bundle),
+                                   String(localized: "Add evidence to the case, or choose a method from the catalog.", bundle: L10n.bundle))
         }
         let rows = methods.map { m in
-            JobResultRow(title: "\(m.label) (v\(m.version))",
-                         detail: "Needs: " + m.requiredInputRoles.map { String(describing: $0) }.joined(separator: ", "),
+            let needs = m.requiredInputRoles.map { String(describing: $0) }.joined(separator: ", ")
+            return JobResultRow(title: "\(m.label) (v\(m.version))",
+                         detail: String(localized: "Needs: \(needs)", bundle: L10n.bundle, comment: "A method's row: the inputs it needs from the case (a list of codes)."),
                          flags: ["not run"], fields: ["methodID": m.id.rawValue])
         }
-        return (.draft, JobResultContent(rows: rows, limitations: ["A method's outcome exists only once it is run and reviewed; none is implied here."],
-                                         nextActions: ["Accept the method(s) you ran, record inputs, steps and outcome; completing saves each as a method run in the case."]))
+        return (.draft, JobResultContent(rows: rows, limitations: [String(localized: "A method's outcome exists only once it is run and reviewed; none is implied here.", bundle: L10n.bundle)],
+                                         nextActions: [String(localized: "Accept the methods you ran, record inputs, steps and outcome; completing saves each as a method run in the case.", bundle: L10n.bundle)]))
     }
 
 }

@@ -22,7 +22,7 @@ enum CaseMapExportRoutes {
         let base = "Case map — \(request.projection.title)".replacingOccurrences(of: "/", with: "-")
         panel.nameFieldStringValue = base + (format == .pdf ? ".pdf" : format == .png ? ".png" : " — relationships.csv")
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return "Not exported (cancelled). Nothing was recorded." }
+        guard panel.runModal() == .OK, let url = panel.url else { return String(localized: "Not exported (cancelled). Nothing was recorded.", bundle: L10n.bundle) }
         do {
             let pkg = try await outputs.prepareMap(request, format: format, route: .file, actor: actor)
             var summary = await write(outputs, pkg, to: url)
@@ -35,7 +35,7 @@ enum CaseMapExportRoutes {
                     let table = try await outputs.prepareMap(request, format: .csv, route: .file, actor: actor)
                     summary += " " + (await write(outputs, table, to: csvURL))
                 } else {
-                    summary += " The relationship table was not saved; the image alone does not show the sources — export the table too."
+                    summary += " " + String(localized: "The relationship table was not saved; the image alone does not show the sources — export the table too.", bundle: L10n.bundle)
                 }
             }
             return summary
@@ -67,7 +67,9 @@ enum CaseMapExportRoutes {
             NSPasteboard.general.setString(text, forType: .string)
             return true
         }
-        return r.status == .released ? "Copied the relationship table. " + r.summary : r.summary
+        guard r.status == .released else { return r.summary }
+        let summary = r.summary
+        return String(localized: "Copied the relationship table. \(summary)", bundle: L10n.bundle, comment: "After copying; the argument is what was released and recorded")
     }
 
     /// Print the relationship and evidence table, recorded only when it was printed (or saved from the preview).
@@ -90,7 +92,7 @@ enum CaseMapExportRoutes {
         panel.nameFieldStringValue = name.replacingOccurrences(of: "/", with: "-")
         panel.message = message
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return "Not exported (cancelled). Nothing was recorded." }
+        guard panel.runModal() == .OK, let url = panel.url else { return String(localized: "Not exported (cancelled). Nothing was recorded.", bundle: L10n.bundle) }
         do {
             let pkg = try await prepare()
             return await write(outputs, pkg, to: url)
@@ -104,26 +106,26 @@ enum CaseMapExportRoutes {
     static func exportPackage(outputs: CaseOutputService, caseID: UUID, title: String, selection: CasePackageSelection, actor: String,
                               service: CaseMapService) async -> String {
         await saveProduct(name: "Case package — \(title).html",
-                          message: "A read-only package of the case: items, relationships, evidence, findings, open work and money, with what was left out.",
+                          message: String(localized: "A read-only package of the case: items, relationships, evidence, findings, open work and money, with what was left out.", bundle: L10n.bundle, comment: "Save panel message"),
                           outputs: outputs) {
             try await outputs.preparePackage(caseID: caseID, selection: selection, actor: actor) { id in await service.load(caseID: id, generation: 0) }
         }
     }
 
     static func exportMoneyReport(outputs: CaseOutputService, caseID: UUID, title: String, actor: String) async -> String {
-        await saveProduct(name: "Money — \(title).md", message: "The case's money report, as the report and the package show it.", outputs: outputs) {
+        await saveProduct(name: "Money — \(title).md", message: String(localized: "The case's money report, as the report and the package show it.", bundle: L10n.bundle, comment: "Save panel message"), outputs: outputs) {
             try await outputs.prepareMoneyReport(caseID: caseID, actor: actor)
         }
     }
 
     static func exportReviewRecord(outputs: CaseOutputService, review: CaseHistoryReviewService, caseID: UUID, title: String, actor: String) async -> String {
-        await saveProduct(name: "Review record — \(title).md", message: "This review's own findings, authorship and chronology.", outputs: outputs) {
+        await saveProduct(name: "Review record — \(title).md", message: String(localized: "This review's own findings, authorship and chronology.", bundle: L10n.bundle, comment: "Save panel message"), outputs: outputs) {
             try await outputs.prepareReviewRecord(caseID: caseID, review: review, actor: actor)
         }
     }
 
     static func exportBriefing(outputs: CaseOutputService, caseID: UUID, briefingID: UUID, title: String, actor: String, service: CaseMapService) async -> String {
-        await saveProduct(name: "Briefing — \(title).md", message: "The briefing's steps (as frozen, or as the case is now).", outputs: outputs) {
+        await saveProduct(name: "Briefing — \(title).md", message: String(localized: "The briefing's steps (as frozen, or as the case is now).", bundle: L10n.bundle, comment: "Save panel message"), outputs: outputs) {
             try await outputs.prepareBriefing(caseID: caseID, briefingID: briefingID, actor: actor) { id in await service.load(caseID: id, generation: 0) }
         }
     }
@@ -131,7 +133,7 @@ enum CaseMapExportRoutes {
     /// S12 (ADAPT-06) — the case's structured exchange file (ime-case-exchange JSON v1) through the output door: the person's
     /// export permission, protected names, written, read back and recorded.
     static func exportExchange(outputs: CaseOutputService, file: CaseFileRepository, caseID: UUID, title: String, actor: String) async -> String {
-        await saveProduct(name: "Exchange — \(title).json", message: "This case's questions, people, dated events, their sources and your links, in the documented exchange format.",
+        await saveProduct(name: "Exchange — \(title).json", message: String(localized: "This case's questions, people, dated events, their sources and your links, in the documented exchange format.", bundle: L10n.bundle, comment: "Save panel message"),
                           outputs: outputs) {
             let doc = try await file.exchangeDocument(caseID: caseID)
             let text = String(decoding: try CaseExchange.encode(doc), as: UTF8.self)
@@ -142,6 +144,8 @@ enum CaseMapExportRoutes {
 
     static func deliverToPrinter(_ outputs: CaseOutputService, _ pkg: CaseOutputPackage, title: String) async -> String {
         let r = await outputs.release(pkg) { text in AppPrinting.run(text: text, jobTitle: "Case map — \(title)", fontSize: 9).released }
-        return r.status == .released ? "Printed. " + r.summary : r.summary
+        guard r.status == .released else { return r.summary }
+        let summary = r.summary
+        return String(localized: "Printed. \(summary)", bundle: L10n.bundle, comment: "After printing; the argument is what was released and recorded")
     }
 }

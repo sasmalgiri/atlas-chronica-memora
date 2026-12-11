@@ -499,17 +499,20 @@ public struct DataLabView: View {
     }
 
     private func cellHelp(_ cell: WorkbenchCell?, rec: WorkbenchDatasetRecord, overridden: Bool) -> String {
-        guard let cell else { return "Empty — click to enter a value" }
-        if overridden { return "Scenario override — the base value is untouched; see the scenario panel" }
+        guard let cell else { return String(localized: "Empty — click to enter a value", bundle: L10n.bundle) }
+        if overridden { return String(localized: "Scenario override — the base value is untouched; see the scenario panel", bundle: L10n.bundle) }
         switch cell.kind {
         case .sourceValue:
             let n = rec.bindings(forCell: cell.id).count
-            return n > 0 ? "Source value — drills through to \(n) bound source(s)" : "Source value with NO binding (should not happen)"
-        case .deterministicCalculation: return "Calculated — derived deterministically; lineage recorded"
-        case .userEntered: return "Entered by hand — carries no source"
-        case .userCorrected: return "Corrected by hand"
-        case .modelProposal: return "Model proposal — not confirmed"
-        case .reviewed: return "Reviewed"
+            if n > 0 {
+                return String(localized: "Source value — drills through to \(n) bound sources", bundle: L10n.bundle, comment: "Data Lab cell tooltip: number of sources bound to the cell")
+            }
+            return String(localized: "Source value with NO binding (should not happen)", bundle: L10n.bundle)
+        case .deterministicCalculation: return String(localized: "Calculated — derived deterministically; lineage recorded", bundle: L10n.bundle)
+        case .userEntered: return String(localized: "Entered by hand — carries no source", bundle: L10n.bundle)
+        case .userCorrected: return String(localized: "Corrected by hand", bundle: L10n.bundle)
+        case .modelProposal: return String(localized: "Model proposal — not confirmed", bundle: L10n.bundle)
+        case .reviewed: return String(localized: "Reviewed", bundle: L10n.bundle)
         }
     }
 
@@ -846,8 +849,9 @@ public struct DataLabView: View {
                 .lineLimit(1...3)
             switch formulaFeedback(formulaText) {
             case .success(let fields):
-                Label(fields.isEmpty ? "Valid — uses no columns"
-                      : "Valid — reads: \(fields.joined(separator: ", "))",
+                let readFields = fields.joined(separator: ", ")
+                Label(fields.isEmpty ? String(localized: "Valid — uses no columns", bundle: L10n.bundle)
+                      : String(localized: "Valid — reads: \(readFields)", bundle: L10n.bundle, comment: "Data Lab formula check: the column names the formula reads, comma-separated"),
                       systemImage: "checkmark.circle")
                     .font(.caption2).foregroundStyle(.green)
             case .failure(let error):
@@ -923,7 +927,7 @@ public struct DataLabView: View {
                     .textFieldStyle(.roundedBorder).font(.caption)
                 let diff = activeProjection()?.diff() ?? []
                 if !diff.isEmpty {
-                    Text("\(diff.count) value(s) differ from the base").font(.caption2).foregroundStyle(.orange)
+                    Text("\(diff.count) values differ from the base").font(.caption2).foregroundStyle(.orange)
                 }
                 promotionSection(rec, active: active)
             } else {
@@ -988,17 +992,28 @@ public struct DataLabView: View {
                     }
                 }
             } label: {
-                Text("Promote what-ifs (\(String(localized: "\(applied.count) changes")), \(String(localized: "\(active.reviews.count) reviewed")))")
+                Text(Self.promoteLabel(changes: applied.count, reviewed: active.reviews.count))
                     .font(.caption2)
             }
         }
     }
 
+    /// "Promote what-ifs (N changes, M reviewed)" — each count its own catalogue phrase.
+    private static func promoteLabel(changes: Int, reviewed: Int) -> String {
+        let changesText = String(localized: "\(changes) changes", bundle: L10n.bundle, comment: "Data Lab: number of what-if changes")
+        let reviewedText = String(localized: "\(reviewed) reviewed", bundle: L10n.bundle, comment: "Data Lab: number of what-if changes reviewed")
+        return String(localized: "Promote what-ifs (\(changesText), \(reviewedText))", bundle: L10n.bundle, comment: "Data Lab: the two counts, e.g. 3 changes, 1 reviewed")
+    }
+
     private func operationSummary(_ op: WorkbenchScenarioOperation, rec: WorkbenchDatasetRecord) -> String {
         let fieldName = op.fieldID.flatMap { fid in rec.fields.first { $0.id == fid }?.name }
         switch op.kind {
-        case .rowExclusion: return "Excluded a row\(op.reason.map { " — \($0)" } ?? "")"
-        case .rowInclusion: return "Re-included a row"
+        case .rowExclusion:
+            if let reason = op.reason {
+                return String(localized: "Excluded a row — \(reason)", bundle: L10n.bundle, comment: "Data Lab what-if step: a row was excluded; the argument is the reason typed")
+            }
+            return String(localized: "Excluded a row", bundle: L10n.bundle)
+        case .rowInclusion: return String(localized: "Re-included a row", bundle: L10n.bundle)
         default:
             let change = "\(op.beforeValue ?? "—") → \(op.afterValue ?? "—")"
             return "\(fieldName ?? "?"): \(change)\(op.reason.map { " — \($0)" } ?? "")"
@@ -1051,7 +1066,8 @@ public struct DataLabView: View {
         let surfaced = WorkbenchModePresentation.warningsToSurface(mode: mode, report: report)
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                sectionLabel(report.isClean ? "Quality — clean" : "Quality — \(surfaced.count) warning(s)")
+                sectionLabel(report.isClean ? String(localized: "Quality — clean", bundle: L10n.bundle)
+                             : String(localized: "Quality — \(surfaced.count) warnings", bundle: L10n.bundle, comment: "Data Lab quality panel heading: number of warnings"))
                 Spacer()
                 Button { showQuality = false } label: { Label("Close", systemImage: "xmark").labelStyle(.iconOnly) }
                     .buttonStyle(.plain)
@@ -1688,7 +1704,7 @@ public struct DataLabView: View {
             let label = lField.flatMap { lf in
                 projection?.projectedValue(rowID: row.id, fieldID: lf.id)
                     ?? cellByKey["\(row.id.uuidString)|\(lf.id.uuidString)"]?.value
-            } ?? "Row \(index + 1)"
+            } ?? String(localized: "Row \(index + 1)", bundle: L10n.bundle, comment: "Data Lab chart: a row with no label, by its number")
             return (label, value)
         }
     }

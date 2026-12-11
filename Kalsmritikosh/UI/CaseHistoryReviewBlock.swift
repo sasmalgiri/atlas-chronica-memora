@@ -47,7 +47,7 @@ struct CaseHistoryReviewBlock: View {
                     Button("Compare with this case") { Task { await compare() } }.caseMapControlHelp("Compare with this case")
                     if !isReview {
                         Button("Start a review of this case") { Task { await startReview() } }.caseMapControlHelp("Start a review of this case")
-                            .disabled(reason: purpose.trimmingCharacters(in: .whitespaces).isEmpty ? "State the review's purpose below." : nil)
+                            .disabled(reason: purpose.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "State the review's purpose below.", bundle: L10n.bundle) : nil)
                     } else {
                         Text("This case reviews \(originTitle); its findings are written here only.").font(.caption).foregroundStyle(.secondary)
                     }
@@ -69,10 +69,10 @@ struct CaseHistoryReviewBlock: View {
                     }
                     HStack {
                         Button("Reference this question") { Task { await reference() } }.caseMapControlHelp("Reference this question")
-                            .disabled(reason: question == nil || purpose.trimmingCharacters(in: .whitespaces).isEmpty ? "Choose a question and state the purpose." : nil)
+                            .disabled(reason: question == nil || purpose.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Choose a question and state the purpose.", bundle: L10n.bundle) : nil)
                         Button("Pin as known at that day") { Task { await pinKnownAt() } }.caseMapControlHelp("Pin as known at that day")
                             .disabled(reason: question == nil || purpose.trimmingCharacters(in: .whitespaces).isEmpty || CaseMoneyLedger.date(moment.trimmingCharacters(in: .whitespaces)) == nil
-                                      ? "Choose a question, state the purpose and write the day yyyy-MM-dd." : nil)
+                                      ? String(localized: "Choose a question, state the purpose and write the day yyyy-MM-dd.", bundle: L10n.bundle) : nil)
                     }
                 }
                 ForEach(references, id: \.reference.id) { v in referenceView(v) }
@@ -87,28 +87,32 @@ struct CaseHistoryReviewBlock: View {
     @ViewBuilder private func comparisonView(_ c: CaseHistoryComparisonCrossCase) -> some View {
         Text(CaseHistoryComparisonCrossCase.caution).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         ForEach(Array(c.similarities.enumerated()), id: \.offset) { _, l in
-            Text("Alike — \(l.aspect): here \(l.thisCase); there \(l.otherCase)" + (l.note.isEmpty ? "" : " (\(l.note))")).font(.caption).fixedSize(horizontal: false, vertical: true)
+            Text(Self.comparisonLine(l, alike: true)).font(.caption).fixedSize(horizontal: false, vertical: true)
         }
         ForEach(Array(c.differences.enumerated()), id: \.offset) { _, l in
-            Text("Different — \(l.aspect): here \(l.thisCase); there \(l.otherCase)" + (l.note.isEmpty ? "" : " (\(l.note))")).font(.caption).fixedSize(horizontal: false, vertical: true)
+            Text(Self.comparisonLine(l, alike: false)).font(.caption).fixedSize(horizontal: false, vertical: true)
         }
         ForEach(c.limitations, id: \.self) { Text("Limit: \($0)").font(.caption2).foregroundStyle(.secondary) }
     }
 
     @ViewBuilder private func referenceView(_ v: CaseCrossReferenceView) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text((v.title ?? "A record of \(originTitle)") + " — " + v.reference.mode.label).font(.caption.weight(.semibold))
+            Text(referenceTitle(v)).font(.caption.weight(.semibold))
             switch v.state {
             case .available:
                 if let w = v.wording { Text("“\(w)”").font(.caption).fixedSize(horizontal: false, vertical: true) }
-                Text([v.statusText, "as of \(v.asOf)", v.note].compactMap { $0 }.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary)
-                if !v.work.isEmpty { Text("Its work: " + v.work.joined(separator: "; ")).font(.caption2).foregroundStyle(.secondary) }
+                let asOf = String(localized: "as of \(v.asOf)", bundle: L10n.bundle, comment: "Referenced record of another case; the argument is the date of the state shown")
+                Text([v.statusText, asOf, v.note].compactMap { $0 }.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary)
+                if !v.work.isEmpty {
+                    let work = v.work.joined(separator: "; ")
+                    Text(String(localized: "Its work: \(work)", bundle: L10n.bundle, comment: "Referenced record of another case; the argument is a list of its work items")).font(.caption2).foregroundStyle(.secondary)
+                }
             case .unavailable(let why):
                 Text("Unavailable: \(why)").font(.caption).foregroundStyle(.orange)
             }
             HStack {
                 Button("What was known then") { Task { await knownThen(v.reference) } }.controlSize(.small).caseMapControlHelp("What was known then")
-                    .disabled(reason: CaseMoneyLedger.date(moment.trimmingCharacters(in: .whitespaces)) == nil ? "Write the day above (yyyy-MM-dd)." : nil)
+                    .disabled(reason: CaseMoneyLedger.date(moment.trimmingCharacters(in: .whitespaces)) == nil ? String(localized: "Write the day above (yyyy-MM-dd).", bundle: L10n.bundle) : nil)
             }
             if let k = known[v.reference.id] {
                 Text(Self.knownLine(k.knownAt)).font(.caption2)
@@ -127,7 +131,7 @@ struct CaseHistoryReviewBlock: View {
                     Picker("Assessment", selection: $assessment) { ForEach(CaseReviewAssessment.allCases, id: \.self) { Text($0.label).tag($0) } }.frame(maxWidth: 260)
                     TextField("The review's finding", text: $findingText).textFieldStyle(.roundedBorder)
                     Button("Record review finding") { Task { await recordFinding(v.reference.id) } }.caseMapControlHelp("Record review finding")
-                        .disabled(reason: findingText.trimmingCharacters(in: .whitespaces).isEmpty ? "Write the finding." : nil)
+                        .disabled(reason: findingText.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Write the finding.", bundle: L10n.bundle) : nil)
                 }
             }
         }
@@ -136,11 +140,41 @@ struct CaseHistoryReviewBlock: View {
 
     static func knownLine(_ k: CaseKnownAt) -> String {
         switch k {
-        case .notRecorded(let b): return "Nothing was recorded then: history is kept from \(b.formatted(date: .abbreviated, time: .omitted))."
-        case .noRecordedStateYet(let b): return "No state of that case was recorded yet (history kept from \(b.formatted(date: .abbreviated, time: .omitted)))."
+        case .notRecorded(let b):
+            let day = b.formatted(date: .abbreviated, time: .omitted)
+            return String(localized: "Nothing was recorded then: history is kept from \(day).", bundle: L10n.bundle, comment: "What was known then; the argument is the first day history is kept")
+        case .noRecordedStateYet(let b):
+            let day = b.formatted(date: .abbreviated, time: .omitted)
+            return String(localized: "No state of that case was recorded yet (history kept from \(day)).", bundle: L10n.bundle, comment: "What was known then; the argument is the first day history is kept")
         case .recorded(let c, let exact):
-            return (exact ? "Recorded at that moment: " : "The nearest state recorded before it: ") + "\(c.name ?? c.kind.rawValue), \(c.recordedAt.formatted(date: .abbreviated, time: .shortened)) by \(c.recordedBy)."
+            let name = c.name ?? c.kind.rawValue
+            let when = c.recordedAt.formatted(date: .abbreviated, time: .shortened)
+            let who = c.recordedBy
+            if exact {
+                return String(localized: "Recorded at that moment: \(name), \(when) by \(who).", bundle: L10n.bundle, comment: "What was known then; arguments: the recorded state's name, when it was recorded, by whom")
+            }
+            return String(localized: "The nearest state recorded before it: \(name), \(when) by \(who).", bundle: L10n.bundle, comment: "What was known then; arguments: the recorded state's name, when it was recorded, by whom")
         }
+    }
+
+    /// One line of the cross-case comparison, with or without its note.
+    static func comparisonLine(_ l: CaseHistoryComparisonCrossCase.Line, alike: Bool) -> String {
+        let aspect = l.aspect, here = l.thisCase, there = l.otherCase, note = l.note
+        switch (alike, note.isEmpty) {
+        case (true, true):
+            return String(localized: "Alike — \(aspect): here \(here); there \(there)", bundle: L10n.bundle, comment: "Case comparison; arguments: the aspect, its value in this case, its value in the other case")
+        case (true, false):
+            return String(localized: "Alike — \(aspect): here \(here); there \(there) (\(note))", bundle: L10n.bundle, comment: "Case comparison; arguments: the aspect, its value in this case, in the other case, a note")
+        case (false, true):
+            return String(localized: "Different — \(aspect): here \(here); there \(there)", bundle: L10n.bundle, comment: "Case comparison; arguments: the aspect, its value in this case, its value in the other case")
+        case (false, false):
+            return String(localized: "Different — \(aspect): here \(here); there \(there) (\(note))", bundle: L10n.bundle, comment: "Case comparison; arguments: the aspect, its value in this case, in the other case, a note")
+        }
+    }
+
+    private func referenceTitle(_ v: CaseCrossReferenceView) -> String {
+        let title = v.title ?? String(localized: "A record of \(originTitle)", bundle: L10n.bundle, comment: "A referenced record with no title; the argument is the other case's title")
+        return "\(title) — \(v.reference.mode.label)"
     }
 
     // MARK: actions
@@ -165,11 +199,11 @@ struct CaseHistoryReviewBlock: View {
             references = views
             findings = isReview ? try await file.reviewFindings(caseID: caseID) : []
             state = .ready
-        } catch { fail(error, "reading the history set") }
+        } catch { fail(error, String(localized: "reading the history set", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func compare() async {
         guard let review else { return }
-        do { comparison = try await review.compare(caseID: caseID, historySourceID: source.id) } catch { fail(error, "comparing cases") }
+        do { comparison = try await review.compare(caseID: caseID, historySourceID: source.id) } catch { fail(error, String(localized: "comparing cases", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func origin() -> CaseMapNodeID? {
         guard let o = source.originCaseID, let q = question else { return nil }
@@ -185,31 +219,31 @@ struct CaseHistoryReviewBlock: View {
                 _ = try await file.addCrossReference(caseID: caseID, historySourceID: source.id, origin: node, mode: mode, purpose: purpose, actor: actor)
             }
             purpose = ""; await load()
-        } catch { fail(error, "referencing other cases") }
+        } catch { fail(error, String(localized: "referencing other cases", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func pinKnownAt() async {
         guard let review, let node = origin(), let day = CaseMoneyLedger.date(moment.trimmingCharacters(in: .whitespaces)) else { return }
         do { _ = try await review.pinAsKnownAt(caseID: caseID, historySourceID: source.id, origin: node, at: day.addingTimeInterval(86_399), purpose: purpose, actor: actor); purpose = ""; await load() }
-        catch { fail(error, "pinning what was known") }
+        catch { fail(error, String(localized: "pinning what was known", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func knownThen(_ r: CaseCrossReference) async {
         guard let review, let day = CaseMoneyLedger.date(moment.trimmingCharacters(in: .whitespaces)) else { return }
         do { known[r.id] = try await review.originKnownAt(caseID: caseID, referenceID: r.id, at: day.addingTimeInterval(86_399)) }
-        catch { fail(error, "reading what was known") }
+        catch { fail(error, String(localized: "reading what was known", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func startReview() async {
         guard let file = appState.caseFiles?.file, let o = source.originCaseID else { return }
         do { _ = try await file.startReview(caseID: caseID, of: o, purpose: purpose, actor: actor); purpose = ""; await load() }
-        catch { fail(error, "starting a review") }
+        catch { fail(error, String(localized: "starting a review", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func recordFinding(_ reference: UUID) async {
         guard let file = appState.caseFiles?.file else { return }
         do { _ = try await file.recordReviewFinding(caseID: caseID, referenceID: reference, assessment: assessment, text: findingText, actor: actor); findingText = ""; await load() }
-        catch { fail(error, "recording review findings") }
+        catch { fail(error, String(localized: "recording review findings", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func trace(_ finding: UUID) async {
         guard let review else { return }
-        do { traces[finding] = try await review.trace(caseID: caseID, findingID: finding) } catch { fail(error, "tracing findings") }
+        do { traces[finding] = try await review.trace(caseID: caseID, findingID: finding) } catch { fail(error, String(localized: "tracing findings", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }
 
@@ -233,7 +267,7 @@ struct CaseOverlapIdentifiersBlock: View {
                 Picker("Kind", selection: $kind) { ForEach(CaseOverlapIdentifierKind.allCases, id: \.self) { Text($0.label).tag($0) } }.frame(maxWidth: 260)
                 TextField(kind == .pattern ? "Pattern, # for a digit (e.g. INV-####)" : "Value exactly as written", text: $value).textFieldStyle(.roundedBorder)
                 Button("Look for this identifier") { Task { await choose() } }.caseMapControlHelp("Look for this identifier")
-                    .disabled(reason: value.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the identifier." : nil)
+                    .disabled(reason: value.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the identifier.", bundle: L10n.bundle) : nil)
             }
             if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
             if chosen.isEmpty { Text("None chosen.").font(.caption).foregroundStyle(.secondary) }
@@ -258,6 +292,6 @@ struct CaseOverlapIdentifiersBlock: View {
     private func choose() async {
         guard let file = appState.caseFiles?.file else { return }
         do { _ = try await file.chooseOverlapIdentifier(caseID: caseID, kind: kind, value: value, actor: actor); value = ""; message = nil; await load() }
-        catch { KalsmritikoshLog.ui.error("Identifier not chosen: \(error.localizedDescription, privacy: .public)"); message = "Not recorded: \(error.localizedDescription)" }
+        catch { KalsmritikoshLog.ui.error("Identifier not chosen: \(error.localizedDescription, privacy: .public)"); message = String(localized: "Not recorded: \(error.localizedDescription)", bundle: L10n.bundle) }
     }
 }

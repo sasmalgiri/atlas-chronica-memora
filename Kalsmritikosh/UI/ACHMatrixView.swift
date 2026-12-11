@@ -258,7 +258,7 @@ public struct ACHMatrixView: View {
                 Text(notice).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("ach.notice")
                 Spacer()
-                Button { self.notice = nil } label: { Label("Dismiss", systemImage: "xmark").labelStyle(.iconOnly) }
+                Button { self.notice = nil } label: { Label(ActionWords.dismissNotice, systemImage: "xmark").labelStyle(.iconOnly) }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
             }
             .padding(10).background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
@@ -719,7 +719,11 @@ public struct ACHMatrixView: View {
                         NSPasteboard.general.setString(text, forType: .string)
                         return true
                     }
-                    notice = r.status == .released ? "Copied. " + r.summary : r.summary
+                    if r.status == .released {
+                        notice = String(localized: "Copied. \(r.summary)", bundle: L10n.bundle, comment: "After copying the analysis; the argument is the copy's summary.")
+                    } else {
+                        notice = r.summary
+                    }
                 case .print:
                     // Candidate UI run (B11): a build without the print entitlement read only "Not
                     // released (cancelled or not available)" — say WHICH, so the person knows to export.

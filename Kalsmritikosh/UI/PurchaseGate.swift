@@ -299,37 +299,48 @@ struct PurchaseScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("purchase.plan.\(o.plan.rawValue)")
-                .accessibilityLabel("\(o.plan.label) plan, \(o.displayPrice) per \(o.plan.periodNoun)\(o.eligibleForTrial ? ", 14-day free trial" : "")")
+                .accessibilityLabel(Self.planSpoken(o))
             }
         }
     }
 
+    /// VoiceOver: the plan, its price and period, and the trial — complete phrases (the period is a word of its own).
+    static func planSpoken(_ o: PlanOffer) -> String {
+        let trial = o.eligibleForTrial
+        if o.plan.isAnnual {
+            if trial { return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per year, 14-day free trial", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.") }
+            return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per year", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.")
+        }
+        if trial { return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per month, 14-day free trial", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.") }
+        return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per month", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.")
+    }
+
     private var title: String {
-        if let what = store.paywallRequested, store.entitlement.hadAccessBefore { return "Subscribe to \(what)" }
+        if let what = store.paywallRequested, store.entitlement.hadAccessBefore { return PaywallWords.subscribeTitle(what) }
         switch store.entitlement {
-        case .lapsed, .billingRetry: return "Your work is safe and readable — subscribe to keep editing"
+        case .lapsed, .billingRetry: return String(localized: "Your work is safe and readable — subscribe to keep editing", bundle: L10n.bundle)
         default: return AIRegion.sellsAIProducts && AIIncludedRelay.isConfigured
-            ? "Investigations Made Easy — all nine professions, four ways to pay"
-            : "Investigations Made Easy — all nine professions"
+            ? String(localized: "Investigations Made Easy — all nine professions, four ways to pay", bundle: L10n.bundle)
+            : String(localized: "Investigations Made Easy — all nine professions", bundle: L10n.bundle)
         }
     }
 
     private var lead: String {
         switch store.entitlement {
         case .lapsed, .billingRetry:
-            return "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again."
+            return String(localized: "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again.", bundle: L10n.bundle)
         default:
             if AIRegion.isBlocked {
-                return "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access."
+                return String(localized: "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access.", bundle: L10n.bundle)
             }
             return AIIncludedRelay.isConfigured && AIRegion.sellsAIProducts
-                ? "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two."
-                : "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access."
+                ? String(localized: "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two.", bundle: L10n.bundle)
+                : String(localized: "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access.", bundle: L10n.bundle)
         }
     }
 
     private var footer: String {
-        "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them."
+        String(localized: "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them.", bundle: L10n.bundle)
     }
 }
 

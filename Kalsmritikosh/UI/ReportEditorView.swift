@@ -42,7 +42,7 @@ public struct ReportEditorView: View {
             }
             Spacer()
             if unsupported > 0 {
-                Label("\(unsupported) claim(s) need evidence", systemImage: "exclamationmark.triangle.fill")
+                Label("\(unsupported) claims need evidence", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption.weight(.semibold)).foregroundStyle(.orange)
             } else {
                 Label("Every claim cited", systemImage: "checkmark.seal.fill")

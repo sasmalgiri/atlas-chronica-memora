@@ -78,7 +78,7 @@ public struct SearchView: View {
             set: { taggingObject = $0?.id }
         )) { subject in
             TagEditorSheet(subjectKind: .object, subjectID: subject.id,
-                           subjectLabel: "Document \(subject.id.uuidString.prefix(8))")
+                           subjectLabel: String(localized: "Document \(String(subject.id.uuidString.prefix(8)))", bundle: L10n.bundle, comment: "Tag editor title: a document named by the start of its id"))
         }
         .sheet(item: $chronologyPassage) { p in
             AddPassageToChronologySheet(passage: p) { chronologyPassage = nil }
@@ -211,7 +211,7 @@ public struct SearchView: View {
             }
             Text("Search all your \(EvidenceWords.for(persona).items)")
                 .font(Theme.display(24, .bold))
-            Text(PersonaEveryday.searchHint(persona) + " Type in the search box at the top; a word search answers at once, without waiting for AI.")
+            Text([PersonaEveryday.searchHint(persona), String(localized: "Type in the search box at the top; a word search answers at once, without waiting for AI.", bundle: L10n.bundle)].joined(separator: " "))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

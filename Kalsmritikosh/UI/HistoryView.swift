@@ -205,11 +205,11 @@ public struct HistoryView: View {
             }
             HStack(spacing: 14) {
                 Label("\(answer.citations.count) sources", systemImage: "doc.text.magnifyingglass")
-                Label(String(format: "%.0f%% confidence", answer.confidence.value * 100),
+                Label(String(localized: "\(String(format: "%.0f", answer.confidence.value * 100))% confidence", bundle: L10n.bundle, comment: "History answer: confidence as a whole percentage"),
                       systemImage: "checkmark.seal")
                 // AI split AI-49 — only the AI's quote-checked conflicts are counted.
                 if !answer.aiVerifiedConflicts.isEmpty {
-                    Label("\(answer.aiVerifiedConflicts.count) conflict(s) found by AI",
+                    Label("\(answer.aiVerifiedConflicts.count) conflicts found by AI",
                           systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
                 }
@@ -280,7 +280,7 @@ public struct HistoryView: View {
             }
             HStack(spacing: 8) {
                 Label("\(chapter.eventIDs.count) events", systemImage: "calendar")
-                Label(String(format: "%.0f%% confidence", chapter.confidence * 100),
+                Label(String(localized: "\(String(format: "%.0f", chapter.confidence * 100))% confidence", bundle: L10n.bundle, comment: "History chapter: confidence as a whole percentage"),
                       systemImage: "checkmark.seal")
                 if !chapter.contradictions.isEmpty {
                     Label("\(chapter.contradictions.count)", systemImage: "exclamationmark.triangle")
@@ -346,10 +346,7 @@ public struct HistoryView: View {
         let ti = idxByID[link.targetEventID] ?? 0
         let label = "E\(si) \(link.relation.renderVerb) E\(ti)"
         let isUser = link.source == .user
-        let helpText = (link.reason ?? "heuristic match")
-            + String(format: " — %.0f%%", link.confidence * 100)
-            + (isUser ? " (your assertion)" : "")
-            + "\nRight-click to change or reject."
+        let helpText = Self.linkHelp(reason: link.reason, confidence: link.confidence, isUser: isUser)
         Text(label)
             .font(.caption2.monospaced())
             .padding(.horizontal, 7)
@@ -738,6 +735,18 @@ public struct HistoryView: View {
         return sentences
     }
 
+    /// The tooltip of a link between two events: the reason, the confidence, whose assertion it is, and how to change it.
+    private static func linkHelp(reason: String?, confidence: Double, isUser: Bool) -> String {
+        let why = reason ?? String(localized: "heuristic match", bundle: L10n.bundle, comment: "History link reason when none was recorded")
+        let pct = String(format: "%.0f", confidence * 100)
+        if isUser {
+            return String(localized: "\(why) — \(pct)% (your assertion)\nRight-click to change or reject.", bundle: L10n.bundle,
+                          comment: "History link tooltip: the reason, the confidence as a whole percentage; the person asserted this link")
+        }
+        return String(localized: "\(why) — \(pct)%\nRight-click to change or reject.", bundle: L10n.bundle,
+                      comment: "History link tooltip: the reason, then the confidence as a whole percentage")
+    }
+
     private func timeframeText(start: Date, end: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM yyyy"
@@ -779,7 +788,7 @@ public struct HistoryView: View {
         // once for this question); without AI, or on "Not now", the search results.
         finalAnswer = await appState.answerArchive(question: trimmed)
         if chapters.isEmpty && (finalAnswer?.refused ?? false) {
-            error = finalAnswer?.refusalReason ?? "Investigations Made Easy couldn't reconstruct that history."
+            error = finalAnswer?.refusalReason ?? String(localized: "Investigations Made Easy couldn't reconstruct that history.", bundle: L10n.bundle)
         }
     }
 }

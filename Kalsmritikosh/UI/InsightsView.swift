@@ -209,7 +209,7 @@ public struct InsightsView: View {
 
             VStack(alignment: .trailing, spacing: 8) {
                 confidencePill(gap.confidence)
-                Button("Dismiss") { dismiss(gap) }
+                Button(ActionWords.dismissFinding) { dismiss(gap) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
@@ -302,7 +302,7 @@ public struct InsightsView: View {
                         .foregroundStyle(Theme.brandAlt)
                 }
                 severityPill(c.severity)
-                Button("Dismiss") { setStatus(c, .dismissed) }
+                Button(ActionWords.dismissFinding) { setStatus(c, .dismissed) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }

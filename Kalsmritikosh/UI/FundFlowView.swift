@@ -213,7 +213,8 @@ public struct FundFlowView: View {
                     links: visible.map { Link(from: $0.fromLabel, to: $0.toLabel, weight: ($0.total as NSDecimalNumber).doubleValue) },
                     labelFor: { node in labels["\(payerLabels.contains(node.label) ? "payer" : "payee")|\(node.label)"] ?? node.label })
             if visible.count < totals.count {
-                Text("Partial diagram: \(totals.count - visible.count) smaller flow(s) are not drawn, so the party figures above leave them out; all are listed below.")
+                let hidden = totals.count - visible.count
+                Text(String(localized: "Partial diagram: \(hidden) smaller flows are not drawn, so the party figures above leave them out; all are listed below.", bundle: L10n.bundle, comment: "Fund flow; the argument is a number of flows"))
                     .font(.caption).foregroundStyle(.orange)
             }
             DisclosureGroup("What each party figure is made of") {
@@ -241,14 +242,15 @@ public struct FundFlowView: View {
                         Text(e.toLabel).fontWeight(.medium).lineLimit(1)
                         Spacer()
                         Text(FundsTrace.format(e.total, currency: e.currency)).font(.callout.monospacedDigit().weight(.semibold))
-                        Text("\(e.transferCount) payments").font(.caption2).foregroundStyle(.secondary)
+                        Text(String(localized: "\(e.transferCount) payments", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary)
                     }
                     if e.occurrenceCount > e.transferCount {
-                        Text("Counted once each: \(e.occurrenceCount - e.transferCount) more document record(s) of the same payment(s) — every document is listed below.")
+                        let extra = e.occurrenceCount - e.transferCount
+                        Text(String(localized: "Counted once each: \(extra) more document records of the same payments — every document is listed below.", bundle: L10n.bundle, comment: "Fund flow; the argument is a number of extra document records"))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
                     if e.unconfirmedMerges > 0 {
-                        Text("\(e.unconfirmedMerges) payment(s) were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.")
+                        Text(String(localized: "\(e.unconfirmedMerges) payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.", bundle: L10n.bundle))
                             .font(.caption2).foregroundStyle(.orange)
                     }
                     sources(factIDs: e.factIDs, documentIDs: e.documentIDs)
@@ -293,7 +295,7 @@ public struct FundFlowView: View {
         let senders = balances.filter { $0.currency == currency && $0.sent > 0 }.sorted { $0.label < $1.label }
         return VStack(alignment: .leading, spacing: 10) {
             Text("Follow the money").font(.headline)
-            Text("Pick a party to follow what it paid, hop by hop. Each later party can pass on at most what reached it in this trace; where it received more than it passed on, or nothing onward is recorded, the money stops. " + FundsTrace.tracingAssumption)
+            Text("Pick a party to follow what it paid, hop by hop. Each later party can pass on at most what reached it in this trace; where it received more than it passed on, or nothing onward is recorded, the money stops. \(FundsTrace.tracingAssumption)")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Picker("From", selection: $traceOrigin) {
@@ -426,7 +428,7 @@ public struct FundFlowView: View {
         #endif
     }
 
-    private func currencyLabel(_ c: String) -> String { c == FundsMoney.unstated ? "Currency not stated" : c }
+    private func currencyLabel(_ c: String) -> String { c == FundsMoney.unstated ? String(localized: "Currency not stated", bundle: L10n.bundle) : c }
 
     // MARK: - Canvas drawing
 

@@ -131,7 +131,7 @@ struct OnlineStatusBar: View {
                         Button("Switch to Private") { ConnectivityMode.set(.privateMode); status.clear(); version &+= 1 }
                             .font(.caption)
                     }
-                    Button("Dismiss") { status.clear() }.font(.caption)
+                    Button(ActionWords.dismissNotice) { status.clear() }.font(.caption)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Color.orange.opacity(0.14))
@@ -170,7 +170,7 @@ struct OnlineSettingsSection: View {
                     Label(notice, systemImage: "info.circle").font(.caption)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Dismiss") { OnlineSettings.dismissRetiredProviderNotice(); retiredNotice = nil }
+                    Button(ActionWords.dismissNotice) { OnlineSettings.dismissRetiredProviderNotice(); retiredNotice = nil }
                         .font(.caption)
                 }
                 .accessibilityIdentifier("online.retiredProviderNotice")

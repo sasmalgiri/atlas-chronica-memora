@@ -586,7 +586,7 @@ struct CaseMapSuggestionsList: View {
                         Text(p.originLabel + (p.sectionHint.map { " · under “\($0)”" } ?? "")).font(.caption2).foregroundStyle(.secondary)
                         HStack {
                             Button("Accept as a point") { decide(p, accept: true) }
-                            Button("Dismiss") { decide(p, accept: false) }
+                            Button(ActionWords.dismissFinding) { decide(p, accept: false) }
                         }
                     }
                     .padding(4)

@@ -252,7 +252,7 @@ struct CaseErasureTests {
         defer { try? FileManager.default.removeItem(at: f.temp) }
         let out = try await f.state.eraseCase(f.caseA, eraseExclusiveSources: false, reason: "Closed matter", legalBasis: nil, actor: "Tester")
         #expect(out.report.refused == nil && out.report.sourcesErased == 0 && out.report.sourcesKeptInLibrary == 1)
-        #expect(out.summary.contains("stay in your library"))
+        #expect(out.summary.contains("1 document stays in your library"), "\(out.summary)")
         #expect(try await Self.count(f.db, "SELECT COUNT(*) FROM files WHERE id = ?;", [.uuid(f.exclusiveFile)]) == 1)
     }
 
@@ -267,7 +267,7 @@ struct CaseErasureTests {
         #expect(out.report.refused == nil)
         #expect(try await Self.count(f.db, "SELECT COUNT(*) FROM entities WHERE id = ?;", [.uuid(id)]) == 0)
         #expect(try await Self.count(f.db, "SELECT COUNT(*) FROM entity_mentions WHERE entity_id = ?;", [.uuid(id)]) == 0)
-        #expect(out.report.documentsStillNaming >= 1 && out.summary.contains("still name this person"))
+        #expect(out.report.documentsStillNaming >= 1 && (out.summary.contains("still names this person") || out.summary.contains("still name this person")), "\(out.summary)")
         let rec = try #require(try await f.db.query("SELECT subject_sha256, rows_json FROM case_erasures WHERE scope = 'person';", []).first)
         #expect(rec.string(0)?.count == 64 && !(rec.string(1) ?? "").contains(name))
     }

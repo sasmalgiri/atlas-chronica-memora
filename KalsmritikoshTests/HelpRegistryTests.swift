@@ -290,7 +290,21 @@ import Testing
     }
 
     /// The translation of a control's label in one language: its Localizable key, or a Shell phrase whose English is it.
-    static func controlLabel(_ control: String, _ lang: String, localizable: [String: [String: Any]], shell: [String: [String: Any]]) -> String? {
+    /// CS3d — an English control word with two meanings has one key per meaning; Help quotes the meaning named here.
+    static let homonymControls: [String: (table: String, key: String)] = [
+        "Dismiss": ("Localizable", "action.dismiss.finding"),
+        "Release": ("Localizable", "hold.release"),
+        "Return": ("CaseContext", "procedure.ew.return"),
+        "This automatic line is wrong…": ("Shell", "map.line.dismiss"),
+    ]
+
+    static func controlLabel(_ control: String, _ lang: String, localizable: [String: [String: Any]], shell: [String: [String: Any]],
+                             caseContext: [String: [String: Any]] = [:]) -> String? {
+        if let homonym = homonymControls[control] {
+            let tables = ["Localizable": localizable, "Shell": shell, "CaseContext": caseContext]
+            let e = tables[homonym.table]?[homonym.key]
+            return L10nTestSupport.values((e?["localizations"] as? [String: Any])?[lang] as? [String: Any])[""]
+        }
         if let e = localizable[control] {
             return L10nTestSupport.values((e["localizations"] as? [String: Any])?[lang] as? [String: Any])[""]
         }
@@ -307,6 +321,7 @@ import Testing
         let help = try L10nTestSupport.strings("Kalsmritikosh/Localization/Help.xcstrings")
         let localizable = try L10nTestSupport.strings("Kalsmritikosh/Localizable.xcstrings")
         let shell = try L10nTestSupport.strings("Kalsmritikosh/Localization/Shell.xcstrings")
+        let caseContext = try L10nTestSupport.strings("Kalsmritikosh/Localization/CaseContext.xcstrings")
         let source = HelpText.sourceEntries()
         let missing = source.filter { help[$0.key] == nil }.map(\.key)
         #expect(missing.isEmpty, "Help keys not in Help.xcstrings (run l10n.py sources): \(missing.prefix(5))")
@@ -326,7 +341,7 @@ import Testing
                     translatedFields += 1
                     if mine != want { problems.append("[\(lang)] \(key) does not show its translation") }
                     for c in topic.controls where english.contains("“\(c)”") {
-                        guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell) else { continue }
+                        guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell, caseContext: caseContext) else { continue }
                         if !mine.contains(label) { problems.append("[\(lang)] \(key) quotes “\(c)” but not its label “\(label)”") }
                     }
                 }
@@ -335,7 +350,7 @@ import Testing
                 let mine = L10n.withLanguage(language) { HelpText.localized(s) }
                 guard mine.instruction != s.instruction else { continue }
                 for c in s.controls where s.instruction.contains("“\(c)”") {
-                    guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell) else { continue }
+                    guard let label = Self.controlLabel(c, lang, localizable: localizable, shell: shell, caseContext: caseContext) else { continue }
                     if !mine.instruction.contains(label) { problems.append("[\(lang)] tutorial \(s.id) quotes “\(c)” but not “\(label)”") }
                 }
             }

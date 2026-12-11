@@ -148,7 +148,7 @@ public struct SourcesView: View {
             }
             Button("Cancel", role: .cancel) { rootPendingRemoval = nil }
         } message: {
-            Text("\(rootPendingRemovalCount) file(s) from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.")
+            Text("\(rootPendingRemovalCount) files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.")
         }
     }
 
@@ -171,9 +171,9 @@ public struct SourcesView: View {
 
     private var rootRemovalTitle: String {
         if let root = rootPendingRemoval {
-            return "Remove \(root.displayName)?"
+            return String(localized: "Remove \(root.displayName)?", bundle: L10n.bundle, comment: "Alert title; the argument is the folder name")
         }
-        return "Remove folder?"
+        return String(localized: "Remove folder?", bundle: L10n.bundle)
     }
 
     private var header: some View {
@@ -349,11 +349,32 @@ public struct SourcesView: View {
         failedAttempts = await appState.ingestAttempts?.recentFailures(limit: 50) ?? []
     }
 
+    /// Why "Read with AI" is off: another file is being read, or Online mode is off (nil when it can run).
+    static func readWithAIBlocked(busy: Bool) -> String? {
+        if busy { return String(localized: "Another file is being read.", bundle: L10n.bundle) }
+        if OnlineSettings.cloudAllowed { return nil }
+        if let explanation = AIRegion.current.explanation { return explanation }
+        return String(localized: "Online mode is off.", bundle: L10n.bundle)
+    }
+
+    static func readWithAIRemedy() -> String {
+        if OnlineSettings.cloudAllowed { return String(localized: "Wait for it to finish.", bundle: L10n.bundle) }
+        return String(localized: "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.", bundle: L10n.bundle)
+    }
+
     /// The technical stage and detail of a failed attempt (shown as a tooltip, not as the reason).
     static func technicalDetails(_ a: IngestAttemptsRepository.Attempt) -> String {
-        let stage = a.stage.map { "Technical details — stage: \($0)" } ?? "Technical details"
-        guard let detail = a.detail else { return stage }
-        return stage + " — " + String(detail.prefix(160))
+        let detail = a.detail.map { String($0.prefix(160)) }
+        if let stage = a.stage {
+            if let detail {
+                return String(localized: "Technical details — stage: \(stage) — \(detail)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the reading stage that failed, then the technical detail")
+            }
+            return String(localized: "Technical details — stage: \(stage)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the reading stage that failed")
+        }
+        if let detail {
+            return String(localized: "Technical details — \(detail)", bundle: L10n.bundle, comment: "Tooltip of a file that could not be read: the technical detail")
+        }
+        return String(localized: "Technical details", bundle: L10n.bundle)
     }
 
     /// D-2 — every file that could not be read, named, with the stage that failed and the reason.
@@ -361,7 +382,7 @@ public struct SourcesView: View {
     private var failedSection: some View {
         if !failedAttempts.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label("Needs attention — \(failedAttempts.count) file(s) could not be read", systemImage: "exclamationmark.triangle")
+                Label("Needs attention — \(failedAttempts.count) files could not be read", systemImage: "exclamationmark.triangle")
                     .font(.headline).foregroundStyle(.orange)
                 Text("These files are in the archive but hold no readable text, so no answer, job or report draws on them. Press Read again (text recognition can fail while the Mac is busy), Read with AI (Online mode: the pages are read by your Online AI and added as a marked transcription), re-scan with text (OCR), supply a readable copy, or record that the original is unreadable.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -392,8 +413,8 @@ public struct SourcesView: View {
                                     }
                                 }
                                 .controlSize(.small)
-                                .disabled(reason: readingAgain != nil ? "Another file is being read." : nil, remedy: "Wait for it to finish.",
-                                          help: "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.")
+                                .disabled(reason: readingAgain != nil ? String(localized: "Another file is being read.", bundle: L10n.bundle) : nil, remedy: String(localized: "Wait for it to finish.", bundle: L10n.bundle),
+                                          help: String(localized: "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.", bundle: L10n.bundle))
                                 .accessibilityIdentifier("sources.readAgain")
                                 // A4 — scans the Mac could not read, read by the Online AI with consent.
                                 if ["pdf", "png", "jpg", "jpeg", "tif", "tiff", "heic", "gif", "bmp", "webp"].contains(url.pathExtension.lowercased()) {
@@ -406,9 +427,9 @@ public struct SourcesView: View {
                                         }
                                     }
                                     .controlSize(.small)
-                                    .disabled(reason: readingAgain != nil ? "Another file is being read." : (OnlineSettings.cloudAllowed ? nil : (AIRegion.current.explanation ?? "Online mode is off.")),
-                                              remedy: OnlineSettings.cloudAllowed ? "Wait for it to finish." : "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.",
-                                              help: "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.")
+                                    .disabled(reason: Self.readWithAIBlocked(busy: readingAgain != nil),
+                                              remedy: Self.readWithAIRemedy(),
+                                              help: String(localized: "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.", bundle: L10n.bundle))
                                     .accessibilityIdentifier("sources.readWithAI")
                                 }
                             }
@@ -562,8 +583,8 @@ public struct SourcesView: View {
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(lc.opacity(0.12), in: Capsule())
                 .help(life.disclosesOmission
-                      ? "Results may leave this file out until it is fully read. (\(life.label))"
-                      : "How this file was read (\(life.label))")
+                      ? String(localized: "Results may leave this file out until it is fully read. (\(life.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state")
+                      : String(localized: "How this file was read (\(life.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state"))
         } else {
         let color: Color = {
             switch status {
@@ -578,32 +599,32 @@ public struct SourcesView: View {
             .foregroundStyle(color)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.12), in: Capsule())
-            .help("How this file was read (\(status.label))")
+            .help(String(localized: "How this file was read (\(status.label))", bundle: L10n.bundle, comment: "Tooltip; the argument is the reader's own term for the file's state"))
         }
     }
 
     /// Persona walk 2026-12-07: the status in everyday words; the reader's own term stays in the tooltip.
     static func plainLabel(_ s: FileIndexStatus) -> String {
         switch s {
-        case .indexed: return "Read"
-        case .limitedScan: return "Partly read (scan)"
-        case .transcribed: return "Transcribed"
-        case .notTranscribed: return "Not transcribed yet"
-        case .expanded: return "Opened"
-        case .notExpanded: return "Not opened yet"
-        case .unsupported: return "Kept, not read"
+        case .indexed: return String(localized: "Read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .limitedScan: return String(localized: "Partly read (scan)", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .transcribed: return String(localized: "Transcribed", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .notTranscribed: return String(localized: "Not transcribed yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .expanded: return String(localized: "Opened", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .notExpanded: return String(localized: "Not opened yet", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .unsupported: return String(localized: "Kept, not read", bundle: L10n.bundle, comment: "A file's reading state, short label")
         }
     }
 
     static func plainLabel(_ s: SourceLifecycleState) -> String {
         switch s {
-        case .queued: return "Waiting to be read"
-        case .processing: return "Being read"
-        case .searchable: return "Read"
-        case .partial: return "Partly read"
-        case .needsPassword: return "Needs password"
-        case .failed: return "Couldn't read"
-        case .excluded: return "Left out"
+        case .queued: return String(localized: "Waiting to be read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .processing: return String(localized: "Being read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .searchable: return String(localized: "Read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .partial: return String(localized: "Partly read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .needsPassword: return String(localized: "Needs password", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .failed: return String(localized: "Couldn't read", bundle: L10n.bundle, comment: "A file's reading state, short label")
+        case .excluded: return String(localized: "Left out", bundle: L10n.bundle, comment: "A file's reading state, short label")
         }
     }
 

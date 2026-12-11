@@ -44,7 +44,7 @@ struct AIConflictLookSheet: View {
 
     @ViewBuilder private var estimateLines: some View {
         if let estimate = preview.estimate {
-            Label("Estimate before running: " + estimate, systemImage: "creditcard")
+            Label(String(localized: "Estimate before running: \(estimate)", bundle: L10n.bundle, comment: "AI conflict look sheet; the argument is the cost estimate"), systemImage: "creditcard")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("case.contradictions.ai.estimate")
         }
@@ -76,10 +76,10 @@ struct ConflictDetailExtras: View {
                 }
             }
             if let why = detail.aiReasoning {
-                labelled("The AI's explanation (its own words; not checked)", why)
+                labelled(String(localized: "The AI's explanation (its own words; not checked)", bundle: L10n.bundle, comment: "Conflict detail heading"), why)
             }
             if !detail.innocentExplanations.isEmpty {
-                labelled("Possible innocent explanations (the AI's suggestions)", detail.innocentExplanations.map { "• " + $0 }.joined(separator: "\n"))
+                labelled(String(localized: "Possible innocent explanations (the AI's suggestions)", bundle: L10n.bundle, comment: "Conflict detail heading"), detail.innocentExplanations.map { "• " + $0 }.joined(separator: "\n"))
             }
             if let confidence = detail.statedConfidence {
                 Text("Confidence the AI stated: \(confidence) — its own word, not a measured figure.")
@@ -111,8 +111,9 @@ struct ConflictDetailExtras: View {
     }
 
     nonisolated static func openTitle(_ name: String?, _ locator: String) -> String {
-        let base = "Open at this place"
-        guard let name else { return base + " (\(locator))" }
-        return base + " — \(name), \(locator)"
+        guard let name else {
+            return String(localized: "Open at this place (\(locator))", bundle: L10n.bundle, comment: "Link to a conflict side; the argument is the place in the document (page, line)")
+        }
+        return String(localized: "Open at this place — \(name), \(locator)", bundle: L10n.bundle, comment: "Link to a conflict side; arguments: the document's name, the place in it")
     }
 }

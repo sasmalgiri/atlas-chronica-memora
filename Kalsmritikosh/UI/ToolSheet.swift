@@ -58,6 +58,7 @@ enum ToolSheet: String, Identifiable, CaseIterable {
     var title: String {
         switch self {
         case .legalHolds: return "Legal holds"
+        case .statementDrift: return StatementDriftView.title
         case .exportCenter where !ProductModuleFlags.isEnabled(.exportFormats): return "Export"
         case .smartCollections where !ProductModuleFlags.isEnabled(.smartCollections): return "Saved searches"
         default: return module.title

@@ -118,7 +118,7 @@ public struct ReceiptVerifierView: View {
 
     private func entryList(_ receipt: SealedReceipt) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(receipt.entries.count) claim(s)")
+            Text("\(receipt.entries.count) claims")
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             List(receipt.entries) { e in
                 VStack(alignment: .leading, spacing: 3) {

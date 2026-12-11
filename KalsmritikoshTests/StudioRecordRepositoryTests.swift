@@ -389,7 +389,7 @@ struct StudioRecordRepositoryTests {
         // The source leaves the case (or becomes privileged) after the person pressed Export: nothing is output.
         accessible = []
         #expect(await storage.package(m, app: nil, authorise: authorise, render: render) == nil)
-        #expect(storage.problem?.contains("no longer check out") == true)
+        #expect(storage.problem?.contains("no longer check") == true)
     }
 
 }

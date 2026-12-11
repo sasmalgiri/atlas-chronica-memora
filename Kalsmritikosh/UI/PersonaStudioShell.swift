@@ -140,9 +140,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             Button("Mark as my entries and continue") { releaseGate() }
             Button("Cancel", role: .cancel) { gatedAction = nil }
         } message: {
-            Text(gatedReasons.isEmpty
-                 ? "\(gatedFields.count) filled field(s) are neither taken from the case's documents nor marked as your own entry: \(gatedFields.prefix(6).map(gatedName).joined(separator: ", "))\(gatedFields.count > 6 ? " …" : ""). A report that leaves the app must say, for every line, which it is."
-                 : "\(gatedFields.count) field(s) need a decision. Some cite a source that does not check out — \(gatedReasons.keys.sorted().prefix(4).map { "\(gatedName($0)): \(gatedReasons[$0] ?? "")" }.joined(separator: "; ")). Marking them as your entries prints them as yours, not as documentary evidence.")
+            Text(gateMessage)
         }
         .fileExporter(isPresented: $showExporter,
                       document: RCAMarkdownDocument(text: exportPackage?.text ?? ""),
@@ -188,8 +186,9 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                 HStack(spacing: 10) {
                     Button { newItem() } label: { Label("New", systemImage: "plus.circle.fill") }
                         .buttonStyle(.borderedProminent)
-                        .guidance(GuidanceTip("New",
-                                              what: "Starts a new \(config.name) record and walks the real-life stages to the finished hardcopy."))
+                        .guidance(GuidanceTip(String(localized: "New", bundle: L10n.bundle, comment: "Report studio button: start a new record."),
+                                              what: String(localized: "Starts a new \(config.name) record and walks the real-life stages to the finished hardcopy.", bundle: L10n.bundle,
+                                                           comment: "Report studio tooltip. Argument: the studio's name.")))
                     Button { loadSample() } label: { Label("Load a worked example", systemImage: "wand.and.stars") }
                     if let slice = config.slice { PersonaSliceLaunchMenu(prior: .blank(slice)) }
                 }
@@ -382,17 +381,21 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
                 fill(m, from: c)
             }
         }
-        .guidance(GuidanceTip("Fill from case",
-                              what: "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry."))
+        .guidance(GuidanceTip(String(localized: "Fill from case", bundle: L10n.bundle),
+                              what: String(localized: "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry.", bundle: L10n.bundle)))
     }
 
     private func assign(_ m: Binding<M>, to choice: StudioCaseChoice) {
         filling = true
         Task {
             defer { filling = false }
-            fillMessage = await storage.bind(m.wrappedValue.id, to: choice, app: appState)
-                ? "Assigned to \u{201C}\(choice.title)\u{201D}; nothing was filled. Its sources are now checked against that case."
-                : "Not assigned: this draft belongs to another case."
+            let caseTitle = choice.title
+            if await storage.bind(m.wrappedValue.id, to: choice, app: appState) {
+                fillMessage = String(localized: "Assigned to \u{201C}\(caseTitle)\u{201D}; nothing was filled. Its sources are now checked against that case.", bundle: L10n.bundle,
+                                     comment: "Report studio. Argument: the case's title.")
+            } else {
+                fillMessage = String(localized: "Not assigned: this draft belongs to another case.", bundle: L10n.bundle)
+            }
         }
     }
 
@@ -415,12 +418,17 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             cb.prefill(from: facts)
             let filled = (cb.provenance?.count ?? 0) - before
             if var updated = cb as? M {
-                StudioAudit.record(&updated.history, "Filled \(filled) field(s) from case \u{201C}\(choice.title)\u{201D}")
+                StudioAudit.record(&updated.history, "Filled \(filled) field(s) from case \u{201C}\(choice.title)\u{201D}")   // l10n-exempt: the draft's stored history record
                 m.wrappedValue = updated
             }
-            fillMessage = filled > 0
-                ? "Filled \(filled) field(s) from \u{201C}\(choice.title)\u{201D}; each keeps its source."
-                : "Nothing new to fill from \u{201C}\(choice.title)\u{201D} — the case states none of the empty fields."
+            let caseTitle = choice.title
+            if filled > 0 {
+                fillMessage = String(localized: "Filled \(filled) fields from \u{201C}\(caseTitle)\u{201D}; each keeps its source.", bundle: L10n.bundle,
+                                     comment: "Report studio. Arguments: the number of fields filled, the case's title.")
+            } else {
+                fillMessage = String(localized: "Nothing new to fill from \u{201C}\(caseTitle)\u{201D} — the case states none of the empty fields.", bundle: L10n.bundle,
+                                     comment: "Report studio. Argument: the case's title.")
+            }
         }
     }
 
@@ -452,6 +460,23 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
 
     private func gatedName(_ path: String) -> String { StudioExportGate.fieldName(path, values: gatedValues) }
 
+    /// The "Some entries have no source" alert's message.
+    private var gateMessage: String {
+        let count = gatedFields.count
+        if gatedReasons.isEmpty {
+            var names = gatedFields.prefix(6).map(gatedName).joined(separator: ", ")
+            if count > 6 { names += " …" }
+            return String(localized: "\(count) filled fields are neither taken from the case's documents nor marked as your own entry: \(names). A report that leaves the app must say, for every line, which it is.",
+                          bundle: L10n.bundle, comment: "Report studio alert. Arguments: the number of fields, their names.")
+        }
+        let reasons = gatedReasons.keys.sorted().prefix(4).map { key in
+            let reason = gatedReasons[key] ?? ""
+            return "\(gatedName(key)): \(reason)"
+        }.joined(separator: "; ")
+        return String(localized: "\(count) fields need a decision. Some cite a source that does not check out — \(reasons). Marking them as your entries prints them as yours, not as documentary evidence.",
+                      bundle: L10n.bundle, comment: "Report studio alert. Arguments: the number of fields, each field's name with why its source does not check out.")
+    }
+
     private func releaseGate(earlier: Bool = false) {
         guard let action = gatedAction, let m = activeBinding else { return }
         gatedAction = nil
@@ -462,7 +487,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
             StudioExportGate.markAsInvestigatorEntries(marked, unresolved: Set(gatedReasons.keys), provenance: &p)
             cb.provenance = p
             if var updated = cb as? M {
-                StudioAudit.record(&updated.history, "Marked \(marked.count) field(s) as investigator entries (\(gatedReasons.count) whose cited source did not resolve)"
+                StudioAudit.record(&updated.history, "Marked \(marked.count) field(s) as investigator entries (\(gatedReasons.count) whose cited source did not resolve)"   // l10n-exempt: the draft's stored history record
                                    + (earlier ? " — as decided earlier in this session" : ""))
                 m.wrappedValue = updated
             }
@@ -504,7 +529,7 @@ public struct PersonaStudioShell<M: StudioDeliverable, StageContent: View>: View
         Task {
             let mandatory = cb.map { type(of: $0).mandatoryEvidence } ?? []
             let why = await storage.approve(v, provenance: cb?.provenance, values: cb?.gateValues ?? [:], privileged: privileged, mandatory: mandatory, app: appState)
-            storage.notice = why ?? "Approved — this exact version. Any change returns it to draft."
+            storage.notice = why ?? String(localized: "Approved — this exact version. Any change returns it to draft.", bundle: L10n.bundle)
         }
     }
 

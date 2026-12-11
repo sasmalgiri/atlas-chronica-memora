@@ -37,13 +37,14 @@ struct ErasureBackupsChoice: View {
         if !refused, !backupsBefore.isEmpty || result != nil {
             VStack(alignment: .leading, spacing: 4) {
                 Button("Delete backups made before this erasure…", role: .destructive) { confirm = true }
-                    .disabled(reason: result != nil ? "Already done for this erasure." : nil, remedy: "See the result below.")
+                    .disabled(reason: result != nil ? String(localized: "Already done for this erasure.", bundle: L10n.bundle) : nil,
+                              remedy: String(localized: "See the result below.", bundle: L10n.bundle))
                     .accessibilityIdentifier("erasure.deleteEarlierBackups")
                 if let result { Text(result).font(.caption).foregroundStyle(.secondary).textSelection(.enabled) }
             }
             // A later erasure is a new choice: the previous one's result does not carry over.
             .onChange(of: erasedAt) { result = nil }
-            .confirmationDialog("Delete \(backupsBefore.count) backup(s) made before this erasure?", isPresented: $confirm) {
+            .confirmationDialog(String(localized: "Delete \(backupsBefore.count) backups made before this erasure?", bundle: L10n.bundle, comment: "Confirmation title; a count"), isPresented: $confirm) {
                 Button("Delete backups", role: .destructive) {
                     result = appState.deleteBackups(madeBefore: erasedAt).summary
                     onDeleted()

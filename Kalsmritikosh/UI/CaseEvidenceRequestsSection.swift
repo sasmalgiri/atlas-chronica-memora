@@ -28,8 +28,8 @@ struct EvidenceRequestForm: Equatable {
     var due = Calendar.current.date(byAdding: .day, value: 14, to: Date()) ?? Date()
 
     var problem: String? {
-        if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Say what is requested." }
-        if monthly, from > to { return "The first month is after the last." }
+        if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return String(localized: "Say what is requested.", bundle: L10n.bundle) }
+        if monthly, from > to { return String(localized: "The first month is after the last.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -110,7 +110,7 @@ struct CaseEvidenceRequestsSection: View {
                     DatePicker("To", selection: $form.to, displayedComponents: .date)
                 }
                 let items = form.items()
-                Text(items.isEmpty ? "No months in that period." : "\(items.count) item(s) expected: " + items.map(\.label).joined(separator: "; "))
+                Text(Self.expectedLine(items))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
                 TextField("Expected items, one per line", text: $form.itemLines, axis: .vertical).lineLimit(2...6)
@@ -126,6 +126,13 @@ struct CaseEvidenceRequestsSection: View {
             if let p = form.problem { Text(p).font(.caption).foregroundStyle(.secondary) }
         }
         .padding(.top, 6)
+    }
+
+    private static func expectedLine(_ items: [EvidenceRequestItemSpec]) -> String {
+        if items.isEmpty { return String(localized: "No months in that period.", bundle: L10n.bundle) }
+        let count = items.count
+        let list = items.map(\.label).joined(separator: "; ")
+        return String(localized: "\(count) items expected: \(list)", bundle: L10n.bundle, comment: "New evidence request; arguments: number of expected items, their labels")
     }
 
     private func create() {
@@ -185,11 +192,30 @@ struct EvidenceRequestRow: View {
     private var candidates: [EvidenceRequestCandidate] {
         s.custody.map { e in
             EvidenceRequestCandidate(sourceVersionID: e.sourceVersionID, knowledgeObjectID: model.objectByVersion[e.sourceVersionID],
-                                     name: model.labels[e.sourceVersionID] ?? "Source \(e.sourceVersionID.uuidString.prefix(8))")
+                                     name: name(e.sourceVersionID))
         }
     }
 
-    private func name(_ version: UUID) -> String { model.labels[version] ?? "Source \(version.uuidString.prefix(8))" }
+    private func name(_ version: UUID) -> String {
+        if let label = model.labels[version] { return label }
+        let short = String(version.uuidString.prefix(8))
+        return String(localized: "Source \(short)", bundle: L10n.bundle, comment: "A document with no name yet; the argument is a short identifier")
+    }
+
+    /// The linked document's name, marked when it is a duplicate copy.
+    private func receiptName(_ rc: EvidenceRequestReceipt, notCounted: Bool) -> String {
+        let n = name(rc.sourceVersionID)
+        guard rc.duplicateOf != nil else { return n }
+        if notCounted {
+            return String(localized: "\(n) (duplicate copy, not counted)", bundle: L10n.bundle, comment: "Evidence request item; the argument is the document's name")
+        }
+        return String(localized: "\(n) (duplicate copy)", bundle: L10n.bundle, comment: "Evidence request; the argument is the document's name")
+    }
+
+    private func receivedLine(_ got: [EvidenceRequestReceipt]) -> String {
+        if got.isEmpty { return String(localized: "missing", bundle: L10n.bundle, comment: "Evidence request item with no document received") }
+        return got.map { receiptName($0, notCounted: true) }.joined(separator: ", ")
+    }
 
     @ViewBuilder private func details(_ r: EvidenceRequest, _ progress: EvidenceRequestProgress) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -208,7 +234,7 @@ struct EvidenceRequestRow: View {
                             Image(systemName: got.contains(where: \.counts) ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(got.contains(where: \.counts) ? .green : .secondary).accessibilityHidden(true)
                             Text(item.label).font(.caption)
-                            Text(got.isEmpty ? "missing" : got.map { name($0.sourceVersionID) + ($0.duplicateOf != nil ? " (duplicate copy, not counted)" : "") }.joined(separator: ", "))
+                            Text(receivedLine(got))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
@@ -217,7 +243,8 @@ struct EvidenceRequestRow: View {
             }
             let unassigned = file.receipts.filter { $0.isActive && $0.itemID == nil }
             if !unassigned.isEmpty {
-                Text("Also linked: " + unassigned.map { name($0.sourceVersionID) + ($0.duplicateOf != nil ? " (duplicate copy)" : "") }.joined(separator: ", "))
+                let alsoLinked = unassigned.map { receiptName($0, notCounted: false) }.joined(separator: ", ")
+                Text(String(localized: "Also linked: \(alsoLinked)", bundle: L10n.bundle, comment: "Evidence request; the argument is a list of document names"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             ForEach(EvidenceRequestRevisit.notices(file, allegations: s.allegations, hypotheses: []), id: \.self) { line in
@@ -273,7 +300,7 @@ struct EvidenceRequestRow: View {
                 Button("Link received document") {
                     if let v = linkVersion { link(v, object: model.objectByVersion[v], item: linkItem, origin: .manual) }
                 }
-                .disabled(reason: linkVersion == nil ? "Choose the document that arrived." : closed ? "The case is closed." : nil)
+                .disabled(reason: linkReason)
                 .accessibilityIdentifier("case.requests.link")
             }
             Text("A linked document is checked against the case's scope. Linking never marks the request fulfilled.")
@@ -292,7 +319,7 @@ struct EvidenceRequestRow: View {
                 .frame(maxWidth: 260)
                 TextField("Why (needed for refused, cannot be obtained, or fulfilled with items missing)", text: $decisionNote)
                 Button("Record decision") { decide() }
-                    .disabled(reason: closed ? "The case is closed." : nil)
+                    .disabled(reason: closed ? Self.closedReason : nil)
                     .accessibilityIdentifier("case.requests.decide")
             }
             HStack {
@@ -317,7 +344,7 @@ struct EvidenceRequestRow: View {
                             Spacer()
                             Button("Withdraw link") { withdraw(rc.id) }
                                 .controlSize(.small)
-                                .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? "Say why first." : closed ? "The case is closed." : nil)
+                                .disabled(reason: withdrawDisabledReason)
                         }
                     }
                 }
@@ -338,6 +365,18 @@ struct EvidenceRequestRow: View {
             }
             .font(.caption)
         }
+    }
+
+    private static var closedReason: String { String(localized: "The case is closed.", bundle: L10n.bundle) }
+
+    private var linkReason: String? {
+        if linkVersion == nil { return String(localized: "Choose the document that arrived.", bundle: L10n.bundle) }
+        return closed ? Self.closedReason : nil
+    }
+
+    private var withdrawDisabledReason: String? {
+        if withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Say why first.", bundle: L10n.bundle) }
+        return closed ? Self.closedReason : nil
     }
 
     // MARK: - Actions (each a paid case edit, recorded, then the case reloads)

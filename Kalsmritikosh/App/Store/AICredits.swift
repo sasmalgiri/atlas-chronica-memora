@@ -49,26 +49,40 @@ final class AICreditMeter {
 
     /// The line shown before a large case read: "Reading this case: about 120 credits; you have 840."
     func caseReadPrompt(credits: Int) -> String {
-        let have = balance.map { "you have \($0.formatted())" } ?? "your balance is shown after the first AI request this month"
-        return "Reading this case: about \(credits.formatted()) credits; \(have)."
+        let about = credits.formatted()
+        guard let b = balance else {
+            return String(localized: "Reading this case: about \(about) credits; your balance is shown after the first AI request this month.", bundle: L10n.bundle, comment: "Before a large case read; the argument is a formatted credit count")
+        }
+        let have = b.formatted()
+        return String(localized: "Reading this case: about \(about) credits; you have \(have).", bundle: L10n.bundle, comment: "Before a large case read; formatted credit counts")
     }
 
     /// nil when a request of about `credits` may be tried; otherwise why not (said before anything is sent).
     func refusal(credits: Int, largeRead: Bool) -> String? {
-        guard let l = limits else { return "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account." }
+        guard let l = limits else { return String(localized: "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account.", bundle: L10n.bundle) }
         let ceiling = largeRead ? l.caseReadCredits : l.perRequestCredits
+        let needed = credits.formatted()
         if credits > ceiling {
-            return largeRead
-                ? "Reading this much at once needs about \(credits.formatted()) credits, more than \(tier?.name ?? "this plan")'s \(ceiling.formatted())-credit limit for one read. Select fewer documents\(tier == .aiIncluded ? " (AI Pro reads more at once)" : "")."
-                : "This request needs about \(credits.formatted()) credits, more than the \(ceiling) one request may use. Select fewer passages."
+            guard largeRead else {
+                return String(localized: "This request needs about \(needed) credits, more than the \(ceiling) one request may use. Select fewer passages.", bundle: L10n.bundle, comment: "AI credit refusal; a formatted credit count and the per-request limit")
+            }
+            let limitText = ceiling.formatted()
+            guard let planName = tier?.name else {
+                return String(localized: "Reading this much at once needs about \(needed) credits, more than this plan's \(limitText)-credit limit for one read. Select fewer documents.", bundle: L10n.bundle, comment: "AI credit refusal; formatted credit counts")
+            }
+            if tier == .aiIncluded {
+                return String(localized: "Reading this much at once needs about \(needed) credits, more than \(planName)'s \(limitText)-credit limit for one read. Select fewer documents (AI Pro reads more at once).", bundle: L10n.bundle, comment: "AI credit refusal; formatted credit count, plan name, formatted limit")
+            }
+            return String(localized: "Reading this much at once needs about \(needed) credits, more than \(planName)'s \(limitText)-credit limit for one read. Select fewer documents.", bundle: L10n.bundle, comment: "AI credit refusal; formatted credit count, plan name, formatted limit")
         }
         if let b = balance, credits > b {
+            let have = b.formatted()
             if tier == nil && payAsYouGo {
-                return "Up to \(credits.formatted()) credits are held while this runs (it usually costs far less), and you have \(b.formatted()) in credit packs. Buy a credit pack in Settings ▸ Online, or use your own key."
+                return String(localized: "Up to \(needed) credits are held while this runs (it usually costs far less), and you have \(have) in credit packs. Buy a credit pack in Settings ▸ Online, or use your own key.", bundle: L10n.bundle, comment: "AI credit refusal; formatted credit counts")
             }
-            return "Up to \(credits.formatted()) credits are held while this runs (it usually costs far less), and you have \(b.formatted()). Buy a credit pack in Settings ▸ Online, wait for the monthly reset, or use your own key."
+            return String(localized: "Up to \(needed) credits are held while this runs (it usually costs far less), and you have \(have). Buy a credit pack in Settings ▸ Online, wait for the monthly reset, or use your own key.", bundle: L10n.bundle, comment: "AI credit refusal; formatted credit counts")
         }
-        if paused { return "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile." }
+        if paused { return String(localized: "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -174,23 +188,34 @@ final class AICreditMeter {
     /// One summary line for the Ask and case screens.
     var summaryLine: String? {
         if tier == nil, payAsYouGo {
-            guard let r = receipt else { return "Pay as you go: your credit-pack balance is shown after the first check" }
-            var s = "Pay as you go: \(r.topUps.formatted()) credits left in packs"
-            if let c = lastCharged { s += " · last request \(c) credit\(c == 1 ? "" : "s")" }
-            return s
+            guard let r = receipt else { return String(localized: "Pay as you go: your credit-pack balance is shown after the first check", bundle: L10n.bundle, comment: "AI credit meter line") }
+            let packs = r.topUps.formatted()
+            var parts = [String(localized: "Pay as you go: \(packs) credits left in packs", bundle: L10n.bundle, comment: "AI credit meter line; a formatted credit count")]
+            if let c = lastCharged { parts.append(String(localized: "last request \(c) credits", bundle: L10n.bundle, comment: "AI credit meter, one item of a list joined with ·; the argument is the credits the last request cost")) }
+            return parts.joined(separator: " · ")
         }
         guard let tier else { return nil }
-        guard let r = receipt else { return "\(tier.name): \((tier.limits?.monthlyCredits ?? 0).formatted()) credits a month" }
-        var s = "\(r.allowanceLeft.formatted()) of \(r.monthlyCredits.formatted()) credits left this month"
-        if r.topUps > 0 { s += " · \(r.topUps.formatted()) in packs" }
-        if let c = lastCharged { s += " · last request \(c) credit\(c == 1 ? "" : "s")" }
-        return s
+        guard let r = receipt else {
+            let planName = tier.name
+            let monthly = (tier.limits?.monthlyCredits ?? 0).formatted()
+            return String(localized: "\(planName): \(monthly) credits a month", bundle: L10n.bundle, comment: "AI credit meter line; plan name and a formatted credit count")
+        }
+        let left = r.allowanceLeft.formatted()
+        let monthly = r.monthlyCredits.formatted()
+        var parts = [String(localized: "\(left) of \(monthly) credits left this month", bundle: L10n.bundle, comment: "AI credit meter line; formatted credit counts")]
+        if r.topUps > 0 {
+            let packs = r.topUps.formatted()
+            parts.append(String(localized: "\(packs) in packs", bundle: L10n.bundle, comment: "AI credit meter, one item of a list joined with ·; formatted credits left in credit packs"))
+        }
+        if let c = lastCharged { parts.append(String(localized: "last request \(c) credits", bundle: L10n.bundle, comment: "AI credit meter, one item of a list joined with ·; the argument is the credits the last request cost")) }
+        return parts.joined(separator: " · ")
     }
 
     /// The reset date as shown ("resets 15 Dec").
     var resetText: String? {
         guard let d = receipt?.periodEndsAt else { return nil }
-        return "resets \(d.formatted(date: .abbreviated, time: .omitted))"
+        let day = d.formatted(date: .abbreviated, time: .omitted)
+        return String(localized: "resets \(day)", bundle: L10n.bundle, comment: "AI credit meter: when the monthly allowance resets; the argument is a date")
     }
 
     /// Install the case reader's hooks (CloudUsage.swift): the credit estimator. The own-key tally of a
@@ -268,17 +293,26 @@ nonisolated enum OwnKeyBudget {
     static func refusal(estimateUSD: Double, limit: Double?, spent: Double) -> String? {
         guard let limit else { return nil }
         if spent >= limit {
-            return "Not sent: your monthly limit for your own AI key (\(AIPricing.formatUSD(limit))) is reached — about \(AIPricing.formatUSD(spent)) used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month."
+            let limitText = AIPricing.formatUSD(limit)
+            let spentText = AIPricing.formatUSD(spent)
+            return String(localized: "Not sent: your monthly limit for your own AI key (\(limitText)) is reached — about \(spentText) used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.", bundle: L10n.bundle, comment: "Own-key spending limit refusal; amounts in dollars")
         }
         guard estimateUSD > 0, spent + estimateUSD > limit else { return nil }
-        return "Not sent: this request could cost up to \(AIPricing.formatUSD(estimateUSD)), which would go past your monthly limit for your own AI key (\(AIPricing.formatUSD(limit))) — about \(AIPricing.formatUSD(spent)) used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month."
+        let costText = AIPricing.formatUSD(estimateUSD)
+        let limitText = AIPricing.formatUSD(limit)
+        let spentText = AIPricing.formatUSD(spent)
+        return String(localized: "Not sent: this request could cost up to \(costText), which would go past your monthly limit for your own AI key (\(limitText)) — about \(spentText) used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.", bundle: L10n.bundle, comment: "Own-key spending limit refusal; amounts in dollars")
     }
 
     /// The line shown before an own-key send ("Estimated cost: up to $0.42 on your Anthropic account").
     static func estimateLine(model: String, inputTokens: Int, maxOutputTokens: Int, cachedTokens: Int = 0) -> String? {
         guard let usd = AIPricing.estimateUSD(model: model, inputTokens: inputTokens, maxOutputTokens: maxOutputTokens, cachedTokens: cachedTokens) else { return nil }
-        var s = "Estimated cost: up to \(AIPricing.formatUSD(usd)) on your Anthropic account (list prices; usually less)."
-        if let limit = monthlyLimitUSD { s += " This month: about \(AIPricing.formatUSD(spentUSD())) of your \(AIPricing.formatUSD(limit)) limit." }
-        return s
+        let costText = AIPricing.formatUSD(usd)
+        let estimate = String(localized: "Estimated cost: up to \(costText) on your Anthropic account (list prices; usually less).", bundle: L10n.bundle, comment: "Before an own-key send; a dollar amount")
+        guard let limit = monthlyLimitUSD else { return estimate }
+        let spentText = AIPricing.formatUSD(spentUSD())
+        let limitText = AIPricing.formatUSD(limit)
+        let month = String(localized: "This month: about \(spentText) of your \(limitText) limit.", bundle: L10n.bundle, comment: "Before an own-key send; dollar amounts")
+        return estimate + " " + month
     }
 }

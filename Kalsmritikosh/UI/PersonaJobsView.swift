@@ -168,16 +168,23 @@ public final class PersonaJobsModel {
         do { try PaidUse.require("record a job as not applicable") } catch { lastError = error.localizedDescription; return }   // N4
         guard let caseID = activeCaseID else { lastError = String(localized: "Open a matter first.", bundle: L10n.bundle); return }
         let r = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !r.isEmpty else { lastError = "\(job.title): say why it does not apply to this matter."; return }
+        let jobTitle = job.title
+        guard !r.isEmpty else {
+            lastError = String(localized: "\(jobTitle): say why it does not apply to this matter.", bundle: L10n.bundle, comment: "Jobs screen error. Argument: the job's title.")
+            return
+        }
         var map = (UserDefaults.standard.dictionary(forKey: naKey(caseID)) as? [String: String]) ?? [:]
         map[job.id] = r
         storeNotApplicable(map, in: caseID)
-        appendLog(jobTitle: job.title, summary: "Marked not applicable — \(r)", at: date, in: caseID)
+        appendLog(jobTitle: job.title, summary: String(localized: "Marked not applicable — \(r)", bundle: L10n.bundle, comment: "Work log entry. Argument: the reason typed by the person."), at: date, in: caseID)
         if let caseFiles {
             do { try await caseFiles.file.logAction(caseID: caseID, action: "job.notApplicable", detail: "\(job.title) — \(r)", actor: actor, at: date) }
             catch { KalsmritikoshLog.ui.error("Not-applicable log failed: \(error.localizedDescription, privacy: .public)") }
         }
-        if caseID == activeCaseID { lastOutcome = "\(job.title) marked not applicable: \(r)"; lastError = nil }
+        if caseID == activeCaseID {
+            lastOutcome = String(localized: "\(jobTitle) marked not applicable: \(r)", bundle: L10n.bundle, comment: "Jobs screen status. Arguments: the job's title, the reason typed by the person.")
+            lastError = nil
+        }
     }
 
     /// Reverse a not-applicable decision (recorded too); the job is open work again.
@@ -186,12 +193,16 @@ public final class PersonaJobsModel {
         var map = (UserDefaults.standard.dictionary(forKey: naKey(caseID)) as? [String: String]) ?? [:]
         guard map.removeValue(forKey: job.id) != nil else { return }
         storeNotApplicable(map, in: caseID)
-        appendLog(jobTitle: job.title, summary: "Applicable again", at: date, in: caseID)
+        appendLog(jobTitle: job.title, summary: String(localized: "Applicable again", bundle: L10n.bundle, comment: "Work log entry: a job marked not applicable is open work again."), at: date, in: caseID)
         if let caseFiles {
             do { try await caseFiles.file.logAction(caseID: caseID, action: "job.applicable", detail: job.title, actor: actor, at: date) }
             catch { KalsmritikoshLog.ui.error("Applicable log failed: \(error.localizedDescription, privacy: .public)") }
         }
-        if caseID == activeCaseID { lastOutcome = "\(job.title) is open work again."; lastError = nil }
+        if caseID == activeCaseID {
+            let jobTitle = job.title
+            lastOutcome = String(localized: "\(jobTitle) is open work again.", bundle: L10n.bundle, comment: "Jobs screen status. Argument: the job's title.")
+            lastError = nil
+        }
     }
 
     /// The state of one job's work in the open matter.
@@ -270,7 +281,7 @@ public final class PersonaJobsModel {
         do {
             let (c, included) = try await intake.include(caseID: caseID, approved: approved, actor: actor, at: date)
             let summary = String(localized: "Documents added to the case's scope: \(included) (revision \(c.revision)). Results and approvals made before this were produced over the earlier scope — run the jobs again to cover the new documents.", bundle: L10n.bundle)
-            appendLog(jobTitle: "Documents added to case", summary: summary, at: date, in: caseID)
+            appendLog(jobTitle: String(localized: "Documents added to case", bundle: L10n.bundle, comment: "Work log entry title."), summary: summary, at: date, in: caseID)
             if caseID == activeCaseID {
                 lastOutcome = summary; lastError = nil
                 inclusionReview = nil
@@ -293,7 +304,7 @@ public final class PersonaJobsModel {
         do {
             let (c, excluded) = try await intake.exclude(caseID: caseID, versions: chosen, note: reason, actor: actor, at: date)
             let summary = String(localized: "Documents excluded from the case: \(excluded) (revision \(c.revision)): \(reason)", bundle: L10n.bundle)
-            appendLog(jobTitle: "Documents excluded from case", summary: summary, at: date, in: caseID)
+            appendLog(jobTitle: String(localized: "Documents excluded from case", bundle: L10n.bundle, comment: "Work log entry title."), summary: summary, at: date, in: caseID)
             if caseID == activeCaseID {
                 lastOutcome = summary; lastError = nil
                 inclusionReview = nil
@@ -368,7 +379,8 @@ public final class PersonaJobsModel {
         activeCaseID = matter.id
         UserDefaults.standard.set(matter.id.uuidString, forKey: Self.lastMatterKey)
         activeMatterTitle = matter.title
-        lastOutcome = "Resumed matter \"\(matter.title)\""
+        let resumedTitle = matter.title
+        lastOutcome = String(localized: "Resumed matter \"\(resumedTitle)\"", bundle: L10n.bundle, comment: "Jobs screen status. Argument: the matter's title.")
         lastError = nil
         loadRanJobs()
         loadNotApplicable()
@@ -383,7 +395,9 @@ public final class PersonaJobsModel {
         let switched = remembered != nil && remembered != selectedPersona && personas.contains { $0.id == remembered }
         if let remembered, switched {
             selectedPersona = remembered
-            lastOutcome = "Resumed matter \"\(matter.title)\" under \(personas.first { $0.id == remembered }?.label ?? remembered.rawValue)"
+            let professionLabel = personas.first { $0.id == remembered }?.label ?? remembered.rawValue
+            lastOutcome = String(localized: "Resumed matter \"\(resumedTitle)\" under \(professionLabel)", bundle: L10n.bundle,
+                                 comment: "Jobs screen status. Arguments: the matter's title, the profession it was opened under.")
         }
         Task {
             if switched { await reloadJobs() }
@@ -403,7 +417,9 @@ public final class PersonaJobsModel {
             await refreshScope()
             await refreshCaseSteps()
             if let p = scopePreview, p.hasChanges, activeCaseID == matter.id {
-                lastOutcome = "Resumed matter \"\(matter.title)\" — \(p.pending.count) new document(s) in its workspace are not in the case yet. Use “Review new documents” to add them."
+                let pendingCount = p.pending.count
+                lastOutcome = String(localized: "Resumed matter \"\(resumedTitle)\" — \(pendingCount) new documents in its workspace are not in the case yet. Use “Review new documents” to add them.",
+                                     bundle: L10n.bundle, comment: "Jobs screen status. Arguments: the matter's title, the number of new documents.")
             }
         }
     }
@@ -579,9 +595,8 @@ public final class PersonaJobsModel {
             if let c = out.producedID, let p = selectedPersona { Self.rememberPersona(p, for: c) }
             // UI journey 2026-10-30: a matter opened in an empty workspace has nothing in scope and every
             // job blocks; say so here, with the way to fix it, instead of letting each job say it.
-            lastOutcome = out.summary.contains("with 0 source(s)")
-                ? out.summary + " — nothing is in scope yet: open the case in Cases and press “Add documents…” to bring files straight into it (or add them to this workspace and use “Review new documents”); until then every job will report that the case has no documents."
-                : out.summary
+            // (The intake launch itself says when nothing is in scope yet, with the way to fix it — one complete sentence.)
+            lastOutcome = out.summary
             lastError = nil
             loadRanJobs()
             loadNotApplicable()
@@ -589,7 +604,7 @@ public final class PersonaJobsModel {
             await reloadResults()
             await refreshScope()
             await refreshCaseSteps()
-            if let c = out.producedID { appendLog(jobTitle: "Matter opened", summary: out.summary, at: date, in: c) }
+            if let c = out.producedID { appendLog(jobTitle: String(localized: "Matter opened", bundle: L10n.bundle, comment: "Work log entry title."), summary: out.summary, at: date, in: c) }
             await reloadMatters()
         } catch { lastError = "\(error)"; lastOutcome = nil }
     }
@@ -605,7 +620,9 @@ public final class PersonaJobsModel {
         // A1 — an Ask job needs the person's question.
         let question = questions[job.id]?.trimmingCharacters(in: .whitespacesAndNewlines)
         if job.kind == .ask, (question ?? "").isEmpty {
-            lastError = "\(job.title): type the question to ask first."; lastOutcome = nil; return
+            let jobTitle = job.title
+            lastError = String(localized: "\(jobTitle): type the question to ask first.", bundle: L10n.bundle, comment: "Jobs screen error. Argument: the job's title.")
+            lastOutcome = nil; return
         }
         busy = true; runningJob = job; cancelled = false; costNote = nil; recovery = nil
         if job.kind == .ask { lastAskJob = job }
@@ -622,17 +639,27 @@ public final class PersonaJobsModel {
             markRan(job.id, in: caseID)
             appendLog(jobTitle: job.title, summary: out.summary, at: date, in: caseID)
             if caseID == activeCaseID {
-                lastOutcome = "\(job.title): \(out.summary)"; lastError = nil
+                let jobTitle = job.title
+                let summary = out.summary
+                lastOutcome = String(localized: "\(jobTitle): \(summary)", bundle: L10n.bundle, comment: "Jobs screen status: a job finished. Arguments: the job's title, what it produced.")
+                lastError = nil
                 await reloadResults()
                 await refreshCaseSteps()
             } else {
-                lastOutcome = "\(job.title) finished for another matter; its result is saved there."; lastError = nil
+                let jobTitle = job.title
+                lastOutcome = String(localized: "\(jobTitle) finished for another matter; its result is saved there.", bundle: L10n.bundle, comment: "Jobs screen status. Argument: the job's title.")
+                lastError = nil
             }
         } catch {
             if cancelled || error is CancellationError { lastOutcome = CaseReadCostLines.cancelled; lastError = nil; return }
             if job.kind == .ask { noteAIOutcome(since: started) }
-            lastError = caseID == activeCaseID ? "\(job.title): \(error.localizedDescription)"
-                                               : "\(job.title) (another matter): \(error.localizedDescription)"
+            let jobTitle = job.title
+            let reason = error.localizedDescription
+            if caseID == activeCaseID {
+                lastError = String(localized: "\(jobTitle): \(reason)", bundle: L10n.bundle, comment: "Jobs screen error. Arguments: the job's title, the error.")
+            } else {
+                lastError = String(localized: "\(jobTitle) (another matter): \(reason)", bundle: L10n.bundle, comment: "Jobs screen error for a job run in another matter. Arguments: the job's title, the error.")
+            }
             lastOutcome = nil
         }
     }
@@ -1100,7 +1127,7 @@ public struct PersonaJobsView: View {
                 }
                 .padding(.top, 6)
             } label: {
-                Label("Work log — \(model.workLog.count) action(s) on this matter",
+                Label("Work log — \(model.workLog.count) actions on this matter",
                       systemImage: "list.bullet.clipboard")
                     .font(.callout.weight(.medium))
             }
@@ -1519,10 +1546,20 @@ struct ScopeReviewSheet: View {
     /// Where a pending document came from, in words.
     private func origin(_ item: PendingCaseSource) -> String {
         if item.offeredFromChannel {
-            return "\(item.channel?.label ?? "Sent to the app") — not in the workspace yet; adding it adds it to the workspace too"
+            let channel = item.channel?.label ?? String(localized: "Sent to the app", bundle: L10n.bundle, comment: "Where a new document came from (no channel named).")
+            return String(localized: "\(channel) — not in the workspace yet; adding it adds it to the workspace too", bundle: L10n.bundle,
+                          comment: "Where a new document came from. Argument: the channel it arrived through.")
         }
-        let place = item.isRoot ? "In the workspace" : "Inside \(item.parentLabel ?? "a workspace document") (attachment, archive member or message)"
-        return place + (item.channel.map { " · arrived: \($0.label)" } ?? "")
+        let place: String
+        if item.isRoot {
+            place = String(localized: "In the workspace", bundle: L10n.bundle, comment: "Where a new document is.")
+        } else {
+            let parent = item.parentLabel ?? String(localized: "a workspace document", bundle: L10n.bundle, comment: "Stands in for an unnamed parent document.")
+            place = String(localized: "Inside \(parent) (attachment, archive member or message)", bundle: L10n.bundle, comment: "Where a new document is. Argument: the document that holds it.")
+        }
+        guard let channel = item.channel else { return place }
+        let channelLabel = channel.label
+        return String(localized: "\(place) · arrived: \(channelLabel)", bundle: L10n.bundle, comment: "Where a new document is, and the channel it arrived through.")
     }
 
     var body: some View {
@@ -1587,7 +1624,9 @@ struct ScopeReviewSheet: View {
                 }
             }
             if !preview.activePolicies.isEmpty {
-                Text("Included without this review, by trusted-source policy: " + preview.activePolicies.map { "“\($0.name)”" }.joined(separator: ", ") + ". Each inclusion names its policy in the case's log.")
+                let policyList = preview.activePolicies.map { "“\($0.name)”" }.joined(separator: ", ")
+                Text(String(localized: "Included without this review, by trusted-source policy: \(policyList). Each inclusion names its policy in the case's log.",
+                            bundle: L10n.bundle, comment: "Add documents sheet. Argument: the trusted-source policies, each in quotes."))
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Text("After adding, results and approvals saved earlier were produced over the earlier scope; run the jobs again to cover the new documents. Each inclusion is recorded in the case's log.")

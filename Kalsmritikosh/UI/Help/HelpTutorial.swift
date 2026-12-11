@@ -113,7 +113,7 @@ public nonisolated enum HelpTutorial {
                      destination: .sources, controls: ["Ready"]),
         TutorialStep(id: "question", title: "Choose the investigation question",
                      instruction: "Open Professional Jobs, choose the “Investigator” card and press “New case…”. Type the question “Why did the first delivery slip, and who approved the change?” and the title “Project Delta slip”, then press “Create case”.",
-                     expect: "“Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done.", // l10n-exempt: quotes the screen's own words
+                     expect: "“Created case “Project Delta slip” … with 8 sources in scope”, the jobs grouped in phases, and “Start here — open a case” done.", // l10n-exempt: quotes the screen's own words
                      destination: .work, controls: ["New case…", "Create case", "Start here — open a case"]),
         TutorialStep(id: "authorise", title: "Inspect and authorise the case documents",
                      instruction: "Press “Review new documents” when the case's workspace holds documents the case has not decided on. Read the preview: how many are in scope now, how many are new, how many stay excluded. Nothing is added until you confirm. (To add files from this Mac straight into a case, open it and press “Add documents…”.)",

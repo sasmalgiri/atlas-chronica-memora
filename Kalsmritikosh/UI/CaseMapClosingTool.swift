@@ -61,7 +61,7 @@ struct CaseMapClosingTool: View {
             TextField("Unresolved items, one per line", text: $unresolved, axis: .vertical).textFieldStyle(.roundedBorder).lineLimit(2...4)
             Button("Record closure position") { Task { await recordPosition() } }.caseMapControlHelp("Record closure position")
                 .disabled(reason: disposition.trimmingCharacters(in: .whitespaces).isEmpty || authorizedBy.trimmingCharacters(in: .whitespaces).isEmpty
-                          ? "The disposition and who authorised it are needed." : nil)
+                          ? String(localized: "The disposition and who authorised it are needed.", bundle: L10n.bundle) : nil)
 
             Divider()
             Text("Material that arrived after closure").font(.headline)
@@ -78,7 +78,7 @@ struct CaseMapClosingTool: View {
                             if c.state == .queued { Button("Ask to reopen") { Task { await decideLate(c.id, .requestReopen) } }.caseMapControlHelp("Ask to reopen") }
                         }
                         .controlSize(.small)
-                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type the reason at the top.")
+                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the reason at the top.", bundle: L10n.bundle))
                     }
                 }
             }
@@ -86,7 +86,7 @@ struct CaseMapClosingTool: View {
                 Picker("Kind", selection: $lateKind) { ForEach(CaseLateContributionKind.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) } }.frame(maxWidth: 180)
                 TextField("What arrived (e.g. the bank's reply of 4 May)", text: $lateDescription).textFieldStyle(.roundedBorder)
                 Button("Record late material") { Task { await queueLate() } }.caseMapControlHelp("Record late material")
-                    .disabled(reason: lateDescription.trimmingCharacters(in: .whitespaces).isEmpty ? "Say what arrived." : nil)
+                    .disabled(reason: lateDescription.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Say what arrived.", bundle: L10n.bundle) : nil)
             }
 
             Divider()
@@ -104,7 +104,7 @@ struct CaseMapClosingTool: View {
                         Button("Dismiss reopening") { Task { await decideReopen(p.id, .dismiss) } }.caseMapControlHelp("Dismiss reopening")
                     }
                     .controlSize(.small)
-                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type the reason at the top.")
+                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the reason at the top.", bundle: L10n.bundle))
                 }
                 .padding(6).background(.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
             }
@@ -159,7 +159,7 @@ struct CaseMapClosingTool: View {
             notice = String(localized: "Closure \(p.closureSequence)'s position is recorded and fixed.", bundle: L10n.bundle)
             disposition = ""; authorizedBy = ""; waived = ""; unresolved = ""
             await load()
-        } catch { fail(error, "recording closure positions") }
+        } catch { fail(error, String(localized: "recording closure positions", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func queueLate() async {
         guard let file = appState.caseFiles?.file else { return }
@@ -167,21 +167,21 @@ struct CaseMapClosingTool: View {
             _ = try await file.queueLateContribution(caseID: caseID, kind: lateKind, sourceRef: nil, description: lateDescription, contributedBy: actor)
             notice = String(localized: "Recorded as waiting; nothing was added to the case.", bundle: L10n.bundle); lateDescription = ""
             await load()
-        } catch { fail(error, "recording late material") }
+        } catch { fail(error, String(localized: "recording late material", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func decideLate(_ id: UUID, _ d: CaseLateContribution.Decision) async {
         guard let file = appState.caseFiles?.file else { return }
         do { try await file.decideLateContribution(caseID: caseID, id: id, decision: d, reason: reason, actor: actor); reason = ""; notice = String(localized: "Decision recorded.", bundle: L10n.bundle); await load() }
-        catch { fail(error, "deciding late material") }
+        catch { fail(error, String(localized: "deciding late material", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func propose() async {
         guard let file = appState.caseFiles?.file else { return }
-        do { let n = try await file.proposeReopenings(caseID: caseID).count; notice = n == 0 ? "No finished work is affected by newer evidence." : "\(n) new proposal(s) to decide."; await load() }
-        catch { fail(error, "checking finished work") }
+        do { let n = try await file.proposeReopenings(caseID: caseID).count; notice = n == 0 ? String(localized: "No finished work is affected by newer evidence.", bundle: L10n.bundle) : String(localized: "\(n) new proposals to decide.", bundle: L10n.bundle); await load() }
+        catch { fail(error, String(localized: "checking finished work", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func decideReopen(_ id: UUID, _ d: CaseReopenProposal.Decision) async {
         guard let svc = appState.caseFiles else { return }
         do { _ = try await svc.decideReopening(caseID: caseID, proposalID: id, d, reason: reason, actor: actor); reason = ""; notice = String(localized: "Decision recorded.", bundle: L10n.bundle); await load() }
-        catch { fail(error, "deciding reopenings") }
+        catch { fail(error, String(localized: "deciding reopenings", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
 }

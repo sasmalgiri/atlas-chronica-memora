@@ -117,9 +117,10 @@ struct CaseTeamFolderTool: View {
     }
 
     static func readLine(_ l: CaseTeamLink) -> String {
-        if let e = l.lastError { return "Last read failed: \(e). Nothing changed in the case; it is read again when the folder is back." }
-        guard let at = l.lastReadAt else { return "Not read yet." }
-        return "Last read \(at.formatted(date: .abbreviated, time: .shortened))."
+        if let e = l.lastError { return String(localized: "Last read failed: \(e). Nothing changed in the case; it is read again when the folder is back.", bundle: L10n.bundle, comment: "Team folder; the argument is the error") }
+        guard let at = l.lastReadAt else { return String(localized: "Not read yet.", bundle: L10n.bundle, comment: "Team folder: never read") }
+        let when = at.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "Last read \(when).", bundle: L10n.bundle, comment: "Team folder; a date and time")
     }
 
     @ViewBuilder private func requestForm(_ l: CaseTeamLink) -> some View {
@@ -135,11 +136,19 @@ struct CaseTeamFolderTool: View {
             TextField("Wanted by (optional, e.g. 25 November)", text: $reqDue).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
         }
         HStack {
-            Button(reqInputs.isEmpty ? "Share files with it…" : "\(reqInputs.count) file(s) to share") { picking = .inputs }.caseMapControlHelp("Share files with it…")
+            Button(shareFilesLabel) { picking = .inputs }.caseMapControlHelp("Share files with it…")
             Button("Publish request") { Task { await publish(l) } }.caseMapControlHelp("Publish request")
                 .disabled(reason: reqTitle.trimmingCharacters(in: .whitespaces).isEmpty || reqDeliverable.trimmingCharacters(in: .whitespaces).isEmpty
-                          ? "A title and what is wanted are needed." : nil, remedy: "Type both above.")
+                          ? String(localized: "A title and what is wanted are needed.", bundle: L10n.bundle) : nil,
+                          remedy: String(localized: "Type both above.", bundle: L10n.bundle))
         }
+    }
+
+    /// The request form's share button: what it does, or how many files are chosen.
+    private var shareFilesLabel: String {
+        let n = reqInputs.count
+        if n == 0 { return String(localized: "Share files with it…", bundle: L10n.bundle, comment: "Team folder request form button") }
+        return String(localized: "\(n) files to share", bundle: L10n.bundle, comment: "Team folder request form button; a count of chosen files")
     }
 
     @ViewBuilder private func workForm(_ l: CaseTeamLink) -> some View {
@@ -176,9 +185,18 @@ struct CaseTeamFolderTool: View {
     }
 
     static func requestLine(_ r: CaseTeamRequest) -> String {
-        let due: String = r.due.map { ", wanted by \($0)" } ?? ""
-        let to: String = r.recipient == "anyone" ? "any member" : "one member"
-        return "For \(to)\(due). \(r.stateLine)."
+        let state = r.stateLine
+        let anyone = r.recipient == "anyone"
+        switch (anyone, r.due) {
+        case let (true, due?):
+            return String(localized: "For any member, wanted by \(due). \(state).", bundle: L10n.bundle, comment: "Team folder request; the wanted-by date as typed, then the request's state")
+        case (true, nil):
+            return String(localized: "For any member. \(state).", bundle: L10n.bundle, comment: "Team folder request; the request's state")
+        case let (false, due?):
+            return String(localized: "For one member, wanted by \(due). \(state).", bundle: L10n.bundle, comment: "Team folder request; the wanted-by date as typed, then the request's state")
+        case (false, nil):
+            return String(localized: "For one member. \(state).", bundle: L10n.bundle, comment: "Team folder request; the request's state")
+        }
     }
 
     @ViewBuilder private var submissionList: some View {
@@ -193,7 +211,8 @@ struct CaseTeamFolderTool: View {
                     if s.decidedAt == nil {
                         Button("Include in the case") { Task { await decide(s, include: true) } }.controlSize(.small).caseMapControlHelp("Include in the case")
                         Button("Decline…") { Task { await decide(s, include: false) } }.controlSize(.small).caseMapControlHelp("Decline…")
-                            .disabled(reason: declineReason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type it in the reason field above.")
+                            .disabled(reason: declineReason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil,
+                                      remedy: String(localized: "Type it in the reason field above.", bundle: L10n.bundle))
                     }
                 }
                 ForEach(s.files, id: \.sha256) { f in
@@ -204,29 +223,51 @@ struct CaseTeamFolderTool: View {
     }
 
     static func submissionLine(_ s: CaseTeamSubmission, title: String?) -> String {
-        let forWhat: String = title.map { " for “\($0)”" } ?? ""
-        var line = "\(s.submitterName)\(forWhat): \(s.outcomeLine)"
-        if let n = s.note { line += " — “\(n)”" }
-        switch s.receiptState {
-        case "written": line += ". Receipt in the folder."
-        case "error": line += ". Receipt not yet in the folder (\(s.receiptDetail ?? "not written")); tried again on the next read."
-        case "pending": line += ". Receipt waiting to be written."
-        default: break
+        let who = s.submitterName
+        let outcome = s.outcomeLine
+        let line: String
+        switch (title, s.note) {
+        case let (title?, note?):
+            line = String(localized: "\(who) for “\(title)”: \(outcome) — “\(note)”", bundle: L10n.bundle, comment: "Team folder submission; who sent it, the request title, the outcome, their note")
+        case let (title?, nil):
+            line = String(localized: "\(who) for “\(title)”: \(outcome)", bundle: L10n.bundle, comment: "Team folder submission; who sent it, the request title, the outcome")
+        case let (nil, note?):
+            line = String(localized: "\(who): \(outcome) — “\(note)”", bundle: L10n.bundle, comment: "Team folder submission; who sent it, the outcome, their note")
+        case (nil, nil):
+            line = String(localized: "\(who): \(outcome)", bundle: L10n.bundle, comment: "Team folder submission; who sent it, the outcome")
         }
-        return line
+        switch s.receiptState {
+        case "written":
+            return String(localized: "\(line). Receipt in the folder.", bundle: L10n.bundle, comment: "Team folder submission; the argument is the submission line")
+        case "error":
+            if let detail = s.receiptDetail {
+                return String(localized: "\(line). Receipt not yet in the folder (\(detail)); tried again on the next read.", bundle: L10n.bundle, comment: "Team folder submission; the submission line and the error")
+            }
+            return String(localized: "\(line). Receipt not yet in the folder (not written); tried again on the next read.", bundle: L10n.bundle, comment: "Team folder submission; the argument is the submission line")
+        case "pending":
+            return String(localized: "\(line). Receipt waiting to be written.", bundle: L10n.bundle, comment: "Team folder submission; the argument is the submission line")
+        default:
+            return line
+        }
     }
 
     static func fileLine(_ f: CaseTeamSubmissionFile) -> String {
         let size: String = ByteCountFormatter.string(fromByteCount: Int64(f.bytes), countStyle: .file)
         let status: String
         switch f.status {
-        case "received": status = "taken into the case"
-        case "duplicate": status = "the same file was already received; not read again"
-        case "failed": status = "not taken in — \(f.detail ?? "it could not be read")"
-        case "declined": status = "declined"
-        default: status = "waiting"
+        case "received": status = String(localized: "taken into the case", bundle: L10n.bundle, comment: "Team folder: one file's status")
+        case "duplicate": status = String(localized: "the same file was already received; not read again", bundle: L10n.bundle, comment: "Team folder: one file's status")
+        case "failed":
+            if let detail = f.detail {
+                status = String(localized: "not taken in — \(detail)", bundle: L10n.bundle, comment: "Team folder: one file's status; the argument is why")
+            } else {
+                status = String(localized: "not taken in — it could not be read", bundle: L10n.bundle, comment: "Team folder: one file's status")
+            }
+        case "declined": status = String(localized: "declined", bundle: L10n.bundle, comment: "Team folder: one file's status")
+        default: status = String(localized: "waiting", bundle: L10n.bundle, comment: "Team folder: one file's status")
         }
-        return "• \(f.name) (\(size)): \(status)"
+        let name = f.name
+        return String(localized: "• \(name) (\(size)): \(status)", bundle: L10n.bundle, comment: "Team folder file line; the file name, its size, its status")
     }
 
     @ViewBuilder private var conflictList: some View {
@@ -260,7 +301,8 @@ struct CaseTeamFolderTool: View {
         let order = ["assignee", "review", "outcome", "note", "comment"]
         let names = ["assignee": "who", "review": "review", "outcome": "outcome", "note": "note", "comment": "comment"]
         let parts: [String] = order.compactMap { k in p[k].map { "\(names[k] ?? k): \($0)" } }
-        return parts.isEmpty ? "(nothing recorded)" : parts.joined(separator: "; ")
+        if parts.isEmpty { return String(localized: "(nothing recorded)", bundle: L10n.bundle, comment: "Team folder: a record with no fields") }
+        return parts.joined(separator: "; ")
     }
 
     // MARK: Actions
@@ -469,16 +511,16 @@ struct TeamContributeSheet: View {
 
     static func mineLine(_ s: TeamSubmissionManifest, receipt: TeamReceipt?, at: String) -> String {
         let files: String = s.files.map(\.name).joined(separator: ", ")
-        guard let receipt else { return "\(files) — in the folder; no receipt yet." }
+        guard let receipt else { return String(localized: "\(files) — in the folder; no receipt yet.", bundle: L10n.bundle, comment: "Team folder, my submission; the file names") }
         let outcome: String
         switch receipt.outcome {
-        case "received": outcome = "received into the case"
-        case "partial": outcome = "partly received"
-        case "duplicate": outcome = "already received earlier"
-        case "declined": outcome = "declined"
+        case "received": outcome = String(localized: "received into the case", bundle: L10n.bundle, comment: "Team folder: a submission's outcome")
+        case "partial": outcome = String(localized: "partly received", bundle: L10n.bundle, comment: "Team folder: a submission's outcome")
+        case "duplicate": outcome = String(localized: "already received earlier", bundle: L10n.bundle, comment: "Team folder: a submission's outcome")
+        case "declined": outcome = String(localized: "declined", bundle: L10n.bundle, comment: "Team folder: one file's status")
         default: outcome = receipt.outcome
         }
-        return "\(files) — \(outcome) (receipt from the asker)."
+        return String(localized: "\(files) — \(outcome) (receipt from the asker).", bundle: L10n.bundle, comment: "Team folder, my submission; the file names and the outcome")
     }
 
     private func open(_ url: URL) {
@@ -511,7 +553,8 @@ struct TeamContributeSheet: View {
         defer { for (u, s) in zip(urls, scopes) where s { u.stopAccessingSecurityScopedResource() } }
         do {
             let m = try folder.submit(requestID: requestID, files: urls, note: note.trimmingCharacters(in: .whitespaces).isEmpty ? nil : note, member: member, key: key)
-            notice = String(localized: "\(m.files.count) file(s) submitted. The asker's receipt appears here once their case has read the folder.", bundle: L10n.bundle)
+            let submittedCount = m.files.count
+            notice = String(localized: "\(submittedCount) files submitted. The asker's receipt appears here once their case has read the folder.", bundle: L10n.bundle, comment: "Team folder; a count")
             note = ""
         } catch {
             KalsmritikoshLog.ui.error("Submission not finished: \(error.localizedDescription, privacy: .private)")

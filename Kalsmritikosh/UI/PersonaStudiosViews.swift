@@ -37,7 +37,7 @@ public struct ResearcherStudioView: View {
             filenamePrefix: "evidence-review",
             newItem: { ResearchReview(title: "New review", now: $0) },
             sampleItem: { ResearchReview.sample(now: $0) },
-            subtitle: { r in r.question.trimmed.isEmpty ? "No question yet." : r.question },
+            subtitle: { r in r.question.trimmed.isEmpty ? String(localized: "No question yet.", bundle: L10n.bundle, comment: "Studio list: a draft without a question.") : r.question },
             render: { ResearchReviewRenderer.markdown($0, generatedAt: $1) },
             slice: .researcher
         )) { m, s, goTo in
@@ -198,7 +198,7 @@ public struct GenealogistStudioView: View {
             filenamePrefix: "proof-argument",
             newItem: { ProofArgument(title: "New proof argument", now: $0) },
             sampleItem: { ProofArgument.sample(now: $0) },
-            subtitle: { p in p.question.trimmed.isEmpty ? "No question yet." : p.question },
+            subtitle: { p in p.question.trimmed.isEmpty ? String(localized: "No question yet.", bundle: L10n.bundle, comment: "Studio list: a draft without a question.") : p.question },
             render: { ProofArgumentRenderer.markdown($0, generatedAt: $1) },
             slice: .genealogist, slicePrior: { .proof($0) }
         )) { m, s, goTo in
@@ -273,7 +273,7 @@ public struct CreatorStudioView: View {
             filenamePrefix: "publish-package",
             newItem: { PublishPackage(title: "New piece", now: $0) },
             sampleItem: { PublishPackage.sample(now: $0) },
-            subtitle: { p in p.piece.trimmed.isEmpty ? "No piece described yet." : p.piece },
+            subtitle: { p in p.piece.trimmed.isEmpty ? String(localized: "No piece described yet.", bundle: L10n.bundle, comment: "Studio list: a draft without a piece described.") : p.piece },
             render: { PublishPackageRenderer.markdown($0, generatedAt: $1) }
         )) { m, s, goTo in
             switch s {
@@ -352,7 +352,11 @@ public struct BinderStudioView: View {
             filenamePrefix: "emergency-binder",
             newItem: { EmergencyBinder(title: "New binder", now: $0) },
             sampleItem: { EmergencyBinder.sample(now: $0) },
-            subtitle: { b in "\(b.contacts.count) contact(s) · \(b.items.count) item(s)" },
+            subtitle: { b in
+                let contacts = b.contacts.count
+                let items = b.items.count
+                return String(localized: "Contacts: \(contacts) · items: \(items)", bundle: L10n.bundle, comment: "Emergency binder list: how many contacts and items it holds.")
+            },
             render: { EmergencyBinderRenderer.markdown($0, generatedAt: $1) }
         )) { m, s, goTo in
             switch s {

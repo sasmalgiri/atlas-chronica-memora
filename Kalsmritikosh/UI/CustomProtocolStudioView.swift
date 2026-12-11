@@ -225,7 +225,7 @@ public struct CustomProtocolStudioView: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
             Button {
                 guard let caps = appState.capabilities else {
-                    model.note("On-device AI is unavailable — structure manually below."); return
+                    model.note(String(localized: "On-device AI is unavailable — structure manually below.", bundle: L10n.bundle)); return
                 }
                 Task { await model.draftWithAI(capabilities: caps) }
             } label: {
@@ -275,9 +275,10 @@ public struct CustomProtocolStudioView: View {
             Button {
                 switch model.compileCheck(at: Date()) {
                 case .success(let count):
-                    model.note("✓ Compiles: \(count) typed rule(s); signature, fingerprint and format checks all pass.")
+                    model.note(String(localized: "✓ Compiles: \(count) typed rules; signature, fingerprint and format checks all pass.", bundle: L10n.bundle, comment: "Protocol studio compile check: number of typed rules"))
                 case .failure(let error):
-                    model.note("✗ Does not compile: \(error)")
+                    let why = String(describing: error)
+                    model.note(String(localized: "✗ Does not compile: \(why)", bundle: L10n.bundle, comment: "Protocol studio compile check failed; the argument is the technical reason"))
                 }
             } label: { Label("Compile check", systemImage: "checkmark.seal") }
             HStack(spacing: 12) {
@@ -344,8 +345,11 @@ public struct CustomProtocolStudioView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try (try model.signedPack(at: Date())).write(to: url)
-            model.note("Exported signed pack: \(url.lastPathComponent)")
-        } catch { model.note("Export failed: \(error)") }
+            model.note(String(localized: "Exported signed pack: \(url.lastPathComponent)", bundle: L10n.bundle, comment: "The argument is the file name"))
+        } catch {
+            let why = String(describing: error)
+            model.note(String(localized: "Export failed: \(why)", bundle: L10n.bundle, comment: "The argument is the technical reason"))
+        }
     }
 
     private func registerHere() async {
@@ -354,8 +358,11 @@ public struct CustomProtocolStudioView: View {
             let data = try model.signedPack(at: Date())
             let (pack, sutra) = try ProtocolPacks.verify(data)
             _ = try await repo.importPack(pack, at: Date())
-            model.note("Registered \(sutra.citation) — activate it on the Compliance Board to govern new runs.")
-        } catch { model.note("Registration refused: \(error)") }
+            model.note(String(localized: "Registered \(sutra.citation) — activate it on the Compliance Board to govern new runs.", bundle: L10n.bundle, comment: "The argument is the protocol's citation"))
+        } catch {
+            let why = String(describing: error)
+            model.note(String(localized: "Registration refused: \(why)", bundle: L10n.bundle, comment: "The argument is the technical reason"))
+        }
     }
 }
 

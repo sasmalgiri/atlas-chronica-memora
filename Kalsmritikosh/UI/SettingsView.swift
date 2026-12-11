@@ -978,11 +978,13 @@ public struct SettingsView: View {
             realDataProbeStatus = String(localized: "No questions could be built — is anything ingested yet?", bundle: L10n.bundle)  // jargon-ok: developer diagnostics
             return
         }
-        realDataProbeStatus = """
-        ✓ Real-data probe: \(result.questionCount) question(s)
-        avg \(String(format: "%.1f", result.avgCallsPerQuestion)) LLM call(s)/question · avg \(String(format: "%.1f", result.avgLatencySeconds))s/question · \(String(format: "%.1f", result.totalSeconds))s total  // jargon-ok: developer diagnostics
-        Report: \(result.reportURL?.lastPathComponent ?? "—")
-        """
+        let probeHeader = "✓ Real-data probe: \(result.questionCount) question(s)"  // l10n-exempt: developer diagnostics
+        let avgCalls = String(format: "%.1f", result.avgCallsPerQuestion)
+        let avgLatency = String(format: "%.1f", result.avgLatencySeconds)
+        let totalSeconds = String(format: "%.1f", result.totalSeconds)
+        let probeStats = "avg \(avgCalls) LLM call(s)/question · avg \(avgLatency)s/question · \(totalSeconds)s total"  // jargon-ok: developer diagnostics — l10n-exempt: developer diagnostics
+        let probeReport = "Report: \(result.reportURL?.lastPathComponent ?? "—")"  // l10n-exempt: developer diagnostics
+        realDataProbeStatus = [probeHeader, probeStats, probeReport].joined(separator: "\n")
     }
 
     /// Label-free retrieval quality on the user's own data: recall@k for whether
@@ -1010,7 +1012,7 @@ public struct SettingsView: View {
         defer { milestoneRunning = false }
         let n = await appState.backfillLegalMilestones()
         milestoneStatus = n > 0
-            ? "✓ Added \(n) milestone event(s). Open Timeline or ask about the matter to see the full story."
+            ? "✓ Added \(n) milestone event(s). Open Timeline or ask about the matter to see the full story."  // l10n-exempt: developer maintenance tool (Advanced ▸ Diagnostics)
             : "No legal/patent milestones found in the current documents."
     }
 
@@ -1188,7 +1190,7 @@ public struct SettingsView: View {
             // one reassuring word in the UI.
             let verdict = result.issuesFound == 0
                 ? "✓ No problems found in what this checks — see the report's limits section for what it does not cover"
-                : "⚠️ \(result.issuesFound) issue(s) flagged — see report"
+                : "⚠️ \(result.issuesFound) issue(s) flagged — see report"  // l10n-exempt: developer diagnostics (Check Data Health)
             healthCheckStatus = """
             \(verdict)
             \(result.summary)
@@ -2000,13 +2002,22 @@ public struct SettingsView: View {
                     // Final brief §3.8: "complete" only when every original is in it.
                     let left = (try? BackupService.sourcesMap(in: dest).notIncluded.count) ?? missing.count
                     let short = (manifest.inventory ?? []).filter { !$0.included && !$0.byDesign }.map { "\($0.store): \($0.note)" }
-                    backupStatus = (manifest.coverage == .complete
-                        ? "Complete backup “\(dest.lastPathComponent)”: the library, all \(copied) original file(s), the evidence vault and the erasure register, each with its SHA-256, signed."
-                        : "Backup “\(dest.lastPathComponent)” is NOT complete: the library and \(copied) original file(s); \(left) original(s) could not be read and are listed in the backup as not included — keep those files yourself."
-                            + (short.isEmpty ? "" : " Also: " + short.joined(separator: " ")))
-                        + " AI permissions, keys and sign-ins are never in a backup (asked again after a restore)."
-                        + " The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately."
-                        + (unlisted.map { " " + $0 } ?? "")
+                    let folderName = dest.lastPathComponent
+                    var sentences: [String] = []
+                    if manifest.coverage == .complete {
+                        sentences.append(String(localized: "Complete backup “\(folderName)”: the library, all \(copied) original files, the evidence vault and the erasure register, each with its SHA-256, signed.", bundle: L10n.bundle, comment: "Settings ▸ Backups; the backup folder name and a count"))
+                    } else {
+                        sentences.append(String(localized: "Backup “\(folderName)” is NOT complete: the library and \(copied) original files.", bundle: L10n.bundle, comment: "Settings ▸ Backups; the backup folder name and a count"))
+                        sentences.append(String(localized: "\(left) originals could not be read and are listed in the backup as not included — keep those files yourself.", bundle: L10n.bundle, comment: "Settings ▸ Backups; a count"))
+                        if !short.isEmpty {
+                            let shortList = short.joined(separator: " ")
+                            sentences.append(String(localized: "Also: \(shortList)", bundle: L10n.bundle, comment: "Settings ▸ Backups; the stores not included, each with its note"))
+                        }
+                    }
+                    sentences.append(String(localized: "AI permissions, keys and sign-ins are never in a backup (asked again after a restore).", bundle: L10n.bundle))
+                    sentences.append(String(localized: "The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately.", bundle: L10n.bundle))
+                    if let unlisted { sentences.append(unlisted) }
+                    backupStatus = sentences.joined(separator: " ")
                 }
             } catch {
                 await MainActor.run { backingUp = false; backupStatus = String(localized: "Complete backup failed: \(error.localizedDescription)", bundle: L10n.bundle) }
@@ -2165,11 +2176,14 @@ public struct SettingsView: View {
                     if verdict.ok {
                         backupStatus = String(localized: "Backup OK — format \(manifest.schemaVersion). \(verdict.note)", bundle: L10n.bundle)
                     } else if !verdict.unsafe.isEmpty {
-                        backupStatus = "Backup refused — unsafe paths in its manifest: \(verdict.unsafe.joined(separator: ", "))."
+                        let unsafeList = verdict.unsafe.joined(separator: ", ")
+                        backupStatus = String(localized: "Backup refused — unsafe paths in its manifest: \(unsafeList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of paths")
                     } else if !verdict.corrupt.isEmpty {
-                        backupStatus = "Damaged backup — these files don't match their checksum: \(verdict.corrupt.joined(separator: ", "))."
+                        let corruptList = verdict.corrupt.joined(separator: ", ")
+                        backupStatus = String(localized: "Damaged backup — these files don't match their checksum: \(corruptList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of files")
                     } else {
-                        backupStatus = "Incomplete backup — missing: \(verdict.missing.joined(separator: ", "))."
+                        let missingList = verdict.missing.joined(separator: ", ")
+                        backupStatus = String(localized: "Incomplete backup — missing: \(missingList).", bundle: L10n.bundle, comment: "Settings ▸ Check Backup; the list of files")
                     }
                 }
             } catch {
@@ -2624,7 +2638,7 @@ public struct SettingsView: View {
                     Task {
                         distillStatus = String(localized: "Distilling memory…", bundle: L10n.bundle)
                         let count = await appState.distillMemory()
-                        distillStatus = String(localized: "Distilled \(count) subject(s).", bundle: L10n.bundle)
+                        distillStatus = String(localized: "Distilled \(count) subjects.", bundle: L10n.bundle, comment: "Settings ▸ memory; a count")
                     }
                 } label: {
                     Label("Distill memory now", systemImage: "brain.head.profile")
@@ -3449,7 +3463,7 @@ private struct LedgerEncryptionSubsection: View {
             }
             if !appState.schemaUnrepaired.isEmpty {
                 // Brief §11: a repair that could not finish is shown before anyone relies on the ledger.
-                Label("This library is missing \(appState.schemaUnrepaired.count) part(s) of its structure that could not be added automatically: \(appState.schemaUnrepaired.prefix(3).joined(separator: "; ")). Back it up and contact support before approving findings or exporting.",
+                Label(String(localized: "This library is missing \(appState.schemaUnrepaired.count) parts of its structure that could not be added automatically: \(appState.schemaUnrepaired.prefix(3).joined(separator: "; ")). Back it up and contact support before approving findings or exporting.", bundle: L10n.bundle, comment: "Settings ▸ Encryption warning; a count and up to three part names"),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3475,7 +3489,7 @@ private struct LedgerEncryptionSubsection: View {
                         Task {
                             switch await appState.revealRecoveryKey() {
                             case .success(let text): revealed = text; problem = nil
-                            case .failure(let error): problem = "The recovery key was not shown: \(error.localizedDescription)"
+                            case .failure(let error): problem = String(localized: "The recovery key was not shown: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Settings ▸ Encryption; the system's error text")
                             }
                         }
                     }

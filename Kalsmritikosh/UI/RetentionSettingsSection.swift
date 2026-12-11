@@ -55,7 +55,7 @@ struct RetentionSettingsSection: View {
     private func editor(_ id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Keep until erased", isOn: $keepUntilErased)
-            Stepper("Keep for \(years) year(s)", value: $years, in: 1...50).disabled(keepUntilErased)
+            Stepper(String(localized: "Keep for \(years) years", bundle: L10n.bundle, comment: "Retention period stepper; a number of years"), value: $years, in: 1...50).disabled(keepUntilErased)
             TextField("Why (kept with the change)", text: $reason).textFieldStyle(.roundedBorder)
             HStack {
                 Button("Save") { Task { await save(id) } }.keyboardShortcut(.defaultAction)
@@ -111,10 +111,27 @@ struct RetentionSettingsSection: View {
 /// The register's wording (testable without a view).
 nonisolated enum RetentionText {
     static func detail(_ e: RetentionRegister.Entry, review: RetentionRegister.Review?) -> String {
-        var s = e.tableClass.why
-        if let by = e.setBy { s += " Set by \(by)" + (e.setAt.map { " on \(ExportDateStyle.day($0))" } ?? "") + (e.reason.map { ": \($0)" } ?? "") + "." }
-        else { s += " (default)" }
-        if let r = review { s += " Past its period: \(r.due); kept by a legal hold: \(r.heldBack)." }
-        return s
+        var parts = [e.tableClass.why]
+        if let by = e.setBy {
+            let day = e.setAt.map { ExportDateStyle.day($0) }
+            switch (day, e.reason) {
+            case let (day?, reason?):
+                parts.append(String(localized: "Set by \(by) on \(day): \(reason).", bundle: L10n.bundle, comment: "Retention register; who set the period, the day, and their reason"))
+            case let (day?, nil):
+                parts.append(String(localized: "Set by \(by) on \(day).", bundle: L10n.bundle, comment: "Retention register; who set the period and the day"))
+            case let (nil, reason?):
+                parts.append(String(localized: "Set by \(by): \(reason).", bundle: L10n.bundle, comment: "Retention register; who set the period and their reason"))
+            case (nil, nil):
+                parts.append(String(localized: "Set by \(by).", bundle: L10n.bundle, comment: "Retention register; who set the period"))
+            }
+        } else {
+            parts.append(String(localized: "(default)", bundle: L10n.bundle, comment: "Retention register: the period is the default one"))
+        }
+        if let r = review {
+            let due = r.due
+            let held = r.heldBack
+            parts.append(String(localized: "Past its period: \(due); kept by a legal hold: \(held).", bundle: L10n.bundle, comment: "Retention register; two counts"))
+        }
+        return parts.joined(separator: " ")
     }
 }

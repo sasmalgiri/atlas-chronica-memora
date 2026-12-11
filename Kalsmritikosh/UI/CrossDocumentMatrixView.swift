@@ -116,7 +116,7 @@ public struct CrossDocumentMatrixView: View {
 
     private var results: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(rows.count) source(s) mention “\(query)”")
+            Text("\(rows.count) sources mention “\(query)”")
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             List(rows) { row in
                 VStack(alignment: .leading, spacing: 6) {

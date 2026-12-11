@@ -450,8 +450,9 @@ public struct WorkspacesView: View {
                 .font(.headline)
             // Unified path ARCH-11 (owner 2026-11-22) — not tested yet. The shell router's suggested screens for
             // this profession, and the persona policy's review warnings.
-            Text("Suggested screens: " + ShellRouter.recommendedSurfaces(template: ws.template, mode: .simple)
-                .map { ShellRouter.route(template: ws.template, mode: .simple, surface: $0).displayLabel }.joined(separator: " · "))
+            let suggested = ShellRouter.recommendedSurfaces(template: ws.template, mode: .simple)
+                .map { ShellRouter.route(template: ws.template, mode: .simple, surface: $0).displayLabel }.joined(separator: " · ")
+            Text(String(localized: "Suggested screens: \(suggested)", bundle: L10n.bundle, comment: "Workspace template; the argument lists screen names"))
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(PersonaPolicyRegistry.policy(for: ws.template).reviewWarnings, id: \.self) { w in
                 Label(w, systemImage: "exclamationmark.circle").font(.caption2).foregroundStyle(.secondary)
@@ -803,8 +804,13 @@ public struct WorkspacesView: View {
             let composed = PersonaWorkProductComposer().compose(blueprint: blueprint, facts: facts, events: events)
             let report = WorkProductValidator().validate(composed)
             let filled = composed.sections.filter { !$0.claims.isEmpty }.count
-            return "\(blueprint.name): \(filled) of \(composed.sections.count) section(s) have cited material"
-                + (report.isValid ? "." : "; \(report.violations.count) item(s) need evidence before that outline could be used.")
+            let outlineName = blueprint.name
+            let total = composed.sections.count
+            let first = String(localized: "\(outlineName): \(filled) of \(total) sections have cited material.", bundle: L10n.bundle, comment: "After a workspace report export; the outline's name, the sections with material, the total sections")
+            if report.isValid { return first }
+            let missing = report.violations.count
+            let second = String(localized: "\(missing) items need evidence before that outline could be used.", bundle: L10n.bundle, comment: "After a workspace report export; a count")
+            return first + " " + second
         } catch {
             KalsmritikoshLog.ui.error("Profession outline check failed: \(error.localizedDescription, privacy: .public)")
             return nil
@@ -832,7 +838,7 @@ public struct WorkspacesView: View {
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             // Fail CLOSED — an unsupported material claim blocks the export; nothing written.
             KalsmritikoshLog.storage.error("Export blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = String(localized: "Export blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was written.", bundle: L10n.bundle) }
+            await MainActor.run { reportStatus = String(localized: "Export blocked: \(count) material claims cite a source that cannot be reopened. Nothing was written.", bundle: L10n.bundle, comment: "Workspace report export refused; a count") }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
             await MainActor.run { reportStatus = String(localized: "Export blocked: a sensitivity scope error prevented access. Nothing was written.", bundle: L10n.bundle) }
@@ -877,7 +883,11 @@ public struct WorkspacesView: View {
         // Deep dive batch 4: checked again at write — a source protected while the panel was open still stops the file.
         switch await ProtectedExport.writeRechecked(text, to: url, refuseIfPresent: false, names: { try await appState.protectedNamesNow() }) {
         case .success:
-            await MainActor.run { reportStatus = "Exported \(findingCount) finding(s) to \(url.lastPathComponent)." + (outlineNote.map { " " + $0 } ?? "") }
+            let fileName = url.lastPathComponent
+            let exported = String(localized: "Exported \(findingCount) findings to \(fileName).", bundle: L10n.bundle, comment: "Workspace report export; a count and the file name")
+            let line: String
+            if let outlineNote { line = exported + " " + outlineNote } else { line = exported }
+            await MainActor.run { reportStatus = line }
         case .failure(let refusal):
             KalsmritikoshLog.ui.error("Report export refused at write")
             await MainActor.run { reportStatus = refusal.reason }
@@ -912,7 +922,7 @@ public struct WorkspacesView: View {
                     purpose: .export)))
         } catch let WorkProductAssemblyError.evidenceIntegrity(count) {
             KalsmritikoshLog.storage.error("Receipt blocked by evidence-integrity gate: \(count, privacy: .public) violation(s)")
-            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) material claim(s) cite a source that cannot be reopened. Nothing was sealed.", bundle: L10n.bundle) }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) material claims cite a source that cannot be reopened. Nothing was sealed.", bundle: L10n.bundle, comment: "Workspace receipt refused; a count") }
             return
         } catch WorkProductAssemblyError.scopedAccessDenied {
             await MainActor.run { reportStatus = String(localized: "Receipt blocked: a sensitivity scope error prevented access. Nothing was sealed.", bundle: L10n.bundle) }
@@ -927,7 +937,7 @@ public struct WorkspacesView: View {
         do {
             sealed = try WorkProductReceiptBuilder().build(from: assembled)
         } catch let WorkProductReceiptError.missingCustodyHashes(count) {
-            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) cited source version(s) have no recorded custody hash. Nothing was sealed.", bundle: L10n.bundle) }
+            await MainActor.run { reportStatus = String(localized: "Receipt blocked: \(count) cited source versions have no recorded custody hash. Nothing was sealed.", bundle: L10n.bundle, comment: "Workspace receipt refused; a count") }
             return
         } catch {
             await MainActor.run { reportStatus = String(localized: "Receipt export failed: \(error.localizedDescription)", bundle: L10n.bundle) }
@@ -954,7 +964,9 @@ public struct WorkspacesView: View {
         // Deep dive batch 4: checked again at write (a sealed receipt is refused, never altered).
         switch await ProtectedExport.writeRechecked(json, to: url, refuseIfPresent: true, names: { try await appState.protectedNamesNow() }) {
         case .success:
-            await MainActor.run { reportStatus = String(localized: "Sealed \(sealed.entries.count) claim(s) into \(url.lastPathComponent) — verify it anytime in Verify Receipt.", bundle: L10n.bundle) }
+            let sealedCount = sealed.entries.count
+            let fileName = url.lastPathComponent
+            await MainActor.run { reportStatus = String(localized: "Sealed \(sealedCount) claims into \(fileName) — verify it anytime in Verify Receipt.", bundle: L10n.bundle, comment: "Workspace receipt sealed; a count and the file name") }
         case .failure(let refusal):
             KalsmritikoshLog.ui.error("Receipt export refused at write")
             await MainActor.run { reportStatus = refusal.reason }

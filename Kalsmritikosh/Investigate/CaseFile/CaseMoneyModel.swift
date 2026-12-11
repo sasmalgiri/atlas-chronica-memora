@@ -295,7 +295,10 @@ public nonisolated struct CaseMoneyFlow: Identifiable, Sendable, Equatable, Hash
     /// Every record of every payment in the flow.
     public let records: [UUID]
     public var text: String { "\(FAMoney.label(currency)) \(FAMoney.format(total, currency: currency))" }
-    public var line: String { "\(payer) → \(payee): \(text) — \(payments) payment\(payments == 1 ? "" : "s")" }
+    public var line: String {
+        let amount = text
+        return String(localized: "\(payer) → \(payee): \(amount) — \(payments) payments", bundle: L10n.bundle, comment: "Who paid whom; arguments: payer, payee, the amount, the number of payments")
+    }
 }
 
 
@@ -384,9 +387,19 @@ public nonisolated struct CaseMoneyStatementCheck: Sendable, Equatable, Identifi
     }
     public var label: String {
         switch state {
-        case .reconciled: return "Reconciles: opening + money in − money out equals the stated closing balance, and every record of the account in the period is on the statement."
-        case .difference: return "Does not reconcile: \(ExportDateStyle.money(difference ?? 0, currency: currency)) unexplained. A difference is a gap in the records or the statement — not, by itself, a loss."
-        case .partial: return "Not reconciled — partial: " + (unresolved + (notOnStatement.isEmpty ? [] : ["\(notOnStatement.count) record(s) of the account in this period are not on the statement"])).joined(separator: "; ")
+        case .reconciled:
+            return String(localized: "Reconciles: opening + money in − money out equals the stated closing balance, and every record of the account in the period is on the statement.", bundle: L10n.bundle)
+        case .difference:
+            let amount = ExportDateStyle.money(difference ?? 0, currency: currency)
+            return String(localized: "Does not reconcile: \(amount) unexplained. A difference is a gap in the records or the statement — not, by itself, a loss.", bundle: L10n.bundle, comment: "Statement check; the argument is the unexplained amount")
+        case .partial:
+            var reasons = unresolved
+            if !notOnStatement.isEmpty {
+                let count = notOnStatement.count
+                reasons.append(String(localized: "\(count) records of the account in this period are not on the statement", bundle: L10n.bundle, comment: "Statement check, one reason in a list; the argument is a number of records"))
+            }
+            let list = reasons.joined(separator: "; ")
+            return String(localized: "Not reconciled — partial: \(list)", bundle: L10n.bundle, comment: "Statement check; the argument is a list of reasons")
         }
     }
 }
@@ -465,7 +478,7 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             let holders = ownership.filter { $0.isActive && $0.accountID == id && $0.relation.definesParty && $0.holds(onDay: d) != false }
             if !holders.isEmpty {
                 return (Set(holders.map { h in h.holderPersonID.map { "person:\($0.uuidString.lowercased())" } ?? "name:\(Self.nameKey(h.holderName))" }),
-                        "the recorded holder(s) of \(acct.title)")
+                        "the recorded holder(s) of \(acct.title)")  // l10n-exempt: internal party basis, matched by prefix, not shown
             }
             return (["account:\(id.uuidString.lowercased())"], "\(acct.title) (no holder recorded)")
         }
@@ -617,7 +630,9 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             case .transfer:
                 o.internalTransfers.add(t)
                 if !payer.keys.isEmpty, !payee.keys.isEmpty, payer.keys.isDisjoint(with: payee.keys), !payer.basis.hasSuffix("(no holder recorded)") {
-                    warnings.append("\(t.primary.display) on \(t.date ?? "an unknown day") is classified as a transfer between own accounts, but the accounts' recorded holders differ — check the classification.")
+                    let display = t.primary.display
+                    let day = t.date ?? String(localized: "an unknown day", bundle: L10n.bundle, comment: "Used in: <payment> on an unknown day is classified as …")
+                    warnings.append(String(localized: "\(display) on \(day) is classified as a transfer between own accounts, but the accounts' recorded holders differ — check the classification.", bundle: L10n.bundle, comment: "Money warning; arguments: the payment, its day"))
                 }
             case .payment, .fee:
                 let d = t.date ?? ""
@@ -645,7 +660,8 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             guard let v = r.amount?.magnitude else { continue }
             let paid = (settling[r.id] ?? []).filter { $0.currency == r.currency }.reduce(Decimal(0)) { $0 + $1.amount }
             if (settling[r.id] ?? []).contains(where: { $0.currency != r.currency }) {
-                warnings.append("\(r.display) is settled in part in another currency; that part is not subtracted (no conversion is applied).")
+                let display = r.display
+                warnings.append(String(localized: "\(display) is settled in part in another currency; that part is not subtracted (no conversion is applied).", bundle: L10n.bundle, comment: "Money warning; the argument is the invoice or claim"))
             }
             if v - paid > 0 {
                 var o = out[r.currency] ?? CaseMoneyOutcome(currency: r.currency)
@@ -661,9 +677,11 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             out[r.currency] = o
         }
         if possibleHops > 0 {
-            warnings.append("\(possibleHops) payment(s) are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.")
+            warnings.append(String(localized: "\(possibleHops) payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.", bundle: L10n.bundle, comment: "Money warning; the argument is a number of payments"))
         }
-        if nameOnly > 0 { warnings.append("\(nameOnly) payment(s) are matched to their parties by the written name only (no account recorded); same name is not the same party.") }
+        if nameOnly > 0 {
+            warnings.append(String(localized: "\(nameOnly) payments are matched to their parties by the written name only (no account recorded); same name is not the same party.", bundle: L10n.bundle, comment: "Money warning; the argument is a number of payments"))
+        }
         return (out, warnings)
     }
 
@@ -677,9 +695,9 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
         var unresolved: [String] = []
         let opening = st.opening.flatMap { FAMoney.read($0, currency: st.currency)?.value }
         let stated = st.closing.flatMap { FAMoney.read($0, currency: st.currency)?.value }
-        if opening == nil { unresolved.append("the opening balance is not recorded or cannot be read") }
-        if stated == nil { unresolved.append("the closing balance is not recorded or cannot be read") }
-        if st.currency.isEmpty || st.currency == FAMoney.ambiguousDollar { unresolved.append("the statement's currency is not stated") }
+        if opening == nil { unresolved.append(String(localized: "the opening balance is not recorded or cannot be read", bundle: L10n.bundle, comment: "Statement check, one reason in a list")) }
+        if stated == nil { unresolved.append(String(localized: "the closing balance is not recorded or cannot be read", bundle: L10n.bundle, comment: "Statement check, one reason in a list")) }
+        if st.currency.isEmpty || st.currency == FAMoney.ambiguousDollar { unresolved.append(String(localized: "the statement's currency is not stated", bundle: L10n.bundle, comment: "Statement check, one reason in a list")) }
         let rows = current.filter { $0.statementID == st.id }.map(\.id)
         var bal = opening ?? 0
         var matched: [UUID] = [], notOn: [UUID] = []
@@ -694,8 +712,12 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
             let onIt = t.records.contains { $0.statementID == st.id }
             for r in t.records where r.statementID != st.id { if onIt { matched.append(r.id) } else { notOn.append(r.id) } }
         }
-        if undated > 0 { unresolved.append("\(undated) movement(s) of the account have no day and cannot be placed in a period") }
-        if otherCurrency > 0 { unresolved.append("\(otherCurrency) movement(s) of the account in this period are in another currency") }
+        if undated > 0 {
+            unresolved.append(String(localized: "\(undated) movements of the account have no day and cannot be placed in a period", bundle: L10n.bundle, comment: "Statement check, one reason in a list; the argument is a number of movements"))
+        }
+        if otherCurrency > 0 {
+            unresolved.append(String(localized: "\(otherCurrency) movements of the account in this period are in another currency", bundle: L10n.bundle, comment: "Statement check, one reason in a list; the argument is a number of movements"))
+        }
         return CaseMoneyStatementCheck(statementID: st.id, accountID: st.accountID, periodStart: st.periodStart, periodEnd: st.periodEnd, currency: st.currency,
                                        opening: opening, expectedClosing: opening == nil ? nil : bal, stated: stated, rows: rows,
                                        matched: matched, notOnStatement: notOn, unresolved: unresolved)
@@ -756,15 +778,15 @@ public nonisolated struct CaseMoneyLedger: Sendable, Equatable {
         for u in uncoveredMovements() {
             let (start, end) = Self.monthBounds(u.month)
             out.append(ProposedGap(key: "uncovered|\(u.account.uuidString.lowercased())|\(u.month)", kind: .uncoveredMovements, account: u.account, start: start, end: end,
-                                   deliverable: "The statement of \(name(u.account)) covering \(u.month), to check \(u.records.count) recorded movement(s) against it.",
-                                   reason: "\(u.records.count) movement(s) of this account in \(u.month) are recorded, but no statement covers that month."))
+                                   deliverable: "The statement of \(name(u.account)) covering \(u.month), to check \(u.records.count) recorded movement(s) against it.",  // l10n-exempt: proposal stored in the ledger
+                                   reason: "\(u.records.count) movement(s) of this account in \(u.month) are recorded, but no statement covers that month."))  // l10n-exempt: proposal stored in the ledger
         }
         for st in distinctStatements {
             let c = check(st)
             guard c.state == .difference || !c.notOnStatement.isEmpty else { continue }
             out.append(ProposedGap(key: "unreconciled|\(st.periodKey)", kind: .unreconciledStatement, account: st.accountID, start: st.periodStart, end: st.periodEnd,
                                    deliverable: "An explanation, with supporting records, of why \(name(st.accountID)) does not reconcile for \(st.periodStart) – \(st.periodEnd).",
-                                   reason: c.label))
+                                   reason: L10n.withLanguage(.en) { c.label }))   // stored in the ledger: the English record
         }
         return out
     }
@@ -945,12 +967,17 @@ public nonisolated enum CaseMoneyReport {
         guard !figures.isEmpty else { return "Money of this case: no classified money movement is recorded." }
         var lines = ["Money figures of this case (computed by the app's money service from the recorded money records; arithmetic, not a finding):"]
         for f in figures {
-            lines.append("- \(f.currency) · \(f.figure.label): \(f.text)" + (f.transactions.map { " (\($0) transaction\($0 == 1 ? "" : "s"))" } ?? ""))
+            lines.append("- \(f.currency) · \(f.figure.label): \(f.text)" + (f.transactions.map { " (\($0) transaction\($0 == 1 ? "" : "s"))" } ?? ""))  // l10n-exempt: AI tool result text
         }
         return lines.joined(separator: "\n")
     }
 
     public static func markdown(_ l: CaseMoneyLedger) -> String {
+        // The report text stays English: the warnings and statement lines it shares with the screen are read in English here.
+        L10n.withLanguage(.en) { Self.englishMarkdown(l) }
+    }
+
+    private static func englishMarkdown(_ l: CaseMoneyLedger) -> String {
         var out = "## Money\n\n"
         let (byCurrency, warnings) = l.outcomes()
         let (txs, candidates) = l.transactions()
@@ -973,7 +1000,7 @@ public nonisolated enum CaseMoneyReport {
         for t in txs {
             out += "| \(t.date ?? "—") | \(t.kind.label) | \(t.primary.display) | \(t.primary.reference ?? "—") | \(t.basis.label) | \(t.records.map(\.provenance).joined(separator: "; ")) |\n"
         }
-        if !candidates.isEmpty { out += "\n_\(candidates.count) pair(s) of records may be one payment or two; they are counted once until a person confirms or splits them._\n" }
+        if !candidates.isEmpty { out += "\n_\(candidates.count) pair(s) of records may be one payment or two; they are counted once until a person confirms or splits them._\n" }  // l10n-exempt: report text
         if !l.unclassified.isEmpty { out += "\n_Not in any figure — amounts not yet classified: \(l.unclassified.count)._\n" }
         if !l.mentions.isEmpty { out += "_Not movements (invoices, claims, balances, allegations, estimates, assets): \(l.mentions.count) — listed, never added to paid or lost._\n" }
         if !l.amended.isEmpty { out += "_Replaced by an amendment (kept, not counted): \(l.amended.count)._\n" }
@@ -1193,8 +1220,14 @@ public nonisolated enum CaseMoneyStatementParser {
         let t = table(text)
         let header = t.header
         let bad = t.rows.filter { $0.cells?.count != header?.count }.map(\.line)
-        if header == nil { return ["no header row names a date column and a debit or credit column."] }
-        return bad.isEmpty ? [] : ["line(s) \(bad.map(String.init).joined(separator: ", ")) do not have the header's \(header?.count ?? 0) columns."]
+        if header == nil { return [String(localized: "no header row names a date column and a debit or credit column.", bundle: L10n.bundle, comment: "Statement import problem; follows: The statement was not imported:")] }
+        guard !bad.isEmpty else { return [] }
+        let lines = bad.map(String.init).joined(separator: ", ")
+        let columns = header?.count ?? 0
+        if bad.count == 1 {
+            return [String(localized: "line \(lines) does not have the header's \(columns) columns.", bundle: L10n.bundle, comment: "Statement import problem; arguments: the line number, the header's number of columns")]
+        }
+        return [String(localized: "lines \(lines) do not have the header's \(columns) columns.", bundle: L10n.bundle, comment: "Statement import problem; arguments: the line numbers, the header's number of columns")]
     }
 
     /// Ease fixes A — every row the import refuses, with why, in the order the import checks them (a row with no amount,
@@ -1205,7 +1238,8 @@ public nonisolated enum CaseMoneyStatementParser {
         for r in parsed where r.debit == nil && r.credit == nil { out.append((r.row, .rowHasNoAmount(r.row))) }
         // S14 part 3 (SEC-10 fuzzing found it) — a day shaped like yyyy-MM-dd that is not a calendar day (2026-02-30).
         for r in parsed where r.date.map({ CaseMoneyLedger.date($0) == nil }) ?? false {
-            out.append((r.row, .statementUnreadable("row \(r.row): “\(r.dateText)” is not a calendar day")))
+            let row = r.row, dateText = r.dateText
+            out.append((r.row, .statementUnreadable(String(localized: "row \(row): “\(dateText)” is not a calendar day", bundle: L10n.bundle, comment: "Statement import refusal; arguments: row number, the date as written"))))
         }
         for r in parsed where !(r.debit == nil && r.credit == nil) && (r.debit ?? r.credit ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             out.append((r.row, .rowHasNoAmount(r.row)))
@@ -1213,13 +1247,16 @@ public nonisolated enum CaseMoneyStatementParser {
         // Deep dive batch 3 — both a debit and a credit is not guessed at; a balance or total row is not an entry; a row with
         // no date at all is refused (a date written another way is kept as written).
         for r in parsed where r.debit != nil && r.credit != nil {
-            out.append((r.row, .statementUnreadable("row \(r.row) has both a debit and a credit; which one it is was not guessed.")))
+            let row = r.row
+            out.append((r.row, .statementUnreadable(String(localized: "row \(row) has both a debit and a credit; which one it is was not guessed.", bundle: L10n.bundle, comment: "Statement import refusal; the argument is the row number"))))
         }
         for r in parsed where isBalanceOrTotal(r) {
-            out.append((r.row, .statementUnreadable("row \(r.row) is an opening, closing, balance or total line, not an entry — record balances on the statement and remove that line.")))
+            let row = r.row
+            out.append((r.row, .statementUnreadable(String(localized: "row \(row) is an opening, closing, balance or total line, not an entry — record balances on the statement and remove that line.", bundle: L10n.bundle, comment: "Statement import refusal; the argument is the row number"))))
         }
         for r in parsed where r.dateText.trimmingCharacters(in: .whitespaces).isEmpty {
-            out.append((r.row, .statementUnreadable("row \(r.row) has no date.")))
+            let row = r.row
+            out.append((r.row, .statementUnreadable(String(localized: "row \(row) has no date.", bundle: L10n.bundle, comment: "Statement import refusal; the argument is the row number"))))
         }
         return out
     }
@@ -1256,7 +1293,8 @@ public nonisolated enum CaseMoneyStatementParser {
         if let period {
             for r in parsed {
                 guard let d = r.date, CaseMoneyLedger.date(d) != nil, d < period.start || d > period.end else { continue }
-                reasons[r.row, default: []].append("Row \(r.row) is dated \(d), outside the statement period \(period.start) – \(period.end).")
+                let row = r.row, start = period.start, end = period.end
+                reasons[r.row, default: []].append(String(localized: "Row \(row) is dated \(d), outside the statement period \(start) – \(end).", bundle: L10n.bundle, comment: "Statement import refusal; arguments: row number, its day, the period's first and last day"))
             }
         }
         let cur = currency.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0.uppercased() }
@@ -1270,11 +1308,16 @@ public nonisolated enum CaseMoneyStatementParser {
                 if let v = read.value {
                     reading = "\(FAMoney.label(read.currency)) \(FAMoney.format(v.magnitude, currency: read.currency))"
                 } else {
-                    reading = "not read — kept as written (“\(amount)”); it enters no figure until it is amended"
+                    reading = String(localized: "not read — kept as written (“\(amount)”); it enters no figure until it is amended", bundle: L10n.bundle, comment: "Statement import preview; the argument is the amount as written")
                 }
             }
             let refused = reasons[r.row].map { $0.joined(separator: " ") }
-            let side = r.debit != nil ? "Debit" : (r.credit != nil ? "Credit" : "—")
+            var side = "—"
+            if r.debit != nil {
+                side = String(localized: "Debit", bundle: L10n.bundle, comment: "Statement row side")
+            } else if r.credit != nil {
+                side = String(localized: "Credit", bundle: L10n.bundle, comment: "Statement row side")
+            }
             out.append(.init(row: r.row, dateText: r.dateText, description: r.description, reference: r.reference, amountText: amount,
                              side: side, reading: reading, kind: refused == nil ? proposed.kind : nil, kindBasis: proposed.basis, refusal: refused))
         }
@@ -1340,11 +1383,16 @@ public nonisolated struct CaseMoneyStatementImportReceipt: Sendable, Equatable {
         guard written else {
             var why = fileProblems
             why += refused.map(\.reason)
-            return "Nothing was imported: \(refused.count) row(s) refused. " + why.joined(separator: " ")
+            let count = refused.count
+            let head = String(localized: "Nothing was imported: \(count) rows refused.", bundle: L10n.bundle, comment: "Statement import result; the argument is a number of rows")
+            return ([head] + why).joined(separator: " ")
         }
-        var s = "\(imported.count) row(s) imported, 0 refused, from \(source)."
-        if notRead > 0 { s += " \(notRead) amount(s) could not be read without guessing: they are kept as written and enter no figure." }
-        return s
+        let count = imported.count
+        var parts = [String(localized: "\(count) rows imported, 0 refused, from \(source).", bundle: L10n.bundle, comment: "Statement import result; arguments: number of rows, where the statement comes from")]
+        if notRead > 0 {
+            parts.append(String(localized: "\(notRead) amounts could not be read without guessing: they are kept as written and enter no figure.", bundle: L10n.bundle, comment: "Statement import result; the argument is a number of amounts"))
+        }
+        return parts.joined(separator: " ")
     }
 }
 
@@ -1621,7 +1669,7 @@ extension CaseFileRepository {
         guard !prepared.isEmpty else { return [] }
         let rowsToWrite = prepared
         try await write("cf_mrec", caseID: caseID, actor: who, action: "moneyRecorded",
-                        detail: "\(rowsToWrite.count) statement row(s) imported", at: date) { db in
+                        detail: "\(rowsToWrite.count) statement row(s) imported", at: date) { db in  // l10n-exempt: audit detail written to the ledger
             for p in rowsToWrite {
                 try Self.insertMoneyRecord(db, caseID: caseID, id: p.id, p.input, text: p.text, read: p.read, statementID: statementID, statementRow: p.row,
                                            amends: nil, carry: nil, who: who, at: date)
@@ -1750,7 +1798,7 @@ extension CaseFileRepository {
         let account = newAccount
         let version = request.sourceVersionID
         try await write("cf_mstmtimp", caseID: caseID, actor: who, action: "moneyStatementImported",
-                        detail: "\(rowsToWrite.count) statement row(s) imported from \(source), \(st.periodStart) – \(st.periodEnd)", at: date) { db in
+                        detail: "\(rowsToWrite.count) statement row(s) imported from \(source), \(st.periodStart) – \(st.periodEnd)", at: date) { db in  // l10n-exempt: audit detail written to the ledger
             if let s = version, !(try Self.versionInCase(db, s, caseID: caseID)) { throw CaseWorkError.sourceNotInCase }
             if let a = account {
                 if let existing = try db.query("SELECT id FROM case_money_accounts WHERE case_id = ? AND identifier_key = ? AND withdrawn_at IS NULL;",
@@ -1903,7 +1951,7 @@ extension CaseFileRepository {
         let held = Set(try await database.query("SELECT dedupe_key FROM case_money_gap_proposals WHERE case_id = ?;", [.uuid(caseID)]).compactMap { $0.string(0) })
         let gaps = try await moneyLedger(caseID: caseID).proposedGaps().filter { !held.contains($0.key) }
         guard !gaps.isEmpty else { return 0 }
-        try await write("cf_mgap", caseID: caseID, actor: who, action: "moneyGapsProposed", detail: "\(gaps.count) gap(s) checked", at: date) { db in
+        try await write("cf_mgap", caseID: caseID, actor: who, action: "moneyGapsProposed", detail: "\(gaps.count) gap(s) checked", at: date) { db in  // l10n-exempt: audit detail written to the ledger
             for g in gaps {
                 try db.exec("""
                     INSERT OR IGNORE INTO case_money_gap_proposals (id, case_id, dedupe_key, kind, account_id, period_start, period_end, deliverable, reason, created_by, created_at)

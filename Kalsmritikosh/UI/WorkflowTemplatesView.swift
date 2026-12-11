@@ -54,8 +54,8 @@ struct WorkflowTemplatesView: View {
                         }
                         ForEach(templates) { t in
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(t.latest?.name ?? "Template").strikethrough(t.withdrawn)
-                                Text(verbatim: String(localized: "\(t.versions.count) versions") + (t.withdrawn ? " · " + String(localized: "withdrawn") : "")).font(.caption).foregroundStyle(.secondary)
+                                Text(t.latest?.name ?? String(localized: "Template", bundle: L10n.bundle)).strikethrough(t.withdrawn)
+                                Text(verbatim: Self.versionsLine(t)).font(.caption).foregroundStyle(.secondary)
                             }
                             .tag("user:\(t.templateID.uuidString)")
                             .accessibilityElement(children: .combine)
@@ -116,12 +116,12 @@ struct WorkflowTemplatesView: View {
             Text(latest.name).font(.title3.weight(.semibold))
             if let d = latest.description { Text(d).font(.callout) }
             if t.withdrawn, let w = t.states.first {
-                Text("Withdrawn by \(w.by) on \(w.at.formatted(date: .abbreviated, time: .omitted))" + (w.reason.map { ": \($0)" } ?? "") + ". It is not offered for new cases; every version is kept.")
+                Text(Self.withdrawnLine(by: w.by, at: w.at, reason: w.reason))
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 Button("Edit…") { editing = WorkflowTemplateEditorInput(base: latest) }
-                    .disabled(reason: t.withdrawn ? "The template is withdrawn." : nil, remedy: "Bring it back first.")
+                    .disabled(reason: t.withdrawn ? String(localized: "The template is withdrawn.", bundle: L10n.bundle) : nil, remedy: String(localized: "Bring it back first.", bundle: L10n.bundle))
                     .caseMapControlHelp("Edit…")
                 Button("Duplicate") { Task { await duplicate(shown) } }.caseMapControlHelp("Duplicate")
                 Button("Export…") { export(shown) }.caseMapControlHelp("Export a template…")
@@ -133,7 +133,7 @@ struct WorkflowTemplatesView: View {
                 HStack {
                     TextField("Why it is withdrawn", text: $withdrawReason)
                     Button("Withdraw…") { Task { await withdraw(t) } }
-                        .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? "No reason typed." : nil, remedy: "Type why it is withdrawn.")
+                        .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "No reason typed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type why it is withdrawn.", bundle: L10n.bundle))
                 }
             }
             Text("Versions").font(.headline)
@@ -169,7 +169,7 @@ struct WorkflowTemplatesView: View {
 
     @ViewBuilder private func bodyView(_ b: WorkflowTemplateBody) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Holds " + b.summary + ".").font(.callout)
+            Text(String(localized: "Holds \(b.summary).", bundle: L10n.bundle, comment: "Template detail: what the template holds; the argument is a list of its parts")).font(.callout)
             ForEach(WorkflowTemplatePlan.fields.indices, id: \.self) { i in
                 let f = WorkflowTemplatePlan.fields[i]
                 if let text = b.plan[keyPath: f.path] {
@@ -183,14 +183,54 @@ struct WorkflowTemplatesView: View {
             if !b.tasks.isEmpty {
                 Text("Tasks").font(.callout.bold())
                 ForEach(Array(b.tasks.enumerated()), id: \.offset) { i, t in
-                    Text("\(i + 1). \(t.title)" + (t.dueAfterDays.map { " — day \($0)" } ?? "") + (t.role.map { " — \($0.label)" } ?? ""))
+                    Text(Self.taskLine(i + 1, t))
                         .font(.callout).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if let a = b.automation { Text(a.summary).font(.callout) }
-            if let l = b.storyLayout { Text("Map layout: " + (CaseMapStoryLayout.Kind(rawValue: l)?.title ?? l)).font(.callout) }
-            if !b.views.isEmpty { Text("Saved views: " + b.views.map(\.name).joined(separator: ", ")).font(.callout) }
+            if let l = b.storyLayout {
+                let layoutTitle = CaseMapStoryLayout.Kind(rawValue: l)?.title ?? l
+                Text(String(localized: "Map layout: \(layoutTitle)", bundle: L10n.bundle, comment: "Template detail: the case map layout the template uses")).font(.callout)
+            }
+            if !b.views.isEmpty {
+                let viewNames = b.views.map(\.name).joined(separator: ", ")
+                Text(String(localized: "Saved views: \(viewNames)", bundle: L10n.bundle, comment: "Template detail: names of the saved views, comma-separated")).font(.callout)
+            }
         }
+    }
+
+    /// "N versions[ · withdrawn]" for the template list.
+    static func versionsLine(_ t: WorkflowTemplateSummary) -> String {
+        let n = t.versions.count
+        if t.withdrawn {
+            return String(localized: "\(n) versions · withdrawn", bundle: L10n.bundle, comment: "Template list: number of versions; the template is withdrawn")
+        }
+        return String(localized: "\(n) versions", bundle: L10n.bundle, comment: "Template list: number of versions")
+    }
+
+    static func withdrawnLine(by: String, at: Date, reason: String?) -> String {
+        let when = at.formatted(date: .abbreviated, time: .omitted)
+        if let reason {
+            return String(localized: "Withdrawn by \(by) on \(when): \(reason). It is not offered for new cases; every version is kept.", bundle: L10n.bundle,
+                          comment: "Template detail: who withdrew it, the date, then the reason they gave")
+        }
+        return String(localized: "Withdrawn by \(by) on \(when). It is not offered for new cases; every version is kept.", bundle: L10n.bundle,
+                      comment: "Template detail: who withdrew it, then the date")
+    }
+
+    /// One task line of a template: number, title, and the optional day and role (each variant a complete phrase).
+    static func taskLine(_ n: Int, _ t: WorkflowTemplateTask) -> String {
+        let role = t.role?.label
+        if let day = t.dueAfterDays, let role {
+            return String(localized: "\(n). \(t.title) — day \(day) — \(role)", bundle: L10n.bundle, comment: "Template task: number, title, due day after the case opens, role")
+        }
+        if let day = t.dueAfterDays {
+            return String(localized: "\(n). \(t.title) — day \(day)", bundle: L10n.bundle, comment: "Template task: number, title, due day after the case opens")
+        }
+        if let role {
+            return String(localized: "\(n). \(t.title) — \(role)", bundle: L10n.bundle, comment: "Template task: number, title, role")
+        }
+        return "\(n). \(t.title)"
     }
 
     // MARK: Actions
@@ -218,7 +258,7 @@ struct WorkflowTemplatesView: View {
             let v = try await library.save(name: "\(t.title) (my copy)", description: nil, profession: nil, subject: t.id, body: WorkflowTemplateBody(builtIn: t),
                                            origin: .duplicated, actor: actor)
             selected = "user:\(v.templateID.uuidString)"
-            return "Copied to your templates as “\(v.name)”."
+            return String(localized: "Copied to your templates as “\(v.name)”.", bundle: L10n.bundle)
         }
     }
 
@@ -227,7 +267,7 @@ struct WorkflowTemplatesView: View {
         await act("duplicating a template") {
             let copy = try await library.duplicate(versionID: v.id, actor: actor)
             selected = "user:\(copy.templateID.uuidString)"
-            return "Duplicated as “\(copy.name)”; the original is unchanged."
+            return String(localized: "Duplicated as “\(copy.name)”; the original is unchanged.", bundle: L10n.bundle)
         }
     }
 
@@ -237,7 +277,7 @@ struct WorkflowTemplatesView: View {
         await act("withdrawing a template") {
             try await library.withdraw(templateID: t.templateID, reason: why, actor: actor)
             withdrawReason = ""
-            return "Withdrawn: it is no longer offered for new cases. Every version is kept; “Bring back” undoes it."
+            return String(localized: "Withdrawn: it is no longer offered for new cases. Every version is kept; “Bring back” undoes it.", bundle: L10n.bundle)
         }
     }
 
@@ -245,7 +285,7 @@ struct WorkflowTemplatesView: View {
         guard let library else { return }
         await act("bringing a template back") {
             try await library.restore(templateID: t.templateID, reason: nil, actor: actor)
-            return "Brought back: it is offered for new cases again."
+            return String(localized: "Brought back: it is offered for new cases again.", bundle: L10n.bundle)
         }
     }
 
@@ -274,7 +314,7 @@ struct WorkflowTemplatesView: View {
                                                  "exportedAt": ISO8601DateFormatter().string(from: Date())]
                 let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys, .prettyPrinted]
                 let place = ExportCenterView.writeReceipt(try enc.encode(receipt), besideExport: url)
-                return "Exported version \(v.version) to \(url.lastPathComponent). \(place)"
+                return String(localized: "Exported version \(v.version) to \(url.lastPathComponent). \(place)", bundle: L10n.bundle, comment: "Template export notice: version number, file name, then a sentence saying where the receipt was written")
             }
         }
     }
@@ -291,7 +331,7 @@ struct WorkflowTemplatesView: View {
                 let data = try Data(contentsOf: url)
                 let v = try await library.importFile(data, actor: actor)
                 selected = "user:\(v.templateID.uuidString)"
-                return "Imported “\(v.name)” as a new template (version 1). Its checksum matched and it carries no case content."
+                return String(localized: "Imported “\(v.name)” as a new template (version 1). Its checksum matched and it carries no case content.", bundle: L10n.bundle)
             }
         }
     }
@@ -384,7 +424,11 @@ struct WorkflowTemplateEditor: View {
         do {
             let v = try await library.save(templateID: input.base.templateID, name: name, description: about.isEmpty ? nil : about, profession: input.base.profession,
                                            subject: input.base.subject, body: body_, origin: .edited, actor: InvestigatorProfile.name)
-            done(v.version == input.base.version ? "Nothing changed, so no new version was made." : "Saved as version \(v.version); version \(input.base.version) is kept.")
+            if v.version == input.base.version {
+                done(String(localized: "Nothing changed, so no new version was made.", bundle: L10n.bundle))
+            } else {
+                done(String(localized: "Saved as version \(v.version); version \(input.base.version) is kept.", bundle: L10n.bundle, comment: "Template editor: the new version number, then the earlier one"))
+            }
         } catch {
             KalsmritikoshLog.ui.error("Template edit not saved: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription

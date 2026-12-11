@@ -125,7 +125,7 @@ struct AISetupPrompt: View {
                         .accessibilityIdentifier("aiSetup.prompt.action")
                 }
             }
-            Button("Dismiss") { center.lastOfflineCause = nil }.font(.caption)
+            Button(ActionWords.dismissNotice) { center.lastOfflineCause = nil }.font(.caption)
         }
         .padding(.horizontal, 12).padding(.vertical, 5)
         .background(Color.purple.opacity(0.10))

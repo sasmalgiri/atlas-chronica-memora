@@ -60,7 +60,10 @@ final class JobResultModel {
             history = try await repo.history(caseID: caseID, jobID: jobID)
             rows = current?.content.rows ?? []
             problem = nil
-        } catch { problem = "The result could not be read: \(error.localizedDescription)" }
+        } catch {
+            let reason = error.localizedDescription
+            problem = String(localized: "The result could not be read: \(reason)", bundle: L10n.bundle, comment: "Job result screen error. Argument: the error.")
+        }
     }
 
     /// B2 — the app's check that cited sources still resolve (set by the view; nil in previews).
@@ -71,7 +74,11 @@ final class JobResultModel {
         do {
             try await repo.saveReview(of: current, rows: rows, complete: complete,
                                       note: complete ? completionNote : nil, actor: actor, evidenceCheck: evidenceCheck)
-            message = complete ? "Completed and saved. Earlier revisions are kept." : "Review saved as a new revision."
+            if complete {
+                message = String(localized: "Completed and saved. Earlier revisions are kept.", bundle: L10n.bundle)
+            } else {
+                message = String(localized: "Review saved as a new revision.", bundle: L10n.bundle)
+            }
             problem = nil
             completionNote = ""
             await load()
@@ -103,7 +110,7 @@ final class JobResultModel {
     /// handoff itself re-reads the ledger (current revision, digest) before anything is written.
     private func savedRecord() -> JobResultRecord? {
         guard let current else { return nil }
-        if dirty { problem = "Save your review first — what is carried into the case is the saved revision."; return nil }
+        if dirty { problem = String(localized: "Save your review first — what is carried into the case is the saved revision.", bundle: L10n.bundle); return nil }
         return current
     }
 
@@ -116,11 +123,18 @@ final class JobResultModel {
         do {
             let ids = try await JobResultHandoff.addToAllegation(record, row: i, allegationID: allegationID, stance: stance, note: nil,
                                                                  results: repo, caseFiles: caseFiles, actor: actor)
-            let label = allegations.first { $0.id == allegationID }?.label ?? "the allegation"
+            let label = allegations.first { $0.id == allegationID }?.label ?? String(localized: "the allegation", bundle: L10n.bundle, comment: "Stands in for an allegation without a label.")
             let links = (try? await caseFiles.file.allegationEvidence(caseID: caseID).filter { ids.contains($0.id) }) ?? []
             let verified = links.filter(\.isDocumentary).count
             message = String(localized: "Row \(i + 1) linked to \(label) as “\(stance.label)”: passages carried: \(ids.count) (verified against the source: \(verified)), \(reviewWord(record, i)), revision kept.", bundle: L10n.bundle)
-            problem = verified == ids.count ? nil : "\(ids.count - verified) passage(s) did not verify (\(links.compactMap(\.verificationDetail).first ?? "see the allegation")); they are linked as unverified and count for nothing."
+            if verified == ids.count {
+                problem = nil
+            } else {
+                let unverified = ids.count - verified
+                let why = links.compactMap(\.verificationDetail).first ?? String(localized: "see the allegation", bundle: L10n.bundle, comment: "Where to look for why passages did not verify.")
+                problem = String(localized: "\(unverified) passages did not verify (\(why)); they are linked as unverified and count for nothing.", bundle: L10n.bundle,
+                                 comment: "Job result screen. Arguments: the number of passages that did not verify, why.")
+            }
         } catch { problem = error.localizedDescription; message = nil }
     }
 
@@ -155,8 +169,15 @@ final class JobResultModel {
         guard let caseFiles, let record = savedRecord() else { return }
         do {
             try await JobResultHandoff.addToReport(record, row: i, include: include, results: repo, caseFiles: caseFiles, actor: actor)
-            message = include ? "Row \(i + 1) selected for the case report (\(reviewWord(record, i)); every citation and the revision kept)."
-                              : "Row \(i + 1) recorded as excluded from the case report, with your note as the reason."
+            let rowNumber = i + 1
+            if include {
+                let review = reviewWord(record, i)
+                message = String(localized: "Row \(rowNumber) selected for the case report (\(review); every citation and the revision kept).", bundle: L10n.bundle,
+                                 comment: "Job result screen. Arguments: the row number, the row's review state.")
+            } else {
+                message = String(localized: "Row \(rowNumber) recorded as excluded from the case report, with your note as the reason.", bundle: L10n.bundle,
+                                 comment: "Job result screen. Argument: the row number.")
+            }
             problem = nil
         } catch { problem = error.localizedDescription; message = nil }
     }
@@ -249,10 +270,10 @@ struct JobResultView: View {
 
     static func stateLabel(_ s: JobResultState) -> String {
         switch s {
-        case .draft: return "Draft — awaiting your review"
-        case .blocked: return "Blocked — something the job needs is missing"
-        case .completed: return "Completed"
-        case .superseded: return "Superseded"
+        case .draft: return String(localized: "Draft — awaiting your review", bundle: L10n.bundle, comment: "A job result's state.")
+        case .blocked: return String(localized: "Blocked — something the job needs is missing", bundle: L10n.bundle, comment: "A job result's state.")
+        case .completed: return String(localized: "Completed", bundle: L10n.bundle, comment: "A job result's state.")
+        case .superseded: return String(localized: "Superseded", bundle: L10n.bundle, comment: "A job result's state.")
         }
     }
 
@@ -348,7 +369,7 @@ struct JobResultView: View {
                                 guard model.problem == nil else { return }
                                 await onRerun()
                                 await model.load()
-                                model.setMessage("Re-run with the saved query; the earlier run stays in the history.")
+                                model.setMessage(String(localized: "Re-run with the saved query; the earlier run stays in the history.", bundle: L10n.bundle))
                             }
                         }
                         .buttonStyle(.borderedProminent).controlSize(.small)
@@ -525,7 +546,7 @@ struct JobResultView: View {
                     let value = shown.fields?[f.key] ?? ""
                     let invalid = value.isEmpty ? nil : JobFields.invalidReason(f.kind, value)
                     let entry = !value.isEmpty && shown.personEntries().contains(f.key)
-                    Text(f.label + (f.required ? "" : " (optional)") + (invalid.map { " — \($0)" } ?? "") + (entry ? " · your entry" : ""))
+                    Text(Self.fieldCaption(f, invalid: invalid, entry: entry))
                         .font(.caption)
                         .foregroundStyle(missing.contains(f.key) ? .orange : .secondary)
                     if editable {
@@ -600,17 +621,36 @@ struct JobResultView: View {
         .padding(12)
     }
 
+    /// A field's caption: its label, whether it is optional, why its value is invalid, and whether the value is the person's entry.
+    private static func fieldCaption(_ f: JobField, invalid: String?, entry: Bool) -> String {
+        let label = f.label
+        var caption = label
+        if !f.required {
+            caption = String(localized: "\(label) (optional)", bundle: L10n.bundle, comment: "A job result field's caption. Argument: the field's name.")
+        }
+        if let invalid {
+            caption = String(localized: "\(caption) — \(invalid)", bundle: L10n.bundle, comment: "A job result field's caption, then why its value is invalid.")
+        }
+        if entry {
+            caption = String(localized: "\(caption) · your entry", bundle: L10n.bundle, comment: "A job result field's caption, marked as the person's own entry.")
+        }
+        return caption
+    }
+
     /// Why "Mark completed" is unavailable, and what to do — nil when it can be pressed.
     private func completeBlocker(_ record: JobResultRecord) -> (reason: String, remedy: String)? {
         if record.state == .blocked {
-            return ("A blocked result cannot be completed.", "Supply what the job reports as missing and run it again.")
+            return (String(localized: "A blocked result cannot be completed.", bundle: L10n.bundle),
+                    String(localized: "Supply what the job reports as missing and run it again.", bundle: L10n.bundle))
         }
         if model.undecided > 0 {
             let n = model.undecided
-            return ("\(n) row\(n == 1 ? " is" : "s are") undecided.", "Set each row to Accepted or Rejected, then save.")
+            return (String(localized: "\(n) rows are undecided.", bundle: L10n.bundle, comment: "Why a job result cannot be completed yet."),
+                    String(localized: "Set each row to Accepted or Rejected, then save.", bundle: L10n.bundle))
         }
         if model.completionNote.trimmingCharacters(in: .whitespaces).isEmpty {
-            return ("A completion note is required.", "Type what you checked in “Completion note”.")
+            return (String(localized: "A completion note is required.", bundle: L10n.bundle),
+                    String(localized: "Type what you checked in “Completion note”.", bundle: L10n.bundle))
         }
         return nil
     }
@@ -624,7 +664,8 @@ struct JobResultView: View {
         do {
             let row = try await appState.checkProducedFile(caseID: model.caseID, at: url)
             model.rows.append(row)
-            model.setMessage("Checked \(url.lastPathComponent). Save your review to keep the check.")
+            let fileName = url.lastPathComponent
+            model.setMessage(String(localized: "Checked \(fileName). Save your review to keep the check.", bundle: L10n.bundle, comment: "Job result screen. Argument: the file checked."))
         } catch { model.setProblem(error.localizedDescription) }
         #endif
     }
@@ -634,7 +675,11 @@ struct JobResultView: View {
         if model.jobID.hasSuffix(".methods") {
             let (runs, problems) = await appState.startMethodRuns(caseID: model.caseID, rows: model.rows, actor: actor)
             for (i, id) in runs { var d = model.rows[i].fields ?? [:]; d["run"] = id.uuidString; model.rows[i].fields = d }
-            if !problems.isEmpty { model.setProblem("Method runs not saved: " + problems.joined(separator: "; ")); return }
+            if !problems.isEmpty {
+                let list = problems.joined(separator: "; ")
+                model.setProblem(String(localized: "Method runs not saved: \(list)", bundle: L10n.bundle, comment: "Job result screen error. Argument: the problems, separated by semicolons."))
+                return
+            }
         }
         await model.save(complete: true, actor: actor)
     }
@@ -651,8 +696,13 @@ struct JobResultView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let receipt = try await appState.exportJobResult(record, title: model.jobTitle, to: url, actor: actor)
-            model.setMessage("Exported \(url.lastPathComponent) (SHA-256 \(receipt.fileSHA256.prefix(12))…, recorded).")
-        } catch { model.setProblem("Not exported: \(error.localizedDescription)") }
+            let fileName = url.lastPathComponent
+            let digest = String(receipt.fileSHA256.prefix(12))
+            model.setMessage(String(localized: "Exported \(fileName) (SHA-256 \(digest)…, recorded).", bundle: L10n.bundle, comment: "Job result screen. Arguments: the file name, the start of its SHA-256 digest."))
+        } catch {
+            let reason = error.localizedDescription
+            model.setProblem(String(localized: "Not exported: \(reason)", bundle: L10n.bundle, comment: "Job result screen error. Argument: the error."))
+        }
         #endif
     }
 }
@@ -696,8 +746,8 @@ nonisolated enum JobResultMarkdown {
             let cleared = included.filter { $0.fields?[rule.key] == rule.cleared }
             leftOut = included.count - cleared.count + rejected.count
             included = cleared; rejected = []
-            out += "\nThis is a sharing copy: only the \(cleared.count) item(s) cleared to share are included."
-                + (leftOut > 0 ? " \(leftOut) item(s) not cleared to share are left out (their titles and passages are not in this file)." : "") + "\n"
+            out += "\nThis is a sharing copy: only the \(cleared.count) item(s) cleared to share are included."   // l10n-exempt: exported file content
+                + (leftOut > 0 ? " \(leftOut) item(s) not cleared to share are left out (their titles and passages are not in this file)." : "") + "\n"   // l10n-exempt: exported file content
         }
         for (i, row) in included.enumerated() {
             let entries = Set(row.assertions ?? row.personEntries())

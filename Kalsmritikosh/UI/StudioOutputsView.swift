@@ -36,8 +36,8 @@ extension AppState {
         let contradictions = Int((try? await database.query("SELECT COUNT(*) FROM contradictions WHERE status = 'open';", []).first?.int(0)) ?? 0)
         let gaps = Int((try? await database.query("SELECT COUNT(*) FROM gap_nodes WHERE dismissed = 0;", []).first?.int(0)) ?? 0)
         out.append("## Open questions")
-        out.append("- \(contradictions) open contradiction\(contradictions == 1 ? "" : "s") between sources")
-        out.append("- \(gaps) possible missing item\(gaps == 1 ? "" : "s")")
+        out.append("- \(contradictions) open contradiction\(contradictions == 1 ? "" : "s") between sources") // l10n-exempt: markdown deliverable content
+        out.append("- \(gaps) possible missing item\(gaps == 1 ? "" : "s")") // l10n-exempt: markdown deliverable content
         return out.joined(separator: "\n")
     }
 
@@ -52,7 +52,7 @@ extension AppState {
         for r in rows {
             let field = (r.string(1) ?? "").replacingOccurrences(of: "_", with: " ")
             out.append("**What is the \(field) of \(r.string(0) ?? "?")?**")
-            out.append("\(r.string(2) ?? "") — stated in \(r.int(3) ?? 1) source\((r.int(3) ?? 1) == 1 ? "" : "s").")
+            out.append("\(r.string(2) ?? "") — stated in \(r.int(3) ?? 1) source\((r.int(3) ?? 1) == 1 ? "" : "s").") // l10n-exempt: markdown deliverable content
             out.append("")
         }
         return out.joined(separator: "\n")

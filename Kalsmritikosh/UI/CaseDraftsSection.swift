@@ -23,6 +23,8 @@ struct CaseDraftsSection: View {
     @State private var running = false
     @State private var summary: String?
     @State private var status: [String: String] = [:]
+    /// Items whose acceptance succeeded (their status line is shown in green).
+    @State private var added: Set<String> = []
     @State private var interviewee: String = ""
     @State private var interview: CaseInterviewDraft?
     @State private var interviewSummary: String?
@@ -78,8 +80,8 @@ struct CaseDraftsSection: View {
     // MARK: - Chronology
 
     @ViewBuilder private func chronology(_ d: CaseDrafts) -> some View {
-        header("Proposed chronology", count: d.timeline.count)
-        if d.timeline.isEmpty { empty("No dated step was found for a defendant in these documents.") }
+        header(String(localized: "Proposed chronology", bundle: L10n.bundle), count: d.timeline.count)
+        if d.timeline.isEmpty { empty(String(localized: "No dated step was found for a defendant in these documents.", bundle: L10n.bundle)) }
         ForEach(d.timeline) { item in
             card(id: item.id, provenance: item.provenance) {
                 Text("\(item.dateText) — \(item.what)").font(.callout.weight(.medium)).textSelection(.enabled)
@@ -97,8 +99,8 @@ struct CaseDraftsSection: View {
     // MARK: - Cast
 
     @ViewBuilder private func castList(_ d: CaseDrafts) -> some View {
-        header("Cast of characters", count: d.cast.count)
-        if d.cast.isEmpty { empty("No person or organisation is named in full in these documents.") }
+        header(String(localized: "Cast of characters", bundle: L10n.bundle), count: d.cast.count)
+        if d.cast.isEmpty { empty(String(localized: "No person or organisation is named in full in these documents.", bundle: L10n.bundle)) }
         ForEach(CaseDraftCastMember.Group.allCases, id: \.self) { group in
             let members = d.cast.filter { $0.group == group }
             if !members.isEmpty {
@@ -127,19 +129,23 @@ struct CaseDraftsSection: View {
     }
 
     private func appearance(_ m: CaseDraftCastMember) -> String {
-        var t = String(localized: "Documents naming them: \(m.documentCount)", bundle: L10n.bundle)
-        if let f = m.firstAppearance {
-            t += " · first \(CaseFileDocuments.d(f))"
-            if let l = m.lastAppearance, l != f { t += ", last \(CaseFileDocuments.d(l))" }
+        let count = m.documentCount
+        guard let f = m.firstAppearance else {
+            return String(localized: "Documents naming them: \(count)", bundle: L10n.bundle)
         }
-        return t
+        let first = CaseFileDocuments.d(f)
+        if let l = m.lastAppearance, l != f {
+            let last = CaseFileDocuments.d(l)
+            return String(localized: "Documents naming them: \(count) · first \(first), last \(last)", bundle: L10n.bundle, comment: "Cast of characters; arguments: number of documents, first and last date the person appears")
+        }
+        return String(localized: "Documents naming them: \(count) · first \(first)", bundle: L10n.bundle, comment: "Cast of characters; arguments: number of documents, first date the person appears")
     }
 
     // MARK: - Leads
 
     @ViewBuilder private func leads(_ d: CaseDrafts) -> some View {
-        header("Gaps and next leads", count: d.leads.count)
-        if d.leads.isEmpty { empty("No open point was found by the checks run. That does not mean the record is complete.") }
+        header(String(localized: "Gaps and next leads", bundle: L10n.bundle), count: d.leads.count)
+        if d.leads.isEmpty { empty(String(localized: "No open point was found by the checks run. That does not mean the record is complete.", bundle: L10n.bundle)) }
         ForEach(d.leads) { lead in
             card(id: lead.id, provenance: lead.provenance) {
                 Text(lead.notEstablished).font(.callout.weight(.medium)).textSelection(.enabled)
@@ -156,7 +162,7 @@ struct CaseDraftsSection: View {
     // MARK: - Interview plan
 
     @ViewBuilder private func interviewPlan(_ d: CaseDrafts) -> some View {
-        header("Interview plan", count: interview?.questions.count)
+        header(String(localized: "Interview plan", bundle: L10n.bundle), count: interview?.questions.count)
         let people = d.cast.filter { $0.kind == .person && !$0.isOfficial }.map(\.name)
         HStack {
             Picker("Person", selection: $interviewee) {
@@ -176,7 +182,7 @@ struct CaseDraftsSection: View {
         }
         if let interviewSummary { Text(interviewSummary).font(.caption).foregroundStyle(.secondary) }
         if let iv = interview {
-            if iv.questions.isEmpty { empty("No question could be tied to a passage naming \(iv.person).") }
+            if iv.questions.isEmpty { empty(String(localized: "No question could be tied to a passage naming \(iv.person).", bundle: L10n.bundle, comment: "Interview plan; the argument is the person's name")) }
             ForEach(iv.questions) { q in
                 card(id: q.id, provenance: q.provenance) {
                     Text(q.question).font(.callout.weight(.medium)).textSelection(.enabled)
@@ -210,7 +216,7 @@ struct CaseDraftsSection: View {
                     Text(provenance.label).font(.caption2).foregroundStyle(.secondary)
                     Spacer()
                     if let st = status[id] {
-                        Text(st).font(.caption).foregroundStyle(st.hasPrefix("Added") ? Color.green : Color.red)
+                        Text(st).font(.caption).foregroundStyle(added.contains(id) ? Color.green : Color.red)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("case.drafts.status")
                     } else {
@@ -231,11 +237,16 @@ struct CaseDraftsSection: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\u{201C}\(text)\u{201D}").font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
             Button { open(object, quote: text) } label: {
-                Label(names[object].map { "Open source — \($0)" } ?? "Open source", systemImage: "doc.text.magnifyingglass").font(.caption)
+                Label(openSourceTitle(names[object]), systemImage: "doc.text.magnifyingglass").font(.caption)
             }
             .buttonStyle(.link)
             .accessibilityIdentifier("case.drafts.open")
         }
+    }
+
+    private func openSourceTitle(_ name: String?) -> String {
+        guard let name else { return String(localized: "Open source", bundle: L10n.bundle) }
+        return String(localized: "Open source — \(name)", bundle: L10n.bundle, comment: "Link that opens a quoted passage; the argument is the document's name")
     }
 
     // MARK: - Drafting
@@ -248,21 +259,14 @@ struct CaseDraftsSection: View {
             let d = try await desk.buildDrafts(caseID: model.caseID, useAI: useAI)
             drafts = d
             status = [:]
-            var text = "Read \(d.documents) document(s): \(d.timeline.count) chronology item(s), \(d.cast.count) in the cast, \(d.leads.count) open point(s)"
-            if useAI {
-                if d.calls + d.roleBatches > 0 {
-                    text += ". AI reading: \(d.verified) proposal(s) checked out and are shown, \(d.agreedWithRules) matched the rules, \(d.dropped.count) did not check out and are not shown; \(d.roleReadings) role(s) confirmed; \(d.passagesSent) passage(s) sent in \(d.calls + d.roleBatches) request(s)"
-                } else {
-                    text += ". The AI reading did not run\(d.notSentReason.map { ": \($0)" } ?? "")"
-                }
-                if d.deniedForCloud > 0 { text += "; \(d.deniedForCloud) document(s) stayed on this Mac" }
-                if !d.failures.isEmpty { text += "; \(d.failures.count) request(s) failed — " + Array(NSOrderedSet(array: d.failures).compactMap { $0 as? String }.prefix(3)).joined(separator: "; ") }
-            }
-            summary = text + "."
+            added = []
+            summary = Self.draftSummary(d, useAI: useAI)
+            // The case log keeps the English record, whatever the interface language.
+            let record = Self.englishDraftSummary(d, useAI: useAI)
             let ids = Set(d.timeline.map(\.objectID) + d.leads.flatMap { [$0.objectID] + [$0.otherObjectID].compactMap { $0 } }
                           + d.cast.compactMap { $0.roleObjectID ?? $0.firstObjectID })
             if !ids.isEmpty, let repo = appState.objects { names = try await repo.sourceFilenames(for: ids) }
-            try? await appState.caseFiles?.file.logAction(caseID: model.caseID, action: "drafts made", detail: summary, actor: model.actor)
+            try? await appState.caseFiles?.file.logAction(caseID: model.caseID, action: "drafts made", detail: record, actor: model.actor)
         } catch {
             KalsmritikoshLog.ui.error("Case drafts failed: \(String(describing: error), privacy: .public)")
             summary = String(localized: "The drafts could not be made: \(error.localizedDescription)", bundle: L10n.bundle)
@@ -276,13 +280,7 @@ struct CaseDraftsSection: View {
         do {
             let iv = try await desk.draftInterview(caseID: model.caseID, person: interviewee, useAI: useAI)
             interview = iv
-            var text = "\(iv.questions.count) question(s) for \(iv.person), each resting on a quoted passage"
-            if useAI {
-                text += iv.calls > 0
-                    ? ". AI reading: \(iv.verified) checked out, \(iv.dropped.count) did not (leading, accusatory or not in the passage) and are not shown; \(iv.passagesSent) passage(s) sent"
-                    : ". The AI reading did not run\(iv.notSentReason.map { ": \($0)" } ?? "")"
-            }
-            interviewSummary = text + "."
+            interviewSummary = Self.interviewSummary(iv, useAI: useAI)
             let ids = Set(iv.questions.flatMap { [$0.objectID] + [$0.otherObjectID].compactMap { $0 } }).subtracting(names.keys)
             if !ids.isEmpty, let repo = appState.objects { names.merge(try await repo.sourceFilenames(for: ids)) { a, _ in a } }
         } catch {
@@ -291,18 +289,73 @@ struct CaseDraftsSection: View {
         }
     }
 
+    /// The line under the draft buttons: each part a complete sentence of its own.
+    nonisolated private static func englishDraftSummary(_ d: CaseDrafts, useAI: Bool) -> String {
+        L10n.withLanguage(.en) { Self.draftSummary(d, useAI: useAI) }
+    }
+
+    nonisolated private static func draftSummary(_ d: CaseDrafts, useAI: Bool) -> String {
+        var parts: [String] = []
+        let documents = d.documents
+        parts.append(String(localized: "Read \(documents) documents.", bundle: L10n.bundle, comment: "Case drafts summary; the argument is the number of documents read"))
+        let chronology = d.timeline.count, cast = d.cast.count, open = d.leads.count
+        parts.append(String(localized: "Chronology items: \(chronology); in the cast: \(cast); open points: \(open).", bundle: L10n.bundle, comment: "Case drafts summary; arguments are counts"))
+        if useAI {
+            let requests = d.calls + d.roleBatches
+            if requests > 0 {
+                let verified = d.verified, agreed = d.agreedWithRules, dropped = d.dropped.count, roles = d.roleReadings
+                parts.append(String(localized: "AI reading — proposals that checked out and are shown: \(verified); matched the rules: \(agreed); did not check out and are not shown: \(dropped); roles confirmed: \(roles).", bundle: L10n.bundle, comment: "Case drafts summary; arguments are counts"))
+                let passages = d.passagesSent
+                parts.append(String(localized: "Passages sent: \(passages); requests: \(requests).", bundle: L10n.bundle, comment: "Case drafts summary; arguments are counts"))
+            } else if let reason = d.notSentReason {
+                parts.append(String(localized: "The AI reading did not run: \(reason).", bundle: L10n.bundle, comment: "Case drafts summary; the argument is the reason"))
+            } else {
+                parts.append(String(localized: "The AI reading did not run.", bundle: L10n.bundle))
+            }
+            let kept = d.deniedForCloud
+            if kept > 0 {
+                parts.append(String(localized: "\(kept) documents stayed on this Mac.", bundle: L10n.bundle, comment: "Case drafts summary; the argument is a number of documents"))
+            }
+            if !d.failures.isEmpty {
+                let failed = d.failures.count
+                let reasons = Array(NSOrderedSet(array: d.failures).compactMap { $0 as? String }.prefix(3)).joined(separator: "; ")
+                parts.append(String(localized: "\(failed) requests failed — \(reasons).", bundle: L10n.bundle, comment: "Case drafts summary; arguments: number of failed requests, up to three reasons"))
+            }
+        }
+        return parts.joined(separator: " ")
+    }
+
+    /// The line under the interview-plan buttons: each part a complete sentence of its own.
+    private static func interviewSummary(_ iv: CaseInterviewDraft, useAI: Bool) -> String {
+        var parts: [String] = []
+        let questions = iv.questions.count, person = iv.person
+        parts.append(String(localized: "\(questions) questions for \(person), each resting on a quoted passage.", bundle: L10n.bundle, comment: "Interview plan summary; arguments: number of questions, the person's name"))
+        if useAI {
+            if iv.calls > 0 {
+                let verified = iv.verified, dropped = iv.dropped.count, passages = iv.passagesSent
+                parts.append(String(localized: "AI reading — checked out: \(verified); did not (leading, accusatory or not in the passage) and are not shown: \(dropped); passages sent: \(passages).", bundle: L10n.bundle, comment: "Interview plan summary; arguments are counts"))
+            } else if let reason = iv.notSentReason {
+                parts.append(String(localized: "The AI reading did not run: \(reason).", bundle: L10n.bundle, comment: "Case drafts summary; the argument is the reason"))
+            } else {
+                parts.append(String(localized: "The AI reading did not run.", bundle: L10n.bundle))
+            }
+        }
+        return parts.joined(separator: " ")
+    }
+
     // MARK: - Accept / reject (the case file's own write paths)
 
     /// Run an accepted item's write behind the case file's paid-action gate; the result is shown on the item.
     private func accept(_ id: String, done: String, _ body: @escaping (CaseFileService) async throws -> Void) {
-        guard let svc = appState.caseFiles else { status[id] = "The library isn't open yet; nothing was added."; return }
+        guard let svc = appState.caseFiles else { status[id] = String(localized: "The library isn't open yet; nothing was added.", bundle: L10n.bundle); return }
         guard PurchaseCenter.shared.allowPaidAction("edit the case file") else {
-            status[id] = PaidUse.refusal("edit the case file")?.reason ?? "A subscription is needed to edit the case file."
+            status[id] = PaidUse.refusal("edit the case file")?.reason ?? String(localized: "A subscription is needed to edit the case file.", bundle: L10n.bundle)
             return
         }
         Task {
             do {
                 try await body(svc)
+                added.insert(id)
                 status[id] = done
             } catch {
                 KalsmritikoshLog.ui.error("Accept draft: \(error.localizedDescription, privacy: .public)")
@@ -320,7 +373,7 @@ struct CaseDraftsSection: View {
 
     private func addToChronology(_ item: CaseDraftTimelineItem) {
         let caseID = model.caseID, actor = model.actor
-        accept(item.id, done: "Added to the chronology, citing this passage") { svc in
+        accept(item.id, done: String(localized: "Added to the chronology, citing this passage", bundle: L10n.bundle)) { svc in
             _ = try await PassageChronology.add(caseID: caseID, objectID: item.objectID, sourceVersionID: item.sourceVersionID, quote: item.quote,
                                                 text: item.what, eventDate: item.localDate, caseFiles: svc, actor: actor)
         }
@@ -333,7 +386,7 @@ struct CaseDraftsSection: View {
         if let q = m.roleQuote { notes += " — \u{201C}\(q)\u{201D}" }
         if let o = m.roleObjectID, let n = names[o] { notes += " (\(n))" }
         let note = notes
-        accept("cast:" + m.id, done: "Added to the case's people") { svc in
+        accept("cast:" + m.id, done: String(localized: "Added to the case's people", bundle: L10n.bundle)) { svc in
             let entity = await model.entityToLink(appState, name: m.name, contact: nil)   // N1 — one exact match only
             _ = try await svc.file.addPerson(caseID: caseID, name: m.name, role: role, entityID: entity, contact: nil, notes: note, actor: actor)
         }
@@ -345,7 +398,7 @@ struct CaseDraftsSection: View {
         if let n = names[lead.objectID] { detail += " (\(n))" }
         if let other = lead.otherQuote { detail += "\nOther account: \u{201C}\(other)\u{201D}" }
         let text = detail
-        accept(lead.id, done: "Added as a case task") { svc in
+        accept(lead.id, done: String(localized: "Added as a case task", bundle: L10n.bundle)) { svc in
             _ = try await svc.addTask(caseID: caseID, workspaceID: ws, title: lead.taskTitle, detail: text, type: .evidenceRequest,
                                       assignee: actor, due: nil, actor: actor)
         }
@@ -357,7 +410,7 @@ struct CaseDraftsSection: View {
         let caseID = model.caseID, actor = model.actor
         let line = CaseDraftBuilder.interviewLine(q, source: names[q.objectID])
         let role: CasePersonRole = drafts?.cast.first { $0.name == q.person }?.role == .defendant ? .subject : .witness
-        accept(q.id, done: "Added to the interview's questions") { svc in
+        accept(q.id, done: String(localized: "Added to the interview's questions", bundle: L10n.bundle)) { svc in
             let people = try await svc.file.people(caseID: caseID)
             let personID: UUID
             if let p = people.first(where: { $0.name.caseInsensitiveCompare(q.person) == .orderedSame }) {

@@ -129,16 +129,16 @@ struct CaseMapBriefPanel: View {
     @ViewBuilder private func briefPart(_ p: CaseMapProjection) -> some View {
         let brief = CaseMapBrief.compute(p, anchor: map.briefAnchor, changed: map.changedRecords, setAside: ledger.setAside)
         if let purpose = brief.purpose {
-            section("Purpose") { Text(purpose).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
+            section(String(localized: "Purpose", bundle: L10n.bundle)) { Text(purpose).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
         } else {
-            section("Purpose") { Text("No question is recorded for this case yet — record it in Case sections ▸ Overview (purpose).").font(.callout).foregroundStyle(.secondary) }
+            section(String(localized: "Purpose", bundle: L10n.bundle)) { Text("No question is recorded for this case yet — record it in Case sections ▸ Overview (purpose).").font(.callout).foregroundStyle(.secondary) }
         }
         // Case plan 2026-11-16 (BRIEF-10): where the case stands, in one honest line.
-        section("Where the case stands") {
+        section(String(localized: "Where the case stands", bundle: L10n.bundle)) {
             Text(brief.outcome).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.brief.outcome")
         }
-        section("Scope") { ForEach(brief.scope, id: \.self) { Text($0).font(.caption).fixedSize(horizontal: false, vertical: true) } }
-        section("Where the material stands (counts, not a measure of truth)") {
+        section(String(localized: "Scope", bundle: L10n.bundle)) { ForEach(brief.scope, id: \.self) { Text($0).font(.caption).fixedSize(horizontal: false, vertical: true) } }
+        section(String(localized: "Where the material stands (counts, not a measure of truth)", bundle: L10n.bundle)) {
             ForEach(Array(brief.evidentialStates.enumerated()), id: \.offset) { _, s in
                 HStack { Text(s.label).font(.caption); Spacer(); Text("\(s.count)").font(.caption.monospacedDigit()) }
             }
@@ -160,12 +160,12 @@ struct CaseMapBriefPanel: View {
             }
         }
         if !brief.setAside.isEmpty {
-            section("Set aside from the brief by you (\(brief.setAside.count)) — still in the case") {
+            section(String(localized: "Set aside from the brief by you (\(brief.setAside.count)) — still in the case", bundle: L10n.bundle)) {
                 ForEach(brief.setAside) { e in
                     HStack {
                         entryRow(e, setAsideAllowed: false)
                         if let r = ledger.relevance.first(where: { $0.isActive && $0.record == e.node }) {
-                            Button("Bring back") { run("Brought back into the brief.") { try await $0.withdrawBriefRelevance(caseID: model.caseID, id: r.id, reason: "Brought back into the brief", actor: model.actor) } }
+                            Button("Bring back") { run(String(localized: "Brought back into the brief.", bundle: L10n.bundle)) { try await $0.withdrawBriefRelevance(caseID: model.caseID, id: r.id, reason: "Brought back into the brief", actor: model.actor) } }
                                 .controlSize(.small)
                         }
                     }
@@ -204,10 +204,10 @@ struct CaseMapBriefPanel: View {
                 Button("Cancel") { settingAside = nil }.keyboardShortcut(.cancelAction)
                 Button("Set aside") {
                     let why = asideReason, node = e.node
-                    run("Set aside from the brief. The record is unchanged.") { try await $0.setBriefRelevance(caseID: model.caseID, record: node, decision: .setAside, reason: why, actor: model.actor) }
+                    run(String(localized: "Set aside from the brief. The record is unchanged.", bundle: L10n.bundle)) { try await $0.setBriefRelevance(caseID: model.caseID, record: node, decision: .setAside, reason: why, actor: model.actor) }
                     settingAside = nil
                 }
-                .disabled(reason: asideReason.trimmingCharacters(in: .whitespaces).isEmpty ? "Say why." : nil)
+                .disabled(reason: asideReason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Say why.", bundle: L10n.bundle) : nil)
             }
         }
         .padding(16).frame(width: 440)
@@ -219,25 +219,25 @@ struct CaseMapBriefPanel: View {
         let versions = ledger.versions(of: anchor)
         Text("Write the brief in your own words. Each save is a new version; accepting a version fixes it — later material never rewrites it, and it says when it was written before later changes.")
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        section("Next version (\(versions.count + 1))") {
-            field("Purpose", \.purpose)
-            field("Current position", \.position)
-            field("Unresolved", \.unresolved)
-            field("Alternatives and contrary material", \.alternatives)
-            field("Next work", \.nextWork)
+        section(String(localized: "Next version (\(versions.count + 1))", bundle: L10n.bundle)) {
+            field(String(localized: "Purpose", bundle: L10n.bundle), \.purpose)
+            field(String(localized: "Current position", bundle: L10n.bundle), \.position)
+            field(String(localized: "Unresolved", bundle: L10n.bundle), \.unresolved)
+            field(String(localized: "Alternatives and contrary material", bundle: L10n.bundle), \.alternatives)
+            field(String(localized: "Next work", bundle: L10n.bundle), \.nextWork)
             HStack {
                 Button("Start from the latest version") {
                     if let v = versions.first { draft = CaseBriefText(purpose: v.purpose, position: v.position, unresolved: v.unresolved, alternatives: v.alternatives, nextWork: v.nextWork) }
                 }
-                .disabled(reason: versions.isEmpty ? "There is no earlier version yet." : nil)
+                .disabled(reason: versions.isEmpty ? String(localized: "There is no earlier version yet.", bundle: L10n.bundle) : nil)
                 Spacer()
                 Button("Save as a new version") {
                     let text = draft, expected = versions.first?.version ?? 0, a = anchor
-                    run("Saved as version \(expected + 1) (a draft until you accept it).", onSuccess: { draft = CaseBriefText() }) {
+                    run(String(localized: "Saved as version \(expected + 1) (a draft until you accept it).", bundle: L10n.bundle), onSuccess: { draft = CaseBriefText() }) {
                         try await $0.writeBrief(caseID: model.caseID, anchor: a, text: text, expectedVersion: expected, actor: model.actor)
                     }
                 }
-                .disabled(reason: draft.isEmpty ? "Write at least one part." : nil)
+                .disabled(reason: draft.isEmpty ? String(localized: "Write at least one part.", bundle: L10n.bundle) : nil)
             }
             .controlSize(.small)
         }
@@ -253,7 +253,7 @@ struct CaseMapBriefPanel: View {
         }
         // BRIEF-10: what changed since the version a reader was given.
         if versions.count > 1 {
-            section("What changed since an earlier version") {
+            section(String(localized: "What changed since an earlier version", bundle: L10n.bundle)) {
                 // The readers who were given a version: one click starts from theirs.
                 let readers = Array(Set(handovers.filter { h in versions.contains { $0.id == h.briefID } }.map(\.givenTo))).sorted()
                 if !readers.isEmpty {
@@ -295,10 +295,10 @@ struct CaseMapBriefPanel: View {
                 TextField("Given to (a reader's name)", text: $givenTo).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
                 Button("Record as given") {
                     let to = givenTo, id = givenVersion ?? latest.id
-                    run("Recorded as given to \(to).", onSuccess: { givenTo = "" }) { try await $0.recordBriefHandover(caseID: model.caseID, briefID: id, givenTo: to, actor: model.actor) }
+                    run(String(localized: "Recorded as given to \(to).", bundle: L10n.bundle), onSuccess: { givenTo = "" }) { try await $0.recordBriefHandover(caseID: model.caseID, briefID: id, givenTo: to, actor: model.actor) }
                 }
                 .caseMapControlHelp("Record as given")
-                .disabled(reason: givenTo.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the reader's name." : nil)
+                .disabled(reason: givenTo.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the reader's name.", bundle: L10n.bundle) : nil)
             }
             .controlSize(.small)
         }
@@ -310,29 +310,31 @@ struct CaseMapBriefPanel: View {
                   systemImage: "doc.badge.clock").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         }
         ForEach(versions) { v in
-            section("Version \(v.version) — \(v.attribution)") {
+            section(String(localized: "Version \(v.version) — \(v.attribution)", bundle: L10n.bundle)) {
                 if v.origin == .generated {
-                    Label("Generated from the case's records by \(v.generatedBy ?? "a rule") — not written by a person; accept it only after reading it.",
+                    let by = v.generatedBy ?? String(localized: "a rule", bundle: L10n.bundle, comment: "Who generated a brief version when no name is recorded")
+                    Label(String(localized: "Generated from the case's records by \(by) — not written by a person; accept it only after reading it.", bundle: L10n.bundle),
                           systemImage: "gearshape").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 if ledger.isStale(v) {
                     Label("Written before later changes to the case. It is kept as written; read the Brief for what changed, and write a new version if needed.",
                           systemImage: "exclamationmark.arrow.triangle.2.circlepath").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 }
-                ForEach([("Purpose", v.purpose), ("Current position", v.position), ("Unresolved", v.unresolved),
-                         ("Alternatives and contrary material", v.alternatives), ("Next work", v.nextWork)], id: \.0) { title, text in
+                ForEach([(String(localized: "Purpose", bundle: L10n.bundle), v.purpose), (String(localized: "Current position", bundle: L10n.bundle), v.position), (String(localized: "Unresolved", bundle: L10n.bundle), v.unresolved),
+                         (String(localized: "Alternatives and contrary material", bundle: L10n.bundle), v.alternatives), (String(localized: "Next work", bundle: L10n.bundle), v.nextWork)], id: \.0) { title, text in
                     if let text { VStack(alignment: .leading, spacing: 1) { Text(title).font(.caption.weight(.semibold)); Text(text).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) } }
                 }
-                Text("Written \(v.writtenAt.formatted(date: .abbreviated, time: .shortened))" + (v.acceptedAt.map { " · accepted \($0.formatted(date: .abbreviated, time: .shortened))" } ?? ""))
+                Text(Self.writtenLine(v))
                     .font(.caption2).foregroundStyle(.secondary)
                 // BRIEF-10: which reader was given this version.
                 let given = handovers.filter { $0.briefID == v.id }
                 if !given.isEmpty {
-                    Text("Given to " + given.map { "\($0.givenTo) (\($0.givenAt.formatted(date: .abbreviated, time: .omitted)))" }.joined(separator: ", "))
+                    let readers = given.map { "\($0.givenTo) (\($0.givenAt.formatted(date: .abbreviated, time: .omitted)))" }.joined(separator: ", ")
+                    Text(String(localized: "Given to \(readers)", bundle: L10n.bundle, comment: "Brief version; the argument is a list of readers with the day each was given it"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 if !v.isAccepted {
-                    Button("Accept this version") { run("Accepted. It will not be edited; a change is a new version.") { try await $0.acceptBrief(caseID: model.caseID, id: v.id, actor: model.actor) } }
+                    Button("Accept this version") { run(String(localized: "Accepted. It will not be edited; a change is a new version.", bundle: L10n.bundle)) { try await $0.acceptBrief(caseID: model.caseID, id: v.id, actor: model.actor) } }
                         .controlSize(.small)
                 }
             }
@@ -375,21 +377,21 @@ struct CaseMapBriefPanel: View {
             TextField("New briefing title (e.g. Handover to Ben)", text: $newBriefingTitle)
             Button("Create briefing") {
                 let t = newBriefingTitle
-                run("Briefing created. Add steps to it.", onSuccess: { newBriefingTitle = "" }) {
+                run(String(localized: "Briefing created. Add steps to it.", bundle: L10n.bundle), onSuccess: { newBriefingTitle = "" }) {
                     _ = try await $0.createBriefing(caseID: model.caseID, title: t, purpose: nil, actor: model.actor)
                 }
             }
-            .disabled(reason: newBriefingTitle.trimmingCharacters(in: .whitespaces).isEmpty ? "Give it a title." : nil)
+            .disabled(reason: newBriefingTitle.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Give it a title.", bundle: L10n.bundle) : nil)
         }
         .controlSize(.small)
         ForEach(ledger.briefings.filter(\.isActive)) { b in briefingView(b, p) }
         let gone = ledger.briefings.filter { !$0.isActive }.count
-        if gone > 0 { Text("\(gone) withdrawn briefing(s) are kept in the case record.").font(.caption2).foregroundStyle(.secondary) }
+        if gone > 0 { Text(String(localized: "\(gone) withdrawn briefings are kept in the case record.", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary) }
     }
 
     @ViewBuilder private func briefingView(_ b: CaseBriefing, _ p: CaseMapProjection) -> some View {
         let steps = CaseBriefings.steps(b, in: p) { id in map.savedViews.first { $0.id == id }?.name }
-        section(b.title + (b.isFrozen ? " — frozen \(b.frozenAt?.formatted(date: .abbreviated, time: .shortened) ?? "")" : " — live")) {
+        section(Self.briefingTitle(b)) {
             if let problem = b.frozenProblem { Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
             if steps.isEmpty { Text("No steps yet; the case's next steps appear here as work is planned.").font(.caption).foregroundStyle(.secondary) }
             ForEach(Array(steps.enumerated()), id: \.element.id) { i, step in
@@ -403,7 +405,7 @@ struct CaseMapBriefPanel: View {
                     Spacer()
                     openButton(step)
                     if !b.isFrozen {
-                        Button("Remove") { let id = step.id; run("Step removed (kept in the case record).") { try await $0.removeBriefingItem(caseID: model.caseID, itemID: id, actor: model.actor) } }
+                        Button("Remove") { let id = step.id; run(String(localized: "Step removed (kept in the case record).", bundle: L10n.bundle)) { try await $0.removeBriefingItem(caseID: model.caseID, itemID: id, actor: model.actor) } }
                             .buttonStyle(.borderless).font(.caption)
                     }
                 }
@@ -414,34 +416,34 @@ struct CaseMapBriefPanel: View {
                         if case .node(let id)? = map.selection, let n = p.node(id) {
                             Button("The selected item: \(String(n.title.prefix(40)))") {
                                 let rev = n.revision
-                                run("Step added.") { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .record, record: id, revision: rev, actor: model.actor) }
+                                run(String(localized: "Step added.", bundle: L10n.bundle)) { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .record, record: id, revision: rev, actor: model.actor) }
                             }
                         }
                         if let a = map.frameStack.last?.anchor, let n = p.node(a) {
                             Button("The open branch: \(String(n.title.prefix(40)))") {
                                 let rev = n.revision
-                                run("Step added.") { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .frame, record: a, revision: rev, actor: model.actor) }
+                                run(String(localized: "Step added.", bundle: L10n.bundle)) { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .frame, record: a, revision: rev, actor: model.actor) }
                             }
                         }
                         ForEach(map.savedViews) { v in
-                            Button("Saved view: \(v.name)") { run("Step added.") { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .savedView, viewID: v.id, actor: model.actor) } }
+                            Button("Saved view: \(v.name)") { run(String(localized: "Step added.", bundle: L10n.bundle)) { _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .savedView, viewID: v.id, actor: model.actor) } }
                         }
                     }
                     .fixedSize()
                     TextField("Or a note for the reader", text: $noteText)
                     Button("Add note") {
                         let t = noteText
-                        run("Note added.", onSuccess: { noteText = "" }) {
+                        run(String(localized: "Note added.", bundle: L10n.bundle), onSuccess: { noteText = "" }) {
                             _ = try await $0.addBriefingItem(caseID: model.caseID, briefingID: b.id, kind: .note, note: t, actor: model.actor)
                         }
                     }
-                    .disabled(reason: noteText.trimmingCharacters(in: .whitespaces).isEmpty ? "Write the note." : nil)
+                    .disabled(reason: noteText.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Write the note.", bundle: L10n.bundle) : nil)
                 }
                 .controlSize(.small)
                 Button("Freeze this briefing") {
                     guard let load = map.current else { error = String(localized: "The map has not been read yet.", bundle: L10n.bundle); return }
                     let proj = p, fence = load.fence
-                    run("Frozen: every step is kept as it is now.") { try await $0.freezeBriefing(caseID: model.caseID, briefingID: b.id, projection: proj, fence: fence, actor: model.actor) }
+                    run(String(localized: "Frozen: every step is kept as it is now.", bundle: L10n.bundle)) { try await $0.freezeBriefing(caseID: model.caseID, briefingID: b.id, projection: proj, fence: fence, actor: model.actor) }
                 }
                 .controlSize(.small)
                 .help("Records the state of every step now. A frozen briefing never changes; its steps still open into the live map.")
@@ -478,16 +480,16 @@ struct CaseMapBriefPanel: View {
         if let problem = r.feedProblem { Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
         if let sel = r.resumeSelection, let n = p.node(sel) {
             HStack {
-                Text("You were at: \(n.title)" + (r.resumeFrames.isEmpty ? "" : " (inside \(r.resumeFrames.count) frame(s))")).font(.callout).lineLimit(2)
+                Text(Self.resumeLine(n.title, frames: r.resumeFrames.count)).font(.callout).lineLimit(2)
                 Spacer()
                 Button("Resume") { onDone(); _ = map.reveal(sel) }.controlSize(.small)
             }
         }
-        list("New to you — not marked as seen (\(r.unseen.count))", r.unseen,
-             empty: "Nothing new since you last marked the changes as seen. Seeing a change is not reviewing it.")
-        list("Waiting for a review decision (\(r.reviewRequired.count))", r.reviewRequired, empty: "Nothing is waiting for a review decision.")
-        list("Work due or overdue (\(r.due.count))", r.due, empty: "No open work is due in the next 7 days.")
-        list("Blocked work (\(r.blocked.count))", r.blocked, empty: "No open work is blocked or waiting for other open work.")
+        list(String(localized: "New to you — not marked as seen (\(r.unseen.count))", bundle: L10n.bundle), r.unseen,
+             empty: String(localized: "Nothing new since you last marked the changes as seen. Seeing a change is not reviewing it.", bundle: L10n.bundle))
+        list(String(localized: "Waiting for a review decision (\(r.reviewRequired.count))", bundle: L10n.bundle), r.reviewRequired, empty: String(localized: "Nothing is waiting for a review decision.", bundle: L10n.bundle))
+        list(String(localized: "Work due or overdue (\(r.due.count))", bundle: L10n.bundle), r.due, empty: String(localized: "No open work is due in the next 7 days.", bundle: L10n.bundle))
+        list(String(localized: "Blocked work (\(r.blocked.count))", bundle: L10n.bundle), r.blocked, empty: String(localized: "No open work is blocked or waiting for other open work.", bundle: L10n.bundle))
     }
 
     private func list(_ title: String, _ entries: [CaseMapBrief.Entry], empty: String) -> some View {
@@ -496,6 +498,31 @@ struct CaseMapBriefPanel: View {
             ForEach(entries.prefix(50)) { e in entryRow(e, setAsideAllowed: false) }
             if entries.count > 50 { Text("and \(entries.count - 50) more — the Brief lists them all.").font(.caption2).foregroundStyle(.secondary) }
         }
+    }
+
+    private static func briefingTitle(_ b: CaseBriefing) -> String {
+        let title = b.title
+        guard b.isFrozen else {
+            return String(localized: "\(title) — live", bundle: L10n.bundle, comment: "Briefing heading; the argument is the briefing's title")
+        }
+        let when = b.frozenAt?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        return String(localized: "\(title) — frozen \(when)", bundle: L10n.bundle, comment: "Briefing heading; arguments: the briefing's title, when it was frozen")
+    }
+
+    private static func writtenLine(_ v: CaseBriefVersion) -> String {
+        let written = v.writtenAt.formatted(date: .abbreviated, time: .shortened)
+        guard let acceptedAt = v.acceptedAt else {
+            return String(localized: "Written \(written)", bundle: L10n.bundle, comment: "Brief version; the argument is when it was written")
+        }
+        let accepted = acceptedAt.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "Written \(written) · accepted \(accepted)", bundle: L10n.bundle, comment: "Brief version; arguments: when it was written, when it was accepted")
+    }
+
+    private static func resumeLine(_ title: String, frames: Int) -> String {
+        if frames == 0 {
+            return String(localized: "You were at: \(title)", bundle: L10n.bundle, comment: "Since you were here; the argument is the record's title")
+        }
+        return String(localized: "You were at: \(title) (inside \(frames) frames)", bundle: L10n.bundle, comment: "Since you were here; arguments: the record's title, how many frames deep it is")
     }
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {

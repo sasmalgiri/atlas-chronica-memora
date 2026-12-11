@@ -123,7 +123,7 @@ struct DevonthinkImportView: View {
             try appState.bookmarks.register(url: pkg.filesRoot)
             status = String(localized: "Added as a source. Reading \(pkg.files.count) documents…", bundle: L10n.bundle)
             let n = await appState.ingestAllRoots()
-            status = String(localized: "Read \(n) file(s). Use “Check every file is accounted for” when reading finishes.", bundle: L10n.bundle)
+            status = String(localized: "Read \(n) files. Use “Check every file is accounted for” when reading finishes.", bundle: L10n.bundle)
         } catch {
             KalsmritikoshLog.app.error("DEVONthink source failed: \(error.localizedDescription, privacy: .public)")
             status = String(localized: "Could not add the database as a source: \(error.localizedDescription)", bundle: L10n.bundle)

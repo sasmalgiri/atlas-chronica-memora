@@ -91,7 +91,7 @@ struct SyncSettingsSection: View {
                                 Text("Other device: \(c.other)").font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button("Dismiss") { Task { await appState.dismissSyncConflict(c.id); await refresh() } }
+                            Button(ActionWords.dismissNotice) { Task { await appState.dismissSyncConflict(c.id); await refresh() } }
                                 .buttonStyle(.borderless).font(.caption2)
                         }
                     }
@@ -99,7 +99,7 @@ struct SyncSettingsSection: View {
             }
             Button("Stop syncing on this Mac") {
                 appState.stopSyncing(); configured = false
-                message = "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is."
+                message = String(localized: "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is.", bundle: L10n.bundle)
             }
             .controlSize(.small)
         }
@@ -110,8 +110,8 @@ struct SyncSettingsSection: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Use this folder"
-        panel.message = "Choose a folder every device can reach — for example in iCloud Drive or Dropbox."
+        panel.prompt = String(localized: "Use this folder", bundle: L10n.bundle)
+        panel.message = String(localized: "Choose a folder every device can reach — for example in iCloud Drive or Dropbox.", bundle: L10n.bundle)
         if panel.runModal() == .OK { folder = panel.url }
     }
 

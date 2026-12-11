@@ -181,17 +181,22 @@ struct CaptureView: View {
         guard let inbox = CapturePendingInbox.standard else { return }
         do {
             let r = try inbox.admit(item.id) { data, name, origin in try CaptureIntake.save(data, name: name, origin: origin).file }
-            log.insert("Added \(r.original.lastPathComponent)" + (r.text.map { " and \($0.lastPathComponent)" } ?? ""), at: 0)
+            let original = r.original.lastPathComponent
+            if let textFile = r.text?.lastPathComponent {
+                log.insert(String(localized: "Added \(original) and \(textFile)", bundle: L10n.bundle, comment: "Capture log: the original file and its text file were added"), at: 0)
+            } else {
+                log.insert(String(localized: "Added \(original)", bundle: L10n.bundle, comment: "Capture log: the file name that was added"), at: 0)
+            }
             reloadPending()
             Task { await readIntake() }
         } catch {
             KalsmritikoshLog.app.error("Capture admit failed: \(error.localizedDescription, privacy: .public)")
-            log.insert("Not added: \(error.localizedDescription)", at: 0)
+            log.insert(String(localized: "Not added: \(error.localizedDescription)", bundle: L10n.bundle), at: 0)
         }
     }
 
     private func discard(_ item: CapturePendingItem) {
-        do { try CapturePendingInbox.standard?.discard(item.id); log.insert("Discarded \(item.name); nothing was added.", at: 0); reloadPending() } catch {
+        do { try CapturePendingInbox.standard?.discard(item.id); log.insert(String(localized: "Discarded \(item.name); nothing was added.", bundle: L10n.bundle, comment: "Capture log: the file name that was discarded"), at: 0); reloadPending() } catch {
             KalsmritikoshLog.app.error("Capture discard failed: \(error.localizedDescription, privacy: .public)")
             log.insert(error.localizedDescription, at: 0)
         }
@@ -205,7 +210,7 @@ struct CaptureView: View {
             // IN-13: a photo, recording or video waits for the person to check it; other files are added as before.
             if CapturePendingItem.kind(of: url.lastPathComponent) != .other, let inbox = CapturePendingInbox.standard {
                 let item = try inbox.receive(data, name: url.lastPathComponent, origin: "drop: \(url.path)")
-                log.insert("\(item.name) is waiting for you to check it (reading it on this Mac…)", at: 0)
+                log.insert(String(localized: "\(item.name) is waiting for you to check it (reading it on this Mac…)", bundle: L10n.bundle, comment: "Capture log: the file name waiting to be checked"), at: 0)
                 reloadPending()
                 Task {
                     let preview = await CapturePreview.make(item, at: inbox.originalURL(item))
@@ -217,11 +222,11 @@ struct CaptureView: View {
                 return
             }
             let s = try CaptureIntake.save(data, name: url.lastPathComponent, origin: "drop: \(url.path)")
-            log.insert("Saved \(s.file.lastPathComponent) · sha256 \(s.sha256.prefix(12))…", at: 0)
+            log.insert(Self.savedLine(s.file.lastPathComponent, sha256: s.sha256), at: 0)
             Task { await readIntake() }
         } catch {
             KalsmritikoshLog.app.error("Capture failed: \(error.localizedDescription, privacy: .public)")
-            log.insert("Could not save \(url.lastPathComponent): \(error.localizedDescription)", at: 0)
+            log.insert(String(localized: "Could not save \(url.lastPathComponent): \(error.localizedDescription)", bundle: L10n.bundle, comment: "Capture log: file name, then the reason"), at: 0)
         }
     }
 
@@ -229,17 +234,22 @@ struct CaptureView: View {
         let name = (title.trimmingCharacters(in: .whitespaces).isEmpty ? "Note" : title) + ".txt"
         do {
             let s = try CaptureIntake.save(Data(text.utf8), name: name, origin: "pasted text")
-            log.insert("Saved \(s.file.lastPathComponent) · sha256 \(s.sha256.prefix(12))…", at: 0)
+            log.insert(Self.savedLine(s.file.lastPathComponent, sha256: s.sha256), at: 0)
             text = ""; title = ""
             Task { await readIntake() }
         } catch {
             KalsmritikoshLog.app.error("Capture failed: \(error.localizedDescription, privacy: .public)")
-            log.insert("Could not save the text: \(error.localizedDescription)", at: 0)
+            log.insert(String(localized: "Could not save the text: \(error.localizedDescription)", bundle: L10n.bundle), at: 0)
         }
     }
 
+    private static func savedLine(_ fileName: String, sha256: String) -> String {
+        let shortHash = String(sha256.prefix(12))
+        return String(localized: "Saved \(fileName) · sha256 \(shortHash)…", bundle: L10n.bundle, comment: "Capture log: file name, then the start of its SHA-256 fingerprint")
+    }
+
     private func readIntake() async {
-        if let n = await appState.readCaptureIntake() { log.insert("Read \(n) new file(s).", at: 0) }
-        else { log.insert("Could not add the intake folder as a source.", at: 0) }
+        if let n = await appState.readCaptureIntake() { log.insert(String(localized: "Read \(n) new files.", bundle: L10n.bundle), at: 0) }
+        else { log.insert(String(localized: "Could not add the intake folder as a source.", bundle: L10n.bundle), at: 0) }
     }
 }

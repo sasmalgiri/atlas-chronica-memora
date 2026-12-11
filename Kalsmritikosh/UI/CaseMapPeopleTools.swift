@@ -66,7 +66,7 @@ struct CasePeopleInCaseTool: View {
             HStack {
                 TextField("In what context (e.g. account ending 4471), optional", text: $roleContext).textFieldStyle(.roundedBorder)
                 Button("Add person or role") { Task { await addPersonOrRole() } }.caseMapControlHelp("Add person or role")
-                    .disabled(reason: name.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the person's name." : nil)
+                    .disabled(reason: name.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the person's name.", bundle: L10n.bundle) : nil)
             }
             CaseToolStateView(state: state)
             if let notice { Text(notice).font(.callout).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("case.people.notice") }
@@ -79,7 +79,7 @@ struct CasePeopleInCaseTool: View {
                         Text(v.person.name).font(.callout.weight(selected == v.person.id ? .semibold : .regular))
                         Text(v.roles.joined(separator: "; ")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         if !v.sameEntityRows.isEmpty {
-                            Text("\(v.sameEntityRows.count) other row(s) are linked to the same person in the documents; they stay separate until you decide.")
+                            Text(String(localized: "\(v.sameEntityRows.count) other rows are linked to the same person in the documents; they stay separate until you decide.", bundle: L10n.bundle))
                                 .font(.caption2).foregroundStyle(.orange)
                         }
                     }
@@ -111,7 +111,7 @@ struct CasePeopleInCaseTool: View {
                     Text(r.line).font(.caption)
                     Spacer()
                     Button("End role…") { Task { await endRole(r.id) } }.controlSize(.small).caseMapControlHelp("End role…")
-                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type the reason above.")
+                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the reason above.", bundle: L10n.bundle))
                 }
             }
             ForEach(p.attributes.filter(\.isActive)) { a in
@@ -119,7 +119,7 @@ struct CasePeopleInCaseTool: View {
                     Text(a.line).font(.caption).lineLimit(2)
                     Spacer()
                     Button("Withdraw line…") { Task { await withdraw(a.id) } }.controlSize(.small).caseMapControlHelp("Withdraw line…")
-                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type the reason above.")
+                        .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the reason above.", bundle: L10n.bundle))
                 }
             }
             attributeForm
@@ -156,9 +156,9 @@ struct CasePeopleInCaseTool: View {
     }
 
     private var attributeBlocked: String? {
-        if attrValue.trimmingCharacters(in: .whitespaces).isEmpty { return "Type the value." }
-        if attrOrigin == .source, attrSource == nil { return "Choose the document it comes from." }
-        if attrOrigin == .supplied, suppliedBy.trimmingCharacters(in: .whitespaces).isEmpty { return "Name who supplied it." }
+        if attrValue.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Type the value.", bundle: L10n.bundle) }
+        if attrOrigin == .source, attrSource == nil { return String(localized: "Choose the document it comes from.", bundle: L10n.bundle) }
+        if attrOrigin == .supplied, suppliedBy.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Name who supplied it.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -185,7 +185,13 @@ struct CasePeopleInCaseTool: View {
             TextField("Uncertainty, optional (e.g. camera clock not checked)", text: $uncertainty).textFieldStyle(.roundedBorder)
         }
         Button("Record observation") { Task { await recordPlace() } }.caseMapControlHelp("Record observation")
-            .disabled(reason: place.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the place." : (basis == .source && placeSource == nil ? "Choose the document it comes from." : nil))
+            .disabled(reason: placeBlocked)
+    }
+
+    private var placeBlocked: String? {
+        if place.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Type the place.", bundle: L10n.bundle) }
+        if basis == .source && placeSource == nil { return String(localized: "Choose the document it comes from.", bundle: L10n.bundle) }
+        return nil
     }
 
     @ViewBuilder private var statementSection: some View {
@@ -196,7 +202,8 @@ struct CasePeopleInCaseTool: View {
         }
         ForEach(mine) { iv in
             let confirmed = iv.attestedAt != nil
-            Text(confirmed ? "Interview confirmed by \(iv.attestedBy ?? "the person") — answers change only by a recorded correction."
+            let attestedBy = iv.attestedBy ?? String(localized: "the person", bundle: L10n.bundle, comment: "Who confirmed an interview, when no name is recorded")
+            Text(confirmed ? "Interview confirmed by \(attestedBy) — answers change only by a recorded correction."
                            : "Interview not yet confirmed — questions and answers can still be edited.")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(items.filter { $0.interviewID == iv.id && $0.isCurrent }) { it in
@@ -217,7 +224,7 @@ struct CasePeopleInCaseTool: View {
                     TextField("Question", text: $question).textFieldStyle(.roundedBorder)
                     TextField("Answer, optional", text: $response).textFieldStyle(.roundedBorder)
                     Button("Add question and answer") { Task { await addItem(iv.id) } }.caseMapControlHelp("Add question and answer")
-                        .disabled(reason: question.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the question." : nil)
+                        .disabled(reason: question.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the question.", bundle: L10n.bundle) : nil)
                 }
             }
         }
@@ -241,7 +248,7 @@ struct CasePeopleInCaseTool: View {
                 Spacer()
                 Button("Cancel") { correcting = nil }.keyboardShortcut(.cancelAction)
                 Button("Record the correction") { Task { await correct(item) } }.keyboardShortcut(.defaultAction).caseMapControlHelp("Record the correction")
-                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil)
+                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil)
             }
         }
         .padding(16).frame(width: 520)
@@ -273,7 +280,7 @@ struct CasePeopleInCaseTool: View {
 
     private func addPersonOrRole() async {
         let ctx = roleContext.trimmingCharacters(in: .whitespaces)
-        await run("adding people", "Recorded.") { file in
+        await run(String(localized: "adding people", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Recorded.", bundle: L10n.bundle)) { file in
             switch try await file.addPersonOrRole(caseID: caseID, name: name, role: roleKind, context: ctx.isEmpty ? nil : ctx, entityID: nil, actor: actor) {
             case .added(let id): selected = id
             case .roleAdded(let person, _): selected = person; notice = String(localized: "This person was already in the case; the role was added to them.", bundle: L10n.bundle)
@@ -282,15 +289,15 @@ struct CasePeopleInCaseTool: View {
         }
     }
     private func endRole(_ id: UUID) async {
-        await run("ending roles", "The role is ended; it stays in the profile's history.") { try await $0.endPersonRole(caseID: caseID, id: id, reason: reason, actor: actor); reason = "" }
+        await run(String(localized: "ending roles", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "The role is ended; it stays in the profile's history.", bundle: L10n.bundle)) { try await $0.endPersonRole(caseID: caseID, id: id, reason: reason, actor: actor); reason = "" }
     }
     private func withdraw(_ id: UUID) async {
-        await run("withdrawing profile lines", "Withdrawn; the line is kept in the history.") { try await $0.withdrawPersonAttribute(caseID: caseID, id: id, reason: reason, actor: actor); reason = "" }
+        await run(String(localized: "withdrawing profile lines", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Withdrawn; the line is kept in the history.", bundle: L10n.bundle)) { try await $0.withdrawPersonAttribute(caseID: caseID, id: id, reason: reason, actor: actor); reason = "" }
     }
     private func addAttribute() async {
         guard let person = selected else { return }
         let q = attrQuote.trimmingCharacters(in: .whitespaces), by = suppliedBy.trimmingCharacters(in: .whitespaces)
-        await run("adding profile lines", "Added with where it comes from.") { file in
+        await run(String(localized: "adding profile lines", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Added with where it comes from.", bundle: L10n.bundle)) { file in
             _ = try await file.addPersonAttribute(caseID: caseID, personID: person, kind: attrKind, value: attrValue, origin: attrOrigin,
                                                   sourceVersionID: attrOrigin == .source ? attrSource : nil, quote: q.isEmpty ? nil : q,
                                                   suppliedBy: attrOrigin == .supplied ? by : nil, actor: actor)
@@ -302,7 +309,7 @@ struct CasePeopleInCaseTool: View {
         let d = placeDay.trimmingCharacters(in: .whitespaces)
         if !d.isEmpty, CaseMoneyLedger.date(d) == nil { notice = String(localized: "The day must be written yyyy-MM-dd.", bundle: L10n.bundle); return }
         let u = uncertainty.trimmingCharacters(in: .whitespaces)
-        await run("recording whereabouts", "Recorded as a past observation.") { file in
+        await run(String(localized: "recording whereabouts", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Recorded as a past observation.", bundle: L10n.bundle)) { file in
             _ = try await file.recordLocationObservation(caseID: caseID, personID: person, place: place, observedFrom: d.isEmpty ? nil : CaseMoneyLedger.date(d),
                                                          timePrecision: d.isEmpty ? .unknown : timePrecision, placePrecision: placePrecision, basis: basis,
                                                          sourceVersionID: basis == .source ? placeSource : nil, uncertainty: u.isEmpty ? nil : u, actor: actor)
@@ -311,13 +318,13 @@ struct CasePeopleInCaseTool: View {
     }
     private func addItem(_ interview: UUID) async {
         let r = response.trimmingCharacters(in: .whitespaces)
-        await run("recording statements", "Added to the interview.") { file in
+        await run(String(localized: "recording statements", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Added to the interview.", bundle: L10n.bundle)) { file in
             _ = try await file.addInterviewItem(caseID: caseID, interviewID: interview, question: question, response: r.isEmpty ? nil : r, actor: actor)
             question = ""; response = ""
         }
     }
     private func correct(_ item: CaseInterviewItem) async {
-        await run("correcting statements", "The correction is recorded beside the confirmed answer, which is kept.") { file in
+        await run(String(localized: "correcting statements", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "The correction is recorded beside the confirmed answer, which is kept.", bundle: L10n.bundle)) { file in
             _ = try await file.correctInterviewItem(caseID: caseID, id: item.id, question: nil, response: correction, reason: reason, actor: actor)
             correcting = nil; reason = ""; correction = ""
         }
@@ -353,13 +360,32 @@ struct CaseTeamWorkTool: View {
 
     /// One team membership as text, built in steps (a single nested concatenation timed out CI's type checker).
     static func membershipLine(_ m: CaseTeamMembership) -> String {
-        var s = "\(m.member) — \(m.role.rawValue), from \(m.startedAt.formatted(date: .abbreviated, time: .omitted))"
-        if let ended = m.endedAt {
-            let reason: String = m.endReason ?? ""
-            s += " to \(ended.formatted(date: .abbreviated, time: .omitted)) (\(reason))"
-            if let to = m.transferredTo { s += "; work passed to \(to)" }
+        let member = m.member
+        let role = m.role.rawValue
+        let from = m.startedAt.formatted(date: .abbreviated, time: .omitted)
+        guard let ended = m.endedAt else {
+            return String(localized: "\(member) — \(role), from \(from)", bundle: L10n.bundle, comment: "Case team membership; arguments: name, role, start day")
         }
-        return s
+        let until = ended.formatted(date: .abbreviated, time: .omitted)
+        let reason: String = m.endReason ?? ""
+        if let to = m.transferredTo {
+            return String(localized: "\(member) — \(role), from \(from) to \(until) (\(reason)); work passed to \(to)", bundle: L10n.bundle, comment: "Case team membership; arguments: name, role, start day, end day, why it ended, who took over the work")
+        }
+        return String(localized: "\(member) — \(role), from \(from) to \(until) (\(reason))", bundle: L10n.bundle, comment: "Case team membership; arguments: name, role, start day, end day, why it ended")
+    }
+
+    /// One conflict check as text: who, the result, what it matched, the note, who checked it and when.
+    static func conflictCheckLine(_ c: CaseConflictCheck) -> String {
+        let who = c.investigator
+        let result = c.result.rawValue
+        let checker = c.checkedBy
+        let day = c.checkedAt.formatted(date: .abbreviated, time: .omitted)
+        var head = String(localized: "\(who): \(result)", bundle: L10n.bundle, comment: "Conflict check; arguments: investigator, result")
+        if let matched = c.matched {
+            head = String(localized: "\(head) — matches \(matched)", bundle: L10n.bundle, comment: "Conflict check; arguments: the investigator and result, what it matched")
+        }
+        if let note = c.note { head = "\(head) — \(note)" }
+        return String(localized: "\(head) (checked by \(checker), \(day))", bundle: L10n.bundle, comment: "Conflict check; arguments: the check, who checked it, the day")
     }
 
     var body: some View {
@@ -369,7 +395,7 @@ struct CaseTeamWorkTool: View {
             Text("Case team").font(.headline)
             if team.isEmpty, state == .ready {
                 CaseToolStateView(state: .empty(what: String(localized: "No team is recorded: the case counts as worked alone, and anyone using this Mac may act.", bundle: L10n.bundle),
-                                                next: "Add a person to the team below when someone else works on this case."))
+                                                next: String(localized: "Add a person to the team below when someone else works on this case.", bundle: L10n.bundle)))
             }
             ForEach(team) { m in
                 HStack(alignment: .firstTextBaseline) {
@@ -379,7 +405,7 @@ struct CaseTeamWorkTool: View {
                     Button("Work history") { Task { await showHistory(m.member) } }.controlSize(.small).caseMapControlHelp("Work history")
                     if m.isActive {
                         Button("End membership…") { Task { await end(m.id) } }.controlSize(.small).caseMapControlHelp("End membership…")
-                            .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "A reason is needed." : nil, remedy: "Type the reason below.")
+                            .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "A reason is needed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the reason below.", bundle: L10n.bundle))
                     }
                 }
             }
@@ -387,7 +413,7 @@ struct CaseTeamWorkTool: View {
                 TextField("Name", text: $member).textFieldStyle(.roundedBorder)
                 Picker("Team role", selection: $memberRole) { ForEach(CaseTeamMembership.Role.allCases, id: \.self) { Text($0.rawValue).tag($0) } }.frame(maxWidth: 220)
                 Button("Add to the team") { Task { await addMember() } }.caseMapControlHelp("Add to the team")
-                    .disabled(reason: member.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the name." : nil)
+                    .disabled(reason: member.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the name.", bundle: L10n.bundle) : nil)
             }
             HStack {
                 TextField("Reason (to end a membership)", text: $reason).textFieldStyle(.roundedBorder)
@@ -409,23 +435,22 @@ struct CaseTeamWorkTool: View {
                 TextField("Capability", text: $capability).textFieldStyle(.roundedBorder)
                 TextField("Basis (e.g. certificate supplied)", text: $capBasis).textFieldStyle(.roundedBorder)
                 Button("Declare capability") { Task { await declare() } }.caseMapControlHelp("Declare capability")
-                    .disabled(reason: [capName, capability, capBasis].contains { $0.trimmingCharacters(in: .whitespaces).isEmpty } ? "Name, capability and basis are needed." : nil)
+                    .disabled(reason: [capName, capability, capBasis].contains { $0.trimmingCharacters(in: .whitespaces).isEmpty } ? String(localized: "Name, capability and basis are needed.", bundle: L10n.bundle) : nil)
             }
             HStack {
                 TextField("Away from (yyyy-MM-dd)", text: $awayFrom).textFieldStyle(.roundedBorder)
                 TextField("to (yyyy-MM-dd)", text: $awayTo).textFieldStyle(.roundedBorder)
                 Button("Record absence") { Task { await away() } }.caseMapControlHelp("Record absence")
-                    .disabled(reason: capName.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the investigator's name above." : nil)
+                    .disabled(reason: capName.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the investigator's name above.", bundle: L10n.bundle) : nil)
             }
             Text("Conflict checks").font(.subheadline.weight(.semibold))
             ForEach(checks) { c in
-                Text("\(c.investigator): \(c.result.rawValue)" + (c.matched.map { " — matches \($0)" } ?? "") + (c.note.map { " — \($0)" } ?? "")
-                     + " (checked by \(c.checkedBy), \(c.checkedAt.formatted(date: .abbreviated, time: .omitted)))").font(.caption)
+                Text(Self.conflictCheckLine(c)).font(.caption)
             }
             HStack {
                 TextField("Their declared relationships, comma-separated", text: $relationships).textFieldStyle(.roundedBorder)
                 Button("Run conflict check") { Task { await conflictCheck() } }.caseMapControlHelp("Run conflict check")
-                    .disabled(reason: capName.trimmingCharacters(in: .whitespaces).isEmpty ? "Type the investigator's name above." : nil)
+                    .disabled(reason: capName.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Type the investigator's name above.", bundle: L10n.bundle) : nil)
             }
             Text("Who could take a piece of work").font(.subheadline.weight(.semibold))
             HStack {
@@ -435,7 +460,8 @@ struct CaseTeamWorkTool: View {
             if let candidates {
                 if candidates.isEmpty { Text("Nobody is recorded who could take it.").font(.caption).foregroundStyle(.secondary) }
                 ForEach(candidates) { c in
-                    Text("\(c.name): \(c.eligible ? "could take it" : "not eligible") — \(c.reasons.joined(separator: "; "))").font(.caption).fixedSize(horizontal: false, vertical: true)
+                    let reasons = c.reasons.joined(separator: "; ")
+                    Text(c.eligible ? "\(c.name): could take it — \(reasons)" : "\(c.name): not eligible — \(reasons)").font(.caption).fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Alphabetical, not ranked.").font(.caption2).foregroundStyle(.secondary)
             }
@@ -445,7 +471,8 @@ struct CaseTeamWorkTool: View {
 
     @ViewBuilder private func historySection(_ h: CaseInvestigatorHistory) -> some View {
         Text("Work history of \(h.name)").font(.subheadline.weight(.semibold))
-        Text((h.periods.isEmpty ? "No team period recorded." : h.periods.joined(separator: "; ")) + " Open assignments: \(h.openAssignments).")
+        let periods = h.periods.isEmpty ? String(localized: "No team period recorded.", bundle: L10n.bundle) : h.periods.joined(separator: "; ")
+        Text("\(periods) Open assignments: \(h.openAssignments).")
             .font(.caption).foregroundStyle(.secondary)
         if h.entries.isEmpty { Text("No work is recorded under this name.").font(.caption).foregroundStyle(.secondary) }
         ForEach(h.entries) { e in
@@ -478,30 +505,30 @@ struct CaseTeamWorkTool: View {
         catch { KalsmritikoshLog.ui.error("Work history not read: \(error.localizedDescription, privacy: .public)"); state = .from(error, doing: String(localized: "reading work histories", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) }
     }
     private func addMember() async {
-        await run("changing the team", "Added to the team.") { _ = try await $0.addTeamMember(caseID: caseID, member: member, role: memberRole, actor: actor); member = "" }
+        await run(String(localized: "changing the team", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Added to the team.", bundle: L10n.bundle)) { _ = try await $0.addTeamMember(caseID: caseID, member: member, role: memberRole, actor: actor); member = "" }
     }
     private func end(_ id: UUID) async {
         let to = transferTo.trimmingCharacters(in: .whitespaces)
-        await run("changing the team", "The membership is ended; what they recorded keeps their name.") { file in
+        await run(String(localized: "changing the team", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "The membership is ended; what they recorded keeps their name.", bundle: L10n.bundle)) { file in
             try await file.endTeamMembership(caseID: caseID, membershipID: id, reason: reason, transferTo: to.isEmpty ? nil : to, actor: actor)
             reason = ""; transferTo = ""
         }
     }
     private func declare() async {
-        await run("declaring capabilities", "Declared.") { _ = try await $0.declareCapability(investigator: capName, capability: capability, basis: capBasis, actor: actor); capability = ""; capBasis = "" }
+        await run(String(localized: "declaring capabilities", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Declared.", bundle: L10n.bundle)) { _ = try await $0.declareCapability(investigator: capName, capability: capability, basis: capBasis, actor: actor); capability = ""; capBasis = "" }
     }
     private func withdrawCapability(_ id: UUID) async {
-        await run("withdrawing capabilities", "Withdrawn.") { try await $0.withdrawCapability(id: id, actor: actor) }
+        await run(String(localized: "withdrawing capabilities", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Withdrawn.", bundle: L10n.bundle)) { try await $0.withdrawCapability(id: id, actor: actor) }
     }
     private func away() async {
         guard let from = CaseMoneyLedger.date(awayFrom.trimmingCharacters(in: .whitespaces)), let to = CaseMoneyLedger.date(awayTo.trimmingCharacters(in: .whitespaces)) else {
             notice = String(localized: "Write both days yyyy-MM-dd.", bundle: L10n.bundle); return
         }
-        await run("recording absences", "Recorded.") { _ = try await $0.declareUnavailable(investigator: capName, from: from, to: to.addingTimeInterval(86_399), note: nil, actor: actor) }
+        await run(String(localized: "recording absences", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Recorded.", bundle: L10n.bundle)) { _ = try await $0.declareUnavailable(investigator: capName, from: from, to: to.addingTimeInterval(86_399), note: nil, actor: actor) }
     }
     private func conflictCheck() async {
         let declared = relationships.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        await run("checking conflicts", "Checked; a match is recorded as a conflict for a person to decide.") {
+        await run(String(localized: "checking conflicts", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …"), String(localized: "Checked; a match is recorded as a conflict for a person to decide.", bundle: L10n.bundle)) {
             _ = try await $0.runConflictCheck(caseID: caseID, investigator: capName, declaredRelationships: declared, waiveNote: nil, actor: actor)
         }
     }

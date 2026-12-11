@@ -70,9 +70,12 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
         filling = true
         Task {
             defer { filling = false }
-            message = await bind(choice)
-                ? "Assigned to \u{201C}\(choice.title)\u{201D}; nothing was filled. Its sources are now checked against that case."
-                : "Not assigned: this draft belongs to another case."
+            let caseTitle = choice.title
+            if await bind(choice) {
+                message = String(localized: "Assigned to “\(caseTitle)”; nothing was filled. Its sources are now checked against that case.", bundle: L10n.bundle, comment: "Studio: draft assigned to a case; the argument is the case title")
+            } else {
+                message = String(localized: "Not assigned: this draft belongs to another case.", bundle: L10n.bundle)
+            }
         }
     }
 
@@ -92,11 +95,14 @@ struct StudioFillFromCaseMenu<M: CaseBackedStudio>: View {
             let before = m.provenance?.count ?? 0
             m.prefill(from: facts)
             let filled = (m.provenance?.count ?? 0) - before
-            StudioAudit.record(&m.history, "Filled \(filled) field(s) from case \u{201C}\(choice.title)\u{201D}")
+            StudioAudit.record(&m.history, "Filled \(filled) field(s) from case \u{201C}\(choice.title)\u{201D}") // l10n-exempt: the draft's stored history record
             model = m
-            message = filled > 0
-                ? "Filled \(filled) field(s) from \u{201C}\(choice.title)\u{201D}; each keeps its source."
-                : "Nothing new to fill from \u{201C}\(choice.title)\u{201D} — the case states none of the empty fields."
+            let caseTitle = choice.title
+            if filled > 0 {
+                message = String(localized: "Filled \(filled) fields from “\(caseTitle)”; each keeps its source.", bundle: L10n.bundle, comment: "Studio: Fill from case; a count and the case title")
+            } else {
+                message = String(localized: "Nothing new to fill from “\(caseTitle)” — the case states none of the empty fields.", bundle: L10n.bundle, comment: "Studio: Fill from case; the case title")
+            }
         }
     }
 }
@@ -152,7 +158,7 @@ final class StudioProvenanceGate {
                 var p = m.provenance
                 StudioExportGate.markAsInvestigatorEntries(stopped, unresolved: failed, provenance: &p)
                 m.provenance = p
-                StudioAudit.record(&m.history, "Marked \(stopped.count) field(s) as investigator entries (\(failed.count) whose cited source did not resolve)"
+                StudioAudit.record(&m.history, "Marked \(stopped.count) field(s) as investigator entries (\(failed.count) whose cited source did not resolve)" // l10n-exempt: the draft's stored history record
                                    + (earlier ? " — as decided earlier in this session" : ""))
                 model.wrappedValue = m
             }
@@ -197,9 +203,15 @@ final class StudioProvenanceGate {
         if !plain.isEmpty { parts.append(StudioExportError.unsupportedFields(plain).localizedDescription) }
         if !reasons.isEmpty {
             let shown = reasons.keys.sorted().prefix(4).map { "\(name($0)): \(reasons[$0] ?? "")" }
-            parts.append("\(reasons.count) field(s) cite a source that does not check out — \(shown.joined(separator: "; "))\(reasons.count > 4 ? " …" : "").")
+            let reasonCount = reasons.count
+            let shownList = shown.joined(separator: "; ")
+            if reasonCount > 4 {
+                parts.append(String(localized: "\(reasonCount) fields cite a source that does not check out — \(shownList) ….", bundle: L10n.bundle, comment: "Studio export check; a count and the first four fields with their reasons (more not shown)"))
+            } else {
+                parts.append(String(localized: "\(reasonCount) fields cite a source that does not check out — \(shownList).", bundle: L10n.bundle, comment: "Studio export check; a count and each field with its reason"))
+            }
         }
-        parts.append("A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.")
+        parts.append(String(localized: "A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.", bundle: L10n.bundle))
         return parts.joined(separator: " ")
     }
 }
@@ -219,7 +231,7 @@ extension View {
 /// Review L4 — Remove keeps a draft in the record; Erase removes its content, with a reason, and is
 /// refused while a legal hold covers the draft or its case.
 struct StudioEraseButton: View {
-    static let removeHelp = "Remove from the list. The draft stays in the record (with its versions and exports); use Erase to remove its content."
+    static var removeHelp: String { String(localized: "Remove from the list. The draft stays in the record (with its versions and exports); use Erase to remove its content.", bundle: L10n.bundle, comment: "Tooltip of a studio draft's Remove button") }
     let storage: StudioStorage
     let id: UUID
     let onErased: () -> Void
@@ -237,7 +249,7 @@ struct StudioEraseButton: View {
             .popover(isPresented: $asking) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Erase this draft").font(.headline)
-                    Text("Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. " + StudioErasureResult.outsideTheLedger)
+                    Text(String(localized: "Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.", bundle: L10n.bundle, comment: "Erase a studio draft: what is cleared, what stays, and what the erasure cannot reach"))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     TextField("Reason (required) — e.g. the person's request and its date", text: $reason).textFieldStyle(.roundedBorder)
                     TextField("Basis (optional) — e.g. the law or policy relied on", text: $basis).textFieldStyle(.roundedBorder)

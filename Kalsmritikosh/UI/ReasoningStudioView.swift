@@ -657,7 +657,7 @@ public struct ReasoningStudioView: View {
                 Button {
                     rca.wrappedValue.approval.status = .returned
                     rca.wrappedValue.approval.decidedAt = Date()
-                } label: { Label("Return", systemImage: "arrow.uturn.left") }
+                } label: { Label(String(localized: "rca.approval.return", defaultValue: "Return", bundle: L10n.bundle, comment: "Button: the approver sends the root-cause report back to its author undecided, for more work. Not \"go back\"."), systemImage: "arrow.uturn.left") }
                 Button {
                     if rca.wrappedValue.approval.approver.trimmed.isEmpty { rca.wrappedValue.approval.approver = NSFullUserName() }
                     rca.wrappedValue.approval.status = .approved

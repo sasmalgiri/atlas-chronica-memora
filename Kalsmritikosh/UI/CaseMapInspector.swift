@@ -418,7 +418,8 @@ struct CaseMapInspector: View {
                     Button("Open the record it comes from") { map.select(.node(end)) }
                         .help("Selects the record this line is read from; correct it there and the line follows.")
                 }
-                Button("This automatic line is wrong…") { dismissing = l }
+                Button(String(localized: "map.line.dismiss", defaultValue: "This automatic line is wrong…", table: "Shell", bundle: L10n.bundle,
+                              comment: "Case map button. \"Line\" = a connector line drawn between two cards on the map (a link), not a line of text. Opens a sheet to hide it with a reason.")) { dismissing = l }
                     .disabled(reason: closed ? "The case is closed." : nil, remedy: closed ? "Reopen the case to change its lines." : nil)
                     .caseMapControlHelp("This automatic line is wrong…")
             }
@@ -585,9 +586,9 @@ struct CaseMapInspector: View {
         }
         TextField("Note (optional; needed for “Other”)", text: $note, axis: .vertical).lineLimit(1...3)
         HStack {
-            decide(.confirmed, "Confirm", cid)
-            decide(.dismissed, "Dismiss", cid)
-            decide(.deferred, "Defer", cid)
+            decide(.confirmed, ActionWords.confirmFinding, cid)
+            decide(.dismissed, ActionWords.dismissFinding, cid)   // "Dismiss" — the control name Help quotes
+            decide(.deferred, ActionWords.deferFinding, cid)
         }
         .controlSize(.small)
         Text("The same decision as in Case sections ▸ Overview ▸ Contradictions; it is kept with the version of both documents.")

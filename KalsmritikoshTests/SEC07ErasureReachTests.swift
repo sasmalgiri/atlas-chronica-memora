@@ -91,7 +91,7 @@ struct SEC07ErasureReachTests {
         guard case .ready = await state2.phase, let db2 = await state2.database else { Issue.record("the restored ledger did not open"); return }
         defer { Task { await db2.close() } }
         let notice = await state2.restoreNotice ?? "nil"
-        #expect(notice.contains("2 case(s) or person(s) you had erased came back with a restored backup and were erased again"), "\(notice)")
+        #expect(notice.contains("2 cases or people you had erased came back with a restored backup and were erased again"), "\(notice)")
         // Every table: nothing of case A by case_id, nothing of the person by an entity column.
         let entityColumns = ["entity_id", "canonical_entity_id", "entity_a", "entity_b"]
         for t in try await Self.tables(db2) {
@@ -266,7 +266,7 @@ struct SEC07ErasureReachTests {
         #expect(out.report.refused == nil, "\(out.report.refused ?? "")")
         #expect(out.report.otherCaseReferences == 5, "two references, two history entries, one review link: \(out.report.otherCaseReferences)")
         #expect(out.report.otherCaseFindingsKept == 1)
-        #expect(out.summary.contains("now read only “erased case”") && out.summary.contains("review finding(s) in other cases"))
+        #expect(out.summary.contains("now read only “erased case”") && out.summary.contains("1 review finding in other cases"))
         // Stored: no wording of the references survives, the references and history entries are withdrawn.
         for (t, cols) in [("case_cross_references", "purpose || ' ' || coalesce(withdrawn_reason, '')"),
                           ("case_history_sources", "purpose || ' ' || coalesce(withdrawn_reason, '')"),

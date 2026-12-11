@@ -35,39 +35,57 @@ extension AppState {
         public var outsideCopiesLines: [String] {
             guard report.refused == nil else { return [] }
             var lines: [String] = []
-            lines.append("Backups made before this erasure still hold what was erased until they are deleted. If one is restored on this Mac, the erasure is applied again before the ledger is shown; restored on another Mac, it is not.")
+            lines.append(String(localized: "Backups made before this erasure still hold what was erased until they are deleted. If one is restored on this Mac, the erasure is applied again before the ledger is shown; restored on another Mac, it is not.", bundle: L10n.bundle, comment: "Erasure receipt: what backups still hold"))
             if !backupsBefore.isEmpty {
-                lines.append("Backups this Mac made before it: \(backupsBefore.map(BackupLog.line).joined(separator: "; ")). You can delete them with “Delete backups made before this erasure”; nothing is deleted unless you choose it.")
+                let backupList = backupsBefore.map(BackupLog.line).joined(separator: "; ")
+                lines.append(String(localized: "Backups this Mac made before it: \(backupList). You can delete them with “Delete backups made before this erasure”; nothing is deleted unless you choose it.", bundle: L10n.bundle, comment: "Erasure receipt; the argument is the list of backups (date and folder)"))
             }
             if let backupListProblem { lines.append(backupListProblem) }
             if !otherLedgerCopies.isEmpty {
-                lines.append("Another copy of this ledger is kept at \(otherLedgerCopies.joined(separator: "; ")). It still holds what was erased until it is opened on this Mac: the erasure is then applied to it before it is shown. Opened on another Mac, it is not.")
+                let copyList = otherLedgerCopies.joined(separator: "; ")
+                lines.append(String(localized: "Another copy of this ledger is kept at \(copyList). It still holds what was erased until it is opened on this Mac: the erasure is then applied to it before it is shown. Opened on another Mac, it is not.", bundle: L10n.bundle, comment: "Erasure receipt; the argument is the folder paths of the other ledger copies"))
             }
             if !report.exportsOutside.isEmpty {
                 let isCase = report.rowsErased["investigation_cases"] != nil
-                let whose = isCase ? "this case" : "the cases this person is part of (they may name them)"
-                lines.append("Exported from \(whose) before the erasure, outside the app and not erased: \(report.exportsOutside.map(\.line).joined(separator: "; ")). Delete those files yourself if they must go.")
+                let exportList = report.exportsOutside.map(\.line).joined(separator: "; ")
+                if isCase {
+                    lines.append(String(localized: "Exported from this case before the erasure, outside the app and not erased: \(exportList). Delete those files yourself if they must go.", bundle: L10n.bundle, comment: "Erasure receipt (case erased); the argument is the list of exported files"))
+                } else {
+                    lines.append(String(localized: "Exported from the cases this person is part of (they may name them) before the erasure, outside the app and not erased: \(exportList). Delete those files yourself if they must go.", bundle: L10n.bundle, comment: "Erasure receipt (person erased); the argument is the list of exported files"))
+                }
             }
             if report.otherCaseReferences > 0 {
-                lines.append("\(report.otherCaseReferences) reference(s) in other cases now read only “erased case”.")
+                let n = report.otherCaseReferences
+                lines.append(String(localized: "\(n) references in other cases now read only “erased case”.", bundle: L10n.bundle, comment: "Erasure receipt; the argument is a count"))
             }
             if report.otherCaseFindingsKept > 0 {
-                lines.append("\(report.otherCaseFindingsKept) review finding(s) in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.")
+                let n = report.otherCaseFindingsKept
+                lines.append(String(localized: "\(n) review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.", bundle: L10n.bundle, comment: "Erasure receipt; the argument is a count"))
             }
             return lines
         }
 
         private var coreSummary: String {
-            var parts = ["Erased \(report.rowsErased.values.reduce(0, +)) record(s)."]
-            if report.sourcesErased > 0 { parts.append("\(report.sourcesErased) document(s) used only by this case were erased.") }
-            if report.sourcesKeptShared > 0 { parts.append("\(report.sourcesKeptShared) document(s) are kept because another case or workspace uses them.") }
-            if report.sourcesKeptInLibrary > 0 { parts.append("\(report.sourcesKeptInLibrary) document(s) stay in your library; erase them from Sources to remove their content.") }
-            if report.answersRemoved > 0 { parts.append("\(report.answersRemoved) saved answer(s) asked in this case or quoting the erased documents were removed.") }
-            if report.documentsStillNaming > 0 { parts.append("\(report.documentsStillNaming) original document(s) still name this person; erase or redact them to remove the name.") }
+            let recordCount: Int = report.rowsErased.values.reduce(0, +)
+            var parts = [String(localized: "Erased \(recordCount) records.", bundle: L10n.bundle, comment: "Erasure receipt; the argument is a count")]
+            let sourcesErased = report.sourcesErased
+            if sourcesErased > 0 { parts.append(String(localized: "\(sourcesErased) documents used only by this case were erased.", bundle: L10n.bundle, comment: "Erasure receipt; count")) }
+            let keptShared = report.sourcesKeptShared
+            if keptShared > 0 { parts.append(String(localized: "\(keptShared) documents are kept because another case or workspace uses them.", bundle: L10n.bundle, comment: "Erasure receipt; count")) }
+            let keptInLibrary = report.sourcesKeptInLibrary
+            if keptInLibrary > 0 { parts.append(String(localized: "\(keptInLibrary) documents stay in your library; erase them from Sources to remove their content.", bundle: L10n.bundle, comment: "Erasure receipt; count")) }
+            let answersRemoved = report.answersRemoved
+            if answersRemoved > 0 { parts.append(String(localized: "\(answersRemoved) saved answers asked in this case or quoting the erased documents were removed.", bundle: L10n.bundle, comment: "Erasure receipt; count")) }
+            let stillNaming = report.documentsStillNaming
+            if stillNaming > 0 { parts.append(String(localized: "\(stillNaming) original documents still name this person; erase or redact them to remove the name.", bundle: L10n.bundle, comment: "Person erasure receipt; count")) }
             if !report.stillNamedIn.isEmpty {
-                parts.append("Still naming them (not erased): " + report.stillNamedIn.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", ") + ".")
+                let namedList = report.stillNamedIn.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", ")
+                parts.append(String(localized: "Still naming them (not erased): \(namedList).", bundle: L10n.bundle, comment: "Person erasure receipt; the argument lists counts with kinds of record"))
             }
-            if !fileResidue.isEmpty { parts.append("Not removed: \(fileResidue.joined(separator: ", ")).") }
+            if !fileResidue.isEmpty {
+                let residueList = fileResidue.joined(separator: ", ")
+                parts.append(String(localized: "Not removed: \(residueList).", bundle: L10n.bundle, comment: "Erasure receipt; the argument lists files that could not be removed"))
+            }
             return parts.joined(separator: " ")
         }
     }
@@ -79,7 +97,7 @@ extension AppState {
                                           otherCopies: [URL] = []) -> (entries: [BackupLog.Entry], problem: String?) {
         do { return (try BackupLog.madeBefore(erasedAt, besideLedgerAt: ledgerURL, otherCopies: otherCopies), nil) } catch {
             KalsmritikoshLog.app.error("Backups before an erasure not listed: \(error.localizedDescription, privacy: .public)")
-            return ([], "The list of backups this Mac made could not be read, so backups made before this erasure are not named here.")
+            return ([], String(localized: "The list of backups this Mac made could not be read, so backups made before this erasure are not named here.", bundle: L10n.bundle))
         }
     }
 
@@ -99,7 +117,7 @@ extension AppState {
         do { register = try ErasureRegister.load(besideLedgerAt: ledgerURL) } catch {
             KalsmritikoshLog.app.error("Erasure register not read for the backups choice: \(error.localizedDescription, privacy: .public)")
             return PendingErasureBackups(erasedAt: 0, backups: [],
-                                         problem: "The record of erasures could not be read, so backups made before an erasure cannot be listed here.")
+                                         problem: String(localized: "The record of erasures could not be read, so backups made before an erasure cannot be listed here.", bundle: L10n.bundle))
         }
         guard let latest = register.entries.map(\.erasedAt).max() else { return nil }
         let listed = backupsBefore(latest, besideLedgerAt: ledgerURL, otherCopies: otherCopies)
@@ -115,7 +133,7 @@ extension AppState {
     /// Record a backup folder this Mac just made (the list an erasure reads). Returns a problem for the person, or nil.
     @discardableResult
     public func recordBackup(folder: URL, kind: BackupLog.Kind, createdAt: Double) -> String? {
-        guard let ledgerURL = database?.url else { return "The backup could not be added to this Mac's list of backups (the ledger is not open)." }
+        guard let ledgerURL = database?.url else { return String(localized: "The backup could not be added to this Mac's list of backups (the ledger is not open).", bundle: L10n.bundle) }
         return BackupLog.record(folder: folder, kind: kind, createdAt: createdAt, besideLedgerAt: ledgerURL)
     }
 
@@ -290,12 +308,18 @@ extension AppState {
 
         var note: String? {
             if unreadable {
-                return "The erasure register beside your ledger could not be read, so it was not checked whether a restored backup brought back something you erased."
+                return String(localized: "The erasure register beside your ledger could not be read, so it was not checked whether a restored backup brought back something you erased.", bundle: L10n.bundle)
             }
             guard erased > 0 || !problems.isEmpty else { return nil }
-            var note = erased > 0 ? "\(erased) case(s) or person(s) you had erased came back with a restored backup and were erased again." : ""
-            if !problems.isEmpty { note += (note.isEmpty ? "" : " ") + "Not erased again: " + problems.joined(separator: "; ") + "." }
-            return note
+            var sentences: [String] = []
+            if erased > 0 {
+                sentences.append(String(localized: "\(erased) cases or people you had erased came back with a restored backup and were erased again.", bundle: L10n.bundle, comment: "Notice after opening a restored backup; the argument counts erased cases and people together"))
+            }
+            if !problems.isEmpty {
+                let problemList = problems.joined(separator: "; ")
+                sentences.append(String(localized: "Not erased again: \(problemList).", bundle: L10n.bundle, comment: "Notice after opening a restored backup; the argument lists the problems"))
+            }
+            return sentences.joined(separator: " ")
         }
     }
 
@@ -637,11 +661,15 @@ extension AppState {
         /// The id under which unfinished file steps are retried at launch (nil when nothing is pending).
         public var pendingID: String?
         public var summary: String {
-            var parts = ["Forgot \(filesForgotten) file(s) from this folder."]
-            if files.removed > 0 { parts.append("Removed \(files.removed) stored copy(ies) of its files.") }
-            if files.keptInUse > 0 { parts.append("Kept \(files.keptInUse) stored copy(ies) that another source or a case still uses.") }
+            let forgotten = filesForgotten
+            var parts = [String(localized: "Forgot \(forgotten) files from this folder.", bundle: L10n.bundle, comment: "Stop and forget a folder; count")]
+            let removed = files.removed
+            if removed > 0 { parts.append(String(localized: "Removed \(removed) stored copies of its files.", bundle: L10n.bundle, comment: "Stop and forget a folder; count")) }
+            let keptInUse = files.keptInUse
+            if keptInUse > 0 { parts.append(String(localized: "Kept \(keptInUse) stored copies that another source or a case still uses.", bundle: L10n.bundle, comment: "Stop and forget a folder; count")) }
             if !files.left.isEmpty {
-                parts.append("Not removed yet: \(files.left.joined(separator: ", ")). This is retried the next time the app opens.")
+                let leftList = files.left.joined(separator: ", ")
+                parts.append(String(localized: "Not removed yet: \(leftList). This is retried the next time the app opens.", bundle: L10n.bundle, comment: "Stop and forget a folder; the argument lists what is left"))
             }
             return parts.joined(separator: " ")
         }
@@ -827,7 +855,8 @@ extension AppState {
     public func jobResultExportCheck(_ record: JobResultRecord) async -> String? {
         do {
             let withdrawn = try await unresolvedJobRefs(caseID: record.caseID, refs: record.content.rows.flatMap(\.refs)).count
-            return withdrawn == 0 ? nil : "\(withdrawn) cited source(s) are no longer cleared for export (privileged, above export sensitivity, or out of the case)."
+            if withdrawn == 0 { return nil }
+            return String(localized: "\(withdrawn) cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case).", bundle: L10n.bundle, comment: "Job result export refused; count")
         } catch JobResultError.caseGone { return "its case no longer exists" }
         catch { return "the sources could not be re-checked (\(error.localizedDescription))" }
     }
@@ -846,7 +875,8 @@ extension AppState {
         let protected = try await repo.protectedIdentityNames()
         let scrubbed = ProtectedIdentities.scrub(JobResultMarkdown.render(record, title: title), names: protected)
         guard scrubbed.leaks.isEmpty else {
-            throw JobResultExportError.sourcesWithdrawn("\(scrubbed.leaks.count) protected source identity(ies) would remain recoverable in the file; nothing was written")
+            let leakCount = scrubbed.leaks.count
+            throw JobResultExportError.sourcesWithdrawn(String(localized: "\(leakCount) protected source identities would remain recoverable in the file; nothing was written", bundle: L10n.bundle, comment: "Job result export refused; count"))
         }
         let text = scrubbed.text
         // S11 (OUTPUT-01) — through the case output door: the person's role and the case re-checked, credentials and protected
@@ -928,7 +958,7 @@ public nonisolated enum ReportExportRefusal: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .sourcesWithdrawn(let n):
-            return "\(n) source(s) these findings use are no longer cleared for export (privileged, or above export sensitivity)."
+            return String(localized: "\(n) sources these findings use are no longer cleared for export (privileged, or above export sensitivity).", bundle: L10n.bundle, comment: "Case report export refused; count")
         }
     }
 }

@@ -19,6 +19,12 @@ public struct ConnectionFinderView: View {
         case path = "How they link"
         case overlap = "Where they overlap"
         var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .path: return String(localized: "How they link", bundle: L10n.bundle, comment: "Connection finder mode")
+            case .overlap: return String(localized: "Where they overlap", bundle: L10n.bundle, comment: "Connection finder mode")
+            }
+        }
     }
 
     @State private var mode: Mode = .path
@@ -64,16 +70,16 @@ public struct ConnectionFinderView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Picker("Mode", selection: $mode) {
-                ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Mode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .onChange(of: mode) { _, _ in connection = nil; comparison = nil; didRun = false; searchedDeeper = false }
 
-            EntityPickerField(label: "First entity", selection: $entityA)
-            EntityPickerField(label: "Second entity", selection: $entityB)
+            EntityPickerField(label: String(localized: "First entity", bundle: L10n.bundle), selection: $entityA)
+            EntityPickerField(label: String(localized: "Second entity", bundle: L10n.bundle), selection: $entityB)
 
             if entityA == nil && entityB == nil {
-                FirstRunHint(message: "People and organizations appear in these pickers as your files are read. Nothing to pick yet?")
+                FirstRunHint(message: String(localized: "People and organizations appear in these pickers as your files are read. Nothing to pick yet?", bundle: L10n.bundle))
             }
 
             Button {
@@ -84,9 +90,9 @@ public struct ConnectionFinderView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(entityA == nil || entityB == nil || entityA?.id == entityB?.id || searching)
-            .guidance(GuidanceTip("Find the connection",
-                                  what: "Finds the shortest chain of relationships linking the two parties, drawn from your evidence — or the documents they share.",
-                                  enabledWhen: "Pick two different people or organizations first."),
+            .guidance(GuidanceTip(String(localized: "Find the connection", bundle: L10n.bundle),
+                                  what: String(localized: "Finds the shortest chain of relationships linking the two parties, drawn from your evidence — or the documents they share.", bundle: L10n.bundle),
+                                  enabledWhen: String(localized: "Pick two different people or organizations first.", bundle: L10n.bundle)),
                       enabled: !(entityA == nil || entityB == nil || entityA?.id == entityB?.id || searching))
 
             Divider()
@@ -150,7 +156,7 @@ public struct ConnectionFinderView: View {
                 footprintCard(c.a)
                 footprintCard(c.b)
             }
-            Text(c.shared.isEmpty ? "No shared documents" : "\(c.shared.count) shared document(s) — both appear here")
+            Text(c.shared.isEmpty ? String(localized: "No shared documents", bundle: L10n.bundle) : String(localized: "\(c.shared.count) shared documents — both appear here", bundle: L10n.bundle))
                 .font(.subheadline.weight(.semibold))
             List(c.shared) { doc in
                 HStack(spacing: 8) {
@@ -174,8 +180,8 @@ public struct ConnectionFinderView: View {
     private func footprintCard(_ f: EntityFootprint) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(f.name).font(.headline).lineLimit(1)
-            Text("\(f.mentionCount) mention(s)").font(.caption).foregroundStyle(.secondary)
-            Text("\(f.documentCount) document(s)").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "\(f.mentionCount) mentions", bundle: L10n.bundle)).font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "\(f.documentCount) documents", bundle: L10n.bundle)).font(.caption).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,8 +192,8 @@ public struct ConnectionFinderView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(c.hops.count > Self.quickHops
-                     ? "\(c.hops.count) steps — a longer link, found by searching deeper. Check each step's document."
-                     : "\(c.hops.count) hop(s)")
+                     ? String(localized: "\(c.hops.count) steps — a longer link, found by searching deeper. Check each step's document.", bundle: L10n.bundle)
+                     : String(localized: "\(c.hops.count) hops", bundle: L10n.bundle))
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     .padding(.bottom, 8)
                 ForEach(Array(c.nodes.enumerated()), id: \.offset) { idx, node in

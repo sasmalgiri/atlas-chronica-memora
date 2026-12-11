@@ -623,13 +623,57 @@ public struct WorkCenterView: View {
         .help("Automation — turn auto-save and auto-complete on or off")
     }
 
+    /// The intro's list of every step, "1. Title  →  2. Title …", inside one complete phrase.
+    private static func stepsLine(_ def: WCWorkflowDefinition) -> String {
+        let list = def.operations.map { "\($0.seq). \($0.title)" }.joined(separator: "  →  ")
+        return String(localized: "The \(def.operations.count) steps:  \(list)", bundle: L10n.bundle,
+                      comment: "Work Center intro: number of steps, then the numbered step titles joined with arrows")
+    }
+
+    private static func postedLine(_ posted: WCDocument) -> String {
+        let kind = WCDocType.displayName(posted.docType)
+        return String(localized: "Posted \(kind) \(posted.docNumber) — find it later in Documents by this number or any value you entered.", bundle: L10n.bundle,
+                      comment: "Work Center banner: the kind of document posted, then its number")
+    }
+
+    /// "Confirmed <date> [by <who>]. [Document <number>.]" — each variant a complete sentence.
+    private static func confirmedLine(at: Date, by: String, docNumber: String?) -> String {
+        let when = at.formatted(date: .abbreviated, time: .shortened)
+        let first: String
+        if by.isEmpty {
+            first = String(localized: "Confirmed \(when).", bundle: L10n.bundle, comment: "Work Center banner: when the step was confirmed")
+        } else {
+            first = String(localized: "Confirmed \(when) by \(by).", bundle: L10n.bundle, comment: "Work Center banner: when the step was confirmed, then who confirmed it")
+        }
+        guard let docNumber else { return first }
+        let doc = String(localized: "Document \(docNumber).", bundle: L10n.bundle, comment: "Work Center banner: the number of the document the step posted")
+        return first + " " + doc
+    }
+
+    private static func confirmTitle(_ op: WCOperation) -> String {
+        if let type = op.postsDocType {
+            let kind = WCDocType.displayName(type)
+            return String(localized: "Confirm & post \(kind)", bundle: L10n.bundle, comment: "Work Center button: confirm the step and post a document of this kind")
+        }
+        return String(localized: "Confirm step", bundle: L10n.bundle)
+    }
+
     private func progressLine(_ run: WCDocument, _ def: WCWorkflowDefinition) -> String {
         let done = run.confirmedSeqs.count
-        if done == def.operations.count { return "All \(done) steps confirmed — workflow complete." }
-        guard let now = currentOp(run) else { return "\(done) of \(def.operations.count) steps done" }
+        let total = def.operations.count
+        if done == total {
+            return String(localized: "All \(done) steps confirmed — workflow complete.", bundle: L10n.bundle, comment: "Work Center progress: number of steps, all confirmed")
+        }
+        guard let now = currentOp(run) else {
+            return String(localized: "\(done) of \(total) steps done", bundle: L10n.bundle, comment: "Work Center progress: steps done, then total steps")
+        }
         let idx = (def.operations.firstIndex { $0.seq == now.seq } ?? 0) + 1
-        let next = def.operations.first { $0.seq > now.seq }
-        return "Step \(idx) of \(def.operations.count) · Now: \(now.title)\(next.map { " → Next: \($0.title)" } ?? " → Finish")"
+        if let next = def.operations.first(where: { $0.seq > now.seq }) {
+            return String(localized: "Step \(idx) of \(total) · Now: \(now.title) → Next: \(next.title)", bundle: L10n.bundle,
+                          comment: "Work Center progress: current step number, total steps, current step title, next step title")
+        }
+        return String(localized: "Step \(idx) of \(total) · Now: \(now.title) → Finish", bundle: L10n.bundle,
+                      comment: "Work Center progress on the last step: step number, total steps, current step title")
     }
 
     private func railRow(_ op: WCOperation, run: WCDocument) -> some View {
@@ -685,10 +729,14 @@ public struct WorkCenterView: View {
 
     private func chipHelp(_ op: WCOperation, state: StepState, run: WCDocument) -> String {
         switch state {
-        case .done:     return "Done — click to review this step"
-        case .current:  return "You are here — \(op.hint)"
-        case .locked:   return "Locked — \(lockedReasons(op, run: run).first ?? "finish the earlier step first")"
-        case .upcoming: return "Coming up — \(op.hint)"
+        case .done:     return String(localized: "Done — click to review this step", bundle: L10n.bundle)
+        case .current:  return String(localized: "You are here — \(op.hint)", bundle: L10n.bundle, comment: "Work Center step tooltip; the argument explains the step")
+        case .locked:
+            if let reason = lockedReasons(op, run: run).first {
+                return String(localized: "Locked — \(reason)", bundle: L10n.bundle, comment: "Work Center step tooltip; the argument says why the step is locked")
+            }
+            return String(localized: "Locked — finish the earlier step first", bundle: L10n.bundle)
+        case .upcoming: return String(localized: "Coming up — \(op.hint)", bundle: L10n.bundle, comment: "Work Center step tooltip; the argument explains the step")
         }
     }
 
@@ -717,15 +765,15 @@ public struct WorkCenterView: View {
             Text(def.purpose)
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            guideLine("1", "Work top to bottom on the left rail. Each step explains itself; fill its fields on the right.")
-            guideLine("2", "For a step that needs a tool, press Open — do the work there, then come back to Work Center; this run reopens where you left off.")
+            guideLine("1", String(localized: "Work top to bottom on the left rail. Each step explains itself; fill its fields on the right.", bundle: L10n.bundle))
+            guideLine("2", String(localized: "For a step that needs a tool, press Open — do the work there, then come back to Work Center; this run reopens where you left off.", bundle: L10n.bundle))
             guideLine("3", autoComplete
-                      ? "Each step marks itself done once its required fields are filled — no separate confirm."
-                      : "Press Confirm on each step to finalize it (auto-complete is off).")
+                      ? String(localized: "Each step marks itself done once its required fields are filled — no separate confirm.", bundle: L10n.bundle)
+                      : String(localized: "Press Confirm on each step to finalize it (auto-complete is off).", bundle: L10n.bundle))
             guideLine("4", autoSave
-                      ? "Everything auto-saves — close any time and resume from the Work Center list."
-                      : "Auto-save is off — press Save on a step to store your entries.")
-            Text("The \(def.operations.count) steps:  " + def.operations.map { "\($0.seq). \($0.title)" }.joined(separator: "  →  "))
+                      ? String(localized: "Everything auto-saves — close any time and resume from the Work Center list.", bundle: L10n.bundle)
+                      : String(localized: "Auto-save is off — press Save on a step to store your entries.", bundle: L10n.bundle))
+            Text(Self.stepsLine(def))
                 .font(.caption2).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Got it") { markIntroSeen(def) }
@@ -786,16 +834,13 @@ public struct WorkCenterView: View {
 
                 if let posted = justPosted {
                     banner(icon: "checkmark.seal.fill", tint: .green,
-                           text: "Posted \(WCDocType.displayName(posted.docType)) \(posted.docNumber) — find it later in Documents by this number or any value you entered.")
+                           text: Self.postedLine(posted))
                 } else if confirmed, let att = WCReservedKey.attestation(in: vals) {
                     banner(icon: "checkmark.circle.fill", tint: .green,
-                           text: "Confirmed \(att.at.formatted(date: .abbreviated, time: .shortened))\(att.by.isEmpty ? "" : " by \(att.by)")."
-                                 + (postedDocs.first { $0.stepSeq == op.seq }
-                                        .map { " Document \($0.docNumber)." } ?? ""))
+                           text: Self.confirmedLine(at: att.at, by: att.by, docNumber: postedDocs.first { $0.stepSeq == op.seq }?.docNumber))
                 } else if !locked.isEmpty {
                     banner(icon: "lock.fill", tint: .orange,
-                           text: locked.joined(separator: " ")
-                                 + " You can read and fill this now; it finalizes once the earlier step is done.")
+                           text: (locked + [String(localized: "You can read and fill this now; it finalizes once the earlier step is done.", bundle: L10n.bundle)]).joined(separator: " "))
                 }
 
                 if let message = errorMessage {
@@ -875,14 +920,12 @@ public struct WorkCenterView: View {
                         Button {
                             confirm(run, op: op)
                         } label: {
-                            Label(op.postsDocType.map { "Confirm & post \(WCDocType.displayName($0))" }
-                                    ?? "Confirm step",
-                                  systemImage: "checkmark.seal")
+                            Label(Self.confirmTitle(op), systemImage: "checkmark.seal")
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(!locked.isEmpty || !unsatisfied.isEmpty)
                         .help("Finalize this step and record who did it and when")
-                        .guidance(GuidanceTip(op.postsDocType.map { "Confirm & post \(WCDocType.displayName($0))" } ?? "Confirm step",
+                        .guidance(GuidanceTip(Self.confirmTitle(op),
                                               what: op.postsDocType != nil
                                                 ? "Finalizes this step, records who did it and when, and posts its numbered document — quotable later from the Documents register."
                                                 : "Finalizes this step and records who did it and when. Nothing is uploaded.",
@@ -902,7 +945,7 @@ public struct WorkCenterView: View {
 
                 if run.status == .confirmed {
                     banner(icon: "flag.checkered", tint: .green,
-                           text: "Workflow complete — every step confirmed. All documents remain quotable from the Documents register.")
+                           text: String(localized: "Workflow complete — every step confirmed. All documents remain quotable from the Documents register.", bundle: L10n.bundle))
                 }
             }
             .padding(24)
@@ -1591,19 +1634,21 @@ public struct WorkCenterView: View {
         case .gatesLocked(let reasons):
             return reasons.joined(separator: " ")
         case .stepAlreadyConfirmed:
-            return "This step is already confirmed."
+            return String(localized: "This step is already confirmed.", bundle: L10n.bundle)
         case .runNotFound:
-            return "This run no longer exists."
+            return String(localized: "This run no longer exists.", bundle: L10n.bundle)
         case .unknownDefinition, .unknownStep, .invalidStatusAdvance:
-            return "This workflow can't be advanced: \(error)"
+            let detail = String(describing: error)
+            return String(localized: "This workflow can't be advanced: \(detail)", bundle: L10n.bundle, comment: "Work Center error; the argument is a technical reason")
         case .runRevisionChanged:
-            return "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded."
+            return String(localized: "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded.", bundle: L10n.bundle)
         case .stepMappingMismatch:
-            return "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps."
+            return String(localized: "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps.", bundle: L10n.bundle)
         case .ambiguousStepMapping(let reasons):
-            return "This run stays on its earlier steps: " + reasons.joined(separator: " ")
+            let why = reasons.joined(separator: " ")
+            return String(localized: "This run stays on its earlier steps: \(why)", bundle: L10n.bundle, comment: "Work Center: why a run was not moved to the new steps; the argument is one or more sentences")
         case .unknownRevision:
-            return "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged."
+            return String(localized: "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged.", bundle: L10n.bundle)
         }
     }
 

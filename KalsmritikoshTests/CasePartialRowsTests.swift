@@ -173,7 +173,7 @@ struct CasePartialRowsTests {
         #expect(ordered == [cal.object, other.object], "\(ordered)")
         #expect(try await AppState.caseContradictionOrder(objects: objects, ids: [cal.object, other.object], question: nil).count == 2)
         var run = CaseContradictionRun(); run.documents = 2; run.orderedBy = "Was the instrument calibration overdue?"
-        #expect(CaseContradictionReviewModel.rulesRunText(run).contains("read in the order of the case question"))
+        #expect(CaseContradictionReviewModel.rulesRunText(run).contains("Read in the order of the case question"))
     }
 
     @Test("SEARCH-13: a run's structured receipt says what was compared, in which order and which versions, and reads back")

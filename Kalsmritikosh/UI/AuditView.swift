@@ -51,7 +51,7 @@ public struct AuditView: View {
                 caseCheckBar
                 summary
                 ForEach(problems, id: \.self) { p in
-                    Label(p + ". This is not an empty trail.", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                    Label(String(localized: "\(p). This is not an empty trail.", bundle: L10n.bundle, comment: "Audit trail: a part that could not be read; the argument names it"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
                 }
                 if mismatchCount > 0 { tamperBanner }
                 if entries.isEmpty && loaded {
@@ -149,7 +149,7 @@ public struct AuditView: View {
     private func checkCase() async {
         guard let id = checkCaseID else { return }
         guard let chain = appState.auditChain, let db = appState.database else {
-            caseCheck = ["The integrity chain is not available, so the case's record could not be checked."]
+            caseCheck = [String(localized: "The integrity chain is not available, so the case's record could not be checked.", bundle: L10n.bundle)]
             caseCheckIntact = false
             return
         }
@@ -158,7 +158,7 @@ public struct AuditView: View {
         var lines: [String] = []
         do { _ = try await chain.seal() } catch {
             KalsmritikoshLog.ui.error("Audit: seal before the case check failed: \(error.localizedDescription, privacy: .public)")
-            lines.append("The newest events could not be sealed first (\(error.localizedDescription)); they are counted as waiting.")
+            lines.append(String(localized: "The newest events could not be sealed first (\(error.localizedDescription)); they are counted as waiting.", bundle: L10n.bundle, comment: "The argument is the technical reason"))
         }
         do {
             let hypotheses = try await AuditTrailCaseEvents.hypotheses(db, caseID: id)
@@ -171,7 +171,8 @@ public struct AuditView: View {
             caseCheckIntact = result.isIntact
         } catch {
             KalsmritikoshLog.ui.error("Audit: case check failed: \(error.localizedDescription, privacy: .public)")
-            caseCheck = lines + ["The check could not run: \(error.localizedDescription). This is not a clean result."]
+            let failed = String(localized: "The check could not run: \(error.localizedDescription). This is not a clean result.", bundle: L10n.bundle, comment: "The argument is the technical reason")
+            caseCheck = lines + [failed]
             caseCheckIntact = false
         }
     }
@@ -260,7 +261,7 @@ public struct AuditView: View {
                 merged.append(contentsOf: try await custody.recent(limit: 400).map(AuditEntry.init(custody:)))
             } catch {
                 KalsmritikoshLog.ui.error("Audit: custody events unreadable: \(error.localizedDescription, privacy: .public)")
-                problems.append("Custody events could not be read (\(error.localizedDescription))")
+                problems.append(String(localized: "Custody events could not be read (\(error.localizedDescription))", bundle: L10n.bundle, comment: "The argument is the technical reason"))
             }
         }
         if let reviews = appState.factReviews {
@@ -269,7 +270,7 @@ public struct AuditView: View {
                 merged.append(contentsOf: try await reviews.recent(limit: 400).map(AuditEntry.init(review:)))
             } catch {
                 KalsmritikoshLog.ui.error("Audit: human decisions unreadable: \(error.localizedDescription, privacy: .public)")
-                problems.append("Human decisions could not be read (\(error.localizedDescription))")
+                problems.append(String(localized: "Human decisions could not be read (\(error.localizedDescription))", bundle: L10n.bundle, comment: "The argument is the technical reason"))
             }
         }
         if let db = appState.database {
@@ -279,7 +280,7 @@ public struct AuditView: View {
             problems += recent.problems
             do { cases = try await AuditTrailCaseEvents.cases(db) } catch {
                 KalsmritikoshLog.ui.error("Audit: cases unreadable: \(error.localizedDescription, privacy: .public)")
-                problems.append("The list of cases could not be read (\(error.localizedDescription))")
+                problems.append(String(localized: "The list of cases could not be read (\(error.localizedDescription))", bundle: L10n.bundle, comment: "The argument is the technical reason"))
             }
         }
         merged.sort { $0.date > $1.date }
@@ -299,17 +300,18 @@ public struct AuditView: View {
         var sealProblem: String?
         do { _ = try await chain.seal() } catch {   // seal any new events first
             KalsmritikoshLog.ui.error("Audit: seal failed: \(error.localizedDescription, privacy: .public)")
-            sealProblem = "The newest events could not be sealed (\(error.localizedDescription)); they are counted as pending."
+            sealProblem = String(localized: "The newest events could not be sealed (\(error.localizedDescription)); they are counted as pending.", bundle: L10n.bundle, comment: "The argument is the technical reason")
         }
         do {
             let v = try await chain.verify()
             integrityIntact = v.isIntact && sealProblem == nil
             // S5 (TIME-07) — the result names the key and trust limits: tamper-evident, not tamper-proof.
-            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + v.shownStatusLine
+            integrityStatus = [sealProblem, v.shownStatusLine].compactMap { $0 }.joined(separator: " ")
         } catch {
             KalsmritikoshLog.ui.error("Audit: verification failed: \(error.localizedDescription, privacy: .public)")
             integrityIntact = false
-            integrityStatus = (sealProblem.map { $0 + " " } ?? "") + "Verification could not run: \(error.localizedDescription). This is not a clean result."
+            let failed = String(localized: "Verification could not run: \(error.localizedDescription). This is not a clean result.", bundle: L10n.bundle, comment: "The argument is the technical reason")
+            integrityStatus = [sealProblem, failed].compactMap { $0 }.joined(separator: " ")
         }
     }
 }
@@ -363,7 +365,8 @@ private struct AuditEntry: Identifiable {
         id = r.id
         date = r.reviewedAt
         actor = r.reviewer
-        title = "Human: \(AuditEntry.label(for: r.action))"
+        let actionLabel = AuditEntry.label(for: r.action)
+        title = String(localized: "Human: \(actionLabel)", bundle: L10n.bundle, comment: "Audit trail row: a person's decision; the argument is what they did")
         // Prefer the reason; otherwise show the before → after change.
         if let reason = r.reason, !reason.isEmpty {
             detail = reason
@@ -389,17 +392,17 @@ private struct AuditEntry: Identifiable {
 
     static func label(for action: FactReview.Action) -> String {
         switch action {
-        case .accept:               return "Accepted"
-        case .reject:               return "Rejected"
-        case .correct:              return "Corrected"
-        case .merge:                return "Merged"
-        case .split:                return "Split"
-        case .precisionChange:      return "Changed date precision"
-        case .resolveContradiction: return "Resolved contradiction"
-        case .dismissGap:           return "Dismissed gap"
-        case .reopenGap:            return "Reopened gap"
-        case .markAuthority:        return "Marked authoritative"
-        case .reverse:              return "Undid a decision"
+        case .accept:               return String(localized: "Accepted", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .reject:               return String(localized: "Rejected", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .correct:              return String(localized: "Corrected", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .merge:                return String(localized: "Merged", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .split:                return String(localized: "Split", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .precisionChange:      return String(localized: "Changed date precision", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .resolveContradiction: return String(localized: "Resolved contradiction", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .dismissGap:           return String(localized: "Dismissed gap", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .reopenGap:            return String(localized: "Reopened gap", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .markAuthority:        return String(localized: "Marked authoritative", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
+        case .reverse:              return String(localized: "Undid a decision", bundle: L10n.bundle, comment: "Audit trail: a person's decision on a fact")
         }
     }
 }

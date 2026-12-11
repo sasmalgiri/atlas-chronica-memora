@@ -43,9 +43,9 @@ struct SeeAlsoPanel: View {
                 ForEach(suggestions, id: \.self) { s in
                     HStack {
                         Label(s.name, systemImage: s.isGroup ? "folder" : "tag")
-                        Text(String(format: "%.0f%% alike", s.score * 100)).font(.caption).foregroundStyle(.secondary)
+                        Text(String(localized: "\(String(format: "%.0f", s.score * 100))% alike", bundle: L10n.bundle, comment: "How alike a suggested folder or tag is, as a whole percentage")).font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button("File here") { Task { await file(s) } }
+                        Button("File here") { Task { await file(s) } }   // l10n-exempt: not English text — file(s) is a function call
                     }
                 }
                 ForEach(similar, id: \.self) { d in
@@ -78,7 +78,7 @@ struct SeeAlsoPanel: View {
             }) {
             case .results(let r):
                 similar = r
-                status = r.isEmpty ? "No other document is close enough to show." : nil
+                status = r.isEmpty ? String(localized: "No other document is close enough to show.", bundle: L10n.bundle) : nil
             case .notYetEmbedded:
                 similar = []
                 status = String(localized: "This document has not been read for meaning yet; suggestions appear once it has.", bundle: L10n.bundle)

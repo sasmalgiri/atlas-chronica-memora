@@ -18,6 +18,25 @@ struct OnlineToolsView: View {
         case rate = "Exchange rate", sanctions = "Sanctions lists", registry = "Company registry",
              courts = "Court records", capture = "Capture a web page", transcribe = "Transcribe a recording"
         var id: String { rawValue }
+        /// The tool's name in the interface language (the raw value stays the English identifier).
+        var title: String {
+            switch self {
+            case .rate: return String(localized: "Exchange rate", bundle: L10n.bundle, comment: "Online tools: tool name")
+            case .sanctions: return String(localized: "Sanctions lists", bundle: L10n.bundle, comment: "Online tools: tool name")
+            case .registry: return String(localized: "Company registry", bundle: L10n.bundle, comment: "Online tools: tool name")
+            case .courts: return String(localized: "Court records", bundle: L10n.bundle, comment: "Online tools: tool name")
+            case .capture: return String(localized: "Capture a web page", bundle: L10n.bundle, comment: "Online tools: tool name")
+            case .transcribe: return String(localized: "Transcribe a recording", bundle: L10n.bundle, comment: "Online tools: tool name")
+            }
+        }
+    }
+
+    private static func sanctionsHeadline(matches: Int, name: String) -> String {
+        if matches == 0 {
+            return String(localized: "No list entry holds every word of “\(name)”.", bundle: L10n.bundle, comment: "Sanctions check: no match for the name")
+        }
+        return String(localized: "\(matches) possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers.", bundle: L10n.bundle,
+                      comment: "Sanctions check: number of possible matches")
     }
 
     @State private var tool: Tool = .rate
@@ -49,7 +68,7 @@ struct OnlineToolsView: View {
                     .font(.callout).foregroundStyle(.orange)
             }
             // LS33 (owner 2026-12-07): the transcription tool is listed only when online transcription is offered.
-            Picker("Tool", selection: $tool) { ForEach(Tool.allCases.filter { $0 != .transcribe || AIIncludedRelay.transcriptionOffered }) { Text($0.rawValue).tag($0) } }
+            Picker("Tool", selection: $tool) { ForEach(Tool.allCases.filter { $0 != .transcribe || AIIncludedRelay.transcriptionOffered }) { Text($0.title).tag($0) } }
                 .pickerStyle(.menu).labelsHidden()
                 .onChange(of: tool) { _, _ in message = nil }
             Group {
@@ -129,11 +148,11 @@ struct OnlineToolsView: View {
             Text("The complete OFAC SDN list (with aliases) and the UN consolidated list are downloaded and searched on this Mac — the name you check is not sent anywhere.")
                 .font(.caption2).foregroundStyle(.secondary)
             if let s = sanctions {
-                Text(s.matches.isEmpty ? "No list entry holds every word of “\(name)”." : "\(s.matches.count) possible match(es) — a name match is not an identification; compare dates of birth, nationality and identifiers.")
+                Text(Self.sanctionsHeadline(matches: s.matches.count, name: name))
                     .font(.callout.weight(.semibold))
                 List(Array(s.matches.enumerated()), id: \.offset) { _, m in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(m.entry.name + (m.exact ? "  (same words)" : "")).font(.callout)
+                        Text(m.exact ? String(localized: "\(m.entry.name)  (same words)", bundle: L10n.bundle, comment: "Sanctions match whose words are the same as the name checked") : m.entry.name).font(.callout)
                         Text("\(m.entry.list.displayName) · ref \(m.entry.reference) · \(m.entry.detail)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -154,7 +173,7 @@ struct OnlineToolsView: View {
                         busy = true; defer { busy = false }
                         do {
                             records = registry ? try await appState.lookupClient.searchRegistry(n) : try await appState.lookupClient.searchCourts(n)
-                            message = records.isEmpty ? "No records found for “\(n)”." : nil
+                            message = records.isEmpty ? String(localized: "No records found for “\(n)”.", bundle: L10n.bundle, comment: "Online lookup: nothing found for the name searched") : nil
                         } catch { records = []; message = error.localizedDescription }
                     }
                 }.disabled(name.trimmingCharacters(in: .whitespaces).count < 2)

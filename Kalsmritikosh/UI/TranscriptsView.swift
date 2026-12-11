@@ -363,7 +363,7 @@ public struct TranscriptsView: View {
         )
         let doc = ExportableDocument(
             title: "Quotes — \(source)",
-            subtitle: "\(quotes.count) marked quote(s) with timecodes",
+            subtitle: "\(quotes.count) marked quote(s) with timecodes",   // l10n-exempt: exported deliverable content
             table: ExportTable(title: "Quotes", columns: ["Time", "Speaker", "Quote"], rows: rows),
             citations: citations,
             citationStyle: .general,

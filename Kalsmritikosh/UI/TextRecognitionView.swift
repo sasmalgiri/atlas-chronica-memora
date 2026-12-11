@@ -107,7 +107,8 @@ struct TextRecognitionView: View {
     private func makePDF() async {
         guard let item = items.first(where: { $0.id == selection }) else { return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = (item.url.deletingPathExtension().lastPathComponent) + " (searchable).pdf"
+        let baseName = item.url.deletingPathExtension().lastPathComponent
+        panel.nameFieldStringValue = String(localized: "\(baseName) (searchable).pdf", bundle: L10n.bundle, comment: "Suggested file name for a searchable PDF; the argument is the original file name without extension")
         guard panel.runModal() == .OK, let dest = panel.url else { return }
         working = true; defer { working = false }
         let src = item.url
@@ -117,7 +118,9 @@ struct TextRecognitionView: View {
                 defer { if scoped { src.stopAccessingSecurityScopedResource() } }
                 return try SearchablePDF.make(from: src, to: dest)
             }.value
-            status = "Saved: \(r.pages) page(s), \(r.recognizedLines) lines recognised (mean confidence \(String(format: "%.2f", r.meanConfidence)))."
+            let confidence = String(format: "%.2f", r.meanConfidence)
+            status = String(localized: "Saved: \(r.pages) pages, \(r.recognizedLines) lines recognised (mean confidence \(confidence)).", bundle: L10n.bundle,
+                            comment: "Searchable PDF saved: pages, lines recognised, mean confidence 0–1 with two decimals")
         } catch {
             KalsmritikoshLog.app.error("Searchable PDF failed: \(error.localizedDescription, privacy: .public)")
             status = String(localized: "Failed: \(error.localizedDescription)", bundle: L10n.bundle)

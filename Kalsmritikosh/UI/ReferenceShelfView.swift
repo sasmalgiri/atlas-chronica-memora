@@ -51,7 +51,7 @@ struct ReferenceShelfView: View {
                                     .foregroundStyle(d.status == "read" ? Color.secondary : Color.orange)
                                 Text(d.title).lineLimit(1)
                                 Spacer()
-                                Text(d.status == "read" ? "\(d.passageCount) passage(s)" : (d.detail ?? "Could not be read"))
+                                Text(Self.statusLine(d))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -87,11 +87,25 @@ struct ReferenceShelfView: View {
     }
 
     private func summary(_ r: ReferenceShelfReader.Report?) -> String {
-        guard let r else { return "The shelf could not be updated." }
-        var s = "Read \(r.read) document(s); \(r.unchanged) unchanged; \(r.unreadable) could not be read."
-        if r.skippedNotDocuments > 0 { s += " \(r.skippedNotDocuments) file(s) were not documents and were left out." }
-        if r.stoppedAtLimit { s += " Stopped at \(ReferenceShelfReader.fileLimit) files." }
-        return s
+        guard let r else { return String(localized: "The shelf could not be updated.", bundle: L10n.bundle) }
+        var parts = [String(localized: "Read \(r.read) documents; \(r.unchanged) unchanged; \(r.unreadable) could not be read.", bundle: L10n.bundle,
+                            comment: "Reference shelf update: documents read, documents unchanged, documents that could not be read")]
+        if r.skippedNotDocuments > 0 {
+            parts.append(String(localized: "\(r.skippedNotDocuments) files were not documents and were left out.", bundle: L10n.bundle))
+        }
+        if r.stoppedAtLimit {
+            parts.append(String(localized: "Stopped at \(ReferenceShelfReader.fileLimit) files.", bundle: L10n.bundle, comment: "Reference shelf: the file limit that was reached"))
+        }
+        return parts.joined(separator: " ")
+    }
+
+    /// The right-hand status of one shelf document: its passage count when read, else why it was not.
+    private static func statusLine(_ d: ReferenceShelfRepository.DocumentSummary) -> String {
+        if d.status == "read" {
+            return String(localized: "\(d.passageCount) passages", bundle: L10n.bundle, comment: "Reference shelf: passages read from one document")
+        }
+        if let detail = d.detail { return detail }
+        return String(localized: "Could not be read", bundle: L10n.bundle)
     }
 
     private func addFolder() {

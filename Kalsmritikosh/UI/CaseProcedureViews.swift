@@ -234,12 +234,12 @@ struct CaseProcedurePanel: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(t.label.text).font(.callout)
-                        Text(verbatim: "\(t.id) · v\(t.version)").font(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: "\(t.id) · v\(t.version)").font(.caption2).foregroundStyle(.secondary)  // l10n-exempt: template identifier and version
                     }
                     Spacer()
                     Menu(CaseContextText.text("slice.ui.issue", "Issue…")) {
-                        Button { askIssue(t, .docx) } label: { Text(verbatim: "Word") }
-                        Button { askIssue(t, .pdf) } label: { Text(verbatim: "PDF") }
+                        Button { askIssue(t, .docx) } label: { Text(verbatim: "Word") }  // l10n-exempt: file format name
+                        Button { askIssue(t, .pdf) } label: { Text(verbatim: "PDF") }  // l10n-exempt: file format name
                     }
                     .fixedSize()
                     .accessibilityIdentifier("caseProcedure.issue.\(t.id)")

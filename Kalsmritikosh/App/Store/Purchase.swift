@@ -591,7 +591,7 @@ nonisolated enum PaidUse {
         let e = (entitlement ?? current).asCached(now: now ?? clockNow)
         if e.allowsPaidUse { return nil }
         if aiAsk, !importing, payAsYouGo ?? PayAsYouGo.liveUnlocksAIAsks { return nil }
-        return Refused(what: what, reason: "A subscription is needed to \(what). Your work stays readable and exportable; backups, recovery and Help stay open.")
+        return Refused(what: what, reason: PaywallWords.neededReason(what))
     }
 
     /// Throws when `what` may not run now, and asks the window to show the subscription sheet.
@@ -602,6 +602,127 @@ nonisolated enum PaidUse {
         #endif
         Task { @MainActor in PurchaseCenter.shared.noteRefusal(refused) }
         throw refused
+    }
+}
+
+/// CS3d — the paywall's title and the refusal sentence are complete phrases per paid action. `what` stays the action's
+/// identifier (what tests and the refusal record compare); the words shown are never glued from it.
+nonisolated enum PaywallWords {
+    /// The paywall title when a paid action asked for it ("Subscribe to add documents").
+    static func subscribeTitle(_ what: String) -> String {
+        switch what {
+        case "add a register entry": return String(localized: "Subscribe to add a register entry", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "add documents": return String(localized: "Subscribe to add documents", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "add documents, edit and run jobs": return String(localized: "Subscribe to add documents, edit and run jobs", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "analyse with AI": return String(localized: "Subscribe to analyse with AI", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "approve findings": return String(localized: "Subscribe to approve findings", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "ask questions": return String(localized: "Subscribe to ask questions", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "attach documents": return String(localized: "Subscribe to attach documents", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "auto-fill the case": return String(localized: "Subscribe to auto-fill the case", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "build a dataset from the evidence": return String(localized: "Subscribe to build a dataset from the evidence", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "build findings": return String(localized: "Subscribe to build findings", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "carry a result into the case": return String(localized: "Subscribe to carry a result into the case", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "carry a reviewed item into the case": return String(localized: "Subscribe to carry a reviewed item into the case", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "change a case's documents": return String(localized: "Subscribe to change a case's documents", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "close a matter": return String(localized: "Subscribe to close a matter", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "complete a work-center step": return String(localized: "Subscribe to complete a work-center step", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "create a dataset": return String(localized: "Subscribe to create a dataset", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit a dataset": return String(localized: "Subscribe to edit a dataset", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit a register entry": return String(localized: "Subscribe to edit a register entry", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit a work-center run": return String(localized: "Subscribe to edit a work-center run", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit analyses": return String(localized: "Subscribe to edit analyses", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit and analyse again": return String(localized: "Subscribe to edit and analyse again", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit studio drafts": return String(localized: "Subscribe to edit studio drafts", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "edit the case file": return String(localized: "Subscribe to edit the case file", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "file an analysis": return String(localized: "Subscribe to file an analysis", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "import a statement": return String(localized: "Subscribe to import a statement", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "import into the case": return String(localized: "Subscribe to import into the case", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "open a case": return String(localized: "Subscribe to open a case", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "read captured items": return String(localized: "Subscribe to read captured items", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "read larger cases with AI Pro": return String(localized: "Subscribe to read larger cases with AI Pro", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "read your folders": return String(localized: "Subscribe to read your folders", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "record a job as not applicable": return String(localized: "Subscribe to record a job as not applicable", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "record money": return String(localized: "Subscribe to record money", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "rename a work-center run": return String(localized: "Subscribe to rename a work-center run", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "reopen a matter": return String(localized: "Subscribe to reopen a matter", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "review people and organisations": return String(localized: "Subscribe to review people and organisations", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "run jobs": return String(localized: "Subscribe to run jobs", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "save a review": return String(localized: "Subscribe to save a review", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "save a work-center variant": return String(localized: "Subscribe to save a work-center variant", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "share an import with the team": return String(localized: "Subscribe to share an import with the team", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "start a matter": return String(localized: "Subscribe to start a matter", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "start a work-center run": return String(localized: "Subscribe to start a work-center run", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "transform a dataset": return String(localized: "Subscribe to transform a dataset", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "upgrade your AI plan": return String(localized: "Subscribe to upgrade your AI plan", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "use the AI plans": return String(localized: "Subscribe to use the AI plans", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "use this action": return String(localized: "Subscribe to use this action", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "withdraw findings": return String(localized: "Subscribe to withdraw findings", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "work on scenarios": return String(localized: "Subscribe to work on scenarios", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "work on your own documents": return String(localized: "Subscribe to work on your own documents", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused.")
+        case "subscribe": return String(localized: "Subscribe to keep working", bundle: L10n.bundle, comment: "Paywall title opened from Settings.")
+        default: return String(localized: "Subscribe to continue", bundle: L10n.bundle, comment: "Paywall title after a paid action was refused (generic).")
+        }
+    }
+
+    /// Why a paid action did not run: one complete sentence naming the action, then what stays open.
+    static func neededReason(_ what: String) -> String {
+        let stays = String(localized: "Your work stays readable and exportable; backups, recovery and Help stay open.", bundle: L10n.bundle,
+                           comment: "Second sentence after a paid action was refused.")
+        return [neededSentence(what), stays].joined(separator: " ")
+    }
+
+    static func neededSentence(_ what: String) -> String {
+        switch what {
+        case "add a register entry": return String(localized: "A subscription is needed to add a register entry.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "add documents": return String(localized: "A subscription is needed to add documents.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "add documents, edit and run jobs": return String(localized: "A subscription is needed to add documents, edit and run jobs.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "analyse with AI": return String(localized: "A subscription is needed to analyse with AI.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "approve findings": return String(localized: "A subscription is needed to approve findings.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "ask questions": return String(localized: "A subscription is needed to ask questions.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "attach documents": return String(localized: "A subscription is needed to attach documents.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "auto-fill the case": return String(localized: "A subscription is needed to auto-fill the case.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "build a dataset from the evidence": return String(localized: "A subscription is needed to build a dataset from the evidence.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "build findings": return String(localized: "A subscription is needed to build findings.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "carry a result into the case": return String(localized: "A subscription is needed to carry a result into the case.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "carry a reviewed item into the case": return String(localized: "A subscription is needed to carry a reviewed item into the case.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "change a case's documents": return String(localized: "A subscription is needed to change a case's documents.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "close a matter": return String(localized: "A subscription is needed to close a matter.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "complete a work-center step": return String(localized: "A subscription is needed to complete a work-center step.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "create a dataset": return String(localized: "A subscription is needed to create a dataset.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit a dataset": return String(localized: "A subscription is needed to edit a dataset.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit a register entry": return String(localized: "A subscription is needed to edit a register entry.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit a work-center run": return String(localized: "A subscription is needed to edit a work-center run.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit analyses": return String(localized: "A subscription is needed to edit analyses.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit and analyse again": return String(localized: "A subscription is needed to edit and analyse again.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit studio drafts": return String(localized: "A subscription is needed to edit studio drafts.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "edit the case file": return String(localized: "A subscription is needed to edit the case file.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "file an analysis": return String(localized: "A subscription is needed to file an analysis.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "import a statement": return String(localized: "A subscription is needed to import a statement.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "import into the case": return String(localized: "A subscription is needed to import into the case.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "open a case": return String(localized: "A subscription is needed to open a case.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "read captured items": return String(localized: "A subscription is needed to read captured items.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "read larger cases with AI Pro": return String(localized: "A subscription is needed to read larger cases with AI Pro.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "read your folders": return String(localized: "A subscription is needed to read your folders.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "record a job as not applicable": return String(localized: "A subscription is needed to record a job as not applicable.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "record money": return String(localized: "A subscription is needed to record money.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "rename a work-center run": return String(localized: "A subscription is needed to rename a work-center run.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "reopen a matter": return String(localized: "A subscription is needed to reopen a matter.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "review people and organisations": return String(localized: "A subscription is needed to review people and organisations.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "run jobs": return String(localized: "A subscription is needed to run jobs.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "save a review": return String(localized: "A subscription is needed to save a review.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "save a work-center variant": return String(localized: "A subscription is needed to save a work-center variant.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "share an import with the team": return String(localized: "A subscription is needed to share an import with the team.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "start a matter": return String(localized: "A subscription is needed to start a matter.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "start a work-center run": return String(localized: "A subscription is needed to start a work-center run.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "transform a dataset": return String(localized: "A subscription is needed to transform a dataset.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "upgrade your AI plan": return String(localized: "A subscription is needed to upgrade your AI plan.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "use the AI plans": return String(localized: "A subscription is needed to use the AI plans.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "use this action": return String(localized: "A subscription is needed to use this action.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "withdraw findings": return String(localized: "A subscription is needed to withdraw findings.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "work on scenarios": return String(localized: "A subscription is needed to work on scenarios.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        case "work on your own documents": return String(localized: "A subscription is needed to work on your own documents.", bundle: L10n.bundle, comment: "Why a paid action did not run.")
+        default: return String(localized: "A subscription is needed for this.", bundle: L10n.bundle, comment: "Why a paid action did not run (generic).")
+        }
     }
 }
 
@@ -908,7 +1029,7 @@ final class PurchaseCenter {
                 return
             }
         }
-        await buy(products[plan.productID], what: "the \(plan.label.lowercased()) plan")
+        await buy(products[plan.productID], what: String(localized: "the \(plan.label) plan", bundle: L10n.bundle, comment: "Used inside \"The App Store could not confirm %@.\"; the argument is the plan's name."))
     }
 
     /// Buy a credit pack (500 or 2,000 credits; never expire). While an AI plan stands it is bought FOR that plan
@@ -922,8 +1043,8 @@ final class PurchaseCenter {
         #endif
         // Release decisions 2026-11-04 (item 3): no credit pack is sold where Online AI is not available.
         if !AIRegion.sellsAIProducts {
-            message = AIRegion.current.explanation.map { "Credit packs are not sold here. " + $0 }
-                ?? "Credit packs are not sold here."
+            let notSold = String(localized: "Credit packs are not sold here.", bundle: L10n.bundle)
+            if let why = AIRegion.current.explanation { message = [notSold, why].joined(separator: " ") } else { message = notSold }
             return
         }
         // Owner decision 2026-11-15: packs are sold only when this build has the AI service that credits them.
@@ -946,12 +1067,12 @@ final class PurchaseCenter {
             switch try await product.purchase(options: [.appAccountToken(token)]) {
             case .success(let verification):
                 guard case .verified(let t) = verification else {
-                    message = Self.message(for: .unverified, what: "the credit pack")
+                    message = Self.message(for: .unverified, what: String(localized: "the credit pack", bundle: L10n.bundle, comment: "Used inside \"The App Store could not confirm %@.\""))
                     return
                 }
                 await creditTopUp(t, signed: verification.jwsRepresentation)
             case .userCancelled: break
-            case .pending: message = Self.message(for: .pending, what: "the credit pack")
+            case .pending: message = Self.message(for: .pending, what: String(localized: "the credit pack", bundle: L10n.bundle, comment: "Used inside \"The App Store could not confirm %@.\""))
             @unknown default: break
             }
         } catch {
@@ -980,7 +1101,7 @@ final class PurchaseCenter {
             credential = s
         case .payAsYouGo:
             guard let s = signed, AIIncludedRelay.isValidSignedTransaction(s) else {
-                message = Self.message(for: .unverified, what: "the credit pack")
+                message = Self.message(for: .unverified, what: String(localized: "the credit pack", bundle: L10n.bundle, comment: "Used inside \"The App Store could not confirm %@.\""))
                 return
             }
             credential = s
@@ -1091,8 +1212,9 @@ final class PurchaseCenter {
     nonisolated static func message(for outcome: Outcome, what: String) -> String? {
         switch outcome {
         case .verified, .cancelled: return nil
-        case .unverified: return "The App Store could not confirm \(what). Nothing was charged twice; try Restore purchases."
-        case .pending: return "Waiting for approval (for example Ask to Buy). It will unlock by itself once approved."
+        case .unverified: return String(localized: "The App Store could not confirm \(what). Nothing was charged twice; try Restore purchases.", bundle: L10n.bundle,
+                                        comment: "After a purchase. The argument is what was bought, e.g. \"the Workbench plan\" or \"the credit pack\".")
+        case .pending: return String(localized: "Waiting for approval (for example Ask to Buy). It will unlock by itself once approved.", bundle: L10n.bundle)
         }
     }
 
@@ -1111,8 +1233,9 @@ final class PurchaseCenter {
                                               keychainFailed: accountTokenNotKept)
             switch entitlement {
             case .unknown: message = String(localized: "The App Store did not answer, so nothing could be restored. Check the connection and try again.", bundle: L10n.bundle)
-            case .notStarted, .lapsed, .billingRetry: message = payg ?? "No active subscription or purchase was found for this Apple account."
-            default: message = "Restored: " + statusText
+            case .notStarted, .lapsed, .billingRetry:
+                message = payg ?? String(localized: "No active subscription or purchase was found for this Apple account.", bundle: L10n.bundle)
+            default: message = String(localized: "Restored: \(statusText)", bundle: L10n.bundle, comment: "After Restore purchases; the argument is the subscription's status sentence.")
             }
         }
         if payAsYouGoActive { await refreshAIStatus() }

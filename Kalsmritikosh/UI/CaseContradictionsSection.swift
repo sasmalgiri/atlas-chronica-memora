@@ -157,9 +157,9 @@ final class CaseContradictionReviewModel {
 
     /// Why the decision cannot be recorded yet (nil: it can).
     func problem(for decision: CaseReviewDecision) -> String? {
-        if selected == nil { return "Choose a contradiction in the list first." }
-        if decision == .dismissed, draftReason == nil { return "Choose why you are dismissing it." }
-        if draftReason == .other, draftNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Say why in the note." }
+        if selected == nil { return String(localized: "Choose a contradiction in the list first.", bundle: L10n.bundle) }
+        if decision == .dismissed, draftReason == nil { return String(localized: "Choose why you are dismissing it.", bundle: L10n.bundle) }
+        if draftReason == .other, draftNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return String(localized: "Say why in the note.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -244,7 +244,7 @@ final class CaseContradictionReviewModel {
             error = nil
         } catch {
             KalsmritikoshLog.ui.error("Find contradictions failed: \(String(describing: error), privacy: .public)")
-            lastRun = "The check could not run: \(error.localizedDescription)"
+            lastRun = String(localized: "The check could not run: \(error.localizedDescription)", bundle: L10n.bundle)
             lastRulesRun = nil
             lastReceipt = nil
             lastCheckFailed = true
@@ -253,46 +253,71 @@ final class CaseContradictionReviewModel {
         }
         await load(desk: desk, objects: objects)
         await loadAIPreview(desk: desk)
+        let before: String = lastRun ?? ""
         if let failure = aiPreviewFailure {
-            let before: String = lastRun ?? ""
-            lastRun = "\(before) The AI look could not be prepared — nothing was sent (\(failure))"
+            let after = String(localized: "The AI look could not be prepared — nothing was sent (\(failure))", bundle: L10n.bundle,
+                               comment: "After the rules ran; the argument is why the AI look could not be prepared.")
+            lastRun = Self.sentences(before, after)
             return false
         }
         guard let preview = aiPreview, preview.aiAvailable else {
-            let off = aiPreview?.offReason ?? "AI is off or not set up."
-            let before: String = lastRun ?? ""
-            lastRun = "\(before) AI is off — nothing was sent (\(off)). The rules compare only labelled values; a conflict written in sentences needs AI."
+            let off = aiPreview?.offReason ?? String(localized: "AI is off or not set up.", bundle: L10n.bundle)
+            let after = String(localized: "AI is off — nothing was sent (\(off)). The rules compare only labelled values; a conflict written in sentences needs AI.", bundle: L10n.bundle,
+                               comment: "After the rules ran; the argument is why AI is off.")
+            lastRun = Self.sentences(before, after)
             return false
         }
-        lastRun = (lastRun ?? "") + " To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”."
+        let after = String(localized: "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.", bundle: L10n.bundle)
+        lastRun = Self.sentences(before, after)
         return true
     }
 
-    /// What the rules did, in plain words.
+    /// Complete sentences, one after another (each already in the interface language).
+    nonisolated static func sentences(_ parts: String...) -> String {
+        parts.filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// What the rules did, in plain words: complete sentences, each its own catalogue phrase.
     nonisolated static func rulesRunText(_ run: CaseContradictionRun) -> String {
         // AI-43 (owner 2026-11-23): the rules finder is switched off — the AI's look finds conflicts.
         if run.rulesSwitchedOff {
-            return "The rules no longer decide what is a conflict: use \u{201C}Look for conflicts with AI\u{2026}\u{201D} — the AI finds conflicts and every quote is checked against its document."
+            return String(localized: "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.", bundle: L10n.bundle)
         }
+        var parts: [String] = []
+        let found = run.ruleFindings.count
         // Case plan 2026-11-16 (SEARCH-13): a run that compared fewer documents than the case holds says so.
-        var text: String
         if run.startingAt > 0, let total = run.documentsInCase {
+            let first = run.startingAt + 1
+            let last = run.startingAt + run.documents
+            parts.append(String(localized: "Compared documents \(first)–\(last) of this case's \(total) on this Mac: \(found) found by the rules.", bundle: L10n.bundle,
+                                comment: "First and last document compared, the case's document count, and how many conflicts the rules found."))
             // SEARCH-14: earlier documents are compared with the page only where they share a subject with it.
-            let carriedText = run.carried == 0 ? "no earlier document shares a name, record identifier or reference with this page, so no pair across pages was compared"
-                : "\(run.carried) earlier document(s) sharing a name, record identifier or reference with this page were compared with it (\(run.crossPageFindings) found that way); other pairs across pages are not compared"
-            text = "Compared documents \(run.startingAt + 1)–\(run.startingAt + run.documents) of this case's \(total) on this Mac (\(carriedText)): \(run.ruleFindings.count) found by the rules"
+            if run.carried == 0 {
+                parts.append(String(localized: "No earlier document shares a name, record identifier or reference with this page, so no pair across pages was compared.", bundle: L10n.bundle))
+            } else {
+                parts.append(String(localized: "\(run.carried) earlier documents sharing a name, record identifier or reference with this page were compared with it (\(run.crossPageFindings) found that way); other pairs across pages are not compared.", bundle: L10n.bundle,
+                                    comment: "First argument: earlier documents compared (plural forms); second: conflicts found that way."))
+            }
         } else if let total = run.documentsInCase, total > run.documents {
-            text = "Compared \(run.documents) of this case's \(total) documents on this Mac (the other \(total - run.documents) were not compared in this run): \(run.ruleFindings.count) found by the rules"
+            let other = total - run.documents
+            parts.append(String(localized: "Compared \(run.documents) of this case's \(total) documents on this Mac (the other \(other) were not compared in this run): \(found) found by the rules.", bundle: L10n.bundle,
+                                comment: "Documents compared, the case's document count, documents not compared, conflicts the rules found."))
         } else {
-            text = "Compared \(run.documents) document(s) on this Mac: \(run.ruleFindings.count) found by the rules"
+            parts.append(String(localized: "Compared \(run.documents) documents on this Mac: \(found) found by the rules.", bundle: L10n.bundle,
+                                comment: "Documents compared (plural forms), then how many conflicts the rules found."))
         }
-        if let q = run.orderedBy { text += " — read in the order of the case question “\(q.prefix(80))” (documents matching its words first)" }
+        if let q = run.orderedBy {
+            let question = String(q.prefix(80))
+            parts.append(String(localized: "Read in the order of the case question “\(question)” (documents matching its words first).", bundle: L10n.bundle))
+        }
         if let compared = run.moneyMovementsCompared {
-            text += " (\(run.moneyFindings) of them against the \(compared) money movement(s) in the case's money records)"
+            parts.append(String(localized: "Against the case's money records (\(compared) money movements compared): \(run.moneyFindings) found.", bundle: L10n.bundle,
+                                comment: "Money movements compared (plural forms), then how many conflicts were found against them."))
         } else {
-            text += " (the case's money records could not be read, so they were not compared)"
+            parts.append(String(localized: "The case's money records could not be read, so they were not compared.", bundle: L10n.bundle))
         }
-        return text + ". Decisions already made are kept unless a document changed."
+        parts.append(String(localized: "Decisions already made are kept unless a document changed.", bundle: L10n.bundle))
+        return parts.joined(separator: " ")
     }
 
     /// Read what "Look for conflicts with AI…" would do now (nothing is sent).
@@ -320,7 +345,7 @@ final class CaseContradictionReviewModel {
             error = nil
         } catch {
             KalsmritikoshLog.ui.error("AI conflict look failed: \(String(describing: error), privacy: .public)")
-            aiRunText = "The look could not run: \(error.localizedDescription)"
+            aiRunText = String(localized: "The look could not run: \(error.localizedDescription)", bundle: L10n.bundle)
         }
         await load(desk: desk, objects: objects)
         await loadAIPreview(desk: desk)
@@ -411,11 +436,12 @@ struct CaseContradictionsSection: View {
     // MARK: AI look (owner request 2026-11-16)
 
     private var aiLookDisabledReason: String? {
-        if closed { return "The case is closed." }
-        if running || model.busy { return "A check is running." }
-        if let failure = model.aiPreviewFailure { return "Could not read whether AI is set up: " + failure }
-        guard let p = model.aiPreview else { return "Reading whether AI is set up…" }
-        return p.aiAvailable ? nil : (p.offReason ?? "AI is off.")
+        if closed { return String(localized: "The case is closed.", bundle: L10n.bundle) }
+        if running || model.busy { return String(localized: "A check is running.", bundle: L10n.bundle) }
+        if let failure = model.aiPreviewFailure { return String(localized: "Could not read whether AI is set up: \(failure)", bundle: L10n.bundle) }
+        guard let p = model.aiPreview else { return String(localized: "Reading whether AI is set up…", bundle: L10n.bundle) }
+        if p.aiAvailable { return nil }
+        return p.offReason ?? String(localized: "AI is off.", bundle: L10n.bundle)
     }
 
     /// What the rules compare; with AI off it says so first ("AI is off; rules checked: …").
@@ -570,9 +596,12 @@ struct CaseContradictionsSection: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("case.contradictions.note")
             HStack(spacing: 8) {
-                decisionButton(.confirmed, "Confirm", hint: "Records that these two statements conflict in this case. Key: ⌥⌘Y.")
-                decisionButton(.dismissed, "Dismiss", hint: "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.")
-                decisionButton(.deferred, "Defer", hint: "Keeps it waiting for a decision, with your note. Key: ⌥⌘L.")
+                decisionButton(.confirmed, ActionWords.confirmFinding,
+                               hint: String(localized: "Records that these two statements conflict in this case. Key: ⌥⌘Y.", bundle: L10n.bundle))
+                decisionButton(.dismissed, ActionWords.dismissFinding,   // "Dismiss" — the control name Help quotes
+                               hint: String(localized: "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.", bundle: L10n.bundle))
+                decisionButton(.deferred, ActionWords.deferFinding,
+                               hint: String(localized: "Keeps it waiting for a decision, with your note. Key: ⌥⌘L.", bundle: L10n.bundle))
                 needMoreEvidenceButton
                 Spacer()
             }

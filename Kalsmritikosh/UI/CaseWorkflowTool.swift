@@ -92,7 +92,7 @@ struct CaseWorkflowTool: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Templates this case used").font(.headline)
             if w.uses.isEmpty {
-                Text(w.builtIn.map { "Set up with “\($0.title)” (built in), before templates were recorded." } ?? "None yet. “Use a template…” adds one; nothing in the case is overwritten.")
+                Text(Self.noUsesLine(w))
                     .font(.callout).foregroundStyle(.secondary)
             }
             ForEach(w.uses) { u in
@@ -107,14 +107,14 @@ struct CaseWorkflowTool: View {
         // The plan.
         VStack(alignment: .leading, spacing: 6) {
             Text("Plan").font(.headline)
-            planField("Method", \.method)
-            planField("Evidence to collect", \.evidenceToCollect)
-            planField("Interviews or people to speak to", \.interviewsToHold)
-            planField("Notes", \.notes)
+            planField(String(localized: "Method", bundle: L10n.bundle, comment: "Case plan field"), \.method)
+            planField(String(localized: "Evidence to collect", bundle: L10n.bundle), \.evidenceToCollect)
+            planField(String(localized: "Interviews or people to speak to", bundle: L10n.bundle), \.interviewsToHold)
+            planField(String(localized: "Notes", bundle: L10n.bundle), \.notes)
             HStack {
                 Spacer()
-                Button("Save plan") { Task { await run("saving the plan") { svc in try await svc.savePlan(caseID: caseID, plan: plan, actor: actor) } } }
-                    .disabled(reason: plan == w.plan ? "The plan has not changed." : nil)
+                Button("Save plan") { Task { await run(String(localized: "saving the plan", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in try await svc.savePlan(caseID: caseID, plan: plan, actor: actor) } } }
+                    .disabled(reason: plan == w.plan ? String(localized: "The plan has not changed.", bundle: L10n.bundle) : nil)
             }
         }
         Divider()
@@ -126,19 +126,20 @@ struct CaseWorkflowTool: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Automation and the map").font(.headline)
             if let a = w.automation {
-                Text(WorkflowTemplateAutomation(a.policy).summary + (a.version == 0 ? " (the standard setting; never changed for this case)" : " (setting \(a.version))"))
+                Text(Self.automationLine(a))
                     .font(.callout)
             } else {
                 Text("The automation setting could not be read.").font(.callout).foregroundStyle(.secondary)
             }
             if let openAutomation { Button("Change automation") { openAutomation() }.controlSize(.small) }
             let layout = CaseWorkspaceStore.load(caseID: caseID, defaults: AppDefaults.store).map?.storyLayout
-            Text("Map layout: " + (layout.flatMap(CaseMapStoryLayout.Kind.init(rawValue:))?.title ?? "your profession's own") + ". Choose it beside the map's strip.")
+            Text(Self.layoutLine(layout))
                 .font(.callout).foregroundStyle(.secondary)
             if w.views.isEmpty {
                 Text("No saved views.").font(.callout).foregroundStyle(.secondary)
             } else {
-                Text("Saved views: " + w.views.map(\.name).joined(separator: ", ")).font(.callout).fixedSize(horizontal: false, vertical: true)
+                let viewNames = w.views.map(\.name).joined(separator: ", ")
+                Text(String(localized: "Saved views: \(viewNames)", bundle: L10n.bundle, comment: "Way of working; the argument is a list of saved view names")).font(.callout).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -165,9 +166,9 @@ struct CaseWorkflowTool: View {
                 Button("Add") {
                     let text = newQuestion
                     newQuestion = ""
-                    Task { await run("adding a question") { svc in _ = try await svc.caseFiles.file.addAllegation(caseID: caseID, text: text, actor: actor) } }
+                    Task { await run(String(localized: "adding a question", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in _ = try await svc.caseFiles.file.addAllegation(caseID: caseID, text: text, actor: actor) } }
                 }
-                .disabled(reason: newQuestion.trimmingCharacters(in: .whitespaces).isEmpty ? "No question typed." : nil, remedy: "Type the question first.")
+                .disabled(reason: newQuestion.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "No question typed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the question first.", bundle: L10n.bundle))
             }
         }
     }
@@ -191,13 +192,13 @@ struct CaseWorkflowTool: View {
                     let title = newTask, days = newTaskHasDue ? newTaskDays : nil
                     newTask = ""
                     Task {
-                        await run("adding a task") { svc in
+                        await run(String(localized: "adding a task", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in
                             let due = days.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: Date()) }
                             _ = try await svc.caseFiles.addTask(caseID: caseID, workspaceID: workspaceID, title: title, assignee: actor, due: due, actor: actor)
                         }
                     }
                 }
-                .disabled(reason: newTask.trimmingCharacters(in: .whitespaces).isEmpty ? "No task typed." : nil, remedy: "Type the task first.")
+                .disabled(reason: newTask.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "No task typed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type the task first.", bundle: L10n.bundle))
             }
         }
     }
@@ -222,11 +223,11 @@ struct CaseWorkflowTool: View {
                 else if let p = t.proposedDue {
                     Text("Proposed due \(p.value.date.formatted(date: .abbreviated, time: .omitted))").foregroundStyle(.orange)
                     Button("Confirm due date") {
-                        Task { await run("confirming the due date") { svc in try await svc.confirmProposedDue(caseID: caseID, taskID: t.id, actor: actor) } }
+                        Task { await run(String(localized: "confirming the due date", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in try await svc.confirmProposedDue(caseID: caseID, taskID: t.id, actor: actor) } }
                     }
                     .buttonStyle(.link).caseMapControlHelp("Confirm due date")
                 } else { Text("No due date").foregroundStyle(.secondary) }
-                Text(t.task.owner.map { "Who: \($0)" } ?? "Who: not chosen").foregroundStyle(.secondary)
+                if let owner = t.task.owner { Text("Who: \(owner)").foregroundStyle(.secondary) } else { Text("Who: not chosen").foregroundStyle(.secondary) }
             }
             .font(.caption)
             .padding(.leading, 46)
@@ -248,6 +249,30 @@ struct CaseWorkflowTool: View {
         .accessibilityAction(named: "Change") { editing = t }
     }
 
+    private static func noUsesLine(_ w: CaseWorkflow) -> String {
+        guard let builtIn = w.builtIn else {
+            return String(localized: "None yet. “Use a template…” adds one; nothing in the case is overwritten.", bundle: L10n.bundle)
+        }
+        let title = builtIn.title
+        return String(localized: "Set up with “\(title)” (built in), before templates were recorded.", bundle: L10n.bundle, comment: "Way of working; the argument is a built-in template's title")
+    }
+
+    private static func automationLine(_ a: CaseAutomationPolicyVersion) -> String {
+        let summary = WorkflowTemplateAutomation(a.policy).summary
+        if a.version == 0 {
+            return String(localized: "\(summary) (the standard setting; never changed for this case)", bundle: L10n.bundle, comment: "Way of working; the argument is the automation setting in words")
+        }
+        let version = a.version
+        return String(localized: "\(summary) (setting \(version))", bundle: L10n.bundle, comment: "Way of working; arguments: the automation setting in words, its version number")
+    }
+
+    private static func layoutLine(_ layout: String?) -> String {
+        if let title = layout.flatMap(CaseMapStoryLayout.Kind.init(rawValue:))?.title {
+            return String(localized: "Map layout: \(title). Choose it beside the map's strip.", bundle: L10n.bundle, comment: "Way of working; the argument is the map layout's name")
+        }
+        return String(localized: "Map layout: your profession's own. Choose it beside the map's strip.", bundle: L10n.bundle)
+    }
+
     private func planField(_ title: String, _ kp: WritableKeyPath<CasePlan, String?>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
@@ -257,7 +282,7 @@ struct CaseWorkflowTool: View {
     }
 
     private func move(_ id: UUID, _ by: Int) async {
-        await run("moving the task") { svc in try await svc.moveTask(caseID: caseID, taskID: id, by: by, actor: actor) }
+        await run(String(localized: "moving the task", bundle: L10n.bundle, comment: "An action, completing: Ask the case's owner to give you a role that allows …")) { svc in try await svc.moveTask(caseID: caseID, taskID: id, by: by, actor: actor) }
     }
 
     private func run(_ doing: String, _ body: @escaping @Sendable (CaseWorkflowService) async throws -> Void) async {
@@ -319,7 +344,7 @@ struct CaseWorkflowTaskSheet: View {
                 HStack {
                     TextField("Why it is withdrawn", text: $withdrawReason)
                     Button("Withdraw task…") { Task { await withdraw() } }.caseMapControlHelp("Withdraw task…")
-                        .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? "No reason typed." : nil, remedy: "Type why it is withdrawn.")
+                        .disabled(reason: withdrawReason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "No reason typed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type why it is withdrawn.", bundle: L10n.bundle))
                 }
             }
             if let error { Text(error).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
@@ -346,21 +371,26 @@ struct CaseWorkflowTaskSheet: View {
         do {
             var changed: [String] = []
             if title.trimmingCharacters(in: .whitespacesAndNewlines) != item.task.title {
-                try await svc.renameTask(caseID: caseID, taskID: item.id, title: title, actor: actor); changed.append("name")
+                try await svc.renameTask(caseID: caseID, taskID: item.id, title: title, actor: actor); changed.append(String(localized: "name", bundle: L10n.bundle, comment: "A part of a task that changed, in a list: Changed: name, due date"))
             }
             if who.trimmingCharacters(in: .whitespacesAndNewlines) != (item.task.owner ?? "") {
-                try await svc.setTaskAssignee(caseID: caseID, taskID: item.id, assignee: who, actor: actor); changed.append("who does it")
+                try await svc.setTaskAssignee(caseID: caseID, taskID: item.id, assignee: who, actor: actor); changed.append(String(localized: "who does it", bundle: L10n.bundle, comment: "A part of a task that changed, in a list: Changed: name, due date"))
             }
             if hasDue, item.due.map({ !Calendar.current.isDate($0.value.date, inSameDayAs: due) }) ?? true {
-                try await svc.caseFiles.setDue(caseID: caseID, taskID: item.id, due: due, actor: actor); changed.append("due date")
+                try await svc.caseFiles.setDue(caseID: caseID, taskID: item.id, due: due, actor: actor); changed.append(String(localized: "due date", bundle: L10n.bundle, comment: "A part of a task that changed, in a list: Changed: name, due date"))
             }
             if !item.isWithdrawn, status != item.task.status {
                 if status == .completed { try await svc.caseFiles.completeTask(caseID: caseID, taskID: item.id, actor: actor) }
                 else if item.task.status == .completed { try await svc.caseFiles.reopenTask(caseID: caseID, taskID: item.id, actor: actor) }
                 else { try await svc.caseFiles.setTaskStatus(caseID: caseID, taskID: item.id, to: status, actor: actor) }
-                changed.append("status")
+                changed.append(String(localized: "status", bundle: L10n.bundle, comment: "A part of a task that changed, in a list: Changed: name, due date"))
             }
-            done(changed.isEmpty ? "Nothing changed." : "Changed: " + changed.joined(separator: ", ") + ". The earlier values are in the task's history.")
+            if changed.isEmpty {
+                done(String(localized: "Nothing changed.", bundle: L10n.bundle))
+            } else {
+                let list = changed.joined(separator: ", ")
+                done(String(localized: "Changed: \(list). The earlier values are in the task's history.", bundle: L10n.bundle, comment: "After changing a task; the argument is the list of parts changed"))
+            }
         } catch {
             KalsmritikoshLog.ui.error("Task change failed: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription
@@ -369,13 +399,13 @@ struct CaseWorkflowTaskSheet: View {
 
     private func withdraw() async {
         guard let svc = appState.caseWorkflow else { return }
-        do { try await svc.withdrawTask(caseID: caseID, taskID: item.id, reason: withdrawReason, actor: actor); done("The task is withdrawn and kept in the case with your reason.") }
+        do { try await svc.withdrawTask(caseID: caseID, taskID: item.id, reason: withdrawReason, actor: actor); done(String(localized: "The task is withdrawn and kept in the case with your reason.", bundle: L10n.bundle)) }
         catch { KalsmritikoshLog.ui.error("Task withdraw failed: \(error.localizedDescription, privacy: .public)"); self.error = error.localizedDescription }
     }
 
     private func reopen() async {
         guard let svc = appState.caseWorkflow else { return }
-        do { try await svc.caseFiles.reopenTask(caseID: caseID, taskID: item.id, actor: actor); done("The task is open again.") }
+        do { try await svc.caseFiles.reopenTask(caseID: caseID, taskID: item.id, actor: actor); done(String(localized: "The task is open again.", bundle: L10n.bundle)) }
         catch { KalsmritikoshLog.ui.error("Task reopen failed: \(error.localizedDescription, privacy: .public)"); self.error = error.localizedDescription }
     }
 }
@@ -400,7 +430,7 @@ struct CaseWorkflowQuestionSheet: View {
             HStack {
                 TextField("Why it is withdrawn", text: $reason)
                 Button("Withdraw question…") { Task { await withdraw() } }
-                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? "No reason typed." : nil, remedy: "Type why it is withdrawn.")
+                    .disabled(reason: reason.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "No reason typed.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type why it is withdrawn.", bundle: L10n.bundle))
             }
             if let error { Text(error).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
@@ -419,13 +449,14 @@ struct CaseWorkflowQuestionSheet: View {
         do {
             guard text.trimmingCharacters(in: .whitespacesAndNewlines) != question.text else { done(nil); return }
             try await svc.caseFiles.file.reviseAllegation(caseID: caseID, allegationID: question.id, text: text, actor: actor)
-            done("\(question.label) reworded; the earlier wording is kept in the case record.")
+            let label = question.label
+            done(String(localized: "\(label) reworded; the earlier wording is kept in the case record.", bundle: L10n.bundle, comment: "The argument is the question's label, e.g. Q2"))
         } catch { KalsmritikoshLog.ui.error("Question change failed: \(error.localizedDescription, privacy: .public)"); self.error = error.localizedDescription }
     }
 
     private func withdraw() async {
         guard let svc = appState.caseWorkflow else { return }
-        do { try await svc.withdrawQuestion(caseID: caseID, allegationID: question.id, reason: reason, actor: actor); done("\(question.label) is withdrawn and kept in the case.") }
+        do { try await svc.withdrawQuestion(caseID: caseID, allegationID: question.id, reason: reason, actor: actor); let label = question.label; done(String(localized: "\(label) is withdrawn and kept in the case.", bundle: L10n.bundle, comment: "The argument is the question's label, e.g. Q2")) }
         catch { KalsmritikoshLog.ui.error("Question withdraw failed: \(error.localizedDescription, privacy: .public)"); self.error = error.localizedDescription }
     }
 }
@@ -470,8 +501,9 @@ struct CaseWorkflowSaveSheet: View {
             .formStyle(.grouped)
             if let preview {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("It will hold: " + preview.body.summary + ".").font(.callout)
-                    Text(WorkflowLeftOut.sentence(preview.leftOut) ?? "Nothing had to be left out.").font(.callout).foregroundStyle(.secondary)
+                    let holds = preview.body.summary
+                    Text(String(localized: "It will hold: \(holds).", bundle: L10n.bundle, comment: "Save as template; the argument is what the template will contain")).font(.callout)
+                    Text(WorkflowLeftOut.sentence(preview.leftOut) ?? String(localized: "Nothing had to be left out.", bundle: L10n.bundle)).font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("workflow.leftOut")
                 }
             }
@@ -480,7 +512,7 @@ struct CaseWorkflowSaveSheet: View {
                 Spacer()
                 Button("Cancel") { done(nil) }.keyboardShortcut(.cancelAction)
                 Button("Save template") { Task { await save() } }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
-                    .disabled(reason: name.trimmingCharacters(in: .whitespaces).isEmpty && newVersionOf == nil ? "The template has no name." : nil, remedy: "Type a name.")
+                    .disabled(reason: name.trimmingCharacters(in: .whitespaces).isEmpty && newVersionOf == nil ? String(localized: "The template has no name.", bundle: L10n.bundle) : nil, remedy: String(localized: "Type a name.", bundle: L10n.bundle))
             }
         }
         .padding(20)
@@ -507,7 +539,10 @@ struct CaseWorkflowSaveSheet: View {
             let out = try await svc.saveAsTemplate(caseID: caseID, name: finalName, description: about.isEmpty ? nil : about,
                                                    profession: profession.isEmpty ? nil : profession, subject: subject.isEmpty ? nil : subject,
                                                    storyLayout: layout, templateID: newVersionOf, actor: actor)
-            done("Saved “\(out.version.name)” (version \(out.version.version)). " + (WorkflowLeftOut.sentence(out.leftOut) ?? "Nothing had to be left out."))
+            let savedName = out.version.name, savedVersion = out.version.version
+            let saved = String(localized: "Saved “\(savedName)” (version \(savedVersion)).", bundle: L10n.bundle, comment: "After saving a template; arguments: its name, its version number")
+            let leftOut = WorkflowLeftOut.sentence(out.leftOut) ?? String(localized: "Nothing had to be left out.", bundle: L10n.bundle)
+            done("\(saved) \(leftOut)")
         } catch {
             KalsmritikoshLog.ui.error("Save as template failed: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription
@@ -521,12 +556,12 @@ struct CaseWorkflowSaveSheet: View {
 struct WorkflowTemplatePicker: View {
     let templates: [WorkflowTemplateSummary]
     @Binding var choice: String
-    var label = "Template"
+    var label = String(localized: "Template", bundle: L10n.bundle)
     var body: some View {
         Picker(label, selection: $choice) {
             Text("Choose a template").tag("")
             Section("Built in") {
-                ForEach(CaseTemplate.all) { Text($0.title + " (built in)").tag(WorkflowTemplateChoice.builtIn($0.id).id) }
+                ForEach(CaseTemplate.all) { Text("\($0.title) (built in)").tag(WorkflowTemplateChoice.builtIn($0.id).id) }
             }
             if !templates.isEmpty {
                 Section("Your templates") {
@@ -572,7 +607,7 @@ struct CaseWorkflowUseSheet: View {
                 Spacer()
                 Button("Cancel") { done(nil) }.keyboardShortcut(.cancelAction)
                 Button("Apply to this case") { Task { await apply() } }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
-                    .disabled(reason: choice.isEmpty ? "No template chosen." : (working ? "It is being applied." : nil), remedy: "Choose a template.")
+                    .disabled(reason: applyBlocked, remedy: String(localized: "Choose a template.", bundle: L10n.bundle))
             }
         }
         .padding(20)
@@ -583,6 +618,11 @@ struct CaseWorkflowUseSheet: View {
                 self.error = error.localizedDescription
             }
         }
+    }
+
+    private var applyBlocked: String? {
+        if choice.isEmpty { return String(localized: "No template chosen.", bundle: L10n.bundle) }
+        return working ? String(localized: "It is being applied.", bundle: L10n.bundle) : nil
     }
 
     private func apply() async {

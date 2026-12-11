@@ -316,7 +316,7 @@ struct DeepDiveBatch3Tests {
         var (by, warnings) = l.outcomes()
         var o = try #require(by["INR"])
         #expect(o.grossPaid.amount == 100 && o.onward.amount == 100 && o.possibleOnward.amount == 100, "\(o)")
-        #expect(warnings.contains { $0.contains("possible onward hops") })
+        #expect(warnings.contains { $0.contains("possible onward hop") })
         // An undated receipt: also only possibly before.
         _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 40", ref: "C1", payer: "Dana", payee: "Eli"), actor: "Ada")
         _ = try await f.file.recordMoney(caseID: f.caseID, DD3.input(.payment, "INR 40", date: "2026-03-07", ref: "D1", payer: "Eli", payee: "Farah"), actor: "Ada")

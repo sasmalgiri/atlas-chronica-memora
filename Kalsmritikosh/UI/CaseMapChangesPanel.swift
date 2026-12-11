@@ -40,7 +40,7 @@ struct CaseChangeFeedPanel: View {
                 Spacer()
                 if map.feedLoading { ProgressView().controlSize(.small) }
                 Button("Refresh") { Task { if let feedService { await map.refreshFeed(feedService) } } }
-                    .disabled(reason: feedService == nil ? "The library isn't open yet." : nil)
+                    .disabled(reason: feedService == nil ? String(localized: "The library isn't open yet.", bundle: L10n.bundle) : nil)
             }
             Text("Changes to this case since you last chose “Mark as seen”, each with where it comes from. Seeing a change is not reviewing it: nothing is accepted, decided or reversed from here.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -72,8 +72,8 @@ struct CaseChangeFeedPanel: View {
     }
 
     private var markSeenBlocked: String? {
-        guard let feed = map.feed else { return "The changes have not been read yet." }
-        if case .failed = feed.state { return "The changes could not be read, so they cannot be marked as seen." }
+        guard let feed = map.feed else { return String(localized: "The changes have not been read yet.", bundle: L10n.bundle) }
+        if case .failed = feed.state { return String(localized: "The changes could not be read, so they cannot be marked as seen.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -101,7 +101,7 @@ struct CaseChangeFeedPanel: View {
             let open = CaseChangeObligations.list(feed, projection: p, acknowledgements: acknowledgements, notifications: notifications)
                 .filter(\.isOpen)
             if !open.isEmpty {
-                Label("\(open.count) change(s) still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.",
+                Label(String(localized: "\(open.count) changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.", bundle: L10n.bundle),
                       systemImage: "checklist.unchecked").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -123,7 +123,7 @@ struct CaseChangeFeedPanel: View {
             List {
                 ForEach(feed.changes) { ch in row(ch) }
                 if feed.omitted > 0 {
-                    Text("\(feed.omitted) older change(s) are not listed here; the case log has them all.").font(.caption).foregroundStyle(.secondary)
+                    Text(String(localized: "\(feed.omitted) older changes are not listed here; the case log has them all.", bundle: L10n.bundle)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .listStyle(.inset)
@@ -200,7 +200,16 @@ struct CaseHistoryPanel: View {
     /// Map history — "Changes over time" (the versions with what made each) or "Where track was lost".
     @State private var tab: Tab = .versions
     @State private var findings: [CaseMapTrackLossFinding] = []
-    enum Tab: String, CaseIterable, Identifiable { case versions = "Every version", lost = "Where track was lost"; var id: String { rawValue } }
+    enum Tab: String, CaseIterable, Identifiable {
+        case versions = "Every version", lost = "Where track was lost"
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .versions: return String(localized: "Every version", bundle: L10n.bundle, comment: "Case history tab")
+            case .lost: return String(localized: "Where track was lost", bundle: L10n.bundle, comment: "Case history tab")
+            }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -214,7 +223,7 @@ struct CaseHistoryPanel: View {
             }
             Text("Every change to this case is kept as a version, like pages of a diary: one is recorded by itself when a burst of work goes quiet, and you can record one or name a milestone. Open any version on the map, step through them, and see what changed. Versions are read-only: records and decisions are never rewritten — putting cards back or saving a view adds a new version.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Picker("Show", selection: $tab) { ForEach(Tab.allCases) { Text($0.rawValue).tag($0) } }
+            Picker("Show", selection: $tab) { ForEach(Tab.allCases) { Text($0.title).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 420)
                 .accessibilityIdentifier("case.history.tab")
             if tab == .lost { trackLost } else { versionsList }
@@ -272,7 +281,7 @@ struct CaseHistoryPanel: View {
                     .help("Keeps the map as it is now — its items, links, review states and layout — in this case's encrypted records.")
                 TextField("Milestone name (e.g. Interviews done)", text: $milestoneName).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                 Button("Name a milestone") { Task { await record(.milestone, milestoneName) } }
-                    .disabled(reason: milestoneName.trimmingCharacters(in: .whitespaces).isEmpty ? "Give the milestone a name." : nil)
+                    .disabled(reason: milestoneName.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Give the milestone a name.", bundle: L10n.bundle) : nil)
             }
             .controlSize(.small)
             .disabled(history == nil || map.isHistorical)
@@ -301,12 +310,13 @@ struct CaseHistoryPanel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(cp.title).font(.callout.weight(cp.kind == .milestone ? .semibold : .regular))
                 if let e = cp.erasedAt {
-                    Text("Content erased \(e.formatted(date: .abbreviated, time: .omitted)) (\(cp.erasedReason ?? "erasure")). It cannot be opened.")
+                    let why = cp.erasedReason ?? String(localized: "erasure", bundle: L10n.bundle, comment: "Why a version's content was erased, when no reason is recorded")
+                    Text("Content erased \(e.formatted(date: .abbreviated, time: .omitted)) (\(why)). It cannot be opened.")
                         .font(.caption2).foregroundStyle(.secondary)
                 } else {
                     // Map history — what made this version, and who.
                     if let t = cp.trigger {
-                        Text(t.summary + (t.actors.isEmpty ? "" : " · by \(t.actors.joined(separator: ", "))")).font(.caption)
+                        Text(Self.triggerLine(t)).font(.caption)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text("Items: \(cp.nodeCount), links: \(cp.linkCount) · recorded by \(cp.recordedBy) · fingerprint \(String(cp.contentDigest.prefix(10)))…")
@@ -364,7 +374,15 @@ struct CaseHistoryPanel: View {
         if let ref = CaseMapWorkspaceModel.ViewRef(key) { return map.title(ref) }
         let base = key.components(separatedBy: "|").first ?? key
         if let ref = CaseMapWorkspaceModel.ViewRef(base) { return map.title(ref) }
-        return "a branch you opened"
+        return String(localized: "a branch you opened", bundle: L10n.bundle, comment: "Name of a map view that is a branch the person opened; used inside sentences about hidden items")
+    }
+
+    /// What made a version, and who.
+    private static func triggerLine(_ t: CaseVersionTrigger) -> String {
+        guard !t.actors.isEmpty else { return t.summary }
+        let summary = t.summary
+        let actors = t.actors.joined(separator: ", ")
+        return String(localized: "\(summary) · by \(actors)", bundle: L10n.bundle, comment: "What made a version of the case; arguments: what happened, who did it")
     }
 
     private func record(_ kind: CaseCheckpointKind, _ name: String?) async {
@@ -399,7 +417,8 @@ struct CaseHistoryPanel: View {
         do {
             let x = try await history.open(id: a, caseID: caseID), y = try await history.open(id: b, caseID: caseID)
             let (older, newer) = x.summary.recordedAt <= y.summary.recordedAt ? (x, y) : (y, x)
-            comparison = ("From \(older.summary.title) to \(newer.summary.title)", CaseHistoryComparison.compare(older.payload, newer.payload))
+            let olderTitle = older.summary.title, newerTitle = newer.summary.title
+            comparison = (String(localized: "From \(olderTitle) to \(newerTitle)", bundle: L10n.bundle, comment: "Comparison of two recorded versions; arguments: their titles"), CaseHistoryComparison.compare(older.payload, newer.payload))
         } catch {
             KalsmritikoshLog.ui.error("Recorded states not compared: \(error.localizedDescription, privacy: .public)")
             status = error.localizedDescription
@@ -410,7 +429,8 @@ struct CaseHistoryPanel: View {
         guard let history, let p = map.liveProjection else { status = String(localized: "The current case has not been read yet.", bundle: L10n.bundle); return }
         do {
             let x = try await history.open(id: cp.id, caseID: caseID)
-            comparison = ("From \(cp.title) to the case now", CaseHistoryComparison.compare(x.payload, CaseCheckpointPayload.make(p, placements: map.placements)))
+            let fromTitle = cp.title
+            comparison = (String(localized: "From \(fromTitle) to the case now", bundle: L10n.bundle, comment: "Comparison with the current case; the argument is the version's title"), CaseHistoryComparison.compare(x.payload, CaseCheckpointPayload.make(p, placements: map.placements)))
         } catch {
             KalsmritikoshLog.ui.error("Recorded state not compared: \(error.localizedDescription, privacy: .public)")
             status = error.localizedDescription
@@ -516,7 +536,7 @@ struct CaseChangesOverviewSection: View {
             ForEach(groups) { g in
                 Label(g.line, systemImage: g.kind.symbol).font(.caption)
             }
-            if feed.omitted > 0 { Text("\(feed.omitted) older change(s) beyond the list are counted in “Show what changed…”.").font(.caption2).foregroundStyle(.secondary) }
+            if feed.omitted > 0 { Text(String(localized: "\(feed.omitted) older changes beyond the list are counted in “Show what changed…”.", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary) }
         }
     }
 

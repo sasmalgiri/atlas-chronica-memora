@@ -51,7 +51,7 @@ extension RootCauseAnalysis: StudioPersisted {}
 
 /// A copy of the ledger was refused because a studio change has not been saved (review R5).
 struct StudioUnsavedChangesError: LocalizedError {
-    var errorDescription: String? { "A studio change has not been saved yet. Choose Retry in that studio, then try again." }
+    var errorDescription: String? { String(localized: "A studio change has not been saved yet. Choose Retry in that studio, then try again.", bundle: L10n.bundle) }
 }
 
 @MainActor @Observable
@@ -190,7 +190,7 @@ final class StudioStorage {
     private func repository(_ app: AppState?) -> StudioRecordRepository? {
         if let repositoryOverride { return repositoryOverride }
         guard let db = app?.database else {
-            problem = "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening."
+            problem = String(localized: "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening.", bundle: L10n.bundle)
             return nil
         }
         return StudioRecordRepository(database: db)
@@ -214,9 +214,11 @@ final class StudioStorage {
                 let blobKept = (try? await repo.legacyBlob(sourceKey: legacyKey))??.intact == true || blob.isEmpty
                 if intact, result.everyElementAccounted, blobKept { UserDefaults.standard.removeObject(forKey: legacyKey) }
                 var parts: [String] = []
-                if !result.importedIDs.isEmpty { parts.append("\(result.importedIDs.count) draft(s) moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case") }
-                if result.quarantined > 0 { parts.append("\(result.quarantined) saved draft(s) could not be read; they are kept unchanged in the library's quarantine so nothing is lost") }
-                if !intact || !result.everyElementAccounted || !blobKept { parts.append("the move could not be verified, so the old copy was kept") }
+                let importedCount = result.importedIDs.count
+                if importedCount > 0 { parts.append(String(localized: "\(importedCount) drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case", bundle: L10n.bundle, comment: "Studio notice clause (clauses are joined with “; ” and end with “.”); a count")) }
+                let quarantined = result.quarantined
+                if quarantined > 0 { parts.append(String(localized: "\(quarantined) saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost", bundle: L10n.bundle, comment: "Studio notice clause (clauses are joined with “; ” and end with “.”); a count")) }
+                if !intact || !result.everyElementAccounted || !blobKept { parts.append(String(localized: "the move could not be verified, so the old copy was kept", bundle: L10n.bundle, comment: "Studio notice clause (clauses are joined with “; ” and end with “.”)")) }
                 if !parts.isEmpty { notice = parts.joined(separator: "; ") + "." }
             }
             let rows = try await repo.records(studio: studio)
@@ -232,11 +234,11 @@ final class StudioStorage {
                     KalsmritikoshLog.storage.error("Studio record \(r.id.uuidString, privacy: .public) unreadable: \(error.localizedDescription, privacy: .public)")
                 }
             }
-            if unreadable > 0 { problem = "\(unreadable) draft(s) in the library could not be read by this version; they are kept, not changed." }
+            if unreadable > 0 { problem = String(localized: "\(unreadable) drafts in the library could not be read by this version; they are kept, not changed.", bundle: L10n.bundle, comment: "Studio problem; a count") }
             return out
         } catch {
             KalsmritikoshLog.storage.error("Studio load failed: \(error.localizedDescription, privacy: .public)")
-            problem = "Studio work could not be loaded: \(error.localizedDescription)"
+            problem = String(localized: "Studio work could not be loaded: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio problem; the system's error text")
             return []
         }
     }
@@ -249,14 +251,14 @@ final class StudioStorage {
         // §11 — editing a studio draft is a paid action; without a standing subscription the draft is
         // read-only: nothing is written, the person is told why, and the subscription screen opens.
         guard PurchaseCenter.shared.allowPaidAction("edit studio drafts") else {
-            problem = "Read-only: this draft is not saved because no subscription stands. Its last saved version is kept; subscribe to edit it."
+            problem = String(localized: "Read-only: this draft is not saved because no subscription stands. Its last saved version is kept; subscribe to edit it.", bundle: L10n.bundle)
             return
         }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         var list: [(UUID, String, Data)] = []
         for m in items {
             do { list.append((m.id, m.title, try encoder.encode(m))) } catch {
-                problem = "A draft could not be prepared for saving: \(error.localizedDescription)"
+                problem = String(localized: "A draft could not be prepared for saving: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio problem; the system's error text")
             }
         }
         lastItems = list
@@ -296,7 +298,8 @@ final class StudioStorage {
             if let failure {
                 KalsmritikoshLog.storage.error("Studio save failed: \(failure.localizedDescription, privacy: .public)")
                 self.hasUnsavedChanges = true
-                self.problem = "A change was NOT saved (\(failure.localizedDescription)). It is kept here — choose Retry, or keep working and it will be sent again."
+                let why = failure.localizedDescription
+                self.problem = String(localized: "A change was NOT saved (\(why)). It is kept here — choose Retry, or keep working and it will be sent again.", bundle: L10n.bundle, comment: "Studio problem; the system's error text")
             } else if self.hasUnsavedChanges, self.pendingCount == 0 {
                 self.hasUnsavedChanges = false
                 self.problem = nil
@@ -344,7 +347,9 @@ final class StudioStorage {
             else { context = await app?.studioEvidenceContext(caseID: caseOf[model.id], workspaceID: nil, includePrivileged: authorise.privileged) }
             let unresolved = await StudioEvidenceResolver.unresolved(values: authorise.values, provenance: authorise.provenance, context: context)
             if !unresolved.isEmpty {
-                problem = "Nothing was exported: \(unresolved.count) cited source(s) no longer check out (\(unresolved.keys.sorted().prefix(3).joined(separator: ", "))) — the case or its access changed. Check the draft and export again."
+                let unresolvedCount = unresolved.count
+                let shown = unresolved.keys.sorted().prefix(3).joined(separator: ", ")
+                problem = String(localized: "Nothing was exported: \(unresolvedCount) cited sources no longer check out (\(shown)) — the case or its access changed. Check the draft and export again.", bundle: L10n.bundle, comment: "Studio export refused; a count and up to three field names")
                 return nil
             }
             if let context {
@@ -371,7 +376,8 @@ final class StudioStorage {
             if let db = app?.database {
                 let scrubbed = ProtectedIdentities.scrub(text, names: try await JobResultRepository(database: db).protectedIdentityNames())
                 guard scrubbed.leaks.isEmpty else {
-                    problem = "Nothing was exported: \(scrubbed.leaks.count) protected source identity(ies) would remain recoverable in the file."
+                    let leakCount = scrubbed.leaks.count
+                    problem = String(localized: "Nothing was exported: \(leakCount) protected source identities would remain recoverable in the file.", bundle: L10n.bundle, comment: "Studio export refused; a count")
                     return nil
                 }
                 text = scrubbed.text
@@ -389,7 +395,7 @@ final class StudioStorage {
                                        approved: frozen.approved, text: text, scopeFingerprint: fingerprint, caseOutput: caseOutput)
         } catch {
             KalsmritikoshLog.storage.error("Studio export not prepared: \(error.localizedDescription, privacy: .public)")
-            problem = "Nothing was exported: \(error.localizedDescription)"
+            problem = String(localized: "Nothing was exported: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio export refused; the system's error text")
             return nil
         }
     }
@@ -414,17 +420,17 @@ final class StudioStorage {
                 switch check {
                 case .matches: break
                 case .differs:
-                    self?.problem = "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again."
+                    self?.problem = String(localized: "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again.", bundle: L10n.bundle)
                     return
                 case .unreadable:
-                    self?.problem = "The saved file could not be read back to check it, so it was not recorded as an export. Export again."
+                    self?.problem = String(localized: "The saved file could not be read back to check it, so it was not recorded as an export. Export again.", bundle: L10n.bundle)
                     return
                 }
             }
             guard let repo else { return }
             do { try await repo.recordExport(recordID: pkg.recordID, format: format, text: pkg.text, revision: pkg.revision, scopeFingerprint: pkg.scopeFingerprint, actor: who) } catch {
                 KalsmritikoshLog.storage.error("Studio export record failed: \(error.localizedDescription, privacy: .public)")
-                self?.problem = "The export was written, but its record could not be saved: \(error.localizedDescription)"
+                self?.problem = String(localized: "The export was written, but its record could not be saved: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio problem; the system's error text")
             }
             // S11 (OUTPUT-01) — and in the case's outputs, the file read back against the released bytes.
             if let outputs, let casePkg = pkg.caseOutput {
@@ -466,21 +472,26 @@ final class StudioStorage {
     /// the investigator's own entry (mandatory documentary support cannot be waived by a label).
     func approve<M: StudioPersisted>(_ model: M, provenance: StudioProvenance?, values: [String: String],
                                      privileged: Bool, mandatory: [String] = [], app: AppState) async -> String? {
-        guard model.completionFraction >= 1 else { return "Not approved: every stage must be complete first." }
+        guard model.completionFraction >= 1 else { return String(localized: "Not approved: every stage must be complete first.", bundle: L10n.bundle) }
         // K6: a field the work product must rest on a document for cannot be approved as the
         // investigator's own entry.
         let undocumented = StudioMandatoryEvidence.missing(values: values, provenance: provenance, patterns: mandatory)
         if !undocumented.isEmpty {
-            return "Not approved: \(undocumented.count) field(s) must come from the case's documents, not be typed in (\(undocumented.prefix(4).joined(separator: ", ")))."
+            let undocumentedCount = undocumented.count
+            let shown = undocumented.prefix(4).joined(separator: ", ")
+            return String(localized: "Not approved: \(undocumentedCount) fields must come from the case's documents, not be typed in (\(shown)).", bundle: L10n.bundle, comment: "Studio approval refused; a count and up to four field names")
         }
         let relabelled = (provenance ?? [:]).filter { $0.value.relabelledFromUnresolved == true }.map(\.key)
         if !relabelled.isEmpty {
-            return "Not approved: \(relabelled.count) field(s) whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (\(relabelled.sorted().prefix(4).joined(separator: ", ")))."
+            let relabelledCount = relabelled.count
+            let shown = relabelled.sorted().prefix(4).joined(separator: ", ")
+            return String(localized: "Not approved: \(relabelledCount) fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (\(shown)).", bundle: L10n.bundle, comment: "Studio approval refused; a count and up to four field names")
         }
         let context = await app.studioEvidenceContext(caseID: caseOf[model.id], workspaceID: nil, includePrivileged: privileged)
         let unresolved = await StudioEvidenceResolver.unresolved(values: values, provenance: provenance, context: context)
-        if !unresolved.isEmpty { return "Not approved: \(unresolved.count) field(s) cite a source that does not check out." }
-        guard let repo = repository(app) else { return "Not approved: the library is not open." }
+        let unresolvedCount = unresolved.count
+        if unresolvedCount > 0 { return String(localized: "Not approved: \(unresolvedCount) fields cite a source that does not check out.", bundle: L10n.bundle, comment: "Studio approval refused; a count") }
+        guard let repo = repository(app) else { return String(localized: "Not approved: the library is not open.", bundle: L10n.bundle) }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         do {
             let data = try encoder.encode(model)
@@ -496,7 +507,7 @@ final class StudioStorage {
             approvedIDs.insert(model.id)
             return nil
         } catch {
-            return "Not approved: \(error.localizedDescription)"
+            return String(localized: "Not approved: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio approval refused; the system's error text")
         }
     }
 
@@ -519,10 +530,11 @@ final class StudioStorage {
             caseOf[id] = choice.id
             return true
         } catch StudioRecordError.boundToAnotherCase {
-            problem = "This draft belongs to another case, so it was not assigned to or filled from \u{201C}\(choice.title)\u{201D}. Start a new draft for that case."
+            let caseTitle = choice.title
+            problem = String(localized: "This draft belongs to another case, so it was not assigned to or filled from “\(caseTitle)”. Start a new draft for that case.", bundle: L10n.bundle, comment: "Studio problem; the argument is a case title")
             return false
         } catch {
-            problem = "The draft could not be assigned to the case: \(error.localizedDescription)"
+            problem = String(localized: "The draft could not be assigned to the case: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Studio problem; the system's error text")
             return false
         }
     }
@@ -530,7 +542,7 @@ final class StudioStorage {
     /// Review L4 — erase a draft's content (not just remove it). nil on success, else why not. The
     /// caller then drops the draft from its list; nothing more is sent for it.
     func erase(_ id: UUID, reason: String, legalBasis: String?, app: AppState?) async -> String? {
-        guard let repo = repository(app) else { return "The library is not open." }
+        guard let repo = repository(app) else { return String(localized: "The library is not open.", bundle: L10n.bundle) }
         await flush()
         do {
             let r = try await repo.erase(recordID: id, reason: reason, legalBasis: legalBasis, actor: actor)
@@ -538,10 +550,13 @@ final class StudioStorage {
             lastItems.removeAll { $0.0 == id }
             approvedIDs.remove(id)
             var note = String(localized: "Erased: the draft, its earlier versions (\(r.revisionsCleared)) and export snapshots (\(r.exportsCleared)) no longer hold its content; the erasure itself is recorded.", bundle: L10n.bundle)
-            if r.legacyOriginalsCleared > 0 {
-                note += " \(r.legacyOriginalsCleared) captured store(s) from before the move into the library held a copy and were cleared too."
+            let legacyCleared = r.legacyOriginalsCleared
+            if legacyCleared > 0 {
+                let legacyNote = String(localized: "\(legacyCleared) captured stores from before the move into the library held a copy and were cleared too.", bundle: L10n.bundle, comment: "Studio draft erasure receipt; a count")
+                note += " " + legacyNote
             }
-            notice = note + " " + StudioErasureResult.outsideTheLedger
+            let outside = String(localized: "Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.", bundle: L10n.bundle, comment: "After erasing a studio draft: what the erasure cannot reach")
+            notice = note + " " + outside
             return nil
         } catch {
             KalsmritikoshLog.storage.error("Studio erasure refused: \(error.localizedDescription, privacy: .public)")

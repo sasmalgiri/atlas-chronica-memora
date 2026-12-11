@@ -362,6 +362,31 @@ struct LocalizationConceptTests {
         "App/AppState+AutoFill.swift", "Forensics/AuditChain.swift",
     ]
 
+    /// CS3d — the less-used screens, the paywall, the job summaries and the erasure messages, converted file by file.
+    static let lessUsedScreenFiles = [
+        "UI/PersonaSliceEditors.swift", "UI/PersonaJobsView.swift", "UI/JobResultView.swift", "UI/PersonaStudioShell.swift",
+        "UI/PersonaStudiosViews.swift", "Personas/PersonaJobService.swift", "UI/WorkProductHandoffView.swift",
+        "UI/SettingsView.swift", "UI/StudioStorage.swift", "UI/StudioCaseControls.swift", "UI/StudioOutputsView.swift",
+        "UI/WorkspacesView.swift", "UI/DossierView.swift", "UI/CaseTeamFolderTool.swift", "App/AppState+Erasure.swift",
+        "UI/ErasureBackupsChoice.swift", "UI/RetentionSettingsSection.swift", "UI/LegacyDatasetsSection.swift",
+        "UI/HealthPanelView.swift", "App/Store/AICredits.swift", "UI/CaseDraftsSection.swift", "UI/CaseWorkflowTool.swift",
+        "UI/FundFlowView.swift", "UI/ConnectionFinderView.swift", "UI/CaseMoneyStatementImportSheet.swift",
+        "UI/CaseMapUnifiedTools.swift", "UI/CaseProcedureViews.swift", "UI/CaseMapChangesPanel.swift",
+        "UI/CaseMapBriefPanel.swift", "UI/CaseMapPeopleTools.swift", "UI/CaseMapExportRoutes.swift",
+        "UI/CaseEvidenceRequestsSection.swift", "UI/CaseMethodReviewSheet.swift", "UI/CaseMapClosingTool.swift",
+        "UI/CaseHistoryReviewBlock.swift", "UI/CaseAIConflictViews.swift", "UI/CaseSliceView.swift",
+        "Investigate/CaseFile/CaseMoneyModel.swift", "UI/WorkflowTemplatesView.swift", "UI/ReferenceShelfView.swift",
+        "UI/DataLabView.swift", "UI/WorkCenterView.swift", "UI/TextRecognitionView.swift", "UI/SourcesView.swift",
+        "UI/NotesImportView.swift", "UI/TranscriptsView.swift", "UI/Shared/SourceViewer.swift", "UI/SeeAlsoPanel.swift",
+        "UI/SearchView.swift", "UI/ReportEditorView.swift", "UI/RedactionView.swift", "UI/ReceiptVerifierView.swift",
+        "UI/PrivilegeLogStudioView.swift", "UI/OnlineToolsView.swift", "UI/HistoryView.swift", "UI/ForensicStudioView.swift",
+        "UI/DevonthinkImportView.swift", "UI/CustomProtocolStudioView.swift", "UI/CrossDocumentMatrixView.swift",
+        "UI/ChangesView.swift", "UI/CaptureView.swift", "UI/AuditView.swift", "UI/LegalProductionView.swift",
+        "UI/PurchaseGate.swift", "UI/StatementDriftView.swift", "UI/CaseContradictionsSection.swift", "UI/ACHMatrixView.swift",
+        "UI/InsightsView.swift", "UI/WhatIsMissingView.swift", "UI/OnlineViews.swift", "UI/AISetupViews.swift",
+        "Sync/SyncSettingsView.swift", "UI/ReasoningStudioView.swift",
+    ]
+
     @Test("The core screens build no English sentence outside the catalogue (plural endings, status literals, verbatim text, glued fragments)")
     func noEnglishBuiltOutsideTheCatalogue() throws {
         // (name, rule, also applies inside String(localized:)) — a "(s)" ending is wrong even in a catalogue key: the key
@@ -374,7 +399,7 @@ struct LocalizationConceptTests {
             ("\"(s)\" ending instead of plural forms", NSRegularExpression(pattern: #""[^"]*(?<![.\w])[a-z]+\((?:s|es|ies)\)"#), true),
         ]
         var problems: [String] = []
-        for f in Self.coreScreenFiles {
+        for f in Self.coreScreenFiles + Self.lessUsedScreenFiles {
             let src = try String(contentsOf: L10nTestSupport.repoRoot.appendingPathComponent("Kalsmritikosh/" + f), encoding: .utf8)
             for (i, line) in src.components(separatedBy: "\n").enumerated() {
                 let t = line.trimmingCharacters(in: .whitespaces)
@@ -394,6 +419,16 @@ struct LocalizationConceptTests {
         #expect(L10n.withLanguage(.fr) { CaseMapRulesPass.notice(count: 2, reason: "after Auto-fill") } != "2 new lines your records prove, after Auto-fill.")
         #expect(CaseMapRulesPass.notice(count: 1, reason: "after Auto-fill") == "1 new line your records prove, after Auto-fill.")
         #expect(ContextLabel.evidenceDetail(.init(title: "One", inScope: 1, excluded: 0)).hasPrefix("1 document in this case. "))
+        // CS3d: one English word, two meanings — each meaning its own key and its own translation.
+        let deFinding = L10n.withLanguage(.de) { ActionWords.dismissFinding }
+        let deNotice = L10n.withLanguage(.de) { ActionWords.dismissNotice }
+        #expect(ActionWords.dismissFinding == "Dismiss" && ActionWords.dismissNotice == "Dismiss" && deFinding != deNotice)
+        #expect(L10n.withLanguage(.de) { LegalHoldsSection.releaseHoldLabel } != "Version" && LegalHoldsSection.releaseHoldLabel == "Release")
+        #expect(L10n.withLanguage(.ja) { StatementDriftView.title } != "口座の変化" && StatementDriftView.title == "How an account changed")
+        // The paywall's reasons are complete phrases, never "Subscribe to " + an English fragment.
+        #expect(PaywallWords.subscribeTitle("add documents") == "Subscribe to add documents")
+        #expect(L10n.withLanguage(.fr) { PaywallWords.subscribeTitle("add documents") } != "Subscribe to add documents")
+        #expect(PaidUse.refusal("record money", sample: false, entitlement: .notStarted)?.reason.hasPrefix("A subscription is needed to record money. ") == true)
         // A notification speaks the interface language too.
         #expect(L10n.withLanguage(.ja) { CaseReminders.title } != "A case task is due today")
     }

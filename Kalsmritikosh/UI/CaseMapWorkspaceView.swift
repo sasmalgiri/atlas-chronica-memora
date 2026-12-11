@@ -818,7 +818,7 @@ struct CaseMapWorkspaceView: View {
                         }
                         .controlSize(.small)
                     }
-                    Button("Dismiss") { map.dismissError() }.buttonStyle(.borderless).controlSize(.small)
+                    Button(ActionWords.dismissNotice) { map.dismissError() }.buttonStyle(.borderless).controlSize(.small)
                 }
             }
             else if let n = map.notice { Label(n, systemImage: "info.circle").foregroundStyle(.secondary) }

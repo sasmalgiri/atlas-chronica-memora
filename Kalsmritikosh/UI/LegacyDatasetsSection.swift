@@ -109,7 +109,7 @@ private struct LegacyDatasetViewer: View {
             }
             .padding(10)
             if !graph.appliedSteps.isEmpty {
-                Text("Steps: " + graph.appliedSteps.map(\.label).joined(separator: " → "))
+                Text(String(localized: "Steps: \(graph.appliedSteps.map(\.label).joined(separator: " → "))", bundle: L10n.bundle, comment: "Data set view; the argument lists the applied steps"))
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 10)
             }
             Divider()

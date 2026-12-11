@@ -66,7 +66,7 @@ struct WhatIsMissingView: View {
                                     HStack(spacing: 10) {
                                         Text("Likelihood \(Int((gap.confidence * 100).rounded()))% — inferred")
                                             .font(.caption2).foregroundStyle(.tertiary)
-                                        Button("Dismiss") {
+                                        Button(ActionWords.dismissFinding) {
                                             Task { await appState.gapNodes?.dismiss(gap.id); await load() }
                                         }
                                         .buttonStyle(.borderless).font(.caption2)

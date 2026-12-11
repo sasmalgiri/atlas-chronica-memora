@@ -57,7 +57,7 @@ struct CaseMethodReviewSheet: View {
                 Button("Review again") { Task { await load() } }.disabled(loading)
                 if let checkClaim {
                     Button("Check this claim in the documents") { let q = question; done(); checkClaim(q) }
-                        .disabled(reason: question.trimmingCharacters(in: .whitespaces).isEmpty ? "Write the question first." : nil)
+                        .disabled(reason: question.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Write the question first.", bundle: L10n.bundle) : nil)
                         .caseMapControlHelp("Check this claim in the documents")
                 }
             }
@@ -119,7 +119,7 @@ struct CaseMethodReviewSheet: View {
     @ViewBuilder private var aiPart: some View {
         HStack {
             Button("Ask the AI to review the methods") { Task { await runAI() } }
-                .disabled(reason: aiRunning ? "A review is in progress." : (question.trimmingCharacters(in: .whitespaces).isEmpty ? "Write the question first." : nil))
+                .disabled(reason: aiBlocked)
                 .caseMapControlHelp("Ask the AI to review the methods")
             if aiRunning { ProgressView().controlSize(.small) }
         }
@@ -132,14 +132,15 @@ struct CaseMethodReviewSheet: View {
                 }
                 ForEach(Array(latest.checks.enumerated()), id: \.offset) { _, c in
                     VStack(alignment: .leading, spacing: 1) {
-                        Text((c.ungrounded ? "AI suggestion (ungrounded): " : "AI suggestion: ") + c.observation + (c.target.isEmpty ? "" : " — from \(c.target)"))
+                        Text(Self.suggestionLine(c))
                             .font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                         ForEach(c.predicts.sorted { $0.key < $1.key }, id: \.key) { k, v in Text("If \(k): \(v)").font(.caption2) }
                         ForEach(c.quotes, id: \.self) { Text("“\($0)”").font(.caption2).foregroundStyle(.secondary) }
                     }
                 }
                 if !latest.dropped.isEmpty {
-                    Text("Not kept (\(latest.dropped.count)): " + latest.dropped.joined(separator: "; ")).font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    let droppedList = latest.dropped.joined(separator: "; ")
+                    Text(String(localized: "Not kept (\(latest.dropped.count)): \(droppedList)", bundle: L10n.bundle, comment: "Method review; arguments: how many AI checks were not kept, the list")).font(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .font(.caption)
@@ -147,16 +148,43 @@ struct CaseMethodReviewSheet: View {
         }
     }
 
+    private var aiBlocked: String? {
+        if aiRunning { return String(localized: "A review is in progress.", bundle: L10n.bundle) }
+        if question.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Write the question first.", bundle: L10n.bundle) }
+        return nil
+    }
+
+    /// One check the AI suggested, labelled as the AI's.
+    private static func suggestionLine(_ c: CaseAIMethodReviewRecord.Check) -> String {
+        let observation = c.observation
+        let target = c.target
+        switch (c.ungrounded, target.isEmpty) {
+        case (true, true):
+            return String(localized: "AI suggestion (ungrounded): \(observation)", bundle: L10n.bundle, comment: "Method review; the argument is what the AI suggests checking")
+        case (true, false):
+            return String(localized: "AI suggestion (ungrounded): \(observation) — from \(target)", bundle: L10n.bundle, comment: "Method review; arguments: what the AI suggests checking, the method it comes from")
+        case (false, true):
+            return String(localized: "AI suggestion: \(observation)", bundle: L10n.bundle, comment: "Method review; the argument is what the AI suggests checking")
+        case (false, false):
+            return String(localized: "AI suggestion: \(observation) — from \(target)", bundle: L10n.bundle, comment: "Method review; arguments: what the AI suggests checking, the method it comes from")
+        }
+    }
+
     private func runAI() async {
-        guard let ai = appState.caseAIAssist else { aiReport = "The AI is not available on this Mac now; the offline review above is complete without it."; return }
+        guard let ai = appState.caseAIAssist else { aiReport = String(localized: "The AI is not available on this Mac now; the offline review above is complete without it.", bundle: L10n.bundle); return }
         aiRunning = true; defer { aiRunning = false }
         do {
             let run = try await ai.runMethodReview(caseID: target.caseID, question: question, methods: CaseMethodReviewMethod.registered, actor: actor)
-            aiReport = run.result == nil ? (run.report.reason ?? "Nothing was kept.") : "Kept: the AI's review, checked against the \(run.report.coverage?.sent ?? 0) document(s) sent."
+            if run.result == nil {
+                aiReport = run.report.reason ?? String(localized: "Nothing was kept.", bundle: L10n.bundle)
+            } else {
+                let sent = run.report.coverage?.sent ?? 0
+                aiReport = String(localized: "Kept: the AI's review, checked against the \(sent) documents sent.", bundle: L10n.bundle, comment: "Method review; the argument is how many documents were sent to the AI")
+            }
             aiReviews = try await ai.methodReviews(caseID: target.caseID)
         } catch {
             KalsmritikoshLog.ui.error("AI method review not run: \(error.localizedDescription, privacy: .public)")
-            aiReport = "Not run: \(error.localizedDescription)"
+            aiReport = String(localized: "Not run: \(error.localizedDescription)", bundle: L10n.bundle)
         }
     }
 

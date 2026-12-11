@@ -31,11 +31,11 @@ public nonisolated enum ConformanceGateError: Error, CustomStringConvertible {
     public var description: String {
         switch self {
         case .assessmentNotRecorded(let reason):
-            return "Approval withdrawn: \(reason)"
+            return String(localized: "Approval withdrawn: \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         case .sealingRefused(let reason):
-            return "Approval refused — the conformance certificate could not be sealed (nothing was recorded): \(reason)"
+            return String(localized: "Approval refused — the conformance certificate could not be sealed (nothing was recorded): \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         case .auditChainUnavailable(let reason):
-            return "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): \(reason)"
+            return String(localized: "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): \(reason)", bundle: L10n.bundle, comment: "Approval gate error; the argument is the technical reason")
         }
     }
 }
@@ -357,7 +357,13 @@ public final class WorkProductHandoffModel {
             if let required = candidate.requiredPhaseKinds {
                 let unobservable = Set(required).subtracting(PhaseObservationService.observableKinds)
                 if !unobservable.isEmpty {
-                    lastError = "The governing protocol '\(candidate.citation)' requires phase(s) this app cannot machine-observe yet: \(unobservable.map(\.rawValue).sorted().joined(separator: ", ")). A run under it could never conform — choose a different protocol or amend it."
+                    let citation = candidate.citation
+                    let phaseList = unobservable.map(\.rawValue).sorted().joined(separator: ", ")
+                    if unobservable.count == 1 {
+                        lastError = String(localized: "The governing protocol '\(citation)' requires a phase this app cannot machine-observe yet: \(phaseList). A run under it could never conform — choose a different protocol or amend it.", bundle: L10n.bundle, comment: "Handoff: protocol refused; the protocol's citation and the phase name")
+                    } else {
+                        lastError = String(localized: "The governing protocol '\(citation)' requires phases this app cannot machine-observe yet: \(phaseList). A run under it could never conform — choose a different protocol or amend it.", bundle: L10n.bundle, comment: "Handoff: protocol refused; the protocol's citation and the phase names")
+                    }
                     return
                 }
             }
@@ -366,7 +372,8 @@ public final class WorkProductHandoffModel {
         await perform {
             let f = try await self.findings.buildFindings(caseID: snap.caseID, access: access, actor: actor, at: date)
             self.built = f
-            return "Built findings: \(f.run.findingCount) finding(s), receipt sealed."
+            let findingCount = f.run.findingCount
+            return String(localized: "Built findings: \(findingCount) findings, receipt sealed.", bundle: L10n.bundle, comment: "Handoff outcome; a count")
         }
     }
 
@@ -384,7 +391,7 @@ public final class WorkProductHandoffModel {
             return
         }
         let awareness = hasOpenItems
-            ? " Open items at approval: \(openContradictionCount) contradiction(s), \(openGapCount) gap(s) — acknowledged by approver."
+            ? " Open items at approval: \(openContradictionCount) contradiction(s), \(openGapCount) gap(s) — acknowledged by approver." // l10n-exempt: stored in the approval record's rationale
             : " No open contradictions or gaps at approval."
         // CONFORMANCE GATE (audit item 1): in strict mode with persistence wired,
         // approval is REFUSED unless the run — assessed as if this approval were
@@ -398,7 +405,8 @@ public final class WorkProductHandoffModel {
             case .conformant, .conformantWithDeviations:
                 break
             case .indeterminate:
-                lastError = String(localized: "Approval blocked — \(projected.unevaluated.count) rule(s) await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.", bundle: L10n.bundle)
+                let unevaluatedCount = projected.unevaluated.count
+                lastError = String(localized: "Approval blocked — \(unevaluatedCount) rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.", bundle: L10n.bundle, comment: "Handoff approval refused; a count")
                 return
             case .notConformant:
                 let failed = projected.evaluations.filter { $0.outcome == .failed }
@@ -473,7 +481,9 @@ public final class WorkProductHandoffModel {
                     at: date)
                 self.storedAssessment = stored
                 await self.refresh()
-                return "Findings approved under \(std.label) — sealed certificate recorded (revision \(stored.runRevision))."
+                let standard = std.label
+                let revision = stored.runRevision
+                return String(localized: "Findings approved under \(standard) — sealed certificate recorded (revision \(revision)).", bundle: L10n.bundle, comment: "Handoff outcome; the standard of proof and a revision number")
             }
             // CLASSIC mode (owner switch), or preview construction without the
             // conformance repositories: the legacy approval path, unchanged.
@@ -483,7 +493,8 @@ public final class WorkProductHandoffModel {
                                         detail: "standard=\(std.label);receipt=\(f.receipt.seal.prefix(16))",
                                         at: date)
             await self.refresh()
-            return "Findings approved under \(std.label)."
+            let standard = std.label
+            return String(localized: "Findings approved under \(standard).", bundle: L10n.bundle, comment: "Handoff outcome; the standard of proof")
         }
     }
 
@@ -512,7 +523,7 @@ public final class WorkProductHandoffModel {
                                             detail: "receipt=\(f.receipt.seal.prefix(16))", at: date)
             }
             await self.refresh()
-            return "Approval withdrawn."
+            return String(localized: "Approval withdrawn.", bundle: L10n.bundle)
         }
     }
 
@@ -534,8 +545,15 @@ public final class WorkProductHandoffModel {
                 caseID: snap.caseID, expectedRevision: snap.revision, rationale: why, unresolvedItems: unresolved,
                 workProductRunID: pinned?.run.id, receiptSeal: pinned?.receipt.seal, actor: actor, at: date)
             await self.refresh()
-            let findings = pinned == nil ? " No approved findings were attached." : ""
-            return (unresolved.isEmpty ? "Matter closed." : "Matter closed with \(unresolved.count) recorded unresolved item(s).") + findings
+            let unresolvedCount = unresolved.count
+            var sentences: [String] = []
+            if unresolvedCount == 0 {
+                sentences.append(String(localized: "Matter closed.", bundle: L10n.bundle))
+            } else {
+                sentences.append(String(localized: "Matter closed with \(unresolvedCount) recorded unresolved items.", bundle: L10n.bundle, comment: "Handoff outcome; a count"))
+            }
+            if pinned == nil { sentences.append(String(localized: "No approved findings were attached.", bundle: L10n.bundle)) }
+            return sentences.joined(separator: " ")
         }
     }
 
@@ -548,7 +566,7 @@ public final class WorkProductHandoffModel {
         await perform {
             _ = try await self.closure.reopenCase(caseID: snap.caseID, expectedRevision: snap.revision, rationale: why, actor: actor, at: date)
             await self.refresh()
-            return "Matter reopened."
+            return String(localized: "Matter reopened.", bundle: L10n.bundle)
         }
     }
 
@@ -614,7 +632,9 @@ public final class WorkProductHandoffModel {
         }
         do {
             _ = try exporter.write(doc, format: exportFormat, to: url, redaction: redactionPolicy)
-            lastOutcome = "Exported \(exportFormat.displayName) → \(url.lastPathComponent)"; lastError = nil
+            let formatName = exportFormat.displayName
+            let fileName = url.lastPathComponent
+            lastOutcome = String(localized: "Exported \(formatName) → \(fileName)", bundle: L10n.bundle, comment: "Handoff outcome; the export format and the file name"); lastError = nil
         } catch { lastError = String(localized: "Export failed: \(error)", bundle: L10n.bundle); lastOutcome = nil }
     }
 
@@ -772,7 +792,7 @@ public struct WorkProductHandoffView: View {
             }
             let due = ComplianceBoard.due(now: now, overrides: overrides)
             if !due.isEmpty {
-                Label("\(due.count) SOP edition(s) due for re-verification — open Compliance Board",
+                Label(String(localized: "\(due.count) SOP editions due for re-verification — open Compliance Board", bundle: L10n.bundle, comment: "Handoff; a count"),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -917,7 +937,7 @@ public struct WorkProductHandoffView: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             if stored == nil && !assessment.unevaluated.isEmpty {
-                Text("\(assessment.unevaluated.count) rule(s) await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.")
+                Text(String(localized: "\(assessment.unevaluated.count) rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.", bundle: L10n.bundle, comment: "Handoff conformance panel; a count"))
                     .font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup("Unevaluated rules (\(assessment.unevaluated.count))") {
@@ -1054,12 +1074,17 @@ public struct WorkProductHandoffView: View {
         guard let runID, let db = appState.database else { return }
         do {
             let r = try await WorkProductRunRepository(database: db).validate(runID: runID)
-            custodyLine = r.isValid
-                ? "Sources check out: \(r.hashMatchCount) recorded fingerprint(s) match; no source is missing."
-                : "Sources changed: \(r.hashMismatchCount) fingerprint(s) no longer match, \(r.missingVersionCount) source version(s) missing. Rebuild before relying on these findings."
+            if r.isValid {
+                let matched = r.hashMatchCount
+                custodyLine = String(localized: "Sources check out: \(matched) recorded fingerprints match; no source is missing.", bundle: L10n.bundle, comment: "Handoff custody check; a count")
+            } else {
+                let mismatched = r.hashMismatchCount
+                let missing = r.missingVersionCount
+                custodyLine = String(localized: "Sources changed: fingerprints that no longer match: \(mismatched), source versions missing: \(missing). Rebuild before relying on these findings.", bundle: L10n.bundle, comment: "Handoff custody check; two counts")
+            }
         } catch {
             KalsmritikoshLog.ui.error("Custody check failed: \(error.localizedDescription, privacy: .public)")
-            custodyLine = "The sources could not be checked: \(error.localizedDescription)"
+            custodyLine = String(localized: "The sources could not be checked: \(error.localizedDescription)", bundle: L10n.bundle, comment: "Handoff custody check; the system's error text")
         }
     }
 
@@ -1134,7 +1159,7 @@ public struct WorkProductHandoffView: View {
                         .accessibilityLabel(entry.contentHash == nil ? "Evidence not yet verified" : "Evidence verified with content hash")
                     Text(entry.sourceVersionID.uuidString).font(.caption.monospaced()).lineLimit(1)
                     Spacer(minLength: 0)
-                    Text("\(entry.custodyEvents.count) custody event(s)").font(.caption2).foregroundStyle(.secondary)
+                    Text(String(localized: "\(entry.custodyEvents.count) custody events", bundle: L10n.bundle, comment: "Handoff evidence row; a count")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }

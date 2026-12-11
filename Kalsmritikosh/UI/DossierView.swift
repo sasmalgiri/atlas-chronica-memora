@@ -99,13 +99,11 @@ public struct DossierView: View {
                     }
                     if let d = historyDiff { diffCard(d) }
                     if historyDiff == nil, let c = persistedChange {
-                        Label("Since the history saved \(c.at.formatted(date: .abbreviated, time: .shortened)): " +
-                              ((c.new + c.retracted + c.changed) == 0 ? "nothing changed." : "\(c.new) new · \(c.retracted) no longer supported · \(c.changed) changed."),
-                              systemImage: "clock.arrow.2.circlepath").font(.callout).foregroundStyle(.secondary)
+                        Label(Self.persistedChangeLine(c), systemImage: "clock.arrow.2.circlepath").font(.callout).foregroundStyle(.secondary)
                     }
                     if !nextSteps.isEmpty { nextStepsCard }
                     if contradictions > 0 {
-                        Label("\(contradictions) contradiction(s) preserved — both accounts kept, none merged.",
+                        Label(String(localized: "\(contradictions) contradictions preserved — both accounts kept, none merged.", bundle: L10n.bundle, comment: "Dossier; a count"),
                               systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout)
                     }
                     if let err = error {
@@ -139,7 +137,7 @@ public struct DossierView: View {
                         Text(c.displayName).font(.body)
                         Text("· \(c.kind.rawValue)").font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Text("\(c.mentionCount) mention(s)").font(.caption).foregroundStyle(.secondary)
+                        Text(String(localized: "\(c.mentionCount) mentions", bundle: L10n.bundle, comment: "Dossier subject choice; a count")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .buttonStyle(.plain)
@@ -154,7 +152,7 @@ public struct DossierView: View {
             HStack(spacing: 14) {
                 Label("\(c.datedItems) dated", systemImage: "calendar")
                 Label("\(c.undatedItems) undated", systemImage: "calendar.badge.exclamationmark")
-                Label("\(c.evidenceObjectCount) source(s)", systemImage: "doc.text.magnifyingglass")
+                Label(String(localized: "\(c.evidenceObjectCount) sources", bundle: L10n.bundle, comment: "Dossier coverage; a count"), systemImage: "doc.text.magnifyingglass")
                 Label("\(c.eventCount) event · \(c.assertionCount) assertion · \(c.genericFactCount) fact",
                       systemImage: "square.stack.3d.up")
             }
@@ -171,17 +169,34 @@ public struct DossierView: View {
     static func incompleteNote(_ c: HistoryCoverage) -> String? {
         guard !c.isComplete else { return nil }
         var parts: [String] = []
-        if c.deferredEventCount > 0 { parts.append("\(c.deferredEventCount) event(s)") }
-        if c.deferredAssertionCount > 0 { parts.append("\(c.deferredAssertionCount) statement(s)") }
-        if c.deferredRelationshipCount > 0 { parts.append("\(c.deferredRelationshipCount) connection(s)") }
-        return "Not everything is in this story: \(parts.joined(separator: ", ")) about this subject were too many to include."
+        let events = c.deferredEventCount
+        if events > 0 { parts.append(String(localized: "\(events) events", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let statements = c.deferredAssertionCount
+        if statements > 0 { parts.append(String(localized: "\(statements) statements", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let connections = c.deferredRelationshipCount
+        if connections > 0 { parts.append(String(localized: "\(connections) connections", bundle: L10n.bundle, comment: "Dossier: an item of the list of what the story left out; a count")) }
+        let list = parts.joined(separator: ", ")
+        return String(localized: "Not everything is in this story: \(list) about this subject were too many to include.", bundle: L10n.bundle, comment: "Dossier; the argument lists counts such as “3 events, 2 connections”")
+    }
+
+    /// What changed since the saved history (persisted change summary).
+    private static func persistedChangeLine(_ c: (at: Date, new: Int, retracted: Int, changed: Int)) -> String {
+        let when = c.at.formatted(date: .abbreviated, time: .shortened)
+        let total = c.new + c.retracted + c.changed
+        if total == 0 {
+            return String(localized: "Since the history saved \(when): nothing changed.", bundle: L10n.bundle, comment: "Dossier; the argument is a date and time")
+        }
+        let added = c.new
+        let retracted = c.retracted
+        let changed = c.changed
+        return String(localized: "Since the history saved \(when): \(added) new · \(retracted) no longer supported · \(changed) changed.", bundle: L10n.bundle, comment: "Dossier; a date and time, then three counts")
     }
 
     private func chapterCard(_ chapter: RenderedChapter) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(chapter.title).font(.title3.weight(.semibold))
             if chapter.prose.isEmpty {
-                Text("(\(chapter.itemIDs.count) item(s) recorded.)").font(.callout.italic()).foregroundStyle(.secondary)
+                Text(String(localized: "(\(chapter.itemIDs.count) items recorded.)", bundle: L10n.bundle, comment: "Dossier chapter without prose; a count")).font(.callout.italic()).foregroundStyle(.secondary)
             } else {
                 Text(chapter.prose).font(.body).textSelection(.enabled)
             }

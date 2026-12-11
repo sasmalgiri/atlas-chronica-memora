@@ -84,24 +84,35 @@ struct CaseStatementImportSheet: View {
     }
 
     private var sourceLine: String {
-        if let d = draft.document { return "File: \(draft.fileName). It is the case document “\(d.name)” (the same bytes), so the statement is tied to it." }
-        return "File: \(draft.fileName). It is not a document of this case, so it is recorded as supplied by \(actor), with its SHA-256."
+        let fileName = draft.fileName
+        if let d = draft.document {
+            let name = d.name
+            return String(localized: "File: \(fileName). It is the case document “\(name)” (the same bytes), so the statement is tied to it.", bundle: L10n.bundle, comment: "Statement import; arguments: the file's name, the case document's name")
+        }
+        return String(localized: "File: \(fileName). It is not a document of this case, so it is recorded as supplied by \(actor), with its SHA-256.", bundle: L10n.bundle, comment: "Statement import; arguments: the file's name, the person importing")
     }
 
     private var importNote: String {
         let p = preview
-        return "\(p.importable.count) row(s) ready, \(p.refused.count) refused. All or nothing: a refused row stops the whole import."
+        let ready = p.importable.count, refused = p.refused.count
+        return String(localized: "Rows ready: \(ready), refused: \(refused). All or nothing: a refused row stops the whole import.", bundle: L10n.bundle, comment: "Statement import; arguments: rows ready, rows refused")
     }
 
     private var blocked: String? {
-        if working { return "The statement is being imported." }
-        if accountID == nil && newIdentifier.trimmingCharacters(in: .whitespaces).isEmpty { return "Choose the account, or type a new account's number." }
-        if period == nil { return "Type the statement period (yyyy-MM-dd)." }
-        if currency.trimmingCharacters(in: .whitespaces).isEmpty { return "Type the statement's currency (for example INR)." }
+        if working { return String(localized: "The statement is being imported.", bundle: L10n.bundle) }
+        if accountID == nil && newIdentifier.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Choose the account, or type a new account's number.", bundle: L10n.bundle) }
+        if period == nil { return String(localized: "Type the statement period (yyyy-MM-dd).", bundle: L10n.bundle) }
+        if currency.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Type the statement's currency (for example INR).", bundle: L10n.bundle) }
         let p = preview
-        if !p.fileProblems.isEmpty { return "The file cannot be read: " + p.fileProblems.joined(separator: " ") }
-        if p.rows.isEmpty { return "The file has no statement rows." }
-        if !p.refused.isEmpty { return "\(p.refused.count) row(s) are refused; fix the file and choose it again." }
+        if !p.fileProblems.isEmpty {
+            let problems = p.fileProblems.joined(separator: " ")
+            return String(localized: "The file cannot be read: \(problems)", bundle: L10n.bundle, comment: "Statement import; the argument is what is wrong with the file")
+        }
+        if p.rows.isEmpty { return String(localized: "The file has no statement rows.", bundle: L10n.bundle) }
+        if !p.refused.isEmpty {
+            let refused = p.refused.count
+            return String(localized: "\(refused) rows are refused; fix the file and choose it again.", bundle: L10n.bundle, comment: "Statement import; the argument is a number of rows")
+        }
         return nil
     }
 
@@ -140,7 +151,7 @@ struct CaseStatementImportSheet: View {
 
     @ViewBuilder private var rowsPreview: some View {
         let p = preview
-        Text("Preview (\(p.rows.count) row(s))").font(.headline)
+        Text(String(localized: "Preview (\(p.rows.count) rows)", bundle: L10n.bundle, comment: "Statement import; the argument is a number of rows")).font(.headline)
         ForEach(p.fileProblems, id: \.self) { Label($0, systemImage: "xmark.octagon").font(.callout).foregroundStyle(.red) }
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
@@ -254,8 +265,8 @@ struct CaseMoneyReclassifySheet: View {
     }
 
     private var blocked: String? {
-        if kind == nil { return "Choose the new kind." }
-        if reason.trimmingCharacters(in: .whitespaces).isEmpty { return "A reason is needed." }
+        if kind == nil { return String(localized: "Choose the new kind.", bundle: L10n.bundle) }
+        if reason.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "A reason is needed.", bundle: L10n.bundle) }
         return nil
     }
 
@@ -263,7 +274,8 @@ struct CaseMoneyReclassifySheet: View {
         guard let file = appState.caseFiles?.file, let kind else { return }
         do {
             _ = try await file.reclassifyMoney(caseID: caseID, id: record.id, kind: kind, reason: reason, actor: actor)
-            done("Kind changed to \(kind.label); the change is kept with your name.")
+            let label = kind.label
+            done(String(localized: "Kind changed to \(label); the change is kept with your name.", bundle: L10n.bundle, comment: "After changing a money record's kind; the argument is the new kind"))
         } catch {
             KalsmritikoshLog.ui.error("Kind not changed: \(error.localizedDescription, privacy: .public)")
             self.error = error.localizedDescription

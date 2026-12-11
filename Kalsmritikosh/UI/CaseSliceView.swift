@@ -49,7 +49,7 @@ struct CaseSliceView: View {
                     Section("Passages") { ForEach(Array(s.passages.enumerated()), id: \.offset) { _, p in Text("[\(p.ref)] \(p.text)").font(.caption) } }
                 }
                 .frame(minHeight: 240)
-                Text("\(s.redaction.removed) value(s) were redacted when this slice was made.").font(.caption2).foregroundStyle(.secondary)
+                Text(String(localized: "\(s.redaction.removed) values were redacted when this slice was made.", bundle: L10n.bundle)).font(.caption2).foregroundStyle(.secondary)
             }
             if let status { Text(status).font(.caption).foregroundStyle(.secondary) }
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
