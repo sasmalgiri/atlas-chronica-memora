@@ -21,7 +21,7 @@ nonisolated public extension PersonaWorkStanding {
     var openItemsAreExceptions: Bool { false }
 }
 
-extension PrivilegeReview: PersonaWorkStanding {
+extension PrivilegeReview: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         var o: [String] = []
         if remaining > 0 { o.append(String(format: CaseContextText.text("slice.open.law.unclassified", "%lld document(s) not yet classified"), remaining)) }
@@ -32,7 +32,7 @@ extension PrivilegeReview: PersonaWorkStanding {
     }
 }
 
-extension WorkplaceProcessRecord: PersonaWorkStanding {
+extension WorkplaceProcessRecord: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         var o: [String] = []
         let notPut = allegations.filter { $0.response == .notYetPut }.count
@@ -43,32 +43,32 @@ extension WorkplaceProcessRecord: PersonaWorkStanding {
     }
 }
 
-extension ForensicScheduleRecord: PersonaWorkStanding {
+extension ForensicScheduleRecord: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         exceptions.map { e in (lines.first { $0.id == e.lineID }.map { "\($0.date) \($0.payee) “\($0.amountAsWritten)”: " } ?? "") + e.label }
     }
     public var openItemsAreExceptions: Bool { true }
 }
 
-extension SIUReferralRecord: PersonaWorkStanding {
+extension SIUReferralRecord: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         let n = indicators.count
         return n > 0 ? [String(format: CaseContextText.text("slice.open.siu.indicators", "%lld prior claim(s) unexplained — an indicator for review"), n)] : []
     }
 }
 
-extension FactCheckStory: PersonaWorkStanding {
+extension FactCheckStory: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         let n = claims.filter { $0.status != .verified }.count
         return n > 0 ? [String(format: CaseContextText.text("slice.open.jrn.claims", "%lld claim(s) not verified"), n)] : []
     }
 }
 
-extension ArchivalResearch: PersonaWorkStanding {
+extension ArchivalResearch: nonisolated PersonaWorkStanding {
     public var openItems: [String] { missing }
 }
 
-extension GenealogyProofFile: PersonaWorkStanding {
+extension GenealogyProofFile: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         var o: [String] = []
         let conflicts = conflicts.filter { !$0.isResolved }.count
@@ -79,7 +79,7 @@ extension GenealogyProofFile: PersonaWorkStanding {
     }
 }
 
-extension PersonalDisputeRecord: PersonaWorkStanding {
+extension PersonalDisputeRecord: nonisolated PersonaWorkStanding {
     public var openItems: [String] {
         var o: [String] = []
         switch externalState {
