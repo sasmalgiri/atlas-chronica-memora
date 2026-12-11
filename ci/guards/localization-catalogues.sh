@@ -7,7 +7,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 1
-TMP="$(mktemp -t cs3-coverage)"
+TMP="$(mktemp "${TMPDIR:-/tmp}/cs3-coverage.XXXXXX")"   # portable: GNU mktemp needs the X's (CI 48722494406 got an empty path)
 trap 'rm -f "$TMP"' EXIT
 if ! python3 scripts/l10n/l10n.py check --coverage "$TMP" > /dev/null; then
   python3 scripts/l10n/l10n.py check --no-write | grep -E "^\s+- |FAILED" | head -40
