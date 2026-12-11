@@ -5989,5 +5989,1367 @@
  "Subscribe": "सदस्यता लें",
  "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.": "App Store ने अभी तक उत्तर नहीं दिया है। आप नमूना केस आज़मा सकते हैं, सहायता पढ़ सकते हैं और ऐप देख सकते हैं; अपने दस्तावेज़ जोड़ने और प्रश्न पूछने के लिए प्लान चाहिए।",
  "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.": "नमूना केस आज़माएँ, सहायता पढ़ें और निःशुल्क ऐप देखें। अपने दस्तावेज़ जोड़ने और प्रश्न पूछने के लिए प्लान चाहिए; Workbench 14 दिन के निःशुल्क ट्रायल से शुरू होता है।",
- "Update payment": "भुगतान अपडेट करें"
+ "Update payment": "भुगतान अपडेट करें",
+ "…[file truncated at 5 MB]": "…[फ़ाइल 5 MB पर काटी गई]",
+ "“%@”: kept as a local term (meaning differs)": "“%@”: स्थानीय शब्द के रूप में रखा गया (अर्थ भिन्न है)",
+ "“%@”: same meaning as %@": "“%1$@”: %2$@ के समान अर्थ",
+ "(%lld items recorded.)": {
+  "one": "(%lld आइटम दर्ज।)",
+  "other": "(%lld आइटम दर्ज।)"
+ },
+ "(default)": "(डिफ़ॉल्ट)",
+ "(nothing recorded)": "(कुछ दर्ज नहीं)",
+ "%@  (same words)": "%@  (समान शब्द)",
+ "%@ — %@ — in print: %@": "%1$@ — %2$@ — छपाई में: %3$@",
+ "%@ — %@ (receipt from the asker).": "%1$@ — %2$@ (पूछने वाले की रसीद)।",
+ "%@ — %@, from %@": "%1$@ — %2$@, %3$@ से",
+ "%@ — %@, from %@ to %@ (%@)": "%1$@ — %2$@, %3$@ से %4$@ तक (%5$@)",
+ "%@ — %@, from %@ to %@ (%@); work passed to %@": "%1$@ — %2$@, %3$@ से %4$@ तक (%5$@); काम %6$@ को सौंपा गया",
+ "%@ — %@%%\nRight-click to change or reject.": "%1$@ — %2$@%%\nबदलने या अस्वीकार करने के लिए राइट-क्लिक करें।",
+ "%@ — %@%% (your assertion)\nRight-click to change or reject.": "%1$@ — %2$@%% (आपका दावा)\nबदलने या अस्वीकार करने के लिए राइट-क्लिक करें।",
+ "%@ — frozen %@": "%1$@ — %2$@ को स्थिर किया गया",
+ "%@ — in the folder; no receipt yet.": "%@ — फ़ोल्डर में; अभी कोई रसीद नहीं।",
+ "%@ — live": "%@ — लाइव",
+ "%@ — matches %@": "%1$@ — %2$@ से मेल खाता है",
+ "%@ — not in the workspace yet; adding it adds it to the workspace too": "%@ — अभी वर्कस्पेस में नहीं; इसे जोड़ने पर यह वर्कस्पेस में भी जुड़ जाएगा",
+ "%@ — raised from %@ %@": "%1$@ — %2$@ %3$@ से उठाया गया",
+ "%@ · %@ · %@ — no result": "%1$@ · %2$@ · %3$@ — कोई परिणाम नहीं",
+ "%@ · %@ · %@ — no result (%@)": "%1$@ · %2$@ · %3$@ — कोई परिणाम नहीं (%4$@)",
+ "%@ · arrived: %@": "%1$@ · प्राप्त हुआ: %2$@",
+ "%@ · by %@": "%1$@ · %2$@ द्वारा",
+ "%@ · your entry": "%@ · आपकी प्रविष्टि",
+ "%@ (another matter): %@": "%1$@ (अन्य मामला): %2$@",
+ "%@ (built in)": "%@ (अंतर्निहित)",
+ "%@ (checked by %@, %@)": "%1$@ (%2$@ द्वारा जाँचा गया, %3$@)",
+ "%@ (duplicate copy, not counted)": "%@ (डुप्लिकेट प्रति, गिनी नहीं गई)",
+ "%@ (duplicate copy)": "%@ (डुप्लिकेट प्रति)",
+ "%@ (searchable).pdf": "%@ (खोजने योग्य).pdf",
+ "%@ (setting %lld)": "%1$@ (सेटिंग %2$lld)",
+ "%@ (the standard setting; never changed for this case)": "%@ (मानक सेटिंग; इस केस के लिए कभी नहीं बदली गई)",
+ "%@ (under %@) — %@ — %@": "%1$@ (%2$@ के अधीन) — %3$@ — %4$@",
+ "%@ → %@: %@ — %lld payments": {
+  "one": "%1$@ → %2$@: %3$@ — %4$lld भुगतान",
+  "other": "%1$@ → %2$@: %3$@ — %4$lld भुगतान"
+ },
+ "%@ finished for another matter; its result is saved there.": "%@ दूसरे मामले के लिए पूरा हुआ; उसका परिणाम वहीं सहेजा गया है।",
+ "%@ for “%@”: %@": "“%2$@” के लिए %1$@: %3$@",
+ "%@ for “%@”: %@ — “%@”": "“%2$@” के लिए %1$@: %3$@ — “%4$@”",
+ "%@ in packs": "पैक में %@",
+ "%@ is open work again.": "%@ फिर से खुला काम है।",
+ "%@ is settled in part in another currency; that part is not subtracted (no conversion is applied).": "%@ का एक भाग दूसरी मुद्रा में चुकाया गया है; वह भाग घटाया नहीं गया (कोई रूपांतरण लागू नहीं किया गया)।",
+ "%@ is waiting for you to check it (reading it on this Mac…)": "%@ आपकी जाँच की प्रतीक्षा में है (इस Mac पर पढ़ा जा रहा है…)",
+ "%@ is withdrawn and kept in the case.": "%@ वापस ले लिया गया है और केस में रखा गया है।",
+ "%@ marked not applicable: %@": "%1$@ को लागू नहीं चिह्नित किया गया: %2$@",
+ "%@ of %@ credits left this month": "इस महीने %2$@ में से %1$@ क्रेडिट बचे हैं",
+ "%@ on %@ is classified as a transfer between own accounts, but the accounts' recorded holders differ — check the classification.": "%2$@ को %1$@ अपने ही खातों के बीच अंतरण के रूप में वर्गीकृत है, लेकिन खातों के दर्ज धारक अलग हैं — वर्गीकरण जाँचें।",
+ "%@ Open assignments: %lld.": "%1$@ खुले असाइनमेंट: %2$lld।",
+ "%@ plan, %@ per month": "%1$@ प्लान, %2$@ प्रति माह",
+ "%@ plan, %@ per month, 14-day free trial": "%1$@ प्लान, %2$@ प्रति माह, 14 दिन का निःशुल्क ट्रायल",
+ "%@ plan, %@ per year": "%1$@ प्लान, %2$@ प्रति वर्ष",
+ "%@ plan, %@ per year, 14-day free trial": "%1$@ प्लान, %2$@ प्रति वर्ष, 14 दिन का निःशुल्क ट्रायल",
+ "%@ reworded; the earlier wording is kept in the case record.": "%@ को नए शब्दों में लिखा गया; पहले के शब्द केस रिकॉर्ड में रखे गए हैं।",
+ "%@: %@ credits a month": "%1$@: प्रति माह %2$@ क्रेडिट",
+ "%@: %lld of %lld sections have cited material.": {
+  "one": "%1$@: %3$lld में से %2$lld अनुभाग में उद्धृत सामग्री है।",
+  "other": "%1$@: %3$lld में से %2$lld अनुभागों में उद्धृत सामग्री है।"
+ },
+ "%@: %lld rows": {
+  "one": "%1$@: %2$lld पंक्ति",
+  "other": "%1$@: %2$lld पंक्तियाँ"
+ },
+ "%@: %lld rows — %@": {
+  "one": "%1$@: %2$lld पंक्ति — %3$@",
+  "other": "%1$@: %2$lld पंक्तियाँ — %3$@"
+ },
+ "%@: could take it — %@": "%1$@: ले सकते हैं — %2$@",
+ "%@: not eligible — %@": "%1$@: पात्र नहीं — %2$@",
+ "%@: say why it does not apply to this matter.": "%@: बताएँ कि यह इस मामले पर लागू क्यों नहीं होता।",
+ "%@: type the question to ask first.": "%@: पहले पूछने के लिए प्रश्न टाइप करें।",
+ "%@. Receipt in the folder.": "%@। रसीद फ़ोल्डर में है।",
+ "%@. Receipt not yet in the folder (%@); tried again on the next read.": "%1$@। रसीद अभी फ़ोल्डर में नहीं है (%2$@); अगली बार पढ़ने पर फिर से कोशिश की जाएगी।",
+ "%@. Receipt not yet in the folder (not written); tried again on the next read.": "%@। रसीद अभी फ़ोल्डर में नहीं है (लिखी नहीं गई); अगली बार पढ़ने पर फिर से कोशिश की जाएगी।",
+ "%@. Receipt waiting to be written.": "%@। रसीद लिखे जाने की प्रतीक्षा में है।",
+ "%@. This is not an empty trail.": "%@। यह खाली ट्रेल नहीं है।",
+ "%@%% alike": "%@%% समान",
+ "%@%% confidence": "%@%% विश्वास",
+ "%lld amounts could not be read without guessing: they are kept as written and enter no figure.": {
+  "one": "%lld राशि अनुमान लगाए बिना पढ़ी नहीं जा सकी: इसे जैसा लिखा है वैसा रखा गया है और इससे कोई आंकड़ा नहीं जुड़ता।",
+  "other": "%lld राशियाँ अनुमान लगाए बिना पढ़ी नहीं जा सकीं: इन्हें जैसा लिखा है वैसा रखा गया है और इनसे कोई आंकड़ा नहीं जुड़ता।"
+ },
+ "%lld CAPA / effectiveness methods available": {
+  "one": "%lld CAPA / प्रभावशीलता पद्धति उपलब्ध",
+  "other": "%lld CAPA / प्रभावशीलता पद्धतियाँ उपलब्ध"
+ },
+ "%lld captured stores from before the move into the library held a copy and were cleared too.": {
+  "one": "लाइब्रेरी में जाने से पहले का %lld कैप्चर किया गया स्टोर एक प्रति रखता था और उसे भी साफ़ कर दिया गया।",
+  "other": "लाइब्रेरी में जाने से पहले के %lld कैप्चर किए गए स्टोर एक प्रति रखते थे और उन्हें भी साफ़ कर दिया गया।"
+ },
+ "%lld cases or people you had erased came back with a restored backup and were erased again.": {
+  "one": "आपके द्वारा मिटाया गया %lld केस या व्यक्ति पुनर्स्थापित बैकअप के साथ वापस आया और फिर से मिटा दिया गया।",
+  "other": "आपके द्वारा मिटाए गए %lld केस या व्यक्ति पुनर्स्थापित बैकअप के साथ वापस आए और फिर से मिटा दिए गए।"
+ },
+ "%lld causal methods available (Five Whys / Fishbone / Root-cause)": {
+  "one": "%lld कारण-विश्लेषण पद्धति उपलब्ध (Five Whys / Fishbone / Root-cause)",
+  "other": "%lld कारण-विश्लेषण पद्धतियाँ उपलब्ध (Five Whys / Fishbone / Root-cause)"
+ },
+ "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "one": "%lld बदलाव को अभी भी समीक्षा नोट चाहिए: रिकॉर्ड इस पर टिके हैं, या कोई समीक्षा फिर से खोली गई थी। देखा गया चिह्नित करने से यह साफ़ नहीं होता।",
+  "other": "%lld बदलावों को अभी भी समीक्षा नोट चाहिए: रिकॉर्ड इन पर टिके हैं, या कोई समीक्षा फिर से खोली गई थी। देखा गया चिह्नित करने से ये साफ़ नहीं होते।"
+ },
+ "%lld cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case).": {
+  "one": "%lld उद्धृत स्रोत अब निर्यात के लिए स्वीकृत नहीं है (विशेषाधिकार प्राप्त, निर्यात संवेदनशीलता से ऊपर, या केस से बाहर)।",
+  "other": "%lld उद्धृत स्रोत अब निर्यात के लिए स्वीकृत नहीं हैं (विशेषाधिकार प्राप्त, निर्यात संवेदनशीलता से ऊपर, या केस से बाहर)।"
+ },
+ "%lld claims": {
+  "one": "%lld दावा",
+  "other": "%lld दावे"
+ },
+ "%lld claims need evidence": {
+  "one": "%lld दावे को साक्ष्य चाहिए",
+  "other": "%lld दावों को साक्ष्य चाहिए"
+ },
+ "%lld conflicts found by AI": {
+  "one": "AI द्वारा मिला %lld टकराव",
+  "other": "AI द्वारा मिले %lld टकराव"
+ },
+ "%lld conflicts shown": {
+  "one": "%lld टकराव दिखाया गया",
+  "other": "%lld टकराव दिखाए गए"
+ },
+ "%lld connections": {
+  "one": "%lld संबंध",
+  "other": "%lld संबंध"
+ },
+ "%lld contradictions preserved — both accounts kept, none merged.": {
+  "one": "%lld विरोधाभास सुरक्षित — दोनों विवरण रखे गए, कोई विलय नहीं।",
+  "other": "%lld विरोधाभास सुरक्षित — दोनों विवरण रखे गए, कोई विलय नहीं।"
+ },
+ "%lld custody events": {
+  "one": "%lld अभिरक्षा घटना",
+  "other": "%lld अभिरक्षा घटनाएँ"
+ },
+ "%lld custody manifest entries": {
+  "one": "%lld अभिरक्षा मैनिफ़ेस्ट प्रविष्टि",
+  "other": "%lld अभिरक्षा मैनिफ़ेस्ट प्रविष्टियाँ"
+ },
+ "%lld documents · since %@": {
+  "one": "%1$lld दस्तावेज़ · %2$@ से",
+  "other": "%1$lld दस्तावेज़ · %2$@ से"
+ },
+ "%lld documents are kept because another case or workspace uses them.": {
+  "one": "%lld दस्तावेज़ रखा गया है क्योंकि कोई अन्य केस या वर्कस्पेस इसका उपयोग करता है।",
+  "other": "%lld दस्तावेज़ रखे गए हैं क्योंकि कोई अन्य केस या वर्कस्पेस इनका उपयोग करता है।"
+ },
+ "%lld documents of the case queued for deep study in the background.": {
+  "one": "केस का %lld दस्तावेज़ पृष्ठभूमि में गहन अध्ययन के लिए कतार में लगाया गया।",
+  "other": "केस के %lld दस्तावेज़ पृष्ठभूमि में गहन अध्ययन के लिए कतार में लगाए गए।"
+ },
+ "%lld documents stay in your library; erase them from Sources to remove their content.": {
+  "one": "%lld दस्तावेज़ आपकी लाइब्रेरी में रहता है; इसकी सामग्री हटाने के लिए इसे स्रोत से मिटाएँ।",
+  "other": "%lld दस्तावेज़ आपकी लाइब्रेरी में रहते हैं; इनकी सामग्री हटाने के लिए इन्हें स्रोत से मिटाएँ।"
+ },
+ "%lld documents stayed on this Mac.": {
+  "one": "%lld दस्तावेज़ इस Mac पर रहा।",
+  "other": "%lld दस्तावेज़ इस Mac पर रहे।"
+ },
+ "%lld documents used only by this case were erased.": {
+  "one": "केवल इस केस द्वारा उपयोग किया गया %lld दस्तावेज़ मिटा दिया गया।",
+  "other": "केवल इस केस द्वारा उपयोग किए गए %lld दस्तावेज़ मिटा दिए गए।"
+ },
+ "%lld drafts in the library could not be read by this version; they are kept, not changed.": {
+  "one": "लाइब्रेरी का %lld मसौदा इस संस्करण द्वारा पढ़ा नहीं जा सका; इसे रखा गया है, बदला नहीं गया।",
+  "other": "लाइब्रेरी के %lld मसौदे इस संस्करण द्वारा पढ़े नहीं जा सके; इन्हें रखा गया है, बदला नहीं गया।"
+ },
+ "%lld drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case": {
+  "one": "%lld मसौदा इस Mac की सेटिंग से एन्क्रिप्टेड केस रिकॉर्ड में ले जाया गया — “केस से भरें” से इसे इसके केस को सौंपें",
+  "other": "%lld मसौदे इस Mac की सेटिंग से एन्क्रिप्टेड केस रिकॉर्ड में ले जाए गए — “केस से भरें” से हर एक को उसके केस को सौंपें"
+ },
+ "%lld exceptions open — totals exclude them.": {
+  "one": "%lld अपवाद खुला है — योग में यह शामिल नहीं है।",
+  "other": "%lld अपवाद खुले हैं — योग में ये शामिल नहीं हैं।"
+ },
+ "%lld fields cite a source that does not check out — %@ ….": {
+  "one": "%1$lld फ़ील्ड ऐसे स्रोत का हवाला देता है जो सही नहीं निकलता — %2$@ ….",
+  "other": "%1$lld फ़ील्ड ऐसे स्रोत का हवाला देते हैं जो सही नहीं निकलता — %2$@ …."
+ },
+ "%lld fields cite a source that does not check out — %@.": {
+  "one": "%1$lld फ़ील्ड ऐसे स्रोत का हवाला देता है जो सही नहीं निकलता — %2$@।",
+  "other": "%1$lld फ़ील्ड ऐसे स्रोत का हवाला देते हैं जो सही नहीं निकलता — %2$@।"
+ },
+ "%lld fields need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "one": "%1$lld फ़ील्ड पर निर्णय चाहिए। यह ऐसे स्रोत का हवाला देता है जो सही नहीं निकलता — %2$@। इसे अपनी प्रविष्टि चिह्नित करने पर यह आपकी प्रविष्टि के रूप में छपता है, दस्तावेज़ी साक्ष्य के रूप में नहीं।",
+  "other": "%1$lld फ़ील्ड पर निर्णय चाहिए। कुछ ऐसे स्रोत का हवाला देते हैं जो सही नहीं निकलता — %2$@। इन्हें अपनी प्रविष्टियाँ चिह्नित करने पर ये आपकी प्रविष्टियों के रूप में छपते हैं, दस्तावेज़ी साक्ष्य के रूप में नहीं।"
+ },
+ "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "one": "इस फ़ोल्डर की %lld फ़ाइल आपकी लाइब्रेरी में है। “रोकें और भूल जाएँ” इस फ़ाइल की ऐप में संग्रहीत प्रतियाँ भी हटा देता है, सिवाय उन प्रतियों के जिनका उपयोग कोई अन्य स्रोत या केस अभी भी करता है।",
+  "other": "इस फ़ोल्डर की %lld फ़ाइलें आपकी लाइब्रेरी में हैं। “रोकें और भूल जाएँ” इन फ़ाइलों की ऐप में संग्रहीत प्रतियाँ भी हटा देता है, सिवाय उन प्रतियों के जिनका उपयोग कोई अन्य स्रोत या केस अभी भी करता है।"
+ },
+ "%lld files submitted. The asker's receipt appears here once their case has read the folder.": {
+  "one": "%lld फ़ाइल जमा की गई। पूछने वाले के केस द्वारा फ़ोल्डर पढ़ लेने पर उनकी रसीद यहाँ दिखती है।",
+  "other": "%lld फ़ाइलें जमा की गईं। पूछने वाले के केस द्वारा फ़ोल्डर पढ़ लेने पर उनकी रसीद यहाँ दिखती है।"
+ },
+ "%lld files to share": {
+  "one": "साझा करने के लिए %lld फ़ाइल",
+  "other": "साझा करने के लिए %lld फ़ाइलें"
+ },
+ "%lld files were not documents and were left out.": {
+  "one": "%lld फ़ाइल दस्तावेज़ नहीं थी और छोड़ दी गई।",
+  "other": "%lld फ़ाइलें दस्तावेज़ नहीं थीं और छोड़ दी गईं।"
+ },
+ "%lld filled fields are neither taken from the case's documents nor marked as your own entry: %@. A report that leaves the app must say, for every line, which it is.": {
+  "one": "%1$lld भरा गया फ़ील्ड न तो केस के दस्तावेज़ों से लिया गया है और न ही आपकी अपनी प्रविष्टि के रूप में चिह्नित है: %2$@। ऐप से बाहर जाने वाली रिपोर्ट को हर पंक्ति के लिए बताना होगा कि वह कौन-सी है।",
+  "other": "%1$lld भरे गए फ़ील्ड न तो केस के दस्तावेज़ों से लिए गए हैं और न ही आपकी अपनी प्रविष्टि के रूप में चिह्नित हैं: %2$@। ऐप से बाहर जाने वाली रिपोर्ट को हर पंक्ति के लिए बताना होगा कि वह कौन-सी है।"
+ },
+ "%lld hops": {
+  "one": "%lld कड़ी",
+  "other": "%lld कड़ियाँ"
+ },
+ "%lld identity decisions recorded": {
+  "one": "%lld पहचान निर्णय दर्ज",
+  "other": "%lld पहचान निर्णय दर्ज"
+ },
+ "%lld items expected: %@": {
+  "one": "%1$lld आइटम अपेक्षित: %2$@",
+  "other": "%1$lld आइटम अपेक्षित: %2$@"
+ },
+ "%lld items need evidence before that outline could be used.": {
+  "one": "वह रूपरेखा उपयोग करने से पहले %lld आइटम को साक्ष्य चाहिए।",
+  "other": "वह रूपरेखा उपयोग करने से पहले %lld आइटमों को साक्ष्य चाहिए।"
+ },
+ "%lld lead/hypothesis items": {
+  "one": "%lld सुराग/परिकल्पना आइटम",
+  "other": "%lld सुराग/परिकल्पना आइटम"
+ },
+ "%lld linkage methods available (Timeline / Relationship / Transaction)": {
+  "one": "%lld जोड़ने की पद्धति उपलब्ध (समयरेखा / संबंध / लेन-देन)",
+  "other": "%lld जोड़ने की पद्धतियाँ उपलब्ध (समयरेखा / संबंध / लेन-देन)"
+ },
+ "%lld movements of the account have no day and cannot be placed in a period": {
+  "one": "खाते की %lld गतिविधि की कोई तारीख नहीं है और इसे किसी अवधि में नहीं रखा जा सकता",
+  "other": "खाते की %lld गतिविधियों की कोई तारीख नहीं है और इन्हें किसी अवधि में नहीं रखा जा सकता"
+ },
+ "%lld movements of the account in this period are in another currency": {
+  "one": "इस अवधि में खाते की %lld गतिविधि दूसरी मुद्रा में है",
+  "other": "इस अवधि में खाते की %lld गतिविधियाँ दूसरी मुद्रा में हैं"
+ },
+ "%lld new proposals to decide.": {
+  "one": "निर्णय के लिए %lld नया प्रस्ताव।",
+  "other": "निर्णय के लिए %lld नए प्रस्ताव।"
+ },
+ "%lld older changes are not listed here; the case log has them all.": {
+  "one": "%lld पुराना बदलाव यहाँ सूचीबद्ध नहीं है; केस लॉग में सभी हैं।",
+  "other": "%lld पुराने बदलाव यहाँ सूचीबद्ध नहीं हैं; केस लॉग में सभी हैं।"
+ },
+ "%lld older changes beyond the list are counted in “Show what changed…”.": {
+  "one": "सूची से आगे का %lld पुराना बदलाव “क्या बदला, दिखाएँ…” में गिना गया है।",
+  "other": "सूची से आगे के %lld पुराने बदलाव “क्या बदला, दिखाएँ…” में गिने गए हैं।"
+ },
+ "%lld original documents still name this person; erase or redact them to remove the name.": {
+  "one": "%lld मूल दस्तावेज़ में अभी भी इस व्यक्ति का नाम है; नाम हटाने के लिए इसे मिटाएँ या रिडैक्ट करें।",
+  "other": "%lld मूल दस्तावेज़ों में अभी भी इस व्यक्ति का नाम है; नाम हटाने के लिए इन्हें मिटाएँ या रिडैक्ट करें।"
+ },
+ "%lld originals could not be read and are listed in the backup as not included — keep those files yourself.": {
+  "one": "%lld मूल फ़ाइल पढ़ी नहीं जा सकी और बैकअप में शामिल नहीं के रूप में सूचीबद्ध है — वह फ़ाइल स्वयं सँभालकर रखें।",
+  "other": "%lld मूल फ़ाइलें पढ़ी नहीं जा सकीं और बैकअप में शामिल नहीं के रूप में सूचीबद्ध हैं — वे फ़ाइलें स्वयं सँभालकर रखें।"
+ },
+ "%lld other rows are linked to the same person in the documents; they stay separate until you decide.": {
+  "one": "%lld अन्य पंक्ति दस्तावेज़ों में उसी व्यक्ति से जुड़ी है; जब तक आप निर्णय न लें, वे अलग रहती हैं।",
+  "other": "%lld अन्य पंक्तियाँ दस्तावेज़ों में उसी व्यक्ति से जुड़ी हैं; जब तक आप निर्णय न लें, वे अलग रहती हैं।"
+ },
+ "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "one": "%lld पृष्ठ में निकाला जा सकने वाला कोई पाठ नहीं है — संभवतः स्कैन की गई छवि। पाठ रिडैक्शन किसी छवि के भीतर छिपे शब्द को न देख सकता है न हटा सकता है। इस दस्तावेज़ को प्रमाणित करने से पहले, उस पृष्ठ पर OCR चलाएँ या उसकी स्वयं समीक्षा करें।",
+  "other": "%lld पृष्ठों में निकाला जा सकने वाला कोई पाठ नहीं है — संभवतः स्कैन की गई छवियाँ। पाठ रिडैक्शन किसी छवि के भीतर छिपे शब्द को न देख सकता है न हटा सकता है। इस दस्तावेज़ को प्रमाणित करने से पहले, उन पृष्ठों पर OCR चलाएँ या उनकी स्वयं समीक्षा करें।"
+ },
+ "%lld passages did not verify (%@); they are linked as unverified and count for nothing.": {
+  "one": "%1$lld अंश सत्यापित नहीं हुआ (%2$@); इसे असत्यापित के रूप में जोड़ा गया है और इसका कोई महत्व नहीं गिना जाता।",
+  "other": "%1$lld अंश सत्यापित नहीं हुए (%2$@); इन्हें असत्यापित के रूप में जोड़ा गया है और इनका कोई महत्व नहीं गिना जाता।"
+ },
+ "%lld payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.": {
+  "one": "%lld भुगतान को संभावित आगे की कड़ी के रूप में गिना गया है, कुल भुगतान में नहीं जोड़ा गया: भुगतानकर्ता को उसी दिन या अज्ञात दिन निर्धारित धन मिला, इसलिए पहले क्या हुआ यह ज्ञात नहीं — इसे जाँचें।",
+  "other": "%lld भुगतानों को संभावित आगे की कड़ियों के रूप में गिना गया है, कुल भुगतान में नहीं जोड़ा गया: भुगतानकर्ता को उसी दिन या अज्ञात दिन निर्धारित धन मिला, इसलिए पहले क्या हुआ यह ज्ञात नहीं — इन्हें जाँचें।"
+ },
+ "%lld payments are matched to their parties by the written name only (no account recorded); same name is not the same party.": {
+  "one": "%lld भुगतान को उसके पक्षों से केवल लिखे गए नाम से मिलाया गया है (कोई खाता दर्ज नहीं); एक जैसा नाम होने से पक्ष एक नहीं हो जाता।",
+  "other": "%lld भुगतानों को उनके पक्षों से केवल लिखे गए नाम से मिलाया गया है (कोई खाता दर्ज नहीं); एक जैसा नाम होने से पक्ष एक नहीं हो जाता।"
+ },
+ "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "one": "%lld भुगतान को दस्तावेज़ों में केवल राशि और पक्षों से मिलाया गया (इसे अलग पहचानने के लिए कोई तारीख या संदर्भ नहीं); यदि यह अलग भुगतान है, तो योग उतनी राशि से कम है।",
+  "other": "%lld भुगतानों को दस्तावेज़ों में केवल राशि और पक्षों से मिलाया गया (इन्हें अलग पहचानने के लिए कोई तारीख या संदर्भ नहीं); यदि ये अलग भुगतान हैं, तो योग उतनी राशि से कम है।"
+ },
+ "%lld people in the case": {
+  "one": "केस में %lld व्यक्ति",
+  "other": "केस में %lld लोग"
+ },
+ "%lld people studied or queued for deeper study.": {
+  "one": "%lld व्यक्ति का अध्ययन किया गया या गहन अध्ययन के लिए कतार में लगाया गया।",
+  "other": "%lld लोगों का अध्ययन किया गया या गहन अध्ययन के लिए कतार में लगाया गया।"
+ },
+ "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "one": "%lld संभावित मिलान — नाम का मिलान पहचान नहीं है; जन्म तिथि, राष्ट्रीयता और पहचानकर्ता की तुलना करें।",
+  "other": "%lld संभावित मिलान — नाम का मिलान पहचान नहीं है; जन्म तिथि, राष्ट्रीयता और पहचानकर्ता की तुलना करें।"
+ },
+ "%lld professional methods available for this case": {
+  "one": "इस केस के लिए %lld पेशेवर पद्धति उपलब्ध",
+  "other": "इस केस के लिए %lld पेशेवर पद्धतियाँ उपलब्ध"
+ },
+ "%lld protected source identities would remain recoverable in the file; nothing was written": {
+  "one": "%lld संरक्षित स्रोत पहचान फ़ाइल में पुनर्प्राप्त की जा सकती थी; कुछ नहीं लिखा गया",
+  "other": "%lld संरक्षित स्रोत पहचानें फ़ाइल में पुनर्प्राप्त की जा सकती थीं; कुछ नहीं लिखा गया"
+ },
+ "%lld questions for %@, each resting on a quoted passage.": {
+  "one": "%2$@ के लिए %1$lld प्रश्न, हर एक किसी उद्धृत अंश पर आधारित।",
+  "other": "%2$@ के लिए %1$lld प्रश्न, हर एक किसी उद्धृत अंश पर आधारित।"
+ },
+ "%lld records of the account in this period are not on the statement": {
+  "one": "इस अवधि में खाते का %lld रिकॉर्ड स्टेटमेंट में नहीं है",
+  "other": "इस अवधि में खाते के %lld रिकॉर्ड स्टेटमेंट में नहीं हैं"
+ },
+ "%lld references in other cases now read only “erased case”.": {
+  "one": "अन्य केसों में %lld संदर्भ अब केवल “मिटाया गया केस” पढ़ता है।",
+  "other": "अन्य केसों में %lld संदर्भ अब केवल “मिटाया गया केस” पढ़ते हैं।"
+ },
+ "%lld requests failed — %@.": {
+  "one": "%1$lld अनुरोध विफल — %2$@।",
+  "other": "%1$lld अनुरोध विफल — %2$@।"
+ },
+ "%lld review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.": {
+  "one": "इस केस के रिकॉर्ड के बारे में अन्य केसों का %lld समीक्षा निष्कर्ष रखा गया है: यह उस केस का अपना काम है। हर केस का अपना कार्रवाई लॉग संदर्भ जोड़ते समय टाइप किए गए शब्द रखता है।",
+  "other": "इस केस के रिकॉर्ड के बारे में अन्य केसों के %lld समीक्षा निष्कर्ष रखे गए हैं: ये उन केसों का अपना काम हैं। हर केस का अपना कार्रवाई लॉग संदर्भ जोड़ते समय टाइप किए गए शब्द रखता है।"
+ },
+ "%lld rows are refused; fix the file and choose it again.": {
+  "one": "%lld पंक्ति अस्वीकार की गई; फ़ाइल ठीक करें और उसे फिर से चुनें।",
+  "other": "%lld पंक्तियाँ अस्वीकार की गईं; फ़ाइल ठीक करें और उसे फिर से चुनें।"
+ },
+ "%lld rows are undecided.": {
+  "one": "%lld पंक्ति अनिर्णीत है।",
+  "other": "%lld पंक्तियाँ अनिर्णीत हैं।"
+ },
+ "%lld rows imported, 0 refused, from %@.": {
+  "one": "%2$@ से %1$lld पंक्ति आयात की गई, 0 अस्वीकार।",
+  "other": "%2$@ से %1$lld पंक्तियाँ आयात की गईं, 0 अस्वीकार।"
+ },
+ "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "one": "%lld नियम आपके व्यक्तिगत सत्यापन की प्रतीक्षा में है — इसे आपके नाम से एक औचित्य के साथ दर्ज किया जाता है और आकलन के साथ सील किया जाता है। सभी को एक साथ सत्यापित करने का कोई शॉर्टकट नहीं है।",
+  "other": "%lld नियम आपके व्यक्तिगत सत्यापन की प्रतीक्षा में हैं — हर एक को आपके नाम से एक औचित्य के साथ दर्ज किया जाता है और आकलन के साथ सील किया जाता है। सभी को एक साथ सत्यापित करने का कोई शॉर्टकट नहीं है।"
+ },
+ "%lld saved answers asked in this case or quoting the erased documents were removed.": {
+  "one": "इस केस में पूछा गया या मिटाए गए दस्तावेज़ों को उद्धृत करने वाला %lld सहेजा गया उत्तर हटा दिया गया।",
+  "other": "इस केस में पूछे गए या मिटाए गए दस्तावेज़ों को उद्धृत करने वाले %lld सहेजे गए उत्तर हटा दिए गए।"
+ },
+ "%lld saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost": {
+  "one": "%lld सहेजा गया मसौदा पढ़ा नहीं जा सका; इसे लाइब्रेरी के क्वारंटीन में बिना बदले रखा गया है ताकि कुछ भी न खोए",
+  "other": "%lld सहेजे गए मसौदे पढ़े नहीं जा सके; इन्हें लाइब्रेरी के क्वारंटीन में बिना बदले रखा गया है ताकि कुछ भी न खोए"
+ },
+ "%lld shared documents — both appear here": {
+  "one": "%lld साझा दस्तावेज़ — दोनों यहाँ दिखते हैं",
+  "other": "%lld साझा दस्तावेज़ — दोनों यहाँ दिखते हैं"
+ },
+ "%lld SOP editions due for re-verification — open Compliance Board": {
+  "one": "%lld SOP संस्करण पुनः सत्यापन के लिए देय — अनुपालन बोर्ड खोलें",
+  "other": "%lld SOP संस्करण पुनः सत्यापन के लिए देय — अनुपालन बोर्ड खोलें"
+ },
+ "%lld sources mention “%@”": {
+  "one": "%1$lld स्रोत में “%2$@” का उल्लेख है",
+  "other": "%1$lld स्रोतों में “%2$@” का उल्लेख है"
+ },
+ "%lld sources on the reliability schedule": {
+  "one": "विश्वसनीयता सूची में %lld स्रोत",
+  "other": "विश्वसनीयता सूची में %lld स्रोत"
+ },
+ "%lld sources these findings use are no longer cleared for export (privileged, or above export sensitivity).": {
+  "one": "ये निष्कर्ष जिस %lld स्रोत का उपयोग करते हैं वह अब निर्यात के लिए स्वीकृत नहीं है (विशेषाधिकार प्राप्त, या निर्यात संवेदनशीलता से ऊपर)।",
+  "other": "ये निष्कर्ष जिन %lld स्रोतों का उपयोग करते हैं वे अब निर्यात के लिए स्वीकृत नहीं हैं (विशेषाधिकार प्राप्त, या निर्यात संवेदनशीलता से ऊपर)।"
+ },
+ "%lld statements": {
+  "one": "%lld बयान",
+  "other": "%lld बयान"
+ },
+ "%lld subjects in scope": {
+  "one": "दायरे में %lld विषय",
+  "other": "दायरे में %lld विषय"
+ },
+ "%lld suggestions kept · %@": {
+  "one": "%1$lld सुझाव रखा गया · %2$@",
+  "other": "%1$lld सुझाव रखे गए · %2$@"
+ },
+ "%lld transactions · %@": {
+  "one": "%1$lld लेन-देन · %2$@",
+  "other": "%1$lld लेन-देन · %2$@"
+ },
+ "%lld transactions · no method": {
+  "one": "%lld लेन-देन · कोई पद्धति नहीं",
+  "other": "%lld लेन-देन · कोई पद्धति नहीं"
+ },
+ "%lld values differ from the base": {
+  "one": "%lld मान आधार से भिन्न है",
+  "other": "%lld मान आधार से भिन्न हैं"
+ },
+ "%lld values were redacted when this slice was made.": {
+  "one": "यह अंश बनाते समय %lld मान रिडैक्ट किया गया था।",
+  "other": "यह अंश बनाते समय %lld मान रिडैक्ट किए गए थे।"
+ },
+ "%lld versions · withdrawn": {
+  "one": "%lld संस्करण · वापस लिया गया",
+  "other": "%lld संस्करण · वापस लिया गया"
+ },
+ "%lld withdrawn briefings are kept in the case record.": {
+  "one": "%lld वापस ली गई ब्रीफ़िंग केस रिकॉर्ड में रखी गई है।",
+  "other": "%lld वापस ली गई ब्रीफ़िंग केस रिकॉर्ड में रखी गई हैं।"
+ },
+ "%lld withheld documents": {
+  "one": "%lld रोका गया दस्तावेज़",
+  "other": "%lld रोके गए दस्तावेज़"
+ },
+ "%lld. %@ — day %lld": "%1$lld. %2$@ — दिन %3$lld",
+ "%lld. %@ — day %lld — %@": "%1$lld. %2$@ — दिन %3$lld — %4$@",
+ "• %@ — %@ (similar name)": "• %1$@ — %2$@ (मिलता-जुलता नाम)",
+ "✓ Compiles: %lld typed rules; signature, fingerprint and format checks all pass.": {
+  "one": "✓ कंपाइल होता है: %lld टाइप किया गया नियम; हस्ताक्षर, फ़िंगरप्रिंट और प्रारूप की सभी जाँचें सफल।",
+  "other": "✓ कंपाइल होता है: %lld टाइप किए गए नियम; हस्ताक्षर, फ़िंगरप्रिंट और प्रारूप की सभी जाँचें सफल।"
+ },
+ "✗ Does not compile: %@": "✗ कंपाइल नहीं होता: %@",
+ "a branch you opened": "आपके द्वारा खोली गई एक शाखा",
+ "A change was NOT saved (%@). It is kept here — choose Retry, or keep working and it will be sent again.": "एक बदलाव सहेजा नहीं गया (%@)। इसे यहाँ रखा गया है — “पुनः प्रयास करें” चुनें, या काम जारी रखें और इसे फिर से भेजा जाएगा।",
+ "A check failed — see the red items below.": "एक जाँच विफल रही — नीचे लाल आइटम देखें।",
+ "A completion note is required.": "पूर्णता नोट आवश्यक है।",
+ "A draft could not be prepared for saving: %@": "सहेजने के लिए मसौदा तैयार नहीं किया जा सका: %@",
+ "A method's outcome exists only once it is run and reviewed; none is implied here.": "किसी पद्धति का परिणाम तभी होता है जब उसे चलाया और समीक्षित किया जाए; यहाँ कोई परिणाम नहीं माना गया है।",
+ "A read-only package of the case: items, relationships, evidence, findings, open work and money, with what was left out.": "केस का केवल-पढ़ने योग्य पैकेज: आइटम, संबंध, साक्ष्य, निष्कर्ष, खुला काम और धन, साथ में यह भी कि क्या छोड़ा गया।",
+ "A reason is needed.": "कारण आवश्यक है।",
+ "A record of %@": "%@ का एक रिकॉर्ड",
+ "A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.": "ऐप से बाहर जाने वाली रिपोर्ट को हर पंक्ति के लिए बताना होगा कि वह कौन-सी है। इन्हें अपनी प्रविष्टियाँ चिह्नित करने पर ये आपकी प्रविष्टियों के रूप में छपते हैं, दस्तावेज़ी साक्ष्य के रूप में नहीं।",
+ "A review is in progress.": "एक समीक्षा चल रही है।",
+ "a rule": "एक नियम",
+ "A studio change has not been saved yet. Choose Retry in that studio, then try again.": "स्टूडियो का एक बदलाव अभी सहेजा नहीं गया है। उस स्टूडियो में “पुनः प्रयास करें” चुनें, फिर दोबारा कोशिश करें।",
+ "A subscription is needed for this.": "इसके लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to add a register entry.": "रजिस्टर प्रविष्टि जोड़ने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to add documents, edit and run jobs.": "दस्तावेज़ जोड़ने, जॉब संपादित करने और चलाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to add documents.": "दस्तावेज़ जोड़ने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to analyse with AI.": "AI से विश्लेषण करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to approve findings.": "निष्कर्ष अनुमोदित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to ask questions.": "प्रश्न पूछने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to attach documents.": "दस्तावेज़ संलग्न करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to auto-fill the case.": "केस ऑटो-फ़िल करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to build a dataset from the evidence.": "साक्ष्य से डेटासेट बनाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to build findings.": "निष्कर्ष बनाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to carry a result into the case.": "परिणाम को केस में ले जाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to carry a reviewed item into the case.": "समीक्षित आइटम को केस में ले जाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to change a case's documents.": "केस के दस्तावेज़ बदलने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to close a matter.": "मामला बंद करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to complete a work-center step.": "वर्क सेंटर का कोई चरण पूरा करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to create a dataset.": "डेटासेट बनाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit a dataset.": "डेटासेट संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit a register entry.": "रजिस्टर प्रविष्टि संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit a work-center run.": "वर्क सेंटर रन संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit analyses.": "विश्लेषण संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit and analyse again.": "संपादित करने और फिर से विश्लेषण करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit studio drafts.": "स्टूडियो मसौदे संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to edit the case file.": "केस फ़ाइल संपादित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to file an analysis.": "विश्लेषण दर्ज करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to import a statement.": "स्टेटमेंट आयात करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to import into the case.": "केस में आयात करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to open a case.": "केस खोलने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to read captured items.": "कैप्चर किए गए आइटम पढ़ने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to read larger cases with AI Pro.": "AI Pro से बड़े केस पढ़ने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to read your folders.": "आपके फ़ोल्डर पढ़ने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to record a job as not applicable.": "किसी जॉब को लागू नहीं के रूप में दर्ज करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to record money.": "धन दर्ज करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to rename a work-center run.": "वर्क सेंटर रन का नाम बदलने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to reopen a matter.": "मामला फिर से खोलने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to review people and organisations.": "लोगों और संगठनों की समीक्षा करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to run jobs.": "जॉब चलाने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to save a review.": "समीक्षा सहेजने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to save a work-center variant.": "वर्क सेंटर का कोई प्रकार सहेजने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to share an import with the team.": "टीम के साथ आयात साझा करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to start a matter.": "मामला शुरू करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to start a work-center run.": "वर्क सेंटर रन शुरू करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to transform a dataset.": "डेटासेट रूपांतरित करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to upgrade your AI plan.": "अपना AI प्लान अपग्रेड करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to use the AI plans.": "AI प्लान उपयोग करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to use this action.": "यह कार्रवाई उपयोग करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to withdraw findings.": "निष्कर्ष वापस लेने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to work on scenarios.": "परिदृश्यों पर काम करने के लिए सदस्यता आवश्यक है।",
+ "A subscription is needed to work on your own documents.": "अपने दस्तावेज़ों पर काम करने के लिए सदस्यता आवश्यक है।",
+ "A title and what is wanted are needed.": "शीर्षक और क्या चाहिए, दोनों आवश्यक हैं।",
+ "a workspace document": "वर्कस्पेस का एक दस्तावेज़",
+ "Accept the methods you ran, record inputs, steps and outcome; completing saves each as a method run in the case.": "आपने जो पद्धतियाँ चलाईं उन्हें स्वीकार करें, इनपुट, चरण और परिणाम दर्ज करें; पूरा करने पर हर एक केस में पद्धति रन के रूप में सहेजी जाती है।",
+ "Accepted by %@, %@.": "%1$@ द्वारा स्वीकार किया गया, %2$@।",
+ "Accepted. It will not be edited; a change is a new version.": "स्वीकार किया गया। इसे संपादित नहीं किया जाएगा; कोई भी बदलाव एक नया संस्करण है।",
+ "Add a person to the team below when someone else works on this case.": "जब कोई और इस केस पर काम करे, तो नीचे टीम में एक व्यक्ति जोड़ें।",
+ "Add evidence to the case, or choose a method from the catalog.": "केस में साक्ष्य जोड़ें, या कैटलॉग से कोई पद्धति चुनें।",
+ "Added %@": "%@ जोड़ा गया",
+ "Added %@ and %@": "%1$@ और %2$@ जोड़े गए",
+ "Added as a case task": "केस कार्य के रूप में जोड़ा गया",
+ "Added to the case's people": "केस के लोगों में जोड़ा गया",
+ "Added to the chronology, citing this passage": "इस अंश का हवाला देते हुए कालक्रम में जोड़ा गया",
+ "Added to the interview.": "साक्षात्कार में जोड़ा गया।",
+ "Added to the interview's questions": "साक्षात्कार के प्रश्नों में जोड़ा गया",
+ "Added to the team.": "टीम में जोड़ा गया।",
+ "Added with where it comes from.": "इसके स्रोत के साथ जोड़ा गया।",
+ "adding a question": "प्रश्न जोड़ना",
+ "adding a task": "कार्य जोड़ना",
+ "adding people": "लोग जोड़ना",
+ "adding profile lines": "प्रोफ़ाइल पंक्तियाँ जोड़ना",
+ "AI permissions, keys and sign-ins are never in a backup (asked again after a restore).": "AI अनुमतियाँ, कुंजियाँ और साइन-इन कभी बैकअप में नहीं होते (पुनर्स्थापना के बाद फिर से पूछे जाते हैं)।",
+ "AI reading — checked out: %lld; did not (leading, accusatory or not in the passage) and are not shown: %lld; passages sent: %lld.": "AI पठन — सही निकले: %1$lld; सही नहीं निकले (प्रेरक, आरोपात्मक या अंश में नहीं) और दिखाए नहीं गए: %2$lld; भेजे गए अंश: %3$lld।",
+ "AI reading — proposals that checked out and are shown: %lld; matched the rules: %lld; did not check out and are not shown: %lld; roles confirmed: %lld.": "AI पठन — सही निकले और दिखाए गए प्रस्ताव: %1$lld; नियमों से मेल खाए: %2$lld; सही नहीं निकले और दिखाए नहीं गए: %3$lld; पुष्ट भूमिकाएँ: %4$lld।",
+ "AI suggestion (ungrounded): %@": "AI सुझाव (बिना आधार): %@",
+ "AI suggestion (ungrounded): %@ — from %@": "AI सुझाव (बिना आधार): %1$@ — %2$@ से",
+ "AI suggestion: %@": "AI सुझाव: %@",
+ "AI suggestion: %@ — from %@": "AI सुझाव: %1$@ — %2$@ से",
+ "Alike — %@: here %@; there %@": "समान — %1$@: यहाँ %2$@; वहाँ %3$@",
+ "Alike — %@: here %@; there %@ (%@)": "समान — %1$@: यहाँ %2$@; वहाँ %3$@ (%4$@)",
+ "All %lld measured checks passing.": {
+  "one": "सभी %lld मापी गई जाँच सफल।",
+  "other": "सभी %lld मापी गई जाँचें सफल।"
+ },
+ "All %lld steps confirmed — workflow complete.": {
+  "one": "सभी %lld चरण पुष्ट — वर्कफ़्लो पूरा।",
+  "other": "सभी %lld चरण पुष्ट — वर्कफ़्लो पूरा।"
+ },
+ "Already done for this erasure.": "इस मिटाने के लिए पहले ही हो चुका है।",
+ "already received earlier": "पहले ही प्राप्त हो चुका",
+ "Also linked: %@": "यह भी जुड़ा है: %@",
+ "Alternatives and contrary material": "विकल्प और विपरीत सामग्री",
+ "an unknown day": "किसी अज्ञात दिन",
+ "Another copy of this ledger is kept at %@. It still holds what was erased until it is opened on this Mac: the erasure is then applied to it before it is shown. Opened on another Mac, it is not.": "इस रिकॉर्ड-बही की एक और प्रति %@ पर रखी है। इस Mac पर खोले जाने तक उसमें मिटाई गई सामग्री बनी रहती है: तब दिखाए जाने से पहले उस पर मिटाना लागू किया जाता है। किसी दूसरे Mac पर खोलने पर ऐसा नहीं होता।",
+ "Another file is being read.": "एक और फ़ाइल पढ़ी जा रही है।",
+ "answered by %@": "%@ ने उत्तर दिया",
+ "answered by %@ (fallback)": "%@ ने उत्तर दिया (विकल्प)",
+ "Answered over the case's authorized scope: %@": "केस के अधिकृत दायरे पर उत्तर दिया गया: %@",
+ "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "one": "अनुमोदन रुका हुआ है — %lld नियम सत्यापन या अधिकृत विचलन की प्रतीक्षा में है। अनुरूपता पैनल में इसे सुलझाएँ, फिर अनुमोदित करें।",
+  "other": "अनुमोदन रुका हुआ है — %lld नियम सत्यापन या अधिकृत विचलन की प्रतीक्षा में हैं। अनुरूपता पैनल में हर एक को सुलझाएँ, फिर अनुमोदित करें।"
+ },
+ "Approval refused — the conformance certificate could not be sealed (nothing was recorded): %@": "अनुमोदन अस्वीकृत — अनुरूपता प्रमाणपत्र सील नहीं किया जा सका (कुछ भी दर्ज नहीं हुआ): %@",
+ "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): %@": "अनुमोदन अस्वीकृत — छेड़छाड़-प्रकट ऑडिट शृंखला उपलब्ध नहीं है या टूटी है (कुछ भी दर्ज नहीं हुआ): %@",
+ "Approval withdrawn: %@": "अनुमोदन वापस लिया गया: %@",
+ "Approval withdrawn.": "अनुमोदन वापस लिया गया।",
+ "Approved — this exact version. Any change returns it to draft.": "अनुमोदित — ठीक यही संस्करण। कोई भी बदलाव इसे मसौदे में लौटा देता है।",
+ "asked by %@": "%@ ने पूछा",
+ "asked: %@": "पूछा गया: %@",
+ "Assigned to “%@”; nothing was filled. Its sources are now checked against that case.": "“%@” को सौंपा गया; कुछ भी भरा नहीं गया। इसके स्रोत अब उस केस के विरुद्ध जाँचे जाते हैं।",
+ "Auto-save is off — press Save on a step to store your entries.": "स्वतः सहेजना बंद है — अपनी प्रविष्टियाँ संग्रहीत करने के लिए किसी चरण पर “सहेजें” दबाएँ।",
+ "Backup “%@” is NOT complete: the library and %lld original files.": {
+  "one": "बैकअप “%1$@” पूरा नहीं है: लाइब्रेरी और %2$lld मूल फ़ाइल।",
+  "other": "बैकअप “%1$@” पूरा नहीं है: लाइब्रेरी और %2$lld मूल फ़ाइलें।"
+ },
+ "Backup refused — unsafe paths in its manifest: %@.": "बैकअप अस्वीकृत — इसके मैनिफ़ेस्ट में असुरक्षित पथ: %@।",
+ "Backups made before this erasure still hold what was erased until they are deleted. If one is restored on this Mac, the erasure is applied again before the ledger is shown; restored on another Mac, it is not.": "इस मिटाने से पहले बने बैकअप में मिटाई गई सामग्री तब तक रहती है जब तक उन्हें हटाया न जाए। यदि कोई इस Mac पर पुनर्स्थापित होता है, तो रिकॉर्ड-बही दिखाने से पहले मिटाना फिर से लागू किया जाता है; किसी दूसरे Mac पर पुनर्स्थापित होने पर ऐसा नहीं होता।",
+ "Backups this Mac made before it: %@. You can delete them with “Delete backups made before this erasure”; nothing is deleted unless you choose it.": "इससे पहले इस Mac द्वारा बनाए गए बैकअप: %@। आप उन्हें “इस मिटाने से पहले बने बैकअप हटाएँ” से हटा सकते हैं; जब तक आप यह न चुनें, कुछ भी हटाया नहीं जाता।",
+ "Being read": "पढ़ा जा रहा है",
+ "Blocked — something the job needs is missing": "रुका हुआ — जॉब को जो चाहिए उसमें से कुछ नहीं है",
+ "Blocked work (%lld)": "रुका हुआ काम (%lld)",
+ "Briefing created. Add steps to it.": "ब्रीफ़िंग बनाई गई। इसमें चरण जोड़ें।",
+ "Bring it back first.": "पहले इसे वापस लाएँ।",
+ "Brought back into the brief.": "सारांश में वापस लाया गया।",
+ "Brought back: it is offered for new cases again.": "वापस लाया गया: यह फिर से नए केसों के लिए उपलब्ध है।",
+ "Built findings over %lld authorized source versions": {
+  "one": "%lld अधिकृत स्रोत संस्करण पर निष्कर्ष बनाए गए",
+  "other": "%lld अधिकृत स्रोत संस्करणों पर निष्कर्ष बनाए गए"
+ },
+ "Built findings: %lld findings, receipt sealed.": {
+  "one": "निष्कर्ष बनाए गए: %lld निष्कर्ष, रसीद सील की गई।",
+  "other": "निष्कर्ष बनाए गए: %lld निष्कर्ष, रसीद सील की गई।"
+ },
+ "Calculated — derived deterministically; lineage recorded": "गणना की गई — नियत विधि से निकाली गई; वंशावली दर्ज",
+ "Capture a web page": "वेब पेज कैप्चर करें",
+ "Case \"%@\" — status %@": "केस \"%1$@\" — स्थिति %2$@",
+ "case picture": "केस का चित्र",
+ "Cast of characters": "पात्रों की सूची",
+ "Changed date precision": "तारीख की सटीकता बदली गई",
+ "Changed: %@. The earlier values are in the task's history.": "बदला गया: %@। पहले के मान कार्य के इतिहास में हैं।",
+ "changing the team": "टीम बदलना",
+ "Check %lld people against the saved lists": {
+  "one": "सहेजी गई सूचियों से %lld व्यक्ति की जाँच करें",
+  "other": "सहेजी गई सूचियों से %lld लोगों की जाँच करें"
+ },
+ "Checked %@. Save your review to keep the check.": "%@ जाँचा गया। जाँच रखने के लिए अपनी समीक्षा सहेजें।",
+ "Checked; a match is recorded as a conflict for a person to decide.": "जाँचा गया; मिलान को किसी व्यक्ति के निर्णय के लिए टकराव के रूप में दर्ज किया जाता है।",
+ "checking conflicts": "टकराव जाँचना",
+ "checking finished work": "पूरा हुआ काम जाँचना",
+ "Choose a question and state the purpose.": "एक प्रश्न चुनें और उद्देश्य बताएँ।",
+ "Choose a question, state the purpose and write the day yyyy-MM-dd.": "एक प्रश्न चुनें, उद्देश्य बताएँ और दिन yyyy-MM-dd में लिखें।",
+ "Choose a template.": "एक टेम्पलेट चुनें।",
+ "Choose the account, or type a new account's number.": "खाता चुनें, या नए खाते की संख्या टाइप करें।",
+ "Choose the document it comes from.": "वह दस्तावेज़ चुनें जिससे यह आया है।",
+ "Choose the document that arrived.": "वह दस्तावेज़ चुनें जो प्राप्त हुआ।",
+ "Choose the new kind.": "नया प्रकार चुनें।",
+ "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two.": "हर पेशे और हर जॉब के लिए, अपने Mac पर, Workbench चुनें, आपकी अपनी Anthropic कुंजी पर ऑनलाइन AI के साथ (बिल Anthropic द्वारा); अपने AI खाते के बिना मासिक AI क्रेडिट के लिए AI Included या AI Pro; या Highest Precision, जहाँ हर उत्तर को एक अलग AI दूसरी बार पढ़ता है। या बिना सदस्यता के AI क्रेडिट पैक के साथ जितना उपयोग उतना भुगतान करें। मासिक और वार्षिक में समान पहुँच मिलती है; अपने Apple खाते में कभी भी प्लान बदलें — यह एक ही सदस्यता है, कभी दो नहीं।",
+ "Chronology items: %lld; in the cast: %lld; open points: %lld.": "कालक्रम आइटम: %1$lld; पात्रों में: %2$lld; खुले बिंदु: %3$lld।",
+ "Cited cell: %@": "उद्धृत सेल: %@",
+ "Claim status (from the claims system, not set by SIU): %@": "दावे की स्थिति (दावा प्रणाली से, SIU द्वारा तय नहीं): %@",
+ "Coming up — %@": "आगे आने वाला — %@",
+ "Company registry": "कंपनी रजिस्ट्री",
+ "comparing cases": "केसों की तुलना करना",
+ "Complete backup “%@”: the library, all %lld original files, the evidence vault and the erasure register, each with its SHA-256, signed.": {
+  "one": "पूरा बैकअप “%1$@”: लाइब्रेरी, सभी %2$lld मूल फ़ाइल, साक्ष्य तिजोरी और मिटाने का रजिस्टर, हर एक अपने SHA-256 के साथ, हस्ताक्षरित।",
+  "other": "पूरा बैकअप “%1$@”: लाइब्रेरी, सभी %2$lld मूल फ़ाइलें, साक्ष्य तिजोरी और मिटाने का रजिस्टर, हर एक अपने SHA-256 के साथ, हस्ताक्षरित।"
+ },
+ "Completed": "पूरा हुआ",
+ "Completed and saved. Earlier revisions are kept.": "पूरा किया गया और सहेजा गया। पहले के संशोधन रखे गए हैं।",
+ "Confirmed %@ by %@.": "%1$@ को %2$@ द्वारा पुष्ट किया गया।",
+ "Confirmed %@.": "%@ को पुष्ट किया गया।",
+ "confirming the due date": "नियत तारीख की पुष्टि करना",
+ "Contacts: %lld · items: %lld": "संपर्क: %1$lld · आइटम: %2$lld",
+ "Copied the relationship table. %@": "संबंध तालिका कॉपी की गई। %@",
+ "Copied to your templates as “%@”.": "आपके टेम्पलेट में “%@” के रूप में कॉपी किया गया।",
+ "Corrected": "सुधारा गया",
+ "Corrected by %@, %@: “%@” — %@": "%1$@ द्वारा सुधारा गया, %2$@: “%3$@” — %4$@",
+ "Corrected by hand": "हाथ से सुधारा गया",
+ "correcting statements": "बयान सुधारना",
+ "Could not add the intake folder as a source.": "इनटेक फ़ोल्डर को स्रोत के रूप में नहीं जोड़ा जा सका।",
+ "Could not be read": "पढ़ा नहीं जा सका",
+ "Could not save %@: %@": "%1$@ सहेजा नहीं जा सका: %2$@",
+ "Could not save the text: %@": "पाठ सहेजा नहीं जा सका: %@",
+ "Couldn't read": "पढ़ा नहीं जा सका",
+ "Counted once each: %lld more document records of the same payments — every document is listed below.": {
+  "one": "हर एक को एक बार गिना गया: उसी भुगतान का %lld और दस्तावेज़ रिकॉर्ड — हर दस्तावेज़ नीचे सूचीबद्ध है।",
+  "other": "हर एक को एक बार गिना गया: उन्हीं भुगतानों के %lld और दस्तावेज़ रिकॉर्ड — हर दस्तावेज़ नीचे सूचीबद्ध है।"
+ },
+ "Court records": "न्यायालय रिकॉर्ड",
+ "Created case \"%@\" (rev %lld) with %lld sources in scope": {
+  "one": "केस \"%1$@\" (संशोधन %2$lld) बनाया गया, दायरे में %3$lld स्रोत के साथ",
+  "other": "केस \"%1$@\" (संशोधन %2$lld) बनाया गया, दायरे में %3$lld स्रोतों के साथ"
+ },
+ "Created case \"%@\" (rev %lld) with 0 sources in scope — nothing is in scope yet: open the case in Cases and press “Add documents…” to bring files straight into it (or add them to this workspace and use “Review new documents”); until then every job will report that the case has no documents.": "केस \"%1$@\" (संशोधन %2$lld) बनाया गया, दायरे में 0 स्रोतों के साथ — अभी दायरे में कुछ नहीं है: “केस” में केस खोलें और फ़ाइलें सीधे उसमें लाने के लिए “दस्तावेज़ जोड़ें…” दबाएँ (या उन्हें इस वर्कस्पेस में जोड़ें और “नए दस्तावेज़ों की समीक्षा करें” का उपयोग करें); तब तक हर जॉब बताएगा कि केस में कोई दस्तावेज़ नहीं है।",
+ "Credit": "जमा",
+ "Credit packs are not sold here.": "क्रेडिट पैक यहाँ नहीं बेचे जाते।",
+ "Currency not stated": "मुद्रा नहीं बताई गई",
+ "Current position": "वर्तमान स्थिति",
+ "Custody events could not be read (%@)": "अभिरक्षा घटनाएँ पढ़ी नहीं जा सकीं (%@)",
+ "Damaged backup — these files don't match their checksum: %@.": "क्षतिग्रस्त बैकअप — ये फ़ाइलें अपने चेकसम से मेल नहीं खातीं: %@।",
+ "Data set": "डेटासेट",
+ "Debit": "नामे",
+ "deciding late material": "देर से आई सामग्री पर निर्णय लेना",
+ "deciding reopenings": "फिर से खोलने पर निर्णय लेना",
+ "Declared.": "घोषित।",
+ "declaring capabilities": "क्षमताएँ घोषित करना",
+ "declined": "अस्वीकृत",
+ "Delete %lld backups made before this erasure?": {
+  "one": "इस मिटाने से पहले बना %lld बैकअप हटाएँ?",
+  "other": "इस मिटाने से पहले बने %lld बैकअप हटाएँ?"
+ },
+ "Different — %@: here %@; there %@": "भिन्न — %1$@: यहाँ %2$@; वहाँ %3$@",
+ "Different — %@: here %@; there %@ (%@)": "भिन्न — %1$@: यहाँ %2$@; वहाँ %3$@ (%4$@)",
+ "Discarded %@; nothing was added.": "%@ छोड़ दिया गया; कुछ भी नहीं जोड़ा गया।",
+ "Dismissed gap": "कमी ख़ारिज की गई",
+ "Distilled %lld subjects.": {
+  "one": "%lld विषय का सार बनाया गया।",
+  "other": "%lld विषयों का सार बनाया गया।"
+ },
+ "Document %@": "दस्तावेज़ %@",
+ "Document %@.": "दस्तावेज़ %@।",
+ "Documents added to case": "केस में दस्तावेज़ जोड़े गए",
+ "Documents classified: %lld of %lld": "वर्गीकृत दस्तावेज़: %2$lld में से %1$lld",
+ "Documents excluded from case": "दस्तावेज़ केस से बाहर किए गए",
+ "Documents naming them: %lld · first %@": "इनका नाम लेने वाले दस्तावेज़: %1$lld · पहली बार %2$@",
+ "Documents naming them: %lld · first %@, last %@": "इनका नाम लेने वाले दस्तावेज़: %1$lld · पहली बार %2$@, अंतिम बार %3$@",
+ "Does not reconcile: %@ unexplained. A difference is a gap in the records or the statement — not, by itself, a loss.": "मिलान नहीं होता: %@ अस्पष्ट। अंतर रिकॉर्ड या स्टेटमेंट में एक कमी है — अपने आप में कोई हानि नहीं।",
+ "Done — click to review this step": "हो गया — इस चरण की समीक्षा के लिए क्लिक करें",
+ "Draft — awaiting your review": "मसौदा — आपकी समीक्षा की प्रतीक्षा में",
+ "Draft report copied.": "मसौदा रिपोर्ट कॉपी की गई।",
+ "due date": "नियत तारीख",
+ "Duplicated as “%@”; the original is unchanged.": "“%@” के रूप में डुप्लिकेट किया गया; मूल अपरिवर्तित है।",
+ "Each step marks itself done once its required fields are filled — no separate confirm.": "हर चरण अपने आवश्यक फ़ील्ड भरते ही स्वयं को पूरा चिह्नित करता है — अलग से पुष्टि नहीं।",
+ "Effectiveness review available among %lld CAPA methods": {
+  "one": "%lld CAPA पद्धति में प्रभावशीलता समीक्षा उपलब्ध",
+  "other": "%lld CAPA पद्धतियों में प्रभावशीलता समीक्षा उपलब्ध"
+ },
+ "Eligible sources: %lld included, %lld withheld by sensitivity": "योग्य स्रोत: %1$lld शामिल, %2$lld संवेदनशीलता के कारण रोके गए",
+ "Empty — click to enter a value": "खाली — मान दर्ज करने के लिए क्लिक करें",
+ "ending roles": "भूमिकाएँ समाप्त करना",
+ "Entered by hand — carries no source": "हाथ से दर्ज — इसका कोई स्रोत नहीं",
+ "Erased %lld records.": {
+  "one": "%lld रिकॉर्ड मिटाया गया।",
+  "other": "%lld रिकॉर्ड मिटाए गए।"
+ },
+ "erasure": "मिटाना",
+ "Estimate before running: %@": "चलाने से पहले अनुमान: %@",
+ "Estimated cost: up to %@ on your Anthropic account (list prices; usually less).": "अनुमानित लागत: आपके Anthropic खाते पर अधिकतम %@ (सूची मूल्य; आमतौर पर कम)।",
+ "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again.": "हर केस पढ़ने योग्य रहता है; निर्यात, पूरा बैकअप, रिकवरी, सहायता और गोपनीयता नियंत्रण काम करते रहते हैं। सदस्यता केवल बनाने, संपादित करने और फिर से विश्लेषण करने के लिए आवश्यक है।",
+ "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access.": "हर पेशा और हर जॉब शामिल है, आपके Mac पर। ऑनलाइन AI — AI प्लान और आपकी अपनी AI कुंजी — इस देश के App Store खातों के लिए उपलब्ध नहीं है, इसलिए यहाँ Workbench प्लान दिया जाता है। मासिक और वार्षिक में समान पहुँच मिलती है।",
+ "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access.": "हर पेशा और हर जॉब शामिल है। डिवाइस पर चलने वाली सुविधाओं को किसी AI प्रदाता की कुंजी नहीं चाहिए; वैकल्पिक ऑनलाइन AI आपकी अपनी Anthropic कुंजी का उपयोग करता है और इसकी अतिरिक्त लागत हो सकती है (बिल Anthropic द्वारा)। मासिक और वार्षिक प्लान में समान पहुँच मिलती है।",
+ "Every version": "हर संस्करण",
+ "Everything auto-saves — close any time and resume from the Work Center list.": "सब कुछ अपने-आप सहेजा जाता है — कभी भी बंद करें और वर्क सेंटर सूची से फिर शुरू करें।",
+ "evidence of authority: %@": "अधिकार का साक्ष्य: %@",
+ "Evidence to collect": "एकत्र करने के लिए साक्ष्य",
+ "Exchange rate": "विनिमय दर",
+ "Excluded a row": "एक पंक्ति बाहर की गई",
+ "Excluded a row — %@": "एक पंक्ति बाहर की गई — %@",
+ "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written.": {
+  "one": "निर्यात रुका: %lld महत्वपूर्ण दावा ऐसे स्रोत का हवाला देता है जिसे फिर से खोला नहीं जा सकता। कुछ भी नहीं लिखा गया।",
+  "other": "निर्यात रुका: %lld महत्वपूर्ण दावे ऐसे स्रोत का हवाला देते हैं जिसे फिर से खोला नहीं जा सकता। कुछ भी नहीं लिखा गया।"
+ },
+ "Exported %@ (SHA-256 %@…, recorded).": "%1$@ निर्यात किया गया (SHA-256 %2$@…, दर्ज)।",
+ "Exported %@ → %@": "%1$@ निर्यात किया गया → %2$@",
+ "Exported %lld findings to %@.": {
+  "one": "%1$lld निष्कर्ष %2$@ में निर्यात किया गया।",
+  "other": "%1$lld निष्कर्ष %2$@ में निर्यात किए गए।"
+ },
+ "Exported from the cases this person is part of (they may name them) before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "मिटाने से पहले उन केसों से निर्यात किया गया जिनका यह व्यक्ति हिस्सा है (उनमें इनका नाम हो सकता है), ऐप के बाहर और मिटाया नहीं गया: %@। यदि इन फ़ाइलों को हटाना ज़रूरी है, तो उन्हें स्वयं हटाएँ।",
+ "Exported from this case before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "मिटाने से पहले इस केस से निर्यात किया गया, ऐप के बाहर और मिटाया नहीं गया: %@। यदि इन फ़ाइलों को हटाना ज़रूरी है, तो उन्हें स्वयं हटाएँ।",
+ "Exported version %lld to %@. %@": "संस्करण %1$lld को %2$@ में निर्यात किया गया। %3$@",
+ "File: %@. It is not a document of this case, so it is recorded as supplied by %@, with its SHA-256.": "फ़ाइल: %1$@। यह इस केस का दस्तावेज़ नहीं है, इसलिए इसे %2$@ द्वारा दिया गया दर्ज किया गया है, इसके SHA-256 के साथ।",
+ "File: %@. It is the case document “%@” (the same bytes), so the statement is tied to it.": "फ़ाइल: %1$@। यह केस का दस्तावेज़ “%2$@” है (वही बाइट्स), इसलिए स्टेटमेंट उससे जोड़ा गया है।",
+ "Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "आपके द्वारा निर्यात की गई फ़ाइलें, आपके बनाए बैकअप और स्नैपशॉट, और सिंक फ़ोल्डर अपनी प्रतियाँ रखते हैं; उन्हें स्वयं हटाएँ।",
+ "Filled %lld fields from “%@”; each keeps its source.": {
+  "one": "“%2$@” से %1$lld फ़ील्ड भरा गया; यह अपना स्रोत रखता है।",
+  "other": "“%2$@” से %1$lld फ़ील्ड भरे गए; हर एक अपना स्रोत रखता है।"
+ },
+ "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry.": "केस के अपने दस्तावेज़ों से खाली फ़ील्ड भरता है। हर भरा गया फ़ील्ड वह स्रोत रखता है जिससे वह आया; आप जो कुछ भी टाइप करते हैं या बदलते हैं वह आपकी प्रविष्टि के रूप में चिह्नित होता है।",
+ "Final report copied.": "अंतिम रिपोर्ट कॉपी की गई।",
+ "Findings approved under %@ — sealed certificate recorded (revision %lld).": "%1$@ के अंतर्गत निष्कर्ष अनुमोदित — सील किया गया प्रमाणपत्र दर्ज (संशोधन %2$lld)।",
+ "Findings approved under %@.": "%@ के अंतर्गत निष्कर्ष अनुमोदित।",
+ "Finds the shortest chain of relationships linking the two parties, drawn from your evidence — or the documents they share.": "आपके साक्ष्य से — या उनके साझा दस्तावेज़ों से — दोनों पक्षों को जोड़ने वाली संबंधों की सबसे छोटी शृंखला खोजता है।",
+ "First entity": "पहली इकाई",
+ "For a step that needs a tool, press Open — do the work there, then come back to Work Center; this run reopens where you left off.": "जिस चरण के लिए किसी टूल की ज़रूरत है, उसके लिए “खोलें” दबाएँ — वहाँ काम करें, फिर वर्क सेंटर पर लौटें; यह रन वहीं से फिर खुलता है जहाँ आपने छोड़ा था।",
+ "For any member, wanted by %@. %@.": "किसी भी सदस्य के लिए, %1$@ तक चाहिए। %2$@।",
+ "For any member. %@.": "किसी भी सदस्य के लिए। %@।",
+ "For one member, wanted by %@. %@.": "एक सदस्य के लिए, %1$@ तक चाहिए। %2$@।",
+ "For one member. %@.": "एक सदस्य के लिए। %@।",
+ "Forgot %lld files from this folder.": {
+  "one": "इस फ़ोल्डर की %lld फ़ाइल भुला दी गई।",
+  "other": "इस फ़ोल्डर की %lld फ़ाइलें भुला दी गईं।"
+ },
+ "Found by AI · quote checked": "AI द्वारा मिला · उद्धरण जाँचा गया",
+ "From %@ to %@": "%1$@ से %2$@ तक",
+ "From %@ to the case now": "%@ से अब के केस तक",
+ "Frozen: every step is kept as it is now.": "स्थिर: हर चरण वैसा ही रखा गया है जैसा अभी है।",
+ "Gaps and next leads": "कमियाँ और अगले सुराग",
+ "Give it a title.": "इसे एक शीर्षक दें।",
+ "Give the milestone a name.": "माइलस्टोन को एक नाम दें।",
+ "Given to %@": "%@ को दिया गया",
+ "heuristic match": "अनुमानित मिलान",
+ "Holds %@.": "%@ रखता है।",
+ "How they link": "ये कैसे जुड़ते हैं",
+ "Human decisions could not be read (%@)": "मानवीय निर्णय पढ़े नहीं जा सके (%@)",
+ "Human: %@": "मानव: %@",
+ "Imported “%@” as a new template (version 1). Its checksum matched and it carries no case content.": "“%@” को नए टेम्पलेट (संस्करण 1) के रूप में आयात किया गया। इसका चेकसम मेल खाया और इसमें केस की कोई सामग्री नहीं है।",
+ "In scope — contradictions: %lld, gaps: %lld": "दायरे में — विरोधाभास: %1$lld, कमियाँ: %2$lld",
+ "Included without this review, by trusted-source policy: %@. Each inclusion names its policy in the case's log.": "इस समीक्षा के बिना, विश्वसनीय-स्रोत नीति के अनुसार शामिल किया गया: %@। हर समावेशन केस के लॉग में अपनी नीति का नाम लेता है।",
+ "Incomplete backup — missing: %@.": "अधूरा बैकअप — गायब: %@।",
+ "Interview plan": "साक्षात्कार योजना",
+ "Interviews or people to speak to": "साक्षात्कार या जिन लोगों से बात करनी है",
+ "Investigations Made Easy — all nine professions": "Investigations Made Easy — सभी नौ पेशे",
+ "Investigations Made Easy — all nine professions, four ways to pay": "Investigations Made Easy — सभी नौ पेशे, भुगतान के चार तरीके",
+ "Investigations Made Easy couldn't reconstruct that history.": "Investigations Made Easy वह इतिहास फिर से नहीं बना सका।",
+ "It is being applied.": "इसे लागू किया जा रहा है।",
+ "It will hold: %@.": "इसमें होगा: %@।",
+ "Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "इसकी सामग्री, हर पिछला संस्करण और हर निर्यात स्नैपशॉट लाइब्रेरी से साफ़ कर दिए जाते हैं। क्या रहता है: तारीखें, फ़िंगरप्रिंट और इस मिटाने का रिकॉर्ड। जब तक कोई लीगल होल्ड मसौदे या उसके केस पर लागू है, यह संभव नहीं। आपके द्वारा निर्यात की गई फ़ाइलें, आपके बनाए बैकअप और स्नैपशॉट, और सिंक फ़ोल्डर अपनी प्रतियाँ रखते हैं; उन्हें स्वयं हटाएँ।",
+ "Its work: %@": "इसका काम: %@",
+ "Keep for %lld years": {
+  "one": "%lld वर्ष तक रखें",
+  "other": "%lld वर्ष तक रखें"
+ },
+ "Keeps it waiting for a decision, with your note. Key: ⌥⌘L.": "आपके नोट के साथ इसे निर्णय की प्रतीक्षा में रखता है। कुंजी: ⌥⌘L।",
+ "Kept %lld stored copies that another source or a case still uses.": {
+  "one": "%lld संग्रहीत प्रति रखी गई जिसका उपयोग कोई अन्य स्रोत या केस अभी भी करता है।",
+  "other": "%lld संग्रहीत प्रतियाँ रखी गईं जिनका उपयोग कोई अन्य स्रोत या केस अभी भी करता है।"
+ },
+ "Kept, not read": "रखा गया, पढ़ा नहीं गया",
+ "Kept: the AI's review, checked against the %lld documents sent.": {
+  "one": "रखा गया: AI की समीक्षा, भेजे गए %lld दस्तावेज़ के विरुद्ध जाँची गई।",
+  "other": "रखा गया: AI की समीक्षा, भेजे गए %lld दस्तावेज़ों के विरुद्ध जाँची गई।"
+ },
+ "Kind changed to %@; the change is kept with your name.": "प्रकार बदलकर %@ किया गया; बदलाव आपके नाम के साथ रखा गया है।",
+ "Last read %@.": "अंतिम बार %@ को पढ़ा गया।",
+ "Last read failed: %@. Nothing changed in the case; it is read again when the folder is back.": "पिछली बार पढ़ना विफल रहा: %@। केस में कुछ नहीं बदला; फ़ोल्डर वापस आने पर इसे फिर से पढ़ा जाएगा।",
+ "last request %lld credits": {
+  "one": "पिछला अनुरोध %lld क्रेडिट",
+  "other": "पिछला अनुरोध %lld क्रेडिट"
+ },
+ "Latest closure decision: %@": "नवीनतम समापन निर्णय: %@",
+ "Left out": "छोड़ा गया",
+ "line %@ does not have the header's %lld columns.": "पंक्ति %1$@ में हेडर के %2$lld कॉलम नहीं हैं।",
+ "lines %@ do not have the header's %lld columns.": "पंक्तियों %1$@ में हेडर के %2$lld कॉलम नहीं हैं।",
+ "Linked from: %@": "यहाँ से जुड़ा: %@",
+ "Links to: %@": "इनसे जुड़ता है: %@",
+ "Locked — %@": "लॉक — %@",
+ "Locked — finish the earlier step first": "लॉक — पहले पिछला चरण पूरा करें",
+ "Map layout: %@": "मैप लेआउट: %@",
+ "Map layout: %@. Choose it beside the map's strip.": "मैप लेआउट: %@। इसे मैप की पट्टी के पास चुनें।",
+ "Map layout: your profession's own. Choose it beside the map's strip.": "मैप लेआउट: आपके पेशे का अपना। इसे मैप की पट्टी के पास चुनें।",
+ "Marked authoritative": "प्रामाणिक चिह्नित किया गया",
+ "Marked not applicable — %@": "लागू नहीं चिह्नित किया गया — %@",
+ "Matter closed with %lld recorded unresolved items.": {
+  "one": "मामला %lld दर्ज अनसुलझे आइटम के साथ बंद किया गया।",
+  "other": "मामला %lld दर्ज अनसुलझे आइटमों के साथ बंद किया गया।"
+ },
+ "Matter closed.": "मामला बंद किया गया।",
+ "Matter opened": "मामला खोला गया",
+ "Matter reopened.": "मामला फिर से खोला गया।",
+ "Merged": "विलय किया गया",
+ "Method runs not saved: %@": "पद्धति रन सहेजे नहीं गए: %@",
+ "missing": "गायब",
+ "Model proposal — not confirmed": "मॉडल का प्रस्ताव — पुष्ट नहीं",
+ "moving the task": "कार्य को खिसकाना",
+ "name": "नाम",
+ "Name who supplied it.": "बताएँ कि इसे किसने दिया।",
+ "Name, capability and basis are needed.": "नाम, क्षमता और आधार आवश्यक हैं।",
+ "Needs attention — %lld files could not be read": {
+  "one": "ध्यान दें — %lld फ़ाइल पढ़ी नहीं जा सकी",
+  "other": "ध्यान दें — %lld फ़ाइलें पढ़ी नहीं जा सकीं"
+ },
+ "Needs password": "पासवर्ड चाहिए",
+ "Needs: %@": "आवश्यक: %@",
+ "New to you — not marked as seen (%lld)": "आपके लिए नया — देखा गया चिह्नित नहीं (%lld)",
+ "Next version (%lld)": "अगला संस्करण (%lld)",
+ "Next work": "अगला काम",
+ "No active subscription or purchase was found for this Apple account.": "इस Apple खाते के लिए कोई सक्रिय सदस्यता या खरीद नहीं मिली।",
+ "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account.": "इस Apple खाते के लिए कोई AI प्लान (AI Included, AI Pro या Highest Precision) और कोई जितना उपयोग उतना भुगतान क्रेडिट सक्रिय नहीं है।",
+ "No approved findings were attached.": "कोई अनुमोदित निष्कर्ष संलग्न नहीं किया गया।",
+ "No caption yet.": "अभी कोई कैप्शन नहीं।",
+ "No closure decision yet": "अभी कोई समापन निर्णय नहीं",
+ "No dated step was found for a defendant in these documents.": "इन दस्तावेज़ों में किसी प्रतिवादी के लिए कोई दिनांकित चरण नहीं मिला।",
+ "No finished work is affected by newer evidence.": "कोई भी पूरा हुआ काम नए साक्ष्य से प्रभावित नहीं है।",
+ "no header row names a date column and a debit or credit column.": "किसी भी हेडर पंक्ति में तारीख का कॉलम और नामे या जमा का कॉलम नहीं है।",
+ "No live sample yet — these rows are absent rather than zero, because “not measured” and “measured zero” are different facts.": "अभी कोई लाइव नमूना नहीं — ये पंक्तियाँ शून्य नहीं बल्कि अनुपस्थित हैं, क्योंकि “मापा नहीं गया” और “शून्य मापा गया” अलग तथ्य हैं।",
+ "No months in that period.": "उस अवधि में कोई महीना नहीं।",
+ "No open point was found by the checks run. That does not mean the record is complete.": "चलाई गई जाँचों में कोई खुला बिंदु नहीं मिला। इसका अर्थ यह नहीं कि रिकॉर्ड पूरा है।",
+ "No open work is blocked or waiting for other open work.": "कोई खुला काम रुका हुआ नहीं है या किसी अन्य खुले काम की प्रतीक्षा में नहीं है।",
+ "No open work is due in the next 7 days.": "अगले 7 दिनों में कोई खुला काम देय नहीं है।",
+ "No other document is close enough to show.": "दिखाने लायक कोई और दस्तावेज़ पर्याप्त निकट नहीं है।",
+ "No PDF chosen": "कोई PDF नहीं चुना गया",
+ "No person or organisation is named in full in these documents.": "इन दस्तावेज़ों में किसी व्यक्ति या संगठन का पूरा नाम नहीं है।",
+ "No piece described yet.": "अभी किसी अंश का वर्णन नहीं।",
+ "No professional method applies to this case's evidence yet.": "इस केस के साक्ष्य पर अभी कोई पेशेवर पद्धति लागू नहीं होती।",
+ "No question could be tied to a passage naming %@.": "%@ का नाम लेने वाले किसी अंश से कोई प्रश्न जोड़ा नहीं जा सका।",
+ "No question typed.": "कोई प्रश्न टाइप नहीं किया गया।",
+ "No question yet.": "अभी कोई प्रश्न नहीं।",
+ "No reason typed.": "कोई कारण टाइप नहीं किया गया।",
+ "No records found for “%@”.": "“%@” के लिए कोई रिकॉर्ड नहीं मिला।",
+ "No scope yet.": "अभी कोई दायरा नहीं।",
+ "No state of that case was recorded yet (history kept from %@).": "उस केस की कोई स्थिति अभी तक दर्ज नहीं हुई थी (इतिहास %@ से रखा गया है)।",
+ "No supporting passage in the case's authorised sources.": "केस के अधिकृत स्रोतों में कोई समर्थक अंश नहीं।",
+ "No task typed.": "कोई कार्य टाइप नहीं किया गया।",
+ "No team period recorded.": "कोई टीम अवधि दर्ज नहीं।",
+ "No template chosen.": "कोई टेम्पलेट नहीं चुना गया।",
+ "Not added: %@": "नहीं जोड़ा गया: %@",
+ "Not approved: %@": "अनुमोदित नहीं: %@",
+ "Not approved: %lld fields cite a source that does not check out.": {
+  "one": "अनुमोदित नहीं: %lld फ़ील्ड ऐसे स्रोत का हवाला देता है जो सही नहीं निकलता।",
+  "other": "अनुमोदित नहीं: %lld फ़ील्ड ऐसे स्रोत का हवाला देते हैं जो सही नहीं निकलता।"
+ },
+ "Not approved: %lld fields must come from the case's documents, not be typed in (%@).": {
+  "one": "अनुमोदित नहीं: %1$lld फ़ील्ड केस के दस्तावेज़ों से आना चाहिए, टाइप नहीं किया जाना चाहिए (%2$@)।",
+  "other": "अनुमोदित नहीं: %1$lld फ़ील्ड केस के दस्तावेज़ों से आने चाहिए, टाइप नहीं किए जाने चाहिए (%2$@)।"
+ },
+ "Not approved: %lld fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (%@).": {
+  "one": "अनुमोदित नहीं: %1$lld फ़ील्ड, जिसका उद्धृत स्रोत सही नहीं निकला, आपकी अपनी प्रविष्टि के रूप में चिह्नित किया गया। अनुमोदित रिपोर्ट के लिए उसका दस्तावेज़ी समर्थन सुलझाना ज़रूरी है (%2$@)।",
+  "other": "अनुमोदित नहीं: %1$lld फ़ील्ड, जिनके उद्धृत स्रोत सही नहीं निकले, आपकी अपनी प्रविष्टियों के रूप में चिह्नित किए गए। अनुमोदित रिपोर्ट के लिए उनका दस्तावेज़ी समर्थन सुलझाना ज़रूरी है (%2$@)।"
+ },
+ "Not approved: every stage must be complete first.": "अनुमोदित नहीं: पहले हर चरण पूरा होना चाहिए।",
+ "Not approved: the library is not open.": "अनुमोदित नहीं: लाइब्रेरी खुली नहीं है।",
+ "Not assigned: this draft belongs to another case.": "सौंपा नहीं गया: यह मसौदा किसी अन्य केस का है।",
+ "Not erased again: %@.": "फिर से नहीं मिटाया गया: %@।",
+ "Not everything is in this story: %@ about this subject were too many to include.": "इस कहानी में सब कुछ नहीं है: इस विषय के बारे में %@ शामिल करने के लिए बहुत अधिक थे।",
+ "Not exported (cancelled). Nothing was recorded.": "निर्यात नहीं किया गया (रद्द)। कुछ भी दर्ज नहीं हुआ।",
+ "Not kept (%lld): %@": "नहीं रखे गए (%1$lld): %2$@",
+ "Not opened yet": "अभी खोला नहीं गया",
+ "not read — kept as written (“%@”); it enters no figure until it is amended": "पढ़ा नहीं गया — जैसा लिखा है वैसा रखा गया (“%@”); संशोधित होने तक इससे कोई आंकड़ा नहीं जुड़ता",
+ "Not reconciled — partial: %@": "मिलान नहीं हुआ — आंशिक: %@",
+ "Not removed yet: %@. This is retried the next time the app opens.": "अभी हटाया नहीं गया: %@। अगली बार ऐप खुलने पर फिर से कोशिश की जाएगी।",
+ "Not removed: %@.": "हटाया नहीं गया: %@।",
+ "Not reviewed yet — a draft report only.": "अभी समीक्षा नहीं हुई — केवल मसौदा रिपोर्ट।",
+ "Not sent: this request could cost up to %@, which would go past your monthly limit for your own AI key (%@) — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "नहीं भेजा गया: इस अनुरोध की लागत %1$@ तक हो सकती है, जो आपकी अपनी AI कुंजी की मासिक सीमा (%2$@) से आगे जाएगी — इस महीने लगभग %3$@ उपयोग हुआ (Anthropic के उत्तरों से अनुमानित)। सेटिंग्ज़ ▸ ऑनलाइन में सीमा बढ़ाएँ, या नए महीने की प्रतीक्षा करें।",
+ "Not sent: your monthly limit for your own AI key (%@) is reached — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "नहीं भेजा गया: आपकी अपनी AI कुंजी की मासिक सीमा (%1$@) पूरी हो गई है — इस महीने लगभग %2$@ उपयोग हुआ (Anthropic के उत्तरों से अनुमानित)। सेटिंग्ज़ ▸ ऑनलाइन में सीमा बढ़ाएँ, या नए महीने की प्रतीक्षा करें।",
+ "not taken in — %@": "नहीं लिया गया — %@",
+ "not taken in — it could not be read": "नहीं लिया गया — इसे पढ़ा नहीं जा सका",
+ "Note added.": "नोट जोड़ा गया।",
+ "Notes": "नोट",
+ "Nothing changed, so no new version was made.": "कुछ नहीं बदला, इसलिए कोई नया संस्करण नहीं बना।",
+ "Nothing changed.": "कुछ नहीं बदला।",
+ "Nothing had to be left out.": "कुछ भी छोड़ना नहीं पड़ा।",
+ "Nothing is waiting for a review decision.": "कुछ भी समीक्षा निर्णय की प्रतीक्षा में नहीं है।",
+ "Nothing new since you last marked the changes as seen. Seeing a change is not reviewing it.": "पिछली बार बदलावों को देखा गया चिह्नित करने के बाद से कुछ नया नहीं। किसी बदलाव को देखना उसकी समीक्षा करना नहीं है।",
+ "Nothing new to fill from “%@” — the case states none of the empty fields.": "“%@” से भरने के लिए कुछ नया नहीं — केस किसी भी खाली फ़ील्ड के बारे में कुछ नहीं बताता।",
+ "Nothing to check yet — add your documents in Sources first.": "अभी जाँचने को कुछ नहीं — पहले स्रोत में अपने दस्तावेज़ जोड़ें।",
+ "Nothing was exported: %@": "कुछ भी निर्यात नहीं हुआ: %@",
+ "Nothing was exported: %lld cited sources no longer check out (%@) — the case or its access changed. Check the draft and export again.": {
+  "one": "कुछ भी निर्यात नहीं हुआ: %1$lld उद्धृत स्रोत अब सही नहीं निकलता (%2$@) — केस या उसकी पहुँच बदल गई। मसौदा जाँचें और फिर से निर्यात करें।",
+  "other": "कुछ भी निर्यात नहीं हुआ: %1$lld उद्धृत स्रोत अब सही नहीं निकलते (%2$@) — केस या उसकी पहुँच बदल गई। मसौदा जाँचें और फिर से निर्यात करें।"
+ },
+ "Nothing was exported: %lld protected source identities would remain recoverable in the file.": {
+  "one": "कुछ भी निर्यात नहीं हुआ: %lld संरक्षित स्रोत पहचान फ़ाइल में पुनर्प्राप्त की जा सकती थी।",
+  "other": "कुछ भी निर्यात नहीं हुआ: %lld संरक्षित स्रोत पहचानें फ़ाइल में पुनर्प्राप्त की जा सकती थीं।"
+ },
+ "Nothing was imported: %lld rows refused.": {
+  "one": "कुछ भी आयात नहीं हुआ: %lld पंक्ति अस्वीकार की गई।",
+  "other": "कुछ भी आयात नहीं हुआ: %lld पंक्तियाँ अस्वीकार की गईं।"
+ },
+ "Nothing was recorded then: history is kept from %@.": "तब कुछ भी दर्ज नहीं हुआ था: इतिहास %@ से रखा गया है।",
+ "Nothing was studied: the app has no memory distiller ready, or nothing new was found for these people.": "कुछ भी अध्ययन नहीं हुआ: ऐप के पास कोई स्मृति सार-निर्माता तैयार नहीं है, या इन लोगों के लिए कुछ नया नहीं मिला।",
+ "On-device AI is unavailable — structure manually below.": "डिवाइस पर AI उपलब्ध नहीं है — नीचे स्वयं संरचना बनाएँ।",
+ "Online mode is off.": "ऑनलाइन मोड बंद है।",
+ "Open at this place — %@, %@": "इस स्थान पर खोलें — %1$@, %2$@",
+ "Open at this place (%@)": "इस स्थान पर खोलें (%@)",
+ "Opened": "खोला गया",
+ "Opened at the cited place: Sheet “%@” (%lld rows in the sheet)": {
+  "one": "उद्धृत स्थान पर खोला गया: शीट “%1$@” (शीट में %2$lld पंक्ति)",
+  "other": "उद्धृत स्थान पर खोला गया: शीट “%1$@” (शीट में %2$lld पंक्तियाँ)"
+ },
+ "Opened at the cited place: Sheet “%@”, cell %@ (%lld rows in the sheet)": {
+  "one": "उद्धृत स्थान पर खोला गया: शीट “%1$@”, सेल %2$@ (शीट में %3$lld पंक्ति)",
+  "other": "उद्धृत स्थान पर खोला गया: शीट “%1$@”, सेल %2$@ (शीट में %3$lld पंक्तियाँ)"
+ },
+ "Opened at the cited place: Sheet “%@”, row %lld (%lld rows in the sheet)": {
+  "one": "उद्धृत स्थान पर खोला गया: शीट “%1$@”, पंक्ति %2$lld (शीट में %3$lld पंक्ति)",
+  "other": "उद्धृत स्थान पर खोला गया: शीट “%1$@”, पंक्ति %2$lld (शीट में %3$lld पंक्तियाँ)"
+ },
+ "Opened at the cited time %@": "उद्धृत समय %@ पर खोला गया",
+ "Opened at the cited time %@–%@": "उद्धृत समय %1$@–%2$@ पर खोला गया",
+ "paired with %@": "%@ के साथ जोड़ा गया",
+ "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below.": {
+  "one": "आंशिक आरेख: %lld छोटा प्रवाह नहीं दिखाया गया, इसलिए ऊपर के पक्ष-आंकड़े इसे छोड़ देते हैं; सभी नीचे सूचीबद्ध हैं।",
+  "other": "आंशिक आरेख: %lld छोटे प्रवाह नहीं दिखाए गए, इसलिए ऊपर के पक्ष-आंकड़े इन्हें छोड़ देते हैं; सभी नीचे सूचीबद्ध हैं।"
+ },
+ "Partly read": "आंशिक रूप से पढ़ा गया",
+ "Partly read (scan)": "आंशिक रूप से पढ़ा गया (स्कैन)",
+ "partly received": "आंशिक रूप से प्राप्त",
+ "Passages sent: %lld; requests: %lld.": "भेजे गए अंश: %1$lld; अनुरोध: %2$lld।",
+ "Past its period: %lld; kept by a legal hold: %lld.": "अवधि पूरी हो चुकी: %1$lld; लीगल होल्ड के कारण रखे गए: %2$lld।",
+ "Pay as you go: %@ credits left in packs": "जितना उपयोग उतना भुगतान: पैक में %@ क्रेडिट बचे हैं",
+ "Pay as you go: your credit-pack balance is shown after the first check": "जितना उपयोग उतना भुगतान: आपके क्रेडिट-पैक का शेष पहली जाँच के बाद दिखाया जाता है",
+ "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them.": "भुगतान, नवीनीकरण, रिफ़ंड और पुनर्स्थापना Apple द्वारा App Store के माध्यम से सँभाले जाते हैं; Investigations Made Easy स्वयं इनके लिए कोई कनेक्शन नहीं खोलता और आपके भुगतान विवरण कभी नहीं देखता। सदस्यता लेने से ऑनलाइन मोड चालू नहीं होता और कुछ भी कहीं नहीं भेजा जाता (AI प्लान चुनने पर प्रकाशक की सेवा से केवल यह पूछा जाता है कि वह नए सब्सक्राइबरों के लिए खुली है या नहीं)। सदस्यता उन Mac पर काम करती है जिनमें आपके Apple खाते से साइन इन किया गया है; आपका संग्रह उनके बीच कॉपी नहीं होता।",
+ "People and organizations appear in these pickers as your files are read. Nothing to pick yet?": "जैसे-जैसे आपकी फ़ाइलें पढ़ी जाती हैं, लोग और संगठन इन चयनकर्ताओं में दिखते हैं। अभी चुनने को कुछ नहीं?",
+ "Pick a party to follow what it paid, hop by hop. Each later party can pass on at most what reached it in this trace; where it received more than it passed on, or nothing onward is recorded, the money stops. %@": "किसी पक्ष को चुनें ताकि उसने जो भुगतान किया उसे कड़ी-दर-कड़ी देखा जा सके। हर अगला पक्ष अधिकतम उतना ही आगे दे सकता है जितना इस अनुरेखण में उस तक पहुँचा; जहाँ उसे आगे दिए गए से अधिक मिला, या आगे कुछ दर्ज नहीं है, वहाँ धन रुक जाता है। %@",
+ "Pick two different people or organizations first.": "पहले दो अलग-अलग लोग या संगठन चुनें।",
+ "pinning what was known": "जो ज्ञात था उसे पिन करना",
+ "Possible innocent explanations (the AI's suggestions)": "संभावित निर्दोष स्पष्टीकरण (AI के सुझाव)",
+ "Posted %@ %@ — find it later in Documents by this number or any value you entered.": "%1$@ %2$@ पोस्ट किया गया — इसे बाद में “दस्तावेज़” में इस संख्या या आपके द्वारा दर्ज किसी भी मान से खोजें।",
+ "Press Confirm on each step to finalize it (auto-complete is off).": "हर चरण को अंतिम रूप देने के लिए उस पर “पुष्टि करें” दबाएँ (स्वतः पूर्णता बंद है)।",
+ "Preview (%lld rows)": {
+  "one": "पूर्वावलोकन (%lld पंक्ति)",
+  "other": "पूर्वावलोकन (%lld पंक्तियाँ)"
+ },
+ "Printed. %@": "प्रिंट किया गया। %@",
+ "Proposed chronology": "प्रस्तावित कालक्रम",
+ "Purpose": "उद्देश्य",
+ "Quality — %lld warnings": {
+  "one": "गुणवत्ता — %lld चेतावनी",
+  "other": "गुणवत्ता — %lld चेतावनियाँ"
+ },
+ "Quality — clean": "गुणवत्ता — साफ़",
+ "quote “%@”": "उद्धरण “%@”",
+ "Re-included a row": "एक पंक्ति फिर से शामिल की गई",
+ "Re-run with the saved query; the earlier run stays in the history.": "सहेजी गई क्वेरी से फिर से चलाएँ; पिछला रन इतिहास में रहता है।",
+ "Read": "पढ़ा गया",
+ "Read %lld documents; %lld unchanged; %lld could not be read.": {
+  "one": "%1$lld दस्तावेज़ पढ़ा गया; %2$lld अपरिवर्तित; %3$lld पढ़ा नहीं जा सका।",
+  "other": "%1$lld दस्तावेज़ पढ़े गए; %2$lld अपरिवर्तित; %3$lld पढ़े नहीं जा सके।"
+ },
+ "Read %lld documents.": {
+  "one": "%lld दस्तावेज़ पढ़ा गया।",
+  "other": "%lld दस्तावेज़ पढ़े गए।"
+ },
+ "Read %lld files. Use “Check every file is accounted for” when reading finishes.": {
+  "one": "%lld फ़ाइल पढ़ी गई। पढ़ना पूरा होने पर “जाँचें कि हर फ़ाइल का हिसाब है” का उपयोग करें।",
+  "other": "%lld फ़ाइलें पढ़ी गईं। पढ़ना पूरा होने पर “जाँचें कि हर फ़ाइल का हिसाब है” का उपयोग करें।"
+ },
+ "Read %lld new files.": {
+  "one": "%lld नई फ़ाइल पढ़ी गई।",
+  "other": "%lld नई फ़ाइलें पढ़ी गईं।"
+ },
+ "Read the answer against its citations; the judgement is yours.": "उत्तर को उसके हवालों के साथ मिलाकर पढ़ें; निर्णय आपका है।",
+ "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.": "इस फ़ाइल को फिर से पढ़ें। जिस स्कैन की पाठ पहचान Mac के व्यस्त होने पर विफल हुई, वह अक्सर दूसरी बार पढ़ लिया जाता है।",
+ "Read-only: this draft is not saved because no subscription stands. Its last saved version is kept; subscribe to edit it.": "केवल पढ़ने योग्य: यह मसौदा सहेजा नहीं जाता क्योंकि कोई सदस्यता सक्रिय नहीं है। इसका अंतिम सहेजा गया संस्करण रखा गया है; इसे संपादित करने के लिए सदस्यता लें।",
+ "Reading this case: about %@ credits; you have %@.": "इस केस को पढ़ना: लगभग %1$@ क्रेडिट; आपके पास %2$@ हैं।",
+ "Reading this case: about %@ credits; your balance is shown after the first AI request this month.": "इस केस को पढ़ना: लगभग %@ क्रेडिट; इस महीने के पहले AI अनुरोध के बाद आपका शेष दिखाया जाता है।",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents (AI Pro reads more at once).": "एक बार में इतना पढ़ने के लिए लगभग %1$@ क्रेडिट चाहिए, जो एक बार पढ़ने के लिए %2$@ की %3$@-क्रेडिट सीमा से अधिक है। कम दस्तावेज़ चुनें (AI Pro एक बार में अधिक पढ़ता है)।",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents.": "एक बार में इतना पढ़ने के लिए लगभग %1$@ क्रेडिट चाहिए, जो एक बार पढ़ने के लिए %2$@ की %3$@-क्रेडिट सीमा से अधिक है। कम दस्तावेज़ चुनें।",
+ "Reading this much at once needs about %@ credits, more than this plan's %@-credit limit for one read. Select fewer documents.": "एक बार में इतना पढ़ने के लिए लगभग %1$@ क्रेडिट चाहिए, जो एक बार पढ़ने के लिए इस प्लान की %2$@-क्रेडिट सीमा से अधिक है। कम दस्तावेज़ चुनें।",
+ "reading what was known": "जो ज्ञात था उसे पढ़ना",
+ "reason: %@": "कारण: %@",
+ "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed.": {
+  "one": "रसीद रुकी: %lld उद्धृत स्रोत संस्करण का कोई अभिरक्षा हैश दर्ज नहीं है। कुछ भी सील नहीं हुआ।",
+  "other": "रसीद रुकी: %lld उद्धृत स्रोत संस्करणों का कोई अभिरक्षा हैश दर्ज नहीं है। कुछ भी सील नहीं हुआ।"
+ },
+ "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed.": {
+  "one": "रसीद रुकी: %lld महत्वपूर्ण दावा ऐसे स्रोत का हवाला देता है जिसे फिर से खोला नहीं जा सकता। कुछ भी सील नहीं हुआ।",
+  "other": "रसीद रुकी: %lld महत्वपूर्ण दावे ऐसे स्रोत का हवाला देते हैं जिसे फिर से खोला नहीं जा सकता। कुछ भी सील नहीं हुआ।"
+ },
+ "received into the case": "केस में प्राप्त",
+ "Reconciles: opening + money in − money out equals the stated closing balance, and every record of the account in the period is on the statement.": "मिलान होता है: प्रारंभिक शेष + आया धन − गया धन बताए गए अंतिम शेष के बराबर है, और अवधि में खाते का हर रिकॉर्ड स्टेटमेंट में है।",
+ "Recorded as a past observation.": "पिछले अवलोकन के रूप में दर्ज किया गया।",
+ "Recorded as given to %@.": "%@ को दिया गया दर्ज किया गया।",
+ "Recorded at that moment: %@, %@ by %@.": "उस समय दर्ज: %1$@, %2$@ को %3$@ द्वारा।",
+ "recorded by %@": "%@ द्वारा दर्ज",
+ "Recorded.": "दर्ज किया गया।",
+ "recording absences": "अनुपस्थितियाँ दर्ज करना",
+ "recording closure positions": "समापन स्थितियाँ दर्ज करना",
+ "recording late material": "देर से आई सामग्री दर्ज करना",
+ "recording review findings": "समीक्षा निष्कर्ष दर्ज करना",
+ "recording statements": "बयान दर्ज करना",
+ "recording whereabouts": "ठिकाने दर्ज करना",
+ "Records that these two statements conflict in this case. Key: ⌥⌘Y.": "दर्ज करता है कि इस केस में ये दोनों बयान परस्पर विरोधी हैं। कुंजी: ⌥⌘Y।",
+ "Redaction removes the terms you list from extractable text; it is not a certification of disclosure. Review scanned pages, metadata, and attachments yourself. This is a tool, not legal advice.": "रिडैक्शन आपके द्वारा सूचीबद्ध शब्दों को निकाले जा सकने वाले पाठ से हटाता है; यह प्रकटीकरण का प्रमाणन नहीं है। स्कैन किए गए पृष्ठों, मेटाडेटा और अनुलग्नकों की स्वयं समीक्षा करें। यह एक टूल है, कानूनी सलाह नहीं।",
+ "referencing other cases": "अन्य केसों का संदर्भ देना",
+ "Refused %@": "%@ अस्वीकार किया गया",
+ "Refused %@ (Document %lld)": "%1$@ अस्वीकार किया गया (दस्तावेज़ %2$lld)",
+ "Refused over the case's authorized scope: %@": "केस के अधिकृत दायरे पर अस्वीकार किया गया: %@",
+ "Registered %@ — activate it on the Compliance Board to govern new runs.": "%@ पंजीकृत किया गया — नए रन नियंत्रित करने के लिए इसे अनुपालन बोर्ड पर सक्रिय करें।",
+ "Registration refused: %@": "पंजीकरण अस्वीकृत: %@",
+ "Rejected by %@, %@: %@": "%1$@ द्वारा अस्वीकार किया गया, %2$@: %3$@",
+ "Remove %@?": "%@ हटाएँ?",
+ "Remove folder?": "फ़ोल्डर हटाएँ?",
+ "Remove from the list. The draft stays in the record (with its versions and exports); use Erase to remove its content.": "सूची से हटाएँ। मसौदा रिकॉर्ड में रहता है (अपने संस्करणों और निर्यातों के साथ); इसकी सामग्री हटाने के लिए “मिटाएँ” का उपयोग करें।",
+ "Removed %lld stored copies of its files.": {
+  "one": "इसकी फ़ाइलों की %lld संग्रहीत प्रति हटाई गई।",
+  "other": "इसकी फ़ाइलों की %lld संग्रहीत प्रतियाँ हटाई गईं।"
+ },
+ "Reopened gap": "कमी फिर से खोली गई",
+ "resets %@": "%@ को रीसेट होता है",
+ "Resolved contradiction": "विरोधाभास सुलझाया गया",
+ "Resolved since last check: conflicts: %lld, gaps: %lld": "पिछली जाँच के बाद सुलझे: टकराव: %1$lld, कमियाँ: %2$lld",
+ "Resolved since last check: conflicts: %lld, gaps: %lld · last reviewed %@": "पिछली जाँच के बाद सुलझे: टकराव: %1$lld, कमियाँ: %2$lld · अंतिम समीक्षा %3$@",
+ "Restored: %@": "पुनर्स्थापित: %@",
+ "Resumed matter \"%@\"": "मामला \"%@\" फिर से शुरू किया गया",
+ "Resumed matter \"%@\" — %lld new documents in its workspace are not in the case yet. Use “Review new documents” to add them.": {
+  "one": "मामला \"%1$@\" फिर से शुरू किया गया — इसके वर्कस्पेस का %2$lld नया दस्तावेज़ अभी केस में नहीं है। इसे जोड़ने के लिए “नए दस्तावेज़ों की समीक्षा करें” का उपयोग करें।",
+  "other": "मामला \"%1$@\" फिर से शुरू किया गया — इसके वर्कस्पेस के %2$lld नए दस्तावेज़ अभी केस में नहीं हैं। इन्हें जोड़ने के लिए “नए दस्तावेज़ों की समीक्षा करें” का उपयोग करें।"
+ },
+ "Resumed matter \"%@\" under %@": "मामला \"%1$@\" %2$@ के अंतर्गत फिर से शुरू किया गया",
+ "reversed by %@": "%@ द्वारा उलटा गया",
+ "reverses %@": "%@ को उलटता है",
+ "Review saved as a new revision.": "समीक्षा एक नए संशोधन के रूप में सहेजी गई।",
+ "Reviewed": "समीक्षित",
+ "row %lld has both a debit and a credit; which one it is was not guessed.": "पंक्ति %lld में नामे और जमा दोनों हैं; यह कौन-सा है, इसका अनुमान नहीं लगाया गया।",
+ "row %lld has no date.": "पंक्ति %lld में कोई तारीख नहीं है।",
+ "row %lld is an opening, closing, balance or total line, not an entry — record balances on the statement and remove that line.": "पंक्ति %lld प्रारंभिक, अंतिम, शेष या योग की पंक्ति है, प्रविष्टि नहीं — शेष राशियाँ स्टेटमेंट पर दर्ज करें और वह पंक्ति हटाएँ।",
+ "Row %lld is dated %@, outside the statement period %@ – %@.": "पंक्ति %1$lld की तारीख %2$@ है, जो स्टेटमेंट अवधि %3$@ – %4$@ से बाहर है।",
+ "Row %lld recorded as excluded from the case report, with your note as the reason.": "पंक्ति %lld को केस रिपोर्ट से बाहर के रूप में दर्ज किया गया, आपके नोट को कारण मानकर।",
+ "Row %lld selected for the case report (%@; every citation and the revision kept).": "पंक्ति %1$lld केस रिपोर्ट के लिए चुनी गई (%2$@; हर हवाला और संशोधन रखा गया)।",
+ "row %lld: “%@” is not a calendar day": "पंक्ति %1$lld: “%2$@” कैलेंडर का कोई दिन नहीं है",
+ "Rows ready: %lld, refused: %lld. All or nothing: a refused row stops the whole import.": "तैयार पंक्तियाँ: %1$lld, अस्वीकृत: %2$lld। सब या कुछ नहीं: एक अस्वीकृत पंक्ति पूरा आयात रोक देती है।",
+ "run %@, %@": "रन %1$@, %2$@",
+ "run not recorded (made before runs were kept)": "रन दर्ज नहीं (रन रखे जाने से पहले बनाया गया)",
+ "Sanctions lists": "प्रतिबंध सूचियाँ",
+ "Save your review first — what is carried into the case is the saved revision.": "पहले अपनी समीक्षा सहेजें — केस में वही ले जाया जाता है जो सहेजा गया संशोधन है।",
+ "Saved “%@” (version %lld).": "“%1$@” सहेजा गया (संस्करण %2$lld)।",
+ "Saved %@ · sha256 %@…": "%1$@ सहेजा गया · sha256 %2$@…",
+ "Saved as version %lld (a draft until you accept it).": "संस्करण %lld के रूप में सहेजा गया (जब तक आप इसे स्वीकार न करें, यह मसौदा है)।",
+ "Saved as version %lld; version %lld is kept.": "संस्करण %1$lld के रूप में सहेजा गया; संस्करण %2$lld रखा गया है।",
+ "Saved views: %@": "सहेजे गए दृश्य: %@",
+ "Saved: %lld pages, %lld lines recognised (mean confidence %@).": {
+  "one": "सहेजा गया: %1$lld पृष्ठ, %2$lld पंक्तियाँ पहचानी गईं (औसत विश्वास %3$@)।",
+  "other": "सहेजा गया: %1$lld पृष्ठ, %2$lld पंक्तियाँ पहचानी गईं (औसत विश्वास %3$@)।"
+ },
+ "saving the plan": "योजना सहेजना",
+ "Say what arrived.": "बताएँ कि क्या प्राप्त हुआ।",
+ "Say what is requested.": "बताएँ कि क्या अनुरोध किया गया है।",
+ "Say why first.": "पहले कारण बताएँ।",
+ "Say why.": "कारण बताएँ।",
+ "Scenario override — the base value is untouched; see the scenario panel": "परिदृश्य ओवरराइड — आधार मान अछूता है; परिदृश्य पैनल देखें",
+ "Sealed %lld claims into %@ — verify it anytime in Verify Receipt.": {
+  "one": "%1$lld दावा %2$@ में सील किया गया — इसे कभी भी “रसीद सत्यापन” में सत्यापित करें।",
+  "other": "%1$lld दावे %2$@ में सील किए गए — इसे कभी भी “रसीद सत्यापन” में सत्यापित करें।"
+ },
+ "Second entity": "दूसरी इकाई",
+ "see the allegation": "आरोप देखें",
+ "See the result below.": "नीचे परिणाम देखें।",
+ "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.": "पृष्ठ की छवियाँ अपने ऑनलाइन AI को भेजें (पहले आपको दिखाई जाती हैं) और उसका प्रतिलेखन एक अलग, स्पष्ट रूप से चिह्नित दस्तावेज़ के रूप में जोड़ें जो इस फ़ाइल का हवाला देता है। फ़ाइल स्वयं नहीं बदली जाती।",
+ "Sent to the app": "ऐप को भेजा गया",
+ "Set aside from the brief by you (%lld) — still in the case": "आपके द्वारा सारांश से अलग रखे गए (%lld) — अभी भी केस में",
+ "Set aside from the brief. The record is unchanged.": "सारांश से अलग रखा गया। रिकॉर्ड अपरिवर्तित है।",
+ "Set by %@ on %@: %@.": "%1$@ द्वारा %2$@ को तय किया गया: %3$@।",
+ "Set by %@ on %@.": "%1$@ द्वारा %2$@ को तय किया गया।",
+ "Set by %@: %@.": "%1$@ द्वारा तय किया गया: %2$@।",
+ "Set by %@.": "%@ द्वारा तय किया गया।",
+ "Set each row to Accepted or Rejected, then save.": "हर पंक्ति को “स्वीकृत” या “अस्वीकृत” पर सेट करें, फिर सहेजें।",
+ "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.": "चुने गए कारण के साथ इसे इस केस के लिए अलग रखता है। कोई भी दस्तावेज़ नहीं बदला जाता। कुंजी: ⌥⌘N।",
+ "Since the history saved %@: %lld new · %lld no longer supported · %lld changed.": "इतिहास सहेजे जाने (%1$@) के बाद से: %2$lld नए · %3$lld अब समर्थित नहीं · %4$lld बदले।",
+ "Since the history saved %@: nothing changed.": "इतिहास सहेजे जाने (%@) के बाद से: कुछ नहीं बदला।",
+ "SIU investigation: closed": "SIU जाँच: बंद",
+ "SIU investigation: open": "SIU जाँच: खुली",
+ "Source %@": "स्रोत %@",
+ "Source value — drills through to %lld bound sources": {
+  "one": "स्रोत मान — %lld जुड़े स्रोत तक जाता है",
+  "other": "स्रोत मान — %lld जुड़े स्रोतों तक जाता है"
+ },
+ "Source value with NO binding (should not happen)": "बिना किसी जुड़ाव का स्रोत मान (ऐसा नहीं होना चाहिए)",
+ "Sources changed: fingerprints that no longer match: %lld, source versions missing: %lld. Rebuild before relying on these findings.": "स्रोत बदल गए: फ़िंगरप्रिंट जो अब मेल नहीं खाते: %1$lld, गायब स्रोत संस्करण: %2$lld। इन निष्कर्षों पर भरोसा करने से पहले फिर से बनाएँ।",
+ "Sources check out: %lld recorded fingerprints match; no source is missing.": {
+  "one": "स्रोत सही निकले: %lld दर्ज फ़िंगरप्रिंट मेल खाता है; कोई स्रोत गायब नहीं है।",
+  "other": "स्रोत सही निकले: %lld दर्ज फ़िंगरप्रिंट मेल खाते हैं; कोई स्रोत गायब नहीं है।"
+ },
+ "Split": "विभाजित किया गया",
+ "starting a review": "समीक्षा शुरू करना",
+ "Starts a new %@ record and walks the real-life stages to the finished hardcopy.": "एक नया %@ रिकॉर्ड शुरू करता है और वास्तविक चरणों से होते हुए तैयार हार्डकॉपी तक ले जाता है।",
+ "State the review's purpose below.": "नीचे समीक्षा का उद्देश्य बताएँ।",
+ "status": "स्थिति",
+ "Step %lld of %lld · Now: %@ → Finish": "चरण %1$lld / %2$lld · अभी: %3$@ → समाप्त",
+ "Step %lld of %lld · Now: %@ → Next: %@": "चरण %1$lld / %2$lld · अभी: %3$@ → अगला: %4$@",
+ "Step added.": "चरण जोड़ा गया।",
+ "Step removed (kept in the case record).": "चरण हटाया गया (केस रिकॉर्ड में रखा गया)।",
+ "Steps: %@": "चरण: %@",
+ "Still naming them (not erased): %@.": "अभी भी इनका नाम लेते हैं (मिटाए नहीं गए): %@।",
+ "Stopped at %lld files.": {
+  "one": "%lld फ़ाइल पर रुका।",
+  "other": "%lld फ़ाइलों पर रुका।"
+ },
+ "Studio work could not be loaded: %@": "स्टूडियो का काम लोड नहीं हो सका: %@",
+ "Subscribe to add a register entry": "रजिस्टर प्रविष्टि जोड़ने के लिए सदस्यता लें",
+ "Subscribe to add documents": "दस्तावेज़ जोड़ने के लिए सदस्यता लें",
+ "Subscribe to add documents, edit and run jobs": "दस्तावेज़ जोड़ने, जॉब संपादित करने और चलाने के लिए सदस्यता लें",
+ "Subscribe to analyse with AI": "AI से विश्लेषण करने के लिए सदस्यता लें",
+ "Subscribe to approve findings": "निष्कर्ष अनुमोदित करने के लिए सदस्यता लें",
+ "Subscribe to ask questions": "प्रश्न पूछने के लिए सदस्यता लें",
+ "Subscribe to attach documents": "दस्तावेज़ संलग्न करने के लिए सदस्यता लें",
+ "Subscribe to auto-fill the case": "केस ऑटो-फ़िल करने के लिए सदस्यता लें",
+ "Subscribe to build a dataset from the evidence": "साक्ष्य से डेटासेट बनाने के लिए सदस्यता लें",
+ "Subscribe to build findings": "निष्कर्ष बनाने के लिए सदस्यता लें",
+ "Subscribe to carry a result into the case": "परिणाम को केस में ले जाने के लिए सदस्यता लें",
+ "Subscribe to carry a reviewed item into the case": "समीक्षित आइटम को केस में ले जाने के लिए सदस्यता लें",
+ "Subscribe to change a case's documents": "केस के दस्तावेज़ बदलने के लिए सदस्यता लें",
+ "Subscribe to close a matter": "मामला बंद करने के लिए सदस्यता लें",
+ "Subscribe to complete a work-center step": "वर्क सेंटर का कोई चरण पूरा करने के लिए सदस्यता लें",
+ "Subscribe to continue": "जारी रखने के लिए सदस्यता लें",
+ "Subscribe to create a dataset": "डेटासेट बनाने के लिए सदस्यता लें",
+ "Subscribe to edit a dataset": "डेटासेट संपादित करने के लिए सदस्यता लें",
+ "Subscribe to edit a register entry": "रजिस्टर प्रविष्टि संपादित करने के लिए सदस्यता लें",
+ "Subscribe to edit a work-center run": "वर्क सेंटर रन संपादित करने के लिए सदस्यता लें",
+ "Subscribe to edit analyses": "विश्लेषण संपादित करने के लिए सदस्यता लें",
+ "Subscribe to edit and analyse again": "संपादित करने और फिर से विश्लेषण करने के लिए सदस्यता लें",
+ "Subscribe to edit studio drafts": "स्टूडियो मसौदे संपादित करने के लिए सदस्यता लें",
+ "Subscribe to edit the case file": "केस फ़ाइल संपादित करने के लिए सदस्यता लें",
+ "Subscribe to file an analysis": "विश्लेषण दर्ज करने के लिए सदस्यता लें",
+ "Subscribe to import a statement": "स्टेटमेंट आयात करने के लिए सदस्यता लें",
+ "Subscribe to import into the case": "केस में आयात करने के लिए सदस्यता लें",
+ "Subscribe to keep working": "काम जारी रखने के लिए सदस्यता लें",
+ "Subscribe to open a case": "केस खोलने के लिए सदस्यता लें",
+ "Subscribe to read captured items": "कैप्चर किए गए आइटम पढ़ने के लिए सदस्यता लें",
+ "Subscribe to read larger cases with AI Pro": "AI Pro से बड़े केस पढ़ने के लिए सदस्यता लें",
+ "Subscribe to read your folders": "अपने फ़ोल्डर पढ़ने के लिए सदस्यता लें",
+ "Subscribe to record a job as not applicable": "किसी जॉब को लागू नहीं के रूप में दर्ज करने के लिए सदस्यता लें",
+ "Subscribe to record money": "धन दर्ज करने के लिए सदस्यता लें",
+ "Subscribe to rename a work-center run": "वर्क सेंटर रन का नाम बदलने के लिए सदस्यता लें",
+ "Subscribe to reopen a matter": "मामला फिर से खोलने के लिए सदस्यता लें",
+ "Subscribe to review people and organisations": "लोगों और संगठनों की समीक्षा करने के लिए सदस्यता लें",
+ "Subscribe to run jobs": "जॉब चलाने के लिए सदस्यता लें",
+ "Subscribe to save a review": "समीक्षा सहेजने के लिए सदस्यता लें",
+ "Subscribe to save a work-center variant": "वर्क सेंटर का कोई प्रकार सहेजने के लिए सदस्यता लें",
+ "Subscribe to share an import with the team": "टीम के साथ आयात साझा करने के लिए सदस्यता लें",
+ "Subscribe to start a matter": "मामला शुरू करने के लिए सदस्यता लें",
+ "Subscribe to start a work-center run": "वर्क सेंटर रन शुरू करने के लिए सदस्यता लें",
+ "Subscribe to transform a dataset": "डेटासेट रूपांतरित करने के लिए सदस्यता लें",
+ "Subscribe to upgrade your AI plan": "अपना AI प्लान अपग्रेड करने के लिए सदस्यता लें",
+ "Subscribe to use the AI plans": "AI प्लान उपयोग करने के लिए सदस्यता लें",
+ "Subscribe to use this action": "यह कार्रवाई उपयोग करने के लिए सदस्यता लें",
+ "Subscribe to withdraw findings": "निष्कर्ष वापस लेने के लिए सदस्यता लें",
+ "Subscribe to work on scenarios": "परिदृश्यों पर काम करने के लिए सदस्यता लें",
+ "Subscribe to work on your own documents": "अपने दस्तावेज़ों पर काम करने के लिए सदस्यता लें",
+ "Suggested screens: %@": "सुझाई गई स्क्रीन: %@",
+ "Suggestions kept: %lld, left out: %lld (they did not cite or quote the case's documents) · %@": "रखे गए सुझाव: %1$lld, छोड़े गए: %2$lld (इन्होंने केस के दस्तावेज़ों का हवाला या उद्धरण नहीं दिया) · %3$@",
+ "Superseded": "प्रतिस्थापित",
+ "Supply what the job reports as missing and run it again.": "जॉब जो गायब बताता है उसे उपलब्ध कराएँ और इसे फिर से चलाएँ।",
+ "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.": "सेटिंग्ज़ ▸ मॉड्यूल में ऑनलाइन मोड चालू करें और AI Included या अपना प्रदाता चुनें।",
+ "taken into the case": "केस में लिया गया",
+ "Technical details — %@": "तकनीकी विवरण — %@",
+ "Technical details — stage: %@": "तकनीकी विवरण — चरण: %@",
+ "Technical details — stage: %@ — %@": "तकनीकी विवरण — चरण: %1$@ — %2$@",
+ "the %@ plan": "%@ प्लान",
+ "The %lld steps:  %@": {
+  "one": "%1$lld चरण:  %2$@",
+  "other": "%1$lld चरण:  %2$@"
+ },
+ "The AI is not available on this Mac now; the offline review above is complete without it.": "AI अभी इस Mac पर उपलब्ध नहीं है; ऊपर की ऑफ़लाइन समीक्षा इसके बिना पूरी है।",
+ "The AI reading did not run: %@.": "AI पठन नहीं चला: %@।",
+ "The AI reading did not run.": "AI पठन नहीं चला।",
+ "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile.": "AI सेवा इस महीने की क्षमता तक पहुँच गई है और 1 तारीख तक रुकी हुई है। इस बीच कोई शुल्क नहीं लिया जाता।",
+ "The AI's explanation (its own words; not checked)": "AI का स्पष्टीकरण (उसके अपने शब्द; जाँचा नहीं गया)",
+ "the allegation": "आरोप",
+ "The App Store could not confirm %@. Nothing was charged twice; try Restore purchases.": "App Store %@ की पुष्टि नहीं कर सका। दो बार शुल्क नहीं लिया गया; “ख़रीदारी पुनर्स्थापित करें” आज़माएँ।",
+ "The backup could not be added to this Mac's list of backups (the ledger is not open).": "बैकअप को इस Mac की बैकअप सूची में नहीं जोड़ा जा सका (रिकॉर्ड-बही खुली नहीं है)।",
+ "The briefing's steps (as frozen, or as the case is now).": "ब्रीफ़िंग के चरण (जैसे स्थिर किए गए, या जैसा केस अभी है)।",
+ "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.": "केस बंद है, इसलिए इस रन ने उसका परिणाम नहीं बदला। यह “केस के टूल ▸ समापन और फिर से खोलना” में प्रतीक्षा करता है: इसका उपयोग करने के लिए केस फिर से खोलें और जॉब फिर से चलाएँ।",
+ "The case is closed.": "केस बंद है।",
+ "the case's documents do not support an answer": "केस के दस्तावेज़ किसी उत्तर का समर्थन नहीं करते",
+ "The case's money report, as the report and the package show it.": "केस की धन रिपोर्ट, जैसा रिपोर्ट और पैकेज उसे दिखाते हैं।",
+ "The changes could not be read, so they cannot be marked as seen.": "बदलाव पढ़े नहीं जा सके, इसलिए उन्हें देखा गया चिह्नित नहीं किया जा सकता।",
+ "The changes have not been read yet.": "बदलाव अभी पढ़े नहीं गए हैं।",
+ "The check could not run: %@. This is not a clean result.": "जाँच नहीं चल सकी: %@। यह साफ़ परिणाम नहीं है।",
+ "the closing balance is not recorded or cannot be read": "अंतिम शेष दर्ज नहीं है या पढ़ा नहीं जा सकता",
+ "The correction is recorded beside the confirmed answer, which is kept.": "सुधार पुष्ट उत्तर के साथ दर्ज किया गया है, जिसे रखा गया है।",
+ "the credit pack": "क्रेडिट पैक",
+ "The disposition and who authorised it are needed.": "निपटान और इसे किसने अधिकृत किया, दोनों आवश्यक हैं।",
+ "The document opens at its start; find the place by the cited words.": "दस्तावेज़ अपनी शुरुआत से खुलता है; उद्धृत शब्दों से स्थान खोजें।",
+ "The draft could not be assigned to the case: %@": "मसौदा केस को सौंपा नहीं जा सका: %@",
+ "The erasure register beside your ledger could not be read, so it was not checked whether a restored backup brought back something you erased.": "आपकी रिकॉर्ड-बही के पास का मिटाने का रजिस्टर पढ़ा नहीं जा सका, इसलिए यह जाँचा नहीं गया कि किसी पुनर्स्थापित बैकअप ने आपके द्वारा मिटाई गई कोई चीज़ वापस तो नहीं ला दी।",
+ "The export was written, but its record could not be saved: %@": "निर्यात लिखा गया, लेकिन उसका रिकॉर्ड सहेजा नहीं जा सका: %@",
+ "The file cannot be read: %@": "फ़ाइल पढ़ी नहीं जा सकती: %@",
+ "The file has no statement rows.": "फ़ाइल में कोई स्टेटमेंट पंक्ति नहीं है।",
+ "The first month is after the last.": "पहला महीना अंतिम महीने के बाद है।",
+ "The governing protocol '%@' requires a phase this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "लागू प्रोटोकॉल '%1$@' में एक ऐसा चरण आवश्यक है जिसे यह ऐप अभी मशीन से नहीं देख सकता: %2$@। इसके अंतर्गत कोई रन कभी अनुरूप नहीं हो सकता — कोई अलग प्रोटोकॉल चुनें या इसमें संशोधन करें।",
+ "The governing protocol '%@' requires phases this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "लागू प्रोटोकॉल '%1$@' में ऐसे चरण आवश्यक हैं जिन्हें यह ऐप अभी मशीन से नहीं देख सकता: %2$@। इसके अंतर्गत कोई रन कभी अनुरूप नहीं हो सकता — कोई अलग प्रोटोकॉल चुनें या इसमें संशोधन करें।",
+ "The integrity chain is not available, so the case's record could not be checked.": "अखंडता शृंखला उपलब्ध नहीं है, इसलिए केस का रिकॉर्ड जाँचा नहीं जा सका।",
+ "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening.": "लाइब्रेरी अभी खुली नहीं है, इसलिए स्टूडियो का काम लोड या सहेजा नहीं जा सकता। ऐप के पूरी तरह खुलने की प्रतीक्षा करें।",
+ "The library isn't open yet; nothing was added.": "लाइब्रेरी अभी खुली नहीं है; कुछ भी नहीं जोड़ा गया।",
+ "The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately.": "लाइब्रेरी एन्क्रिप्टेड रहती है; रिकवरी कुंजी (सेटिंग्ज़ ▸ डेटा ▸ एन्क्रिप्शन) अलग से सँभालकर रखें।",
+ "The list of backups this Mac made could not be read, so backups made before this erasure are not named here.": "इस Mac द्वारा बनाए गए बैकअप की सूची पढ़ी नहीं जा सकी, इसलिए इस मिटाने से पहले बने बैकअप के नाम यहाँ नहीं दिए गए हैं।",
+ "The list of cases could not be read (%@)": "केसों की सूची पढ़ी नहीं जा सकी (%@)",
+ "The membership is ended; what they recorded keeps their name.": "सदस्यता समाप्त कर दी गई है; उन्होंने जो दर्ज किया उस पर उनका नाम बना रहता है।",
+ "the move could not be verified, so the old copy was kept": "स्थानांतरण सत्यापित नहीं हो सका, इसलिए पुरानी प्रति रखी गई",
+ "The nearest state recorded before it: %@, %@ by %@.": "इससे पहले दर्ज निकटतम स्थिति: %1$@, %2$@ को %3$@ द्वारा।",
+ "The newest events could not be sealed (%@); they are counted as pending.": "नवीनतम घटनाएँ सील नहीं की जा सकीं (%@); उन्हें लंबित गिना गया है।",
+ "The newest events could not be sealed first (%@); they are counted as waiting.": "नवीनतम घटनाएँ पहले सील नहीं की जा सकीं (%@); उन्हें प्रतीक्षारत गिना गया है।",
+ "the opening balance is not recorded or cannot be read": "प्रारंभिक शेष दर्ज नहीं है या पढ़ा नहीं जा सकता",
+ "the person": "व्यक्ति",
+ "The plan has not changed.": "प्लान नहीं बदला है।",
+ "The record of erasures could not be read, so backups made before an erasure cannot be listed here.": "मिटाने का रिकॉर्ड पढ़ा नहीं जा सका, इसलिए किसी मिटाने से पहले बने बैकअप यहाँ सूचीबद्ध नहीं किए जा सकते।",
+ "The recovery key was not shown: %@": "रिकवरी कुंजी नहीं दिखाई गई: %@",
+ "The relationship table was not saved; the image alone does not show the sources — export the table too.": "संबंध तालिका सहेजी नहीं गई; केवल छवि स्रोत नहीं दिखाती — तालिका भी निर्यात करें।",
+ "The result could not be read: %@": "परिणाम पढ़ा नहीं जा सका: %@",
+ "The role is ended; it stays in the profile's history.": "भूमिका समाप्त कर दी गई है; यह प्रोफ़ाइल के इतिहास में रहती है।",
+ "the same file was already received; not read again": "वही फ़ाइल पहले ही प्राप्त हो चुकी थी; फिर से नहीं पढ़ी गई",
+ "The saved file could not be read back to check it, so it was not recorded as an export. Export again.": "सहेजी गई फ़ाइल को जाँचने के लिए वापस पढ़ा नहीं जा सका, इसलिए इसे निर्यात के रूप में दर्ज नहीं किया गया। फिर से निर्यात करें।",
+ "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again.": "सहेजी गई फ़ाइल तैयार की गई रिपोर्ट से मेल नहीं खाती (इसका SHA-256 भिन्न है), इसलिए इसे निर्यात के रूप में दर्ज नहीं किया गया। फिर से निर्यात करें।",
+ "The shelf could not be updated.": "शेल्फ़ अपडेट नहीं हो सका।",
+ "The sources could not be checked: %@": "स्रोत जाँचे नहीं जा सके: %@",
+ "The statement is being imported.": "स्टेटमेंट आयात हो रहा है।",
+ "the statement's currency is not stated": "स्टेटमेंट की मुद्रा नहीं बताई गई है",
+ "The task is open again.": "कार्य फिर से खुला है।",
+ "The task is withdrawn and kept in the case with your reason.": "कार्य वापस ले लिया गया है और आपके कारण के साथ केस में रखा गया है।",
+ "The template has no name.": "टेम्पलेट का कोई नाम नहीं है।",
+ "The template is withdrawn.": "टेम्पलेट वापस ले लिया गया है।",
+ "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged.": "जिस चरण-संस्करण पर यह रन शुरू हुआ था, वह ऐप के इस संस्करण में उपलब्ध नहीं है। इसका रिकॉर्ड अपरिवर्तित है।",
+ "Their distilled memory refreshes in Ask and the briefing.": "उनकी सार-स्मृति “पूछें” और ब्रीफ़िंग में ताज़ा होती है।",
+ "Their reference: %@": "उनका संदर्भ: %@",
+ "Their reference: %@ · Reply promised by %@": "उनका संदर्भ: %1$@ · उत्तर का वादा %2$@ तक",
+ "There is no earlier version yet.": "अभी कोई पिछला संस्करण नहीं है।",
+ "This case's questions, people, dated events, their sources and your links, in the documented exchange format.": "इस केस के प्रश्न, लोग, दिनांकित घटनाएँ, उनके स्रोत और आपके लिंक, प्रलेखित विनिमय प्रारूप में।",
+ "This draft belongs to another case, so it was not assigned to or filled from “%@”. Start a new draft for that case.": "यह मसौदा किसी अन्य केस का है, इसलिए इसे “%@” को सौंपा नहीं गया या उससे भरा नहीं गया। उस केस के लिए एक नया मसौदा शुरू करें।",
+ "This library is missing %lld parts of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "one": "इस लाइब्रेरी की संरचना का %1$lld भाग गायब है जिसे अपने-आप जोड़ा नहीं जा सका: %2$@। निष्कर्ष अनुमोदित करने या निर्यात करने से पहले इसका बैकअप लें और सहायता से संपर्क करें।",
+  "other": "इस लाइब्रेरी की संरचना के %1$lld भाग गायब हैं जिन्हें अपने-आप जोड़ा नहीं जा सका: %2$@। निष्कर्ष अनुमोदित करने या निर्यात करने से पहले इसका बैकअप लें और सहायता से संपर्क करें।"
+ },
+ "This month: about %@ of your %@ limit.": "इस महीने: आपकी %2$@ सीमा में से लगभग %1$@।",
+ "This request needs about %@ credits, more than the %lld one request may use. Select fewer passages.": "इस अनुरोध के लिए लगभग %1$@ क्रेडिट चाहिए, जो एक अनुरोध की सीमा %2$lld से अधिक है। कम अंश चुनें।",
+ "This review's own findings, authorship and chronology.": "इस समीक्षा के अपने निष्कर्ष, लेखकत्व और कालक्रम।",
+ "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded.": "यह रन खुला रहते हुए अपने चरणों के नए संस्करण पर चला गया। गलत चरण में कुछ भी नहीं सहेजा गया; इसे फिर से लोड किया गया है।",
+ "This run no longer exists.": "यह रन अब मौजूद नहीं है।",
+ "This run stays on its earlier steps: %@": "यह रन अपने पहले के चरणों पर रहता है: %@",
+ "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps.": "इस रन के दर्ज चरण दिखाए गए चरणों से मेल नहीं खाते, इसलिए कुछ नहीं बदला गया। वर्तमान चरणों पर एक नया रन शुरू करें।",
+ "This step is already confirmed.": "इस चरण की पुष्टि पहले ही हो चुकी है।",
+ "This workflow can't be advanced: %@": "यह वर्कफ़्लो आगे नहीं बढ़ सकता: %@",
+ "tracing findings": "निष्कर्षों का अनुरेखण करना",
+ "Transcribe a recording": "रिकॉर्डिंग का प्रतिलेखन करें",
+ "Transcribed": "प्रतिलेखित",
+ "Type a name.": "नाम टाइप करें।",
+ "Type both above.": "ऊपर दोनों टाइप करें।",
+ "Type in the search box at the top; a word search answers at once, without waiting for AI.": "सबसे ऊपर खोज बॉक्स में टाइप करें; शब्द खोज AI की प्रतीक्षा किए बिना तुरंत उत्तर देती है।",
+ "Type it in the reason field above.": "इसे ऊपर कारण फ़ील्ड में टाइप करें।",
+ "Type the identifier.": "पहचानकर्ता टाइप करें।",
+ "Type the investigator's name above.": "ऊपर जाँचकर्ता का नाम टाइप करें।",
+ "Type the name.": "नाम टाइप करें।",
+ "Type the person's name.": "व्यक्ति का नाम टाइप करें।",
+ "Type the place.": "स्थान टाइप करें।",
+ "Type the question first.": "पहले प्रश्न टाइप करें।",
+ "Type the question.": "प्रश्न टाइप करें।",
+ "Type the reader's name.": "पाठक का नाम टाइप करें।",
+ "Type the reason above.": "ऊपर कारण टाइप करें।",
+ "Type the reason at the top.": "सबसे ऊपर कारण टाइप करें।",
+ "Type the reason below.": "नीचे कारण टाइप करें।",
+ "Type the statement period (yyyy-MM-dd).": "स्टेटमेंट अवधि टाइप करें (yyyy-MM-dd)।",
+ "Type the statement's currency (for example INR).": "स्टेटमेंट की मुद्रा टाइप करें (उदाहरण के लिए INR)।",
+ "Type the task first.": "पहले कार्य टाइप करें।",
+ "Type the value.": "मान टाइप करें।",
+ "Type what you checked in “Completion note”.": "आपने जो जाँचा उसे “पूर्णता नोट” में टाइप करें।",
+ "Type why it is withdrawn.": "बताएँ कि इसे वापस क्यों लिया गया।",
+ "Uncertain reading: “%@” — %@": "अनिश्चित पठन: “%1$@” — %2$@",
+ "Undid a decision": "एक निर्णय पूर्ववत किया गया",
+ "Unresolved": "अनसुलझा",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@ in credit packs. Buy a credit pack in Settings ▸ Online, or use your own key.": "इसके चलने के दौरान अधिकतम %1$@ क्रेडिट रोके जाते हैं (आमतौर पर लागत इससे बहुत कम होती है), और आपके क्रेडिट पैक में %2$@ हैं। सेटिंग्ज़ ▸ ऑनलाइन में क्रेडिट पैक ख़रीदें, या अपनी कुंजी का उपयोग करें।",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@. Buy a credit pack in Settings ▸ Online, wait for the monthly reset, or use your own key.": "इसके चलने के दौरान अधिकतम %1$@ क्रेडिट रोके जाते हैं (आमतौर पर लागत इससे बहुत कम होती है), और आपके पास %2$@ हैं। सेटिंग्ज़ ▸ ऑनलाइन में क्रेडिट पैक ख़रीदें, मासिक रीसेट की प्रतीक्षा करें, या अपनी कुंजी का उपयोग करें।",
+ "Verification could not run: %@. This is not a clean result.": "सत्यापन नहीं चल सका: %@। यह साफ़ परिणाम नहीं है।",
+ "Wait for it to finish.": "इसके पूरा होने की प्रतीक्षा करें।",
+ "waiting": "प्रतीक्षारत",
+ "Waiting for a review decision (%lld)": "समीक्षा निर्णय की प्रतीक्षा में (%lld)",
+ "Waiting for approval (for example Ask to Buy). It will unlock by itself once approved.": "अनुमोदन की प्रतीक्षा में (उदाहरण के लिए Ask to Buy)। अनुमोदित होते ही यह अपने-आप अनलॉक हो जाएगा।",
+ "Waiting to be read": "पढ़े जाने की प्रतीक्षा में",
+ "What changed since an earlier version": "पिछले संस्करण के बाद से क्या बदला",
+ "Where the case stands": "केस कहाँ खड़ा है",
+ "Where the material stands (counts, not a measure of truth)": "सामग्री कहाँ खड़ी है (गिनती, सत्य का माप नहीं)",
+ "Where they overlap": "ये कहाँ एक-दूसरे से मिलते हैं",
+ "Where track was lost": "जहाँ ध्यान छूट गया",
+ "while answering a question": "प्रश्न का उत्तर देते समय",
+ "who does it": "कौन करता है",
+ "withdrawing capabilities": "क्षमताएँ वापस लेना",
+ "withdrawing profile lines": "प्रोफ़ाइल पंक्तियाँ वापस लेना",
+ "Withdrawn by %@ on %@: %@. It is not offered for new cases; every version is kept.": "%1$@ द्वारा %2$@ को वापस लिया गया: %3$@। यह नए केसों के लिए उपलब्ध नहीं है; हर संस्करण रखा गया है।",
+ "Withdrawn by %@ on %@. It is not offered for new cases; every version is kept.": "%1$@ द्वारा %2$@ को वापस लिया गया। यह नए केसों के लिए उपलब्ध नहीं है; हर संस्करण रखा गया है।",
+ "Withdrawn; the line is kept in the history.": "वापस लिया गया; पंक्ति इतिहास में रखी गई है।",
+ "Withdrawn: it is no longer offered for new cases. Every version is kept; “Bring back” undoes it.": "वापस लिया गया: यह अब नए केसों के लिए उपलब्ध नहीं है। हर संस्करण रखा गया है; “वापस लाएँ” इसे पूर्ववत करता है।",
+ "Withdrawn.": "वापस लिया गया।",
+ "Work due or overdue (%lld)": "देय या अतिदेय काम (%lld)",
+ "Work log — %lld actions on this matter": {
+  "one": "कार्य लॉग — इस मामले पर %lld कार्रवाई",
+  "other": "कार्य लॉग — इस मामले पर %lld कार्रवाइयाँ"
+ },
+ "Work product": "कार्य-उत्पाद",
+ "Work top to bottom on the left rail. Each step explains itself; fill its fields on the right.": "बाईं पट्टी पर ऊपर से नीचे काम करें। हर चरण स्वयं को समझाता है; उसके फ़ील्ड दाईं ओर भरें।",
+ "Workflow complete — every step confirmed. All documents remain quotable from the Documents register.": "वर्कफ़्लो पूरा — हर चरण पुष्ट। सभी दस्तावेज़ “दस्तावेज़” रजिस्टर से उद्धृत किए जा सकते हैं।",
+ "Working — some checks still settling.": "काम चल रहा है — कुछ जाँचें अभी स्थिर हो रही हैं।",
+ "Write at least one part.": "कम से कम एक भाग लिखें।",
+ "Write the day above (yyyy-MM-dd).": "ऊपर दिन लिखें (yyyy-MM-dd)।",
+ "Write the finding.": "निष्कर्ष लिखें।",
+ "Write the note.": "नोट लिखें।",
+ "Write the question first.": "पहले प्रश्न लिखें।",
+ "Written %@": "%@ को लिखा गया",
+ "Written %@ · accepted %@": "%1$@ को लिखा गया · %2$@ को स्वीकार किया गया",
+ "You are here — %@": "आप यहाँ हैं — %@",
+ "You can read and fill this now; it finalizes once the earlier step is done.": "आप इसे अभी पढ़ और भर सकते हैं; पिछला चरण पूरा होते ही यह अंतिम हो जाता है।",
+ "You were at: %@": "आप यहाँ थे: %@",
+ "You were at: %@ (inside %lld frames)": {
+  "one": "आप यहाँ थे: %1$@ (%2$lld फ़्रेम के भीतर)",
+  "other": "आप यहाँ थे: %1$@ (%2$lld फ़्रेम के भीतर)"
+ },
+ "Your work is safe and readable — subscribe to keep editing": "आपका काम सुरक्षित और पढ़ने योग्य है — संपादन जारी रखने के लिए सदस्यता लें",
+ "Your work stays readable and exportable; backups, recovery and Help stay open.": "आपका काम पढ़ने और निर्यात करने योग्य रहता है; बैकअप, रिकवरी और सहायता खुले रहते हैं।",
+ "action.dismiss.notice": "बंद करें",
+ "action.dismiss.finding": "ख़ारिज करें",
+ "hold.release": "रोक हटाएँ",
+ "hold.releasedOn": "%@ को हटाई गई",
+ "hold.line.released": {
+  "one": "%1$lld दस्तावेज़ · %2$@ से · %3$@ को हटाई गई",
+  "other": "%1$lld दस्तावेज़ · %2$@ से · %3$@ को हटाई गई"
+ },
+ "rca.approval.return": "वापस भेजें",
+ "statementDrift.title": "किसी का बयान कैसे बदला",
+ "%lld earlier documents sharing a name, record identifier or reference with this page were compared with it (%lld found that way); other pairs across pages are not compared.": {
+  "one": "इस पेज के साथ कोई नाम, रिकॉर्ड पहचानकर्ता या संदर्भ साझा करने वाले %1$lld पिछले दस्तावेज़ की इससे तुलना की गई (इस तरह %2$lld मिले); पेजों के बीच अन्य जोड़ों की तुलना नहीं की जाती।",
+  "other": "इस पेज के साथ कोई नाम, रिकॉर्ड पहचानकर्ता या संदर्भ साझा करने वाले %1$lld पिछले दस्तावेज़ों की इससे तुलना की गई (इस तरह %2$lld मिले); पेजों के बीच अन्य जोड़ों की तुलना नहीं की जाती।"
+ },
+ "A check is running.": "एक जाँच चल रही है।",
+ "Against the case's money records (%lld money movements compared): %lld found.": {
+  "one": "केस के धन रिकॉर्ड से तुलना (%1$lld धन लेनदेन की तुलना की गई): %2$lld मिले।",
+  "other": "केस के धन रिकॉर्ड से तुलना (%1$lld धन लेनदेन की तुलना की गई): %2$lld मिले।"
+ },
+ "AI is off — nothing was sent (%@). The rules compare only labelled values; a conflict written in sentences needs AI.": "AI बंद है — कुछ नहीं भेजा गया (%@)। नियम केवल लेबल वाले मानों की तुलना करते हैं; वाक्यों में लिखे विरोधाभास के लिए AI चाहिए।",
+ "AI is off or not set up.": "AI बंद है या सेट अप नहीं है।",
+ "AI is off.": "AI बंद है।",
+ "Choose a contradiction in the list first.": "पहले सूची में कोई विरोधाभास चुनें।",
+ "Choose a folder every device can reach — for example in iCloud Drive or Dropbox.": "ऐसा फ़ोल्डर चुनें जिस तक हर डिवाइस पहुँच सके — उदाहरण के लिए iCloud Drive या Dropbox में।",
+ "Choose why you are dismissing it.": "चुनें कि आप इसे क्यों ख़ारिज कर रहे हैं।",
+ "Compared %lld documents on this Mac: %lld found by the rules.": {
+  "one": "इस Mac पर %1$lld दस्तावेज़ की तुलना की गई: नियमों से %2$lld मिले।",
+  "other": "इस Mac पर %1$lld दस्तावेज़ों की तुलना की गई: नियमों से %2$lld मिले।"
+ },
+ "Compared %lld of this case's %lld documents on this Mac (the other %lld were not compared in this run): %lld found by the rules.": "इस Mac पर इस केस के %2$lld में से %1$lld दस्तावेज़ों की तुलना की गई (बाकी %3$lld की इस बार तुलना नहीं हुई): नियमों से %4$lld मिले।",
+ "Compared documents %lld–%lld of this case's %lld on this Mac: %lld found by the rules.": "इस Mac पर इस केस के %3$lld में से दस्तावेज़ %1$lld–%2$lld की तुलना की गई: नियमों से %4$lld मिले।",
+ "Copied. %@": "कॉपी किया गया। %@",
+ "Could not read whether AI is set up: %@": "यह नहीं पढ़ा जा सका कि AI सेट अप है या नहीं: %@",
+ "Decisions already made are kept unless a document changed.": "पहले से लिए गए निर्णय बने रहते हैं, जब तक कोई दस्तावेज़ न बदला हो।",
+ "No earlier document shares a name, record identifier or reference with this page, so no pair across pages was compared.": "कोई भी पिछला दस्तावेज़ इस पेज के साथ नाम, रिकॉर्ड पहचानकर्ता या संदर्भ साझा नहीं करता, इसलिए पेजों के बीच किसी जोड़े की तुलना नहीं की गई।",
+ "Read in the order of the case question “%@” (documents matching its words first).": "केस के प्रश्न “%@” के क्रम में पढ़ा गया (उसके शब्दों वाले दस्तावेज़ पहले)।",
+ "Reading whether AI is set up…": "पढ़ा जा रहा है कि AI सेट अप है या नहीं…",
+ "Say why in the note.": "नोट में कारण बताएँ।",
+ "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is.": "इस Mac पर सिंक बंद है। यहाँ जो कुछ पहले से है वह बना रहता है, और फ़ोल्डर जैसा है वैसा ही छोड़ दिया जाता है।",
+ "The AI look could not be prepared — nothing was sent (%@)": "AI जाँच तैयार नहीं की जा सकी — कुछ नहीं भेजा गया (%@)",
+ "The case's money records could not be read, so they were not compared.": "केस के धन रिकॉर्ड पढ़े नहीं जा सके, इसलिए उनकी तुलना नहीं की गई।",
+ "The check could not run: %@": "जाँच नहीं चल सकी: %@",
+ "The look could not run: %@": "AI जाँच नहीं चल सकी: %@",
+ "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "अब नियम तय नहीं करते कि विरोधाभास क्या है: “AI से विरोधाभास खोजें…” का उपयोग करें — AI विरोधाभास ढूँढता है और हर उद्धरण को उसके दस्तावेज़ से जाँचा जाता है।",
+ "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "AI से किसी भी तरह के विरोधाभास खोजने के लिए, देखें कि क्या भेजा जाएगा और अनुमान क्या है, फिर “जाँच चलाएँ” चुनें।",
+ "Use this folder": "इस फ़ोल्डर का उपयोग करें"
 }

@@ -5720,5 +5720,1222 @@
  "Subscribe": "登録する",
  "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.": "App Storeからまだ応答がありません。サンプル案件を試したり、ヘルプを読んだり、画面を見て回ったりできます。ご自身の書類の追加と質問にはプランが必要です。",
  "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.": "サンプル案件を試し、ヘルプを読み、無料で見て回れます。ご自身の書類の追加と質問にはプランが必要です。Workbenchは14日間の無料トライアルから始まります。",
- "Update payment": "支払い情報を更新"
+ "Update payment": "支払い情報を更新",
+ "…[file truncated at 5 MB]": "…［5 MBで切り詰められたファイル］",
+ "“%@”: kept as a local term (meaning differs)": "「%@」：独自の用語として保持（意味が異なる）",
+ "“%@”: same meaning as %@": "「%1$@」：%2$@と同じ意味",
+ "(%lld items recorded.)": {
+  "other": "（記録された項目%lld件）"
+ },
+ "(default)": "（既定）",
+ "(nothing recorded)": "（記録なし）",
+ "%@  (same words)": "%@  （同一の文言）",
+ "%@ — %@ — in print: %@": "%1$@ — %2$@ — 掲載時の表記：%3$@",
+ "%@ — %@ (receipt from the asker).": "%1$@ — %2$@（依頼者からの受領確認）。",
+ "%@ — %@, from %@": "%1$@ — %2$@、%3$@から",
+ "%@ — %@, from %@ to %@ (%@)": "%1$@ — %2$@、%3$@から%4$@まで（%5$@）",
+ "%@ — %@, from %@ to %@ (%@); work passed to %@": "%1$@ — %2$@、%3$@から%4$@まで（%5$@）。作業の引き継ぎ先：%6$@",
+ "%@ — %@%%\nRight-click to change or reject.": "%1$@ — %2$@%%\n右クリックで変更または却下できます。",
+ "%@ — %@%% (your assertion)\nRight-click to change or reject.": "%1$@ — %2$@%%（あなたの主張）\n右クリックで変更または却下できます。",
+ "%@ — frozen %@": "%1$@ — %2$@に固定",
+ "%@ — in the folder; no receipt yet.": "%@ — フォルダ内にあります。受領確認はまだありません。",
+ "%@ — live": "%@ — 最新",
+ "%@ — matches %@": "%1$@ — %2$@と一致",
+ "%@ — not in the workspace yet; adding it adds it to the workspace too": "%@ — まだワークスペースにありません。追加するとワークスペースにも追加されます",
+ "%@ — raised from %@ %@": "%1$@ — %2$@「%3$@」から提起",
+ "%@ · %@ · %@ — no result": "%1$@ · %2$@ · %3$@ — 結果なし",
+ "%@ · %@ · %@ — no result (%@)": "%1$@ · %2$@ · %3$@ — 結果なし（%4$@）",
+ "%@ · arrived: %@": "%1$@ · 受信経路：%2$@",
+ "%@ · by %@": "%1$@ · 実行者：%2$@",
+ "%@ · your entry": "%@ · あなたの入力",
+ "%@ (another matter): %@": "%1$@（別の事件）：%2$@",
+ "%@ (built in)": "%@（組み込み）",
+ "%@ (checked by %@, %@)": "%1$@（確認者：%2$@、%3$@）",
+ "%@ (duplicate copy, not counted)": "%@（重複コピー、数えません）",
+ "%@ (duplicate copy)": "%@（重複コピー）",
+ "%@ (searchable).pdf": "%@（検索可能）.pdf",
+ "%@ (setting %lld)": "%1$@（設定%2$lld）",
+ "%@ (the standard setting; never changed for this case)": "%@（標準設定。この案件では一度も変更されていません）",
+ "%@ (under %@) — %@ — %@": "%1$@（根拠：%2$@） — %3$@ — %4$@",
+ "%@ → %@: %@ — %lld payments": {
+  "other": "%1$@ → %2$@：%3$@ — 支払い%4$lld件"
+ },
+ "%@ finished for another matter; its result is saved there.": "%@は別の事件で完了しました。結果はそちらに保存されています。",
+ "%@ for “%@”: %@": "「%2$@」に対する%1$@：%3$@",
+ "%@ for “%@”: %@ — “%@”": "「%2$@」に対する%1$@：%3$@ — 「%4$@」",
+ "%@ in packs": "パック内%@",
+ "%@ is open work again.": "%@は再び未完了の作業になりました。",
+ "%@ is settled in part in another currency; that part is not subtracted (no conversion is applied).": "%@は一部が別の通貨で決済されています。その部分は差し引かれません（換算は行いません）。",
+ "%@ is waiting for you to check it (reading it on this Mac…)": "%@は確認待ちです（このMacで読み取り中…）",
+ "%@ is withdrawn and kept in the case.": "%@は取り下げられ、案件内に保持されています。",
+ "%@ marked not applicable: %@": "%1$@を該当なしとしました：%2$@",
+ "%@ of %@ credits left this month": "今月の残りクレジット：%2$@中%1$@",
+ "%@ on %@ is classified as a transfer between own accounts, but the accounts' recorded holders differ — check the classification.": "%2$@の%1$@は自己口座間の振替に分類されていますが、口座の記録上の名義人が異なります — 分類を確認してください。",
+ "%@ Open assignments: %lld.": "%1$@ 未完了の割り当て：%2$lld件。",
+ "%@ plan, %@ per month": "%1$@プラン、月額%2$@",
+ "%@ plan, %@ per month, 14-day free trial": "%1$@プラン、月額%2$@、14日間無料トライアル",
+ "%@ plan, %@ per year": "%1$@プラン、年額%2$@",
+ "%@ plan, %@ per year, 14-day free trial": "%1$@プラン、年額%2$@、14日間無料トライアル",
+ "%@ reworded; the earlier wording is kept in the case record.": "%@の文言を変更しました。以前の文言は案件の記録に保持されています。",
+ "%@: %@ credits a month": "%1$@：月%2$@クレジット",
+ "%@: %lld of %lld sections have cited material.": {
+  "other": "%1$@：%3$lldセクション中%2$lldセクションに引用資料があります。"
+ },
+ "%@: %lld rows": {
+  "other": "%1$@：%2$lld行"
+ },
+ "%@: %lld rows — %@": {
+  "other": "%1$@：%2$lld行 — %3$@"
+ },
+ "%@: could take it — %@": "%1$@：引き受け可能 — %2$@",
+ "%@: not eligible — %@": "%1$@：対象外 — %2$@",
+ "%@: say why it does not apply to this matter.": "%@：この事件に該当しない理由を入力してください。",
+ "%@: type the question to ask first.": "%@：まず尋ねる質問を入力してください。",
+ "%@. Receipt in the folder.": "%@。受領確認はフォルダ内にあります。",
+ "%@. Receipt not yet in the folder (%@); tried again on the next read.": "%1$@。受領確認はまだフォルダにありません（%2$@）。次回の読み込み時に再試行します。",
+ "%@. Receipt not yet in the folder (not written); tried again on the next read.": "%@。受領確認はまだフォルダにありません（未書き込み）。次回の読み込み時に再試行します。",
+ "%@. Receipt waiting to be written.": "%@。受領確認は書き込み待ちです。",
+ "%@. This is not an empty trail.": "%@。これは空の記録ではありません。",
+ "%@%% alike": "類似度%@%%",
+ "%@%% confidence": "信頼度%@%%",
+ "%lld amounts could not be read without guessing: they are kept as written and enter no figure.": {
+  "other": "推測なしでは読み取れない金額が%lld件あります。記載どおりに保持され、数値には算入されません。"
+ },
+ "%lld CAPA / effectiveness methods available": {
+  "other": "利用可能なCAPA／有効性の手法：%lld件"
+ },
+ "%lld captured stores from before the move into the library held a copy and were cleared too.": {
+  "other": "ライブラリへの移行前に取り込まれた保存場所%lld件にもコピーがあり、併せて消去されました。"
+ },
+ "%lld cases or people you had erased came back with a restored backup and were erased again.": {
+  "other": "消去した案件または人物%lld件が、復元したバックアップとともに戻ったため、再度消去しました。"
+ },
+ "%lld causal methods available (Five Whys / Fishbone / Root-cause)": {
+  "other": "利用可能な原因分析の手法：%lld件（なぜなぜ分析／特性要因図／根本原因）"
+ },
+ "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "other": "%lld件の変更にまだレビューメモが必要です：記録がそれに依拠しているか、レビューが再開されています。既読にしても解消されません。"
+ },
+ "%lld cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case).": {
+  "other": "引用したソース%lld件は、もう書き出しが許可されていません（秘匿特権付き、書き出しの機密度を超えている、または案件外）。"
+ },
+ "%lld claims": {
+  "other": "主張%lld件"
+ },
+ "%lld claims need evidence": {
+  "other": "証拠が必要な主張%lld件"
+ },
+ "%lld conflicts found by AI": {
+  "other": "AIが見つけた競合%lld件"
+ },
+ "%lld conflicts shown": {
+  "other": "競合%lld件を表示"
+ },
+ "%lld connections": {
+  "other": "つながり%lld件"
+ },
+ "%lld contradictions preserved — both accounts kept, none merged.": {
+  "other": "矛盾%lld件を保持 — 両方の説明を残し、統合していません。"
+ },
+ "%lld custody events": {
+  "other": "保管の記録%lld件"
+ },
+ "%lld custody manifest entries": {
+  "other": "保管目録の項目%lld件"
+ },
+ "%lld documents · since %@": {
+  "other": "書類%1$lld件 · %2$@から"
+ },
+ "%lld documents are kept because another case or workspace uses them.": {
+  "other": "書類%lld件は、別の案件またはワークスペースが使用しているため保持されています。"
+ },
+ "%lld documents of the case queued for deep study in the background.": {
+  "other": "案件の書類%lld件を、バックグラウンドでの詳細な調査の待機列に追加しました。"
+ },
+ "%lld documents stay in your library; erase them from Sources to remove their content.": {
+  "other": "書類%lld件はライブラリに残ります。内容を削除するには「ソース」から消去してください。"
+ },
+ "%lld documents stayed on this Mac.": {
+  "other": "書類%lld件はこのMacに残りました。"
+ },
+ "%lld documents used only by this case were erased.": {
+  "other": "この案件だけが使用していた書類%lld件を消去しました。"
+ },
+ "%lld drafts in the library could not be read by this version; they are kept, not changed.": {
+  "other": "ライブラリ内の下書き%lld件はこのバージョンでは読み取れませんでした。変更せずに保持しています。"
+ },
+ "%lld drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case": {
+  "other": "下書き%lld件をこのMacの設定から暗号化された案件の記録に移しました — 「案件から入力」でそれぞれを案件に割り当ててください"
+ },
+ "%lld exceptions open — totals exclude them.": {
+  "other": "未解決の例外%lld件 — 合計には含まれていません。"
+ },
+ "%lld fields cite a source that does not check out — %@ ….": {
+  "other": "%1$lld件のフィールドが確認の取れないソースを引用しています — %2$@ …。"
+ },
+ "%lld fields cite a source that does not check out — %@.": {
+  "other": "%1$lld件のフィールドが確認の取れないソースを引用しています — %2$@。"
+ },
+ "%lld fields need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "other": "%1$lld件のフィールドに判断が必要です。一部は確認の取れないソースを引用しています — %2$@。あなたの入力としてマークすると、書類による証拠ではなく、あなたの入力として印刷されます。"
+ },
+ "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "other": "このフォルダのファイル%lld件がライブラリにあります。「停止して消去」を選ぶと、これらのファイルについてアプリが保存しているコピーも削除されます。ただし、他のソースや案件がまだ使用しているコピーは除きます。"
+ },
+ "%lld files submitted. The asker's receipt appears here once their case has read the folder.": {
+  "other": "ファイル%lld件を提出しました。依頼者の受領確認は、相手の案件がフォルダを読み込むとここに表示されます。"
+ },
+ "%lld files to share": {
+  "other": "共有するファイル%lld件"
+ },
+ "%lld files were not documents and were left out.": {
+  "other": "ファイル%lld件は書類ではないため除外しました。"
+ },
+ "%lld filled fields are neither taken from the case's documents nor marked as your own entry: %@. A report that leaves the app must say, for every line, which it is.": {
+  "other": "入力済みのフィールド%1$lld件が、案件の書類から取得したものでも、あなたの入力としてマークされたものでもありません：%2$@。アプリの外に出すレポートでは、すべての行についてどちらであるかを示す必要があります。"
+ },
+ "%lld hops": {
+  "other": "%lldホップ"
+ },
+ "%lld identity decisions recorded": {
+  "other": "記録された同一性の判断%lld件"
+ },
+ "%lld items expected: %@": {
+  "other": "予定される項目%1$lld件：%2$@"
+ },
+ "%lld items need evidence before that outline could be used.": {
+  "other": "その構成案を使用するには、%lld項目に証拠が必要です。"
+ },
+ "%lld lead/hypothesis items": {
+  "other": "手がかり／仮説の項目%lld件"
+ },
+ "%lld linkage methods available (Timeline / Relationship / Transaction)": {
+  "other": "利用可能な関連付けの手法：%lld件（タイムライン／関係／取引）"
+ },
+ "%lld movements of the account have no day and cannot be placed in a period": {
+  "other": "口座の入出金%lld件に日付がなく、期間に配置できません"
+ },
+ "%lld movements of the account in this period are in another currency": {
+  "other": "この期間の口座の入出金%lld件が別の通貨です"
+ },
+ "%lld new proposals to decide.": {
+  "other": "判断待ちの新しい提案%lld件。"
+ },
+ "%lld older changes are not listed here; the case log has them all.": {
+  "other": "古い変更%lld件はここには表示されていません。案件のログにはすべて記録されています。"
+ },
+ "%lld older changes beyond the list are counted in “Show what changed…”.": {
+  "other": "一覧にない古い変更%lld件は「変更点を表示…」で数えられます。"
+ },
+ "%lld original documents still name this person; erase or redact them to remove the name.": {
+  "other": "原本の書類%lld件にまだこの人物の名前があります。名前を削除するには、それらを消去または墨消ししてください。"
+ },
+ "%lld originals could not be read and are listed in the backup as not included — keep those files yourself.": {
+  "other": "原本%lld件を読み取れなかったため、バックアップには含まれないものとして記載されています — それらのファイルはご自身で保管してください。"
+ },
+ "%lld other rows are linked to the same person in the documents; they stay separate until you decide.": {
+  "other": "他の%lld行が書類内で同じ人物に関連付けられています。あなたが判断するまで別々のままです。"
+ },
+ "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "other": "%lldページに抽出可能なテキストがありません — スキャン画像の可能性があります。テキストの墨消しでは、画像内に隠れた語句を検出・削除できません。この書類を認証する前に、それらのページをOCRにかけるか手作業で確認してください。"
+ },
+ "%lld passages did not verify (%@); they are linked as unverified and count for nothing.": {
+  "other": "%1$lld件の箇所を検証できませんでした（%2$@）。未検証として関連付けられ、何の根拠にもなりません。"
+ },
+ "%lld payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.": {
+  "other": "支払い%lld件は、支払総額に加算せず、転送の可能性があるホップとして数えています：支払者が同じ日または不明な日に予定された入金を受けており、どちらが先かわかりません — 確認してください。"
+ },
+ "%lld payments are matched to their parties by the written name only (no account recorded); same name is not the same party.": {
+  "other": "支払い%lld件は、記載された名前だけで当事者と照合されています（口座の記録なし）。同じ名前でも同じ当事者とは限りません。"
+ },
+ "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "other": "支払い%lld件は、金額と当事者だけで書類間で照合されました（区別する日付や参照番号なし）。別々の支払いである場合、合計はその分だけ少なくなっています。"
+ },
+ "%lld people in the case": {
+  "other": "案件内の人物%lld人"
+ },
+ "%lld people studied or queued for deeper study.": {
+  "other": "%lld人を詳しく調査済み、または詳細な調査の待機列に追加しました。"
+ },
+ "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "other": "一致の可能性%lld件 — 名前の一致は本人確認ではありません。生年月日、国籍、識別番号を比較してください。"
+ },
+ "%lld professional methods available for this case": {
+  "other": "この案件で利用可能な専門的手法：%lld件"
+ },
+ "%lld protected source identities would remain recoverable in the file; nothing was written": {
+  "other": "保護されたソースの身元%lld件がファイル内で復元可能なまま残るため、何も書き込みませんでした"
+ },
+ "%lld questions for %@, each resting on a quoted passage.": {
+  "other": "%2$@への質問%1$lld件。それぞれ引用された箇所に基づいています。"
+ },
+ "%lld records of the account in this period are not on the statement": {
+  "other": "この期間の口座の記録%lld件が明細書に記載されていません"
+ },
+ "%lld references in other cases now read only “erased case”.": {
+  "other": "他の案件の参照%lld件は、現在「消去された案件」とだけ表示されます。"
+ },
+ "%lld requests failed — %@.": {
+  "other": "%1$lld件の請求が失敗しました — %2$@。"
+ },
+ "%lld review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.": {
+  "other": "この案件の記録に関する他の案件のレビュー結果%lld件は保持されます：それらはその案件自身の作業です。各案件の操作ログには、参照を追加したときに入力された文言が保持されます。"
+ },
+ "%lld rows are refused; fix the file and choose it again.": {
+  "other": "%lld行が拒否されました。ファイルを修正して、もう一度選択してください。"
+ },
+ "%lld rows are undecided.": {
+  "other": "%lld行が未判断です。"
+ },
+ "%lld rows imported, 0 refused, from %@.": {
+  "other": "%2$@から%1$lld行を読み込み、0行を拒否しました。"
+ },
+ "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "other": "%lld件のルールがあなたの個別の証明を待っています — それぞれ理由とともにあなたの名前で記録され、評価とともに封印されます。一括で証明する方法はありません。"
+ },
+ "%lld saved answers asked in this case or quoting the erased documents were removed.": {
+  "other": "この案件で質問された、または消去した書類を引用している保存済みの回答%lld件を削除しました。"
+ },
+ "%lld saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost": {
+  "other": "保存済みの下書き%lld件を読み取れませんでした。何も失われないよう、ライブラリの隔離領域に変更せずに保持しています"
+ },
+ "%lld shared documents — both appear here": {
+  "other": "共有している書類%lld件 — 両方がここに表示されます"
+ },
+ "%lld SOP editions due for re-verification — open Compliance Board": {
+  "other": "再検証の期限を迎えたSOP版%lld件 — コンプライアンスボードを開く"
+ },
+ "%lld sources mention “%@”": {
+  "other": "「%2$@」に言及しているソース%1$lld件"
+ },
+ "%lld sources on the reliability schedule": {
+  "other": "信頼性一覧表のソース%lld件"
+ },
+ "%lld sources these findings use are no longer cleared for export (privileged, or above export sensitivity).": {
+  "other": "これらの調査結果が使用しているソース%lld件は、もう書き出しが許可されていません（秘匿特権付き、または書き出しの機密度を超えている）。"
+ },
+ "%lld statements": {
+  "other": "陳述%lld件"
+ },
+ "%lld subjects in scope": {
+  "other": "対象範囲内の主題%lld件"
+ },
+ "%lld suggestions kept · %@": {
+  "other": "保持した提案%1$lld件 · %2$@"
+ },
+ "%lld transactions · %@": {
+  "other": "取引%1$lld件 · %2$@"
+ },
+ "%lld transactions · no method": {
+  "other": "取引%lld件 · 手法なし"
+ },
+ "%lld values differ from the base": {
+  "other": "基準と異なる値%lld件"
+ },
+ "%lld values were redacted when this slice was made.": {
+  "other": "この抜粋の作成時に%lld件の値が墨消しされました。"
+ },
+ "%lld versions · withdrawn": {
+  "other": "%lldバージョン · 取り下げ済み"
+ },
+ "%lld withdrawn briefings are kept in the case record.": {
+  "other": "取り下げたブリーフィング%lld件は案件の記録に保持されています。"
+ },
+ "%lld withheld documents": {
+  "other": "差し控えた書類%lld件"
+ },
+ "%lld. %@ — day %lld": "%1$lld. %2$@ — %3$lld日目",
+ "%lld. %@ — day %lld — %@": "%1$lld. %2$@ — %3$lld日目 — %4$@",
+ "• %@ — %@ (similar name)": "• %1$@ — %2$@（類似した名前）",
+ "✓ Compiles: %lld typed rules; signature, fingerprint and format checks all pass.": {
+  "other": "✓ コンパイル完了：型付きルール%lld件。署名、フィンガープリント、形式の確認にすべて合格しました。"
+ },
+ "✗ Does not compile: %@": "✗ コンパイルできません：%@",
+ "a branch you opened": "あなたが開いた分岐",
+ "A change was NOT saved (%@). It is kept here — choose Retry, or keep working and it will be sent again.": "変更が保存されませんでした（%@）。ここに保持されています — 「再試行」を選ぶか、そのまま作業を続けると再送信されます。",
+ "A check failed — see the red items below.": "確認に失敗しました — 下の赤い項目を参照してください。",
+ "A completion note is required.": "完了メモが必要です。",
+ "A draft could not be prepared for saving: %@": "下書きを保存用に準備できませんでした：%@",
+ "A method's outcome exists only once it is run and reviewed; none is implied here.": "手法の結果は、実行してレビューしたときにのみ存在します。ここでは何も示唆していません。",
+ "A read-only package of the case: items, relationships, evidence, findings, open work and money, with what was left out.": "案件の読み取り専用パッケージ：項目、関係、証拠、調査結果、未完了の作業、金銭、および除外したもの。",
+ "A reason is needed.": "理由が必要です。",
+ "A record of %@": "%@の記録",
+ "A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.": "アプリの外に出すレポートでは、すべての行についてどちらであるかを示す必要があります。あなたの入力としてマークすると、書類による証拠ではなく、あなたの入力として印刷されます。",
+ "A review is in progress.": "レビューが進行中です。",
+ "a rule": "ルール",
+ "A studio change has not been saved yet. Choose Retry in that studio, then try again.": "スタジオの変更がまだ保存されていません。そのスタジオで「再試行」を選んでから、もう一度お試しください。",
+ "A subscription is needed for this.": "これにはサブスクリプションが必要です。",
+ "A subscription is needed to add a register entry.": "登録簿の項目を追加するにはサブスクリプションが必要です。",
+ "A subscription is needed to add documents, edit and run jobs.": "書類の追加、ジョブの編集と実行にはサブスクリプションが必要です。",
+ "A subscription is needed to add documents.": "書類を追加するにはサブスクリプションが必要です。",
+ "A subscription is needed to analyse with AI.": "AIで分析するにはサブスクリプションが必要です。",
+ "A subscription is needed to approve findings.": "調査結果を承認するにはサブスクリプションが必要です。",
+ "A subscription is needed to ask questions.": "質問するにはサブスクリプションが必要です。",
+ "A subscription is needed to attach documents.": "書類を添付するにはサブスクリプションが必要です。",
+ "A subscription is needed to auto-fill the case.": "案件を自動入力するにはサブスクリプションが必要です。",
+ "A subscription is needed to build a dataset from the evidence.": "証拠からデータセットを作成するにはサブスクリプションが必要です。",
+ "A subscription is needed to build findings.": "調査結果を作成するにはサブスクリプションが必要です。",
+ "A subscription is needed to carry a result into the case.": "結果を案件に取り込むにはサブスクリプションが必要です。",
+ "A subscription is needed to carry a reviewed item into the case.": "レビュー済みの項目を案件に取り込むにはサブスクリプションが必要です。",
+ "A subscription is needed to change a case's documents.": "案件の書類を変更するにはサブスクリプションが必要です。",
+ "A subscription is needed to close a matter.": "事件を終結するにはサブスクリプションが必要です。",
+ "A subscription is needed to complete a work-center step.": "ワークセンターの手順を完了するにはサブスクリプションが必要です。",
+ "A subscription is needed to create a dataset.": "データセットを作成するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit a dataset.": "データセットを編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit a register entry.": "登録簿の項目を編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit a work-center run.": "ワークセンターの実行を編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit analyses.": "分析を編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit and analyse again.": "編集して再分析するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit studio drafts.": "スタジオの下書きを編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to edit the case file.": "案件ファイルを編集するにはサブスクリプションが必要です。",
+ "A subscription is needed to file an analysis.": "分析を登録するにはサブスクリプションが必要です。",
+ "A subscription is needed to import a statement.": "明細書を読み込むにはサブスクリプションが必要です。",
+ "A subscription is needed to import into the case.": "案件に読み込むにはサブスクリプションが必要です。",
+ "A subscription is needed to open a case.": "案件を開くにはサブスクリプションが必要です。",
+ "A subscription is needed to read captured items.": "取り込んだ項目を読み取るにはサブスクリプションが必要です。",
+ "A subscription is needed to read larger cases with AI Pro.": "AI Proで大きな案件を読み取るにはサブスクリプションが必要です。",
+ "A subscription is needed to read your folders.": "フォルダを読み取るにはサブスクリプションが必要です。",
+ "A subscription is needed to record a job as not applicable.": "ジョブを該当なしとして記録するにはサブスクリプションが必要です。",
+ "A subscription is needed to record money.": "金銭を記録するにはサブスクリプションが必要です。",
+ "A subscription is needed to rename a work-center run.": "ワークセンターの実行の名前を変更するにはサブスクリプションが必要です。",
+ "A subscription is needed to reopen a matter.": "事件を再開するにはサブスクリプションが必要です。",
+ "A subscription is needed to review people and organisations.": "人物と組織をレビューするにはサブスクリプションが必要です。",
+ "A subscription is needed to run jobs.": "ジョブを実行するにはサブスクリプションが必要です。",
+ "A subscription is needed to save a review.": "レビューを保存するにはサブスクリプションが必要です。",
+ "A subscription is needed to save a work-center variant.": "ワークセンターのバリエーションを保存するにはサブスクリプションが必要です。",
+ "A subscription is needed to share an import with the team.": "読み込みをチームと共有するにはサブスクリプションが必要です。",
+ "A subscription is needed to start a matter.": "事件を開始するにはサブスクリプションが必要です。",
+ "A subscription is needed to start a work-center run.": "ワークセンターの実行を開始するにはサブスクリプションが必要です。",
+ "A subscription is needed to transform a dataset.": "データセットを変換するにはサブスクリプションが必要です。",
+ "A subscription is needed to upgrade your AI plan.": "AIプランをアップグレードするにはサブスクリプションが必要です。",
+ "A subscription is needed to use the AI plans.": "AIプランを利用するにはサブスクリプションが必要です。",
+ "A subscription is needed to use this action.": "この操作を利用するにはサブスクリプションが必要です。",
+ "A subscription is needed to withdraw findings.": "調査結果を取り下げるにはサブスクリプションが必要です。",
+ "A subscription is needed to work on scenarios.": "シナリオを作業するにはサブスクリプションが必要です。",
+ "A subscription is needed to work on your own documents.": "ご自身の書類を扱うにはサブスクリプションが必要です。",
+ "A title and what is wanted are needed.": "タイトルと求める内容が必要です。",
+ "a workspace document": "ワークスペースの書類",
+ "Accept the methods you ran, record inputs, steps and outcome; completing saves each as a method run in the case.": "実行した手法を承認し、入力、手順、結果を記録してください。完了すると、それぞれが案件内の手法の実行として保存されます。",
+ "Accepted by %@, %@.": "%1$@が承認、%2$@。",
+ "Accepted. It will not be edited; a change is a new version.": "承認済み。編集されることはありません。変更は新しいバージョンになります。",
+ "Add a person to the team below when someone else works on this case.": "ほかの人がこの案件で作業するときは、下のチームに追加してください。",
+ "Add evidence to the case, or choose a method from the catalog.": "案件に証拠を追加するか、カタログから手法を選択してください。",
+ "Added %@": "%@を追加しました",
+ "Added %@ and %@": "%1$@と%2$@を追加しました",
+ "Added as a case task": "案件のタスクとして追加しました",
+ "Added to the case's people": "案件の人物に追加しました",
+ "Added to the chronology, citing this passage": "この箇所を引用して年表に追加しました",
+ "Added to the interview.": "聴取に追加しました。",
+ "Added to the interview's questions": "聴取の質問に追加しました",
+ "Added to the team.": "チームに追加しました。",
+ "Added with where it comes from.": "出所とともに追加しました。",
+ "adding a question": "質問の追加",
+ "adding a task": "タスクの追加",
+ "adding people": "人物の追加",
+ "adding profile lines": "プロフィール行の追加",
+ "AI permissions, keys and sign-ins are never in a backup (asked again after a restore).": "AIの許可、キー、サインイン情報はバックアップに含まれません（復元後に改めて確認されます）。",
+ "AI reading — checked out: %lld; did not (leading, accusatory or not in the passage) and are not shown: %lld; passages sent: %lld.": "AIの読み取り — 確認が取れたもの：%1$lld件。取れなかったため表示しないもの（誘導的、非難的、または箇所に含まれない）：%2$lld件。送信した箇所：%3$lld件。",
+ "AI reading — proposals that checked out and are shown: %lld; matched the rules: %lld; did not check out and are not shown: %lld; roles confirmed: %lld.": "AIの読み取り — 確認が取れて表示している提案：%1$lld件。ルールと一致：%2$lld件。確認が取れず表示していないもの：%3$lld件。確認済みの役割：%4$lld件。",
+ "AI suggestion (ungrounded): %@": "AIの提案（根拠なし）：%@",
+ "AI suggestion (ungrounded): %@ — from %@": "AIの提案（根拠なし）：%1$@ — 出典：%2$@",
+ "AI suggestion: %@": "AIの提案：%@",
+ "AI suggestion: %@ — from %@": "AIの提案：%1$@ — 出典：%2$@",
+ "Alike — %@: here %@; there %@": "類似 — %1$@：こちらは%2$@、あちらは%3$@",
+ "Alike — %@: here %@; there %@ (%@)": "類似 — %1$@：こちらは%2$@、あちらは%3$@（%4$@）",
+ "All %lld measured checks passing.": {
+  "other": "測定した確認%lld件すべてに合格しています。"
+ },
+ "All %lld steps confirmed — workflow complete.": {
+  "other": "%lldステップすべてを確認しました — ワークフロー完了。"
+ },
+ "Already done for this erasure.": "この消去についてはすでに完了しています。",
+ "already received earlier": "以前に受領済み",
+ "Also linked: %@": "関連付けもあり：%@",
+ "Alternatives and contrary material": "代替案と反対の資料",
+ "an unknown day": "不明な日",
+ "Another copy of this ledger is kept at %@. It still holds what was erased until it is opened on this Mac: the erasure is then applied to it before it is shown. Opened on another Mac, it is not.": "この台帳の別のコピーが%@に保存されています。このMacで開かれるまでは、消去された内容がまだ残っています。開かれると、表示される前に消去が適用されます。別のMacで開かれた場合は適用されません。",
+ "Another file is being read.": "別のファイルを読み取り中です。",
+ "answered by %@": "回答：%@",
+ "answered by %@ (fallback)": "回答：%@（代替）",
+ "Answered over the case's authorized scope: %@": "案件の許可された範囲で回答しました：%@",
+ "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "other": "承認がブロックされています — %lld件のルールが証明または許可された逸脱を待っています。適合性パネルでそれぞれ解決してから承認してください。"
+ },
+ "Approval refused — the conformance certificate could not be sealed (nothing was recorded): %@": "承認が拒否されました — 適合性証明書を封印できませんでした（何も記録されていません）：%@",
+ "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): %@": "承認が拒否されました — 改ざん検知可能な監査チェーンが利用できないか、破損しています（何も記録されていません）：%@",
+ "Approval withdrawn: %@": "承認が取り消されました：%@",
+ "Approval withdrawn.": "承認を取り消しました。",
+ "Approved — this exact version. Any change returns it to draft.": "承認済み — このバージョンそのもの。変更すると下書きに戻ります。",
+ "asked by %@": "質問者：%@",
+ "asked: %@": "質問先：%@",
+ "Assigned to “%@”; nothing was filled. Its sources are now checked against that case.": "「%@」に割り当てました。何も入力されていません。そのソースは、現在その案件と照合されています。",
+ "Auto-save is off — press Save on a step to store your entries.": "自動保存はオフです — 入力を保存するには、ステップの「保存」を押してください。",
+ "Backup “%@” is NOT complete: the library and %lld original files.": {
+  "other": "バックアップ「%1$@」は完全ではありません：ライブラリと原本ファイル%2$lld件。"
+ },
+ "Backup refused — unsafe paths in its manifest: %@.": "バックアップを拒否しました — マニフェストに安全でないパスがあります：%@。",
+ "Backups made before this erasure still hold what was erased until they are deleted. If one is restored on this Mac, the erasure is applied again before the ledger is shown; restored on another Mac, it is not.": "この消去より前に作成したバックアップには、削除されるまで消去された内容が残っています。このMacで復元した場合は、台帳を表示する前に消去が再適用されます。別のMacで復元した場合は適用されません。",
+ "Backups this Mac made before it: %@. You can delete them with “Delete backups made before this erasure”; nothing is deleted unless you choose it.": "このMacがそれ以前に作成したバックアップ：%@。「この消去より前に作成したバックアップを削除」で削除できます。選択しない限り何も削除されません。",
+ "Being read": "読み取り中",
+ "Blocked — something the job needs is missing": "ブロック中 — ジョブに必要なものが不足しています",
+ "Blocked work (%lld)": "ブロックされた作業（%lld）",
+ "Briefing created. Add steps to it.": "ブリーフィングを作成しました。ステップを追加してください。",
+ "Bring it back first.": "まず元に戻してください。",
+ "Brought back into the brief.": "概要に戻しました。",
+ "Brought back: it is offered for new cases again.": "元に戻しました：新しい案件で再び提示されます。",
+ "Built findings over %lld authorized source versions": {
+  "other": "許可されたソースのバージョン%lld件に基づいて調査結果を作成しました"
+ },
+ "Built findings: %lld findings, receipt sealed.": {
+  "other": "調査結果を作成しました：%lld件、証明書を封印しました。"
+ },
+ "Calculated — derived deterministically; lineage recorded": "計算値 — 決定論的に導出。系譜を記録済み",
+ "Capture a web page": "Webページを取り込む",
+ "Case \"%@\" — status %@": "案件「%1$@」 — ステータス %2$@",
+ "case picture": "案件の全体像",
+ "Cast of characters": "登場人物",
+ "Changed date precision": "日付の精度を変更",
+ "Changed: %@. The earlier values are in the task's history.": "変更しました：%@。以前の値はタスクの履歴にあります。",
+ "changing the team": "チームの変更",
+ "Check %lld people against the saved lists": {
+  "other": "%lld人を保存済みのリストと照合"
+ },
+ "Checked %@. Save your review to keep the check.": "%@を確認しました。確認を残すには、レビューを保存してください。",
+ "Checked; a match is recorded as a conflict for a person to decide.": "確認済み。一致は人が判断する競合として記録されます。",
+ "checking conflicts": "競合の確認",
+ "checking finished work": "完了した作業の確認",
+ "Choose a question and state the purpose.": "質問を選択し、目的を記載してください。",
+ "Choose a question, state the purpose and write the day yyyy-MM-dd.": "質問を選択し、目的を記載して、日付をyyyy-MM-dd形式で入力してください。",
+ "Choose a template.": "テンプレートを選択してください。",
+ "Choose the account, or type a new account's number.": "口座を選択するか、新しい口座の番号を入力してください。",
+ "Choose the document it comes from.": "出所の書類を選択してください。",
+ "Choose the document that arrived.": "届いた書類を選択してください。",
+ "Choose the new kind.": "新しい種類を選択してください。",
+ "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two.": "Workbenchを選ぶと、このMac上ですべての職種とジョブを利用でき、オンラインAIは自分のAnthropicキーで使えます（料金はAnthropicから請求）。AI IncludedまたはAI Proでは、自分のAIアカウントなしで毎月AIクレジットを利用できます。Highest Precisionでは、すべての回答を別のAIがもう一度読み取ります。サブスクリプションなしでAIクレジットパックによる従量課金も選べます。月額と年額で利用できる内容は同じです。プランはApple Accountでいつでも変更できます — サブスクリプションは常に1つで、2つになることはありません。",
+ "Chronology items: %lld; in the cast: %lld; open points: %lld.": "年表の項目：%1$lld件。登場人物：%2$lld人。未解決の点：%3$lld件。",
+ "Cited cell: %@": "引用されたセル：%@",
+ "Claim status (from the claims system, not set by SIU): %@": "請求のステータス（請求システムによるもの。SIUが設定したものではありません）：%@",
+ "Coming up — %@": "次の予定 — %@",
+ "Company registry": "会社登記",
+ "comparing cases": "案件の比較",
+ "Complete backup “%@”: the library, all %lld original files, the evidence vault and the erasure register, each with its SHA-256, signed.": {
+  "other": "完全なバックアップ「%1$@」：ライブラリ、原本ファイル%2$lld件すべて、証拠保管庫、消去登録簿。それぞれSHA-256付きで署名済み。"
+ },
+ "Completed": "完了",
+ "Completed and saved. Earlier revisions are kept.": "完了して保存しました。以前の改訂版は保持されています。",
+ "Confirmed %@ by %@.": "%1$@に%2$@が確認しました。",
+ "Confirmed %@.": "%@に確認しました。",
+ "confirming the due date": "期日の確認",
+ "Contacts: %lld · items: %lld": "連絡先：%1$lld件 · 項目：%2$lld件",
+ "Copied the relationship table. %@": "関係表をコピーしました。%@",
+ "Copied to your templates as “%@”.": "「%@」としてテンプレートにコピーしました。",
+ "Corrected": "訂正済み",
+ "Corrected by %@, %@: “%@” — %@": "%1$@が訂正、%2$@：「%3$@」 — %4$@",
+ "Corrected by hand": "手作業で訂正",
+ "correcting statements": "陳述の訂正",
+ "Could not add the intake folder as a source.": "受理フォルダをソースとして追加できませんでした。",
+ "Could not be read": "読み取れませんでした",
+ "Could not save %@: %@": "%1$@を保存できませんでした：%2$@",
+ "Could not save the text: %@": "テキストを保存できませんでした：%@",
+ "Couldn't read": "読み取り不可",
+ "Counted once each: %lld more document records of the same payments — every document is listed below.": {
+  "other": "それぞれ1回だけ計上：同じ支払いに関する書類の記録があと%lld件あります — すべての書類を下に一覧表示しています。"
+ },
+ "Court records": "裁判記録",
+ "Created case \"%@\" (rev %lld) with %lld sources in scope": {
+  "other": "案件「%1$@」（改訂%2$lld）を作成しました。対象範囲内のソース：%3$lld件"
+ },
+ "Created case \"%@\" (rev %lld) with 0 sources in scope — nothing is in scope yet: open the case in Cases and press “Add documents…” to bring files straight into it (or add them to this workspace and use “Review new documents”); until then every job will report that the case has no documents.": "案件「%1$@」（改訂%2$lld）を作成しました。対象範囲内のソースは0件です — まだ何も対象範囲に入っていません：「案件」で案件を開き、「書類を追加…」を押してファイルを直接取り込んでください（またはこのワークスペースに追加して「新しい書類をレビュー」を使ってください）。それまでは、どのジョブも案件に書類がないと報告します。",
+ "Credit": "入金",
+ "Credit packs are not sold here.": "クレジットパックはここでは販売していません。",
+ "Currency not stated": "通貨の記載なし",
+ "Current position": "現在の状況",
+ "Custody events could not be read (%@)": "保管の記録を読み取れませんでした（%@）",
+ "Damaged backup — these files don't match their checksum: %@.": "破損したバックアップ — 次のファイルがチェックサムと一致しません：%@。",
+ "Data set": "データセット",
+ "Debit": "出金",
+ "deciding late material": "遅れて届いた資料の判断",
+ "deciding reopenings": "再開の判断",
+ "Declared.": "申告しました。",
+ "declaring capabilities": "能力の申告",
+ "declined": "辞退",
+ "Delete %lld backups made before this erasure?": {
+  "other": "この消去より前に作成したバックアップ%lld件を削除しますか？"
+ },
+ "Different — %@: here %@; there %@": "相違 — %1$@：こちらは%2$@、あちらは%3$@",
+ "Different — %@: here %@; there %@ (%@)": "相違 — %1$@：こちらは%2$@、あちらは%3$@（%4$@）",
+ "Discarded %@; nothing was added.": "%@を破棄しました。何も追加されていません。",
+ "Dismissed gap": "欠落を見送り",
+ "Distilled %lld subjects.": {
+  "other": "%lld件の主題を抽出しました。"
+ },
+ "Document %@": "書類 %@",
+ "Document %@.": "書類 %@。",
+ "Documents added to case": "案件に追加された書類",
+ "Documents classified: %lld of %lld": "分類済みの書類：%2$lld件中%1$lld件",
+ "Documents excluded from case": "案件から除外された書類",
+ "Documents naming them: %lld · first %@": "名前が登場する書類：%1$lld件 · 初出 %2$@",
+ "Documents naming them: %lld · first %@, last %@": "名前が登場する書類：%1$lld件 · 初出 %2$@、最終 %3$@",
+ "Does not reconcile: %@ unexplained. A difference is a gap in the records or the statement — not, by itself, a loss.": "一致しません：%@が説明できません。差額は記録または明細書の欠落であり、それだけで損失を意味するものではありません。",
+ "Done — click to review this step": "完了 — クリックしてこのステップを確認",
+ "Draft — awaiting your review": "下書き — レビュー待ち",
+ "Draft report copied.": "レポートの下書きをコピーしました。",
+ "due date": "期日",
+ "Duplicated as “%@”; the original is unchanged.": "「%@」として複製しました。元のものは変更されていません。",
+ "Each step marks itself done once its required fields are filled — no separate confirm.": "各ステップは、必須フィールドが入力されると自動的に完了になります — 別途確認する必要はありません。",
+ "Effectiveness review available among %lld CAPA methods": {
+  "other": "%lld件のCAPA手法の中に有効性レビューがあります"
+ },
+ "Eligible sources: %lld included, %lld withheld by sensitivity": "対象となるソース：%1$lld件を含め、%2$lld件を機密度により差し控え",
+ "Empty — click to enter a value": "空 — クリックして値を入力",
+ "ending roles": "役割の終了",
+ "Entered by hand — carries no source": "手入力 — ソースなし",
+ "Erased %lld records.": {
+  "other": "%lld件の記録を消去しました。"
+ },
+ "erasure": "消去",
+ "Estimate before running: %@": "実行前の見積もり：%@",
+ "Estimated cost: up to %@ on your Anthropic account (list prices; usually less).": "見積もり費用：Anthropicアカウントで最大%@（定価。通常はこれより少なくなります）。",
+ "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again.": "どの案件も引き続き読み取ることができ、書き出し、完全なバックアップ、復旧、ヘルプ、プライバシー設定も引き続き使えます。サブスクリプションが必要なのは、作成、編集、再分析のときだけです。",
+ "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access.": "このMac上で、すべての職種とすべてのジョブが含まれます。オンラインAI（AIプランと自分のAIキー）は、この国のApp Storeアカウントでは利用できないため、ここではWorkbenchプランを提供しています。月額と年額で利用できる内容は同じです。",
+ "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access.": "すべての職種とすべてのジョブが含まれます。デバイス上の機能にAIプロバイダのキーは不要です。オプションのオンラインAIは自分のAnthropicキーを使い、追加料金がかかる場合があります（料金はAnthropicから請求）。月額プランと年額プランで利用できる内容は同じです。",
+ "Every version": "すべてのバージョン",
+ "Everything auto-saves — close any time and resume from the Work Center list.": "すべて自動保存されます — いつでも閉じて、ワークセンターの一覧から再開できます。",
+ "evidence of authority: %@": "権限の証拠：%@",
+ "Evidence to collect": "収集する証拠",
+ "Exchange rate": "為替レート",
+ "Excluded a row": "行を除外しました",
+ "Excluded a row — %@": "行を除外しました — %@",
+ "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written.": {
+  "other": "書き出しがブロックされました：重要な主張%lld件が再度開けないソースを引用しています。何も書き込まれていません。"
+ },
+ "Exported %@ (SHA-256 %@…, recorded).": "%1$@を書き出しました（SHA-256 %2$@…、記録済み）。",
+ "Exported %@ → %@": "%1$@を書き出しました → %2$@",
+ "Exported %lld findings to %@.": {
+  "other": "調査結果%1$lld件を%2$@に書き出しました。"
+ },
+ "Exported from the cases this person is part of (they may name them) before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "消去の前に、この人物が関わる案件から書き出されたファイル（名前が含まれる可能性があります）は、アプリの外にあり消去されていません：%@。削除が必要な場合は、それらのファイルをご自身で削除してください。",
+ "Exported from this case before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "消去の前にこの案件から書き出されたファイルは、アプリの外にあり消去されていません：%@。削除が必要な場合は、それらのファイルをご自身で削除してください。",
+ "Exported version %lld to %@. %@": "バージョン%1$lldを%2$@に書き出しました。%3$@",
+ "File: %@. It is not a document of this case, so it is recorded as supplied by %@, with its SHA-256.": "ファイル：%1$@。この案件の書類ではないため、%2$@が提供したものとしてSHA-256とともに記録されます。",
+ "File: %@. It is the case document “%@” (the same bytes), so the statement is tied to it.": "ファイル：%1$@。これは案件の書類「%2$@」（同一のバイト列）なので、明細書はその書類に結び付けられます。",
+ "Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "書き出したファイル、作成したバックアップやスナップショット、同期フォルダにはそれぞれのコピーが残ります。それらはご自身で削除してください。",
+ "Filled %lld fields from “%@”; each keeps its source.": {
+  "other": "「%2$@」から%1$lld件のフィールドに入力しました。それぞれソースを保持しています。"
+ },
+ "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry.": "案件自体の書類から空のフィールドに入力します。入力された各フィールドは出所のソースを保持します。あなたが入力または変更したものは、あなたの入力としてマークされます。",
+ "Final report copied.": "最終レポートをコピーしました。",
+ "Findings approved under %@ — sealed certificate recorded (revision %lld).": "%1$@の基準で調査結果を承認しました — 封印済みの証明書を記録しました（改訂%2$lld）。",
+ "Findings approved under %@.": "%@の基準で調査結果を承認しました。",
+ "Finds the shortest chain of relationships linking the two parties, drawn from your evidence — or the documents they share.": "証拠から、2つの当事者を結ぶ最短の関係の連鎖を見つけます — または両者が共有する書類を見つけます。",
+ "First entity": "1つ目のエンティティ",
+ "For a step that needs a tool, press Open — do the work there, then come back to Work Center; this run reopens where you left off.": "ツールが必要なステップでは「開く」を押してください — そこで作業してからワークセンターに戻ると、この実行は中断したところから再開します。",
+ "For any member, wanted by %@. %@.": "どのメンバーでも可、期限：%1$@。%2$@。",
+ "For any member. %@.": "どのメンバーでも可。%@。",
+ "For one member, wanted by %@. %@.": "1人のメンバー宛、期限：%1$@。%2$@。",
+ "For one member. %@.": "1人のメンバー宛。%@。",
+ "Forgot %lld files from this folder.": {
+  "other": "このフォルダのファイル%lld件を消去しました。"
+ },
+ "Found by AI · quote checked": "AIが発見 · 引用を確認済み",
+ "From %@ to %@": "%1$@から%2$@へ",
+ "From %@ to the case now": "%@から現在の案件へ",
+ "Frozen: every step is kept as it is now.": "固定済み：すべてのステップが現在の状態のまま保持されます。",
+ "Gaps and next leads": "欠落と次の手がかり",
+ "Give it a title.": "タイトルを付けてください。",
+ "Give the milestone a name.": "マイルストーンに名前を付けてください。",
+ "Given to %@": "提供先：%@",
+ "heuristic match": "ヒューリスティックな一致",
+ "Holds %@.": "内容：%@。",
+ "How they link": "つながり方",
+ "Human decisions could not be read (%@)": "人による判断を読み取れませんでした（%@）",
+ "Human: %@": "人：%@",
+ "Imported “%@” as a new template (version 1). Its checksum matched and it carries no case content.": "「%@」を新しいテンプレート（バージョン1）として読み込みました。チェックサムは一致し、案件の内容は含まれていません。",
+ "In scope — contradictions: %lld, gaps: %lld": "対象範囲内 — 矛盾：%1$lld件、欠落：%2$lld件",
+ "Included without this review, by trusted-source policy: %@. Each inclusion names its policy in the case's log.": "信頼できるソースのポリシーにより、このレビューなしで含めました：%@。それぞれの追加は、案件のログにそのポリシーを記載しています。",
+ "Incomplete backup — missing: %@.": "不完全なバックアップ — 不足：%@。",
+ "Interview plan": "聴取計画",
+ "Interviews or people to speak to": "聴取または話を聞く相手",
+ "Investigations Made Easy — all nine professions": "Investigations Made Easy — 9つの職種すべて",
+ "Investigations Made Easy — all nine professions, four ways to pay": "Investigations Made Easy — 9つの職種すべて、4つの支払い方法",
+ "Investigations Made Easy couldn't reconstruct that history.": "Investigations Made Easyはその履歴を再構成できませんでした。",
+ "It is being applied.": "適用中です。",
+ "It will hold: %@.": "含まれる内容：%@。",
+ "Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "その内容、以前のすべてのバージョン、すべての書き出しスナップショットがライブラリから消去されます。残るもの：日付、フィンガープリント、この消去の記録。下書きまたはその案件にリーガルホールドがかかっている間は実行できません。書き出したファイル、作成したバックアップやスナップショット、同期フォルダにはそれぞれのコピーが残ります。それらはご自身で削除してください。",
+ "Its work: %@": "その作業：%@",
+ "Keep for %lld years": {
+  "other": "%lld年間保持"
+ },
+ "Keeps it waiting for a decision, with your note. Key: ⌥⌘L.": "メモを添えて判断待ちのままにします。キー：⌥⌘L。",
+ "Kept %lld stored copies that another source or a case still uses.": {
+  "other": "他のソースまたは案件がまだ使用している保存済みのコピー%lld件を保持しました。"
+ },
+ "Kept, not read": "保持、未読",
+ "Kept: the AI's review, checked against the %lld documents sent.": {
+  "other": "保持：AIによるレビュー。送信した書類%lld件と照合済み。"
+ },
+ "Kind changed to %@; the change is kept with your name.": "種類を%@に変更しました。変更はあなたの名前とともに保持されます。",
+ "Last read %@.": "最終読み込み：%@。",
+ "Last read failed: %@. Nothing changed in the case; it is read again when the folder is back.": "前回の読み込みに失敗しました：%@。案件では何も変更されていません。フォルダが戻ると再度読み込みます。",
+ "last request %lld credits": {
+  "other": "前回のリクエスト %lldクレジット"
+ },
+ "Latest closure decision: %@": "最新の終結判断：%@",
+ "Left out": "除外",
+ "line %@ does not have the header's %lld columns.": "%1$@行目の列数がヘッダーの%2$lld列と一致しません。",
+ "lines %@ do not have the header's %lld columns.": "%1$@行目の列数がヘッダーの%2$lld列と一致しません。",
+ "Linked from: %@": "リンク元：%@",
+ "Links to: %@": "リンク先：%@",
+ "Locked — %@": "ロック中 — %@",
+ "Locked — finish the earlier step first": "ロック中 — まず前のステップを完了してください",
+ "Map layout: %@": "マップのレイアウト：%@",
+ "Map layout: %@. Choose it beside the map's strip.": "マップのレイアウト：%@。マップのストリップの横で選択してください。",
+ "Map layout: your profession's own. Choose it beside the map's strip.": "マップのレイアウト：あなたの職種専用のもの。マップのストリップの横で選択してください。",
+ "Marked authoritative": "信頼できるものとしてマーク",
+ "Marked not applicable — %@": "該当なしとしてマーク — %@",
+ "Matter closed with %lld recorded unresolved items.": {
+  "other": "記録された未解決の項目%lld件を残して事件を終結しました。"
+ },
+ "Matter closed.": "事件を終結しました。",
+ "Matter opened": "事件を開始",
+ "Matter reopened.": "事件を再開しました。",
+ "Merged": "統合",
+ "Method runs not saved: %@": "手法の実行を保存できませんでした：%@",
+ "missing": "未着",
+ "Model proposal — not confirmed": "モデルの提案 — 未確認",
+ "moving the task": "タスクの移動",
+ "name": "名前",
+ "Name who supplied it.": "提供者の名前を入力してください。",
+ "Name, capability and basis are needed.": "名前、能力、根拠が必要です。",
+ "Needs attention — %lld files could not be read": {
+  "other": "要対応 — ファイル%lld件を読み取れませんでした"
+ },
+ "Needs password": "パスワードが必要",
+ "Needs: %@": "必要なもの：%@",
+ "New to you — not marked as seen (%lld)": "新着 — 既読としてマークされていません（%lld）",
+ "Next version (%lld)": "次のバージョン（%lld）",
+ "Next work": "次の作業",
+ "No active subscription or purchase was found for this Apple account.": "このAppleアカウントで有効なサブスクリプションまたは購入が見つかりませんでした。",
+ "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account.": "このAppleアカウントで有効なAIプラン（AI Included、AI Pro、Highest Precision）および従量課金のクレジットはありません。",
+ "No approved findings were attached.": "承認済みの調査結果は添付されていません。",
+ "No caption yet.": "キャプションはまだありません。",
+ "No closure decision yet": "終結の判断はまだありません",
+ "No dated step was found for a defendant in these documents.": "これらの書類には、被告に関する日付付きの手順が見つかりませんでした。",
+ "No finished work is affected by newer evidence.": "新しい証拠の影響を受ける完了済みの作業はありません。",
+ "no header row names a date column and a debit or credit column.": "日付の列と、出金または入金の列を示すヘッダー行がありません。",
+ "No live sample yet — these rows are absent rather than zero, because “not measured” and “measured zero” are different facts.": "ライブのサンプルはまだありません — これらの行はゼロではなく、存在しないものとして表示されています。「測定していない」と「測定してゼロ」は別の事実だからです。",
+ "No months in that period.": "その期間に該当する月はありません。",
+ "No open point was found by the checks run. That does not mean the record is complete.": "実行した確認では未解決の点は見つかりませんでした。記録が完全であるという意味ではありません。",
+ "No open work is blocked or waiting for other open work.": "ブロックされている、または他の未完了の作業を待っている未完了の作業はありません。",
+ "No open work is due in the next 7 days.": "今後7日以内に期限を迎える未完了の作業はありません。",
+ "No other document is close enough to show.": "表示できるほど近い書類はほかにありません。",
+ "No PDF chosen": "PDFが選択されていません",
+ "No person or organisation is named in full in these documents.": "これらの書類には、フルネームで記載された人物や組織はありません。",
+ "No piece described yet.": "作品の説明はまだありません。",
+ "No professional method applies to this case's evidence yet.": "この案件の証拠に適用できる専門的手法はまだありません。",
+ "No question could be tied to a passage naming %@.": "%@の名前がある箇所に結び付けられる質問はありませんでした。",
+ "No question typed.": "質問が入力されていません。",
+ "No question yet.": "質問はまだありません。",
+ "No reason typed.": "理由が入力されていません。",
+ "No records found for “%@”.": "「%@」の記録は見つかりませんでした。",
+ "No scope yet.": "範囲はまだありません。",
+ "No state of that case was recorded yet (history kept from %@).": "その案件の状態はまだ記録されていません（履歴は%@から保持）。",
+ "No supporting passage in the case's authorised sources.": "案件の許可されたソースに裏付けとなる箇所はありません。",
+ "No task typed.": "タスクが入力されていません。",
+ "No team period recorded.": "チームの期間は記録されていません。",
+ "No template chosen.": "テンプレートが選択されていません。",
+ "Not added: %@": "追加されませんでした：%@",
+ "Not approved: %@": "承認されませんでした：%@",
+ "Not approved: %lld fields cite a source that does not check out.": {
+  "other": "承認されませんでした：%lld件のフィールドが確認の取れないソースを引用しています。"
+ },
+ "Not approved: %lld fields must come from the case's documents, not be typed in (%@).": {
+  "other": "承認されませんでした：%1$lld件のフィールドは、入力するのではなく案件の書類から取得する必要があります（%2$@）。"
+ },
+ "Not approved: %lld fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (%@).": {
+  "other": "承認されませんでした：引用したソースの確認が取れなかった%1$lld件のフィールドが、あなたの入力としてマークされています。承認済みのレポートにするには、それらの書類による裏付けを解決する必要があります（%2$@）。"
+ },
+ "Not approved: every stage must be complete first.": "承認されませんでした：まずすべての段階を完了する必要があります。",
+ "Not approved: the library is not open.": "承認されませんでした：ライブラリが開いていません。",
+ "Not assigned: this draft belongs to another case.": "割り当てられませんでした：この下書きは別の案件に属しています。",
+ "Not erased again: %@.": "再消去されませんでした：%@。",
+ "Not everything is in this story: %@ about this subject were too many to include.": "このストーリーにすべてが含まれているわけではありません：この主題に関する%@は多すぎて含められませんでした。",
+ "Not exported (cancelled). Nothing was recorded.": "書き出していません（キャンセル）。何も記録されていません。",
+ "Not kept (%lld): %@": "保持しなかったもの（%1$lld）：%2$@",
+ "Not opened yet": "未開封",
+ "not read — kept as written (“%@”); it enters no figure until it is amended": "読み取らず — 記載どおりに保持（「%@」）。修正されるまで数値には算入されません",
+ "Not reconciled — partial: %@": "一致しません — 一部：%@",
+ "Not removed yet: %@. This is retried the next time the app opens.": "まだ削除されていません：%@。次回アプリを開いたときに再試行します。",
+ "Not removed: %@.": "削除されませんでした：%@。",
+ "Not reviewed yet — a draft report only.": "未レビュー — レポートの下書きのみです。",
+ "Not sent: this request could cost up to %@, which would go past your monthly limit for your own AI key (%@) — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "送信していません：このリクエストは最大%1$@かかる可能性があり、自分のAIキーの月間上限（%2$@）を超えます — 今月の使用額は約%3$@です（Anthropicの応答から推定）。「設定 ▸ オンライン」で上限を引き上げるか、翌月までお待ちください。",
+ "Not sent: your monthly limit for your own AI key (%@) is reached — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "送信していません：自分のAIキーの月間上限（%1$@）に達しました — 今月の使用額は約%2$@です（Anthropicの応答から推定）。「設定 ▸ オンライン」で上限を引き上げるか、翌月までお待ちください。",
+ "not taken in — %@": "取り込まず — %@",
+ "not taken in — it could not be read": "取り込まず — 読み取れませんでした",
+ "Note added.": "メモを追加しました。",
+ "Notes": "メモ",
+ "Nothing changed, so no new version was made.": "何も変更されていないため、新しいバージョンは作成されませんでした。",
+ "Nothing changed.": "何も変更されていません。",
+ "Nothing had to be left out.": "除外する必要のあるものはありませんでした。",
+ "Nothing is waiting for a review decision.": "レビューの判断を待っているものはありません。",
+ "Nothing new since you last marked the changes as seen. Seeing a change is not reviewing it.": "前回変更を既読にしてから新しいものはありません。変更を見ることは、レビューすることではありません。",
+ "Nothing new to fill from “%@” — the case states none of the empty fields.": "「%@」から入力する新しい内容はありません — 案件には空のフィールドに該当する記載がありません。",
+ "Nothing to check yet — add your documents in Sources first.": "確認するものはまだありません — まず「ソース」で書類を追加してください。",
+ "Nothing was exported: %@": "何も書き出されませんでした：%@",
+ "Nothing was exported: %lld cited sources no longer check out (%@) — the case or its access changed. Check the draft and export again.": {
+  "other": "何も書き出されませんでした：引用したソース%1$lld件の確認が取れなくなりました（%2$@） — 案件またはそのアクセス権が変更されました。下書きを確認してから、もう一度書き出してください。"
+ },
+ "Nothing was exported: %lld protected source identities would remain recoverable in the file.": {
+  "other": "何も書き出されませんでした：保護されたソースの身元%lld件がファイル内で復元可能なまま残ります。"
+ },
+ "Nothing was imported: %lld rows refused.": {
+  "other": "何も読み込まれませんでした：%lld行が拒否されました。"
+ },
+ "Nothing was recorded then: history is kept from %@.": "その時点では何も記録されていません：履歴は%@から保持されています。",
+ "Nothing was studied: the app has no memory distiller ready, or nothing new was found for these people.": "何も調査されませんでした：アプリにメモリの抽出機能の準備ができていないか、これらの人物について新しい情報が見つかりませんでした。",
+ "On-device AI is unavailable — structure manually below.": "デバイス上のAIは利用できません — 下で手作業で構造化してください。",
+ "Online mode is off.": "オンラインモードはオフです。",
+ "Open at this place — %@, %@": "この位置で開く — %1$@、%2$@",
+ "Open at this place (%@)": "この位置で開く（%@）",
+ "Opened": "開封済み",
+ "Opened at the cited place: Sheet “%@” (%lld rows in the sheet)": {
+  "other": "引用された位置で開きました：シート「%1$@」（シートの行数：%2$lld）"
+ },
+ "Opened at the cited place: Sheet “%@”, cell %@ (%lld rows in the sheet)": {
+  "other": "引用された位置で開きました：シート「%1$@」、セル%2$@（シートの行数：%3$lld）"
+ },
+ "Opened at the cited place: Sheet “%@”, row %lld (%lld rows in the sheet)": {
+  "other": "引用された位置で開きました：シート「%1$@」、%2$lld行目（シートの行数：%3$lld）"
+ },
+ "Opened at the cited time %@": "引用された時刻%@で開きました",
+ "Opened at the cited time %@–%@": "引用された時刻%1$@–%2$@で開きました",
+ "paired with %@": "%@と対応",
+ "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below.": {
+  "other": "部分的な図：小さな資金の流れ%lld件は描画されていないため、上の当事者の数値には含まれていません。すべて下に一覧表示しています。"
+ },
+ "Partly read": "一部読み取り済み",
+ "Partly read (scan)": "一部読み取り済み（スキャン）",
+ "partly received": "一部受領",
+ "Passages sent: %lld; requests: %lld.": "送信した箇所：%1$lld件。リクエスト：%2$lld件。",
+ "Past its period: %lld; kept by a legal hold: %lld.": "期間経過：%1$lld件。リーガルホールドにより保持：%2$lld件。",
+ "Pay as you go: %@ credits left in packs": "従量課金：パックの残り %@ クレジット",
+ "Pay as you go: your credit-pack balance is shown after the first check": "従量課金：クレジットパックの残高は最初の確認後に表示されます",
+ "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them.": "支払い、更新、返金、復元は、App Storeを通じてAppleが処理します。Investigations Made Easy自体はそのための接続を一切行わず、支払い情報を見ることもありません。サブスクリプションを登録しても、オンラインモードがオンになったり、どこかに何かが送信されたりすることはありません（AIプランを選ぶと、新規登録者を受け付けているかどうかだけを発行元のサービスに問い合わせます）。サブスクリプションは、あなたのAppleアカウントでサインインしたMacで利用できます。アーカイブがそれらのMac間でコピーされることはありません。",
+ "People and organizations appear in these pickers as your files are read. Nothing to pick yet?": "ファイルが読み取られると、人物と組織がこれらの選択肢に表示されます。まだ選べるものがありませんか？",
+ "Pick a party to follow what it paid, hop by hop. Each later party can pass on at most what reached it in this trace; where it received more than it passed on, or nothing onward is recorded, the money stops. %@": "当事者を選ぶと、その支払いをホップごとに追跡できます。後続の各当事者は、この追跡で受け取った額までしか転送できません。転送した額より多く受け取った場合、または転送の記録がない場合、資金の流れはそこで止まります。%@",
+ "Pick two different people or organizations first.": "まず異なる2つの人物または組織を選択してください。",
+ "pinning what was known": "既知事項の固定",
+ "Possible innocent explanations (the AI's suggestions)": "無実の可能性のある説明（AIの提案）",
+ "Posted %@ %@ — find it later in Documents by this number or any value you entered.": "%1$@ %2$@を投稿しました — あとで「書類」でこの番号または入力した値で見つけられます。",
+ "Press Confirm on each step to finalize it (auto-complete is off).": "各ステップの「確認」を押して確定してください（自動完了はオフです）。",
+ "Preview (%lld rows)": {
+  "other": "プレビュー（%lld行）"
+ },
+ "Printed. %@": "印刷しました。%@",
+ "Proposed chronology": "提案された年表",
+ "Purpose": "目的",
+ "Quality — %lld warnings": {
+  "other": "品質 — 警告%lld件"
+ },
+ "Quality — clean": "品質 — 問題なし",
+ "quote “%@”": "引用「%@」",
+ "Re-included a row": "行を再び含めました",
+ "Re-run with the saved query; the earlier run stays in the history.": "保存したクエリで再実行します。以前の実行は履歴に残ります。",
+ "Read": "読み取り済み",
+ "Read %lld documents; %lld unchanged; %lld could not be read.": {
+  "other": "書類%1$lld件を読み取りました。%2$lld件は変更なし、%3$lld件は読み取れませんでした。"
+ },
+ "Read %lld documents.": {
+  "other": "書類%lld件を読み取りました。"
+ },
+ "Read %lld files. Use “Check every file is accounted for” when reading finishes.": {
+  "other": "ファイル%lld件を読み取りました。読み取りが終わったら「すべてのファイルが把握されているか確認」を使ってください。"
+ },
+ "Read %lld new files.": {
+  "other": "新しいファイル%lld件を読み取りました。"
+ },
+ "Read the answer against its citations; the judgement is yours.": "回答をその引用と照らし合わせて読んでください。判断するのはあなたです。",
+ "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.": "このファイルをもう一度読み取ります。Macが混み合っていたために文字認識に失敗したスキャンは、2回目に読み取れることがよくあります。",
+ "Read-only: this draft is not saved because no subscription stands. Its last saved version is kept; subscribe to edit it.": "読み取り専用：有効なサブスクリプションがないため、この下書きは保存されません。最後に保存したバージョンは保持されています。編集するにはサブスクリプションに登録してください。",
+ "Reading this case: about %@ credits; you have %@.": "この案件の読み取り：約%1$@クレジット。残高：%2$@。",
+ "Reading this case: about %@ credits; your balance is shown after the first AI request this month.": "この案件の読み取り：約%@クレジット。残高は今月最初のAIリクエストの後に表示されます。",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents (AI Pro reads more at once).": "一度にこれだけ読み取るには約%1$@クレジットが必要で、%2$@の1回あたりの上限%3$@クレジットを超えます。書類の数を減らしてください（AI Proでは一度により多く読み取れます）。",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents.": "一度にこれだけ読み取るには約%1$@クレジットが必要で、%2$@の1回あたりの上限%3$@クレジットを超えます。書類の数を減らしてください。",
+ "Reading this much at once needs about %@ credits, more than this plan's %@-credit limit for one read. Select fewer documents.": "一度にこれだけ読み取るには約%1$@クレジットが必要で、このプランの1回あたりの上限%2$@クレジットを超えます。書類の数を減らしてください。",
+ "reading what was known": "既知事項の閲覧",
+ "reason: %@": "理由：%@",
+ "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed.": {
+  "other": "証明書がブロックされました：引用したソースのバージョン%lld件に保管ハッシュの記録がありません。何も封印されていません。"
+ },
+ "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed.": {
+  "other": "証明書がブロックされました：重要な主張%lld件が再度開けないソースを引用しています。何も封印されていません。"
+ },
+ "received into the case": "案件に受領済み",
+ "Reconciles: opening + money in − money out equals the stated closing balance, and every record of the account in the period is on the statement.": "一致：期首残高＋入金−出金が記載された期末残高と等しく、期間内の口座の記録はすべて明細書に記載されています。",
+ "Recorded as a past observation.": "過去の観察として記録しました。",
+ "Recorded as given to %@.": "%@に提供したものとして記録しました。",
+ "Recorded at that moment: %@, %@ by %@.": "その時点の記録：%1$@、%2$@に%3$@が記録。",
+ "recorded by %@": "記録者：%@",
+ "Recorded.": "記録しました。",
+ "recording absences": "不在の記録",
+ "recording closure positions": "終結時の立場の記録",
+ "recording late material": "遅れて届いた資料の記録",
+ "recording review findings": "レビューの調査結果の記録",
+ "recording statements": "陳述の記録",
+ "recording whereabouts": "所在の記録",
+ "Records that these two statements conflict in this case. Key: ⌥⌘Y.": "この案件でこれら2つの陳述が矛盾していることを記録します。キー：⌥⌘Y。",
+ "Redaction removes the terms you list from extractable text; it is not a certification of disclosure. Review scanned pages, metadata, and attachments yourself. This is a tool, not legal advice.": "墨消しは、指定した語句を抽出可能なテキストから削除するものであり、開示の認証ではありません。スキャンしたページ、メタデータ、添付ファイルはご自身で確認してください。これはツールであり、法的助言ではありません。",
+ "referencing other cases": "他の案件の参照",
+ "Refused %@": "%@を拒否しました",
+ "Refused %@ (Document %lld)": "%1$@を拒否しました（書類%2$lld）",
+ "Refused over the case's authorized scope: %@": "案件の許可された範囲で拒否しました：%@",
+ "Registered %@ — activate it on the Compliance Board to govern new runs.": "%@を登録しました — 新しい実行に適用するには、コンプライアンスボードで有効にしてください。",
+ "Registration refused: %@": "登録が拒否されました：%@",
+ "Rejected by %@, %@: %@": "%1$@が却下、%2$@：%3$@",
+ "Remove %@?": "%@を削除しますか？",
+ "Remove folder?": "フォルダを削除しますか？",
+ "Remove from the list. The draft stays in the record (with its versions and exports); use Erase to remove its content.": "一覧から削除します。下書きは記録に残ります（バージョンと書き出しも含む）。内容を削除するには「消去」を使ってください。",
+ "Removed %lld stored copies of its files.": {
+  "other": "そのファイルの保存済みコピー%lld件を削除しました。"
+ },
+ "Reopened gap": "欠落を再開",
+ "resets %@": "%@にリセット",
+ "Resolved contradiction": "矛盾を解決",
+ "Resolved since last check: conflicts: %lld, gaps: %lld": "前回の確認以降に解決：競合%1$lld件、欠落%2$lld件",
+ "Resolved since last check: conflicts: %lld, gaps: %lld · last reviewed %@": "前回の確認以降に解決：競合%1$lld件、欠落%2$lld件 · 最終レビュー %3$@",
+ "Restored: %@": "復元しました：%@",
+ "Resumed matter \"%@\"": "事件「%@」を再開しました",
+ "Resumed matter \"%@\" — %lld new documents in its workspace are not in the case yet. Use “Review new documents” to add them.": {
+  "other": "事件「%1$@」を再開しました — ワークスペースの新しい書類%2$lld件がまだ案件に入っていません。追加するには「新しい書類をレビュー」を使ってください。"
+ },
+ "Resumed matter \"%@\" under %@": "事件「%1$@」を%2$@として再開しました",
+ "reversed by %@": "%@により取り消し",
+ "reverses %@": "%@を取り消し",
+ "Review saved as a new revision.": "レビューを新しい改訂版として保存しました。",
+ "Reviewed": "レビュー済み",
+ "row %lld has both a debit and a credit; which one it is was not guessed.": "%lld行目に出金と入金の両方があります。どちらであるかは推測していません。",
+ "row %lld has no date.": "%lld行目に日付がありません。",
+ "row %lld is an opening, closing, balance or total line, not an entry — record balances on the statement and remove that line.": "%lld行目は期首、期末、残高、または合計の行であり、取引ではありません — 残高は明細書に記録し、その行を削除してください。",
+ "Row %lld is dated %@, outside the statement period %@ – %@.": "%1$lld行目の日付は%2$@で、明細書の期間%3$@ – %4$@の外です。",
+ "Row %lld recorded as excluded from the case report, with your note as the reason.": "%lld行目を、あなたのメモを理由として、案件レポートから除外したものとして記録しました。",
+ "Row %lld selected for the case report (%@; every citation and the revision kept).": "%1$lld行目を案件レポート用に選択しました（%2$@。すべての引用と改訂版を保持）。",
+ "row %lld: “%@” is not a calendar day": "%1$lld行目：「%2$@」は暦日ではありません",
+ "Rows ready: %lld, refused: %lld. All or nothing: a refused row stops the whole import.": "準備完了の行：%1$lld、拒否された行：%2$lld。全件か無しか：拒否された行が1つでもあると読み込み全体が停止します。",
+ "run %@, %@": "実行 %1$@、%2$@",
+ "run not recorded (made before runs were kept)": "実行の記録なし（実行が保持される前に作成）",
+ "Sanctions lists": "制裁リスト",
+ "Save your review first — what is carried into the case is the saved revision.": "まずレビューを保存してください — 案件に取り込まれるのは保存された改訂版です。",
+ "Saved “%@” (version %lld).": "「%1$@」（バージョン%2$lld）を保存しました。",
+ "Saved %@ · sha256 %@…": "%1$@を保存しました · sha256 %2$@…",
+ "Saved as version %lld (a draft until you accept it).": "バージョン%lldとして保存しました（承認するまでは下書きです）。",
+ "Saved as version %lld; version %lld is kept.": "バージョン%1$lldとして保存しました。バージョン%2$lldは保持されています。",
+ "Saved views: %@": "保存したビュー：%@",
+ "Saved: %lld pages, %lld lines recognised (mean confidence %@).": {
+  "other": "保存しました：%1$lldページ、%2$lld行を認識（平均信頼度 %3$@）。"
+ },
+ "saving the plan": "計画の保存",
+ "Say what arrived.": "届いたものを記入してください。",
+ "Say what is requested.": "請求する内容を記入してください。",
+ "Say why first.": "まず理由を記入してください。",
+ "Say why.": "理由を記入してください。",
+ "Scenario override — the base value is untouched; see the scenario panel": "シナリオによる上書き — 基準値は変更されていません。シナリオパネルを参照してください",
+ "Sealed %lld claims into %@ — verify it anytime in Verify Receipt.": {
+  "other": "主張%1$lld件を%2$@に封印しました — 「証明書を検証」でいつでも検証できます。"
+ },
+ "Second entity": "2つ目のエンティティ",
+ "see the allegation": "申し立てを参照",
+ "See the result below.": "下の結果を参照してください。",
+ "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.": "ページ画像をオンラインAIに送信し（事前に表示されます）、その文字起こしを、このファイルを引用する明確にマークされた別の書類として追加します。ファイル自体は変更されません。",
+ "Sent to the app": "アプリに送信",
+ "Set aside from the brief by you (%lld) — still in the case": "あなたが概要から除外したもの（%lld） — 案件には残っています",
+ "Set aside from the brief. The record is unchanged.": "概要から除外しました。記録は変更されていません。",
+ "Set by %@ on %@: %@.": "%1$@が%2$@に設定：%3$@。",
+ "Set by %@ on %@.": "%1$@が%2$@に設定。",
+ "Set by %@: %@.": "%1$@が設定：%2$@。",
+ "Set by %@.": "%@が設定。",
+ "Set each row to Accepted or Rejected, then save.": "各行を「承認」または「却下」にしてから保存してください。",
+ "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.": "選択した理由で、この案件ではこれを見送ります。どちらの書類も変更されません。キー：⌥⌘N。",
+ "Since the history saved %@: %lld new · %lld no longer supported · %lld changed.": "履歴の保存（%1$@）以降：新規%2$lld件 · 裏付けがなくなったもの%3$lld件 · 変更%4$lld件。",
+ "Since the history saved %@: nothing changed.": "履歴の保存（%@）以降：変更はありません。",
+ "SIU investigation: closed": "SIU調査：終了",
+ "SIU investigation: open": "SIU調査：実施中",
+ "Source %@": "ソース %@",
+ "Source value — drills through to %lld bound sources": {
+  "other": "ソースの値 — 結び付けられたソース%lld件にドリルスルーします"
+ },
+ "Source value with NO binding (should not happen)": "結び付けのないソースの値（本来は起こりません）",
+ "Sources changed: fingerprints that no longer match: %lld, source versions missing: %lld. Rebuild before relying on these findings.": "ソースが変更されました：一致しなくなったフィンガープリント：%1$lld件、欠けているソースのバージョン：%2$lld件。これらの調査結果に依拠する前に再作成してください。",
+ "Sources check out: %lld recorded fingerprints match; no source is missing.": {
+  "other": "ソースの確認が取れました：記録されたフィンガープリント%lld件が一致し、欠けているソースはありません。"
+ },
+ "Split": "分割",
+ "starting a review": "レビューの開始",
+ "Starts a new %@ record and walks the real-life stages to the finished hardcopy.": "新しい%@の記録を開始し、完成したハードコピーまでの実際の段階を順にたどります。",
+ "State the review's purpose below.": "下にレビューの目的を記載してください。",
+ "status": "ステータス",
+ "Step %lld of %lld · Now: %@ → Finish": "ステップ%1$lld／%2$lld · 現在：%3$@ → 完了",
+ "Step %lld of %lld · Now: %@ → Next: %@": "ステップ%1$lld／%2$lld · 現在：%3$@ → 次：%4$@",
+ "Step added.": "ステップを追加しました。",
+ "Step removed (kept in the case record).": "ステップを削除しました（案件の記録には保持されています）。",
+ "Steps: %@": "ステップ：%@",
+ "Still naming them (not erased): %@.": "まだ名前が残っているもの（消去されていません）：%@。",
+ "Stopped at %lld files.": {
+  "other": "%lld件のファイルで停止しました。"
+ },
+ "Studio work could not be loaded: %@": "スタジオの作業を読み込めませんでした：%@",
+ "Subscribe to add a register entry": "登録簿の項目を追加するにはサブスクリプションに登録",
+ "Subscribe to add documents": "書類を追加するにはサブスクリプションに登録",
+ "Subscribe to add documents, edit and run jobs": "書類の追加、ジョブの編集と実行にはサブスクリプションに登録",
+ "Subscribe to analyse with AI": "AIで分析するにはサブスクリプションに登録",
+ "Subscribe to approve findings": "調査結果を承認するにはサブスクリプションに登録",
+ "Subscribe to ask questions": "質問するにはサブスクリプションに登録",
+ "Subscribe to attach documents": "書類を添付するにはサブスクリプションに登録",
+ "Subscribe to auto-fill the case": "案件を自動入力するにはサブスクリプションに登録",
+ "Subscribe to build a dataset from the evidence": "証拠からデータセットを作成するにはサブスクリプションに登録",
+ "Subscribe to build findings": "調査結果を作成するにはサブスクリプションに登録",
+ "Subscribe to carry a result into the case": "結果を案件に取り込むにはサブスクリプションに登録",
+ "Subscribe to carry a reviewed item into the case": "レビュー済みの項目を案件に取り込むにはサブスクリプションに登録",
+ "Subscribe to change a case's documents": "案件の書類を変更するにはサブスクリプションに登録",
+ "Subscribe to close a matter": "事件を終結するにはサブスクリプションに登録",
+ "Subscribe to complete a work-center step": "ワークセンターの手順を完了するにはサブスクリプションに登録",
+ "Subscribe to continue": "続けるにはサブスクリプションに登録",
+ "Subscribe to create a dataset": "データセットを作成するにはサブスクリプションに登録",
+ "Subscribe to edit a dataset": "データセットを編集するにはサブスクリプションに登録",
+ "Subscribe to edit a register entry": "登録簿の項目を編集するにはサブスクリプションに登録",
+ "Subscribe to edit a work-center run": "ワークセンターの実行を編集するにはサブスクリプションに登録",
+ "Subscribe to edit analyses": "分析を編集するにはサブスクリプションに登録",
+ "Subscribe to edit and analyse again": "編集して再分析するにはサブスクリプションに登録",
+ "Subscribe to edit studio drafts": "スタジオの下書きを編集するにはサブスクリプションに登録",
+ "Subscribe to edit the case file": "案件ファイルを編集するにはサブスクリプションに登録",
+ "Subscribe to file an analysis": "分析を登録するにはサブスクリプションに登録",
+ "Subscribe to import a statement": "明細書を読み込むにはサブスクリプションに登録",
+ "Subscribe to import into the case": "案件に読み込むにはサブスクリプションに登録",
+ "Subscribe to keep working": "作業を続けるにはサブスクリプションに登録",
+ "Subscribe to open a case": "案件を開くにはサブスクリプションに登録",
+ "Subscribe to read captured items": "取り込んだ項目を読み取るにはサブスクリプションに登録",
+ "Subscribe to read larger cases with AI Pro": "AI Proで大きな案件を読み取るにはサブスクリプションに登録",
+ "Subscribe to read your folders": "フォルダを読み取るにはサブスクリプションに登録",
+ "Subscribe to record a job as not applicable": "ジョブを該当なしとして記録するにはサブスクリプションに登録",
+ "Subscribe to record money": "金銭を記録するにはサブスクリプションに登録",
+ "Subscribe to rename a work-center run": "ワークセンターの実行の名前を変更するにはサブスクリプションに登録",
+ "Subscribe to reopen a matter": "事件を再開するにはサブスクリプションに登録",
+ "Subscribe to review people and organisations": "人物と組織をレビューするにはサブスクリプションに登録",
+ "Subscribe to run jobs": "ジョブを実行するにはサブスクリプションに登録",
+ "Subscribe to save a review": "レビューを保存するにはサブスクリプションに登録",
+ "Subscribe to save a work-center variant": "ワークセンターのバリエーションを保存するにはサブスクリプションに登録",
+ "Subscribe to share an import with the team": "読み込みをチームと共有するにはサブスクリプションに登録",
+ "Subscribe to start a matter": "事件を開始するにはサブスクリプションに登録",
+ "Subscribe to start a work-center run": "ワークセンターの実行を開始するにはサブスクリプションに登録",
+ "Subscribe to transform a dataset": "データセットを変換するにはサブスクリプションに登録",
+ "Subscribe to upgrade your AI plan": "AIプランをアップグレードするにはサブスクリプションに登録",
+ "Subscribe to use the AI plans": "AIプランを利用するにはサブスクリプションに登録",
+ "Subscribe to use this action": "この操作を利用するにはサブスクリプションに登録",
+ "Subscribe to withdraw findings": "調査結果を取り下げるにはサブスクリプションに登録",
+ "Subscribe to work on scenarios": "シナリオを作業するにはサブスクリプションに登録",
+ "Subscribe to work on your own documents": "ご自身の書類を扱うにはサブスクリプションに登録",
+ "Suggested screens: %@": "推奨される画面：%@",
+ "Suggestions kept: %lld, left out: %lld (they did not cite or quote the case's documents) · %@": "保持した提案：%1$lld件、除外：%2$lld件（案件の書類を引用していなかったもの） · %3$@",
+ "Superseded": "置き換え済み",
+ "Supply what the job reports as missing and run it again.": "ジョブが不足していると報告したものを用意して、もう一度実行してください。",
+ "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.": "「設定 ▸ モジュール」でオンラインモードをオンにし、AI Includedまたは自分のプロバイダを選択してください。",
+ "taken into the case": "案件に取り込み済み",
+ "Technical details — %@": "技術的な詳細 — %@",
+ "Technical details — stage: %@": "技術的な詳細 — 段階：%@",
+ "Technical details — stage: %@ — %@": "技術的な詳細 — 段階：%1$@ — %2$@",
+ "the %@ plan": "%@プラン",
+ "The %lld steps:  %@": {
+  "other": "%1$lld個のステップ：  %2$@"
+ },
+ "The AI is not available on this Mac now; the offline review above is complete without it.": "現在このMacではAIを利用できません。上のオフラインのレビューはAIなしで完了しています。",
+ "The AI reading did not run: %@.": "AIによる読み取りは実行されませんでした：%@。",
+ "The AI reading did not run.": "AIによる読み取りは実行されませんでした。",
+ "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile.": "AIサービスは今月の処理能力の上限に達したため、1日まで一時停止しています。その間、料金は発生しません。",
+ "The AI's explanation (its own words; not checked)": "AIによる説明（AI自身の言葉。未確認）",
+ "the allegation": "申し立て",
+ "The App Store could not confirm %@. Nothing was charged twice; try Restore purchases.": "App Storeで%@を確認できませんでした。二重に請求されることはありません。「購入内容を復元」をお試しください。",
+ "The backup could not be added to this Mac's list of backups (the ledger is not open).": "バックアップをこのMacのバックアップ一覧に追加できませんでした（台帳が開いていません）。",
+ "The briefing's steps (as frozen, or as the case is now).": "ブリーフィングのステップ（固定時のもの、または現在の案件のもの）。",
+ "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.": "案件は終結しているため、この実行で結果は置き換えられませんでした。結果は「案件ツール ▸ 終結と再開」で待機しています：使うには案件を再開して、ジョブをもう一度実行してください。",
+ "The case is closed.": "案件は終結しています。",
+ "the case's documents do not support an answer": "案件の書類が回答を裏付けていません",
+ "The case's money report, as the report and the package show it.": "案件の金銭レポート（レポートとパッケージに示されるとおり）。",
+ "The changes could not be read, so they cannot be marked as seen.": "変更を読み取れなかったため、既読にできません。",
+ "The changes have not been read yet.": "変更はまだ読み取られていません。",
+ "The check could not run: %@. This is not a clean result.": "確認を実行できませんでした：%@。問題なしという結果ではありません。",
+ "the closing balance is not recorded or cannot be read": "期末残高が記録されていないか、読み取れません",
+ "The correction is recorded beside the confirmed answer, which is kept.": "訂正は確認済みの回答の横に記録され、回答は保持されます。",
+ "the credit pack": "クレジットパック",
+ "The disposition and who authorised it are needed.": "処分内容と、それを承認した人が必要です。",
+ "The document opens at its start; find the place by the cited words.": "書類は先頭から開きます。引用された文言で位置を探してください。",
+ "The draft could not be assigned to the case: %@": "下書きを案件に割り当てられませんでした：%@",
+ "The erasure register beside your ledger could not be read, so it was not checked whether a restored backup brought back something you erased.": "台帳の横にある消去登録簿を読み取れなかったため、復元したバックアップが消去した内容を元に戻していないかは確認されていません。",
+ "The export was written, but its record could not be saved: %@": "書き出しは完了しましたが、その記録を保存できませんでした：%@",
+ "The file cannot be read: %@": "ファイルを読み取れません：%@",
+ "The file has no statement rows.": "ファイルに明細書の行がありません。",
+ "The first month is after the last.": "最初の月が最後の月より後になっています。",
+ "The governing protocol '%@' requires a phase this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "適用されるプロトコル「%1$@」は、このアプリがまだ機械的に観察できない段階を必要とします：%2$@。このプロトコルでの実行は適合しえません — 別のプロトコルを選択するか、修正してください。",
+ "The governing protocol '%@' requires phases this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "適用されるプロトコル「%1$@」は、このアプリがまだ機械的に観察できない段階を必要とします：%2$@。このプロトコルでの実行は適合しえません — 別のプロトコルを選択するか、修正してください。",
+ "The integrity chain is not available, so the case's record could not be checked.": "完全性チェーンが利用できないため、案件の記録を確認できませんでした。",
+ "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening.": "ライブラリがまだ開いていないため、スタジオの作業を読み込んだり保存したりできません。アプリが開き終わるまでお待ちください。",
+ "The library isn't open yet; nothing was added.": "ライブラリがまだ開いていません。何も追加されていません。",
+ "The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately.": "ライブラリは暗号化されたままです。復旧キー（設定 ▸ データ ▸ 暗号化）は別に保管してください。",
+ "The list of backups this Mac made could not be read, so backups made before this erasure are not named here.": "このMacが作成したバックアップの一覧を読み取れなかったため、この消去より前に作成したバックアップをここに示せません。",
+ "The list of cases could not be read (%@)": "案件の一覧を読み取れませんでした（%@）",
+ "The membership is ended; what they recorded keeps their name.": "メンバーシップを終了しました。その人が記録したものには名前が残ります。",
+ "the move could not be verified, so the old copy was kept": "移動を検証できなかったため、古いコピーを保持しました",
+ "The nearest state recorded before it: %@, %@ by %@.": "それ以前に記録された最も近い状態：%1$@、%2$@に%3$@が記録。",
+ "The newest events could not be sealed (%@); they are counted as pending.": "最新の記録を封印できませんでした（%@）。保留中として数えています。",
+ "The newest events could not be sealed first (%@); they are counted as waiting.": "最新の記録を先に封印できませんでした（%@）。待機中として数えています。",
+ "the opening balance is not recorded or cannot be read": "期首残高が記録されていないか、読み取れません",
+ "the person": "本人",
+ "The plan has not changed.": "計画は変更されていません。",
+ "The record of erasures could not be read, so backups made before an erasure cannot be listed here.": "消去の記録を読み取れなかったため、消去より前に作成したバックアップをここに一覧表示できません。",
+ "The recovery key was not shown: %@": "復旧キーを表示できませんでした：%@",
+ "The relationship table was not saved; the image alone does not show the sources — export the table too.": "関係表は保存されませんでした。画像だけではソースがわかりません — 表も書き出してください。",
+ "The result could not be read: %@": "結果を読み取れませんでした：%@",
+ "The role is ended; it stays in the profile's history.": "役割を終了しました。プロフィールの履歴には残ります。",
+ "the same file was already received; not read again": "同じファイルをすでに受領済み。再度は読み取りません",
+ "The saved file could not be read back to check it, so it was not recorded as an export. Export again.": "保存したファイルを読み戻して確認できなかったため、書き出しとして記録しませんでした。もう一度書き出してください。",
+ "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again.": "保存したファイルが準備したレポートと一致しない（SHA-256が異なる）ため、書き出しとして記録しませんでした。もう一度書き出してください。",
+ "The shelf could not be updated.": "棚を更新できませんでした。",
+ "The sources could not be checked: %@": "ソースを確認できませんでした：%@",
+ "The statement is being imported.": "明細書を読み込み中です。",
+ "the statement's currency is not stated": "明細書の通貨が記載されていません",
+ "The task is open again.": "タスクを再開しました。",
+ "The task is withdrawn and kept in the case with your reason.": "タスクを取り下げ、あなたの理由とともに案件内に保持しました。",
+ "The template has no name.": "テンプレートに名前がありません。",
+ "The template is withdrawn.": "テンプレートを取り下げました。",
+ "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged.": "この実行を開始したときのステップのバージョンは、このバージョンのアプリでは利用できません。その記録は変更されていません。",
+ "Their distilled memory refreshes in Ask and the briefing.": "抽出されたメモリは「質問」とブリーフィングで更新されます。",
+ "Their reference: %@": "相手方の参照番号：%@",
+ "Their reference: %@ · Reply promised by %@": "相手方の参照番号：%1$@ · 回答期限（約束）：%2$@",
+ "There is no earlier version yet.": "以前のバージョンはまだありません。",
+ "This case's questions, people, dated events, their sources and your links, in the documented exchange format.": "この案件の質問、人物、日付付きの出来事、そのソースとあなたのリンク（文書化された交換形式）。",
+ "This draft belongs to another case, so it was not assigned to or filled from “%@”. Start a new draft for that case.": "この下書きは別の案件に属しているため、「%@」への割り当ても、そこからの入力も行いませんでした。その案件用に新しい下書きを開始してください。",
+ "This library is missing %lld parts of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "other": "このライブラリには、自動で追加できなかった構造の部分が%1$lld件欠けています：%2$@。調査結果を承認したり書き出したりする前に、バックアップを取ってサポートに連絡してください。"
+ },
+ "This month: about %@ of your %@ limit.": "今月：上限%2$@のうち約%1$@。",
+ "This request needs about %@ credits, more than the %lld one request may use. Select fewer passages.": "このリクエストには約%1$@クレジットが必要で、1回のリクエストで使える%2$lldを超えます。箇所の数を減らしてください。",
+ "This review's own findings, authorship and chronology.": "このレビュー自体の調査結果、作成者、年表。",
+ "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded.": "この実行は、開いている間にステップの新しいバージョンに移行しました。誤ったステップには何も保存されていません。再読み込みしました。",
+ "This run no longer exists.": "この実行はもう存在しません。",
+ "This run stays on its earlier steps: %@": "この実行は以前のステップのままです：%@",
+ "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps.": "この実行の記録されたステップが表示中のステップと一致しないため、何も変更しませんでした。現在のステップで新しい実行を開始してください。",
+ "This step is already confirmed.": "このステップはすでに確認済みです。",
+ "This workflow can't be advanced: %@": "このワークフローを進められません：%@",
+ "tracing findings": "調査結果の追跡",
+ "Transcribe a recording": "録音を文字起こしする",
+ "Transcribed": "文字起こし済み",
+ "Type a name.": "名前を入力してください。",
+ "Type both above.": "上の両方を入力してください。",
+ "Type in the search box at the top; a word search answers at once, without waiting for AI.": "上部の検索ボックスに入力してください。語句検索はAIを待たずにすぐに答えます。",
+ "Type it in the reason field above.": "上の理由フィールドに入力してください。",
+ "Type the identifier.": "識別子を入力してください。",
+ "Type the investigator's name above.": "上に調査員の名前を入力してください。",
+ "Type the name.": "名前を入力してください。",
+ "Type the person's name.": "人物の名前を入力してください。",
+ "Type the place.": "場所を入力してください。",
+ "Type the question first.": "まず質問を入力してください。",
+ "Type the question.": "質問を入力してください。",
+ "Type the reader's name.": "読み手の名前を入力してください。",
+ "Type the reason above.": "上に理由を入力してください。",
+ "Type the reason at the top.": "上部に理由を入力してください。",
+ "Type the reason below.": "下に理由を入力してください。",
+ "Type the statement period (yyyy-MM-dd).": "明細書の期間を入力してください（yyyy-MM-dd）。",
+ "Type the statement's currency (for example INR).": "明細書の通貨を入力してください（例：INR）。",
+ "Type the task first.": "まずタスクを入力してください。",
+ "Type the value.": "値を入力してください。",
+ "Type what you checked in “Completion note”.": "確認した内容を「完了メモ」に入力してください。",
+ "Type why it is withdrawn.": "取り下げる理由を入力してください。",
+ "Uncertain reading: “%@” — %@": "不確かな読み：「%1$@」 — %2$@",
+ "Undid a decision": "判断を取り消しました",
+ "Unresolved": "未解決",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@ in credit packs. Buy a credit pack in Settings ▸ Online, or use your own key.": "実行中は最大%1$@クレジットが確保されます（通常ははるかに少なく済みます）。クレジットパックの残高は%2$@です。「設定 ▸ オンライン」でクレジットパックを購入するか、自分のキーを使ってください。",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@. Buy a credit pack in Settings ▸ Online, wait for the monthly reset, or use your own key.": "実行中は最大%1$@クレジットが確保されます（通常ははるかに少なく済みます）。残高は%2$@です。「設定 ▸ オンライン」でクレジットパックを購入するか、毎月のリセットを待つか、自分のキーを使ってください。",
+ "Verification could not run: %@. This is not a clean result.": "検証を実行できませんでした：%@。問題なしという結果ではありません。",
+ "Wait for it to finish.": "完了するまでお待ちください。",
+ "waiting": "待機中",
+ "Waiting for a review decision (%lld)": "レビューの判断待ち（%lld）",
+ "Waiting for approval (for example Ask to Buy). It will unlock by itself once approved.": "承認待ちです（例：承認と購入のリクエスト）。承認されると自動的にロックが解除されます。",
+ "Waiting to be read": "読み取り待ち",
+ "What changed since an earlier version": "以前のバージョンからの変更点",
+ "Where the case stands": "案件の現状",
+ "Where the material stands (counts, not a measure of truth)": "資料の現状（件数であり、真実の尺度ではありません）",
+ "Where they overlap": "重なり合う部分",
+ "Where track was lost": "見失った箇所",
+ "while answering a question": "質問への回答中",
+ "who does it": "担当者",
+ "withdrawing capabilities": "能力の取り下げ",
+ "withdrawing profile lines": "プロフィール行の取り下げ",
+ "Withdrawn by %@ on %@: %@. It is not offered for new cases; every version is kept.": "%1$@が%2$@に取り下げ：%3$@。新しい案件では提示されません。すべてのバージョンは保持されています。",
+ "Withdrawn by %@ on %@. It is not offered for new cases; every version is kept.": "%1$@が%2$@に取り下げ。新しい案件では提示されません。すべてのバージョンは保持されています。",
+ "Withdrawn; the line is kept in the history.": "取り下げました。行は履歴に保持されています。",
+ "Withdrawn: it is no longer offered for new cases. Every version is kept; “Bring back” undoes it.": "取り下げました：新しい案件では提示されなくなりました。すべてのバージョンは保持されています。「戻す」で元に戻せます。",
+ "Withdrawn.": "取り下げました。",
+ "Work due or overdue (%lld)": "期限が近い、または期限切れの作業（%lld）",
+ "Work log — %lld actions on this matter": {
+  "other": "作業ログ — この事件での操作%lld件"
+ },
+ "Work product": "作業成果物",
+ "Work top to bottom on the left rail. Each step explains itself; fill its fields on the right.": "左側のレールを上から順に進めてください。各ステップに説明があります。右側でフィールドに入力してください。",
+ "Workflow complete — every step confirmed. All documents remain quotable from the Documents register.": "ワークフロー完了 — すべてのステップを確認しました。すべての書類は「書類」登録簿から引き続き引用できます。",
+ "Working — some checks still settling.": "処理中 — 一部の確認はまだ確定していません。",
+ "Write at least one part.": "少なくとも1つの部分を記入してください。",
+ "Write the day above (yyyy-MM-dd).": "上に日付を記入してください（yyyy-MM-dd）。",
+ "Write the finding.": "調査結果を記入してください。",
+ "Write the note.": "メモを記入してください。",
+ "Write the question first.": "まず質問を記入してください。",
+ "Written %@": "%@に作成",
+ "Written %@ · accepted %@": "%1$@に作成 · %2$@に承認",
+ "You are here — %@": "現在地 — %@",
+ "You can read and fill this now; it finalizes once the earlier step is done.": "今すぐ読んで入力できます。前のステップが完了すると確定します。",
+ "You were at: %@": "前回の場所：%@",
+ "You were at: %@ (inside %lld frames)": {
+  "other": "前回の場所：%1$@（%2$lld階層のフレーム内）"
+ },
+ "Your work is safe and readable — subscribe to keep editing": "作業は安全で、読み取ることもできます — 編集を続けるにはサブスクリプションに登録してください",
+ "Your work stays readable and exportable; backups, recovery and Help stay open.": "作業は引き続き読み取りと書き出しができ、バックアップ、復旧、ヘルプも引き続き利用できます。",
+ "action.dismiss.notice": "閉じる",
+ "action.dismiss.finding": "却下",
+ "hold.release": "保全を解除",
+ "hold.releasedOn": "%@に解除",
+ "hold.line.released": {
+  "other": "書類%1$lld件 · %2$@から · %3$@に解除"
+ },
+ "rca.approval.return": "差し戻す",
+ "statementDrift.title": "供述の変化",
+ "%lld earlier documents sharing a name, record identifier or reference with this page were compared with it (%lld found that way); other pairs across pages are not compared.": {
+  "other": "このページと名前、レコード識別子、または参照番号を共有する以前の書類%1$lld件と比較しました（そのうち%2$lld件を検出）。ページをまたぐその他の組み合わせは比較しません。"
+ },
+ "A check is running.": "確認を実行中です。",
+ "Against the case's money records (%lld money movements compared): %lld found.": {
+  "other": "案件の資金記録との照合（資金の動き%1$lld件を比較）：%2$lld件を検出。"
+ },
+ "AI is off — nothing was sent (%@). The rules compare only labelled values; a conflict written in sentences needs AI.": "AIはオフです。何も送信していません（%@）。ルールはラベル付きの値だけを比較します。文章で書かれた対立を見つけるにはAIが必要です。",
+ "AI is off or not set up.": "AIはオフか、設定されていません。",
+ "AI is off.": "AIはオフです。",
+ "Choose a contradiction in the list first.": "まずリストで矛盾を選択してください。",
+ "Choose a folder every device can reach — for example in iCloud Drive or Dropbox.": "すべてのデバイスからアクセスできるフォルダを選択してください（例：iCloud DriveやDropbox内）。",
+ "Choose why you are dismissing it.": "却下する理由を選択してください。",
+ "Compared %lld documents on this Mac: %lld found by the rules.": {
+  "other": "このMacで%1$lld件の書類を比較しました：ルールで%2$lld件を検出。"
+ },
+ "Compared %lld of this case's %lld documents on this Mac (the other %lld were not compared in this run): %lld found by the rules.": "このMacで、この案件の書類%2$lld件のうち%1$lld件を比較しました（残りの%3$lld件は今回は比較していません）：ルールで%4$lld件を検出。",
+ "Compared documents %lld–%lld of this case's %lld on this Mac: %lld found by the rules.": "このMacで、この案件の書類%3$lld件のうち%1$lld～%2$lld件目を比較しました：ルールで%4$lld件を検出。",
+ "Copied. %@": "コピーしました。%@",
+ "Could not read whether AI is set up: %@": "AIが設定されているかを読み取れませんでした：%@",
+ "Decisions already made are kept unless a document changed.": "書類が変更されない限り、すでに下した決定は保持されます。",
+ "No earlier document shares a name, record identifier or reference with this page, so no pair across pages was compared.": "このページと名前、レコード識別子、または参照番号を共有する以前の書類がないため、ページをまたぐ組み合わせは比較しませんでした。",
+ "Read in the order of the case question “%@” (documents matching its words first).": "案件の問い「%@」の順に読みました（その語を含む書類が先）。",
+ "Reading whether AI is set up…": "AIが設定されているかを確認中…",
+ "Say why in the note.": "メモに理由を書いてください。",
+ "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is.": "このMacでは同期がオフです。ここにあるものはすべてそのまま残り、フォルダも変更されません。",
+ "The AI look could not be prepared — nothing was sent (%@)": "AIによる確認を準備できませんでした。何も送信していません（%@）",
+ "The case's money records could not be read, so they were not compared.": "案件の資金記録を読み取れなかったため、比較しませんでした。",
+ "The check could not run: %@": "確認を実行できませんでした：%@",
+ "The look could not run: %@": "AIによる確認を実行できませんでした：%@",
+ "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "対立かどうかをルールで決めることはなくなりました。「AIで対立を探す…」を使ってください。AIが対立を見つけ、引用はすべて元の書類と照合されます。",
+ "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "あらゆる種類の対立をAIで探すには、送信される内容と見積もりを確認してから「確認を実行」を選択してください。",
+ "Use this folder": "このフォルダを使用"
 }

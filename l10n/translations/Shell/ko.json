@@ -986,5 +986,6 @@
  "map.origin.requestReceipt": "요청 증명서",
  "map.origin.rule": "규칙",
  "map.origin.task": "작업",
- "map.origin.workLink": "업무 기록"
+ "map.origin.workLink": "업무 기록",
+ "map.line.dismiss": "이 자동 연결선이 잘못되었습니다…"
 }

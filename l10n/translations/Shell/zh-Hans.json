@@ -986,5 +986,6 @@
  "map.origin.requestReceipt": "一份请求回执",
  "map.origin.rule": "一条规则",
  "map.origin.task": "一项任务",
- "map.origin.workLink": "一条工作记录"
+ "map.origin.workLink": "一条工作记录",
+ "map.line.dismiss": "这条自动连线有误…"
 }

@@ -1846,7 +1846,7 @@
  "help.tutorial.overview.expect": "“What the app could read” gives the documents read, partly read and not read, each one counted once, every unread one with its reason. The case reopens here, on the tab you leave, after a restart too.",
  "help.tutorial.overview.instruction": "Open Cases and open the matter. Its Overview starts with “This case at a glance”: the question, what waits for you, the evidence requests and “What the app could read”. Choose a count or the “Next:” step to go where it is done.",
  "help.tutorial.overview.title": "See the case at a glance and what was read",
- "help.tutorial.question.expect": "“Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done.",
+ "help.tutorial.question.expect": "“Created case “Project Delta slip” … with 8 sources in scope”, the jobs grouped in phases, and “Start here — open a case” done.",
  "help.tutorial.question.instruction": "Open Professional Jobs, choose the “Investigator” card and press “New case…”. Type the question “Why did the first delivery slip, and who approved the change?” and the title “Project Delta slip”, then press “Create case”.",
  "help.tutorial.question.title": "Choose the investigation question",
  "help.tutorial.request.expect": "The request is listed as Open with “No expected items listed.” and its history shows it was sent. The app sends nothing; only “Record decision” ever changes its status.",

@@ -15560,7 +15560,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Diese automatische Zeile ist falsch…“ – Blendet eine Linie, die die App aus den Einträgen gezogen hat, mit Ihrer Begründung aus. Die Linie wird unter der Fallkarte als verworfen gezählt und kann wieder eingeblendet werden; der Eintrag, aus dem sie stammt, wird nicht geändert – die Karte gibt an, wo er korrigiert werden kann."
+            "value" : "„Diese automatische Linie ist falsch…“ – Blendet eine Linie, die die App aus den Einträgen gezogen hat, mit Ihrer Begründung aus. Die Linie wird unter der Fallkarte als verworfen gezählt und kann wieder eingeblendet werden; der Eintrag, aus dem sie stammt, wird nicht geändert – die Karte gibt an, wo er korrigiert werden kann."
           }
         },
         "en" : {
@@ -15584,25 +15584,25 @@
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“यह स्वचालित पंक्ति ग़लत है…” — ऐप द्वारा रिकॉर्ड से बनाई गई किसी रेखा को आपके कारण के साथ छिपाता है। रेखा को मैप के नीचे ख़ारिज के रूप में गिना जाता है और उसे फिर से दिखाया जा सकता है; जिस रिकॉर्ड से वह आती है वह नहीं बदलता — कार्ड बताता है कि उसे कहाँ सुधारना है।"
+            "value" : "“यह स्वचालित रेखा ग़लत है…” — ऐप द्वारा रिकॉर्ड से बनाई गई किसी रेखा को आपके कारण के साथ छिपाता है। रेखा को मैप के नीचे ख़ारिज के रूप में गिना जाता है और उसे फिर से दिखाया जा सकता है; जिस रिकॉर्ड से वह आती है वह नहीं बदलता — कार्ड बताता है कि उसे कहाँ सुधारना है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Questa riga automatica è sbagliata…” — Nasconde una linea che l'app ha tracciato dai record, con la tua motivazione. La linea viene conteggiata sotto la mappa come ignorata e può essere mostrata di nuovo; il record da cui proviene non viene modificato — la scheda indica dove correggerlo."
+            "value" : "“Questa linea automatica è sbagliata…” — Nasconde una linea che l'app ha tracciato dai record, con la tua motivazione. La linea viene conteggiata sotto la mappa come ignorata e può essere mostrata di nuovo; il record da cui proviene non viene modificato — la scheda indica dove correggerlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「この自動生成された行は誤りです…」— アプリが記録から描いた線を、あなたの理由とともに非表示にします。その線はマップの下に見送り済みとして数えられ、再表示できます。元の記録は変更されません。カードにどこで訂正すればよいかが表示されます。"
+            "value" : "「この自動の線は誤りです…」— アプリが記録から描いた線を、あなたの理由とともに非表示にします。その線はマップの下に見送り済みとして数えられ、再表示できます。元の記録は変更されません。カードにどこで訂正すればよいかが表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘이 자동 생성된 줄이 잘못되었습니다…’ — 앱이 기록에서 그린 선을 사용자의 이유와 함께 숨깁니다. 이 선은 맵 아래에 기각됨으로 집계되며 다시 표시할 수 있습니다. 근거가 된 기록은 바뀌지 않으며, 카드에 어디서 수정하면 되는지 표시됩니다."
+            "value" : "‘이 자동 연결선이 잘못되었습니다…’ — 앱이 기록에서 그린 선을 사용자의 이유와 함께 숨깁니다. 이 선은 맵 아래에 기각됨으로 집계되며 다시 표시할 수 있습니다. 근거가 된 기록은 바뀌지 않으며, 카드에 어디서 수정하면 되는지 표시됩니다."
           }
         },
         "pt-BR" : {
@@ -15614,13 +15614,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「这条自动生成的行有误…」——附上你的理由，隐藏应用根据记录绘制的一条连线。这条连线会在图谱下方计为已忽略，并可以再次显示；它所依据的记录不会改变——卡片会说明在哪里更正。"
+            "value" : "「这条自动连线有误…」——附上你的理由，隐藏应用根据记录绘制的一条连线。这条连线会在图谱下方计为已忽略，并可以再次显示；它所依据的记录不会改变——卡片会说明在哪里更正。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「這條自動產生的連線有誤…」——以您的理由隱藏 App 根據紀錄繪製的一條線。這條線會在案件圖下方計為已忽略，並可再次顯示；其所依據的紀錄不會變更——卡片會說明要在哪裡更正。"
+            "value" : "「這條自動連線有誤…」——以您的理由隱藏 App 根據紀錄繪製的一條線。這條線會在案件圖下方計為已忽略，並可再次顯示；其所依據的紀錄不會變更——卡片會說明要在哪裡更正。"
           }
         }
       }
@@ -89234,7 +89234,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Statuez sur chaque élément : « Confirmer », « Ignorer » avec une raison, ou « Preuves supplémentaires nécessaires ». Un élément de l’AI reste une proposition tant que vous ne l’avez pas confirmé ; un élément confirmé peut être repris avec « Inclure dans le rapport », chaque côté sous forme de citation — dans le rapport, le paquet de l’affaire et les fichiers PDF et Word."
+            "value" : "Statuez sur chaque élément : « Confirmer », « Écarter » avec une raison, ou « Preuves supplémentaires nécessaires ». Un élément de l’AI reste une proposition tant que vous ne l’avez pas confirmé ; un élément confirmé peut être repris avec « Inclure dans le rapport », chaque côté sous forme de citation — dans le rapport, le paquet de l’affaire et les fichiers PDF et Word."
           }
         },
         "hi" : {
@@ -89246,37 +89246,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Decidi su ogni elemento: “Conferma”, “Ignora” con un motivo, oppure “Servono altre prove”. Un elemento dell'AI è una proposta finché non lo confermi; uno confermato può essere riportato con “Includi nel report”, ogni parte come citazione — nel report, nel pacchetto del caso e nei file PDF e Word."
+            "value" : "Decidi su ogni elemento: “Conferma”, “Scarta” con un motivo, oppure “Servono altre prove”. Un elemento dell'AI è una proposta finché non lo confermi; uno confermato può essere riportato con “Includi nel report”, ogni parte come citazione — nel report, nel pacchetto del caso e nei file PDF e Word."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "各項目を判断します：「確認」、理由を付けて「閉じる」、または「さらに証拠が必要」。AIの項目は、あなたが確認するまでは提案です。確認した項目は「レポートに含める」で、すべての側を引用として、レポート、案件パッケージ、PDFファイルとWordファイルに含められます。"
+            "value" : "各項目を判断します：「確認」、理由を付けて「却下」、または「さらに証拠が必要」。AIの項目は、あなたが確認するまでは提案です。確認した項目は「レポートに含める」で、すべての側を引用として、レポート、案件パッケージ、PDFファイルとWordファイルに含められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "각 항목을 결정하세요. ‘확인’, 이유와 함께 ‘닫기’, 또는 ‘추가 증거 필요’. AI 항목은 확인하기 전까지는 제안일 뿐입니다. 확인된 항목은 ‘보고서에 포함’으로 옮길 수 있으며, 모든 쪽이 인용으로 보고서, 사건 패키지, PDF 및 Word 파일에 들어갑니다."
+            "value" : "각 항목을 결정하세요. ‘확인’, 이유와 함께 ‘기각’, 또는 ‘추가 증거 필요’. AI 항목은 확인하기 전까지는 제안일 뿐입니다. 확인된 항목은 ‘보고서에 포함’으로 옮길 수 있으며, 모든 쪽이 인용으로 보고서, 사건 패키지, PDF 및 Word 파일에 들어갑니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Decida cada item: “Confirmar”, “Dispensar” com um motivo ou “Precisa de mais evidências”. Um item da AI é uma proposta até você confirmá-lo; um confirmado pode ser levado com “Incluir no relatório”, cada lado como uma citação — no relatório, no pacote do caso e nos arquivos PDF e Word."
+            "value" : "Decida cada item: “Confirmar”, “Descartar” com um motivo ou “Precisa de mais evidências”. Um item da AI é uma proposta até você confirmá-lo; um confirmado pode ser levado com “Incluir no relatório”, cada lado como uma citação — no relatório, no pacote do caso e nos arquivos PDF e Word."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "对每个项目作出决定：「确认」、附理由「忽略」，或「需要更多证据」。在你确认之前，AI 项目只是一项提议；已确认的项目可以通过「包含在报告中」带入，各方都作为引用——出现在报告、案件文件包以及 PDF 和 Word 文件中。"
+            "value" : "对每个项目作出决定：「确认」、附理由「驳回」，或「需要更多证据」。在你确认之前，AI 项目只是一项提议；已确认的项目可以通过「包含在报告中」带入，各方都作为引用——出现在报告、案件文件包以及 PDF 和 Word 文件中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "決定每個項目：「確認」、附理由「忽略」，或「需要更多證據」。AI 項目在您確認之前都只是提議；已確認的項目可以用「納入報告」帶入，每一方都會成為引註——出現在報告、案件套件以及 PDF 與 Word 檔案中。"
+            "value" : "決定每個項目：「確認」、附理由「駁回」，或「需要更多證據」。AI 項目在您確認之前都只是提議；已確認的項目可以用「納入報告」帶入，每一方都會成為引註——出現在報告、案件套件以及 PDF 與 Word 檔案中。"
           }
         }
       }
@@ -96056,7 +96056,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wählen Sie bei einer Linie, die die App aus den Einträgen gezogen hat, „Diese automatische Zeile ist falsch…“ und geben Sie Ihre Begründung an: Die Linie wird ausgeblendet und unter der Karte gezählt („Automatische Linien, die Sie verworfen haben“), und die Details sagen, wo der Eintrag selbst berichtigt werden kann. Wählen Sie die Zahl, um eine Linie wieder anzuzeigen."
+            "value" : "Wählen Sie bei einer Linie, die die App aus den Einträgen gezogen hat, „Diese automatische Linie ist falsch…“ und geben Sie Ihre Begründung an: Die Linie wird ausgeblendet und unter der Karte gezählt („Automatische Linien, die Sie verworfen haben“), und die Details sagen, wo der Eintrag selbst berichtigt werden kann. Wählen Sie die Zahl, um eine Linie wieder anzuzeigen."
           }
         },
         "en" : {
@@ -96080,25 +96080,25 @@
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ऐप द्वारा रिकॉर्ड से बनाई गई रेखा पर, “यह स्वचालित पंक्ति ग़लत है…” चुनें और अपना कारण दें: रेखा छिप जाती है और मैप के नीचे गिनी जाती है (“आपके द्वारा ख़ारिज की गई स्वचालित रेखाएँ”), और विवरण बताते हैं कि रिकॉर्ड को स्वयं कहाँ सुधारना है। किसी रेखा को फिर से दिखाने के लिए गिनती चुनें।"
+            "value" : "ऐप द्वारा रिकॉर्ड से बनाई गई रेखा पर, “यह स्वचालित रेखा ग़लत है…” चुनें और अपना कारण दें: रेखा छिप जाती है और मैप के नीचे गिनी जाती है (“आपके द्वारा ख़ारिज की गई स्वचालित रेखाएँ”), और विवरण बताते हैं कि रिकॉर्ड को स्वयं कहाँ सुधारना है। किसी रेखा को फिर से दिखाने के लिए गिनती चुनें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Su una linea tracciata dall'app a partire dai record, scegli “Questa riga automatica è sbagliata…” e indica il motivo: la linea viene nascosta e contata sotto la mappa (“linee automatiche che hai scartato”), e i dettagli indicano dove correggere il record stesso. Scegli il conteggio per mostrare di nuovo una linea."
+            "value" : "Su una linea tracciata dall'app a partire dai record, scegli “Questa linea automatica è sbagliata…” e indica il motivo: la linea viene nascosta e contata sotto la mappa (“linee automatiche che hai scartato”), e i dettagli indicano dove correggere il record stesso. Scegli il conteggio per mostrare di nuovo una linea."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "アプリが記録から描いた線では、「この自動生成された行は誤りです…」を選んで理由を入力します。線は非表示になり、マップの下（「見送った自動生成の線」）で数えられ、詳細には記録そのものを訂正する場所が示されます。件数を選ぶと、線を再表示できます。"
+            "value" : "アプリが記録から描いた線では、「この自動の線は誤りです…」を選んで理由を入力します。線は非表示になり、マップの下（「見送った自動生成の線」）で数えられ、詳細には記録そのものを訂正する場所が示されます。件数を選ぶと、線を再表示できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "앱이 기록에서 그린 선에서 ‘이 자동 생성된 줄이 잘못되었습니다…’를 선택하고 이유를 적으세요. 선은 숨겨지고 맵 아래에 집계되며(‘닫은 자동 선’), 세부 정보에 기록 자체를 어디에서 바로잡을 수 있는지 표시됩니다. 선을 다시 표시하려면 그 집계를 선택하세요."
+            "value" : "앱이 기록에서 그린 선에서 ‘이 자동 연결선이 잘못되었습니다…’를 선택하고 이유를 적으세요. 선은 숨겨지고 맵 아래에 집계되며(‘닫은 자동 선’), 세부 정보에 기록 자체를 어디에서 바로잡을 수 있는지 표시됩니다. 선을 다시 표시하려면 그 집계를 선택하세요."
           }
         },
         "pt-BR" : {
@@ -96110,13 +96110,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在应用根据记录绘制的线上，选择「这条自动生成的行有误…」并写下你的理由：这条线会被隐藏，并计入图谱下方的计数（“你已忽略的自动连线”），详细信息会说明在哪里更正记录本身。选择该计数即可再次显示某条线。"
+            "value" : "在应用根据记录绘制的线上，选择「这条自动连线有误…」并写下你的理由：这条线会被隐藏，并计入图谱下方的计数（“你已忽略的自动连线”），详细信息会说明在哪里更正记录本身。选择该计数即可再次显示某条线。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在 App 根據紀錄繪製的連線上，選擇「這條自動產生的連線有誤…」並寫下您的理由：該連線會被隱藏，並計入案件圖下方的計數（「您已忽略的自動連線」），詳細資訊會說明該在何處更正紀錄本身。選擇該計數即可再次顯示連線。"
+            "value" : "在 App 根據紀錄繪製的連線上，選擇「這條自動連線有誤…」並寫下您的理由：該連線會被隱藏，並計入案件圖下方的計數（「您已忽略的自動連線」），詳細資訊會說明該在何處更正紀錄本身。選擇該計數即可再次顯示連線。"
           }
         }
       }
@@ -98810,7 +98810,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contradictions : choisissez une raison si nécessaire et « Confirmer », « Ignorer » ou « Reporter » — la même décision que dans la liste des contradictions de l’affaire, conservée avec les versions des deux documents. Une contradiction confirmée peut être reprise avec « Ajouter à la chronologie » ou « Inclure dans le rapport », les deux passages inclus, sans rien ressaisir."
+            "value" : "Contradictions : choisissez une raison si nécessaire et « Confirmer », « Écarter » ou « Reporter » — la même décision que dans la liste des contradictions de l’affaire, conservée avec les versions des deux documents. Une contradiction confirmée peut être reprise avec « Ajouter à la chronologie » ou « Inclure dans le rapport », les deux passages inclus, sans rien ressaisir."
           }
         },
         "hi" : {
@@ -98822,37 +98822,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contraddizioni: scegli un motivo quando serve e “Conferma”, “Ignora” o “Rimanda” — la stessa decisione dell'elenco delle contraddizioni del caso, conservata con le versioni di entrambi i documenti. Una contraddizione confermata può essere riportata con “Aggiungi alla cronologia” o “Includi nel report”, con entrambi i passaggi inclusi, senza ridigitare nulla."
+            "value" : "Contraddizioni: scegli un motivo quando serve e “Conferma”, “Scarta” o “Rimanda” — la stessa decisione dell'elenco delle contraddizioni del caso, conservata con le versioni di entrambi i documenti. Una contraddizione confermata può essere riportata con “Aggiungi alla cronologia” o “Includi nel report”, con entrambi i passaggi inclusi, senza ridigitare nulla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "矛盾：必要に応じて理由を選び、「確認」「閉じる」「保留」のいずれかを選びます。案件の矛盾一覧での判断と同じもので、両方の書類のバージョンとともに保持されます。確認したものは、「年表に追加」または「レポートに含める」で、両方の箇所を含めたまま、入力し直すことなく持ち込めます。"
+            "value" : "矛盾：必要に応じて理由を選び、「確認」「却下」「保留」のいずれかを選びます。案件の矛盾一覧での判断と同じもので、両方の書類のバージョンとともに保持されます。確認したものは、「年表に追加」または「レポートに含める」で、両方の箇所を含めたまま、入力し直すことなく持ち込めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "모순: 필요하면 이유를 선택하고 ‘확인’, ‘닫기’ 또는 ‘보류’를 누르세요. 사건의 모순 목록에서와 같은 결정이며, 두 문서의 버전과 함께 보관됩니다. 확인된 모순은 ‘연대표에 추가’ 또는 ‘보고서에 포함’으로 옮길 수 있으며, 두 구절이 모두 포함되고 다시 입력할 필요가 없습니다."
+            "value" : "모순: 필요하면 이유를 선택하고 ‘확인’, ‘기각’ 또는 ‘보류’를 누르세요. 사건의 모순 목록에서와 같은 결정이며, 두 문서의 버전과 함께 보관됩니다. 확인된 모순은 ‘연대표에 추가’ 또는 ‘보고서에 포함’으로 옮길 수 있으며, 두 구절이 모두 포함되고 다시 입력할 필요가 없습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contradições: escolha um motivo quando necessário e “Confirmar”, “Dispensar” ou “Adiar” — a mesma decisão da lista de contradições do caso, guardada com as versões dos dois documentos. Uma confirmada pode ser levada com “Adicionar à cronologia” ou “Incluir no relatório”, com os dois trechos incluídos, nada redigitado."
+            "value" : "Contradições: escolha um motivo quando necessário e “Confirmar”, “Descartar” ou “Adiar” — a mesma decisão da lista de contradições do caso, guardada com as versões dos dois documentos. Uma confirmada pode ser levada com “Adicionar à cronologia” ou “Incluir no relatório”, com os dois trechos incluídos, nada redigitado."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "矛盾：在需要时选择一个理由，然后选择「确认」、「忽略」或「推迟」——与案件矛盾列表中的决定相同，并会连同两份文稿的版本一起保存。已确认的矛盾可以用「添加到时间顺序表」或「包含在报告中」带入，两个段落都会包含在内，无需重新输入。"
+            "value" : "矛盾：在需要时选择一个理由，然后选择「确认」、「驳回」或「推迟」——与案件矛盾列表中的决定相同，并会连同两份文稿的版本一起保存。已确认的矛盾可以用「添加到时间顺序表」或「包含在报告中」带入，两个段落都会包含在内，无需重新输入。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "矛盾：視需要選擇理由，然後選擇「確認」、「忽略」或「延後」——與案件矛盾列表中的決定相同，並連同兩份文件的版本一起保存。已確認的矛盾可以用「加入年表」或「納入報告」帶入，兩個段落都會包含在內，無需重新輸入。"
+            "value" : "矛盾：視需要選擇理由，然後選擇「確認」、「駁回」或「延後」——與案件矛盾列表中的決定相同，並連同兩份文件的版本一起保存。已確認的矛盾可以用「加入年表」或「納入報告」帶入，兩個段落都會包含在內，無需重新輸入。"
           }
         }
       }
@@ -101474,7 +101474,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Ajouter une section… » consigne un titre du rapport afin que les points se placent là où le rapport les a mis. « Suggérer des points (par règles, AI désactivée) » lit les propres passages du rapport selon des règles fixes et liste des phrases candidates : « Accepter comme point » la consigne avec ses mots exacts, vérifiés dans le document ; « Ignorer » la met de côté. Suggérer de nouveau ne répète jamais une phrase et ne modifie jamais un point que vous avez accepté."
+            "value" : "« Ajouter une section… » consigne un titre du rapport afin que les points se placent là où le rapport les a mis. « Suggérer des points (par règles, AI désactivée) » lit les propres passages du rapport selon des règles fixes et liste des phrases candidates : « Accepter comme point » la consigne avec ses mots exacts, vérifiés dans le document ; « Écarter » la met de côté. Suggérer de nouveau ne répète jamais une phrase et ne modifie jamais un point que vous avez accepté."
           }
         },
         "hi" : {
@@ -101486,37 +101486,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Aggiungi sezione…” registra un titolo del report, così i punti possono stare dove il report li ha messi. “Suggerisci punti (basati su regole, AI disattivata)” legge i passaggi del report con regole fisse ed elenca frasi candidate: “Accetta come punto” la registra con le sue parole esatte, verificate nel documento; “Ignora” la mette da parte. Suggerire di nuovo non ripete mai una frase e non modifica mai un punto che hai accettato."
+            "value" : "“Aggiungi sezione…” registra un titolo del report, così i punti possono stare dove il report li ha messi. “Suggerisci punti (basati su regole, AI disattivata)” legge i passaggi del report con regole fisse ed elenca frasi candidate: “Accetta come punto” la registra con le sue parole esatte, verificate nel documento; “Scarta” la mette da parte. Suggerire di nuovo non ripete mai una frase e non modifica mai un punto che hai accettato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「セクションを追加…」では、レポートの見出しを記録し、論点をレポートが置いた場所に配置できるようにします。「論点を提案（ルールベース、AIオフ）」では、レポート自体の箇所を固定のルールで読み、候補となる文を一覧表示します。「論点として承認」で、書類で確認した正確な語句とともに記録し、「閉じる」で脇に置きます。再度提案しても、同じ文が繰り返されることはなく、承認した論点が変わることもありません。"
+            "value" : "「セクションを追加…」では、レポートの見出しを記録し、論点をレポートが置いた場所に配置できるようにします。「論点を提案（ルールベース、AIオフ）」では、レポート自体の箇所を固定のルールで読み、候補となる文を一覧表示します。「論点として承認」で、書類で確認した正確な語句とともに記録し、「却下」で脇に置きます。再度提案しても、同じ文が繰り返されることはなく、承認した論点が変わることもありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘섹션 추가…’는 보고서의 제목을 기록하여 요점이 보고서에서 놓인 자리에 위치하게 합니다. ‘요점 제안(규칙 기반, AI 끔)’은 고정된 규칙으로 보고서 자체의 구절을 읽어 후보 문장을 나열합니다. ‘요점으로 수락’은 문서에서 확인된 정확한 문구와 함께 기록하고, ‘닫기’는 따로 둡니다. 다시 제안해도 같은 문장을 반복하지 않으며 수락한 요점을 바꾸지 않습니다."
+            "value" : "‘섹션 추가…’는 보고서의 제목을 기록하여 요점이 보고서에서 놓인 자리에 위치하게 합니다. ‘요점 제안(규칙 기반, AI 끔)’은 고정된 규칙으로 보고서 자체의 구절을 읽어 후보 문장을 나열합니다. ‘요점으로 수락’은 문서에서 확인된 정확한 문구와 함께 기록하고, ‘기각’는 따로 둡니다. 다시 제안해도 같은 문장을 반복하지 않으며 수락한 요점을 바꾸지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Adicionar seção…” registra um título do relatório, para que os pontos fiquem onde o relatório os colocou. “Sugerir pontos (por regras, AI desligada)” lê os próprios trechos do relatório por regras fixas e lista frases candidatas: “Aceitar como ponto” registra a frase com suas palavras exatas, conferidas no documento; “Dispensar” a deixa de lado. Sugerir de novo nunca repete uma frase e nunca altera um ponto que você aceitou."
+            "value" : "“Adicionar seção…” registra um título do relatório, para que os pontos fiquem onde o relatório os colocou. “Sugerir pontos (por regras, AI desligada)” lê os próprios trechos do relatório por regras fixas e lista frases candidatas: “Aceitar como ponto” registra a frase com suas palavras exatas, conferidas no documento; “Descartar” a deixa de lado. Sugerir de novo nunca repete uma frase e nunca altera um ponto que você aceitou."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「添加章节…」会记录报告的一个标题，使要点可以位于报告原本放置它们的位置。「建议要点（基于规则，AI 关闭）」会按固定规则读取报告自身的段落，并列出候选句子：「接受为要点」会连同其确切文字一起记录，并在文稿中核查；「忽略」会将其搁置。再次建议绝不会重复某个句子，也绝不会更改你已接受的要点。"
+            "value" : "「添加章节…」会记录报告的一个标题，使要点可以位于报告原本放置它们的位置。「建议要点（基于规则，AI 关闭）」会按固定规则读取报告自身的段落，并列出候选句子：「接受为要点」会连同其确切文字一起记录，并在文稿中核查；「驳回」会将其搁置。再次建议绝不会重复某个句子，也绝不会更改你已接受的要点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「新增章節…」會記錄報告的標題，讓要點可以放在報告原本放置的位置。「建議要點（依規則，AI 關閉）」會依固定規則讀取報告本身的段落，並列出候選句子：「接受為要點」會以其確切文字記錄，並在文件中查核；「忽略」會將其擱置。再次建議時絕不會重複句子，也絕不會變更您已接受的要點。"
+            "value" : "「新增章節…」會記錄報告的標題，讓要點可以放在報告原本放置的位置。「建議要點（依規則，AI 關閉）」會依固定規則讀取報告本身的段落，並列出候選句子：「接受為要點」會以其確切文字記錄，並在文件中查核；「駁回」會將其擱置。再次建議時絕不會重複句子，也絕不會變更您已接受的要點。"
           }
         }
       }
@@ -102986,7 +102986,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une revue : choisissez la vue « Questions ». Sélectionnez une contradiction (la date de livraison du premier lot) et, dans l’inspecteur, consignez « Confirmer », « Ignorer » (choisissez une raison) ou « Reporter »."
+            "value" : "Une revue : choisissez la vue « Questions ». Sélectionnez une contradiction (la date de livraison du premier lot) et, dans l’inspecteur, consignez « Confirmer », « Écarter » (choisissez une raison) ou « Reporter »."
           }
         },
         "hi" : {
@@ -102998,37 +102998,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Una revisione: scegli la vista “Domande”. Seleziona una contraddizione (la data di consegna del primo lotto) e, nell'inspector, registra “Conferma”, “Ignora” (scegli un motivo) o “Rimanda”."
+            "value" : "Una revisione: scegli la vista “Domande”. Seleziona una contraddizione (la data di consegna del primo lotto) e, nell'inspector, registra “Conferma”, “Scarta” (scegli un motivo) o “Rimanda”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "レビュー：「質問」表示を選びます。矛盾（最初のロットの納品日）を選び、インスペクタで「確認」「閉じる」（理由を選択）「保留」のいずれかを記録します。"
+            "value" : "レビュー：「質問」表示を選びます。矛盾（最初のロットの納品日）を選び、インスペクタで「確認」「却下」（理由を選択）「保留」のいずれかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "검토: ‘질문’ 보기를 선택하세요. 모순(첫 번째 물량의 인도 날짜)을 선택하고 인스펙터에서 ‘확인’, ‘닫기’(이유 선택) 또는 ‘보류’를 기록하세요."
+            "value" : "검토: ‘질문’ 보기를 선택하세요. 모순(첫 번째 물량의 인도 날짜)을 선택하고 인스펙터에서 ‘확인’, ‘기각’(이유 선택) 또는 ‘보류’를 기록하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uma revisão: escolha a visão “Perguntas”. Selecione uma contradição (a data de entrega do primeiro lote) e, no inspetor, registre “Confirmar”, “Dispensar” (escolha um motivo) ou “Adiar”."
+            "value" : "Uma revisão: escolha a visão “Perguntas”. Selecione uma contradição (a data de entrega do primeiro lote) e, no inspetor, registre “Confirmar”, “Descartar” (escolha um motivo) ou “Adiar”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次审阅：选择「问题」视图。选择一处矛盾（第一批货物的交付日期），然后在检查器中记录「确认」、「忽略」（选择一个理由）或「推迟」。"
+            "value" : "一次审阅：选择「问题」视图。选择一处矛盾（第一批货物的交付日期），然后在检查器中记录「确认」、「驳回」（选择一个理由）或「推迟」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "審閱：選擇「問題」檢視。選取一個矛盾（第一批貨的交貨日期），並在檢閱器中記錄「確認」、「忽略」（選擇理由）或「延後」。"
+            "value" : "審閱：選擇「問題」檢視。選取一個矛盾（第一批貨的交貨日期），並在檢閱器中記錄「確認」、「駁回」（選擇理由）或「延後」。"
           }
         }
       }
@@ -105992,7 +105992,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Drücken Sie in einer Ermittlung in England und Wales „Line of enquiry eröffnen“, schreiben Sie die Frage und warum sie wichtig ist, und benennen Sie die verantwortliche Person. Legen Sie Aktionen dazu an, weisen Sie sie zu, erfassen Sie mit „Zurück“, was zurückgemeldet wurde (eine teilweise Rückmeldung bleibt mit ihrer Beweisanforderung verknüpft und zeigt, was noch fehlt), und prüfen Sie jede Rückmeldung mit „Annehmen“ oder „Zurückschicken“. Die Line of enquiry bleibt offen, bis die verantwortliche Person eine Erledigung erfasst; wer die anderswo getroffene Entscheidung dieser Person erfasst, gibt deren Quelle an. „Line of enquiry wieder öffnen“ bewahrt die frühere Erledigung. Das Entscheidungsprotokoll listet jede Entscheidung auf."
+            "value" : "Drücken Sie in einer Ermittlung in England und Wales „Line of enquiry eröffnen“, schreiben Sie die Frage und warum sie wichtig ist, und benennen Sie die verantwortliche Person. Legen Sie Aktionen dazu an, weisen Sie sie zu, erfassen Sie mit „Zurückgeben“, was zurückgemeldet wurde (eine teilweise Rückmeldung bleibt mit ihrer Beweisanforderung verknüpft und zeigt, was noch fehlt), und prüfen Sie jede Rückmeldung mit „Annehmen“ oder „Zurückschicken“. Die Line of enquiry bleibt offen, bis die verantwortliche Person eine Erledigung erfasst; wer die anderswo getroffene Entscheidung dieser Person erfasst, gibt deren Quelle an. „Line of enquiry wieder öffnen“ bewahrt die frühere Erledigung. Das Entscheidungsprotokoll listet jede Entscheidung auf."
           }
         },
         "en" : {
@@ -106004,55 +106004,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En una investigación de Inglaterra y Gales, pulsa «Abrir una línea de investigación», escribe la pregunta y por qué importa, y nombra a la persona responsable. Plantea acciones sobre ella, asígnalas, registra lo que se obtuvo con «Volver» (un resultado parcial sigue enlazado a su solicitud de pruebas y muestra lo que aún falta) y revisa cada resultado con «Aceptar» o «Devolver». La línea de investigación sigue abierta hasta que su responsable registra una resolución; quien registra la decisión de esa persona tomada en otro lugar indica su fuente. «Reabrir la línea de investigación» conserva la resolución anterior. El registro de decisiones enumera cada decisión."
+            "value" : "En una investigación de Inglaterra y Gales, pulsa «Abrir una línea de investigación», escribe la pregunta y por qué importa, y nombra a la persona responsable. Plantea acciones sobre ella, asígnalas, registra lo que se obtuvo con «Devolver» (un resultado parcial sigue enlazado a su solicitud de pruebas y muestra lo que aún falta) y revisa cada resultado con «Aceptar» o «Devolver». La línea de investigación sigue abierta hasta que su responsable registra una resolución; quien registra la decisión de esa persona tomada en otro lugar indica su fuente. «Reabrir la línea de investigación» conserva la resolución anterior. El registro de decisiones enumera cada decisión."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dans une enquête en Angleterre et au pays de Galles, appuyez sur « Ouvrir une piste d’enquête », écrivez la question et pourquoi elle est importante, et nommez la personne responsable. Créez-y des actions, attribuez-les, consignez ce qui est revenu avec « Retour » (un retour partiel reste lié à sa demande de preuves et indique ce qui manque encore), et examinez chaque retour avec « Accepter » ou « Renvoyer ». La piste d’enquête reste ouverte jusqu’à ce que sa personne responsable consigne une décision ; quelqu’un qui consigne la décision de cette personne prise ailleurs en indique la source. « Rouvrir la piste d’enquête » conserve la décision antérieure. Le journal des décisions liste chaque décision."
+            "value" : "Dans une enquête en Angleterre et au pays de Galles, appuyez sur « Ouvrir une piste d’enquête », écrivez la question et pourquoi elle est importante, et nommez la personne responsable. Créez-y des actions, attribuez-les, consignez ce qui est revenu avec « Rendre » (un retour partiel reste lié à sa demande de preuves et indique ce qui manque encore), et examinez chaque retour avec « Accepter » ou « Renvoyer ». La piste d’enquête reste ouverte jusqu’à ce que sa personne responsable consigne une décision ; quelqu’un qui consigne la décision de cette personne prise ailleurs en indique la source. « Rouvrir la piste d’enquête » conserve la décision antérieure. Le journal des décisions liste chaque décision."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "इंग्लैंड-और-वेल्स की किसी जाँच में, “Open a line of enquiry” दबाएँ, प्रश्न और वह क्यों महत्वपूर्ण है, लिखें, और ज़िम्मेदार व्यक्ति का नाम दें। उस पर कार्रवाइयाँ उठाएँ, उन्हें सौंपें, “लौटें” से दर्ज करें कि क्या वापस आया (आंशिक वापसी अपने साक्ष्य अनुरोध से जुड़ी रहती है और दिखाती है कि अभी क्या गायब है), और हर वापसी की “स्वीकार करें” या “वापस भेजें” से समीक्षा करें। जाँच-रेखा तब तक खुली रहती है जब तक उसका ज़िम्मेदार व्यक्ति निपटान दर्ज न करे; जो कोई उस व्यक्ति का कहीं और लिया गया निर्णय दर्ज करता है, वह उसका स्रोत बताता है। “जाँच-रेखा फिर से खोलें” पहले का निपटान रखता है। निर्णय लॉग हर निर्णय की सूची देता है।"
+            "value" : "इंग्लैंड-और-वेल्स की किसी जाँच में, “Open a line of enquiry” दबाएँ, प्रश्न और वह क्यों महत्वपूर्ण है, लिखें, और ज़िम्मेदार व्यक्ति का नाम दें। उस पर कार्रवाइयाँ उठाएँ, उन्हें सौंपें, “लौटाएँ” से दर्ज करें कि क्या वापस आया (आंशिक वापसी अपने साक्ष्य अनुरोध से जुड़ी रहती है और दिखाती है कि अभी क्या गायब है), और हर वापसी की “स्वीकार करें” या “वापस भेजें” से समीक्षा करें। जाँच-रेखा तब तक खुली रहती है जब तक उसका ज़िम्मेदार व्यक्ति निपटान दर्ज न करे; जो कोई उस व्यक्ति का कहीं और लिया गया निर्णय दर्ज करता है, वह उसका स्रोत बताता है। “जाँच-रेखा फिर से खोलें” पहले का निपटान रखता है। निर्णय लॉग हर निर्णय की सूची देता है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In un'indagine in Inghilterra e Galles, premi “Apri una linea d'indagine”, scrivi la domanda e perché è importante, e indica chi ne è responsabile. Crea azioni su di essa, assegnale, registra ciò che è tornato con “Torna indietro” (un ritorno parziale resta collegato alla sua richiesta di prove e mostra cosa manca ancora) ed esamina ogni ritorno con “Accetta” o “Rimanda indietro”. La linea d'indagine resta aperta finché il suo responsabile non registra una decisione finale; chi registra la decisione di quella persona presa altrove ne indica la fonte. “Riapri la linea d'indagine” conserva la decisione precedente. Il registro delle decisioni elenca ogni decisione."
+            "value" : "In un'indagine in Inghilterra e Galles, premi “Apri una linea d'indagine”, scrivi la domanda e perché è importante, e indica chi ne è responsabile. Crea azioni su di essa, assegnale, registra ciò che è tornato con “Restituisci” (un ritorno parziale resta collegato alla sua richiesta di prove e mostra cosa manca ancora) ed esamina ogni ritorno con “Accetta” o “Rimanda indietro”. La linea d'indagine resta aperta finché il suo responsabile non registra una decisione finale; chi registra la decisione di quella persona presa altrove ne indica la fonte. “Riapri la linea d'indagine” conserva la decisione precedente. Il registro delle decisioni elenca ogni decisione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "イングランドとウェールズの調査では、「捜査線を開く」を押し、問いとその重要性を書き、責任者の名前を指定します。そこにアクションを立てて割り当て、返ってきたものを「戻る」で記録し（一部だけの返却は証拠の請求とリンクされたままで、まだ不足しているものが示されます）、各返却を「承認」または「差し戻す」でレビューします。捜査線は、責任者が処理を記録するまで開いたままです。ほかの場所で行われた責任者の決定を誰かが記録する場合は、その出所を示します。「捜査線を再開」では、以前の処理が保持されます。決定ログにはすべての決定が一覧表示されます。"
+            "value" : "イングランドとウェールズの調査では、「捜査線を開く」を押し、問いとその重要性を書き、責任者の名前を指定します。そこにアクションを立てて割り当て、返ってきたものを「返却」で記録し（一部だけの返却は証拠の請求とリンクされたままで、まだ不足しているものが示されます）、各返却を「承認」または「差し戻す」でレビューします。捜査線は、責任者が処理を記録するまで開いたままです。ほかの場所で行われた責任者の決定を誰かが記録する場合は、その出所を示します。「捜査線を再開」では、以前の処理が保持されます。決定ログにはすべての決定が一覧表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "잉글랜드·웨일스 조사에서는 ‘조사 방향 열기’를 누르고, 질문과 그것이 중요한 이유를 적고, 담당자를 지정하세요. 그에 대한 조치를 제기하고 배정한 뒤, 돌아온 결과를 ‘돌아가기’(반환 기록)로 기록하고(부분 반환은 증거 요청에 연결된 채 아직 빠진 것을 보여 줌), 각 반환을 ‘수락’ 또는 ‘돌려보내기’로 검토하세요. 조사 방향은 담당자가 처리 결정을 기록할 때까지 열려 있습니다. 다른 곳에서 내린 그 담당자의 결정을 다른 사람이 기록할 때는 출처를 밝힙니다. ‘조사 방향 다시 열기’는 이전 처리 결정을 보관합니다. 결정 로그에는 모든 결정이 나열됩니다."
+            "value" : "잉글랜드·웨일스 조사에서는 ‘조사 방향 열기’를 누르고, 질문과 그것이 중요한 이유를 적고, 담당자를 지정하세요. 그에 대한 조치를 제기하고 배정한 뒤, 돌아온 결과를 ‘회신’으로 기록하고(부분 반환은 증거 요청에 연결된 채 아직 빠진 것을 보여 줌), 각 반환을 ‘수락’ 또는 ‘돌려보내기’로 검토하세요. 조사 방향은 담당자가 처리 결정을 기록할 때까지 열려 있습니다. 다른 곳에서 내린 그 담당자의 결정을 다른 사람이 기록할 때는 출처를 밝힙니다. ‘조사 방향 다시 열기’는 이전 처리 결정을 보관합니다. 결정 로그에는 모든 결정이 나열됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Em uma investigação da Inglaterra e do País de Gales, pressione “Abrir uma linha de investigação”, escreva a pergunta e por que ela importa, e indique o responsável. Crie ações nela, distribua-as, registre o que voltou com “Return” (um retorno parcial permanece vinculado ao seu pedido de evidência e mostra o que ainda falta) e revise cada retorno com “Aceitar” ou “Devolver”. A linha de investigação fica aberta até o responsável registrar uma destinação; quem registra uma decisão dessa pessoa tomada em outro lugar informa a fonte dela. “Reabrir linha de investigação” mantém a destinação anterior. O registro de decisões lista cada decisão."
+            "value" : "Em uma investigação da Inglaterra e do País de Gales, pressione “Abrir uma linha de investigação”, escreva a pergunta e por que ela importa, e indique o responsável. Crie ações nela, distribua-as, registre o que voltou com “Devolver” (um retorno parcial permanece vinculado ao seu pedido de evidência e mostra o que ainda falta) e revise cada retorno com “Aceitar” ou “Devolver”. A linha de investigação fica aberta até o responsável registrar uma destinação; quem registra uma decisão dessa pessoa tomada em outro lugar informa a fonte dela. “Reabrir linha de investigação” mantém a destinação anterior. O registro de decisões lista cada decisão."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在英格兰和威尔士的调查中，按“开启调查方向”，写下问题及其重要性，并指定负责人。在其下提出操作、分配操作，用「返回」记录交回的内容（部分交回会保持与其证据请求的链接，并显示仍缺少的内容），并用「接受」或“退回”审阅每次交回。该调查方向会一直保持开启，直到其负责人记录处置结果；记录该负责人在别处作出的决定的人须注明其出处。“重新开启调查方向”会保留之前的处置结果。决定日志会列出每一项决定。"
+            "value" : "在英格兰和威尔士的调查中，按“开启调查方向”，写下问题及其重要性，并指定负责人。在其下提出操作、分配操作，用「交回」记录交回的内容（部分交回会保持与其证据请求的链接，并显示仍缺少的内容），并用「接受」或“退回”审阅每次交回。该调查方向会一直保持开启，直到其负责人记录处置结果；记录该负责人在别处作出的决定的人须注明其出处。“重新开启调查方向”会保留之前的处置结果。决定日志会列出每一项决定。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在英格蘭與威爾斯的調查中，按「開立 Line of enquiry」，寫下問題及其重要性，並指定負責人。在其下提出行動並加以分派，以「返回」記錄回報的內容（部分回報會保持與其證據請求的連結，並顯示仍缺少的內容），並以「接受」或「退回」審閱每次回報。在負責人記錄處置之前，該 Line of enquiry 會保持開啟；若由他人記錄負責人在別處做出的決定，須註明其來源。「重新開啟 Line of enquiry」會保留先前的處置。決定日誌會列出每項決定。"
+            "value" : "在英格蘭與威爾斯的調查中，按「開立 Line of enquiry」，寫下問題及其重要性，並指定負責人。在其下提出行動並加以分派，以「回報」記錄回報的內容（部分回報會保持與其證據請求的連結，並顯示仍缺少的內容），並以「接受」或「退回」審閱每次回報。在負責人記錄處置之前，該 Line of enquiry 會保持開啟；若由他人記錄負責人在別處做出的決定，須註明其來源。「重新開啟 Line of enquiry」會保留先前的處置。決定日誌會列出每項決定。"
           }
         }
       }
@@ -107954,7 +107954,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vue d’ensemble ▸ Contradictions : « Trouver les contradictions » exécute les règles sur ce Mac ; avec votre AI configurée, il affiche ensuite « Rechercher des conflits avec l’AI… » (ce qui serait envoyé et l’estimation — rien n’est envoyé avant « Lancer l’examen ») ; avec l’AI désactivée, il le signale et seules les règles s’exécutent. Choisissez un élément dans la liste ; ses passages, chacun avec « Ouvrir la source », sont affichés à côté. Choisissez une raison si nécessaire et « Confirmer », « Ignorer » ou « Reporter ». Écarter exige une raison (événement différent, personne différente, estimation modifiée, erreur de transcription, contexte insuffisant, ou autre avec une note). Touches (aussi dans le menu Contradictions, et pendant la saisie d’une note) : ⌥⌘↓ et ⌥⌘↑ parcourent la liste ; ⌥⌘Y confirme, ⌥⌘N écarte, ⌥⌘L reporte."
+            "value" : "Vue d’ensemble ▸ Contradictions : « Trouver les contradictions » exécute les règles sur ce Mac ; avec votre AI configurée, il affiche ensuite « Rechercher des conflits avec l’AI… » (ce qui serait envoyé et l’estimation — rien n’est envoyé avant « Lancer l’examen ») ; avec l’AI désactivée, il le signale et seules les règles s’exécutent. Choisissez un élément dans la liste ; ses passages, chacun avec « Ouvrir la source », sont affichés à côté. Choisissez une raison si nécessaire et « Confirmer », « Écarter » ou « Reporter ». Écarter exige une raison (événement différent, personne différente, estimation modifiée, erreur de transcription, contexte insuffisant, ou autre avec une note). Touches (aussi dans le menu Contradictions, et pendant la saisie d’une note) : ⌥⌘↓ et ⌥⌘↑ parcourent la liste ; ⌥⌘Y confirme, ⌥⌘N écarte, ⌥⌘L reporte."
           }
         },
         "hi" : {
@@ -107966,37 +107966,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Panoramica ▸ Contraddizioni: “Trova contraddizioni” esegue le regole su questo Mac; con l'AI configurata mostra poi “Cerca conflitti con l'AI…” (cosa verrebbe inviato e la stima — nulla viene inviato finché non scegli “Esegui la verifica”); con l'AI disattivata lo dice e vengono eseguite solo le regole. Scegli un elemento nell'elenco; i suoi passaggi, ciascuno con “Apri fonte”, vengono mostrati accanto. Scegli un motivo quando serve e “Conferma”, “Ignora” o “Rimanda”. Per ignorare serve un motivo (evento diverso, persona diversa, stima cambiata, errore di trascrizione, contesto insufficiente, oppure altro con una nota). Tasti (anche nel menu Contraddizioni e mentre scrivi una nota): ⌥⌘↓ e ⌥⌘↑ scorrono l'elenco; ⌥⌘Y conferma, ⌥⌘N ignora, ⌥⌘L rimanda."
+            "value" : "Panoramica ▸ Contraddizioni: “Trova contraddizioni” esegue le regole su questo Mac; con l'AI configurata mostra poi “Cerca conflitti con l'AI…” (cosa verrebbe inviato e la stima — nulla viene inviato finché non scegli “Esegui la verifica”); con l'AI disattivata lo dice e vengono eseguite solo le regole. Scegli un elemento nell'elenco; i suoi passaggi, ciascuno con “Apri fonte”, vengono mostrati accanto. Scegli un motivo quando serve e “Conferma”, “Scarta” o “Rimanda”. Per ignorare serve un motivo (evento diverso, persona diversa, stima cambiata, errore di trascrizione, contesto insufficiente, oppure altro con una nota). Tasti (anche nel menu Contraddizioni e mentre scrivi una nota): ⌥⌘↓ e ⌥⌘↑ scorrono l'elenco; ⌥⌘Y conferma, ⌥⌘N ignora, ⌥⌘L rimanda."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "概要 ▸ 矛盾：「矛盾を見つける」でこのMac上でルールが実行されます。AIを設定している場合は、続いて「AIで対立を探す…」が表示されます（送信される内容と見積もりが示され、「確認を実行」を押すまで何も送信されません）。AIがオフの場合はその旨が示され、ルールだけが実行されます。一覧で項目を選ぶと、その箇所がそれぞれ「ソースを開く」とともに横に表示されます。必要に応じて理由を選び、「確認」「閉じる」「保留」のいずれかを選びます。見送るには理由が必要です（別の出来事、別の人物、見積もりの変更、転記の誤り、文脈が不十分、またはメモ付きのその他）。キー（「矛盾」メニューにもあり、メモの入力中も使えます）：⌥⌘↓と⌥⌘↑で一覧を移動し、⌥⌘Yで確認、⌥⌘Nで見送り、⌥⌘Lで保留します。"
+            "value" : "概要 ▸ 矛盾：「矛盾を見つける」でこのMac上でルールが実行されます。AIを設定している場合は、続いて「AIで対立を探す…」が表示されます（送信される内容と見積もりが示され、「確認を実行」を押すまで何も送信されません）。AIがオフの場合はその旨が示され、ルールだけが実行されます。一覧で項目を選ぶと、その箇所がそれぞれ「ソースを開く」とともに横に表示されます。必要に応じて理由を選び、「確認」「却下」「保留」のいずれかを選びます。見送るには理由が必要です（別の出来事、別の人物、見積もりの変更、転記の誤り、文脈が不十分、またはメモ付きのその他）。キー（「矛盾」メニューにもあり、メモの入力中も使えます）：⌥⌘↓と⌥⌘↑で一覧を移動し、⌥⌘Yで確認、⌥⌘Nで見送り、⌥⌘Lで保留します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "개요 ▸ 모순: ‘모순 찾기’는 이 Mac에서 규칙을 실행합니다. AI가 설정되어 있으면 그다음 ‘AI로 충돌 찾기…’를 보여 주며(보낼 내용과 예상치 — ‘검토 실행’ 전까지는 아무것도 보내지 않음), AI가 꺼져 있으면 그렇다고 알리고 규칙만 실행합니다. 목록에서 항목을 선택하면 그 구절들이 각각 ‘원본 열기’와 함께 옆에 표시됩니다. 필요하면 이유를 선택하고 ‘확인’, ‘닫기’ 또는 ‘보류’를 누르세요. 닫으려면 이유가 필요합니다(다른 이벤트, 다른 사람, 변경된 추정치, 전사 오류, 맥락 부족, 또는 메모와 함께 기타). 키(모순 메뉴에도 있으며, 메모를 입력하는 동안에도 작동): ⌥⌘↓와 ⌥⌘↑로 목록을 이동하고, ⌥⌘Y는 확인, ⌥⌘N은 닫기, ⌥⌘L은 보류입니다."
+            "value" : "개요 ▸ 모순: ‘모순 찾기’는 이 Mac에서 규칙을 실행합니다. AI가 설정되어 있으면 그다음 ‘AI로 충돌 찾기…’를 보여 주며(보낼 내용과 예상치 — ‘검토 실행’ 전까지는 아무것도 보내지 않음), AI가 꺼져 있으면 그렇다고 알리고 규칙만 실행합니다. 목록에서 항목을 선택하면 그 구절들이 각각 ‘원본 열기’와 함께 옆에 표시됩니다. 필요하면 이유를 선택하고 ‘확인’, ‘기각’ 또는 ‘보류’를 누르세요. 닫으려면 이유가 필요합니다(다른 이벤트, 다른 사람, 변경된 추정치, 전사 오류, 맥락 부족, 또는 메모와 함께 기타). 키(모순 메뉴에도 있으며, 메모를 입력하는 동안에도 작동): ⌥⌘↓와 ⌥⌘↑로 목록을 이동하고, ⌥⌘Y는 확인, ⌥⌘N은 기각, ⌥⌘L은 보류입니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Visão geral ▸ Contradições: “Encontrar contradições” executa as regras neste Mac; com a sua AI configurada, depois mostra “Procurar conflitos com AI…” (o que seria enviado e a estimativa — nada é enviado até “Fazer a análise”); com a AI desligada, diz isso e só as regras são executadas. Escolha um item na lista; os trechos dele, cada um com “Abrir fonte”, são mostrados ao lado. Escolha um motivo quando necessário e “Confirmar”, “Dispensar” ou “Adiar”. Dispensar exige um motivo (evento diferente, pessoa diferente, estimativa alterada, erro de transcrição, contexto insuficiente ou outro, com uma nota). Teclas (também no menu Contradições, e enquanto você digita uma nota): ⌥⌘↓ e ⌥⌘↑ percorrem a lista; ⌥⌘Y confirma, ⌥⌘N dispensa, ⌥⌘L adia."
+            "value" : "Visão geral ▸ Contradições: “Encontrar contradições” executa as regras neste Mac; com a sua AI configurada, depois mostra “Procurar conflitos com AI…” (o que seria enviado e a estimativa — nada é enviado até “Fazer a análise”); com a AI desligada, diz isso e só as regras são executadas. Escolha um item na lista; os trechos dele, cada um com “Abrir fonte”, são mostrados ao lado. Escolha um motivo quando necessário e “Confirmar”, “Descartar” ou “Adiar”. Descartar exige um motivo (evento diferente, pessoa diferente, estimativa alterada, erro de transcrição, contexto insuficiente ou outro, com uma nota). Teclas (também no menu Contradições, e enquanto você digita uma nota): ⌥⌘↓ e ⌥⌘↑ percorrem a lista; ⌥⌘Y confirma, ⌥⌘N dispensa, ⌥⌘L adia."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "概览 ▸ 矛盾：「查找矛盾」会在这台 Mac 上运行规则；设置好 AI 后，它接着会显示「用 AI 查找冲突…」（将发送的内容和估算——在选择「运行检查」之前不会发送任何内容），AI 关闭时会如实说明，并只运行规则。在列表中选择一个项目；其段落会显示在旁边，每个都附有「打开来源」。在需要时选择一个理由，然后选择「确认」、「忽略」或「推迟」。忽略需要理由（不同的事件、不同的人、估算已更改、转录错误、上下文不足，或附备注的其他理由）。按键（也位于“矛盾”菜单中，在你输入备注时同样可用）：⌥⌘↓ 和 ⌥⌘↑ 在列表中移动；⌥⌘Y 确认，⌥⌘N 忽略，⌥⌘L 推迟。"
+            "value" : "概览 ▸ 矛盾：「查找矛盾」会在这台 Mac 上运行规则；设置好 AI 后，它接着会显示「用 AI 查找冲突…」（将发送的内容和估算——在选择「运行检查」之前不会发送任何内容），AI 关闭时会如实说明，并只运行规则。在列表中选择一个项目；其段落会显示在旁边，每个都附有「打开来源」。在需要时选择一个理由，然后选择「确认」、「驳回」或「推迟」。驳回需要理由（不同的事件、不同的人、估算已更改、转录错误、上下文不足，或附备注的其他理由）。按键（也位于“矛盾”菜单中，在你输入备注时同样可用）：⌥⌘↓ 和 ⌥⌘↑ 在列表中移动；⌥⌘Y 确认，⌥⌘N 驳回，⌥⌘L 推迟。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「概覽 ▸ 矛盾」：「尋找矛盾」會在這台 Mac 上執行規則；設定好 AI 時，接著會顯示「以 AI 尋找衝突…」（將傳送的內容與估計費用——在按「執行檢查」之前不會傳送任何內容）；AI 關閉時會如實說明，並只執行規則。在列表中選擇一個項目；其段落會顯示在旁邊，每個段落都附「開啟來源」。視需要選擇理由，然後選擇「確認」、「忽略」或「延後」。忽略需要理由（不同的事件、不同的人、估計值已變更、轉錄錯誤、背景資訊不足，或其他並附附註）。按鍵（也位於「矛盾」選單中，在您輸入附註時也可使用）：⌥⌘↓ 與 ⌥⌘↑ 可在列表中移動；⌥⌘Y 確認、⌥⌘N 忽略、⌥⌘L 延後。"
+            "value" : "「概覽 ▸ 矛盾」：「尋找矛盾」會在這台 Mac 上執行規則；設定好 AI 時，接著會顯示「以 AI 尋找衝突…」（將傳送的內容與估計費用——在按「執行檢查」之前不會傳送任何內容）；AI 關閉時會如實說明，並只執行規則。在列表中選擇一個項目；其段落會顯示在旁邊，每個段落都附「開啟來源」。視需要選擇理由，然後選擇「確認」、「駁回」或「延後」。駁回需要理由（不同的事件、不同的人、估計值已變更、轉錄錯誤、背景資訊不足，或其他並附附註）。按鍵（也位於「矛盾」選單中，在您輸入附註時也可使用）：⌥⌘↓ 與 ⌥⌘↑ 可在列表中移動；⌥⌘Y 確認、⌥⌘N 駁回、⌥⌘L 延後。"
           }
         }
       }
@@ -111752,7 +111752,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kern, immer vorhanden: Aufnahme mit sichtbaren Fehlern; exakte Suche mit Daten, Personen und Typen; die Fallakte mit Chronologie, Personen, Widersprüchen, Beweisanforderungen und Feststellungen; Werkzeuge ▸ Export (PDF, Word und CSV); Werkzeuge ▸ Rechtliche Sperren („Sperre setzen“, „Version“); Werkzeuge ▸ Dokumente ▸ Gespeicherte Suchen („Suche speichern“); Sicherung, Wiederherstellung und Löschung unter Einstellungen ▸ Ihre Daten."
+            "value" : "Kern, immer vorhanden: Aufnahme mit sichtbaren Fehlern; exakte Suche mit Daten, Personen und Typen; die Fallakte mit Chronologie, Personen, Widersprüchen, Beweisanforderungen und Feststellungen; Werkzeuge ▸ Export (PDF, Word und CSV); Werkzeuge ▸ Rechtliche Sperren („Sperre setzen“, „Sperre aufheben“); Werkzeuge ▸ Dokumente ▸ Gespeicherte Suchen („Suche speichern“); Sicherung, Wiederherstellung und Löschung unter Einstellungen ▸ Ihre Daten."
           }
         },
         "en" : {
@@ -111764,55 +111764,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El núcleo, siempre presente: entrada con fallos visibles; búsqueda exacta con fechas, personas y tipos; el expediente del caso con cronología, personas, contradicciones, solicitudes de pruebas y conclusiones; Herramientas ▸ Exportar (PDF, Word y CSV); Herramientas ▸ Retenciones legales («Aplicar retención», «Liberar»); Herramientas ▸ Documentos ▸ Búsquedas guardadas («Guardar búsqueda»); copia de seguridad, restauración y borrado en Ajustes ▸ Tus datos."
+            "value" : "El núcleo, siempre presente: entrada con fallos visibles; búsqueda exacta con fechas, personas y tipos; el expediente del caso con cronología, personas, contradicciones, solicitudes de pruebas y conclusiones; Herramientas ▸ Exportar (PDF, Word y CSV); Herramientas ▸ Retenciones legales («Aplicar retención», «Levantar retención»); Herramientas ▸ Documentos ▸ Búsquedas guardadas («Guardar búsqueda»); copia de seguridad, restauración y borrado en Ajustes ▸ Tus datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le socle, toujours présent : la réception avec des échecs visibles ; la recherche exacte avec dates, personnes et types ; le dossier de l’affaire avec chronologie, personnes, contradictions, demandes de preuves et conclusions ; Outils ▸ Exporter (PDF, Word et CSV) ; Outils ▸ Conservations légales (« Placer une conservation », « Version ») ; Outils ▸ Documents ▸ Recherches enregistrées (« Enregistrer la recherche ») ; la sauvegarde, la restauration et l’effacement dans Réglages ▸ Vos données."
+            "value" : "Le socle, toujours présent : la réception avec des échecs visibles ; la recherche exacte avec dates, personnes et types ; le dossier de l’affaire avec chronologie, personnes, contradictions, demandes de preuves et conclusions ; Outils ▸ Exporter (PDF, Word et CSV) ; Outils ▸ Conservations légales (« Placer une conservation », « Lever la conservation ») ; Outils ▸ Documents ▸ Recherches enregistrées (« Enregistrer la recherche ») ; la sauvegarde, la restauration et l’effacement dans Réglages ▸ Vos données."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "मूल, हमेशा उपलब्ध: दिखाई देने वाली विफलताओं के साथ इनटेक; तारीखों, लोगों और प्रकारों के साथ सटीक खोज; कालक्रम, व्यक्ति, विरोधाभास, साक्ष्य अनुरोध और निष्कर्षों वाली केस फ़ाइल; टूल ▸ निर्यात (PDF, Word और CSV); टूल ▸ कानूनी होल्ड (“रोक लगाएँ”, “रिलीज़”); टूल ▸ दस्तावेज़ ▸ सहेजी गई खोजें (“खोज सहेजें”); सेटिंग्ज़ ▸ आपका डेटा में बैकअप, पुनर्स्थापना और मिटाना।"
+            "value" : "मूल, हमेशा उपलब्ध: दिखाई देने वाली विफलताओं के साथ इनटेक; तारीखों, लोगों और प्रकारों के साथ सटीक खोज; कालक्रम, व्यक्ति, विरोधाभास, साक्ष्य अनुरोध और निष्कर्षों वाली केस फ़ाइल; टूल ▸ निर्यात (PDF, Word और CSV); टूल ▸ कानूनी होल्ड (“रोक लगाएँ”, “रोक हटाएँ”); टूल ▸ दस्तावेज़ ▸ सहेजी गई खोजें (“खोज सहेजें”); सेटिंग्ज़ ▸ आपका डेटा में बैकअप, पुनर्स्थापना और मिटाना।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il nucleo, sempre presente: acquisizione con errori visibili; ricerca esatta con date, persone e tipi; il fascicolo del caso con cronologia, persone, contraddizioni, richieste di prove ed esiti; Strumenti ▸ Esporta (PDF, Word e CSV); Strumenti ▸ Blocchi legali (“Applica blocco”, “Rilascio”); Strumenti ▸ Documenti ▸ Ricerche salvate (“Salva ricerca”); backup, ripristino e cancellazione in Impostazioni ▸ I tuoi dati."
+            "value" : "Il nucleo, sempre presente: acquisizione con errori visibili; ricerca esatta con date, persone e tipi; il fascicolo del caso con cronologia, persone, contraddizioni, richieste di prove ed esiti; Strumenti ▸ Esporta (PDF, Word e CSV); Strumenti ▸ Blocchi legali (“Applica blocco”, “Revoca blocco”); Strumenti ▸ Documenti ▸ Ricerche salvate (“Salva ricerca”); backup, ripristino e cancellazione in Impostazioni ▸ I tuoi dati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "中核機能（常にあります）：失敗が見える取り込み、日付・人物・種類を指定した正確な検索、年表・人物・矛盾・証拠の請求・調査結果を備えた案件ファイル、「ツール ▸ 書き出し」（PDF、Word、CSV）、「ツール ▸ 訴訟ホールド」（「保全措置を設定」「リリース」）、「ツール ▸ 書類 ▸ 保存した検索」（「検索を保存」）、「設定 ▸ あなたのデータ」でのバックアップ、復元、消去です。"
+            "value" : "中核機能（常にあります）：失敗が見える取り込み、日付・人物・種類を指定した正確な検索、年表・人物・矛盾・証拠の請求・調査結果を備えた案件ファイル、「ツール ▸ 書き出し」（PDF、Word、CSV）、「ツール ▸ 訴訟ホールド」（「保全措置を設定」「保全を解除」）、「ツール ▸ 書類 ▸ 保存した検索」（「検索を保存」）、「設定 ▸ あなたのデータ」でのバックアップ、復元、消去です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "항상 있는 핵심 기능: 실패가 보이는 접수, 날짜·인물·유형으로 하는 정확한 검색, 연대표·인물·모순·증거 요청·조사 결과가 있는 사건 파일, 도구 ▸ 내보내기(PDF, Word, CSV), 도구 ▸ 법적 보존 조치(‘보존 조치 설정’, ‘출시’(해제)), 도구 ▸ 문서 ▸ 저장된 검색(‘검색 저장’), 설정 ▸ 내 데이터의 백업, 복원, 삭제."
+            "value" : "항상 있는 핵심 기능: 실패가 보이는 접수, 날짜·인물·유형으로 하는 정확한 검색, 연대표·인물·모순·증거 요청·조사 결과가 있는 사건 파일, 도구 ▸ 내보내기(PDF, Word, CSV), 도구 ▸ 법적 보존 조치(‘보존 조치 설정’, ‘보존 해제’), 도구 ▸ 문서 ▸ 저장된 검색(‘검색 저장’), 설정 ▸ 내 데이터의 백업, 복원, 삭제."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Essencial, sempre presente: entrada com falhas visíveis; busca exata com datas, pessoas e tipos; o arquivo do caso com cronologia, pessoas, contradições, pedidos de evidência e constatações; Ferramentas ▸ Exportar (PDF, Word e CSV); Ferramentas ▸ Retenções legais (“Aplicar retenção”, “Versão”); Ferramentas ▸ Documentos ▸ Buscas salvas (“Salvar busca”); backup, restauração e apagamento em Ajustes ▸ Seus dados."
+            "value" : "Essencial, sempre presente: entrada com falhas visíveis; busca exata com datas, pessoas e tipos; o arquivo do caso com cronologia, pessoas, contradições, pedidos de evidência e constatações; Ferramentas ▸ Exportar (PDF, Word e CSV); Ferramentas ▸ Retenções legais (“Aplicar retenção”, “Liberar retenção”); Ferramentas ▸ Documentos ▸ Buscas salvas (“Salvar busca”); backup, restauração e apagamento em Ajustes ▸ Seus dados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "核心功能，始终可用：显示失败情况的接收；带日期、人物和类型的精确搜索；包含时间顺序表、人物、矛盾、证据请求和调查结论的案件档案；工具 ▸ 导出（PDF、Word 和 CSV）；工具 ▸ 法律保全（「设置保全」、「发布」）；工具 ▸ 文稿 ▸ 已存储的搜索（「存储搜索」）；设置 ▸ 你的数据中的备份、恢复和清除。"
+            "value" : "核心功能，始终可用：显示失败情况的接收；带日期、人物和类型的精确搜索；包含时间顺序表、人物、矛盾、证据请求和调查结论的案件档案；工具 ▸ 导出（PDF、Word 和 CSV）；工具 ▸ 法律保全（「设置保全」、「解除保全」）；工具 ▸ 文稿 ▸ 已存储的搜索（「存储搜索」）；设置 ▸ 你的数据中的备份、恢复和清除。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "核心功能，永遠都在：顯示失敗原因的受理；可依日期、人物與類型進行的精確搜尋；包含年表、人物、矛盾、證據請求與調查結果的案件卷宗；「工具 ▸ 匯出」（PDF、Word 與 CSV）；「工具 ▸ 法律保全」（「設定保全」、「發布」）；「工具 ▸ 文件 ▸ 已儲存的搜尋」（「儲存搜尋」）；以及「設定 ▸ 您的資料」中的備份、回復與清除。"
+            "value" : "核心功能，永遠都在：顯示失敗原因的受理；可依日期、人物與類型進行的精確搜尋；包含年表、人物、矛盾、證據請求與調查結果的案件卷宗；「工具 ▸ 匯出」（PDF、Word 與 CSV）；「工具 ▸ 法律保全」（「設定保全」、「解除保全」）；「工具 ▸ 文件 ▸ 已儲存的搜尋」（「儲存搜尋」）；以及「設定 ▸ 您的資料」中的備份、回復與清除。"
           }
         }
       }
@@ -123776,7 +123776,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Wie sich ein Konto verändert hat“ (Werkzeuge ▸ Schreiben & Prüfen) vergleicht, was eine Person zu verschiedenen Zeitpunkten gesagt hat; eine geänderte Darstellung wird als Änderung angezeigt, nicht als Lüge bezeichnet."
+            "value" : "„Wie sich eine Aussage verändert hat“ (Werkzeuge ▸ Schreiben & Prüfen) vergleicht, was eine Person zu verschiedenen Zeitpunkten gesagt hat; eine geänderte Darstellung wird als Änderung angezeigt, nicht als Lüge bezeichnet."
           }
         },
         "en" : {
@@ -123788,55 +123788,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "«Cómo cambió una cuenta» (Herramientas ▸ Redacción y comprobación) compara lo que dijo una persona en distintos momentos; un relato cambiado se muestra como un cambio, no se etiqueta como mentira."
+            "value" : "«Cómo cambió un relato» (Herramientas ▸ Redacción y comprobación) compara lo que dijo una persona en distintos momentos; un relato cambiado se muestra como un cambio, no se etiqueta como mentira."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Comment un compte a évolué » (Outils ▸ Rédaction et vérification) compare ce qu’une personne a dit à différents moments ; un récit qui a changé est présenté comme un changement, pas qualifié de mensonge."
+            "value" : "« Comment un récit a évolué » (Outils ▸ Rédaction et vérification) compare ce qu’une personne a dit à différents moments ; un récit qui a changé est présenté comme un changement, pas qualifié de mensonge."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“खाता कैसे बदला” (टूल ▸ लेखन और जाँच) तुलना करता है कि किसी व्यक्ति ने अलग-अलग समय पर क्या कहा; बदले हुए बयान को बदलाव के रूप में दिखाया जाता है, झूठ का लेबल नहीं दिया जाता।"
+            "value" : "“किसी का बयान कैसे बदला” (टूल ▸ लेखन और जाँच) तुलना करता है कि किसी व्यक्ति ने अलग-अलग समय पर क्या कहा; बदले हुए बयान को बदलाव के रूप में दिखाया जाता है, झूठ का लेबल नहीं दिया जाता।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Come è cambiato un conto” (Strumenti ▸ Scrittura e verifica) confronta ciò che una persona ha detto in momenti diversi; una versione cambiata viene mostrata come un cambiamento, non etichettata come una menzogna."
+            "value" : "“Come è cambiata una versione dei fatti” (Strumenti ▸ Scrittura e verifica) confronta ciò che una persona ha detto in momenti diversi; una versione cambiata viene mostrata come un cambiamento, non etichettata come una menzogna."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「口座の変化」（ツール ▸ 作成と確認）では、ある人物が異なる時点で述べたことを比較します。説明が変わった場合は変化として表示され、うそとラベル付けされることはありません。"
+            "value" : "「供述の変化」（ツール ▸ 作成と確認）では、ある人物が異なる時点で述べたことを比較します。説明が変わった場合は変化として表示され、うそとラベル付けされることはありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘계좌의 변경 내역’(도구 ▸ 작성 및 확인)은 한 사람이 서로 다른 시점에 한 말을 비교합니다. 바뀐 진술은 변화로 표시될 뿐, 거짓말로 표시되지 않습니다."
+            "value" : "‘진술의 변화’(도구 ▸ 작성 및 확인)은 한 사람이 서로 다른 시점에 한 말을 비교합니다. 바뀐 진술은 변화로 표시될 뿐, 거짓말로 표시되지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Como uma conta mudou” (Ferramentas ▸ Redação e verificação) compara o que uma pessoa disse em momentos diferentes; um relato alterado é mostrado como uma mudança, não rotulado como mentira."
+            "value" : "“Como um relato mudou” (Ferramentas ▸ Redação e verificação) compara o que uma pessoa disse em momentos diferentes; um relato alterado é mostrado como uma mudança, não rotulado como mentira."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「账户如何变化」（工具 ▸ 写作与核查）会比较一个人在不同时间所说的内容；前后不一的陈述会显示为变化，而不会被标为谎言。"
+            "value" : "「陈述如何变化」（工具 ▸ 写作与核查）会比较一个人在不同时间所说的内容；前后不一的陈述会显示为变化，而不会被标为谎言。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「帳戶如何變化」（「工具 ▸ 撰寫與查核」）會比較一個人在不同時間所說的內容；說法有所改變會顯示為變更，而不會被標示為說謊。"
+            "value" : "「陳述如何變化」（「工具 ▸ 撰寫與查核」）會比較一個人在不同時間所說的內容；說法有所改變會顯示為變更，而不會被標示為說謊。"
           }
         }
       }
@@ -129842,7 +129842,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dans le dossier : Vue d’ensemble ▸ Contradictions, appuyez sur « Trouver les contradictions » (les règles ; avec l’AI configurée, il propose ensuite « Rechercher des conflits avec l’AI… », qui n’envoie rien tant que vous ne l’exécutez pas). Choisissez un élément : ses passages sont affichés à côté, chacun avec « Ouvrir la source ». Consignez « Confirmer », « Ignorer » (choisissez une raison) ou « Reporter »."
+            "value" : "Dans le dossier : Vue d’ensemble ▸ Contradictions, appuyez sur « Trouver les contradictions » (les règles ; avec l’AI configurée, il propose ensuite « Rechercher des conflits avec l’AI… », qui n’envoie rien tant que vous ne l’exécutez pas). Choisissez un élément : ses passages sont affichés à côté, chacun avec « Ouvrir la source ». Consignez « Confirmer », « Écarter » (choisissez une raison) ou « Reporter »."
           }
         },
         "hi" : {
@@ -129854,37 +129854,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nella pratica: Panoramica ▸ Contraddizioni, premi “Trova contraddizioni” (le regole; con l'AI configurata offre poi “Cerca conflitti con l'AI…”, che non invia nulla finché non lo avvii). Scegli un elemento: i suoi passaggi sono mostrati accanto, ciascuno con “Apri fonte”. Registra “Conferma”, “Ignora” (scegli un motivo) o “Rimanda”."
+            "value" : "Nella pratica: Panoramica ▸ Contraddizioni, premi “Trova contraddizioni” (le regole; con l'AI configurata offre poi “Cerca conflitti con l'AI…”, che non invia nulla finché non lo avvii). Scegli un elemento: i suoi passaggi sono mostrati accanto, ciascuno con “Apri fonte”. Registra “Conferma”, “Scarta” (scegli un motivo) o “Rimanda”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "事件で：概要 ▸ 矛盾 を開き、「矛盾を見つける」を押します（ルールが実行されます。AIを設定している場合は続いて「AIで対立を探す…」が表示されますが、実行するまで何も送信されません）。項目を選ぶと、その箇所がそれぞれ「ソースを開く」とともに横に表示されます。「確認」「閉じる」（理由を選択）「保留」のいずれかを記録します。"
+            "value" : "事件で：概要 ▸ 矛盾 を開き、「矛盾を見つける」を押します（ルールが実行されます。AIを設定している場合は続いて「AIで対立を探す…」が表示されますが、実行するまで何も送信されません）。項目を選ぶと、その箇所がそれぞれ「ソースを開く」とともに横に表示されます。「確認」「却下」（理由を選択）「保留」のいずれかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "법률 사건에서: 개요 ▸ 모순으로 가서 ‘모순 찾기’를 누르세요(규칙 실행. AI가 설정되어 있으면 그다음 ‘AI로 충돌 찾기…’를 제안하며, 실행하기 전까지는 아무것도 보내지 않음). 항목을 선택하면 그 구절들이 각각 ‘원본 열기’와 함께 옆에 표시됩니다. ‘확인’, ‘닫기’(이유 선택) 또는 ‘보류’를 기록하세요."
+            "value" : "법률 사건에서: 개요 ▸ 모순으로 가서 ‘모순 찾기’를 누르세요(규칙 실행. AI가 설정되어 있으면 그다음 ‘AI로 충돌 찾기…’를 제안하며, 실행하기 전까지는 아무것도 보내지 않음). 항목을 선택하면 그 구절들이 각각 ‘원본 열기’와 함께 옆에 표시됩니다. ‘확인’, ‘기각’(이유 선택) 또는 ‘보류’를 기록하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Na demanda: Visão geral ▸ Contradições, pressione “Encontrar contradições” (as regras; com a AI configurada, depois é oferecido “Procurar conflitos com AI…”, que não envia nada até você executá-lo). Escolha um item: os trechos dele são mostrados ao lado, cada um com “Abrir fonte”. Registre “Confirmar”, “Dispensar” (escolha um motivo) ou “Adiar”."
+            "value" : "Na demanda: Visão geral ▸ Contradições, pressione “Encontrar contradições” (as regras; com a AI configurada, depois é oferecido “Procurar conflitos com AI…”, que não envia nada até você executá-lo). Escolha um item: os trechos dele são mostrados ao lado, cada um com “Abrir fonte”. Registre “Confirmar”, “Descartar” (escolha um motivo) ou “Adiar”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在该事务中：概览 ▸ 矛盾，按「查找矛盾」（运行规则；设置好 AI 后，它接着会提供「用 AI 查找冲突…」，在你运行之前不会发送任何内容）。选择一个项目：其段落会显示在旁边，每个都附有「打开来源」。记录「确认」、「忽略」（选择一个理由）或「推迟」。"
+            "value" : "在该事务中：概览 ▸ 矛盾，按「查找矛盾」（运行规则；设置好 AI 后，它接着会提供「用 AI 查找冲突…」，在你运行之前不会发送任何内容）。选择一个项目：其段落会显示在旁边，每个都附有「打开来源」。记录「确认」、「驳回」（选择一个理由）或「推迟」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在委任案件中：「概覽 ▸ 矛盾」，按「尋找矛盾」（規則；設定好 AI 時，接著會提供「以 AI 尋找衝突…」，在您執行之前不會傳送任何內容）。選擇一個項目：其段落會顯示在旁邊，每個段落都附「開啟來源」。記錄「確認」、「忽略」（選擇理由）或「延後」。"
+            "value" : "在委任案件中：「概覽 ▸ 矛盾」，按「尋找矛盾」（規則；設定好 AI 時，接著會提供「以 AI 尋找衝突…」，在您執行之前不會傳送任何內容）。選擇一個項目：其段落會顯示在旁邊，每個段落都附「開啟來源」。記錄「確認」、「駁回」（選擇理由）或「延後」。"
           }
         }
       }
@@ -132218,7 +132218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisissez la vue « Questions ». Sélectionnez une contradiction (la date de livraison du premier lot) et, dans l’inspecteur, consignez « Confirmer », « Ignorer » (choisissez une raison) ou « Reporter »."
+            "value" : "Choisissez la vue « Questions ». Sélectionnez une contradiction (la date de livraison du premier lot) et, dans l’inspecteur, consignez « Confirmer », « Écarter » (choisissez une raison) ou « Reporter »."
           }
         },
         "hi" : {
@@ -132230,37 +132230,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Scegli la vista “Domande”. Seleziona una contraddizione (la data di consegna del primo lotto) e, nell'inspector, registra “Conferma”, “Ignora” (scegli un motivo) o “Rimanda”."
+            "value" : "Scegli la vista “Domande”. Seleziona una contraddizione (la data di consegna del primo lotto) e, nell'inspector, registra “Conferma”, “Scarta” (scegli un motivo) o “Rimanda”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「質問」表示を選びます。矛盾（最初のロットの納品日）を選び、インスペクタで「確認」「閉じる」（理由を選択）「保留」のいずれかを記録します。"
+            "value" : "「質問」表示を選びます。矛盾（最初のロットの納品日）を選び、インスペクタで「確認」「却下」（理由を選択）「保留」のいずれかを記録します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘질문’ 보기를 선택하세요. 모순(첫 번째 물량의 인도 날짜)을 선택하고 인스펙터에서 ‘확인’, ‘닫기’(이유 선택) 또는 ‘보류’를 기록하세요."
+            "value" : "‘질문’ 보기를 선택하세요. 모순(첫 번째 물량의 인도 날짜)을 선택하고 인스펙터에서 ‘확인’, ‘기각’(이유 선택) 또는 ‘보류’를 기록하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolha a visão “Perguntas”. Selecione uma contradição (a data de entrega do primeiro lote) e, no inspetor, registre “Confirmar”, “Dispensar” (escolha um motivo) ou “Adiar”."
+            "value" : "Escolha a visão “Perguntas”. Selecione uma contradição (a data de entrega do primeiro lote) e, no inspetor, registre “Confirmar”, “Descartar” (escolha um motivo) ou “Adiar”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "选择「问题」视图。选择一处矛盾（第一批货物的交付日期），然后在检查器中记录「确认」、「忽略」（选择一个理由）或「推迟」。"
+            "value" : "选择「问题」视图。选择一处矛盾（第一批货物的交付日期），然后在检查器中记录「确认」、「驳回」（选择一个理由）或「推迟」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "選擇「問題」檢視。選取一個矛盾（第一批貨的交貨日期），並在檢閱器中記錄「確認」、「忽略」（選擇理由）或「延後」。"
+            "value" : "選擇「問題」檢視。選取一個矛盾（第一批貨的交貨日期），並在檢閱器中記錄「確認」、「駁回」（選擇理由）或「延後」。"
           }
         }
       }
@@ -132992,25 +132992,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Fall „Project Delta slip“ angelegt … mit 8 Quelle(n) im Umfang“, die Tätigkeiten nach Phasen gruppiert und „Beginnen Sie hier – öffnen Sie einen Fall“ erledigt."
+            "value" : "„Fall „Project Delta slip“ angelegt … mit 8 Quellen im Umfang“, die Tätigkeiten nach Phasen gruppiert und „Beginnen Sie hier – öffnen Sie einen Fall“ erledigt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Created case “Project Delta slip” … with 8 source(s) in scope”, the jobs grouped in phases, and “Start here — open a case” done."
+            "value" : "“Created case “Project Delta slip” … with 8 sources in scope”, the jobs grouped in phases, and “Start here — open a case” done."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "«Se creó el caso «Project Delta slip» … con 8 fuente(s) dentro del alcance», las tareas agrupadas en fases y «Empieza aquí: abre un caso» hecho."
+            "value" : "«Se creó el caso «Project Delta slip» … con 8 fuentes dentro del alcance», las tareas agrupadas en fases y «Empieza aquí: abre un caso» hecho."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Affaire « Retard du projet Delta » créée … avec 8 source(s) dans le périmètre », les tâches regroupées par phases, et « Commencez ici — ouvrez une affaire » effectué."
+            "value" : "« Affaire « Retard du projet Delta » créée … avec 8 sources dans le périmètre », les tâches regroupées par phases, et « Commencez ici — ouvrez une affaire » effectué."
           }
         },
         "hi" : {
@@ -133040,7 +133040,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Caso “Project Delta slip” criado … com 8 fonte(s) no escopo”, as tarefas agrupadas em fases, e “Comece aqui — abra um caso” concluído."
+            "value" : "“Caso “Project Delta slip” criado … com 8 fontes no escopo”, as tarefas agrupadas em fases, e “Comece aqui — abra um caso” concluído."
           }
         },
         "zh-Hans" : {

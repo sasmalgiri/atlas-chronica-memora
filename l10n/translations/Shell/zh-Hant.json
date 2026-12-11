@@ -986,5 +986,6 @@
  "map.origin.requestReceipt": "一份請求收據",
  "map.origin.rule": "一條規則",
  "map.origin.task": "一項任務",
- "map.origin.workLink": "一筆工作紀錄"
+ "map.origin.workLink": "一筆工作紀錄",
+ "map.line.dismiss": "這條自動連線有誤…"
 }

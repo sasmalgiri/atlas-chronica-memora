@@ -986,5 +986,6 @@
  "map.origin.requestReceipt": "依頼の受領証",
  "map.origin.rule": "ルール",
  "map.origin.task": "タスク",
- "map.origin.workLink": "業務記録"
+ "map.origin.workLink": "業務記録",
+ "map.line.dismiss": "この自動の線は誤りです…"
 }

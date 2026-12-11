@@ -37100,6 +37100,78 @@
         }
       }
     },
+    "map.line.dismiss" : {
+      "comment" : "Case map button. \"Line\" = a connector line drawn between two cards on the map (a link), not a line of text. Opens a sheet to hide it with a reason.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese automatische Linie ist falsch…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This automatic line is wrong…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta línea automática es incorrecta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette ligne automatique est erronée…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "यह स्वचालित रेखा ग़लत है…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa linea automatica è sbagliata…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この自動の線は誤りです…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 자동 연결선이 잘못되었습니다…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta linha automática está errada…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这条自动连线有误…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "這條自動連線有誤…"
+          }
+        }
+      }
+    },
     "map.origin.addendum" : {
       "comment" : "Hover card: a kind of record a line comes from.",
       "extractionState" : "extracted_with_value",

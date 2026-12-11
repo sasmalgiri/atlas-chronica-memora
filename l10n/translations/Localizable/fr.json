@@ -5989,5 +5989,1367 @@
  "Subscribe": "S’abonner",
  "The App Store has not answered yet. You can try the sample case, read Help and look around; adding your own documents and asking wait for a plan.": "L’App Store n’a pas encore répondu. Vous pouvez essayer l’affaire d’exemple, lire l’Aide et explorer ; ajouter vos propres documents et poser des questions nécessitent un abonnement.",
  "Try the sample case, read Help and look around for free. Adding your own documents and asking need a plan; Workbench starts with a 14-day free trial.": "Essayez l’affaire d’exemple, lisez l’Aide et explorez gratuitement. Ajouter vos propres documents et poser des questions nécessitent un abonnement ; Workbench commence par un essai gratuit de 14 jours.",
- "Update payment": "Mettre à jour le paiement"
+ "Update payment": "Mettre à jour le paiement",
+ "…[file truncated at 5 MB]": "…[fichier tronqué à 5 Mo]",
+ "“%@”: kept as a local term (meaning differs)": "« %@ » : conservé comme terme local (le sens diffère)",
+ "“%@”: same meaning as %@": "« %1$@ » : même sens que %2$@",
+ "(%lld items recorded.)": {
+  "one": "(%lld élément consigné.)",
+  "other": "(%lld éléments consignés.)"
+ },
+ "(default)": "(par défaut)",
+ "(nothing recorded)": "(rien de consigné)",
+ "%@  (same words)": "%@  (mêmes mots)",
+ "%@ — %@ — in print: %@": "%1$@ — %2$@ — à l’écrit : %3$@",
+ "%@ — %@ (receipt from the asker).": "%1$@ — %2$@ (récépissé du demandeur).",
+ "%@ — %@, from %@": "%1$@ — %2$@, depuis le %3$@",
+ "%@ — %@, from %@ to %@ (%@)": "%1$@ — %2$@, du %3$@ au %4$@ (%5$@)",
+ "%@ — %@, from %@ to %@ (%@); work passed to %@": "%1$@ — %2$@, du %3$@ au %4$@ (%5$@) ; travail transmis à %6$@",
+ "%@ — %@%%\nRight-click to change or reject.": "%1$@ — %2$@ %%\nClic droit pour modifier ou rejeter.",
+ "%@ — %@%% (your assertion)\nRight-click to change or reject.": "%1$@ — %2$@ %% (votre affirmation)\nClic droit pour modifier ou rejeter.",
+ "%@ — frozen %@": "%1$@ — figé le %2$@",
+ "%@ — in the folder; no receipt yet.": "%@ — dans le dossier ; pas encore de récépissé.",
+ "%@ — live": "%@ — en direct",
+ "%@ — matches %@": "%1$@ — correspond à %2$@",
+ "%@ — not in the workspace yet; adding it adds it to the workspace too": "%@ — pas encore dans l’espace de travail ; l’ajouter l’ajoute aussi à l’espace de travail",
+ "%@ — raised from %@ %@": "%1$@ — soulevée à partir de %2$@ %3$@",
+ "%@ · %@ · %@ — no result": "%1$@ · %2$@ · %3$@ — aucun résultat",
+ "%@ · %@ · %@ — no result (%@)": "%1$@ · %2$@ · %3$@ — aucun résultat (%4$@)",
+ "%@ · arrived: %@": "%1$@ · arrivé par : %2$@",
+ "%@ · by %@": "%1$@ · par %2$@",
+ "%@ · your entry": "%@ · votre saisie",
+ "%@ (another matter): %@": "%1$@ (autre dossier) : %2$@",
+ "%@ (built in)": "%@ (intégré)",
+ "%@ (checked by %@, %@)": "%1$@ (vérifié par %2$@, le %3$@)",
+ "%@ (duplicate copy, not counted)": "%@ (copie en double, non comptée)",
+ "%@ (duplicate copy)": "%@ (copie en double)",
+ "%@ (searchable).pdf": "%@ (consultable).pdf",
+ "%@ (setting %lld)": "%1$@ (réglage %2$lld)",
+ "%@ (the standard setting; never changed for this case)": "%@ (le réglage standard ; jamais modifié pour cette affaire)",
+ "%@ (under %@) — %@ — %@": "%1$@ (en vertu de %2$@) — %3$@ — %4$@",
+ "%@ → %@: %@ — %lld payments": {
+  "one": "%1$@ → %2$@ : %3$@ — %4$lld paiement",
+  "other": "%1$@ → %2$@ : %3$@ — %4$lld paiements"
+ },
+ "%@ finished for another matter; its result is saved there.": "%@ est terminée pour un autre dossier ; son résultat y est enregistré.",
+ "%@ for “%@”: %@": "%1$@ pour « %2$@ » : %3$@",
+ "%@ for “%@”: %@ — “%@”": "%1$@ pour « %2$@ » : %3$@ — « %4$@ »",
+ "%@ in packs": "%@ en packs",
+ "%@ is open work again.": "%@ est de nouveau un travail en cours.",
+ "%@ is settled in part in another currency; that part is not subtracted (no conversion is applied).": "%@ est réglé en partie dans une autre devise ; cette partie n’est pas déduite (aucune conversion n’est appliquée).",
+ "%@ is waiting for you to check it (reading it on this Mac…)": "%@ attend votre vérification (lecture sur ce Mac…)",
+ "%@ is withdrawn and kept in the case.": "%@ est retirée et conservée dans l’affaire.",
+ "%@ marked not applicable: %@": "%1$@ marquée non applicable : %2$@",
+ "%@ of %@ credits left this month": "%1$@ crédits restants sur %2$@ ce mois-ci",
+ "%@ on %@ is classified as a transfer between own accounts, but the accounts' recorded holders differ — check the classification.": "%1$@ du %2$@ est classé comme virement entre comptes propres, mais les titulaires enregistrés des comptes diffèrent — vérifiez la classification.",
+ "%@ Open assignments: %lld.": "%1$@ Missions ouvertes : %2$lld.",
+ "%@ plan, %@ per month": "Formule %1$@, %2$@ par mois",
+ "%@ plan, %@ per month, 14-day free trial": "Formule %1$@, %2$@ par mois, essai gratuit de 14 jours",
+ "%@ plan, %@ per year": "Formule %1$@, %2$@ par an",
+ "%@ plan, %@ per year, 14-day free trial": "Formule %1$@, %2$@ par an, essai gratuit de 14 jours",
+ "%@ reworded; the earlier wording is kept in the case record.": "%@ reformulée ; la formulation précédente est conservée dans le registre de l’affaire.",
+ "%@: %@ credits a month": "%1$@ : %2$@ crédits par mois",
+ "%@: %lld of %lld sections have cited material.": {
+  "one": "%1$@ : %2$lld section sur %3$lld contient des éléments cités.",
+  "other": "%1$@ : %2$lld sections sur %3$lld contiennent des éléments cités."
+ },
+ "%@: %lld rows": {
+  "one": "%1$@ : %2$lld ligne",
+  "other": "%1$@ : %2$lld lignes"
+ },
+ "%@: %lld rows — %@": {
+  "one": "%1$@ : %2$lld ligne — %3$@",
+  "other": "%1$@ : %2$lld lignes — %3$@"
+ },
+ "%@: could take it — %@": "%1$@ : pourrait la prendre — %2$@",
+ "%@: not eligible — %@": "%1$@ : non éligible — %2$@",
+ "%@: say why it does not apply to this matter.": "%@ : indiquez pourquoi elle ne s’applique pas à ce dossier.",
+ "%@: type the question to ask first.": "%@ : saisissez d’abord la question à poser.",
+ "%@. Receipt in the folder.": "%@. Récépissé dans le dossier.",
+ "%@. Receipt not yet in the folder (%@); tried again on the next read.": "%1$@. Récépissé pas encore dans le dossier (%2$@) ; nouvel essai à la prochaine lecture.",
+ "%@. Receipt not yet in the folder (not written); tried again on the next read.": "%@. Récépissé pas encore dans le dossier (non écrit) ; nouvel essai à la prochaine lecture.",
+ "%@. Receipt waiting to be written.": "%@. Récépissé en attente d’écriture.",
+ "%@. This is not an empty trail.": "%@. Ce n’est pas une piste d’audit vide.",
+ "%@%% alike": "%@ %% de similitude",
+ "%@%% confidence": "%@ %% de confiance",
+ "%lld amounts could not be read without guessing: they are kept as written and enter no figure.": {
+  "one": "%lld montant n’a pas pu être lu sans deviner : il est conservé tel qu’écrit et n’entre dans aucun chiffre.",
+  "other": "%lld montants n’ont pas pu être lus sans deviner : ils sont conservés tels qu’écrits et n’entrent dans aucun chiffre."
+ },
+ "%lld CAPA / effectiveness methods available": {
+  "one": "%lld méthode CAPA / d’efficacité disponible",
+  "other": "%lld méthodes CAPA / d’efficacité disponibles"
+ },
+ "%lld captured stores from before the move into the library held a copy and were cleared too.": {
+  "one": "%lld stockage capturé d’avant le transfert dans la bibliothèque contenait une copie et a aussi été vidé.",
+  "other": "%lld stockages capturés d’avant le transfert dans la bibliothèque contenaient une copie et ont aussi été vidés."
+ },
+ "%lld cases or people you had erased came back with a restored backup and were erased again.": {
+  "one": "%lld affaire ou personne que vous aviez effacée est revenue avec une sauvegarde restaurée et a été effacée à nouveau.",
+  "other": "%lld affaires ou personnes que vous aviez effacées sont revenues avec une sauvegarde restaurée et ont été effacées à nouveau."
+ },
+ "%lld causal methods available (Five Whys / Fishbone / Root-cause)": {
+  "one": "%lld méthode causale disponible (cinq pourquoi / Ishikawa / cause racine)",
+  "other": "%lld méthodes causales disponibles (cinq pourquoi / Ishikawa / cause racine)"
+ },
+ "%lld changes still need a review note: records rest on them, or a review was reopened. Marking as seen does not clear them.": {
+  "one": "%lld modification nécessite encore une note de revue : des enregistrements en dépendent, ou une revue a été rouverte. La marquer comme vue ne la supprime pas.",
+  "other": "%lld modifications nécessitent encore une note de revue : des enregistrements en dépendent, ou une revue a été rouverte. Les marquer comme vues ne les supprime pas."
+ },
+ "%lld cited sources are no longer cleared for export (privileged, above export sensitivity, or out of the case).": {
+  "one": "%lld source citée n’est plus autorisée à l’export (secret professionnel, au-dessus de la sensibilité d’export, ou hors de l’affaire).",
+  "other": "%lld sources citées ne sont plus autorisées à l’export (secret professionnel, au-dessus de la sensibilité d’export, ou hors de l’affaire)."
+ },
+ "%lld claims": {
+  "one": "%lld affirmation",
+  "other": "%lld affirmations"
+ },
+ "%lld claims need evidence": {
+  "one": "%lld affirmation a besoin de preuves",
+  "other": "%lld affirmations ont besoin de preuves"
+ },
+ "%lld conflicts found by AI": {
+  "one": "%lld conflit trouvé par l’AI",
+  "other": "%lld conflits trouvés par l’AI"
+ },
+ "%lld conflicts shown": {
+  "one": "%lld conflit affiché",
+  "other": "%lld conflits affichés"
+ },
+ "%lld connections": {
+  "one": "%lld lien",
+  "other": "%lld liens"
+ },
+ "%lld contradictions preserved — both accounts kept, none merged.": {
+  "one": "%lld contradiction préservée — les deux versions conservées, aucune fusionnée.",
+  "other": "%lld contradictions préservées — les deux versions conservées, aucune fusionnée."
+ },
+ "%lld custody events": {
+  "one": "%lld événement de traçabilité",
+  "other": "%lld événements de traçabilité"
+ },
+ "%lld custody manifest entries": {
+  "one": "%lld entrée du manifeste de traçabilité",
+  "other": "%lld entrées du manifeste de traçabilité"
+ },
+ "%lld documents · since %@": {
+  "one": "%1$lld document · depuis le %2$@",
+  "other": "%1$lld documents · depuis le %2$@"
+ },
+ "%lld documents are kept because another case or workspace uses them.": {
+  "one": "%lld document est conservé parce qu’une autre affaire ou un autre espace de travail l’utilise.",
+  "other": "%lld documents sont conservés parce qu’une autre affaire ou un autre espace de travail les utilise."
+ },
+ "%lld documents of the case queued for deep study in the background.": {
+  "one": "%lld document de l’affaire mis en file d’attente pour une étude approfondie en arrière-plan.",
+  "other": "%lld documents de l’affaire mis en file d’attente pour une étude approfondie en arrière-plan."
+ },
+ "%lld documents stay in your library; erase them from Sources to remove their content.": {
+  "one": "%lld document reste dans votre bibliothèque ; effacez-le depuis Sources pour supprimer son contenu.",
+  "other": "%lld documents restent dans votre bibliothèque ; effacez-les depuis Sources pour supprimer leur contenu."
+ },
+ "%lld documents stayed on this Mac.": {
+  "one": "%lld document est resté sur ce Mac.",
+  "other": "%lld documents sont restés sur ce Mac."
+ },
+ "%lld documents used only by this case were erased.": {
+  "one": "%lld document utilisé uniquement par cette affaire a été effacé.",
+  "other": "%lld documents utilisés uniquement par cette affaire ont été effacés."
+ },
+ "%lld drafts in the library could not be read by this version; they are kept, not changed.": {
+  "one": "%lld brouillon de la bibliothèque n’a pas pu être lu par cette version ; il est conservé, sans modification.",
+  "other": "%lld brouillons de la bibliothèque n’ont pas pu être lus par cette version ; ils sont conservés, sans modification."
+ },
+ "%lld drafts moved from this Mac's settings into the encrypted case records — assign each to its case with Fill from case": {
+  "one": "%lld brouillon déplacé des réglages de ce Mac vers les registres chiffrés de l’affaire — attribuez-le à son affaire avec « Remplir à partir de l’affaire »",
+  "other": "%lld brouillons déplacés des réglages de ce Mac vers les registres chiffrés de l’affaire — attribuez chacun à son affaire avec « Remplir à partir de l’affaire »"
+ },
+ "%lld exceptions open — totals exclude them.": {
+  "one": "%lld exception ouverte — les totaux l’excluent.",
+  "other": "%lld exceptions ouvertes — les totaux les excluent."
+ },
+ "%lld fields cite a source that does not check out — %@ ….": {
+  "one": "%1$lld champ cite une source qui ne se vérifie pas — %2$@ ….",
+  "other": "%1$lld champs citent une source qui ne se vérifie pas — %2$@ …."
+ },
+ "%lld fields cite a source that does not check out — %@.": {
+  "one": "%1$lld champ cite une source qui ne se vérifie pas — %2$@.",
+  "other": "%1$lld champs citent une source qui ne se vérifie pas — %2$@."
+ },
+ "%lld fields need a decision. Some cite a source that does not check out — %@. Marking them as your entries prints them as yours, not as documentary evidence.": {
+  "one": "%1$lld champ nécessite une décision. Il cite une source qui ne se vérifie pas — %2$@. Le marquer comme votre saisie l’imprime comme venant de vous, et non comme une preuve documentaire.",
+  "other": "%1$lld champs nécessitent une décision. Certains citent une source qui ne se vérifie pas — %2$@. Les marquer comme vos saisies les imprime comme venant de vous, et non comme des preuves documentaires."
+ },
+ "%lld files from this folder are in your library. “Stop and forget” also removes the app's stored copies of these files, except copies another source or a case still uses.": {
+  "one": "%lld fichier de ce dossier est dans votre bibliothèque. « Arrêter et oublier » supprime aussi les copies de ce fichier stockées par l’app, sauf celles qu’une autre source ou une affaire utilise encore.",
+  "other": "%lld fichiers de ce dossier sont dans votre bibliothèque. « Arrêter et oublier » supprime aussi les copies de ces fichiers stockées par l’app, sauf celles qu’une autre source ou une affaire utilise encore."
+ },
+ "%lld files submitted. The asker's receipt appears here once their case has read the folder.": {
+  "one": "%lld fichier envoyé. Le récépissé du demandeur apparaît ici dès que son affaire a lu le dossier.",
+  "other": "%lld fichiers envoyés. Le récépissé du demandeur apparaît ici dès que son affaire a lu le dossier."
+ },
+ "%lld files to share": {
+  "one": "%lld fichier à partager",
+  "other": "%lld fichiers à partager"
+ },
+ "%lld files were not documents and were left out.": {
+  "one": "%lld fichier n’était pas un document et a été laissé de côté.",
+  "other": "%lld fichiers n’étaient pas des documents et ont été laissés de côté."
+ },
+ "%lld filled fields are neither taken from the case's documents nor marked as your own entry: %@. A report that leaves the app must say, for every line, which it is.": {
+  "one": "%1$lld champ rempli ne provient ni des documents de l’affaire ni d’une saisie marquée comme la vôtre : %2$@. Un rapport qui quitte l’app doit indiquer, pour chaque ligne, de quoi il s’agit.",
+  "other": "%1$lld champs remplis ne proviennent ni des documents de l’affaire ni de saisies marquées comme les vôtres : %2$@. Un rapport qui quitte l’app doit indiquer, pour chaque ligne, de quoi il s’agit."
+ },
+ "%lld hops": {
+  "one": "%lld étape",
+  "other": "%lld étapes"
+ },
+ "%lld identity decisions recorded": {
+  "one": "%lld décision d’identité consignée",
+  "other": "%lld décisions d’identité consignées"
+ },
+ "%lld items expected: %@": {
+  "one": "%1$lld élément attendu : %2$@",
+  "other": "%1$lld éléments attendus : %2$@"
+ },
+ "%lld items need evidence before that outline could be used.": {
+  "one": "%lld élément a besoin de preuves avant que ce plan puisse être utilisé.",
+  "other": "%lld éléments ont besoin de preuves avant que ce plan puisse être utilisé."
+ },
+ "%lld lead/hypothesis items": {
+  "one": "%lld élément piste/hypothèse",
+  "other": "%lld éléments piste/hypothèse"
+ },
+ "%lld linkage methods available (Timeline / Relationship / Transaction)": {
+  "one": "%lld méthode de mise en relation disponible (chronologie / relations / transactions)",
+  "other": "%lld méthodes de mise en relation disponibles (chronologie / relations / transactions)"
+ },
+ "%lld movements of the account have no day and cannot be placed in a period": {
+  "one": "%lld mouvement du compte n’a pas de date et ne peut pas être placé dans une période",
+  "other": "%lld mouvements du compte n’ont pas de date et ne peuvent pas être placés dans une période"
+ },
+ "%lld movements of the account in this period are in another currency": {
+  "one": "%lld mouvement du compte sur cette période est dans une autre devise",
+  "other": "%lld mouvements du compte sur cette période sont dans une autre devise"
+ },
+ "%lld new proposals to decide.": {
+  "one": "%lld nouvelle proposition à trancher.",
+  "other": "%lld nouvelles propositions à trancher."
+ },
+ "%lld older changes are not listed here; the case log has them all.": {
+  "one": "%lld modification plus ancienne n’est pas listée ici ; le journal de l’affaire les contient toutes.",
+  "other": "%lld modifications plus anciennes ne sont pas listées ici ; le journal de l’affaire les contient toutes."
+ },
+ "%lld older changes beyond the list are counted in “Show what changed…”.": {
+  "one": "%lld modification plus ancienne au-delà de la liste est comptée dans « Afficher ce qui a changé… ».",
+  "other": "%lld modifications plus anciennes au-delà de la liste sont comptées dans « Afficher ce qui a changé… »."
+ },
+ "%lld original documents still name this person; erase or redact them to remove the name.": {
+  "one": "%lld document original nomme encore cette personne ; effacez-le ou caviardez-le pour supprimer le nom.",
+  "other": "%lld documents originaux nomment encore cette personne ; effacez-les ou caviardez-les pour supprimer le nom."
+ },
+ "%lld originals could not be read and are listed in the backup as not included — keep those files yourself.": {
+  "one": "%lld original n’a pas pu être lu et figure dans la sauvegarde comme non inclus — conservez ce fichier vous-même.",
+  "other": "%lld originaux n’ont pas pu être lus et figurent dans la sauvegarde comme non inclus — conservez ces fichiers vous-même."
+ },
+ "%lld other rows are linked to the same person in the documents; they stay separate until you decide.": {
+  "one": "%lld autre ligne est liée à la même personne dans les documents ; elles restent séparées jusqu’à votre décision.",
+  "other": "%lld autres lignes sont liées à la même personne dans les documents ; elles restent séparées jusqu’à votre décision."
+ },
+ "%lld pages contain no extractable text — likely scanned images. Text redaction cannot see or remove a term hidden inside an image. Before certifying this document, OCR or manually review those pages.": {
+  "one": "%lld page ne contient aucun texte extractible — probablement une image numérisée. Le caviardage de texte ne peut ni voir ni supprimer un terme caché dans une image. Avant de certifier ce document, appliquez l’OCR à cette page ou relisez-la manuellement.",
+  "other": "%lld pages ne contiennent aucun texte extractible — probablement des images numérisées. Le caviardage de texte ne peut ni voir ni supprimer un terme caché dans une image. Avant de certifier ce document, appliquez l’OCR à ces pages ou relisez-les manuellement."
+ },
+ "%lld passages did not verify (%@); they are linked as unverified and count for nothing.": {
+  "one": "%1$lld passage n’a pas été vérifié (%2$@) ; il est lié comme non vérifié et ne compte pour rien.",
+  "other": "%1$lld passages n’ont pas été vérifiés (%2$@) ; ils sont liés comme non vérifiés et ne comptent pour rien."
+ },
+ "%lld payments are counted as possible onward hops, not added to gross paid: the payer received scheduled money the same day or on an unknown day, so which came first is not known — check them.": {
+  "one": "%lld paiement est compté comme une étape ultérieure possible, non ajouté au total brut payé : le payeur a reçu de l’argent prévu le même jour ou à une date inconnue, on ne sait donc pas lequel est venu en premier — vérifiez-le.",
+  "other": "%lld paiements sont comptés comme des étapes ultérieures possibles, non ajoutés au total brut payé : le payeur a reçu de l’argent prévu le même jour ou à une date inconnue, on ne sait donc pas lequel est venu en premier — vérifiez-les."
+ },
+ "%lld payments are matched to their parties by the written name only (no account recorded); same name is not the same party.": {
+  "one": "%lld paiement est rattaché à ses parties uniquement par le nom écrit (aucun compte enregistré) ; un même nom ne signifie pas une même partie.",
+  "other": "%lld paiements sont rattachés à leurs parties uniquement par le nom écrit (aucun compte enregistré) ; un même nom ne signifie pas une même partie."
+ },
+ "%lld payments were matched across documents by amount and parties only (no date or reference to tell them apart); if they are separate payments, the total is low by that amount.": {
+  "one": "%lld paiement a été rapproché entre documents uniquement par le montant et les parties (aucune date ni référence pour le distinguer) ; s’il s’agit d’un paiement distinct, le total est sous-estimé de ce montant.",
+  "other": "%lld paiements ont été rapprochés entre documents uniquement par le montant et les parties (aucune date ni référence pour les distinguer) ; s’il s’agit de paiements distincts, le total est sous-estimé de ce montant."
+ },
+ "%lld people in the case": {
+  "one": "%lld personne dans l’affaire",
+  "other": "%lld personnes dans l’affaire"
+ },
+ "%lld people studied or queued for deeper study.": {
+  "one": "%lld personne étudiée ou en file d’attente pour une étude approfondie.",
+  "other": "%lld personnes étudiées ou en file d’attente pour une étude approfondie."
+ },
+ "%lld possible matches — a name match is not an identification; compare dates of birth, nationality and identifiers.": {
+  "one": "%lld correspondance possible — une correspondance de nom n’est pas une identification ; comparez dates de naissance, nationalité et identifiants.",
+  "other": "%lld correspondances possibles — une correspondance de nom n’est pas une identification ; comparez dates de naissance, nationalité et identifiants."
+ },
+ "%lld professional methods available for this case": {
+  "one": "%lld méthode professionnelle disponible pour cette affaire",
+  "other": "%lld méthodes professionnelles disponibles pour cette affaire"
+ },
+ "%lld protected source identities would remain recoverable in the file; nothing was written": {
+  "one": "%lld identité de source protégée resterait récupérable dans le fichier ; rien n’a été écrit",
+  "other": "%lld identités de sources protégées resteraient récupérables dans le fichier ; rien n’a été écrit"
+ },
+ "%lld questions for %@, each resting on a quoted passage.": {
+  "one": "%1$lld question pour %2$@, chacune reposant sur un passage cité.",
+  "other": "%1$lld questions pour %2$@, chacune reposant sur un passage cité."
+ },
+ "%lld records of the account in this period are not on the statement": {
+  "one": "%lld enregistrement du compte sur cette période ne figure pas sur le relevé",
+  "other": "%lld enregistrements du compte sur cette période ne figurent pas sur le relevé"
+ },
+ "%lld references in other cases now read only “erased case”.": {
+  "one": "%lld référence dans d’autres affaires indique désormais seulement « affaire effacée ».",
+  "other": "%lld références dans d’autres affaires indiquent désormais seulement « affaire effacée »."
+ },
+ "%lld requests failed — %@.": {
+  "one": "%1$lld demande a échoué — %2$@.",
+  "other": "%1$lld demandes ont échoué — %2$@."
+ },
+ "%lld review findings in other cases about this case's records are kept: they are those cases' own work. Each case's own action log keeps the wording typed when a reference was added.": {
+  "one": "%lld constatation de revue d’autres affaires sur les enregistrements de cette affaire est conservée : elle relève du travail propre de cette affaire. Le journal d’actions de chaque affaire conserve la formulation saisie lors de l’ajout d’une référence.",
+  "other": "%lld constatations de revue d’autres affaires sur les enregistrements de cette affaire sont conservées : elles relèvent du travail propre de ces affaires. Le journal d’actions de chaque affaire conserve la formulation saisie lors de l’ajout d’une référence."
+ },
+ "%lld rows are refused; fix the file and choose it again.": {
+  "one": "%lld ligne est refusée ; corrigez le fichier et choisissez-le à nouveau.",
+  "other": "%lld lignes sont refusées ; corrigez le fichier et choisissez-le à nouveau."
+ },
+ "%lld rows are undecided.": {
+  "one": "%lld ligne n’est pas tranchée.",
+  "other": "%lld lignes ne sont pas tranchées."
+ },
+ "%lld rows imported, 0 refused, from %@.": {
+  "one": "%1$lld ligne importée, 0 refusée, depuis %2$@.",
+  "other": "%1$lld lignes importées, 0 refusée, depuis %2$@."
+ },
+ "%lld rules await your individual attestation — each is recorded under your name with a rationale and sealed with the assessment. There is no attest-all shortcut.": {
+  "one": "%lld règle attend votre attestation individuelle — elle est consignée sous votre nom avec une justification et scellée avec l’évaluation. Il n’existe aucun raccourci pour tout attester.",
+  "other": "%lld règles attendent votre attestation individuelle — chacune est consignée sous votre nom avec une justification et scellée avec l’évaluation. Il n’existe aucun raccourci pour tout attester."
+ },
+ "%lld saved answers asked in this case or quoting the erased documents were removed.": {
+  "one": "%lld réponse enregistrée posée dans cette affaire ou citant les documents effacés a été supprimée.",
+  "other": "%lld réponses enregistrées posées dans cette affaire ou citant les documents effacés ont été supprimées."
+ },
+ "%lld saved drafts could not be read; they are kept unchanged in the library's quarantine so nothing is lost": {
+  "one": "%lld brouillon enregistré n’a pas pu être lu ; il est conservé sans modification dans la quarantaine de la bibliothèque, pour que rien ne soit perdu",
+  "other": "%lld brouillons enregistrés n’ont pas pu être lus ; ils sont conservés sans modification dans la quarantaine de la bibliothèque, pour que rien ne soit perdu"
+ },
+ "%lld shared documents — both appear here": {
+  "one": "%lld document partagé — les deux apparaissent ici",
+  "other": "%lld documents partagés — les deux apparaissent ici"
+ },
+ "%lld SOP editions due for re-verification — open Compliance Board": {
+  "one": "%lld édition de SOP à revérifier — ouvrez le Tableau de conformité",
+  "other": "%lld éditions de SOP à revérifier — ouvrez le Tableau de conformité"
+ },
+ "%lld sources mention “%@”": {
+  "one": "%1$lld source mentionne « %2$@ »",
+  "other": "%1$lld sources mentionnent « %2$@ »"
+ },
+ "%lld sources on the reliability schedule": {
+  "one": "%lld source au tableau de fiabilité",
+  "other": "%lld sources au tableau de fiabilité"
+ },
+ "%lld sources these findings use are no longer cleared for export (privileged, or above export sensitivity).": {
+  "one": "%lld source utilisée par ces constatations n’est plus autorisée à l’export (secret professionnel, ou au-dessus de la sensibilité d’export).",
+  "other": "%lld sources utilisées par ces constatations ne sont plus autorisées à l’export (secret professionnel, ou au-dessus de la sensibilité d’export)."
+ },
+ "%lld statements": {
+  "one": "%lld déclaration",
+  "other": "%lld déclarations"
+ },
+ "%lld subjects in scope": {
+  "one": "%lld sujet dans le périmètre",
+  "other": "%lld sujets dans le périmètre"
+ },
+ "%lld suggestions kept · %@": {
+  "one": "%1$lld suggestion conservée · %2$@",
+  "other": "%1$lld suggestions conservées · %2$@"
+ },
+ "%lld transactions · %@": {
+  "one": "%1$lld transaction · %2$@",
+  "other": "%1$lld transactions · %2$@"
+ },
+ "%lld transactions · no method": {
+  "one": "%lld transaction · aucune méthode",
+  "other": "%lld transactions · aucune méthode"
+ },
+ "%lld values differ from the base": {
+  "one": "%lld valeur diffère de la base",
+  "other": "%lld valeurs diffèrent de la base"
+ },
+ "%lld values were redacted when this slice was made.": {
+  "one": "%lld valeur a été caviardée lors de la création de cet extrait.",
+  "other": "%lld valeurs ont été caviardées lors de la création de cet extrait."
+ },
+ "%lld versions · withdrawn": {
+  "one": "%lld version · retiré",
+  "other": "%lld versions · retiré"
+ },
+ "%lld withdrawn briefings are kept in the case record.": {
+  "one": "%lld note de synthèse retirée est conservée dans le registre de l’affaire.",
+  "other": "%lld notes de synthèse retirées sont conservées dans le registre de l’affaire."
+ },
+ "%lld withheld documents": {
+  "one": "%lld document retenu",
+  "other": "%lld documents retenus"
+ },
+ "%lld. %@ — day %lld": "%1$lld. %2$@ — jour %3$lld",
+ "%lld. %@ — day %lld — %@": "%1$lld. %2$@ — jour %3$lld — %4$@",
+ "• %@ — %@ (similar name)": "• %1$@ — %2$@ (nom similaire)",
+ "✓ Compiles: %lld typed rules; signature, fingerprint and format checks all pass.": {
+  "one": "✓ Compile : %lld règle typée ; les contrôles de signature, d’empreinte et de format réussissent tous.",
+  "other": "✓ Compile : %lld règles typées ; les contrôles de signature, d’empreinte et de format réussissent tous."
+ },
+ "✗ Does not compile: %@": "✗ Ne compile pas : %@",
+ "a branch you opened": "une branche que vous avez ouverte",
+ "A change was NOT saved (%@). It is kept here — choose Retry, or keep working and it will be sent again.": "Une modification n’a PAS été enregistrée (%@). Elle est conservée ici — choisissez « Réessayer », ou continuez à travailler et elle sera renvoyée.",
+ "A check failed — see the red items below.": "Un contrôle a échoué — voir les éléments en rouge ci-dessous.",
+ "A completion note is required.": "Une note de clôture est requise.",
+ "A draft could not be prepared for saving: %@": "Un brouillon n’a pas pu être préparé pour l’enregistrement : %@",
+ "A method's outcome exists only once it is run and reviewed; none is implied here.": "Le résultat d’une méthode n’existe qu’une fois qu’elle a été exécutée et revue ; aucun n’est sous-entendu ici.",
+ "A read-only package of the case: items, relationships, evidence, findings, open work and money, with what was left out.": "Un paquet en lecture seule de l’affaire : éléments, relations, preuves, constatations, travail en cours et argent, avec ce qui a été laissé de côté.",
+ "A reason is needed.": "Un motif est nécessaire.",
+ "A record of %@": "Un enregistrement de %@",
+ "A report that leaves the app must say, for every line, which it is. Marking them as your entries prints them as yours, not as documentary evidence.": "Un rapport qui quitte l’app doit indiquer, pour chaque ligne, de quoi il s’agit. Les marquer comme vos saisies les imprime comme venant de vous, et non comme des preuves documentaires.",
+ "A review is in progress.": "Une revue est en cours.",
+ "a rule": "une règle",
+ "A studio change has not been saved yet. Choose Retry in that studio, then try again.": "Une modification de l’atelier n’a pas encore été enregistrée. Choisissez « Réessayer » dans cet atelier, puis réessayez.",
+ "A subscription is needed for this.": "Un abonnement est nécessaire pour cela.",
+ "A subscription is needed to add a register entry.": "Un abonnement est nécessaire pour ajouter une entrée au registre.",
+ "A subscription is needed to add documents, edit and run jobs.": "Un abonnement est nécessaire pour ajouter des documents, modifier et exécuter des tâches.",
+ "A subscription is needed to add documents.": "Un abonnement est nécessaire pour ajouter des documents.",
+ "A subscription is needed to analyse with AI.": "Un abonnement est nécessaire pour analyser avec l’AI.",
+ "A subscription is needed to approve findings.": "Un abonnement est nécessaire pour approuver des constatations.",
+ "A subscription is needed to ask questions.": "Un abonnement est nécessaire pour poser des questions.",
+ "A subscription is needed to attach documents.": "Un abonnement est nécessaire pour joindre des documents.",
+ "A subscription is needed to auto-fill the case.": "Un abonnement est nécessaire pour remplir automatiquement l’affaire.",
+ "A subscription is needed to build a dataset from the evidence.": "Un abonnement est nécessaire pour créer un jeu de données à partir des preuves.",
+ "A subscription is needed to build findings.": "Un abonnement est nécessaire pour établir des constatations.",
+ "A subscription is needed to carry a result into the case.": "Un abonnement est nécessaire pour reporter un résultat dans l’affaire.",
+ "A subscription is needed to carry a reviewed item into the case.": "Un abonnement est nécessaire pour reporter un élément revu dans l’affaire.",
+ "A subscription is needed to change a case's documents.": "Un abonnement est nécessaire pour modifier les documents d’une affaire.",
+ "A subscription is needed to close a matter.": "Un abonnement est nécessaire pour clôturer un dossier.",
+ "A subscription is needed to complete a work-center step.": "Un abonnement est nécessaire pour terminer une étape du Centre de travail.",
+ "A subscription is needed to create a dataset.": "Un abonnement est nécessaire pour créer un jeu de données.",
+ "A subscription is needed to edit a dataset.": "Un abonnement est nécessaire pour modifier un jeu de données.",
+ "A subscription is needed to edit a register entry.": "Un abonnement est nécessaire pour modifier une entrée du registre.",
+ "A subscription is needed to edit a work-center run.": "Un abonnement est nécessaire pour modifier une exécution du Centre de travail.",
+ "A subscription is needed to edit analyses.": "Un abonnement est nécessaire pour modifier des analyses.",
+ "A subscription is needed to edit and analyse again.": "Un abonnement est nécessaire pour modifier et analyser à nouveau.",
+ "A subscription is needed to edit studio drafts.": "Un abonnement est nécessaire pour modifier les brouillons de l’atelier.",
+ "A subscription is needed to edit the case file.": "Un abonnement est nécessaire pour modifier le dossier de l’affaire.",
+ "A subscription is needed to file an analysis.": "Un abonnement est nécessaire pour classer une analyse.",
+ "A subscription is needed to import a statement.": "Un abonnement est nécessaire pour importer un relevé.",
+ "A subscription is needed to import into the case.": "Un abonnement est nécessaire pour importer dans l’affaire.",
+ "A subscription is needed to open a case.": "Un abonnement est nécessaire pour ouvrir une affaire.",
+ "A subscription is needed to read captured items.": "Un abonnement est nécessaire pour lire les éléments capturés.",
+ "A subscription is needed to read larger cases with AI Pro.": "Un abonnement est nécessaire pour lire des affaires plus volumineuses avec AI Pro.",
+ "A subscription is needed to read your folders.": "Un abonnement est nécessaire pour lire vos dossiers.",
+ "A subscription is needed to record a job as not applicable.": "Un abonnement est nécessaire pour consigner une tâche comme non applicable.",
+ "A subscription is needed to record money.": "Un abonnement est nécessaire pour consigner des mouvements d’argent.",
+ "A subscription is needed to rename a work-center run.": "Un abonnement est nécessaire pour renommer une exécution du Centre de travail.",
+ "A subscription is needed to reopen a matter.": "Un abonnement est nécessaire pour rouvrir un dossier.",
+ "A subscription is needed to review people and organisations.": "Un abonnement est nécessaire pour revoir les personnes et les organisations.",
+ "A subscription is needed to run jobs.": "Un abonnement est nécessaire pour exécuter des tâches.",
+ "A subscription is needed to save a review.": "Un abonnement est nécessaire pour enregistrer une revue.",
+ "A subscription is needed to save a work-center variant.": "Un abonnement est nécessaire pour enregistrer une variante du Centre de travail.",
+ "A subscription is needed to share an import with the team.": "Un abonnement est nécessaire pour partager une importation avec l’équipe.",
+ "A subscription is needed to start a matter.": "Un abonnement est nécessaire pour commencer un dossier.",
+ "A subscription is needed to start a work-center run.": "Un abonnement est nécessaire pour lancer une exécution du Centre de travail.",
+ "A subscription is needed to transform a dataset.": "Un abonnement est nécessaire pour transformer un jeu de données.",
+ "A subscription is needed to upgrade your AI plan.": "Un abonnement est nécessaire pour passer à une formule AI supérieure.",
+ "A subscription is needed to use the AI plans.": "Un abonnement est nécessaire pour utiliser les formules AI.",
+ "A subscription is needed to use this action.": "Un abonnement est nécessaire pour utiliser cette action.",
+ "A subscription is needed to withdraw findings.": "Un abonnement est nécessaire pour retirer des constatations.",
+ "A subscription is needed to work on scenarios.": "Un abonnement est nécessaire pour travailler sur des scénarios.",
+ "A subscription is needed to work on your own documents.": "Un abonnement est nécessaire pour travailler sur vos propres documents.",
+ "A title and what is wanted are needed.": "Un titre et l’objet de la demande sont nécessaires.",
+ "a workspace document": "un document de l’espace de travail",
+ "Accept the methods you ran, record inputs, steps and outcome; completing saves each as a method run in the case.": "Acceptez les méthodes que vous avez exécutées, consignez les entrées, les étapes et le résultat ; la clôture enregistre chacune comme une exécution de méthode dans l’affaire.",
+ "Accepted by %@, %@.": "Accepté par %1$@, le %2$@.",
+ "Accepted. It will not be edited; a change is a new version.": "Accepté. Il ne sera pas modifié ; toute modification crée une nouvelle version.",
+ "Add a person to the team below when someone else works on this case.": "Ajoutez une personne à l’équipe ci-dessous quand quelqu’un d’autre travaille sur cette affaire.",
+ "Add evidence to the case, or choose a method from the catalog.": "Ajoutez des preuves à l’affaire, ou choisissez une méthode dans le catalogue.",
+ "Added %@": "%@ ajouté",
+ "Added %@ and %@": "%1$@ et %2$@ ajoutés",
+ "Added as a case task": "Ajouté comme tâche de l’affaire",
+ "Added to the case's people": "Ajouté aux personnes de l’affaire",
+ "Added to the chronology, citing this passage": "Ajouté à la chronologie, avec citation de ce passage",
+ "Added to the interview.": "Ajouté à l’entretien.",
+ "Added to the interview's questions": "Ajouté aux questions de l’entretien",
+ "Added to the team.": "Ajouté à l’équipe.",
+ "Added with where it comes from.": "Ajouté avec sa provenance.",
+ "adding a question": "l’ajout d’une question",
+ "adding a task": "l’ajout d’une tâche",
+ "adding people": "l’ajout de personnes",
+ "adding profile lines": "l’ajout de lignes de profil",
+ "AI permissions, keys and sign-ins are never in a backup (asked again after a restore).": "Les autorisations, clés et connexions AI ne figurent jamais dans une sauvegarde (elles sont redemandées après une restauration).",
+ "AI reading — checked out: %lld; did not (leading, accusatory or not in the passage) and are not shown: %lld; passages sent: %lld.": "Lecture AI — vérifiées : %1$lld ; non vérifiées (orientées, accusatrices ou absentes du passage) et non affichées : %2$lld ; passages envoyés : %3$lld.",
+ "AI reading — proposals that checked out and are shown: %lld; matched the rules: %lld; did not check out and are not shown: %lld; roles confirmed: %lld.": "Lecture AI — propositions vérifiées et affichées : %1$lld ; conformes aux règles : %2$lld ; non vérifiées et non affichées : %3$lld ; rôles confirmés : %4$lld.",
+ "AI suggestion (ungrounded): %@": "Suggestion de l’AI (non étayée) : %@",
+ "AI suggestion (ungrounded): %@ — from %@": "Suggestion de l’AI (non étayée) : %1$@ — d’après %2$@",
+ "AI suggestion: %@": "Suggestion de l’AI : %@",
+ "AI suggestion: %@ — from %@": "Suggestion de l’AI : %1$@ — d’après %2$@",
+ "Alike — %@: here %@; there %@": "Semblable — %1$@ : ici %2$@ ; là-bas %3$@",
+ "Alike — %@: here %@; there %@ (%@)": "Semblable — %1$@ : ici %2$@ ; là-bas %3$@ (%4$@)",
+ "All %lld measured checks passing.": {
+  "one": "Le contrôle mesuré (%lld) réussit.",
+  "other": "Les %lld contrôles mesurés réussissent tous."
+ },
+ "All %lld steps confirmed — workflow complete.": {
+  "one": "L’étape (%lld) est confirmée — flux de travail terminé.",
+  "other": "Les %lld étapes sont confirmées — flux de travail terminé."
+ },
+ "Already done for this erasure.": "Déjà fait pour cet effacement.",
+ "already received earlier": "déjà reçu auparavant",
+ "Also linked: %@": "Également lié : %@",
+ "Alternatives and contrary material": "Alternatives et éléments contraires",
+ "an unknown day": "une date inconnue",
+ "Another copy of this ledger is kept at %@. It still holds what was erased until it is opened on this Mac: the erasure is then applied to it before it is shown. Opened on another Mac, it is not.": "Une autre copie de ce registre est conservée à %@. Elle contient encore ce qui a été effacé jusqu’à ce qu’elle soit ouverte sur ce Mac : l’effacement lui est alors appliqué avant qu’elle ne s’affiche. Ouverte sur un autre Mac, il ne l’est pas.",
+ "Another file is being read.": "Un autre fichier est en cours de lecture.",
+ "answered by %@": "réponse de %@",
+ "answered by %@ (fallback)": "réponse de %@ (solution de repli)",
+ "Answered over the case's authorized scope: %@": "Réponse donnée sur le périmètre autorisé de l’affaire : %@",
+ "Approval blocked — %lld rules await attestation or an authorized deviation. Resolve each in the conformance panel, then approve.": {
+  "one": "Approbation bloquée — %lld règle attend une attestation ou une dérogation autorisée. Résolvez-la dans le panneau de conformité, puis approuvez.",
+  "other": "Approbation bloquée — %lld règles attendent une attestation ou une dérogation autorisée. Résolvez chacune dans le panneau de conformité, puis approuvez."
+ },
+ "Approval refused — the conformance certificate could not be sealed (nothing was recorded): %@": "Approbation refusée — le certificat de conformité n’a pas pu être scellé (rien n’a été consigné) : %@",
+ "Approval refused — the tamper-evident audit chain is unavailable or broken (nothing was recorded): %@": "Approbation refusée — la chaîne d’audit infalsifiable est indisponible ou rompue (rien n’a été consigné) : %@",
+ "Approval withdrawn: %@": "Approbation retirée : %@",
+ "Approval withdrawn.": "Approbation retirée.",
+ "Approved — this exact version. Any change returns it to draft.": "Approuvé — cette version exacte. Toute modification le renvoie à l’état de brouillon.",
+ "asked by %@": "posée par %@",
+ "asked: %@": "interrogée : %@",
+ "Assigned to “%@”; nothing was filled. Its sources are now checked against that case.": "Attribué à « %@ » ; rien n’a été rempli. Ses sources sont désormais vérifiées par rapport à cette affaire.",
+ "Auto-save is off — press Save on a step to store your entries.": "L’enregistrement automatique est désactivé — appuyez sur « Enregistrer » à une étape pour conserver vos saisies.",
+ "Backup “%@” is NOT complete: the library and %lld original files.": {
+  "one": "La sauvegarde « %1$@ » n’est PAS complète : la bibliothèque et %2$lld fichier original.",
+  "other": "La sauvegarde « %1$@ » n’est PAS complète : la bibliothèque et %2$lld fichiers originaux."
+ },
+ "Backup refused — unsafe paths in its manifest: %@.": "Sauvegarde refusée — chemins non sûrs dans son manifeste : %@.",
+ "Backups made before this erasure still hold what was erased until they are deleted. If one is restored on this Mac, the erasure is applied again before the ledger is shown; restored on another Mac, it is not.": "Les sauvegardes faites avant cet effacement contiennent encore ce qui a été effacé jusqu’à leur suppression. Si l’une d’elles est restaurée sur ce Mac, l’effacement est appliqué de nouveau avant l’affichage du registre ; restaurée sur un autre Mac, il ne l’est pas.",
+ "Backups this Mac made before it: %@. You can delete them with “Delete backups made before this erasure”; nothing is deleted unless you choose it.": "Sauvegardes faites par ce Mac avant celui-ci : %@. Vous pouvez les supprimer avec « Supprimer les sauvegardes faites avant cet effacement » ; rien n’est supprimé sauf si vous le choisissez.",
+ "Being read": "En lecture",
+ "Blocked — something the job needs is missing": "Bloqué — il manque quelque chose dont la tâche a besoin",
+ "Blocked work (%lld)": "Travail bloqué (%lld)",
+ "Briefing created. Add steps to it.": "Note de synthèse créée. Ajoutez-y des étapes.",
+ "Bring it back first.": "Rétablissez-le d’abord.",
+ "Brought back into the brief.": "Réintégré dans la note de synthèse.",
+ "Brought back: it is offered for new cases again.": "Rétabli : il est de nouveau proposé pour les nouvelles affaires.",
+ "Built findings over %lld authorized source versions": {
+  "one": "Constatations établies sur %lld version de source autorisée",
+  "other": "Constatations établies sur %lld versions de sources autorisées"
+ },
+ "Built findings: %lld findings, receipt sealed.": {
+  "one": "Constatations établies : %lld constatation, récépissé scellé.",
+  "other": "Constatations établies : %lld constatations, récépissé scellé."
+ },
+ "Calculated — derived deterministically; lineage recorded": "Calculé — dérivé de façon déterministe ; filiation consignée",
+ "Capture a web page": "Capturer une page web",
+ "Case \"%@\" — status %@": "Affaire « %1$@ » — statut %2$@",
+ "case picture": "vue d’ensemble de l’affaire",
+ "Cast of characters": "Liste des protagonistes",
+ "Changed date precision": "Précision de date modifiée",
+ "Changed: %@. The earlier values are in the task's history.": "Modifié : %@. Les valeurs précédentes figurent dans l’historique de la tâche.",
+ "changing the team": "la modification de l’équipe",
+ "Check %lld people against the saved lists": {
+  "one": "Vérifier %lld personne par rapport aux listes enregistrées",
+  "other": "Vérifier %lld personnes par rapport aux listes enregistrées"
+ },
+ "Checked %@. Save your review to keep the check.": "%@ vérifié. Enregistrez votre revue pour conserver la vérification.",
+ "Checked; a match is recorded as a conflict for a person to decide.": "Vérifié ; une correspondance est consignée comme conflit, à trancher par une personne.",
+ "checking conflicts": "la vérification des conflits",
+ "checking finished work": "la vérification du travail terminé",
+ "Choose a question and state the purpose.": "Choisissez une question et indiquez l’objectif.",
+ "Choose a question, state the purpose and write the day yyyy-MM-dd.": "Choisissez une question, indiquez l’objectif et saisissez la date au format aaaa-MM-jj.",
+ "Choose a template.": "Choisissez un modèle.",
+ "Choose the account, or type a new account's number.": "Choisissez le compte, ou saisissez le numéro d’un nouveau compte.",
+ "Choose the document it comes from.": "Choisissez le document dont il provient.",
+ "Choose the document that arrived.": "Choisissez le document arrivé.",
+ "Choose the new kind.": "Choisissez le nouveau type.",
+ "Choose Workbench for every profession and job on your Mac, with Online AI on your own Anthropic key (billed by Anthropic); AI Included or AI Pro for monthly AI credits with no AI account of your own; or Highest Precision, where every answer is read a second time by a separate AI. Or pay as you go with AI credit packs and no subscription. Monthly and yearly give the same access; change plan any time in your Apple Account — it is one subscription, never two.": "Choisissez Workbench pour toutes les professions et toutes les tâches sur votre Mac, avec l’AI en ligne sur votre propre clé Anthropic (facturée par Anthropic) ; AI Included ou AI Pro pour des crédits AI mensuels sans compte AI personnel ; ou Highest Precision, où chaque réponse est relue une seconde fois par une AI distincte. Vous pouvez aussi payer à l’usage avec des packs de crédits AI, sans abonnement. Les formules mensuelle et annuelle donnent le même accès ; changez de formule à tout moment dans votre compte Apple — c’est un seul abonnement, jamais deux.",
+ "Chronology items: %lld; in the cast: %lld; open points: %lld.": "Éléments de chronologie : %1$lld ; protagonistes : %2$lld ; points ouverts : %3$lld.",
+ "Cited cell: %@": "Cellule citée : %@",
+ "Claim status (from the claims system, not set by SIU): %@": "Statut du sinistre (issu du système de gestion des sinistres, non défini par le SIU) : %@",
+ "Coming up — %@": "À venir — %@",
+ "Company registry": "Registre des sociétés",
+ "comparing cases": "la comparaison d’affaires",
+ "Complete backup “%@”: the library, all %lld original files, the evidence vault and the erasure register, each with its SHA-256, signed.": {
+  "one": "Sauvegarde complète « %1$@ » : la bibliothèque, le fichier original (%2$lld), le coffre de preuves et le registre des effacements, chacun avec son SHA-256, signés.",
+  "other": "Sauvegarde complète « %1$@ » : la bibliothèque, les %2$lld fichiers originaux, le coffre de preuves et le registre des effacements, chacun avec son SHA-256, signés."
+ },
+ "Completed": "Terminé",
+ "Completed and saved. Earlier revisions are kept.": "Terminé et enregistré. Les révisions antérieures sont conservées.",
+ "Confirmed %@ by %@.": "Confirmé le %1$@ par %2$@.",
+ "Confirmed %@.": "Confirmé le %@.",
+ "confirming the due date": "la confirmation de l’échéance",
+ "Contacts: %lld · items: %lld": "Contacts : %1$lld · éléments : %2$lld",
+ "Copied the relationship table. %@": "Tableau des relations copié. %@",
+ "Copied to your templates as “%@”.": "Copié dans vos modèles sous le nom « %@ ».",
+ "Corrected": "Corrigé",
+ "Corrected by %@, %@: “%@” — %@": "Corrigé par %1$@, le %2$@ : « %3$@ » — %4$@",
+ "Corrected by hand": "Corrigé à la main",
+ "correcting statements": "la correction des déclarations",
+ "Could not add the intake folder as a source.": "Impossible d’ajouter le dossier de réception comme source.",
+ "Could not be read": "Illisible",
+ "Could not save %@: %@": "Impossible d’enregistrer %1$@ : %2$@",
+ "Could not save the text: %@": "Impossible d’enregistrer le texte : %@",
+ "Couldn't read": "Lecture impossible",
+ "Counted once each: %lld more document records of the same payments — every document is listed below.": {
+  "one": "Comptés une seule fois : %lld autre enregistrement documentaire du même paiement — chaque document est listé ci-dessous.",
+  "other": "Comptés une seule fois : %lld autres enregistrements documentaires des mêmes paiements — chaque document est listé ci-dessous."
+ },
+ "Court records": "Registres judiciaires",
+ "Created case \"%@\" (rev %lld) with %lld sources in scope": {
+  "one": "Affaire « %1$@ » créée (rév. %2$lld) avec %3$lld source dans le périmètre",
+  "other": "Affaire « %1$@ » créée (rév. %2$lld) avec %3$lld sources dans le périmètre"
+ },
+ "Created case \"%@\" (rev %lld) with 0 sources in scope — nothing is in scope yet: open the case in Cases and press “Add documents…” to bring files straight into it (or add them to this workspace and use “Review new documents”); until then every job will report that the case has no documents.": "Affaire « %1$@ » créée (rév. %2$lld) avec 0 source dans le périmètre — rien n’est encore dans le périmètre : ouvrez l’affaire dans Affaires et appuyez sur « Ajouter des documents… » pour y ajouter directement des fichiers (ou ajoutez-les à cet espace de travail et utilisez « Examiner les nouveaux documents ») ; d’ici là, chaque tâche signalera que l’affaire n’a aucun document.",
+ "Credit": "Crédit",
+ "Credit packs are not sold here.": "Les packs de crédits ne sont pas vendus ici.",
+ "Currency not stated": "Devise non indiquée",
+ "Current position": "Position actuelle",
+ "Custody events could not be read (%@)": "Impossible de lire les événements de traçabilité (%@)",
+ "Damaged backup — these files don't match their checksum: %@.": "Sauvegarde endommagée — ces fichiers ne correspondent pas à leur somme de contrôle : %@.",
+ "Data set": "Jeu de données",
+ "Debit": "Débit",
+ "deciding late material": "la décision sur des éléments tardifs",
+ "deciding reopenings": "la décision sur des réouvertures",
+ "Declared.": "Déclaré.",
+ "declaring capabilities": "la déclaration de capacités",
+ "declined": "refusé",
+ "Delete %lld backups made before this erasure?": {
+  "one": "Supprimer %lld sauvegarde faite avant cet effacement ?",
+  "other": "Supprimer %lld sauvegardes faites avant cet effacement ?"
+ },
+ "Different — %@: here %@; there %@": "Différent — %1$@ : ici %2$@ ; là-bas %3$@",
+ "Different — %@: here %@; there %@ (%@)": "Différent — %1$@ : ici %2$@ ; là-bas %3$@ (%4$@)",
+ "Discarded %@; nothing was added.": "%@ abandonné ; rien n’a été ajouté.",
+ "Dismissed gap": "Lacune ignorée",
+ "Distilled %lld subjects.": {
+  "one": "%lld sujet distillé.",
+  "other": "%lld sujets distillés."
+ },
+ "Document %@": "Document %@",
+ "Document %@.": "Document %@.",
+ "Documents added to case": "Documents ajoutés à l’affaire",
+ "Documents classified: %lld of %lld": "Documents classés : %1$lld sur %2$lld",
+ "Documents excluded from case": "Documents exclus de l’affaire",
+ "Documents naming them: %lld · first %@": "Documents les nommant : %1$lld · première fois le %2$@",
+ "Documents naming them: %lld · first %@, last %@": "Documents les nommant : %1$lld · première fois le %2$@, dernière fois le %3$@",
+ "Does not reconcile: %@ unexplained. A difference is a gap in the records or the statement — not, by itself, a loss.": "Ne concorde pas : %@ inexpliqué. Un écart est une lacune dans les enregistrements ou le relevé — pas, en soi, une perte.",
+ "Done — click to review this step": "Fait — cliquez pour revoir cette étape",
+ "Draft — awaiting your review": "Brouillon — en attente de votre revue",
+ "Draft report copied.": "Projet de rapport copié.",
+ "due date": "échéance",
+ "Duplicated as “%@”; the original is unchanged.": "Dupliqué sous le nom « %@ » ; l’original est inchangé.",
+ "Each step marks itself done once its required fields are filled — no separate confirm.": "Chaque étape se marque comme faite dès que ses champs obligatoires sont remplis — aucune confirmation séparée.",
+ "Effectiveness review available among %lld CAPA methods": {
+  "one": "Revue d’efficacité disponible parmi %lld méthode CAPA",
+  "other": "Revue d’efficacité disponible parmi %lld méthodes CAPA"
+ },
+ "Eligible sources: %lld included, %lld withheld by sensitivity": "Sources éligibles : %1$lld incluses, %2$lld retenues pour cause de sensibilité",
+ "Empty — click to enter a value": "Vide — cliquez pour saisir une valeur",
+ "ending roles": "la fin de rôles",
+ "Entered by hand — carries no source": "Saisi à la main — sans source",
+ "Erased %lld records.": {
+  "one": "%lld enregistrement effacé.",
+  "other": "%lld enregistrements effacés."
+ },
+ "erasure": "effacement",
+ "Estimate before running: %@": "Estimation avant exécution : %@",
+ "Estimated cost: up to %@ on your Anthropic account (list prices; usually less).": "Coût estimé : jusqu’à %@ sur votre compte Anthropic (prix catalogue ; généralement moins).",
+ "Every case stays readable; export, complete backup, recovery, Help and privacy controls keep working. A subscription is needed only to create, edit and analyse again.": "Chaque affaire reste lisible ; l’export, la sauvegarde complète, la récupération, l’aide et les réglages de confidentialité continuent de fonctionner. Un abonnement n’est nécessaire que pour créer, modifier et analyser à nouveau.",
+ "Every profession and every job is included, on your Mac. Online AI — the AI plans and your own AI key — is not available for App Store accounts in this country, so Workbench is the plan offered here. Monthly and yearly give the same access.": "Toutes les professions et toutes les tâches sont incluses, sur votre Mac. L’AI en ligne — les formules AI et votre propre clé AI — n’est pas disponible pour les comptes App Store de ce pays ; Workbench est donc la formule proposée ici. Les formules mensuelle et annuelle donnent le même accès.",
+ "Every profession and every job is included. On-device features need no AI-provider key; optional Online AI uses your own Anthropic key and may cost extra (billed by Anthropic). Monthly and yearly plans give the same access.": "Toutes les professions et toutes les tâches sont incluses. Les fonctions sur l’appareil ne nécessitent aucune clé de fournisseur d’AI ; l’AI en ligne, facultative, utilise votre propre clé Anthropic et peut entraîner des frais supplémentaires (facturés par Anthropic). Les formules mensuelle et annuelle donnent le même accès.",
+ "Every version": "Toutes les versions",
+ "Everything auto-saves — close any time and resume from the Work Center list.": "Tout est enregistré automatiquement — fermez quand vous voulez et reprenez depuis la liste du Centre de travail.",
+ "evidence of authority: %@": "preuve du pouvoir : %@",
+ "Evidence to collect": "Preuves à recueillir",
+ "Exchange rate": "Taux de change",
+ "Excluded a row": "Ligne exclue",
+ "Excluded a row — %@": "Ligne exclue — %@",
+ "Export blocked: %lld material claims cite a source that cannot be reopened. Nothing was written.": {
+  "one": "Export bloqué : %lld affirmation essentielle cite une source qui ne peut pas être rouverte. Rien n’a été écrit.",
+  "other": "Export bloqué : %lld affirmations essentielles citent une source qui ne peut pas être rouverte. Rien n’a été écrit."
+ },
+ "Exported %@ (SHA-256 %@…, recorded).": "%1$@ exporté (SHA-256 %2$@…, consigné).",
+ "Exported %@ → %@": "Exporté en %1$@ → %2$@",
+ "Exported %lld findings to %@.": {
+  "one": "%1$lld constatation exportée vers %2$@.",
+  "other": "%1$lld constatations exportées vers %2$@."
+ },
+ "Exported from the cases this person is part of (they may name them) before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "Exportés depuis les affaires dont cette personne fait partie (ils peuvent la nommer) avant l’effacement, hors de l’app et non effacés : %@. Supprimez vous-même ces fichiers s’ils doivent disparaître.",
+ "Exported from this case before the erasure, outside the app and not erased: %@. Delete those files yourself if they must go.": "Exportés depuis cette affaire avant l’effacement, hors de l’app et non effacés : %@. Supprimez vous-même ces fichiers s’ils doivent disparaître.",
+ "Exported version %lld to %@. %@": "Version %1$lld exportée vers %2$@. %3$@",
+ "File: %@. It is not a document of this case, so it is recorded as supplied by %@, with its SHA-256.": "Fichier : %1$@. Ce n’est pas un document de cette affaire ; il est donc consigné comme fourni par %2$@, avec son SHA-256.",
+ "File: %@. It is the case document “%@” (the same bytes), so the statement is tied to it.": "Fichier : %1$@. Il s’agit du document de l’affaire « %2$@ » (les mêmes octets) ; le relevé y est donc rattaché.",
+ "Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "Les fichiers que vous avez exportés, les sauvegardes et instantanés que vous avez faits, et les dossiers de synchronisation conservent leurs propres copies ; supprimez-les vous-même.",
+ "Filled %lld fields from “%@”; each keeps its source.": {
+  "one": "%1$lld champ rempli à partir de « %2$@ » ; il conserve sa source.",
+  "other": "%1$lld champs remplis à partir de « %2$@ » ; chacun conserve sa source."
+ },
+ "Fills the empty fields from the case's own documents. Each filled field keeps the source it came from; anything you type or change is marked as your entry.": "Remplit les champs vides à partir des propres documents de l’affaire. Chaque champ rempli conserve sa source d’origine ; tout ce que vous saisissez ou modifiez est marqué comme votre saisie.",
+ "Final report copied.": "Rapport final copié.",
+ "Findings approved under %@ — sealed certificate recorded (revision %lld).": "Constatations approuvées selon %1$@ — certificat scellé consigné (révision %2$lld).",
+ "Findings approved under %@.": "Constatations approuvées selon %@.",
+ "Finds the shortest chain of relationships linking the two parties, drawn from your evidence — or the documents they share.": "Trouve la chaîne de relations la plus courte reliant les deux parties, tirée de vos preuves — ou les documents qu’elles partagent.",
+ "First entity": "Première entité",
+ "For a step that needs a tool, press Open — do the work there, then come back to Work Center; this run reopens where you left off.": "Pour une étape qui nécessite un outil, appuyez sur « Ouvrir » — faites le travail là-bas, puis revenez au Centre de travail ; cette exécution reprend là où vous vous étiez arrêté.",
+ "For any member, wanted by %@. %@.": "Pour n’importe quel membre, souhaité pour le %1$@. %2$@.",
+ "For any member. %@.": "Pour n’importe quel membre. %@.",
+ "For one member, wanted by %@. %@.": "Pour un membre, souhaité pour le %1$@. %2$@.",
+ "For one member. %@.": "Pour un membre. %@.",
+ "Forgot %lld files from this folder.": {
+  "one": "%lld fichier de ce dossier oublié.",
+  "other": "%lld fichiers de ce dossier oubliés."
+ },
+ "Found by AI · quote checked": "Trouvé par l’AI · citation vérifiée",
+ "From %@ to %@": "De %1$@ à %2$@",
+ "From %@ to the case now": "De %@ à l’affaire actuelle",
+ "Frozen: every step is kept as it is now.": "Figé : chaque étape est conservée telle qu’elle est maintenant.",
+ "Gaps and next leads": "Lacunes et pistes suivantes",
+ "Give it a title.": "Donnez-lui un titre.",
+ "Give the milestone a name.": "Donnez un nom au jalon.",
+ "Given to %@": "Remis à %@",
+ "heuristic match": "correspondance heuristique",
+ "Holds %@.": "Contient %@.",
+ "How they link": "Comment ils sont liés",
+ "Human decisions could not be read (%@)": "Impossible de lire les décisions humaines (%@)",
+ "Human: %@": "Humain : %@",
+ "Imported “%@” as a new template (version 1). Its checksum matched and it carries no case content.": "« %@ » importé comme nouveau modèle (version 1). Sa somme de contrôle correspondait et il ne contient aucun contenu d’affaire.",
+ "In scope — contradictions: %lld, gaps: %lld": "Dans le périmètre — contradictions : %1$lld, lacunes : %2$lld",
+ "Included without this review, by trusted-source policy: %@. Each inclusion names its policy in the case's log.": "Inclus sans cette revue, en vertu de la politique des sources de confiance : %@. Chaque inclusion nomme sa politique dans le journal de l’affaire.",
+ "Incomplete backup — missing: %@.": "Sauvegarde incomplète — manquant : %@.",
+ "Interview plan": "Plan d’entretien",
+ "Interviews or people to speak to": "Entretiens ou personnes à interroger",
+ "Investigations Made Easy — all nine professions": "Investigations Made Easy — les neuf professions",
+ "Investigations Made Easy — all nine professions, four ways to pay": "Investigations Made Easy — les neuf professions, quatre façons de payer",
+ "Investigations Made Easy couldn't reconstruct that history.": "Investigations Made Easy n’a pas pu reconstituer cet historique.",
+ "It is being applied.": "Application en cours.",
+ "It will hold: %@.": "Il contiendra : %@.",
+ "Its content, every earlier version and every export snapshot are cleared from the library. What stays: the dates, the fingerprints and the record of this erasure. Not possible while a legal hold covers the draft or its case. Files you exported, backups and snapshots you made, and sync folders keep their own copies; remove those yourself.": "Son contenu, chaque version antérieure et chaque instantané d’export sont effacés de la bibliothèque. Ce qui reste : les dates, les empreintes et la trace de cet effacement. Impossible tant qu’une conservation légale couvre le brouillon ou son affaire. Les fichiers que vous avez exportés, les sauvegardes et instantanés que vous avez faits, et les dossiers de synchronisation conservent leurs propres copies ; supprimez-les vous-même.",
+ "Its work: %@": "Son travail : %@",
+ "Keep for %lld years": {
+  "one": "Conserver %lld an",
+  "other": "Conserver %lld ans"
+ },
+ "Keeps it waiting for a decision, with your note. Key: ⌥⌘L.": "Le laisse en attente de décision, avec votre note. Raccourci : ⌥⌘L.",
+ "Kept %lld stored copies that another source or a case still uses.": {
+  "one": "%lld copie stockée conservée, car une autre source ou une affaire l’utilise encore.",
+  "other": "%lld copies stockées conservées, car une autre source ou une affaire les utilise encore."
+ },
+ "Kept, not read": "Conservé, non lu",
+ "Kept: the AI's review, checked against the %lld documents sent.": {
+  "one": "Conservé : la revue de l’AI, vérifiée par rapport au document envoyé (%lld).",
+  "other": "Conservé : la revue de l’AI, vérifiée par rapport aux %lld documents envoyés."
+ },
+ "Kind changed to %@; the change is kept with your name.": "Type changé en %@ ; la modification est conservée avec votre nom.",
+ "Last read %@.": "Dernière lecture : %@.",
+ "Last read failed: %@. Nothing changed in the case; it is read again when the folder is back.": "Échec de la dernière lecture : %@. Rien n’a changé dans l’affaire ; le dossier sera relu dès qu’il sera de retour.",
+ "last request %lld credits": {
+  "one": "dernière demande %lld crédit",
+  "other": "dernière demande %lld crédits"
+ },
+ "Latest closure decision: %@": "Dernière décision de clôture : %@",
+ "Left out": "Laissé de côté",
+ "line %@ does not have the header's %lld columns.": "la ligne %1$@ n’a pas les %2$lld colonnes de l’en-tête.",
+ "lines %@ do not have the header's %lld columns.": "les lignes %1$@ n’ont pas les %2$lld colonnes de l’en-tête.",
+ "Linked from: %@": "Lié depuis : %@",
+ "Links to: %@": "Lié à : %@",
+ "Locked — %@": "Verrouillé — %@",
+ "Locked — finish the earlier step first": "Verrouillé — terminez d’abord l’étape précédente",
+ "Map layout: %@": "Disposition de la carte : %@",
+ "Map layout: %@. Choose it beside the map's strip.": "Disposition de la carte : %@. Choisissez-la à côté du bandeau de la carte.",
+ "Map layout: your profession's own. Choose it beside the map's strip.": "Disposition de la carte : celle de votre profession. Choisissez-la à côté du bandeau de la carte.",
+ "Marked authoritative": "Marqué comme faisant autorité",
+ "Marked not applicable — %@": "Marquée non applicable — %@",
+ "Matter closed with %lld recorded unresolved items.": {
+  "one": "Dossier clôturé avec %lld élément non résolu consigné.",
+  "other": "Dossier clôturé avec %lld éléments non résolus consignés."
+ },
+ "Matter closed.": "Dossier clôturé.",
+ "Matter opened": "Dossier ouvert",
+ "Matter reopened.": "Dossier rouvert.",
+ "Merged": "Fusionné",
+ "Method runs not saved: %@": "Exécutions de méthode non enregistrées : %@",
+ "missing": "manquant",
+ "Model proposal — not confirmed": "Proposition du modèle — non confirmée",
+ "moving the task": "le déplacement de la tâche",
+ "name": "nom",
+ "Name who supplied it.": "Indiquez qui l’a fourni.",
+ "Name, capability and basis are needed.": "Le nom, la capacité et le fondement sont nécessaires.",
+ "Needs attention — %lld files could not be read": {
+  "one": "Attention requise — %lld fichier n’a pas pu être lu",
+  "other": "Attention requise — %lld fichiers n’ont pas pu être lus"
+ },
+ "Needs password": "Mot de passe requis",
+ "Needs: %@": "Nécessite : %@",
+ "New to you — not marked as seen (%lld)": "Nouveau pour vous — non marqué comme vu (%lld)",
+ "Next version (%lld)": "Version suivante (%lld)",
+ "Next work": "Travail suivant",
+ "No active subscription or purchase was found for this Apple account.": "Aucun abonnement ni achat actif n’a été trouvé pour ce compte Apple.",
+ "No AI plan (AI Included, AI Pro or Highest Precision) and no pay-as-you-go credits are active for this Apple account.": "Aucune formule AI (AI Included, AI Pro ou Highest Precision) ni aucun crédit à l’usage n’est actif pour ce compte Apple.",
+ "No approved findings were attached.": "Aucune constatation approuvée n’a été jointe.",
+ "No caption yet.": "Pas encore de légende.",
+ "No closure decision yet": "Pas encore de décision de clôture",
+ "No dated step was found for a defendant in these documents.": "Aucune étape datée n’a été trouvée pour un défendeur dans ces documents.",
+ "No finished work is affected by newer evidence.": "Aucun travail terminé n’est affecté par des preuves plus récentes.",
+ "no header row names a date column and a debit or credit column.": "aucune ligne d’en-tête ne nomme une colonne de date et une colonne de débit ou de crédit.",
+ "No live sample yet — these rows are absent rather than zero, because “not measured” and “measured zero” are different facts.": "Pas encore d’échantillon en direct — ces lignes sont absentes plutôt qu’à zéro, car « non mesuré » et « mesuré à zéro » sont des faits différents.",
+ "No months in that period.": "Aucun mois dans cette période.",
+ "No open point was found by the checks run. That does not mean the record is complete.": "Les contrôles exécutés n’ont trouvé aucun point ouvert. Cela ne signifie pas que le dossier est complet.",
+ "No open work is blocked or waiting for other open work.": "Aucun travail en cours n’est bloqué ni en attente d’un autre travail en cours.",
+ "No open work is due in the next 7 days.": "Aucun travail en cours n’arrive à échéance dans les 7 prochains jours.",
+ "No other document is close enough to show.": "Aucun autre document n’est assez proche pour être affiché.",
+ "No PDF chosen": "Aucun PDF choisi",
+ "No person or organisation is named in full in these documents.": "Aucune personne ni organisation n’est nommée en entier dans ces documents.",
+ "No piece described yet.": "Aucune pièce encore décrite.",
+ "No professional method applies to this case's evidence yet.": "Aucune méthode professionnelle ne s’applique encore aux preuves de cette affaire.",
+ "No question could be tied to a passage naming %@.": "Aucune question n’a pu être rattachée à un passage nommant %@.",
+ "No question typed.": "Aucune question saisie.",
+ "No question yet.": "Pas encore de question.",
+ "No reason typed.": "Aucun motif saisi.",
+ "No records found for “%@”.": "Aucun enregistrement trouvé pour « %@ ».",
+ "No scope yet.": "Pas encore de périmètre.",
+ "No state of that case was recorded yet (history kept from %@).": "Aucun état de cette affaire n’avait encore été consigné (historique conservé depuis le %@).",
+ "No supporting passage in the case's authorised sources.": "Aucun passage à l’appui dans les sources autorisées de l’affaire.",
+ "No task typed.": "Aucune tâche saisie.",
+ "No team period recorded.": "Aucune période d’équipe consignée.",
+ "No template chosen.": "Aucun modèle choisi.",
+ "Not added: %@": "Non ajouté : %@",
+ "Not approved: %@": "Non approuvé : %@",
+ "Not approved: %lld fields cite a source that does not check out.": {
+  "one": "Non approuvé : %lld champ cite une source qui ne se vérifie pas.",
+  "other": "Non approuvé : %lld champs citent une source qui ne se vérifie pas."
+ },
+ "Not approved: %lld fields must come from the case's documents, not be typed in (%@).": {
+  "one": "Non approuvé : %1$lld champ doit provenir des documents de l’affaire, et non être saisi (%2$@).",
+  "other": "Non approuvé : %1$lld champs doivent provenir des documents de l’affaire, et non être saisis (%2$@)."
+ },
+ "Not approved: %lld fields whose cited source did not check out were marked as your own entries. An approved report needs their documentary support resolved (%@).": {
+  "one": "Non approuvé : %1$lld champ dont la source citée ne se vérifiait pas a été marqué comme votre saisie. Un rapport approuvé exige que son appui documentaire soit résolu (%2$@).",
+  "other": "Non approuvé : %1$lld champs dont la source citée ne se vérifiait pas ont été marqués comme vos saisies. Un rapport approuvé exige que leur appui documentaire soit résolu (%2$@)."
+ },
+ "Not approved: every stage must be complete first.": "Non approuvé : chaque étape doit d’abord être terminée.",
+ "Not approved: the library is not open.": "Non approuvé : la bibliothèque n’est pas ouverte.",
+ "Not assigned: this draft belongs to another case.": "Non attribué : ce brouillon appartient à une autre affaire.",
+ "Not erased again: %@.": "Non effacé à nouveau : %@.",
+ "Not everything is in this story: %@ about this subject were too many to include.": "Tout ne figure pas dans ce récit : %@ concernant ce sujet étaient trop nombreux pour être inclus.",
+ "Not exported (cancelled). Nothing was recorded.": "Non exporté (annulé). Rien n’a été consigné.",
+ "Not kept (%lld): %@": "Non conservés (%1$lld) : %2$@",
+ "Not opened yet": "Pas encore ouvert",
+ "not read — kept as written (“%@”); it enters no figure until it is amended": "non lu — conservé tel qu’écrit (« %@ ») ; il n’entre dans aucun chiffre tant qu’il n’est pas corrigé",
+ "Not reconciled — partial: %@": "Non rapproché — partiel : %@",
+ "Not removed yet: %@. This is retried the next time the app opens.": "Pas encore supprimé : %@. Une nouvelle tentative aura lieu à la prochaine ouverture de l’app.",
+ "Not removed: %@.": "Non supprimé : %@.",
+ "Not reviewed yet — a draft report only.": "Pas encore revu — simple projet de rapport.",
+ "Not sent: this request could cost up to %@, which would go past your monthly limit for your own AI key (%@) — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "Non envoyé : cette demande pourrait coûter jusqu’à %1$@, ce qui dépasserait votre limite mensuelle pour votre propre clé AI (%2$@) — environ %3$@ utilisés ce mois-ci (estimation d’après les réponses d’Anthropic). Relevez la limite dans Réglages ▸ En ligne, ou attendez le mois prochain.",
+ "Not sent: your monthly limit for your own AI key (%@) is reached — about %@ used this month (estimated from Anthropic's replies). Raise the limit in Settings ▸ Online, or wait for the new month.": "Non envoyé : votre limite mensuelle pour votre propre clé AI (%1$@) est atteinte — environ %2$@ utilisés ce mois-ci (estimation d’après les réponses d’Anthropic). Relevez la limite dans Réglages ▸ En ligne, ou attendez le mois prochain.",
+ "not taken in — %@": "non intégré — %@",
+ "not taken in — it could not be read": "non intégré — il n’a pas pu être lu",
+ "Note added.": "Note ajoutée.",
+ "Notes": "Notes",
+ "Nothing changed, so no new version was made.": "Rien n’a changé ; aucune nouvelle version n’a donc été créée.",
+ "Nothing changed.": "Rien n’a changé.",
+ "Nothing had to be left out.": "Rien n’a dû être laissé de côté.",
+ "Nothing is waiting for a review decision.": "Rien n’attend de décision de revue.",
+ "Nothing new since you last marked the changes as seen. Seeing a change is not reviewing it.": "Rien de nouveau depuis que vous avez marqué les modifications comme vues. Voir une modification ne revient pas à la revoir.",
+ "Nothing new to fill from “%@” — the case states none of the empty fields.": "Rien de nouveau à remplir à partir de « %@ » — l’affaire n’indique aucun des champs vides.",
+ "Nothing to check yet — add your documents in Sources first.": "Rien à vérifier pour l’instant — ajoutez d’abord vos documents dans Sources.",
+ "Nothing was exported: %@": "Rien n’a été exporté : %@",
+ "Nothing was exported: %lld cited sources no longer check out (%@) — the case or its access changed. Check the draft and export again.": {
+  "one": "Rien n’a été exporté : %1$lld source citée ne se vérifie plus (%2$@) — l’affaire ou son accès a changé. Vérifiez le brouillon et exportez à nouveau.",
+  "other": "Rien n’a été exporté : %1$lld sources citées ne se vérifient plus (%2$@) — l’affaire ou son accès a changé. Vérifiez le brouillon et exportez à nouveau."
+ },
+ "Nothing was exported: %lld protected source identities would remain recoverable in the file.": {
+  "one": "Rien n’a été exporté : %lld identité de source protégée resterait récupérable dans le fichier.",
+  "other": "Rien n’a été exporté : %lld identités de sources protégées resteraient récupérables dans le fichier."
+ },
+ "Nothing was imported: %lld rows refused.": {
+  "one": "Rien n’a été importé : %lld ligne refusée.",
+  "other": "Rien n’a été importé : %lld lignes refusées."
+ },
+ "Nothing was recorded then: history is kept from %@.": "Rien n’était consigné à ce moment-là : l’historique est conservé depuis le %@.",
+ "Nothing was studied: the app has no memory distiller ready, or nothing new was found for these people.": "Rien n’a été étudié : l’app n’a aucun distillateur de mémoire prêt, ou rien de nouveau n’a été trouvé pour ces personnes.",
+ "On-device AI is unavailable — structure manually below.": "L’AI sur l’appareil n’est pas disponible — structurez manuellement ci-dessous.",
+ "Online mode is off.": "Le mode En ligne est désactivé.",
+ "Open at this place — %@, %@": "Ouvrir à cet endroit — %1$@, %2$@",
+ "Open at this place (%@)": "Ouvrir à cet endroit (%@)",
+ "Opened": "Ouvert",
+ "Opened at the cited place: Sheet “%@” (%lld rows in the sheet)": {
+  "one": "Ouvert à l’endroit cité : feuille « %1$@ » (%2$lld ligne dans la feuille)",
+  "other": "Ouvert à l’endroit cité : feuille « %1$@ » (%2$lld lignes dans la feuille)"
+ },
+ "Opened at the cited place: Sheet “%@”, cell %@ (%lld rows in the sheet)": {
+  "one": "Ouvert à l’endroit cité : feuille « %1$@ », cellule %2$@ (%3$lld ligne dans la feuille)",
+  "other": "Ouvert à l’endroit cité : feuille « %1$@ », cellule %2$@ (%3$lld lignes dans la feuille)"
+ },
+ "Opened at the cited place: Sheet “%@”, row %lld (%lld rows in the sheet)": {
+  "one": "Ouvert à l’endroit cité : feuille « %1$@ », ligne %2$lld (%3$lld ligne dans la feuille)",
+  "other": "Ouvert à l’endroit cité : feuille « %1$@ », ligne %2$lld (%3$lld lignes dans la feuille)"
+ },
+ "Opened at the cited time %@": "Ouvert au moment cité %@",
+ "Opened at the cited time %@–%@": "Ouvert au moment cité %1$@–%2$@",
+ "paired with %@": "associé à %@",
+ "Partial diagram: %lld smaller flows are not drawn, so the party figures above leave them out; all are listed below.": {
+  "one": "Diagramme partiel : %lld flux plus petit n’est pas dessiné ; les chiffres des parties ci-dessus l’excluent donc ; tous sont listés ci-dessous.",
+  "other": "Diagramme partiel : %lld flux plus petits ne sont pas dessinés ; les chiffres des parties ci-dessus les excluent donc ; tous sont listés ci-dessous."
+ },
+ "Partly read": "Lu en partie",
+ "Partly read (scan)": "Lu en partie (numérisation)",
+ "partly received": "reçu en partie",
+ "Passages sent: %lld; requests: %lld.": "Passages envoyés : %1$lld ; demandes : %2$lld.",
+ "Past its period: %lld; kept by a legal hold: %lld.": "Période dépassée : %1$lld ; conservés par une conservation légale : %2$lld.",
+ "Pay as you go: %@ credits left in packs": "Paiement à l’usage : %@ crédits restants dans les packs",
+ "Pay as you go: your credit-pack balance is shown after the first check": "Paiement à l’usage : le solde de vos packs de crédits s’affiche après la première vérification",
+ "Payment, renewal, refunds and restore are handled by Apple through the App Store; Investigations Made Easy itself opens no connection for them and never sees your payment details. Subscribing does not turn on Online mode or send anything anywhere (choosing an AI plan asks the publisher's service only whether it is open to new subscribers). The subscription works on the Macs signed in with your Apple account; your archive is not copied between them.": "Le paiement, le renouvellement, les remboursements et la restauration sont gérés par Apple via l’App Store ; Investigations Made Easy n’ouvre lui-même aucune connexion pour cela et ne voit jamais vos coordonnées de paiement. S’abonner n’active pas le mode En ligne et n’envoie rien nulle part (choisir une formule AI demande seulement au service de l’éditeur s’il est ouvert aux nouveaux abonnés). L’abonnement fonctionne sur les Mac connectés avec votre compte Apple ; vos archives ne sont pas copiées de l’un à l’autre.",
+ "People and organizations appear in these pickers as your files are read. Nothing to pick yet?": "Les personnes et organisations apparaissent dans ces sélecteurs au fur et à mesure de la lecture de vos fichiers. Rien à sélectionner pour l’instant ?",
+ "Pick a party to follow what it paid, hop by hop. Each later party can pass on at most what reached it in this trace; where it received more than it passed on, or nothing onward is recorded, the money stops. %@": "Choisissez une partie pour suivre ce qu’elle a payé, étape par étape. Chaque partie suivante ne peut transmettre au plus que ce qui lui est parvenu dans ce traçage ; lorsqu’elle a reçu plus qu’elle n’a transmis, ou qu’aucune suite n’est consignée, l’argent s’arrête. %@",
+ "Pick two different people or organizations first.": "Choisissez d’abord deux personnes ou organisations différentes.",
+ "pinning what was known": "l’épinglage de ce qui était connu",
+ "Possible innocent explanations (the AI's suggestions)": "Explications innocentes possibles (suggestions de l’AI)",
+ "Posted %@ %@ — find it later in Documents by this number or any value you entered.": "%1$@ %2$@ publié — retrouvez-le plus tard dans Documents par ce numéro ou par toute valeur que vous avez saisie.",
+ "Press Confirm on each step to finalize it (auto-complete is off).": "Appuyez sur « Confirmer » à chaque étape pour la finaliser (l’achèvement automatique est désactivé).",
+ "Preview (%lld rows)": {
+  "one": "Aperçu (%lld ligne)",
+  "other": "Aperçu (%lld lignes)"
+ },
+ "Printed. %@": "Imprimé. %@",
+ "Proposed chronology": "Chronologie proposée",
+ "Purpose": "Objectif",
+ "Quality — %lld warnings": {
+  "one": "Qualité — %lld avertissement",
+  "other": "Qualité — %lld avertissements"
+ },
+ "Quality — clean": "Qualité — aucun problème",
+ "quote “%@”": "citation « %@ »",
+ "Re-included a row": "Ligne réintégrée",
+ "Re-run with the saved query; the earlier run stays in the history.": "Relancer avec la requête enregistrée ; l’exécution précédente reste dans l’historique.",
+ "Read": "Lu",
+ "Read %lld documents; %lld unchanged; %lld could not be read.": {
+  "one": "%1$lld document lu ; sans changement : %2$lld ; illisibles : %3$lld.",
+  "other": "%1$lld documents lus ; sans changement : %2$lld ; illisibles : %3$lld."
+ },
+ "Read %lld documents.": {
+  "one": "%lld document lu.",
+  "other": "%lld documents lus."
+ },
+ "Read %lld files. Use “Check every file is accounted for” when reading finishes.": {
+  "one": "%lld fichier lu. Utilisez « Vérifier que chaque fichier est pris en compte » une fois la lecture terminée.",
+  "other": "%lld fichiers lus. Utilisez « Vérifier que chaque fichier est pris en compte » une fois la lecture terminée."
+ },
+ "Read %lld new files.": {
+  "one": "%lld nouveau fichier lu.",
+  "other": "%lld nouveaux fichiers lus."
+ },
+ "Read the answer against its citations; the judgement is yours.": "Lisez la réponse en regard de ses citations ; le jugement vous appartient.",
+ "Read this file again. A scan whose text recognition failed while the Mac was busy is often read the second time.": "Relisez ce fichier. Une numérisation dont la reconnaissance de texte a échoué pendant que le Mac était occupé est souvent lue à la seconde tentative.",
+ "Read-only: this draft is not saved because no subscription stands. Its last saved version is kept; subscribe to edit it.": "Lecture seule : ce brouillon n’est pas enregistré car aucun abonnement n’est actif. Sa dernière version enregistrée est conservée ; abonnez-vous pour le modifier.",
+ "Reading this case: about %@ credits; you have %@.": "Lecture de cette affaire : environ %1$@ crédits ; vous en avez %2$@.",
+ "Reading this case: about %@ credits; your balance is shown after the first AI request this month.": "Lecture de cette affaire : environ %@ crédits ; votre solde s’affiche après la première demande AI de ce mois.",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents (AI Pro reads more at once).": "Lire autant à la fois nécessite environ %1$@ crédits, plus que la limite de %3$@ crédits par lecture de %2$@. Sélectionnez moins de documents (AI Pro lit davantage à la fois).",
+ "Reading this much at once needs about %@ credits, more than %@'s %@-credit limit for one read. Select fewer documents.": "Lire autant à la fois nécessite environ %1$@ crédits, plus que la limite de %3$@ crédits par lecture de %2$@. Sélectionnez moins de documents.",
+ "Reading this much at once needs about %@ credits, more than this plan's %@-credit limit for one read. Select fewer documents.": "Lire autant à la fois nécessite environ %1$@ crédits, plus que la limite de %2$@ crédits par lecture de cette formule. Sélectionnez moins de documents.",
+ "reading what was known": "la consultation de ce qui était connu",
+ "reason: %@": "motif : %@",
+ "Receipt blocked: %lld cited source versions have no recorded custody hash. Nothing was sealed.": {
+  "one": "Récépissé bloqué : %lld version de source citée n’a aucune empreinte de traçabilité consignée. Rien n’a été scellé.",
+  "other": "Récépissé bloqué : %lld versions de sources citées n’ont aucune empreinte de traçabilité consignée. Rien n’a été scellé."
+ },
+ "Receipt blocked: %lld material claims cite a source that cannot be reopened. Nothing was sealed.": {
+  "one": "Récépissé bloqué : %lld affirmation essentielle cite une source qui ne peut pas être rouverte. Rien n’a été scellé.",
+  "other": "Récépissé bloqué : %lld affirmations essentielles citent une source qui ne peut pas être rouverte. Rien n’a été scellé."
+ },
+ "received into the case": "reçu dans l’affaire",
+ "Reconciles: opening + money in − money out equals the stated closing balance, and every record of the account in the period is on the statement.": "Concorde : solde d’ouverture + entrées − sorties égale le solde de clôture indiqué, et chaque enregistrement du compte sur la période figure sur le relevé.",
+ "Recorded as a past observation.": "Consigné comme observation passée.",
+ "Recorded as given to %@.": "Consigné comme remis à %@.",
+ "Recorded at that moment: %@, %@ by %@.": "Consigné à ce moment-là : %1$@, le %2$@ par %3$@.",
+ "recorded by %@": "consigné par %@",
+ "Recorded.": "Consigné.",
+ "recording absences": "la consignation des absences",
+ "recording closure positions": "la consignation des positions de clôture",
+ "recording late material": "la consignation d’éléments tardifs",
+ "recording review findings": "la consignation des constatations de revue",
+ "recording statements": "la consignation des déclarations",
+ "recording whereabouts": "la consignation des lieux de présence",
+ "Records that these two statements conflict in this case. Key: ⌥⌘Y.": "Consigne que ces deux déclarations se contredisent dans cette affaire. Raccourci : ⌥⌘Y.",
+ "Redaction removes the terms you list from extractable text; it is not a certification of disclosure. Review scanned pages, metadata, and attachments yourself. This is a tool, not legal advice.": "Le caviardage supprime du texte extractible les termes que vous indiquez ; ce n’est pas une certification de communication. Revoyez vous-même les pages numérisées, les métadonnées et les pièces jointes. Ceci est un outil, pas un avis juridique.",
+ "referencing other cases": "le renvoi à d’autres affaires",
+ "Refused %@": "%@ refusé",
+ "Refused %@ (Document %lld)": "%1$@ refusé (document %2$lld)",
+ "Refused over the case's authorized scope: %@": "Refusé sur le périmètre autorisé de l’affaire : %@",
+ "Registered %@ — activate it on the Compliance Board to govern new runs.": "%@ enregistré — activez-le dans le Tableau de conformité pour encadrer les nouvelles exécutions.",
+ "Registration refused: %@": "Enregistrement refusé : %@",
+ "Rejected by %@, %@: %@": "Rejeté par %1$@, le %2$@ : %3$@",
+ "Remove %@?": "Retirer %@ ?",
+ "Remove folder?": "Retirer le dossier ?",
+ "Remove from the list. The draft stays in the record (with its versions and exports); use Erase to remove its content.": "Retirer de la liste. Le brouillon reste dans le registre (avec ses versions et ses exports) ; utilisez « Effacer » pour supprimer son contenu.",
+ "Removed %lld stored copies of its files.": {
+  "one": "%lld copie stockée de ses fichiers supprimée.",
+  "other": "%lld copies stockées de ses fichiers supprimées."
+ },
+ "Reopened gap": "Lacune rouverte",
+ "resets %@": "réinitialisation le %@",
+ "Resolved contradiction": "Contradiction résolue",
+ "Resolved since last check: conflicts: %lld, gaps: %lld": "Résolus depuis le dernier contrôle : conflits : %1$lld, lacunes : %2$lld",
+ "Resolved since last check: conflicts: %lld, gaps: %lld · last reviewed %@": "Résolus depuis le dernier contrôle : conflits : %1$lld, lacunes : %2$lld · dernière revue le %3$@",
+ "Restored: %@": "Restauré : %@",
+ "Resumed matter \"%@\"": "Dossier « %@ » repris",
+ "Resumed matter \"%@\" — %lld new documents in its workspace are not in the case yet. Use “Review new documents” to add them.": {
+  "one": "Dossier « %1$@ » repris — %2$lld nouveau document de son espace de travail n’est pas encore dans l’affaire. Utilisez « Examiner les nouveaux documents » pour l’ajouter.",
+  "other": "Dossier « %1$@ » repris — %2$lld nouveaux documents de son espace de travail ne sont pas encore dans l’affaire. Utilisez « Examiner les nouveaux documents » pour les ajouter."
+ },
+ "Resumed matter \"%@\" under %@": "Dossier « %1$@ » repris sous %2$@",
+ "reversed by %@": "contrepassé par %@",
+ "reverses %@": "contrepasse %@",
+ "Review saved as a new revision.": "Revue enregistrée comme nouvelle révision.",
+ "Reviewed": "Revu",
+ "row %lld has both a debit and a credit; which one it is was not guessed.": "la ligne %lld comporte à la fois un débit et un crédit ; aucune supposition n’a été faite sur lequel il s’agit.",
+ "row %lld has no date.": "la ligne %lld n’a pas de date.",
+ "row %lld is an opening, closing, balance or total line, not an entry — record balances on the statement and remove that line.": "la ligne %lld est une ligne d’ouverture, de clôture, de solde ou de total, et non une écriture — consignez les soldes sur le relevé et supprimez cette ligne.",
+ "Row %lld is dated %@, outside the statement period %@ – %@.": "La ligne %1$lld est datée du %2$@, hors de la période du relevé %3$@ – %4$@.",
+ "Row %lld recorded as excluded from the case report, with your note as the reason.": "Ligne %lld consignée comme exclue du rapport de l’affaire, avec votre note comme motif.",
+ "Row %lld selected for the case report (%@; every citation and the revision kept).": "Ligne %1$lld sélectionnée pour le rapport de l’affaire (%2$@ ; chaque citation et la révision sont conservées).",
+ "row %lld: “%@” is not a calendar day": "ligne %1$lld : « %2$@ » n’est pas une date du calendrier",
+ "Rows ready: %lld, refused: %lld. All or nothing: a refused row stops the whole import.": "Lignes prêtes : %1$lld, refusées : %2$lld. Tout ou rien : une ligne refusée arrête toute l’importation.",
+ "run %@, %@": "exécution du %1$@, %2$@",
+ "run not recorded (made before runs were kept)": "exécution non consignée (antérieure à la conservation des exécutions)",
+ "Sanctions lists": "Listes de sanctions",
+ "Save your review first — what is carried into the case is the saved revision.": "Enregistrez d’abord votre revue — c’est la révision enregistrée qui est reportée dans l’affaire.",
+ "Saved “%@” (version %lld).": "« %1$@ » enregistré (version %2$lld).",
+ "Saved %@ · sha256 %@…": "%1$@ enregistré · sha256 %2$@…",
+ "Saved as version %lld (a draft until you accept it).": "Enregistré comme version %lld (brouillon jusqu’à ce que vous l’acceptiez).",
+ "Saved as version %lld; version %lld is kept.": "Enregistré comme version %1$lld ; la version %2$lld est conservée.",
+ "Saved views: %@": "Vues enregistrées : %@",
+ "Saved: %lld pages, %lld lines recognised (mean confidence %@).": {
+  "one": "Enregistré : %1$lld page, %2$lld lignes reconnues (confiance moyenne %3$@).",
+  "other": "Enregistré : %1$lld pages, %2$lld lignes reconnues (confiance moyenne %3$@)."
+ },
+ "saving the plan": "l’enregistrement du plan",
+ "Say what arrived.": "Indiquez ce qui est arrivé.",
+ "Say what is requested.": "Indiquez ce qui est demandé.",
+ "Say why first.": "Indiquez d’abord pourquoi.",
+ "Say why.": "Indiquez pourquoi.",
+ "Scenario override — the base value is untouched; see the scenario panel": "Dérogation de scénario — la valeur de base est intacte ; voir le panneau des scénarios",
+ "Sealed %lld claims into %@ — verify it anytime in Verify Receipt.": {
+  "one": "%1$lld affirmation scellée dans %2$@ — vérifiez-la à tout moment dans « Vérifier un récépissé ».",
+  "other": "%1$lld affirmations scellées dans %2$@ — vérifiez-le à tout moment dans « Vérifier un récépissé »."
+ },
+ "Second entity": "Deuxième entité",
+ "see the allegation": "voir l’allégation",
+ "See the result below.": "Voir le résultat ci-dessous.",
+ "Send the page images to your Online AI (shown to you first) and add its transcription as a separate, clearly marked document that cites this file. The file itself is not changed.": "Envoyer les images des pages à votre AI en ligne (après vous les avoir montrées) et ajouter sa transcription comme document distinct, clairement signalé, qui cite ce fichier. Le fichier lui-même n’est pas modifié.",
+ "Sent to the app": "Envoyé à l’app",
+ "Set aside from the brief by you (%lld) — still in the case": "Écartés de la note de synthèse par vous (%lld) — toujours dans l’affaire",
+ "Set aside from the brief. The record is unchanged.": "Écarté de la note de synthèse. Le registre est inchangé.",
+ "Set by %@ on %@: %@.": "Défini par %1$@ le %2$@ : %3$@.",
+ "Set by %@ on %@.": "Défini par %1$@ le %2$@.",
+ "Set by %@: %@.": "Défini par %1$@ : %2$@.",
+ "Set by %@.": "Défini par %@.",
+ "Set each row to Accepted or Rejected, then save.": "Passez chaque ligne à « Accepté » ou « Rejeté », puis enregistrez.",
+ "Sets it aside for this case with the reason chosen. Neither document is changed. Key: ⌥⌘N.": "L’écarte pour cette affaire avec le motif choisi. Aucun des deux documents n’est modifié. Raccourci : ⌥⌘N.",
+ "Since the history saved %@: %lld new · %lld no longer supported · %lld changed.": "Depuis l’enregistrement de l’historique le %1$@ : %2$lld nouveaux · %3$lld plus étayés · %4$lld modifiés.",
+ "Since the history saved %@: nothing changed.": "Depuis l’enregistrement de l’historique le %@ : rien n’a changé.",
+ "SIU investigation: closed": "Enquête SIU : clôturée",
+ "SIU investigation: open": "Enquête SIU : ouverte",
+ "Source %@": "Source %@",
+ "Source value — drills through to %lld bound sources": {
+  "one": "Valeur source — renvoie à %lld source liée",
+  "other": "Valeur source — renvoie à %lld sources liées"
+ },
+ "Source value with NO binding (should not happen)": "Valeur source SANS liaison (ne devrait pas se produire)",
+ "Sources changed: fingerprints that no longer match: %lld, source versions missing: %lld. Rebuild before relying on these findings.": "Sources modifiées : empreintes qui ne correspondent plus : %1$lld, versions de sources manquantes : %2$lld. Reconstruisez avant de vous fier à ces constatations.",
+ "Sources check out: %lld recorded fingerprints match; no source is missing.": {
+  "one": "Les sources se vérifient : %lld empreinte consignée correspond ; aucune source ne manque.",
+  "other": "Les sources se vérifient : %lld empreintes consignées correspondent ; aucune source ne manque."
+ },
+ "Split": "Scindé",
+ "starting a review": "le lancement d’une revue",
+ "Starts a new %@ record and walks the real-life stages to the finished hardcopy.": "Crée un nouvel enregistrement %@ et parcourt les étapes réelles jusqu’au document papier final.",
+ "State the review's purpose below.": "Indiquez ci-dessous l’objectif de la revue.",
+ "status": "statut",
+ "Step %lld of %lld · Now: %@ → Finish": "Étape %1$lld sur %2$lld · Maintenant : %3$@ → Terminer",
+ "Step %lld of %lld · Now: %@ → Next: %@": "Étape %1$lld sur %2$lld · Maintenant : %3$@ → Ensuite : %4$@",
+ "Step added.": "Étape ajoutée.",
+ "Step removed (kept in the case record).": "Étape supprimée (conservée dans le registre de l’affaire).",
+ "Steps: %@": "Étapes : %@",
+ "Still naming them (not erased): %@.": "Les nomment encore (non effacés) : %@.",
+ "Stopped at %lld files.": {
+  "one": "Arrêté à %lld fichier.",
+  "other": "Arrêté à %lld fichiers."
+ },
+ "Studio work could not be loaded: %@": "Impossible de charger le travail de l’atelier : %@",
+ "Subscribe to add a register entry": "Abonnez-vous pour ajouter une entrée au registre",
+ "Subscribe to add documents": "Abonnez-vous pour ajouter des documents",
+ "Subscribe to add documents, edit and run jobs": "Abonnez-vous pour ajouter des documents, modifier et exécuter des tâches",
+ "Subscribe to analyse with AI": "Abonnez-vous pour analyser avec l’AI",
+ "Subscribe to approve findings": "Abonnez-vous pour approuver des constatations",
+ "Subscribe to ask questions": "Abonnez-vous pour poser des questions",
+ "Subscribe to attach documents": "Abonnez-vous pour joindre des documents",
+ "Subscribe to auto-fill the case": "Abonnez-vous pour remplir automatiquement l’affaire",
+ "Subscribe to build a dataset from the evidence": "Abonnez-vous pour créer un jeu de données à partir des preuves",
+ "Subscribe to build findings": "Abonnez-vous pour établir des constatations",
+ "Subscribe to carry a result into the case": "Abonnez-vous pour reporter un résultat dans l’affaire",
+ "Subscribe to carry a reviewed item into the case": "Abonnez-vous pour reporter un élément revu dans l’affaire",
+ "Subscribe to change a case's documents": "Abonnez-vous pour modifier les documents d’une affaire",
+ "Subscribe to close a matter": "Abonnez-vous pour clôturer un dossier",
+ "Subscribe to complete a work-center step": "Abonnez-vous pour terminer une étape du Centre de travail",
+ "Subscribe to continue": "Abonnez-vous pour continuer",
+ "Subscribe to create a dataset": "Abonnez-vous pour créer un jeu de données",
+ "Subscribe to edit a dataset": "Abonnez-vous pour modifier un jeu de données",
+ "Subscribe to edit a register entry": "Abonnez-vous pour modifier une entrée du registre",
+ "Subscribe to edit a work-center run": "Abonnez-vous pour modifier une exécution du Centre de travail",
+ "Subscribe to edit analyses": "Abonnez-vous pour modifier des analyses",
+ "Subscribe to edit and analyse again": "Abonnez-vous pour modifier et analyser à nouveau",
+ "Subscribe to edit studio drafts": "Abonnez-vous pour modifier les brouillons de l’atelier",
+ "Subscribe to edit the case file": "Abonnez-vous pour modifier le dossier de l’affaire",
+ "Subscribe to file an analysis": "Abonnez-vous pour classer une analyse",
+ "Subscribe to import a statement": "Abonnez-vous pour importer un relevé",
+ "Subscribe to import into the case": "Abonnez-vous pour importer dans l’affaire",
+ "Subscribe to keep working": "Abonnez-vous pour continuer à travailler",
+ "Subscribe to open a case": "Abonnez-vous pour ouvrir une affaire",
+ "Subscribe to read captured items": "Abonnez-vous pour lire les éléments capturés",
+ "Subscribe to read larger cases with AI Pro": "Abonnez-vous pour lire des affaires plus volumineuses avec AI Pro",
+ "Subscribe to read your folders": "Abonnez-vous pour lire vos dossiers",
+ "Subscribe to record a job as not applicable": "Abonnez-vous pour consigner une tâche comme non applicable",
+ "Subscribe to record money": "Abonnez-vous pour consigner des mouvements d’argent",
+ "Subscribe to rename a work-center run": "Abonnez-vous pour renommer une exécution du Centre de travail",
+ "Subscribe to reopen a matter": "Abonnez-vous pour rouvrir un dossier",
+ "Subscribe to review people and organisations": "Abonnez-vous pour revoir les personnes et les organisations",
+ "Subscribe to run jobs": "Abonnez-vous pour exécuter des tâches",
+ "Subscribe to save a review": "Abonnez-vous pour enregistrer une revue",
+ "Subscribe to save a work-center variant": "Abonnez-vous pour enregistrer une variante du Centre de travail",
+ "Subscribe to share an import with the team": "Abonnez-vous pour partager une importation avec l’équipe",
+ "Subscribe to start a matter": "Abonnez-vous pour commencer un dossier",
+ "Subscribe to start a work-center run": "Abonnez-vous pour lancer une exécution du Centre de travail",
+ "Subscribe to transform a dataset": "Abonnez-vous pour transformer un jeu de données",
+ "Subscribe to upgrade your AI plan": "Abonnez-vous pour passer à une formule AI supérieure",
+ "Subscribe to use the AI plans": "Abonnez-vous pour utiliser les formules AI",
+ "Subscribe to use this action": "Abonnez-vous pour utiliser cette action",
+ "Subscribe to withdraw findings": "Abonnez-vous pour retirer des constatations",
+ "Subscribe to work on scenarios": "Abonnez-vous pour travailler sur des scénarios",
+ "Subscribe to work on your own documents": "Abonnez-vous pour travailler sur vos propres documents",
+ "Suggested screens: %@": "Écrans suggérés : %@",
+ "Suggestions kept: %lld, left out: %lld (they did not cite or quote the case's documents) · %@": "Suggestions conservées : %1$lld, laissées de côté : %2$lld (elles ne citaient pas les documents de l’affaire) · %3$@",
+ "Superseded": "Remplacé",
+ "Supply what the job reports as missing and run it again.": "Fournissez ce que la tâche signale comme manquant et exécutez-la à nouveau.",
+ "Switch on Online mode in Settings ▸ Modules and choose AI Included or your own provider.": "Activez le mode En ligne dans Réglages ▸ Modules et choisissez AI Included ou votre propre fournisseur.",
+ "taken into the case": "intégré à l’affaire",
+ "Technical details — %@": "Détails techniques — %@",
+ "Technical details — stage: %@": "Détails techniques — étape : %@",
+ "Technical details — stage: %@ — %@": "Détails techniques — étape : %1$@ — %2$@",
+ "the %@ plan": "la formule %@",
+ "The %lld steps:  %@": {
+  "one": "L’étape (%1$lld) :  %2$@",
+  "other": "Les %1$lld étapes :  %2$@"
+ },
+ "The AI is not available on this Mac now; the offline review above is complete without it.": "L’AI n’est pas disponible sur ce Mac pour l’instant ; la revue hors ligne ci-dessus est complète sans elle.",
+ "The AI reading did not run: %@.": "La lecture AI n’a pas été exécutée : %@.",
+ "The AI reading did not run.": "La lecture AI n’a pas été exécutée.",
+ "The AI service has reached this month's capacity and is paused until the 1st. Nothing is charged meanwhile.": "Le service d’AI a atteint sa capacité pour ce mois et est en pause jusqu’au 1er. Rien n’est facturé entre-temps.",
+ "The AI's explanation (its own words; not checked)": "L’explication de l’AI (ses propres mots ; non vérifiée)",
+ "the allegation": "l’allégation",
+ "The App Store could not confirm %@. Nothing was charged twice; try Restore purchases.": "L’App Store n’a pas pu confirmer %@. Rien n’a été facturé deux fois ; essayez « Restaurer les achats ».",
+ "The backup could not be added to this Mac's list of backups (the ledger is not open).": "La sauvegarde n’a pas pu être ajoutée à la liste des sauvegardes de ce Mac (le registre n’est pas ouvert).",
+ "The briefing's steps (as frozen, or as the case is now).": "Les étapes de la note de synthèse (telles que figées, ou telles que l’affaire est maintenant).",
+ "The case is closed, so this run did not replace its result. It waits under Case tools ▸ Closing and reopening: reopen the case and run the job again to use it.": "L’affaire est close ; cette exécution n’a donc pas remplacé son résultat. Elle attend dans Outils de l’affaire ▸ Clôture et réouverture : rouvrez l’affaire et exécutez de nouveau la tâche pour l’utiliser.",
+ "The case is closed.": "L’affaire est close.",
+ "the case's documents do not support an answer": "les documents de l’affaire n’étayent pas de réponse",
+ "The case's money report, as the report and the package show it.": "Le rapport financier de l’affaire, tel que le rapport et le paquet le présentent.",
+ "The changes could not be read, so they cannot be marked as seen.": "Les modifications n’ont pas pu être lues ; elles ne peuvent donc pas être marquées comme vues.",
+ "The changes have not been read yet.": "Les modifications n’ont pas encore été lues.",
+ "The check could not run: %@. This is not a clean result.": "Le contrôle n’a pas pu s’exécuter : %@. Ce n’est pas un résultat sans problème.",
+ "the closing balance is not recorded or cannot be read": "le solde de clôture n’est pas consigné ou ne peut pas être lu",
+ "The correction is recorded beside the confirmed answer, which is kept.": "La correction est consignée à côté de la réponse confirmée, qui est conservée.",
+ "the credit pack": "le pack de crédits",
+ "The disposition and who authorised it are needed.": "La décision de sort et la personne qui l’a autorisée sont nécessaires.",
+ "The document opens at its start; find the place by the cited words.": "Le document s’ouvre à son début ; trouvez l’endroit grâce aux mots cités.",
+ "The draft could not be assigned to the case: %@": "Le brouillon n’a pas pu être attribué à l’affaire : %@",
+ "The erasure register beside your ledger could not be read, so it was not checked whether a restored backup brought back something you erased.": "Le registre des effacements situé à côté de votre registre n’a pas pu être lu ; il n’a donc pas été vérifié si une sauvegarde restaurée a ramené quelque chose que vous aviez effacé.",
+ "The export was written, but its record could not be saved: %@": "L’export a été écrit, mais sa trace n’a pas pu être enregistrée : %@",
+ "The file cannot be read: %@": "Le fichier ne peut pas être lu : %@",
+ "The file has no statement rows.": "Le fichier ne contient aucune ligne de relevé.",
+ "The first month is after the last.": "Le premier mois est postérieur au dernier.",
+ "The governing protocol '%@' requires a phase this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "Le protocole applicable « %1$@ » exige une phase que cette app ne peut pas encore observer automatiquement : %2$@. Une exécution sous ce protocole ne pourrait jamais être conforme — choisissez un autre protocole ou modifiez-le.",
+ "The governing protocol '%@' requires phases this app cannot machine-observe yet: %@. A run under it could never conform — choose a different protocol or amend it.": "Le protocole applicable « %1$@ » exige des phases que cette app ne peut pas encore observer automatiquement : %2$@. Une exécution sous ce protocole ne pourrait jamais être conforme — choisissez un autre protocole ou modifiez-le.",
+ "The integrity chain is not available, so the case's record could not be checked.": "La chaîne d’intégrité n’est pas disponible ; le registre de l’affaire n’a donc pas pu être vérifié.",
+ "The library is not open yet, so studio work cannot be loaded or saved. Wait for the app to finish opening.": "La bibliothèque n’est pas encore ouverte ; le travail de l’atelier ne peut donc être ni chargé ni enregistré. Attendez que l’app ait fini de s’ouvrir.",
+ "The library isn't open yet; nothing was added.": "La bibliothèque n’est pas encore ouverte ; rien n’a été ajouté.",
+ "The library stays encrypted; keep the recovery key (Settings ▸ Data ▸ Encryption) separately.": "La bibliothèque reste chiffrée ; conservez la clé de récupération (Réglages ▸ Données ▸ Chiffrement) séparément.",
+ "The list of backups this Mac made could not be read, so backups made before this erasure are not named here.": "La liste des sauvegardes faites par ce Mac n’a pas pu être lue ; les sauvegardes faites avant cet effacement ne sont donc pas nommées ici.",
+ "The list of cases could not be read (%@)": "La liste des affaires n’a pas pu être lue (%@)",
+ "The membership is ended; what they recorded keeps their name.": "L’appartenance est terminée ; ce que la personne a consigné conserve son nom.",
+ "the move could not be verified, so the old copy was kept": "le transfert n’a pas pu être vérifié ; l’ancienne copie a donc été conservée",
+ "The nearest state recorded before it: %@, %@ by %@.": "L’état consigné le plus proche avant celui-ci : %1$@, le %2$@ par %3$@.",
+ "The newest events could not be sealed (%@); they are counted as pending.": "Les événements les plus récents n’ont pas pu être scellés (%@) ; ils sont comptés comme en attente.",
+ "The newest events could not be sealed first (%@); they are counted as waiting.": "Les événements les plus récents n’ont pas pu être scellés d’abord (%@) ; ils sont comptés comme en attente.",
+ "the opening balance is not recorded or cannot be read": "le solde d’ouverture n’est pas consigné ou ne peut pas être lu",
+ "the person": "la personne",
+ "The plan has not changed.": "Le plan n’a pas changé.",
+ "The record of erasures could not be read, so backups made before an erasure cannot be listed here.": "Le registre des effacements n’a pas pu être lu ; les sauvegardes faites avant un effacement ne peuvent donc pas être listées ici.",
+ "The recovery key was not shown: %@": "La clé de récupération n’a pas été affichée : %@",
+ "The relationship table was not saved; the image alone does not show the sources — export the table too.": "Le tableau des relations n’a pas été enregistré ; l’image seule ne montre pas les sources — exportez aussi le tableau.",
+ "The result could not be read: %@": "Le résultat n’a pas pu être lu : %@",
+ "The role is ended; it stays in the profile's history.": "Le rôle est terminé ; il reste dans l’historique du profil.",
+ "the same file was already received; not read again": "le même fichier a déjà été reçu ; il n’a pas été relu",
+ "The saved file could not be read back to check it, so it was not recorded as an export. Export again.": "Le fichier enregistré n’a pas pu être relu pour vérification ; il n’a donc pas été consigné comme export. Exportez à nouveau.",
+ "The saved file does not match the report that was prepared (its SHA-256 differs), so it was not recorded as an export. Export again.": "Le fichier enregistré ne correspond pas au rapport préparé (son SHA-256 diffère) ; il n’a donc pas été consigné comme export. Exportez à nouveau.",
+ "The shelf could not be updated.": "Le rayon n’a pas pu être mis à jour.",
+ "The sources could not be checked: %@": "Les sources n’ont pas pu être vérifiées : %@",
+ "The statement is being imported.": "Le relevé est en cours d’importation.",
+ "the statement's currency is not stated": "la devise du relevé n’est pas indiquée",
+ "The task is open again.": "La tâche est de nouveau ouverte.",
+ "The task is withdrawn and kept in the case with your reason.": "La tâche est retirée et conservée dans l’affaire avec votre motif.",
+ "The template has no name.": "Le modèle n’a pas de nom.",
+ "The template is withdrawn.": "Le modèle est retiré.",
+ "The version of the steps this run was started on isn't available in this version of the app. Its record is unchanged.": "La version des étapes sur laquelle cette exécution a été lancée n’est pas disponible dans cette version de l’app. Son enregistrement est inchangé.",
+ "Their distilled memory refreshes in Ask and the briefing.": "Leur mémoire distillée se met à jour dans « Demander » et dans la note de synthèse.",
+ "Their reference: %@": "Leur référence : %@",
+ "Their reference: %@ · Reply promised by %@": "Leur référence : %1$@ · Réponse promise pour le %2$@",
+ "There is no earlier version yet.": "Il n’y a pas encore de version antérieure.",
+ "This case's questions, people, dated events, their sources and your links, in the documented exchange format.": "Les questions, personnes, événements datés de cette affaire, leurs sources et vos liens, dans le format d’échange documenté.",
+ "This draft belongs to another case, so it was not assigned to or filled from “%@”. Start a new draft for that case.": "Ce brouillon appartient à une autre affaire ; il n’a donc pas été attribué à « %@ » ni rempli à partir de celle-ci. Commencez un nouveau brouillon pour cette affaire.",
+ "This library is missing %lld parts of its structure that could not be added automatically: %@. Back it up and contact support before approving findings or exporting.": {
+  "one": "Il manque à cette bibliothèque %1$lld élément de sa structure qui n’a pas pu être ajouté automatiquement : %2$@. Sauvegardez-la et contactez l’assistance avant d’approuver des constatations ou d’exporter.",
+  "other": "Il manque à cette bibliothèque %1$lld éléments de sa structure qui n’ont pas pu être ajoutés automatiquement : %2$@. Sauvegardez-la et contactez l’assistance avant d’approuver des constatations ou d’exporter."
+ },
+ "This month: about %@ of your %@ limit.": "Ce mois-ci : environ %1$@ sur votre limite de %2$@.",
+ "This request needs about %@ credits, more than the %lld one request may use. Select fewer passages.": "Cette demande nécessite environ %1$@ crédits, plus que les %2$lld qu’une seule demande peut utiliser. Sélectionnez moins de passages.",
+ "This review's own findings, authorship and chronology.": "Les constatations, la paternité et la chronologie propres à cette revue.",
+ "This run moved to the new version of its steps while it was open. Nothing was saved to the wrong step; it has been reloaded.": "Cette exécution est passée à la nouvelle version de ses étapes pendant qu’elle était ouverte. Rien n’a été enregistré dans la mauvaise étape ; elle a été rechargée.",
+ "This run no longer exists.": "Cette exécution n’existe plus.",
+ "This run stays on its earlier steps: %@": "Cette exécution reste sur ses étapes antérieures : %@",
+ "This run's recorded steps don't match the steps shown, so nothing was changed. Start a new run on the current steps.": "Les étapes consignées de cette exécution ne correspondent pas aux étapes affichées ; rien n’a donc été modifié. Lancez une nouvelle exécution sur les étapes actuelles.",
+ "This step is already confirmed.": "Cette étape est déjà confirmée.",
+ "This workflow can't be advanced: %@": "Ce flux de travail ne peut pas avancer : %@",
+ "tracing findings": "le traçage des constatations",
+ "Transcribe a recording": "Transcrire un enregistrement",
+ "Transcribed": "Transcrit",
+ "Type a name.": "Saisissez un nom.",
+ "Type both above.": "Saisissez les deux ci-dessus.",
+ "Type in the search box at the top; a word search answers at once, without waiting for AI.": "Tapez dans le champ de recherche en haut ; une recherche par mot répond immédiatement, sans attendre l’AI.",
+ "Type it in the reason field above.": "Saisissez-le dans le champ de motif ci-dessus.",
+ "Type the identifier.": "Saisissez l’identifiant.",
+ "Type the investigator's name above.": "Saisissez ci-dessus le nom de l’enquêteur.",
+ "Type the name.": "Saisissez le nom.",
+ "Type the person's name.": "Saisissez le nom de la personne.",
+ "Type the place.": "Saisissez le lieu.",
+ "Type the question first.": "Saisissez d’abord la question.",
+ "Type the question.": "Saisissez la question.",
+ "Type the reader's name.": "Saisissez le nom du lecteur.",
+ "Type the reason above.": "Saisissez le motif ci-dessus.",
+ "Type the reason at the top.": "Saisissez le motif en haut.",
+ "Type the reason below.": "Saisissez le motif ci-dessous.",
+ "Type the statement period (yyyy-MM-dd).": "Saisissez la période du relevé (aaaa-MM-jj).",
+ "Type the statement's currency (for example INR).": "Saisissez la devise du relevé (par exemple INR).",
+ "Type the task first.": "Saisissez d’abord la tâche.",
+ "Type the value.": "Saisissez la valeur.",
+ "Type what you checked in “Completion note”.": "Saisissez ce que vous avez vérifié dans « Note de fin ».",
+ "Type why it is withdrawn.": "Saisissez pourquoi il est retiré.",
+ "Uncertain reading: “%@” — %@": "Lecture incertaine : « %1$@ » — %2$@",
+ "Undid a decision": "Décision annulée",
+ "Unresolved": "Non résolu",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@ in credit packs. Buy a credit pack in Settings ▸ Online, or use your own key.": "Jusqu’à %1$@ crédits sont réservés pendant l’exécution (cela coûte généralement bien moins), et vous avez %2$@ dans vos packs de crédits. Achetez un pack de crédits dans Réglages ▸ En ligne, ou utilisez votre propre clé.",
+ "Up to %@ credits are held while this runs (it usually costs far less), and you have %@. Buy a credit pack in Settings ▸ Online, wait for the monthly reset, or use your own key.": "Jusqu’à %1$@ crédits sont réservés pendant l’exécution (cela coûte généralement bien moins), et vous en avez %2$@. Achetez un pack de crédits dans Réglages ▸ En ligne, attendez la réinitialisation mensuelle, ou utilisez votre propre clé.",
+ "Verification could not run: %@. This is not a clean result.": "La vérification n’a pas pu s’exécuter : %@. Ce n’est pas un résultat sans problème.",
+ "Wait for it to finish.": "Attendez la fin.",
+ "waiting": "en attente",
+ "Waiting for a review decision (%lld)": "En attente d’une décision de revue (%lld)",
+ "Waiting for approval (for example Ask to Buy). It will unlock by itself once approved.": "En attente d’approbation (par exemple « Autorisation d’achat »). Le déverrouillage se fera tout seul une fois l’approbation donnée.",
+ "Waiting to be read": "En attente de lecture",
+ "What changed since an earlier version": "Ce qui a changé depuis une version antérieure",
+ "Where the case stands": "Où en est l’affaire",
+ "Where the material stands (counts, not a measure of truth)": "Où en sont les éléments (des comptes, pas une mesure de la vérité)",
+ "Where they overlap": "Où ils se recoupent",
+ "Where track was lost": "Où le fil a été perdu",
+ "while answering a question": "en répondant à une question",
+ "who does it": "qui s’en charge",
+ "withdrawing capabilities": "le retrait de capacités",
+ "withdrawing profile lines": "le retrait de lignes de profil",
+ "Withdrawn by %@ on %@: %@. It is not offered for new cases; every version is kept.": "Retiré par %1$@ le %2$@ : %3$@. Il n’est plus proposé pour les nouvelles affaires ; chaque version est conservée.",
+ "Withdrawn by %@ on %@. It is not offered for new cases; every version is kept.": "Retiré par %1$@ le %2$@. Il n’est plus proposé pour les nouvelles affaires ; chaque version est conservée.",
+ "Withdrawn; the line is kept in the history.": "Retiré ; la ligne est conservée dans l’historique.",
+ "Withdrawn: it is no longer offered for new cases. Every version is kept; “Bring back” undoes it.": "Retiré : il n’est plus proposé pour les nouvelles affaires. Chaque version est conservée ; « Rétablir » annule cela.",
+ "Withdrawn.": "Retiré.",
+ "Work due or overdue (%lld)": "Travail à échéance ou en retard (%lld)",
+ "Work log — %lld actions on this matter": {
+  "one": "Journal de travail — %lld action sur ce dossier",
+  "other": "Journal de travail — %lld actions sur ce dossier"
+ },
+ "Work product": "Produit du travail",
+ "Work top to bottom on the left rail. Each step explains itself; fill its fields on the right.": "Travaillez de haut en bas dans la colonne de gauche. Chaque étape s’explique d’elle-même ; remplissez ses champs à droite.",
+ "Workflow complete — every step confirmed. All documents remain quotable from the Documents register.": "Flux de travail terminé — chaque étape est confirmée. Tous les documents restent citables depuis le registre Documents.",
+ "Working — some checks still settling.": "En cours — certains contrôles se stabilisent encore.",
+ "Write at least one part.": "Rédigez au moins une partie.",
+ "Write the day above (yyyy-MM-dd).": "Saisissez la date ci-dessus (aaaa-MM-jj).",
+ "Write the finding.": "Rédigez la constatation.",
+ "Write the note.": "Rédigez la note.",
+ "Write the question first.": "Rédigez d’abord la question.",
+ "Written %@": "Rédigée le %@",
+ "Written %@ · accepted %@": "Rédigée le %1$@ · acceptée le %2$@",
+ "You are here — %@": "Vous êtes ici — %@",
+ "You can read and fill this now; it finalizes once the earlier step is done.": "Vous pouvez lire et remplir ceci maintenant ; cela sera finalisé une fois l’étape précédente terminée.",
+ "You were at: %@": "Vous étiez à : %@",
+ "You were at: %@ (inside %lld frames)": {
+  "one": "Vous étiez à : %1$@ (dans %2$lld cadre)",
+  "other": "Vous étiez à : %1$@ (dans %2$lld cadres imbriqués)"
+ },
+ "Your work is safe and readable — subscribe to keep editing": "Votre travail est en sécurité et lisible — abonnez-vous pour continuer à modifier",
+ "Your work stays readable and exportable; backups, recovery and Help stay open.": "Votre travail reste lisible et exportable ; les sauvegardes, la récupération et l’aide restent accessibles.",
+ "action.dismiss.notice": "Fermer",
+ "action.dismiss.finding": "Écarter",
+ "hold.release": "Lever la conservation",
+ "hold.releasedOn": "levée le %@",
+ "hold.line.released": {
+  "one": "%1$lld document · depuis le %2$@ · levée le %3$@",
+  "other": "%1$lld documents · depuis le %2$@ · levée le %3$@"
+ },
+ "rca.approval.return": "Renvoyer",
+ "statementDrift.title": "Comment un récit a évolué",
+ "%lld earlier documents sharing a name, record identifier or reference with this page were compared with it (%lld found that way); other pairs across pages are not compared.": {
+  "one": "%1$lld document antérieur partageant un nom, un identifiant d’enregistrement ou une référence avec cette page a été comparé avec elle (trouvés ainsi : %2$lld) ; les autres paires entre pages ne sont pas comparées.",
+  "other": "%1$lld documents antérieurs partageant un nom, un identifiant d’enregistrement ou une référence avec cette page ont été comparés avec elle (trouvés ainsi : %2$lld) ; les autres paires entre pages ne sont pas comparées."
+ },
+ "A check is running.": "Une vérification est en cours.",
+ "Against the case's money records (%lld money movements compared): %lld found.": {
+  "one": "Par rapport aux enregistrements financiers de l’affaire (%1$lld mouvement d’argent comparé), trouvés : %2$lld.",
+  "other": "Par rapport aux enregistrements financiers de l’affaire (%1$lld mouvements d’argent comparés), trouvés : %2$lld."
+ },
+ "AI is off — nothing was sent (%@). The rules compare only labelled values; a conflict written in sentences needs AI.": "L’AI est désactivée — rien n’a été envoyé (%@). Les règles ne comparent que des valeurs étiquetées ; un conflit formulé en phrases nécessite l’AI.",
+ "AI is off or not set up.": "L’AI est désactivée ou n’est pas configurée.",
+ "AI is off.": "L’AI est désactivée.",
+ "Choose a contradiction in the list first.": "Choisissez d’abord une contradiction dans la liste.",
+ "Choose a folder every device can reach — for example in iCloud Drive or Dropbox.": "Choisissez un dossier accessible à chaque appareil — par exemple dans iCloud Drive ou Dropbox.",
+ "Choose why you are dismissing it.": "Choisissez pourquoi vous l’écartez.",
+ "Compared %lld documents on this Mac: %lld found by the rules.": {
+  "one": "%1$lld document comparé sur ce Mac ; trouvés par les règles : %2$lld.",
+  "other": "%1$lld documents comparés sur ce Mac ; trouvés par les règles : %2$lld."
+ },
+ "Compared %lld of this case's %lld documents on this Mac (the other %lld were not compared in this run): %lld found by the rules.": "%1$lld des %2$lld documents de cette affaire comparés sur ce Mac (les %3$lld autres n’ont pas été comparés lors de ce passage) ; trouvés par les règles : %4$lld.",
+ "Compared documents %lld–%lld of this case's %lld on this Mac: %lld found by the rules.": "Documents %1$lld–%2$lld sur %3$lld de cette affaire comparés sur ce Mac ; trouvés par les règles : %4$lld.",
+ "Copied. %@": "Copié. %@",
+ "Could not read whether AI is set up: %@": "Impossible de savoir si l’AI est configurée : %@",
+ "Decisions already made are kept unless a document changed.": "Les décisions déjà prises sont conservées, sauf si un document a changé.",
+ "No earlier document shares a name, record identifier or reference with this page, so no pair across pages was compared.": "Aucun document antérieur ne partage de nom, d’identifiant d’enregistrement ou de référence avec cette page ; aucune paire entre pages n’a donc été comparée.",
+ "Read in the order of the case question “%@” (documents matching its words first).": "Lu dans l’ordre de la question de l’affaire « %@ » (documents contenant ses mots en premier).",
+ "Reading whether AI is set up…": "Vérification de la configuration de l’AI…",
+ "Say why in the note.": "Indiquez la raison dans la note.",
+ "Syncing is off on this Mac. Everything already here stays, and the folder is left as it is.": "La synchronisation est désactivée sur ce Mac. Tout ce qui est déjà ici reste, et le dossier est laissé tel quel.",
+ "The AI look could not be prepared — nothing was sent (%@)": "L’examen par l’AI n’a pas pu être préparé — rien n’a été envoyé (%@)",
+ "The case's money records could not be read, so they were not compared.": "Les enregistrements financiers de l’affaire n’ont pas pu être lus ; ils n’ont donc pas été comparés.",
+ "The check could not run: %@": "La vérification n’a pas pu s’exécuter : %@",
+ "The look could not run: %@": "L’examen n’a pas pu s’exécuter : %@",
+ "The rules no longer decide what is a conflict: use “Look for conflicts with AI…” — the AI finds conflicts and every quote is checked against its document.": "Les règles ne décident plus de ce qui est un conflit : utilisez « Rechercher des conflits avec l’AI… » — l’AI trouve les conflits et chaque citation est vérifiée par rapport à son document.",
+ "To look for conflicts of any kind with AI, check what would be sent and the estimate, then choose “Run the look”.": "Pour rechercher des conflits de toute nature avec l’AI, vérifiez ce qui serait envoyé et l’estimation, puis choisissez « Lancer l’examen ».",
+ "Use this folder": "Utiliser ce dossier"
 }

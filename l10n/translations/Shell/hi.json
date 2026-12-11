@@ -997,5 +997,6 @@
  "map.origin.requestReceipt": "एक अनुरोध की रसीद",
  "map.origin.rule": "एक नियम",
  "map.origin.task": "एक कार्य",
- "map.origin.workLink": "एक कार्य रिकॉर्ड"
+ "map.origin.workLink": "एक कार्य रिकॉर्ड",
+ "map.line.dismiss": "यह स्वचालित रेखा ग़लत है…"
 }

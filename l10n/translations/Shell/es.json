@@ -997,5 +997,6 @@
  "map.origin.requestReceipt": "un comprobante de una solicitud",
  "map.origin.rule": "una regla",
  "map.origin.task": "una tarea",
- "map.origin.workLink": "un registro de trabajo"
+ "map.origin.workLink": "un registro de trabajo",
+ "map.line.dismiss": "Esta línea automática es incorrecta…"
 }

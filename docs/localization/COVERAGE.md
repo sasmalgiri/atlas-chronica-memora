@@ -10,39 +10,39 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 | Language | Translated | Needed | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 2720 | 2720 | 100.0 % |
-| Español (es) | 2720 | 2720 | 100.0 % |
-| Français (fr) | 2720 | 2720 | 100.0 % |
-| हिन्दी (hi) | 2720 | 2720 | 100.0 % |
-| Italiano (it) | 2720 | 2720 | 100.0 % |
-| 日本語 (ja) | 2720 | 2720 | 100.0 % |
-| 한국어 (ko) | 2720 | 2720 | 100.0 % |
-| Português (Brasil) (pt-BR) | 2720 | 2720 | 100.0 % |
-| 简体中文 (zh-Hans) | 2720 | 2720 | 100.0 % |
-| 繁體中文 (zh-Hant) | 2720 | 2720 | 100.0 % |
+| Deutsch (de) | 2716 | 2716 | 100.0 % |
+| Español (es) | 2716 | 2716 | 100.0 % |
+| Français (fr) | 2716 | 2716 | 100.0 % |
+| हिन्दी (hi) | 2716 | 2716 | 100.0 % |
+| Italiano (it) | 2716 | 2716 | 100.0 % |
+| 日本語 (ja) | 2716 | 2716 | 100.0 % |
+| 한국어 (ko) | 2716 | 2716 | 100.0 % |
+| Português (Brasil) (pt-BR) | 2716 | 2716 | 100.0 % |
+| 简体中文 (zh-Hans) | 2716 | 2716 | 100.0 % |
+| 繁體中文 (zh-Hant) | 2716 | 2716 | 100.0 % |
 
 ## Every key in every catalogue (reported, not failed)
 
 | Language | Translated | Translatable | Coverage |
 |---|---:|---:|---:|
-| Deutsch (de) | 13283 | 13283 | 100.0 % |
-| Español (es) | 13283 | 13283 | 100.0 % |
-| Français (fr) | 13283 | 13283 | 100.0 % |
-| हिन्दी (hi) | 13283 | 13283 | 100.0 % |
-| Italiano (it) | 13283 | 13283 | 100.0 % |
-| 日本語 (ja) | 13283 | 13283 | 100.0 % |
-| 한국어 (ko) | 13283 | 13283 | 100.0 % |
-| Português (Brasil) (pt-BR) | 13283 | 13283 | 100.0 % |
-| 简体中文 (zh-Hans) | 13283 | 13283 | 100.0 % |
-| 繁體中文 (zh-Hant) | 13283 | 13283 | 100.0 % |
+| Deutsch (de) | 14206 | 14206 | 100.0 % |
+| Español (es) | 14206 | 14206 | 100.0 % |
+| Français (fr) | 14206 | 14206 | 100.0 % |
+| हिन्दी (hi) | 14206 | 14206 | 100.0 % |
+| Italiano (it) | 14206 | 14206 | 100.0 % |
+| 日本語 (ja) | 14206 | 14206 | 100.0 % |
+| 한국어 (ko) | 14206 | 14206 | 100.0 % |
+| Português (Brasil) (pt-BR) | 14206 | 14206 | 100.0 % |
+| 简体中文 (zh-Hans) | 14206 | 14206 | 100.0 % |
+| 繁體中文 (zh-Hant) | 14206 | 14206 | 100.0 % |
 
 ## Per catalogue
 
 | Catalogue | Keys | Valid fallbacks | de | es | fr | hi | it | ja | ko | pt-BR | zh-Hans | zh-Hant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 5250 | 83 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 962 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
-| CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 803 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Localizable (`Kalsmritikosh/Localizable.xcstrings`) | 6179 | 85 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| Shell (`Kalsmritikosh/Localization/Shell.xcstrings`) | 963 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| CaseContext (`Kalsmritikosh/Localization/CaseContext.xcstrings`) | 798 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | WorkCenterJobs (`Kalsmritikosh/Localization/WorkCenterJobs.xcstrings`) | 4441 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | Help (`Kalsmritikosh/Localization/Help.xcstrings`) | 1901 | 0 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
 | InfoPlist (`Kalsmritikosh/InfoPlist.xcstrings`) | 7 | 2 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
@@ -55,7 +55,7 @@ Valid source-language fallbacks are not counted as missing: keys marked do-not-t
 
 Keys the generators emit that are present in their catalogue (the English source of every Work Center job and every professional-context label):
 
-- CaseContext: 803 / 803
+- CaseContext: 798 / 798
 - WorkCenterJobs: 4441 / 4441
 - Help: 1901 / 1901
 
