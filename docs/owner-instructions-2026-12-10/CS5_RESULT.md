@@ -192,3 +192,148 @@ All 168 rows are filled:
 - `fd88d684` CS5 D procedure-pack outputs
 - `da46bce0` CS5 help
 - this result and the tracked matrix
+
+## CS5b — on screen (2026-12-11)
+
+CS5's "Not done" list, made reachable and usable on screen. Branch `investigations-next`, from `f3ccfdda`.
+
+### What is on screen now, per persona
+
+All nine open from the case's **"Your outputs"** row. That row appears in Found in the documents and in Log & exports; the profession's own record is listed first. Each one also opens from its job card on **Professional Jobs** ("Open the case's work").
+
+The eight slice sheets are also reached from the studio's header (**PersonaSliceLaunchMenu**). It lists the open cases. A studio draft opens as the case's record through its CS5 adapter. The researcher and genealogist studios also show it on their list screen.
+
+Each slice sheet (`UI/PersonaSliceViews.swift`, `UI/PersonaSliceEditors.swift`) has the same frame:
+- the case's saved works of that kind, with **New**;
+- the slice editor;
+- **Still open** or **Exceptions to reconcile**: what holds the work open;
+- **Decisions**: decided by, recorded by and evidence of authority, kept apart;
+- **Save**: needs work rights;
+- **Record decision**: needs review rights;
+- **Issue…**: Word or PDF through `CaseIssueSheet`, then `PersonaWorkStore.issue`. It needs export rights. It saves first, so the issued file is of the saved content. A retry returns the output already recorded.
+
+| Persona | Where | What the screen holds and does |
+|---|---|---|
+| Investigator | Procedure panel ("Investigation plan…" in Your outputs; the `inv.contradiction-gap` job card) | Open a line of enquiry **from a contradiction** of the case (both accounts prefill the question and the competing account), marked "Opened from a contradiction". Child actions as before. **Request a record** on each action: link an existing request, or make one with its expected items and link it. A partial return shows the items still missing. Accept / Send back with a review note. |
+| Lawyer | Privilege review | The review scheme comes from the case's country. The review queue sits on the left. The document's excerpt sits beside classification, reason and "Flag for further review". Each attachment has its own classification and reason. "Withhold … from the outgoing copy" applies per recipient. "Check the outgoing redacted copy" (validated / FAILED). **Save and next** calls `classifyAndAdvance` and saves. |
+| HR / Compliance | Workplace process | Standard of proof. Each allegation has its response state and its own outcome and reasons; it cannot be decided before it is put to the respondent. Report recipient, hearing decision and appeal review are **separate events** with "Recorded by" and evidence of authority. Distinct people and authority are refused by the record's own rules. Local terms are bound only when the meanings match. |
+| Forensic accountant | Tracing schedule | Amount as written, exact value per currency, source, a "Paired or reversed" column, and "Pairing expected". **Exception rows** (unreadable, unstated currency, bare dollar, unpaired) offer: **Open source** (the case document when the line cites one, otherwise the recorded reference), **Pair with…**, **Reversal of…**, and the currency the source states. Totals by currency are recalculated after each step. An approved review is invalidated by a change, and the screen says so. |
+| Insurance SIU | SIU referral file | Labelled referral fields: claim, date, handler, external report, scope, response. Searches by kind: local records; supplied external report; authorised external search, which needs its authority. Prior claims show as indicators for review until explained. Disposition uses the scheme's own words. **Close the SIU investigation** leaves the claim status, recorded once as the claims system reports it, untouched. |
+| Journalist | Story fact-check | Replies quoted word for word. **Choose a reply → the paragraphs it affects**, each claim with its own verification state; the answered claim is marked. Story paragraphs with their claims and sources. Sources with agreed attribution and how print may name them. Issue… offers the internal memo and the **approved public copy**. The public copy is refused before approval, and refused if it would name a protected source. |
+| Researcher / historian | Archival sources | Repository, shelf mark and folio. The transcription sits beside the interpretation. Uncertain readings with alternatives and a note. Citation. The note says there is no screening or GRADE duty. The systematic-review studio is untouched. |
+| Genealogist | Research question and proof | Research question. Research log with **Found nothing**: a negative search is logged with its scope. Events as transcribed (date and place as written, jurisdiction at the time, reading). **Outstanding searches raised from a candidate, an event (picked) or a source (picked)**, with done ticks. Parentage conflicts with their resolution. |
+| Individual / family | My file | Organisation and what I asked for. **Record what I sent**. **They acknowledged it**: the reference and promised date put the file in "Waiting for their reply". Their status is kept apart from **what actually happened for me**. Papers, with "In this packet" ticks; only ticked papers go into the shared packet. |
+
+### Professional Jobs reads the slice records
+
+- **Standing.** `PersonaWorkStanding` (`PersonaSlices/PersonaSliceStanding.swift`) states what holds each slice open, in its own words.
+- **Snapshot.** `PersonaWorkStore.snapshots(caseID:)` reads the newest saved work of each slice: work id, revision, open items and latest decision. It calls the read policy.
+- **Investigator.** `PersonaWorkSnapshot.investigator` reads the newest enquiry in the register that was opened from a contradiction.
+- **Resolver.** `JobCompletionResolver.resolveSlice` gives one of these states:
+  - **Draft …** (revision n);
+  - **Needs: …**, a new state, while steps are open (a reply awaited, an allegation not decided, outstanding searches …);
+  - **Needs reconciliation**, for a schedule's exceptions;
+  - **Blocked**, while the latest decision returns or refuses the work;
+  - **Reviewed … by …**, only after an approving decision with nothing left open.
+  
+  Work belonging to another job or another case never counts.
+- **Fallback.** `PersonaJobsModel.completion` uses this first and falls back to the job results ("Ready to prepare …" when nothing is saved).
+
+### Procedure panel (CS4)
+
+- **Documents of this procedure.** The pack's declared outputs (India: chronology and dates schedule; England and Wales: enquiry register and decision log) each have **Issue…** (Word or PDF). Issue goes through `CaseIssueSheet`, a save panel and `ProcedureOutputService.issue`, the frozen path. The receipt summary is shown.
+- **Withdraw…** and **Reopen enquiry…** open a sheet that asks for the reason. No fixed reason is recorded any more; the keys `procedure.withdraw.reason` and `procedure.ew.reopen.reason` were retired.
+
+### Generator
+
+- `scripts/generate_wc_job_definitions.py` now keeps the tracked matrix's later columns, the four CS5 columns, by stable job id.
+- Re-running it left `WCJobDefinitionsData.swift` and the tracked CSV byte-identical. It also preserved the edits below.
+
+### Tracked matrix
+
+- **Nine slice rows** (the eight slice jobs and `inv.contradiction-gap`):
+  - **CS5 status:** "implemented (CS5 vertical slice + completion rule), on screen (render-tested, CS5b) · automated test passed · issued output inspected · not UI verified (nobody has walked it) · no practitioner review, no signed build".
+  - **CS5 test:** gains `PersonaSliceScreenTests`.
+- **The other 159 rows** are unchanged.
+
+### Tests
+
+**New suite:** PersonaSliceScreenTests, 11 tests, all passed:
+- eight slice pictures;
+- the procedure panel picture;
+- completion read from the slice record (Ready, Needs, Draft, Blocked, Reviewed; reconciliation; another case; the investigator);
+- the entry points.
+
+**Final runs (all passed):**
+
+| Suite | Passed | Suite | Passed |
+|---|---:|---|---:|
+| PersonaSliceTests | 9 | PersonaSliceScreenTests | 11 |
+| JobCompletionTests | 4 | CaseIssuanceTests | 4 |
+| ProcedureOutputTests | 2 | ProcedurePilotTests | 12 |
+| ProcedurePackTests | 10 | CaseContextTests | 20 |
+| LocalizationCatalogueTests | 4 | LocalizationConceptTests | 5 |
+| SmartMapS9Tests | 13 | LovableProgramTests | 31 |
+| HelpRegistryTests | 13 | PersonaWalkCaseTests | 11 |
+| PersonaWalkEverydayTests | 14 | PersonaWalkEvidenceTests | 6 |
+| PersonaWalkShellTests | 14 | LawyerPersonaAcceptanceTests | 7 |
+| JournalistPersonaAcceptanceTests | 6 | IndividualPersonaAcceptanceTests | 7 |
+| ResearcherPersonaAcceptanceTests | 7 | PersonaAcceptanceInvestigatorTests | 6 |
+| CustomProtocolStudioTests | 4 | StudioRecordRepositoryTests | 9 |
+| StudioEvidenceResolverTests | 5 | EaseFixesBTests | 10 |
+| PersonaJobsModelTests | 5 | JobResultWorkflowTests | 4 |
+| JobProgressTests | 4 | WCJobDefinitionTests | 175 |
+
+**Other checks:**
+- `bash ci/guards/run-all.sh` ends "All architecture guards clean".
+- The model-name grep finds the 25 earlier hits and no new ones.
+- `l10n.py merge` and `check`: 0 problems.
+
+### Translations
+
+- **New strings.** 251 new `CaseContext` strings, all machine drafts in de, es, fr, hi, it, ja, ko, pt-BR, zh-Hans and zh-Hant. The files' `_meta` says `needs_review`.
+- **Screen labels.** Strings made only of data use `Text(verbatim:)`, so Xcode adds no format-only keys to `Localizable`.
+
+### Help
+
+- New topic `task-profession-work`.
+- `docs/USER_MANUAL.md` and `docs/HELP_COVERAGE_MATRIX.md` were regenerated from the test console.
+
+### Evidence
+
+- The pictures and an honest README are in `docs/evidence/persona-slices-2026-12-11/`.
+- The agent looked at each picture. Seven layout problems were fixed:
+  - labels for filled fields;
+  - HR's outcome shown before an allegation was put;
+  - "Recorded by" and "Decided by" labels;
+  - reversals invisible in the schedule;
+  - a cut-off placeholder;
+  - the journalist's reply form placed before the affected paragraphs.
+
+### Decisions
+
+- **Placement.** The slices open as a sheet from existing places: Your outputs, the job card and the studio header. They are not new sidebar destinations, so the surface counts are unchanged (LovableProgramTests.l2SurfaceCounts passes).
+- **Investigator.** The investigator's slice stays in the procedure panel and gains the missing controls there, rather than getting a second screen.
+- **Claim status.** The SIU claim status is the record's read-only `let`. If it is empty, the screen records it once ("Record as reported") by remaking the record with the same id.
+- **Revision numbers.** A quick second save is merged into the same revision by the studio store's interval rule, so the revision number shown is the store's, not a per-click count.
+
+### Honest limits (CS5b)
+
+- **Nobody has walked these screens.**
+  - No GUI walk, VoiceOver pass, larger text sizes or other languages on screen.
+  - No practitioner review.
+  - No signed build.
+  - The matrix says "render-tested", never "UI verified".
+- **Forensic "Open source".** It opens the case document only for a line that cites a source version. The adapter's and the hand-added lines carry a text reference, which is shown but cannot be opened. Linking a line to a case document from the schedule is not built.
+- **No per-case slice links.** The studio launch menu lists every open case; it does not filter to the draft's bound case.
+- **Single-sheet layout.** The slice sheets are one scrolling column per slice. The workspace spec's list / selected record / inspector layout and the narrow-width push are CS6 work.
+- **Contradiction picker.** The enquiry picker lists contradictions inside the case's scope (up to 200). The enquiry still stores the id without checking it against the contradiction table, as in CS5.
+- **Procedure panel default name.** The panel's "Responsible person" default still comes from Settings. In the off-screen picture that is the account name of the Mac that drew it.
+
+### Commits
+
+- `f8a5821e` CS5b on screen: the slice screens, the entry points, the completion line read from the slice records, and the procedure panel's Issue… and asked-for reasons; the translations; PersonaSliceScreenTests.
+- `179631e6` CS5b generator.
+- `17bdbaca` CS5b help.
+- `117acb8c` CS5b evidence.
+- This section and the tracked matrix.
