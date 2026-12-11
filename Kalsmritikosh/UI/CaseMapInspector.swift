@@ -104,13 +104,13 @@ struct CaseMapInspector: View {
     }
 
     /// CS6 — the details' footer: Close (⌃⌘W), Open source (⌃⌘O) and Link to another item… (⌃⌘L), reachable from the
-    /// keyboard and by VoiceOver whatever the body's length. The words fall back to icons when the column is narrow.
+    /// keyboard and by VoiceOver whatever the body's length. The buttons wrap when the column is narrow.
     private var footerBar: some View {
         let selection = map.selection
         let source = selection.flatMap { Self.firstOpenableSource($0, in: projection) }
         let linkFrom: CaseMapNodeID? = { if case .node(let id)? = selection, map.canStartLink(from: id) { return id }; return nil }()
-        func row(iconOnly: Bool) -> some View {
-            HStack(spacing: 8) {
+        // The buttons keep their words and wrap onto a second line when the column is narrow (German, Hindi).
+        return CaseMapWrappingRow(spacing: 8, lineSpacing: 6) {
                 Button { close() } label: { Label("Close", systemImage: "xmark.circle") }
                     .keyboardShortcut("w", modifiers: [.command, .control])
                     .help(CaseContextText.text("workspace.inspector.close.help", "Closes these details (⌃⌘W). Nothing in the case changes."))
@@ -127,14 +127,8 @@ struct CaseMapInspector: View {
                         .help(CaseContextText.text("workspace.inspector.link.help", "Opens the same link editor as dragging the ○ of a card: choose the other item, the kind of line and where it is said (⌃⌘L; L on the map)."))
                         .accessibilityIdentifier("case.map.inspector.link")
                 }
-                Spacer(minLength: 0)
-            }
-            .labelStyle(CaseMapFooterLabelStyle(iconOnly: iconOnly))
         }
-        return ViewThatFits(in: .horizontal) {
-            row(iconOnly: false).fixedSize(horizontal: true, vertical: false)
-            row(iconOnly: true)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.bordered).controlSize(.small)
         .padding(.horizontal, 12).padding(.vertical, 8)
         .accessibilityElement(children: .contain)
