@@ -614,15 +614,29 @@ Everything the map does can be done from the list with the keyboard: the list, t
 5. ⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange, or a link you just drew or revised.
 6. Reviewing the AI's suggestions one by one (after Draw the story): ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later, Escape stops.
 7. L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).
-8. ⌘⎋: Return to current from a recorded state.
-9. ⌃⌘U: What haven't we considered? — the method review for the whole case.
-10. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
-11. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
-12. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
-13. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
-14. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
+8. In the details, wherever you are in them: ⌃⌘L Link to another item… (the same editor as L and as dragging), ⌃⌘O Open source (the item's first source, at its passage), ⌃⌘W Close.
+9. ⌘⎋: Return to current from a recorded state.
+10. ⌃⌘U: What haven't we considered? — the method review for the whole case.
+11. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
+12. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
+13. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
+14. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
+15. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
 
 The map path and the list path run the same commands: review — inspector; link — inspector; request — inspector; chronology — inspector; report — inspector; openSource — inspector; viewStrip — view strip (⌃⌘← / ⌃⌘→); back — view strip (⌃⌘[); resetView — footer; history — header; returnToCurrent — history banner (⌘⎋); pin — inspector; hide — inspector; select — list (↑ ↓ in the list); searchEvidence — header; export — footer; showDetails — content (⌃⌘I); create — inspector; assign — inspector; openFrame — inspector (⌃⌘↩); upFrame — frame bar (⌃⌘↑); tools — header (⌃⌘T).
+
+Screen: **Cases**.
+
+### Names found in the documents: candidates, “Not a name”, and files not read
+
+The map draws a few names read from the case's documents as faded cards. Each is a candidate — never a confirmed person or organisation — until you add it to the case. Words that are plainly not names (a bank transfer, a bill, an invoice, a month) are set aside and counted, not drawn; anything else the reader took for a name you can mark “Not a name”.
+
+1. Select a faded card (“Found in documents”). Its details say it is a candidate; “Add to the case” makes it a person of the case, recorded in the case log.
+2. If it is not a name at all, choose “Not a name” (on the card's bar, in its details, in the list's menu, or the VoiceOver action). It is recorded with who and when and is no longer drawn; the documents and what was read from them are unchanged.
+3. “Words marked not a name” under the map's notes lists them; “Show again” draws one again (the marking stays in the case record).
+4. After “Add documents…”, the case's notice keeps the counts (documents added, not read). “Which files, and why…” beside it lists each file not read, not taken in or already decided, with its reason.
+
+The filter is cautious: a name with one word that is not a transaction, document or calendar word is kept (“City Bank”, “Bill Evans”). A first name alone that is also a month or an ordinary word (“May”, “Bill”) is set aside; add it by hand if it is a person.
 
 Screen: **Cases**.
 

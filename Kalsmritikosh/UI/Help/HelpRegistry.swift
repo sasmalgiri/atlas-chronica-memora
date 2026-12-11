@@ -760,6 +760,19 @@ public nonisolated enum HelpRegistry {
             destination: .cases,
             keywords: ["keyboard", "shortcuts", "keys", "voiceover", "accessibility", "list", "table", "tab", "arrow"]),
         HelpTopic(
+            id: "task-case-found-names", kind: .task, title: "Names found in the documents: candidates, “Not a name”, and files not read",
+            summary: "The map draws a few names read from the case's documents as faded cards. Each is a candidate — never a confirmed person or organisation — until you add it to the case. Words that are plainly not names (a bank transfer, a bill, an invoice, a month) are set aside and counted, not drawn; anything else the reader took for a name you can mark “Not a name”.",
+            steps: [
+                "Select a faded card (“Found in documents”). Its details say it is a candidate; “Add to the case” makes it a person of the case, recorded in the case log.",
+                "If it is not a name at all, choose “Not a name” (on the card's bar, in its details, in the list's menu, or the VoiceOver action). It is recorded with who and when and is no longer drawn; the documents and what was read from them are unchanged.",
+                "“Words marked not a name” under the map's notes lists them; “Show again” draws one again (the marking stays in the case record).",
+                "After “Add documents…”, the case's notice keeps the counts (documents added, not read). “Which files, and why…” beside it lists each file not read, not taken in or already decided, with its reason.",
+            ],
+            notes: ["The filter is cautious: a name with one word that is not a transaction, document or calendar word is kept (“City Bank”, “Bill Evans”). A first name alone that is also a month or an ordinary word (“May”, “Bill”) is set aside; add it by hand if it is a person."],
+            controls: ["Not a name", "Add to the case", "Which files, and why…"],
+            destination: .cases,
+            keywords: ["found names", "candidate", "not a name", "entity", "bank transfer", "unreadable", "not read", "which files"]),
+        HelpTopic(
             id: "task-case-map-tutorial", kind: .task, title: "The case map tutorial: question to report in the sample case",
             summary: "Help ▸ Replay the Case Map Tutorial opens the isolated sample case and walks one real workflow on the map, one step at a time: the question, a document, a passage, a review, a request, new evidence, the revised view and the report. Nothing moves on its own: Back and Next are yours, and you can work at any step.",
             steps: HelpTutorial.caseMapSteps.map { "\($0.title): \($0.instruction)" },

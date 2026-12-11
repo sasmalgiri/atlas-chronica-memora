@@ -98,6 +98,7 @@ nonisolated enum CaseMapKeyboard {
         "⌃⌘= and ⌃⌘-: zoom the map in and out. ⌃⌘Z: Undo a move, pin or Arrange, or a link you just drew or revised.",
         "Reviewing the AI's suggestions one by one (after Draw the story): ⌘↩ Accept, ⌘E Correct, ⌫ Reject, Space Later, Escape stops.",
         "L: link the selected item to another — choose the other item, the kind of line, where it is said and why (the same editor as dragging the link handle on a card).",
+        "In the details, wherever you are in them: ⌃⌘L Link to another item… (the same editor as L and as dragging), ⌃⌘O Open source (the item's first source, at its passage), ⌃⌘W Close.",
         "⌘⎋: Return to current from a recorded state.",
         "⌃⌘U: What haven't we considered? — the method review for the whole case.",
         "On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.",
