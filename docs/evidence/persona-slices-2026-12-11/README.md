@@ -9,7 +9,8 @@
   - the real `PersonaSliceSheet` (or, for the investigator, `CaseProcedurePanel`) is laid out in a borderless window that is never shown, then composited on white.
 - **Export.** The pictures were exported from the result bundle with `xcrun xcresulttool export attachments`.
 - **The acting person.** The pictures act as "Ada", the case's lead, through the sheet's `actorName`, so no name from this Mac appears in the slice sheets.
-  - The procedure panel's picture was withdrawn: its "Responsible person" field showed this Mac's account name (the default from Settings). The panel now takes a starting name and its test acts as "Ada"; the picture is re-rendered with the next walk (CS6).
+  - The procedure panel's picture was withdrawn: its "Responsible person" field showed this Mac's account name (the default from Settings). The panel now takes a starting name and its test acts as "Ada".
+  - **Re-made 2026-12-11 (CS6):** `slice-investigator-procedure-panel.png` was drawn again by `PersonaSliceScreenTests/investigator()` (result bundle exported with `xcrun xcresulttool export attachments`). It shows "Ada" as the responsible person; the agent looked at it and found no name from this Mac.
 - **Who has looked at them.** The agent looked at every picture. Two rounds of layout fixes followed (listed below).
 
 ## What they are not
@@ -32,7 +33,7 @@
 | `slice-researcher.png` | Archival sources | Repository, shelf mark and folio as labelled fields. The transcription sits beside the interpretation. An uncertain reading with alternatives, and the citation. The missing folio is listed under "Still open". |
 | `slice-genealogist.png` | Research question and proof | The research log includes a "found nothing" search with its scope. Events are kept as transcribed, with jurisdiction and reading. Outstanding searches are raised from a candidate, an event and a source. An unresolved parentage conflict is shown. The refusal decision is recorded (decided by Ada, recorded by Ada). |
 | `slice-individual.png` | My file | Organisation and what was asked for. What was sent. Their reference SR-88231 and the promised reply date, which puts the file in "Waiting for their reply". Their status is shown apart from what actually happened. Only the ticked papers go into the packet. |
-| (withdrawn) `slice-investigator-procedure-panel.png` | The case's procedure | Withdrawn — it showed this Mac's account name. `PersonaSliceScreenTests.investigator()` still draws and checks the panel (now as "Ada"); the picture is re-made with the next walk. |
+| `slice-investigator-procedure-panel.png` | The case's procedure | England and Wales pilot pack. One line of enquiry opened from a contradiction ("Which invoice date is right: 3 or 13 March?"), responsible Ada; two actions — one returned partly ("Still missing from the request: January 2026, February 2026", waiting for review), one raised; the decision log; "Documents of this procedure" with Issue…. Re-made in CS6 as "Ada" (the first picture was withdrawn because it showed this Mac's account name). |
 
 ## Layout problems found in the pictures and fixed
 
