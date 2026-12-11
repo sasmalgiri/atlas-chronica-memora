@@ -8,6 +8,23 @@
 import Foundation
 
 public nonisolated enum PersonaSliceText {
+    /// One decision's line under its title: who decided, who recorded it, the evidence of authority, when. Built in steps
+    /// (CI 48696114102: the single concatenated expression in the view could not be type-checked in time).
+    public static func decisionLine(_ d: PersonaDecision) -> String {
+        var line: String = CaseContextText.text("slice.common.decidedBy", "decided by")
+        line += " \(d.decidedBy) · "
+        line += CaseContextText.text("slice.common.recordedBy", "recorded by")
+        line += " \(d.recordedBy)"
+        if let authority = d.authorityEvidence {
+            line += " · "
+            line += CaseContextText.text("slice.common.authority", "evidence of authority")
+            line += ": \(authority)"
+        }
+        line += " · "
+        line += d.at.formatted(date: .abbreviated, time: .shortened)
+        return line
+    }
+
     /// The decisions on a work: who decided, who recorded it and the evidence of authority, each kept apart.
     public static func decisions(_ ds: [PersonaDecision]) -> String {
         guard !ds.isEmpty else { return "\n_" + CaseContextText.text("slice.common.noDecision", "No decision recorded yet.") + "_\n" }

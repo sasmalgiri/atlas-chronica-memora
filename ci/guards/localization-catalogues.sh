@@ -15,6 +15,9 @@ if ! python3 scripts/l10n/l10n.py check --coverage "$TMP" > /dev/null; then
   exit 1
 fi
 if ! diff -q "$TMP" docs/localization/COVERAGE.md > /dev/null; then
+  # Show what differs (python3 $(python3 --version 2>&1)): the committed list is generated on macOS.
+  python3 --version
+  diff -u docs/localization/COVERAGE.md "$TMP" | head -60
   echo "::error::CS3 localization: docs/localization/COVERAGE.md is out of date — run: python3 scripts/l10n/l10n.py check"
   exit 1
 fi

@@ -362,10 +362,7 @@ struct PersonaSliceHost<M: PersonaCaseWork & PersonaWorkStanding & Equatable, Ed
                 ForEach(w.decisions) { d in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(PersonaSliceText.kind(d.kind) + " — " + d.reason).font(.callout.weight(.medium))
-                        Text(CaseContextText.text("slice.common.decidedBy", "decided by") + " \(d.decidedBy) · "
-                             + CaseContextText.text("slice.common.recordedBy", "recorded by") + " \(d.recordedBy)"
-                             + (d.authorityEvidence.map { " · " + CaseContextText.text("slice.common.authority", "evidence of authority") + ": \($0)" } ?? "")
-                             + " · " + d.at.formatted(date: .abbreviated, time: .shortened))
+                        Text(PersonaSliceText.decisionLine(d))
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
