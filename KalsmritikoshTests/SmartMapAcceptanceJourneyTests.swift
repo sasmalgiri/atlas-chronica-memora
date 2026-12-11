@@ -455,7 +455,8 @@ struct SmartMapAcceptanceJourneyTests {
         let found = try #require(await search.run(caseID: mother, text: "exact:\"KS-77985\"", options: CaseSearchOptions(timeZoneID: "UTC")).run)
         #expect(found.hits.contains { $0.name == SupplierINV104Fixture.bankStatement } && found.hits.contains { $0.name == "inv104-forensic-report-FR-12-amendment.md" })
         #expect(!found.hits.contains { $0.name == SupplierINV104Fixture.bankCopy }, "the copy is not a second hit")
-        #expect(found.storedResult.receiptLines.contains { $0.hasPrefix("Searched ") } && found.records != nil, "the receipt names what was searched")
+        // CS3c worded the receipt as one localized phrase ("N documents of this case searched in full.").
+        #expect(found.storedResult.receiptLines.contains { $0.contains("searched in full") } && found.records != nil, "the receipt names what was searched: \(found.storedResult.receiptLines)")
         // S14 (QA-15, was the S13 finding): the unreadable scan is in the case's workspace and scope as NOT READ — the
         // receipt names it as not searched with its reason, the coverage lists it as not read, the brief and the map name it,
         // and it is never counted as searched or read.
@@ -466,7 +467,7 @@ struct SmartMapAcceptanceJourneyTests {
         #expect(scanLine != nil && scanLine?.category != .partlySearched && scanLine?.category != .excluded && scanLine?.reason.isEmpty == false,
                 "the receipt names the failed scan as not searched, with its reason: \(found.receipt.lines)")
         #expect(!found.hits.contains { $0.name == SupplierINV104Fixture.scanName }, "the failed scan is never a hit")
-        #expect(found.receipt.headline.contains("not searched"), "\(found.receipt.headline)")
+        #expect(found.receipt.headline.lowercased().contains("not searched"), "\(found.receipt.headline)")
         if binAdmitted {
             #expect(found.receipt.items.contains { $0.name == SupplierINV104Fixture.unsupportedName && $0.category != .partlySearched },
                     "the unsupported attachment is named as not searched: \(found.receipt.lines)")
