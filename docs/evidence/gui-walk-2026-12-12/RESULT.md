@@ -127,3 +127,11 @@ All translations are machine drafts (`needs_review`). Tests run:
 | `map-hover-de.png` | The hover card in German: kind, state and review words German; the story's own sentences English (remaining 1); the found-names line (remaining 3) |
 | `map-history-zh-Hans.png` | Map history in Simplified Chinese: version labels English (remaining 2) |
 | `menu-bar-<lang>.txt` | The real app's menu bar in en, de, hi and zh-Hans, read before 70972be5 (the Contradictions items are English there) |
+
+## Map weak spots (task B)
+
+| Weak spot | State |
+|---|---|
+| 1. A bundle's line ended in the middle of a lane | Fixed in 5186f782. When zoomed right out, the bundle between two lanes was cut at a card's size from each lane's middle, so both ends stopped inside the lanes. Each end is now cut at its own area's border. Test: `CaseMapEdgeGeometryTests.bundleEndsAtTheLanesBorders`. |
+| 2. Lines crossed in the family tree | Fixed in fba701fd. A spouse who married in was pulled beside their partner, across the partner's brothers and sisters. Each couple is now placed as one unit under the mean of its members' parents. Test: `CaseMapFamilyTreeTests.parentLinesDoNotCross` (4 crossings between lines of different families before, 0 after). Lines from one couple to their own two children still meet, which is inherent to drawing a line from each parent. |
+| 3. Synthetic drag-to-link in the walk was flaky | Made steadier in 5b0dafc2: the cards' frames are now read after the selection, and the drag is one event stream with a click count. **Not verified:** the screen was locked, so no run could confirm it. The model path is covered by `CaseMapUndoTests` and `CaseWorkspaceLinkPathTests`. |
