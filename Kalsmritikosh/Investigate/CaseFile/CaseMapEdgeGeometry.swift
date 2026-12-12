@@ -56,14 +56,22 @@ public nonisolated enum CaseMapEdgeGeometry {
     /// The line from card A (centre `a`) to card B (centre `b`), bent by `offset` (positive: to the left of A→B), cut at
     /// both cards' borders.
     public static func curve(from a: CaseMapPoint, to b: CaseMapPoint, halfWidth hw: Double, halfHeight hh: Double, offset: Double = 0) -> CaseMapCurve {
+        curve(from: a, half: (hw, hh), to: b, half: (hw, hh), offset: offset)
+    }
+
+    /// The line between two areas of their own sizes — a card, a lane of the Story, a bubble — cut at each one's own border
+    /// (map weak spot 2026-12-12: a bundle between two lanes was cut at a card's size from each lane's middle, so it began
+    /// and ended in the middle of the lanes).
+    public static func curve(from a: CaseMapPoint, half ah: (w: Double, h: Double), to b: CaseMapPoint, half bh: (w: Double, h: Double),
+                             offset: Double = 0) -> CaseMapCurve {
         let mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
         let dx = b.x - a.x, dy = b.y - a.y
         let len = (dx * dx + dy * dy).squareRoot()
         // The control point is twice the wanted bend from the middle (a quadratic's apex is half-way to its control point).
         let nx = len > 0 ? -dy / len : 0, ny = len > 0 ? dx / len : 0
         let control = CaseMapPoint(x: mx + nx * offset * 2, y: my + ny * offset * 2)
-        let start = exit(centre: a, halfWidth: hw, halfHeight: hh, toward: control)
-        let end = exit(centre: b, halfWidth: hw, halfHeight: hh, toward: control)
+        let start = exit(centre: a, halfWidth: ah.w, halfHeight: ah.h, toward: control)
+        let end = exit(centre: b, halfWidth: bh.w, halfHeight: bh.h, toward: control)
         return CaseMapCurve(start: start, control: control, end: end)
     }
 

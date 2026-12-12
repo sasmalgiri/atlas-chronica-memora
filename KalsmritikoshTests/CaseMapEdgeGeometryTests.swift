@@ -93,4 +93,20 @@ struct CaseMapEdgeGeometryTests {
         #expect(CaseMapLayout.neighbour(of: id("o"), direction: .left, ids: ids, positions: pos) == nil)
         #expect(CaseMapLayout.neighbour(of: id("r"), direction: .left, ids: ids, positions: pos) == id("o"))
     }
+
+    @Test("Weak spot 2026-12-12: a bundle between two lanes runs from one lane's border to the other's, not from inside them")
+    func bundleEndsAtTheLanesBorders() {
+        // Two lanes side by side, 300 wide and 600 tall; a card is 160 × 60.
+        let a = CaseMapRect(minX: 0, minY: 0, maxX: 300, maxY: 600), b = CaseMapRect(minX: 400, minY: 0, maxX: 700, maxY: 600)
+        let lanes = CaseMapEdgeGeometry.curve(from: a.center, half: (a.width / 2, a.height / 2), to: b.center, half: (b.width / 2, b.height / 2))
+        #expect(lanes.start.x == a.maxX && lanes.end.x == b.minX, "it begins and ends on the lanes' borders")
+        // Cut at a card's size from the lanes' middles (what was drawn), both ends lay inside the lanes, mid-lane.
+        let old = CaseMapEdgeGeometry.curve(from: a.center, to: b.center, halfWidth: 80, halfHeight: 30)
+        #expect(old.start.x < a.maxX && old.end.x > b.minX)
+        // A lane to a card: the lane's own border at one end, the card's at the other; cards alone are unchanged.
+        let card = CaseMapPoint(x: 1000, y: 300)
+        let mixed = CaseMapEdgeGeometry.curve(from: a.center, half: (a.width / 2, a.height / 2), to: card, half: (80, 30))
+        #expect(mixed.start.x == a.maxX && mixed.end.x == card.x - 80)
+        #expect(CaseMapEdgeGeometry.curve(from: a.center, half: (80, 30), to: card, half: (80, 30)) == CaseMapEdgeGeometry.curve(from: a.center, to: card, halfWidth: 80, halfHeight: 30))
+    }
 }

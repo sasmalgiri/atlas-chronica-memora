@@ -290,9 +290,16 @@ struct CaseMapCanvas: View {
                               groups: [(CaseMapGroup, CaseMapPoint)]) -> [DrawnBundle] {
         guard !bundles.isEmpty else { return [] }
         var anchor: [String: CaseMapPoint] = [:]
+        // A lane's bundle ends at the lane's own border, not a card's size from its middle (map weak spot 2026-12-12).
+        var laneHalf: [String: (w: Double, h: Double)] = [:]
         for c in clusters { anchor[c.id] = c.at }
         for (g, p) in groups { anchor[g.id] = p }
-        if let story = map.isStoryView ? map.story : nil { for lane in story.lanes { anchor[lane.id] = lane.rect.center } }
+        if let story = map.isStoryView ? map.story : nil {
+            for lane in story.lanes {
+                anchor[lane.id] = lane.rect.center
+                laneHalf[lane.id] = (lane.rect.width / 2 * vp.scale, lane.rect.height / 2 * vp.scale)
+            }
+        }
         var near: [String: (x: Double, y: Double, n: Double)] = [:]
         for id in drawn {
             guard let p = position(id) else { continue }
@@ -305,7 +312,8 @@ struct CaseMapCanvas: View {
         let hw = cardSize.width / 2 * vp.scale, hh = cardSize.height / 2 * vp.scale
         return bundles.compactMap { b in
             guard let a = anchor[b.from], let z = anchor[b.to] else { return nil }
-            return DrawnBundle(bundle: b, curve: CaseMapEdgeGeometry.curve(from: screen(a, vp), to: screen(z, vp), halfWidth: hw, halfHeight: hh))
+            return DrawnBundle(bundle: b, curve: CaseMapEdgeGeometry.curve(from: screen(a, vp), half: laneHalf[b.from] ?? (hw, hh),
+                                                                           to: screen(z, vp), half: laneHalf[b.to] ?? (hw, hh)))
         }
     }
 
