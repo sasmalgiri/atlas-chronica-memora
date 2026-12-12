@@ -1088,5 +1088,10 @@
  "tools.hub.people.title": "Personas y conexiones",
  "tools.hub.team.title": "Revisión del equipo",
  "tools.hub.watch.title": "Vigilancia y alertas",
- "tools.hub.writing.title": "Redacción y verificación"
+ "tools.hub.writing.title": "Redacción y verificación",
+ "menu.contradictions.next": "Contradicción siguiente",
+ "menu.contradictions.previous": "Contradicción anterior",
+ "menu.contradictions.confirm": "Confirmar contradicción",
+ "menu.contradictions.dismiss": "Descartar contradicción",
+ "menu.contradictions.defer": "Aplazar contradicción"
 }

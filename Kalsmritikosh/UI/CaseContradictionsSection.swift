@@ -748,11 +748,13 @@ enum CaseReviewKey: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .next: return "Next Contradiction"
-        case .previous: return "Previous Contradiction"
-        case .confirm: return "Confirm Contradiction"
-        case .dismiss: return "Dismiss Contradiction"
-        case .deferIt: return "Defer Contradiction"
+        // GUI walk 2026-12-12: the menu showed these in English under a translated "Contradictions" menu — through the Shell
+        // catalogue with stable keys, as the other menu words are.
+        case .next: return String(localized: "menu.contradictions.next", defaultValue: "Next Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Contradictions menu item.")
+        case .previous: return String(localized: "menu.contradictions.previous", defaultValue: "Previous Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Contradictions menu item.")
+        case .confirm: return String(localized: "menu.contradictions.confirm", defaultValue: "Confirm Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Contradictions menu item: mark the selected contradiction as confirmed.")
+        case .dismiss: return String(localized: "menu.contradictions.dismiss", defaultValue: "Dismiss Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Contradictions menu item: dismiss the selected contradiction as not a real conflict.")
+        case .deferIt: return String(localized: "menu.contradictions.defer", defaultValue: "Defer Contradiction", table: "Shell", bundle: L10n.bundle, comment: "Contradictions menu item: decide the selected contradiction later.")
         }
     }
     var key: KeyEquivalent {

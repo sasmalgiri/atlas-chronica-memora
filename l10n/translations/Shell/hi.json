@@ -1088,5 +1088,10 @@
  "tools.hub.people.title": "व्यक्ति और संबंध",
  "tools.hub.team.title": "टीम समीक्षा",
  "tools.hub.watch.title": "निगरानी और अलर्ट",
- "tools.hub.writing.title": "लेखन और जाँच"
+ "tools.hub.writing.title": "लेखन और जाँच",
+ "menu.contradictions.next": "अगला विरोधाभास",
+ "menu.contradictions.previous": "पिछला विरोधाभास",
+ "menu.contradictions.confirm": "विरोधाभास की पुष्टि करें",
+ "menu.contradictions.dismiss": "विरोधाभास ख़ारिज करें",
+ "menu.contradictions.defer": "विरोधाभास स्थगित करें"
 }

@@ -1088,5 +1088,10 @@
  "tools.hub.people.title": "Personen & Verbindungen",
  "tools.hub.team.title": "Teamprüfung",
  "tools.hub.watch.title": "Beobachten & Benachrichtigungen",
- "tools.hub.writing.title": "Schreiben & Prüfen"
+ "tools.hub.writing.title": "Schreiben & Prüfen",
+ "menu.contradictions.next": "Nächster Widerspruch",
+ "menu.contradictions.previous": "Vorheriger Widerspruch",
+ "menu.contradictions.confirm": "Widerspruch bestätigen",
+ "menu.contradictions.dismiss": "Widerspruch verwerfen",
+ "menu.contradictions.defer": "Widerspruch zurückstellen"
 }

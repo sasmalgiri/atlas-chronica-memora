@@ -1077,5 +1077,10 @@
  "tools.hub.people.title": "人员与关联",
  "tools.hub.team.title": "团队审阅",
  "tools.hub.watch.title": "关注与提醒",
- "tools.hub.writing.title": "写作与核查"
+ "tools.hub.writing.title": "写作与核查",
+ "menu.contradictions.next": "下一个矛盾",
+ "menu.contradictions.previous": "上一个矛盾",
+ "menu.contradictions.confirm": "确认矛盾",
+ "menu.contradictions.dismiss": "驳回矛盾",
+ "menu.contradictions.defer": "推迟矛盾"
 }

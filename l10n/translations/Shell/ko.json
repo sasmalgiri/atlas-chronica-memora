@@ -1077,5 +1077,10 @@
  "tools.hub.people.title": "인물 및 연결",
  "tools.hub.team.title": "팀 검토",
  "tools.hub.watch.title": "감시 및 알림",
- "tools.hub.writing.title": "작성 및 확인"
+ "tools.hub.writing.title": "작성 및 확인",
+ "menu.contradictions.next": "다음 모순",
+ "menu.contradictions.previous": "이전 모순",
+ "menu.contradictions.confirm": "모순 확인",
+ "menu.contradictions.dismiss": "모순 기각",
+ "menu.contradictions.defer": "모순 보류"
 }

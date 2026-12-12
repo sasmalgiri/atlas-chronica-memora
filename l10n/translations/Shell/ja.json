@@ -1077,5 +1077,10 @@
  "tools.hub.people.title": "人物と関係",
  "tools.hub.team.title": "チームレビュー",
  "tools.hub.watch.title": "監視とアラート",
- "tools.hub.writing.title": "執筆とチェック"
+ "tools.hub.writing.title": "執筆とチェック",
+ "menu.contradictions.next": "次の矛盾",
+ "menu.contradictions.previous": "前の矛盾",
+ "menu.contradictions.confirm": "矛盾を確定",
+ "menu.contradictions.dismiss": "矛盾を却下",
+ "menu.contradictions.defer": "矛盾を保留"
 }
