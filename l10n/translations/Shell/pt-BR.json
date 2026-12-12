@@ -1254,5 +1254,19 @@
  "history.baseline": "O estado completo do mapa não foi registrado antes de %@. As ações e decisões anteriores estão no registro do caso; nenhum mapa anterior é reconstruído.",
  "history.summary.restored": "Cartões devolvidos como estavam em uma versão anterior",
  "history.summary.none": "Nenhuma alteração contada (a primeira versão, ou uma alteração fora do mapa)",
- "history.summary.unrecorded": "O que a originou não foi registrado (uma versão anterior)."
+ "history.summary.unrecorded": "O que a originou não foi registrado (uma versão anterior).",
+ "map.story.approvalBasis": "%@. Uma aprovação é o que a fonte registra — não uma conclusão de que o pagamento foi regular.",
+ "map.story.whereSaid": "Onde está dito: %@",
+ "map.story.subject.payment": "Pagamento: %@",
+ "map.story.subject.decision": "Decisão: %@",
+ "map.story.dateAsWritten": "“%@” (como escrita; não colocada em ordem)",
+ "map.story.approvedBy": "Aprovado por %@",
+ "map.story.asTheSourceStates": "Como a fonte afirma — não uma conclusão de que foi regular",
+ "map.story.approvalRecorded": "Aprovação registrada a partir de um documento",
+ "map.story.readNotChecked": "Lido do documento — não verificado",
+ "map.story.headersNotChecked": "Lido dos cabeçalhos da mensagem — não verificado",
+ "map.story.namedOnProfile": "Mencionado no perfil de uma pessoa, a partir de uma fonte",
+ "map.story.asOnProfile": "Como registrado no perfil, a partir de uma fonte",
+ "map.story.eventRead": "O evento e sua data foram lidos deste documento. Ler não é verificar.",
+ "map.story.namedInEvent": "O documento menciona esta pessoa no evento. Ser mencionado em um evento não é ter participado dele."
 }

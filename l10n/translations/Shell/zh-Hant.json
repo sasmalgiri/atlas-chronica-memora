@@ -1210,5 +1210,19 @@
  "history.baseline": "%@ 之前未記錄完整的圖狀態。先前的操作與決定在案件日誌中；不會重建更早的圖。",
  "history.summary.restored": "卡片已恢復為某個早期版本的樣子",
  "history.summary.none": "未計入任何變更（第一個版本，或圖之外的變更）",
- "history.summary.unrecorded": "未記錄是什麼產生了此版本（早期版本）。"
+ "history.summary.unrecorded": "未記錄是什麼產生了此版本（早期版本）。",
+ "map.story.approvalBasis": "%@。批准是來源所記錄的內容——並非認定該付款是正當的。",
+ "map.story.whereSaid": "出處：%@",
+ "map.story.subject.payment": "付款：%@",
+ "map.story.subject.decision": "決定：%@",
+ "map.story.dateAsWritten": "「%@」（依原文；未排入時間順序）",
+ "map.story.approvedBy": "批准人：%@",
+ "map.story.asTheSourceStates": "依來源所述——並非認定其正當",
+ "map.story.approvalRecorded": "依據文件記錄的批准",
+ "map.story.readNotChecked": "從文件中讀取——未查核",
+ "map.story.headersNotChecked": "從郵件標頭中讀取——未查核",
+ "map.story.namedOnProfile": "在某人的資料中提及，有來源",
+ "map.story.asOnProfile": "依資料中的紀錄，有來源",
+ "map.story.eventRead": "該事件及其日期讀取自此文件。讀取並不等於查核。",
+ "map.story.namedInEvent": "文件在該事件中提到此人。在事件中被提及並不等於參與其中。"
 }

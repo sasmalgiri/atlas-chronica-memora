@@ -339,7 +339,7 @@ struct CaseMapInspector: View {
         stateLine(l.status, review: l.review)
         // M9 — what this kind of link means, in words (not only on hover).
         Text(HelpText.caseMapLink(l.type)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        section("Why this link exists") { Text(l.basis).font(.callout).fixedSize(horizontal: false, vertical: true) }
+        section("Why this link exists") { Text(CaseMapStoredText.display(l.basis)).font(.callout).fixedSize(horizontal: false, vertical: true) }
         // GRAPH-04 / SM-04 — kind of relationship, stated certainty, when it holds, when recorded. A path is not a cause.
         section("What it is and is not") {
             VStack(alignment: .leading, spacing: 2) {
@@ -446,7 +446,7 @@ struct CaseMapInspector: View {
 
     private func stateLine(_ st: CaseMapStatus, review: CaseMapReviewState) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label("\(st.kind.label): \(st.text)", systemImage: st.kind.symbol).font(.caption).fixedSize(horizontal: false, vertical: true)
+            Label("\(st.kind.label): \(CaseMapStoredText.display(st.text))", systemImage: st.kind.symbol).font(.caption).fixedSize(horizontal: false, vertical: true)
             if st.kind != .recorded {
                 Text(HelpText.caseMapStatus(st.kind)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

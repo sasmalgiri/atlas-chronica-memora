@@ -1254,5 +1254,19 @@
  "history.baseline": "%@ से पहले मैप की पूरी स्थिति दर्ज नहीं है। पहले के कार्य और निर्णय केस लॉग में हैं; कोई पुराना मैप दोबारा नहीं बनाया जाता।",
  "history.summary.restored": "कार्ड किसी पिछले संस्करण जैसे वापस रखे गए",
  "history.summary.none": "कोई बदलाव नहीं गिना गया (पहला संस्करण, या मैप के बाहर का बदलाव)",
- "history.summary.unrecorded": "इसे किसने बनाया, यह दर्ज नहीं है (पुराना संस्करण)।"
+ "history.summary.unrecorded": "इसे किसने बनाया, यह दर्ज नहीं है (पुराना संस्करण)।",
+ "map.story.approvalBasis": "%@। अनुमोदन वही है जो स्रोत में दर्ज है — यह निष्कर्ष नहीं कि भुगतान उचित था।",
+ "map.story.whereSaid": "कहाँ लिखा है: %@",
+ "map.story.subject.payment": "भुगतान: %@",
+ "map.story.subject.decision": "निर्णय: %@",
+ "map.story.dateAsWritten": "“%@” (जैसा लिखा है; क्रम में नहीं रखा गया)",
+ "map.story.approvedBy": "%@ द्वारा अनुमोदित",
+ "map.story.asTheSourceStates": "जैसा स्रोत बताता है — यह निष्कर्ष नहीं कि यह उचित था",
+ "map.story.approvalRecorded": "दस्तावेज़ से दर्ज अनुमोदन",
+ "map.story.readNotChecked": "दस्तावेज़ से पढ़ा गया — जाँचा नहीं गया",
+ "map.story.headersNotChecked": "संदेश के हेडर से पढ़ा गया — जाँचा नहीं गया",
+ "map.story.namedOnProfile": "किसी व्यक्ति की प्रोफ़ाइल में नामित, एक स्रोत से",
+ "map.story.asOnProfile": "जैसा प्रोफ़ाइल में दर्ज है, एक स्रोत से",
+ "map.story.eventRead": "घटना और उसकी तारीख इस दस्तावेज़ से पढ़ी गईं। पढ़ना जाँचना नहीं है।",
+ "map.story.namedInEvent": "दस्तावेज़ इस घटना में इस व्यक्ति का नाम लेता है। किसी घटना में नाम आना उसमें भाग लेना नहीं है।"
 }

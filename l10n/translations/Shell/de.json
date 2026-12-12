@@ -1254,5 +1254,19 @@
  "history.baseline": "Der vollständige Kartenstand ist vor %@ nicht erfasst. Frühere Handlungen und Entscheidungen stehen im Fallprotokoll; keine frühere Karte wird rekonstruiert.",
  "history.summary.restored": "Karten wie in einer früheren Version zurückgelegt",
  "history.summary.none": "Keine Änderung gezählt (die erste Version oder eine Änderung außerhalb der Karte)",
- "history.summary.unrecorded": "Was sie ausgelöst hat, wurde nicht erfasst (eine frühere Version)."
+ "history.summary.unrecorded": "Was sie ausgelöst hat, wurde nicht erfasst (eine frühere Version).",
+ "map.story.approvalBasis": "%@. Eine Genehmigung ist das, was die Quelle festhält – keine Feststellung, dass die Zahlung ordnungsgemäß war.",
+ "map.story.whereSaid": "Wo es steht: %@",
+ "map.story.subject.payment": "Zahlung: %@",
+ "map.story.subject.decision": "Entscheidung: %@",
+ "map.story.dateAsWritten": "„%@“ (wie geschrieben; nicht zeitlich eingeordnet)",
+ "map.story.approvedBy": "Genehmigt von %@",
+ "map.story.asTheSourceStates": "So, wie die Quelle es angibt – keine Feststellung, dass es ordnungsgemäß war",
+ "map.story.approvalRecorded": "Genehmigung aus einem Dokument erfasst",
+ "map.story.readNotChecked": "Aus dem Dokument gelesen – nicht geprüft",
+ "map.story.headersNotChecked": "Aus den Kopfzeilen der Nachricht gelesen – nicht geprüft",
+ "map.story.namedOnProfile": "Im Profil einer Person genannt, aus einer Quelle",
+ "map.story.asOnProfile": "Wie im Profil erfasst, aus einer Quelle",
+ "map.story.eventRead": "Das Ereignis und sein Datum wurden aus diesem Dokument gelesen. Gelesen ist nicht geprüft.",
+ "map.story.namedInEvent": "Das Dokument nennt diese Person bei dem Ereignis. Genannt zu werden heißt nicht, daran teilgenommen zu haben."
 }

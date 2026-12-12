@@ -191,6 +191,22 @@ struct LanguageScreensRenderTests {
             let model = try await L10n.withLanguage(lang) { try await CaseMapStoryRenderTests.model(rig.state, caseID: rig.caseID) }
             let p = try #require(model.projection), r = try #require(model.result)
             let approval = try #require(p.nodes.first { $0.kind == .approval })
+            // The map story's recorded sentences: on screen in the interface language, recorded in English.
+            let card = L10n.withLanguage(lang) { CaseMapHoverCard.node(approval, in: p) }
+            #expect(approval.status.text == "As the source states it — not a finding that it was proper", "the record keeps its English")
+            if lang == .en {
+                #expect(card.line(L10n.withLanguage(.en) { String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle) })?.contains(approval.status.text) == true)
+                #expect(CaseMapStoredText.display(approval.wording ?? "") == approval.wording ?? "", "English on screen is the record's words")
+            } else {
+                let all = card.lines.map(\.text).joined(separator: "\n") + card.heading
+                #expect(!all.contains("not a finding that it was proper") && !all.contains("Approved by") && !all.contains("Where it is said"), "\(lang.rawValue): \(all)")
+                #expect(all.contains("Vikram Rao") && all.contains("statement-asha-rao.md"), "names and documents stay as recorded")
+            }
+            if lang == .de {
+                #expect(L10n.withLanguage(.de) { CaseMapStoredText.display("Approved by Vikram Rao (director), 9 March 2026") } == "Genehmigt von Vikram Rao (director), 9 March 2026")
+                #expect(L10n.withLanguage(.de) { CaseMapStoredText.display("“9 March 2026” (as written; not placed in order)") } == "„9 March 2026“ (wie geschrieben; nicht zeitlich eingeordnet)")
+                #expect(L10n.withLanguage(.de) { CaseMapStoredText.display("Something a person wrote") } == "Something a person wrote", "other recorded text is shown as recorded")
+            }
             model.hovered = .node(approval.id)
             let at = model.viewport().toScreen(try #require(model.displayPlacements[approval.id]?.point))
             model.hoverPoint = CGPoint(x: at.x, y: at.y)

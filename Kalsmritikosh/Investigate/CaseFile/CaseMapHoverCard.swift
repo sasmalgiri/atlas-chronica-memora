@@ -75,11 +75,11 @@ public extension CaseMapHoverCard {
         let kind = found ? String(localized: "map.card.foundName", defaultValue: "Name found in the documents", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.") : (kindLabel ?? n.kind.label)
         var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: kind)]
         if let w = n.wording?.trimmingCharacters(in: .whitespacesAndNewlines), !w.isEmpty, w != n.title {
-            lines.append(Line(title: String(localized: "map.card.summary", defaultValue: "Summary", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: w.count > 240 ? String(w.prefix(239)) + "…" : w))
+            lines.append(Line(title: String(localized: "map.card.summary", defaultValue: "Summary", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: { let d = CaseMapStoredText.display(w); return d.count > 240 ? String(d.prefix(239)) + "…" : d }()))
         }
-        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(n.status.kind.label) — \(n.status.text)", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(n.status.kind.label) — \(CaseMapStoredText.display(n.status.text))", caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: n.review.label))
-        if let d = n.dateLabel { lines.append(Line(title: String(localized: "map.card.date", defaultValue: "Date", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: d)) }
+        if let d = n.dateLabel { lines.append(Line(title: String(localized: "map.card.date", defaultValue: "Date", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: CaseMapStoredText.display(d))) }
         if let m = n.money { lines.append(Line(title: String(localized: "map.card.amount", defaultValue: "Amount", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: m.display)) }
         lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(n.sources, places: places)))
         let who = n.author?.label ?? String(localized: "map.card.notRecorded", defaultValue: "Not recorded", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.")
@@ -108,7 +108,7 @@ public extension CaseMapHoverCard {
         } else {
             hint = String(localized: "map.card.hint.item", defaultValue: "Click to open it in the details · Space shows this card for the selected item", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map.")
         }
-        return CaseMapHoverCard(symbol: n.kind.symbol, heading: "\(kind): \(n.title)", lines: lines, hint: hint)
+        return CaseMapHoverCard(symbol: n.kind.symbol, heading: "\(kind): \(CaseMapStoredText.display(n.title))", lines: lines, hint: hint)
     }
 
     static func familyWord(_ f: CaseMapLinkType.Family) -> String {
@@ -143,11 +143,11 @@ public extension CaseMapHoverCard {
         let verb = CaseMapStyle.label(l, in: p)
         let heading = l.directed ? "\(a) —\(verb)→ \(b)" : "\(a) — \(verb) — \(b)"
         var lines: [Line] = [Line(title: String(localized: "map.card.kind", defaultValue: "Kind", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.type.label, caseWord: caseWord))]
-        lines.append(Line(title: String(localized: "map.card.why", defaultValue: "Why", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.basis, caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.why", defaultValue: "Why", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(CaseMapStoredText.display(l.basis), caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.sources", defaultValue: "Sources", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: sourcesText(l.sources, places: places)))
         lines.append(Line(title: String(localized: "map.card.comesfrom", defaultValue: "Comes from", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: originsText(l)))
         lines.append(Line(title: String(localized: "map.card.asserted", defaultValue: "Asserted", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded(l.assertedBy.label, caseWord: caseWord)))
-        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(l.status.kind.label) — \(l.status.text)", caseWord: caseWord)))
+        lines.append(Line(title: String(localized: "map.card.state", defaultValue: "State", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: worded("\(l.status.kind.label) — \(CaseMapStoredText.display(l.status.text))", caseWord: caseWord)))
         lines.append(Line(title: String(localized: "map.card.review", defaultValue: "Review", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.review.label))
         lines.append(Line(title: String(localized: "map.card.certainty", defaultValue: "Certainty", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: l.certainty.label))
         if let v = l.validity { lines.append(Line(title: String(localized: "map.card.whenitholds", defaultValue: "When it holds", table: "Shell", bundle: L10n.bundle, comment: "Hover card of the case map: the name of one line."), text: v.label)) }
@@ -205,6 +205,79 @@ public extension CaseMapHoverCard {
         case .frameMember: return String(localized: "map.origin.frameMember", defaultValue: "a placement", table: "Shell", bundle: L10n.bundle, comment: "Hover card: a kind of record a line comes from.")
         case .identityDecision, .reviewDecision: return String(localized: "map.origin.identityDecision", defaultValue: "a recorded decision", table: "Shell", bundle: L10n.bundle, comment: "Hover card: a kind of record a line comes from.")
         case .person, .ledgerEntity: return String(localized: "map.origin.person", defaultValue: "a person record", table: "Shell", bundle: L10n.bundle, comment: "Hover card: a kind of record a line comes from.")
+        }
+    }
+}
+
+// MARK: - The map story's recorded sentences, in the interface language (GUI walk 2026-12-12)
+
+/// The sentences the map's rules write (CaseMapStoryRules) are recorded in English: they are part of every map version
+/// (CaseHistoryService) and the rules compare them. Nothing recorded changes; on screen the English is recognised — a
+/// fixed sentence by its words, a sentence with values by its fixed parts — and shown in the interface language. Anything
+/// not recognised (other recorded text, the names and quotations inside these sentences) stays as recorded.
+/// Not covered yet: the sentences that name the case in the profession's word ("this case", "this matter"…), which need
+/// one sentence per case noun.
+public nonisolated enum CaseMapStoredText {
+    /// One recorded text (one or more lines) for the screen.
+    public static func display(_ english: String) -> String {
+        english.split(separator: "\n", omittingEmptySubsequences: false).map { line(String($0)) }.joined(separator: "\n")
+    }
+
+    static let approvalBasisTail = ". An approval is what the source records — not a finding that the payment was proper."
+    static let asWrittenTail = "” (as written; not placed in order)"
+
+    static func line(_ s: String) -> String {
+        if let fixed = fixed(s) { return fixed }
+        if s.hasPrefix("Approved by "), s.hasSuffix(approvalBasisTail) {
+            let who = approvedBy(String(s.dropLast(approvalBasisTail.count)))
+            return String(localized: "map.story.approvalBasis", defaultValue: "\(who). An approval is what the source records — not a finding that the payment was proper.", table: "Shell", bundle: L10n.bundle, comment: "Case map: why an approval's line exists. The argument is “Approved by …” (already in the interface language).")
+        }
+        if s.hasPrefix("Approved by ") { return approvedBy(s) }
+        if s.hasPrefix("Where it is said: ") {
+            let place = String(s.dropFirst("Where it is said: ".count))
+            return String(localized: "map.story.whereSaid", defaultValue: "Where it is said: \(place)", table: "Shell", bundle: L10n.bundle, comment: "Case map: where an approval is said. The argument is a document's name and its words, as recorded (never translated).")
+        }
+        if s.hasPrefix("Payment: ") {
+            let what = String(s.dropFirst("Payment: ".count))
+            return String(localized: "map.story.subject.payment", defaultValue: "Payment: \(what)", table: "Shell", bundle: L10n.bundle, comment: "Case map: what was approved, a payment. The argument is as recorded.")
+        }
+        if s.hasPrefix("Decision: ") {
+            let what = String(s.dropFirst("Decision: ".count))
+            return String(localized: "map.story.subject.decision", defaultValue: "Decision: \(what)", table: "Shell", bundle: L10n.bundle, comment: "Case map: what was approved, a decision. The argument is as recorded.")
+        }
+        if s.hasPrefix("“"), s.hasSuffix(asWrittenTail) {
+            let written = String(s.dropFirst().dropLast(asWrittenTail.count))
+            return String(localized: "map.story.dateAsWritten", defaultValue: "“\(written)” (as written; not placed in order)", table: "Shell", bundle: L10n.bundle, comment: "Case map: a date kept exactly as the document writes it. The argument is the date as written (never translated).")
+        }
+        return s
+    }
+
+    /// "Approved by Vikram Rao (director), 9 March 2026" — the name, role and date as the source gives them.
+    static func approvedBy(_ s: String) -> String {
+        let rest = String(s.dropFirst("Approved by ".count))
+        return String(localized: "map.story.approvedBy", defaultValue: "Approved by \(rest)", table: "Shell", bundle: L10n.bundle, comment: "Case map: who approved, as the source names them. The argument is the name, with the role and date as written (never translated).")
+    }
+
+    static func fixed(_ s: String) -> String? {
+        switch s {
+        case "As the source states it — not a finding that it was proper":
+            return String(localized: "map.story.asTheSourceStates", defaultValue: "As the source states it — not a finding that it was proper", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of an approval read from a document.")
+        case "Approval recorded from a document":
+            return String(localized: "map.story.approvalRecorded", defaultValue: "Approval recorded from a document", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of an approval's line.")
+        case "Read from the document — not checked":
+            return String(localized: "map.story.readNotChecked", defaultValue: "Read from the document — not checked", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of something read from a document.")
+        case "Read from the message headers — not checked":
+            return String(localized: "map.story.headersNotChecked", defaultValue: "Read from the message headers — not checked", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of a line read from an email's headers.")
+        case "Named on a person's profile, from a source":
+            return String(localized: "map.story.namedOnProfile", defaultValue: "Named on a person's profile, from a source", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of a profile line.")
+        case "As recorded on the profile, from a source":
+            return String(localized: "map.story.asOnProfile", defaultValue: "As recorded on the profile, from a source", table: "Shell", bundle: L10n.bundle, comment: "Case map: the state of a line from a profile.")
+        case "The event and its date were read from this document. Reading them is not checking them.":
+            return String(localized: "map.story.eventRead", defaultValue: "The event and its date were read from this document. Reading them is not checking them.", table: "Shell", bundle: L10n.bundle, comment: "Case map: why an event's line exists.")
+        case "The document names this person in the event. Being named in an event is not taking part in it.":
+            return String(localized: "map.story.namedInEvent", defaultValue: "The document names this person in the event. Being named in an event is not taking part in it.", table: "Shell", bundle: L10n.bundle, comment: "Case map: why a person's line to an event exists.")
+        default:
+            return nil
         }
     }
 }

@@ -1254,5 +1254,19 @@
  "history.baseline": "Lo stato completo della mappa non è registrato prima del %@. Le azioni e le decisioni precedenti sono nel registro del caso; nessuna mappa precedente viene ricostruita.",
  "history.summary.restored": "Schede rimesse com’erano in una versione precedente",
  "history.summary.none": "Nessuna modifica contata (la prima versione, o una modifica fuori dalla mappa)",
- "history.summary.unrecorded": "Che cosa l’ha prodotta non è stato registrato (una versione precedente)."
+ "history.summary.unrecorded": "Che cosa l’ha prodotta non è stato registrato (una versione precedente).",
+ "map.story.approvalBasis": "%@. Un’approvazione è ciò che la fonte registra, non un accertamento che il pagamento fosse regolare.",
+ "map.story.whereSaid": "Dove è detto: %@",
+ "map.story.subject.payment": "Pagamento: %@",
+ "map.story.subject.decision": "Decisione: %@",
+ "map.story.dateAsWritten": "«%@» (come scritta; non collocata in ordine)",
+ "map.story.approvedBy": "Approvato da %@",
+ "map.story.asTheSourceStates": "Come lo indica la fonte, non un accertamento che fosse regolare",
+ "map.story.approvalRecorded": "Approvazione registrata da un documento",
+ "map.story.readNotChecked": "Letto dal documento, non verificato",
+ "map.story.headersNotChecked": "Letto dalle intestazioni del messaggio, non verificato",
+ "map.story.namedOnProfile": "Nominato nel profilo di una persona, da una fonte",
+ "map.story.asOnProfile": "Come registrato nel profilo, da una fonte",
+ "map.story.eventRead": "L’evento e la sua data sono stati letti da questo documento. Leggerli non è verificarli.",
+ "map.story.namedInEvent": "Il documento nomina questa persona nell’evento. Essere nominati in un evento non è prendervi parte."
 }

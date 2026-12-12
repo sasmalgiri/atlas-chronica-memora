@@ -1254,5 +1254,19 @@
  "history.baseline": "L’état complet de la carte n’est pas enregistré avant le %@. Les actions et décisions antérieures figurent dans le journal de l’affaire ; aucune carte antérieure n’est reconstituée.",
  "history.summary.restored": "Cartes remises comme dans une version antérieure",
  "history.summary.none": "Aucun changement compté (la première version, ou un changement hors de la carte)",
- "history.summary.unrecorded": "Ce qui l’a produite n’a pas été enregistré (une version antérieure)."
+ "history.summary.unrecorded": "Ce qui l’a produite n’a pas été enregistré (une version antérieure).",
+ "map.story.approvalBasis": "%@. Une approbation est ce que la source consigne — pas une conclusion que le paiement était régulier.",
+ "map.story.whereSaid": "Où c’est dit : %@",
+ "map.story.subject.payment": "Paiement : %@",
+ "map.story.subject.decision": "Décision : %@",
+ "map.story.dateAsWritten": "« %@ » (tel qu’écrit ; non placé dans l’ordre)",
+ "map.story.approvedBy": "Approuvé par %@",
+ "map.story.asTheSourceStates": "Tel que la source l’indique — pas une conclusion que c’était régulier",
+ "map.story.approvalRecorded": "Approbation enregistrée à partir d’un document",
+ "map.story.readNotChecked": "Lu dans le document — non vérifié",
+ "map.story.headersNotChecked": "Lu dans les en-têtes du message — non vérifié",
+ "map.story.namedOnProfile": "Nommé dans le profil d’une personne, d’après une source",
+ "map.story.asOnProfile": "Tel qu’enregistré dans le profil, d’après une source",
+ "map.story.eventRead": "L’événement et sa date ont été lus dans ce document. Les lire n’est pas les vérifier.",
+ "map.story.namedInEvent": "Le document nomme cette personne dans l’événement. Être nommé dans un événement n’est pas y avoir pris part."
 }
