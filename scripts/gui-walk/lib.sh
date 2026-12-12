@@ -96,7 +96,12 @@ launch_app() {   # always the throwaway ledger: never launch without --ui-test -
   done
   [ -n "$(osascript -e "tell application \"System Events\" to get unix id of every process whose bundle identifier is \"$BID\"" 2>/dev/null)" ] && { echo "FAIL another copy of the app is running — not launching"; exit 3; }
   # LAUNCH_EXTRA: more arguments, e.g. preference overrides for one run (`-kalsmritikosh.product.studioOutputs YES`)
-  open -n "$APP" --args --ui-test --acceptance-case --ui-walk-simulated-plan=aiIncluded ${LAUNCH_EXTRA:-}
+  # WALK_PLAN: the simulated plan (default aiIncluded; WALK_PLAN= launches with no plan, as a new person).
+  # WALK_LANG: the interface language for this run only (e.g. de, hi, zh-Hans), given as `-AppleLanguages (xx)` in the
+  # launch's argument domain — volatile, never written to any preference file.
+  local plan="${WALK_PLAN-aiIncluded}" lang=()
+  [ -n "${WALK_LANG:-}" ] && lang=(-AppleLanguages "($WALK_LANG)")
+  open -n "$APP" --args --ui-test --acceptance-case ${plan:+--ui-walk-simulated-plan=$plan} ${lang[@]+"${lang[@]}"} ${LAUNCH_EXTRA:-}
   local i; for i in $(seq 1 30); do [ "$(windows)" -ge 1 ] 2>/dev/null && break; sleep 1; done
   sleep 6
 }
