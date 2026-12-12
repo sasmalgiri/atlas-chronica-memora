@@ -1093,5 +1093,8 @@
  "caseTemplate.litigation.title": "소송 사건",
  "caseTemplate.story.title": "검증할 기사",
  "caseTemplate.lineage.title": "신원 또는 상속 문제",
- "caseTemplate.personal.title": "개인 분쟁"
+ "caseTemplate.personal.title": "개인 분쟁",
+ "issue.template.caseFileReport": "사건 파일 보고서",
+ "issue.template.caseMap": "사건 맵",
+ "issue.template.claimTable": "주장 표"
 }

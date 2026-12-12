@@ -18,6 +18,22 @@ struct CaseIssueRequest: Identifiable {
     let name: String
     let deliverable: CaseDeliverable
     let render: @Sendable (CaseFileSnapshot) -> String
+
+    /// The template as the dialog names it (GUI walk 2026-12-12: the Template row showed the identifier, "caseFileReport ·
+    /// v1"): the app's own deliverables by their names; a slice's or a procedure pack's document by the label it was
+    /// asked for with (`name`). The identifier and version are still what is frozen and recorded.
+    var templateLabel: String {
+        switch deliverable.templateID {
+        case CaseDeliverable.caseFileReport.templateID:
+            return String(localized: "issue.template.caseFileReport", defaultValue: "Case file report", table: "Shell", bundle: L10n.bundle, comment: "Output dialog: the template's name.")
+        case CaseDeliverable.caseMap.templateID:
+            return String(localized: "issue.template.caseMap", defaultValue: "Case map", table: "Shell", bundle: L10n.bundle, comment: "Output dialog: the template's name.")
+        case CaseDeliverable.claimTable.templateID:
+            return String(localized: "issue.template.claimTable", defaultValue: "Claim table", table: "Shell", bundle: L10n.bundle, comment: "Output dialog: the template's name (a journalist's table of claims and their sources).")
+        default:
+            return name
+        }
+    }
 }
 
 struct CaseIssueSheet: View {
@@ -63,7 +79,7 @@ struct CaseIssueSheet: View {
                     ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
                 }
                 .accessibilityIdentifier("issue.language")
-                LabeledContent(CaseContextText.text("issue.block.template", "Template"), value: "\(request.deliverable.templateID) · v\(request.deliverable.version)")
+                LabeledContent(CaseContextText.text("issue.block.template", "Template"), value: "\(request.templateLabel) · v\(request.deliverable.version)")
                 Picker(CaseContextText.text("issue.block.paper", "Paper"), selection: $paper) {
                     ForEach(CaseReportPaper.allCases, id: \.self) { p in
                         Text(p == defaultPaper ? "\(paperName(p)) — \(sourceLine)" : paperName(p)).tag(p)

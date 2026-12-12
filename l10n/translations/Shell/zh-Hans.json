@@ -1093,5 +1093,8 @@
  "caseTemplate.litigation.title": "诉讼事项",
  "caseTemplate.story.title": "待核实的报道",
  "caseTemplate.lineage.title": "身份或继承问题",
- "caseTemplate.personal.title": "个人纠纷"
+ "caseTemplate.personal.title": "个人纠纷",
+ "issue.template.caseFileReport": "案件档案报告",
+ "issue.template.caseMap": "案件图谱",
+ "issue.template.claimTable": "说法核查表"
 }

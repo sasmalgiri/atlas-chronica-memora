@@ -1104,5 +1104,8 @@
  "caseTemplate.litigation.title": "Un contenzioso",
  "caseTemplate.story.title": "Una notizia da verificare",
  "caseTemplate.lineage.title": "Una questione di identità o di successione",
- "caseTemplate.personal.title": "Una controversia personale"
+ "caseTemplate.personal.title": "Una controversia personale",
+ "issue.template.caseFileReport": "Report del fascicolo del caso",
+ "issue.template.caseMap": "Mappa del caso",
+ "issue.template.claimTable": "Tabella delle affermazioni"
 }

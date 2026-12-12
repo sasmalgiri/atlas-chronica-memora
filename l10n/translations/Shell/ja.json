@@ -1093,5 +1093,8 @@
  "caseTemplate.litigation.title": "訴訟案件",
  "caseTemplate.story.title": "検証する記事",
  "caseTemplate.lineage.title": "身元または相続に関する問題",
- "caseTemplate.personal.title": "個人的な紛争"
+ "caseTemplate.personal.title": "個人的な紛争",
+ "issue.template.caseFileReport": "案件ファイル報告書",
+ "issue.template.caseMap": "案件マップ",
+ "issue.template.claimTable": "主張の一覧表"
 }

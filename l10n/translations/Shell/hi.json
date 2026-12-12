@@ -1104,5 +1104,8 @@
  "caseTemplate.litigation.title": "एक मुक़दमा",
  "caseTemplate.story.title": "सत्यापित करने के लिए एक ख़बर",
  "caseTemplate.lineage.title": "पहचान या उत्तराधिकार का प्रश्न",
- "caseTemplate.personal.title": "एक निजी विवाद"
+ "caseTemplate.personal.title": "एक निजी विवाद",
+ "issue.template.caseFileReport": "केस फ़ाइल रिपोर्ट",
+ "issue.template.caseMap": "केस मैप",
+ "issue.template.claimTable": "दावों की तालिका"
 }

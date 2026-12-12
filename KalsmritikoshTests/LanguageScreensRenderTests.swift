@@ -123,7 +123,11 @@ struct LanguageScreensRenderTests {
                                              PrivilegeReviewItem(documentName: "Letter to the auditor", preview: "Dear Sirs, we enclose…")])
         try? review.classifyAndAdvance(classification: "none", reason: "", furtherReview: false, by: "Ada")
         try await store.save(review, actor: "Ada")
-        let request = CaseIssueRequest(format: .pdf, name: "Case file report", deliverable: .caseFileReport) { _ in "" }
+        let request = CaseIssueRequest(format: .pdf, name: "Case file - Harbour v Wells", deliverable: .caseFileReport) { _ in "" }
+        // The Template row names the template, never its identifier; a pack's or slice's document keeps the label it was asked with.
+        #expect(L10n.withLanguage(.en) { request.templateLabel } == "Case file report")
+        #expect(L10n.withLanguage(.de) { request.templateLabel } != "Case file report" && request.templateLabel != "caseFileReport")
+        #expect(CaseIssueRequest(format: .docx, name: "Decision log", deliverable: CaseDeliverable(templateID: "ew.decisionLog", version: "1")) { _ in "" }.templateLabel == "Decision log")
         for lang in Self.languages {
             let l = lang.rawValue
             let context = try await Self.draw("w-cs2-context-\(l)", CaseContextChangeSheet(caseID: law.caseID) {}, lang: lang, state: law.state, width: 720, height: 760)
