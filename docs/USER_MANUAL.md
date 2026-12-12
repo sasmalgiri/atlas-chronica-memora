@@ -620,7 +620,7 @@ Everything the map does can be done from the list with the keyboard: the list, t
 11. On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.
 12. The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.
 13. ⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.
-14. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.
+14. ⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools — Found in the documents, Money, People in the case, Review AI findings, Briefings, Closing and reopening, Team and work, Team folder, Access, Relationship patterns, History set, Exchange files, Check against saved lists, Data integrity report, Way of working; ↑ and ↓ choose a tool.
 15. Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does.
 
 The map path and the list path run the same commands: review — inspector; link — inspector; request — inspector; chronology — inspector; report — inspector; openSource — inspector; viewStrip — view strip (⌃⌘← / ⌃⌘→); back — view strip (⌃⌘[); resetView — footer; history — header; returnToCurrent — history banner (⌘⎋); pin — inspector; hide — inspector; select — list (↑ ↓ in the list); searchEvidence — header; export — footer; showDetails — content (⌃⌘I); create — inspector; assign — inspector; openFrame — inspector (⌃⌘↩); upFrame — frame bar (⌃⌘↑); tools — header (⌃⌘T).
@@ -880,7 +880,7 @@ A guided walk of the case map in the isolated sample case, one step at a time, n
 
 Screen: **Guide**.
 
-### Case tools: automation, money, people, access, patterns, history set, briefings, AI findings, exchange files
+### Case tools: what each one does
 
 The case map's “Case tools” (⌃⌘T) holds the parts of a case that live beside the map. Each tool says what it is for above its controls, and names one next action when it is empty or something fails.
 
@@ -965,7 +965,7 @@ Every case-map control added for the smart map, with its purpose and its consequ
 32. “Export the money report…” — Writes the case's money figures and records to a file. It goes through the export checks and is recorded.
 33. “Export the case package (read-only, whole case)…” — Writes the whole case as one read-only page that opens in any browser. It runs no script and fetches nothing; the export is checked and recorded.
 34. “Approve the reports and the package at this revision” — Records a reviewer's approval of the case's reports exactly as they are now. Any later change makes them drafts again; working alone the approval is labelled self-approved.
-35. “Case tools” — Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files. Opening it changes nothing.
+35. “Case tools” — Opens this case's tools: the everyday ones first, every other one under More tools. Opening it changes nothing.
 36. “Accept this AI finding” — Records that you checked this AI finding and accept it. A decision is added with your name and the time; it can be changed later by a new decision, never edited.
 37. “Reject this AI finding” — Records that this AI finding is wrong or not usable, with your reason. It stays in the case, marked rejected, and is left out of a final report.
 38. “Correct this AI finding” — Records your corrected wording of this AI finding, with your reason. The AI's wording is kept; a final report uses your correction.

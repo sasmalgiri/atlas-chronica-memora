@@ -76,7 +76,7 @@ nonisolated enum CaseMapControlHelp {
         Entry(control: "Approve the reports and the package at this revision", purpose: "Records a reviewer's approval of the case's reports exactly as they are now.",
               consequence: "Any later change makes them drafts again; working alone the approval is labelled self-approved."),
         // S12 — the case tools
-        Entry(control: "Case tools", purpose: "Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files.",
+        Entry(control: "Case tools", purpose: "Opens this case's tools: the everyday ones first, every other one under More tools.",
               consequence: "Opening it changes nothing."),
         // ALCOA ALC-02 (owner 2026-11-24) — Review AI findings.
         Entry(control: "Accept this AI finding", purpose: "Records that you checked this AI finding and accept it.",

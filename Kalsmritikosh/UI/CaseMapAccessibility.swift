@@ -104,9 +104,18 @@ nonisolated enum CaseMapKeyboard {
         "On the map, rest the pointer on an item or a line to see its card (kind, sources with their pages, state, who recorded it); Space shows the same card for the selected item, Escape hides it, and the arrow keys move to the nearest item in that direction.",
         "The Story opens first: choose its layout (Story, Money trail, Issues and proof, Claims and sources, Timeline, Why it happened) in the menu under the view strip; each lane and the timeline are read out by VoiceOver.",
         "⌃⌘R: Replay the story — the case in date order; ⌥⌘← and ⌥⌘→ step to the previous and next date. With Reduce Motion it never plays by itself: it is a step-through. ⌃⌘R again shows the whole map.",
-        "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool.",
+        toolsLine,
         "Every action on the map is also in the inspector, the header, the strip or the footer, so the list with the keyboard does everything the map does."
     ]
+
+    /// Love programme L8 — the ⌃⌘T line names the case tools from the real list (everyday tools first, then More tools),
+    /// in English: it is the Help table's source, so a tool added, renamed or merged changes the English and an older
+    /// translation is no longer shown (l10n/translations/Help/_english.json) — the line cannot drift from the panel.
+    static var toolsLine: String {
+        let names = L10n.withLanguage(.en) { (CaseMapTool.everyday + CaseMapTool.more).map(\.title) }
+        return "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools — " + names.joined(separator: ", ")
+            + "; ↑ and ↓ choose a tool."
+    }
 }
 
 /// VoiceOver text. Nothing vital is only drawn or only on hover.

@@ -34,6 +34,21 @@ private func source(_ path: String) -> String { (try? String(contentsOf: repoRoo
 @Suite("Case map M9 — keyboard, list path, VoiceOver, motion, narrow layouts, reset", .serialized)
 struct CaseMapAccessibilityTests {
 
+    @Test("L8: the ⌃⌘T keyboard line names exactly the case tools the panel lists (everyday first), no retired tool; translated when the interface is not English")
+    func toolsLineFollowsTheToolList() throws {
+        let line = try #require(CaseMapKeyboard.lines.first { $0.contains("⌃⌘T") })
+        let names = L10n.withLanguage(.en) { (CaseMapTool.everyday + CaseMapTool.more).map(\.title) }
+        #expect(Set(CaseMapTool.everyday + CaseMapTool.more) == Set(CaseMapTool.listed))
+        #expect(line.contains("Case tools — " + names.joined(separator: ", ") + ";"), "\(line)")
+        #expect(line.contains("Found in the documents") && line.contains("Way of working") && line.contains("Closing and reopening"))
+        #expect(!line.lowercased().contains("automation"), "Automation is a part of Way of working, not a listed tool")
+        // The legend and the Guide show it in the interface language (the Help table's translation of this exact English).
+        let index = try #require(CaseMapKeyboard.lines.firstIndex(of: line))
+        let french = L10n.withLanguage(.fr) { HelpText.caseMapKeyboard(CaseMapKeyboard.lines)[index] }
+        let frenchFound = L10n.withLanguage(.fr) { CaseMapTool.found.title }
+        #expect(french != line && french.contains(frenchFound), "\(french)")
+    }
+
     @Test("Every map command has a list-path equivalent: its controls exist in the UI sources and none needs the spatial map")
     func commandTable() {
         let ui = HelpRegistryTests.uiSources

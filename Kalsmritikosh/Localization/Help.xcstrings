@@ -18584,67 +18584,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "„Fallwerkzeuge“ – Öffnet Automatisierung, Geld, Personen, Zugriff, Beziehungsmuster, Verlaufsset, Briefings, AI-Feststellungen und Austauschdateien dieses Falls. Das Öffnen ändert nichts."
+            "value" : "„Fallwerkzeuge“ – Öffnet die Werkzeuge dieses Falls: zuerst die alltäglichen, alle anderen unter „Weitere Werkzeuge“. Das Öffnen ändert nichts."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Case tools” — Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files. Opening it changes nothing."
+            "value" : "“Case tools” — Opens this case's tools: the everyday ones first, every other one under More tools. Opening it changes nothing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "«Herramientas del caso»: abre la automatización, el dinero, las personas, el acceso, los patrones de relación, el conjunto histórico, los resúmenes, las conclusiones de la AI y los archivos de intercambio de este caso. Abrirlo no cambia nada."
+            "value" : "«Herramientas del caso»: abre las herramientas de este caso: primero las de uso diario y todas las demás en «Más herramientas». Abrirlo no cambia nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "« Outils de l’affaire » — Ouvre l’automatisation, l’argent, les personnes, les accès, les schémas de relations, l’ensemble historique, les briefings, les constatations de l’AI et les fichiers d’échange de cette affaire. L’ouvrir ne change rien."
+            "value" : "« Outils de l’affaire » — Ouvre les outils de cette affaire : d’abord ceux du quotidien, tous les autres sous « Plus d’outils ». L’ouvrir ne change rien."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“केस के टूल” — इस केस का स्वचालन, धन, व्यक्ति, पहुँच, संबंध पैटर्न, इतिहास सेट, ब्रीफ़िंग, AI निष्कर्ष और एक्सचेंज फ़ाइलें खोलता है। इसे खोलने से कुछ नहीं बदलता।"
+            "value" : "“केस के टूल” — इस केस के टूल खोलता है: पहले रोज़ के टूल, बाकी सभी “और टूल” में। इसे खोलने से कुछ नहीं बदलता।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Strumenti del caso” — Apre automazione, denaro, persone, accessi, schemi di relazione, insieme storico, briefing, risultanze AI e file di scambio di questo caso. Aprirlo non cambia nulla."
+            "value" : "“Strumenti del caso” — Apre gli strumenti di questo caso: prima quelli di tutti i giorni, tutti gli altri in «Altri strumenti». Aprirlo non cambia nulla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「案件ツール」— この案件の自動化、資金、人物、アクセス、関係パターン、参照する案件、ブリーフィング、AIの調査結果、交換ファイルを開きます。開いただけでは何も変わりません。"
+            "value" : "「案件ツール」—この案件のツールを開きます。日常的に使うものが先に、ほかはすべて「その他のツール」にあります。開いても何も変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "‘사건 도구’ — 이 사건의 자동화, 자금, 인물, 접근, 관계 패턴, 참조 사건, 브리핑, AI 결과, 교환 파일을 엽니다. 여는 것만으로는 아무것도 바뀌지 않습니다."
+            "value" : "‘사건 도구’ — 이 사건의 도구를 엽니다. 자주 쓰는 도구가 먼저 나오고 나머지는 모두 ‘더 많은 도구’에 있습니다. 열어도 아무것도 바뀌지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "“Ferramentas do caso” — Abre a automação, o financeiro, as pessoas, o acesso, os padrões de relação, o conjunto histórico, os resumos executivos, as constatações da AI e os arquivos de intercâmbio deste caso. Abrir não altera nada."
+            "value" : "“Ferramentas do caso” — Abre as ferramentas deste caso: primeiro as do dia a dia, todas as outras em “Mais ferramentas”. Abrir não muda nada."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「案件工具」——打开此案件的自动化、资金、人员、访问权限、关系模式、历史集、简报、AI 发现和交换文件。打开它不会改变任何内容。"
+            "value" : "「案件工具」—打开此案件的工具：日常工具在前，其他所有工具在“更多工具”下。打开它不会改变任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「案件工具」——開啟此案件的自動化、金流、人物、存取、關係模式、歷史集、簡報、AI 發現與交換檔案。開啟它不會變更任何內容。"
+            "value" : "「案件工具」——開啟此案件的工具：日常工具在前，其他所有工具在「更多工具」下。開啟它不會變更任何內容。"
           }
         }
       }
@@ -45440,67 +45440,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Öffnet Automatisierung, Geld, Personen, Zugriff, Beziehungsmuster, Verlaufsset, Briefings, AI-Feststellungen und Austauschdateien dieses Falls. Das Öffnen ändert nichts."
+            "value" : "Öffnet die Werkzeuge dieses Falls: zuerst die alltäglichen, alle anderen unter „Weitere Werkzeuge“. Das Öffnen ändert nichts."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens this case's automation, money, people, access, relationship patterns, history set, briefings, AI findings and exchange files. Opening it changes nothing."
+            "value" : "Opens this case's tools: the everyday ones first, every other one under More tools. Opening it changes nothing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre la automatización, el dinero, las personas, el acceso, los patrones de relación, el conjunto histórico, los resúmenes, las conclusiones de la AI y los archivos de intercambio de este caso. Abrirlo no cambia nada."
+            "value" : "Abre las herramientas de este caso: primero las de uso diario y todas las demás en «Más herramientas». Abrirlo no cambia nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ouvre l’automatisation, l’argent, les personnes, les accès, les schémas de relations, l’ensemble historique, les briefings, les constatations de l’AI et les fichiers d’échange de cette affaire. L’ouvrir ne change rien."
+            "value" : "Ouvre les outils de cette affaire : d’abord ceux du quotidien, tous les autres sous « Plus d’outils ». L’ouvrir ne change rien."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "इस केस का ऑटोमेशन, धन, व्यक्ति, पहुँच, संबंध पैटर्न, इतिहास सेट, ब्रीफ़िंग, AI निष्कर्ष और एक्सचेंज फ़ाइलें खोलता है। इसे खोलने से कुछ नहीं बदलता।"
+            "value" : "इस केस के टूल खोलता है: पहले रोज़ के टूल, बाकी सभी “और टूल” में। इसे खोलने से कुछ नहीं बदलता।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apre automazione, denaro, persone, accessi, schemi di relazione, insieme storico, briefing, esiti dell'AI e file di scambio di questo caso. Aprirlo non cambia nulla."
+            "value" : "Apre gli strumenti di questo caso: prima quelli di tutti i giorni, tutti gli altri in «Altri strumenti». Aprirlo non cambia nulla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "この案件の自動化、資金、人物、アクセス、関係パターン、参照する案件、ブリーフィング、AIの調査結果、交換ファイルを開きます。開いただけでは何も変わりません。"
+            "value" : "この案件のツールを開きます。日常的に使うものが先に、ほかはすべて「その他のツール」にあります。開いても何も変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 사건의 자동화, 자금, 인물, 접근, 관계 패턴, 참조 사건, 브리핑, AI 결과, 교환 파일을 엽니다. 여는 것만으로는 아무것도 바뀌지 않습니다."
+            "value" : "이 사건의 도구를 엽니다. 자주 쓰는 도구가 먼저 나오고 나머지는 모두 ‘더 많은 도구’에 있습니다. 열어도 아무것도 바뀌지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Abre a automação, o financeiro, as pessoas, o acesso, os padrões de relação, o conjunto histórico, os resumos executivos, as constatações da AI e os arquivos de intercâmbio deste caso. Abrir não altera nada."
+            "value" : "Abre as ferramentas deste caso: primeiro as do dia a dia, todas as outras em “Mais ferramentas”. Abrir não muda nada."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "打开此案件的自动化、资金、人员、访问权限、关系模式、历史集、简报、AI 发现和交换文件。打开它不会改变任何内容。"
+            "value" : "打开此案件的工具：日常工具在前，其他所有工具在“更多工具”下。打开它不会改变任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "開啟此案件的自動化、金流、人物、存取、關係模式、歷史集、簡報、AI 發現與交換檔案。開啟它不會變更任何內容。"
+            "value" : "開啟此案件的工具：日常工具在前，其他所有工具在「更多工具」下。開啟它不會變更任何內容。"
           }
         }
       }
@@ -99584,67 +99584,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: Als Rahmen öffnen für das ausgewählte Element; ⌃⌘↑: Eine Rahmenebene nach oben. ⌃⌘T: Fallwerkzeuge (Automatisierung, Geld, Personen, Zugriff, Muster, Verlaufsset, Briefings, AI-Feststellungen, Austauschdateien); ↑ und ↓ wählen ein Werkzeug."
+            "value" : "⌃⌘↩: Als Rahmen öffnen für das ausgewählte Element; ⌃⌘↑: Eine Rahmenebene nach oben. ⌃⌘T: Fallwerkzeuge (In den Dokumenten gefunden, Geld, Personen im Fall, AI-Feststellungen prüfen, Briefings, Abschließen und Wiederöffnen, Team und Arbeit, Teamordner, Zugriff, Beziehungsmuster, Vergleichsfälle, Dateien austauschen, Mit gespeicherten Listen abgleichen, Bericht zur Datenintegrität, Arbeitsweise); ↑ und ↓ wählen ein Werkzeug."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools (automation, money, people, access, patterns, history set, briefings, AI findings, exchange files); ↑ and ↓ choose a tool."
+            "value" : "⌃⌘↩: Open as frame on the selected item; ⌃⌘↑: Up one frame. ⌃⌘T: Case tools — Found in the documents, Money, People in the case, Review AI findings, Briefings, Closing and reopening, Team and work, Team folder, Access, Relationship patterns, History set, Exchange files, Check against saved lists, Data integrity report, Way of working; ↑ and ↓ choose a tool."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: Abrir como marco el elemento seleccionado; ⌃⌘↑: Subir un marco. ⌃⌘T: Herramientas del caso (automatización, dinero, personas, acceso, patrones, conjunto histórico, informes de traspaso, hallazgos de la AI, archivos de intercambio); ↑ y ↓ eligen una herramienta."
+            "value" : "⌃⌘↩: Abrir como marco el elemento seleccionado; ⌃⌘↑: Subir un marco. ⌃⌘T: Herramientas del caso (Encontrado en los documentos, Dinero, Personas del caso, Revisar conclusiones de la AI, Informes de traspaso, Cierre y reapertura, Equipo y trabajo, Carpeta de equipo, Acceso, Patrones de relación, Casos de consulta, Intercambiar archivos, Cotejar con listas guardadas, Informe de integridad de datos, Forma de trabajo); ↑ y ↓ eligen una herramienta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩ : Ouvrir en tant que cadre sur l’élément sélectionné ; ⌃⌘↑ : Remonter d’un cadre. ⌃⌘T : Outils de l’affaire (automatisation, argent, personnes, accès, schémas, ensemble historique, briefings, constatations de l’AI, fichiers d’échange) ; ↑ et ↓ choisissent un outil."
+            "value" : "⌃⌘↩ : Ouvrir en tant que cadre sur l’élément sélectionné ; ⌃⌘↑ : Remonter d’un cadre. ⌃⌘T : Outils de l’affaire (Trouvé dans les documents, Argent, Personnes de l’affaire, Revoir les constatations de l’AI, Briefings, Clôture et réouverture, Équipe et travail, Dossier d’équipe, Accès, Schémas de relations, Affaires de référence, Échanger des fichiers, Vérifier dans les listes enregistrées, Rapport d’intégrité des données, Méthode de travail) ; ↑ et ↓ choisissent un outil."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: चुने गए आइटम पर फ़्रेम के रूप में खोलें; ⌃⌘↑: एक फ़्रेम ऊपर। ⌃⌘T: केस के टूल (स्वचालन, धन, व्यक्ति, पहुँच, पैटर्न, इतिहास सेट, ब्रीफ़िंग, AI निष्कर्ष, एक्सचेंज फ़ाइलें); ↑ और ↓ कोई टूल चुनते हैं।"
+            "value" : "⌃⌘↩: चुने गए आइटम पर फ़्रेम के रूप में खोलें; ⌃⌘↑: एक फ़्रेम ऊपर। ⌃⌘T: केस के टूल (दस्तावेज़ों में मिला, धन, केस से जुड़े व्यक्ति, AI निष्कर्षों की समीक्षा करें, ब्रीफ़िंग, बंद करना और फिर से खोलना, टीम और काम, टीम फ़ोल्डर, पहुँच, संबंधों के पैटर्न, संदर्भ केस, फ़ाइलों का आदान-प्रदान, सहेजी गई सूचियों से जाँचें, डेटा अखंडता रिपोर्ट, काम करने का तरीका); ↑ और ↓ कोई टूल चुनते हैं।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: Apri come riquadro sull'elemento selezionato; ⌃⌘↑: Su di un riquadro. ⌃⌘T: Strumenti del caso (automazione, denaro, persone, accesso, schemi ricorrenti, insieme della cronologia, briefing, esiti dell'AI, file di scambio); ↑ e ↓ scelgono uno strumento."
+            "value" : "⌃⌘↩: Apri come riquadro sull'elemento selezionato; ⌃⌘↑: Su di un riquadro. ⌃⌘T: Strumenti del caso (Trovato nei documenti, Denaro, Persone del caso, Rivedi le conclusioni dell'AI, Briefing, Chiusura e riapertura, Team e lavoro, Cartella del team, Accesso, Schemi di relazione, Casi di riferimento, Scambia file, Confronta con gli elenchi salvati, Report sull'integrità dei dati, Metodo di lavoro); ↑ e ↓ scelgono uno strumento."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩：選択中の項目をフレームとして開く。⌃⌘↑：1つ上のフレームへ。⌃⌘T：案件ツール（自動化、資金、人物、アクセス、パターン、履歴のセット、ブリーフィング、AIの調査結果、交換ファイル）。↑と↓でツールを選びます。"
+            "value" : "⌃⌘↩：選択中の項目をフレームとして開く。⌃⌘↑：1つ上のフレームへ。⌃⌘T：案件ツール（書類から見つかった項目、資金、案件の関係者、AIの調査結果を確認、ブリーフィング、終結と再開、チームと作業、チームフォルダ、アクセス、関係パターン、参照する案件、ファイルを交換、保存済みリストと照合、データ完全性レポート、作業の進め方）。↑と↓でツールを選びます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: 선택한 항목을 프레임으로 열기, ⌃⌘↑: 한 프레임 위로. ⌃⌘T: 사건 도구(자동화, 자금, 인물, 접근, 패턴, 기록 세트, 브리핑, AI 결과, 교환 파일). ↑와 ↓로 도구를 선택합니다."
+            "value" : "⌃⌘↩: 선택한 항목을 프레임으로 열기, ⌃⌘↑: 한 프레임 위로. ⌃⌘T: 사건 도구(문서에서 찾은 항목, 자금, 사건 관련 인물, AI 조사 결과 검토, 브리핑, 종결 및 재개, 팀과 업무, 팀 폴더, 접근 권한, 관계 패턴, 참조 사건, 파일 교환, 저장된 목록과 대조, 데이터 무결성 보고서, 업무 방식). ↑와 ↓로 도구를 선택합니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩: Abrir como quadro no item selecionado; ⌃⌘↑: Subir um quadro. ⌃⌘T: Ferramentas do caso (automação, dinheiro, pessoas, acesso, padrões, conjunto histórico, briefings, constatações da AI, arquivos de intercâmbio); ↑ e ↓ escolhem uma ferramenta."
+            "value" : "⌃⌘↩: Abrir como quadro no item selecionado; ⌃⌘↑: Subir um quadro. ⌃⌘T: Ferramentas do caso (Encontrado nos documentos, Dinheiro, Pessoas do caso, Revisar constatações da AI, Briefings, Encerramento e reabertura, Equipe e trabalho, Pasta de equipe, Acesso, Padrões de relacionamento, Casos de consulta, Trocar arquivos, Verificar nas listas salvas, Relatório de integridade dos dados, Forma de trabalho); ↑ e ↓ escolhem uma ferramenta."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩：将所选项目作为框架打开；⌃⌘↑：向上一个框架。⌃⌘T：案件工具（自动化、资金、人物、访问、模式、历史集、情况汇报、AI 发现、交换文件）；↑ 和 ↓ 用于选择工具。"
+            "value" : "⌃⌘↩：将所选项目作为框架打开；⌃⌘↑：向上一个框架。⌃⌘T：案件工具（在文稿中找到、资金、案件相关人员、审阅 AI 调查结果、情况汇报、结案与重新打开、团队与工作、团队文件夹、访问权限、关系模式、参考案件、交换文件、与已存储列表比对、数据完整性报告、工作方式）；↑ 和 ↓ 用于选择工具。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "⌃⌘↩：以框架開啟所選項目；⌃⌘↑：向上一層框架。⌃⌘T：案件工具（自動化、金流、人物、存取權限、模式、歷史集、簡報、AI 發現、交換檔案）；↑ 與 ↓ 可選擇工具。"
+            "value" : "⌃⌘↩：以框架開啟所選項目；⌃⌘↑：向上一層框架。⌃⌘T：案件工具（在文件中找到、金流、案件相關人員、審閱 AI 調查結果、簡報、結案與重新開啟、團隊與工作、團隊資料夾、存取權、關係模式、參考案件、交換檔案、與已儲存清單比對、資料完整性報告、工作方式）；↑ 與 ↓ 可選擇工具。"
           }
         }
       }
@@ -110384,67 +110384,67 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fallwerkzeuge: Automatisierung, Geld, Personen, Zugriff, Muster, Verlaufsset, Briefings, AI-Feststellungen, Austauschdateien"
+            "value" : "Fallwerkzeuge: was jedes davon tut"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Case tools: automation, money, people, access, patterns, history set, briefings, AI findings, exchange files"
+            "value" : "Case tools: what each one does"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Herramientas del caso: automatización, dinero, personas, acceso, patrones, conjunto histórico, informes de traspaso, hallazgos de la AI, archivos de intercambio"
+            "value" : "Herramientas del caso: qué hace cada una"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Outils de l’affaire : automatisation, argent, personnes, accès, schémas, ensemble historique, briefings, constatations de l’AI, fichiers d’échange"
+            "value" : "Outils de l’affaire : ce que fait chacun"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "केस के टूल: स्वचालन, धन, व्यक्ति, पहुँच, पैटर्न, इतिहास सेट, ब्रीफ़िंग, AI निष्कर्ष, एक्सचेंज फ़ाइलें"
+            "value" : "केस टूल: हर एक क्या करता है"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strumenti del caso: automazione, denaro, persone, accesso, schemi, insieme storico, briefing, esiti dell'AI, file di scambio"
+            "value" : "Strumenti del caso: che cosa fa ciascuno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "案件ツール：自動化、資金、人物、アクセス、パターン、参照する案件のセット、ブリーフィング、AIの調査結果、交換ファイル"
+            "value" : "案件ツール：それぞれの役割"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "사건 도구: 자동화, 자금, 인물, 접근, 패턴, 참조 사건, 브리핑, AI 결과, 교환 파일"
+            "value" : "사건 도구: 각 도구가 하는 일"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ferramentas do caso: automação, dinheiro, pessoas, acesso, padrões, conjunto histórico, briefings, constatações da AI, arquivos de intercâmbio"
+            "value" : "Ferramentas do caso: o que cada uma faz"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "案件工具：自动化、资金、人物、访问、模式、历史集、情况汇报、AI 发现、交换文件"
+            "value" : "案件工具：各自的用途"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "案件工具：自動化、金流、人物、存取權限、模式、歷史集、簡報、AI 發現、交換檔案"
+            "value" : "案件工具：各自的用途"
           }
         }
       }

@@ -1190,7 +1190,7 @@ public nonisolated enum HelpRegistry {
             destination: .guide,
             keywords: ["guide", "tutorial", "walkthrough", "smart map", "report", "point", "action", "result", "frame", "deeper", "replay", "sample"]),
         HelpTopic(
-            id: "task-case-tools", kind: .task, title: "Case tools: automation, money, people, access, patterns, history set, briefings, AI findings, exchange files",
+            id: "task-case-tools", kind: .task, title: "Case tools: what each one does",
             summary: "The case map's “Case tools” (⌃⌘T) holds the parts of a case that live beside the map. Each tool says what it is for above its controls, and names one next action when it is empty or something fails.",
             steps: [
                 "Automation: choose Manual, Suggestions or Configured execution with “Set automation mode”; see queued and held work; “Resume held work” or “Cancel queued work”. The mode is never permission to send documents to an AI.",
