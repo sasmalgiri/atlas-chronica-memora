@@ -1147,5 +1147,112 @@
   "one": "%lld nombre de los documentos no es una persona de mi expediente: se dibuja atenuado; selecciónelo para añadirlo.",
   "other": "%lld nombres de los documentos no son personas de mi expediente: se dibujan atenuados; seleccione uno para añadirlo."
  },
- "noun.ownFile.foundNamesCapped": "%1$lld nombres de los documentos no son personas de mi expediente: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+ "noun.ownFile.foundNamesCapped": "%1$lld nombres de los documentos no son personas de mi expediente: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "history.count.documentsAdmitted": {
+  "one": "%lld documento admitido",
+  "other": "%lld documentos admitidos"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld documento excluido",
+  "other": "%lld documentos excluidos"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld vínculo trazado",
+  "other": "%lld vínculos trazados"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld vínculo revisado",
+  "other": "%lld vínculos revisados"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld vínculo retirado",
+  "other": "%lld vínculos retirados"
+ },
+ "history.count.decisions": {
+  "one": "%lld decisión de revisión",
+  "other": "%lld decisiones de revisión"
+ },
+ "history.count.questions": {
+  "one": "%lld pregunta registrada o decidida",
+  "other": "%lld preguntas registradas o decididas"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld autocompletado deshecho",
+  "other": "%lld autocompletados deshechos"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld línea automática descartada",
+  "other": "%lld líneas automáticas descartadas"
+ },
+ "history.count.linesShown": {
+  "one": "%lld línea automática mostrada de nuevo",
+  "other": "%lld líneas automáticas mostradas de nuevo"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld tarjeta movida",
+  "other": "%lld tarjetas movidas"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld tarjeta ordenada",
+  "other": "%lld tarjetas ordenadas"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld tarjeta fijada o soltada",
+  "other": "%lld tarjetas fijadas o soltadas"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld tarjeta nueva colocada",
+  "other": "%lld tarjetas nuevas colocadas"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld posición de tarjeta olvidada (Restablecer vista)",
+  "other": "%lld posiciones de tarjetas olvidadas (Restablecer vista)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld tarjeta devuelta a como estaba",
+  "other": "%lld tarjetas devueltas a como estaban"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld tarjeta devuelta con Deshacer",
+  "other": "%lld tarjetas devueltas con Deshacer"
+ },
+ "history.count.caseLog": {
+  "one": "%lld otra entrada del registro del caso",
+  "other": "%lld otras entradas del registro del caso"
+ },
+ "history.count.autofill.chronology": {
+  "one": "El autocompletado añadió %lld entrada de cronología",
+  "other": "El autocompletado añadió %lld entradas de cronología"
+ },
+ "history.count.autofill.person": {
+  "one": "El autocompletado añadió %lld persona",
+  "other": "El autocompletado añadió %lld personas"
+ },
+ "history.count.autofill.money": {
+  "one": "El autocompletado añadió %lld registro de dinero",
+  "other": "El autocompletado añadió %lld registros de dinero"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "El autocompletado añadió %lld prueba documental",
+  "other": "El autocompletado añadió %lld pruebas documentales"
+ },
+ "history.count.autofill.task": {
+  "one": "El autocompletado añadió %lld tarea",
+  "other": "El autocompletado añadió %lld tareas"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "El autocompletado añadió %lld vínculo de prueba con una cuestión",
+  "other": "El autocompletado añadió %lld vínculos de prueba con cuestiones"
+ },
+ "history.count.autofill.statement": {
+  "one": "El autocompletado añadió %lld extracto bancario",
+  "other": "El autocompletado añadió %lld extractos bancarios"
+ },
+ "history.kind.automatic": "Registrada automáticamente",
+ "history.kind.manual": "Registrada a petición",
+ "history.kind.milestone": "Hito",
+ "history.baseline": "El estado completo del mapa no se registró antes del %@. Las acciones y decisiones anteriores están en el registro del caso; no se reconstruye ningún mapa anterior.",
+ "history.summary.restored": "Tarjetas devueltas a como estaban en una versión anterior",
+ "history.summary.none": "No se contó ningún cambio (la primera versión, o un cambio fuera del mapa)",
+ "history.summary.unrecorded": "No se registró qué la originó (una versión anterior)."
 }

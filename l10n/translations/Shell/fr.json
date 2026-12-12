@@ -1147,5 +1147,112 @@
   "one": "%lld nom dans les documents n’est pas une personne de mon dossier — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
   "other": "%lld noms dans les documents ne sont pas des personnes de mon dossier — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
  },
- "noun.ownFile.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de mon dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+ "noun.ownFile.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de mon dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "history.count.documentsAdmitted": {
+  "one": "%lld document admis",
+  "other": "%lld documents admis"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld document exclu",
+  "other": "%lld documents exclus"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld lien tracé",
+  "other": "%lld liens tracés"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld lien révisé",
+  "other": "%lld liens révisés"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld lien retiré",
+  "other": "%lld liens retirés"
+ },
+ "history.count.decisions": {
+  "one": "%lld décision de revue",
+  "other": "%lld décisions de revue"
+ },
+ "history.count.questions": {
+  "one": "%lld question enregistrée ou tranchée",
+  "other": "%lld questions enregistrées ou tranchées"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld remplissage automatique annulé",
+  "other": "%lld remplissages automatiques annulés"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld ligne automatique écartée",
+  "other": "%lld lignes automatiques écartées"
+ },
+ "history.count.linesShown": {
+  "one": "%lld ligne automatique réaffichée",
+  "other": "%lld lignes automatiques réaffichées"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld carte déplacée",
+  "other": "%lld cartes déplacées"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld carte disposée",
+  "other": "%lld cartes disposées"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld carte épinglée ou désépinglée",
+  "other": "%lld cartes épinglées ou désépinglées"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld nouvelle carte placée",
+  "other": "%lld nouvelles cartes placées"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld place de carte oubliée (Réinitialiser la vue)",
+  "other": "%lld places de cartes oubliées (Réinitialiser la vue)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld carte remise comme avant",
+  "other": "%lld cartes remises comme avant"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld carte remise par Annuler",
+  "other": "%lld cartes remises par Annuler"
+ },
+ "history.count.caseLog": {
+  "one": "%lld autre entrée du journal de l’affaire",
+  "other": "%lld autres entrées du journal de l’affaire"
+ },
+ "history.count.autofill.chronology": {
+  "one": "Le remplissage automatique a ajouté %lld entrée de chronologie",
+  "other": "Le remplissage automatique a ajouté %lld entrées de chronologie"
+ },
+ "history.count.autofill.person": {
+  "one": "Le remplissage automatique a ajouté %lld personne",
+  "other": "Le remplissage automatique a ajouté %lld personnes"
+ },
+ "history.count.autofill.money": {
+  "one": "Le remplissage automatique a ajouté %lld enregistrement financier",
+  "other": "Le remplissage automatique a ajouté %lld enregistrements financiers"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "Le remplissage automatique a ajouté %lld pièce",
+  "other": "Le remplissage automatique a ajouté %lld pièces"
+ },
+ "history.count.autofill.task": {
+  "one": "Le remplissage automatique a ajouté %lld tâche",
+  "other": "Le remplissage automatique a ajouté %lld tâches"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "Le remplissage automatique a ajouté %lld lien de preuve vers une question",
+  "other": "Le remplissage automatique a ajouté %lld liens de preuve vers des questions"
+ },
+ "history.count.autofill.statement": {
+  "one": "Le remplissage automatique a ajouté %lld relevé bancaire",
+  "other": "Le remplissage automatique a ajouté %lld relevés bancaires"
+ },
+ "history.kind.automatic": "Enregistrée d’elle-même",
+ "history.kind.manual": "Enregistrée à la demande",
+ "history.kind.milestone": "Jalon",
+ "history.baseline": "L’état complet de la carte n’est pas enregistré avant le %@. Les actions et décisions antérieures figurent dans le journal de l’affaire ; aucune carte antérieure n’est reconstituée.",
+ "history.summary.restored": "Cartes remises comme dans une version antérieure",
+ "history.summary.none": "Aucun changement compté (la première version, ou un changement hors de la carte)",
+ "history.summary.unrecorded": "Ce qui l’a produite n’a pas été enregistré (une version antérieure)."
 }

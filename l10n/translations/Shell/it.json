@@ -1147,5 +1147,112 @@
   "one": "%lld nome nei documenti non è una persona della mia pratica: disegnato attenuato; selezionalo per aggiungerlo.",
   "other": "%lld nomi nei documenti non sono persone della mia pratica: disegnati attenuati; selezionane uno per aggiungerlo."
  },
- "noun.ownFile.foundNamesCapped": "%1$lld nomi nei documenti non sono persone della mia pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+ "noun.ownFile.foundNamesCapped": "%1$lld nomi nei documenti non sono persone della mia pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "history.count.documentsAdmitted": {
+  "one": "%lld documento ammesso",
+  "other": "%lld documenti ammessi"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld documento escluso",
+  "other": "%lld documenti esclusi"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld collegamento tracciato",
+  "other": "%lld collegamenti tracciati"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld collegamento rivisto",
+  "other": "%lld collegamenti rivisti"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld collegamento ritirato",
+  "other": "%lld collegamenti ritirati"
+ },
+ "history.count.decisions": {
+  "one": "%lld decisione di revisione",
+  "other": "%lld decisioni di revisione"
+ },
+ "history.count.questions": {
+  "one": "%lld domanda registrata o decisa",
+  "other": "%lld domande registrate o decise"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld compilazione automatica annullata",
+  "other": "%lld compilazioni automatiche annullate"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld linea automatica scartata",
+  "other": "%lld linee automatiche scartate"
+ },
+ "history.count.linesShown": {
+  "one": "%lld linea automatica mostrata di nuovo",
+  "other": "%lld linee automatiche mostrate di nuovo"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld scheda spostata",
+  "other": "%lld schede spostate"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld scheda disposta",
+  "other": "%lld schede disposte"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld scheda fissata o sbloccata",
+  "other": "%lld schede fissate o sbloccate"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld nuova scheda collocata",
+  "other": "%lld nuove schede collocate"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld posizione di scheda dimenticata (Reimposta vista)",
+  "other": "%lld posizioni di schede dimenticate (Reimposta vista)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld scheda rimessa com’era",
+  "other": "%lld schede rimesse com’erano"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld scheda rimessa con Annulla",
+  "other": "%lld schede rimesse con Annulla"
+ },
+ "history.count.caseLog": {
+  "one": "%lld altra voce del registro del caso",
+  "other": "%lld altre voci del registro del caso"
+ },
+ "history.count.autofill.chronology": {
+  "one": "La compilazione automatica ha aggiunto %lld voce di cronologia",
+  "other": "La compilazione automatica ha aggiunto %lld voci di cronologia"
+ },
+ "history.count.autofill.person": {
+  "one": "La compilazione automatica ha aggiunto %lld persona",
+  "other": "La compilazione automatica ha aggiunto %lld persone"
+ },
+ "history.count.autofill.money": {
+  "one": "La compilazione automatica ha aggiunto %lld registrazione di denaro",
+  "other": "La compilazione automatica ha aggiunto %lld registrazioni di denaro"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "La compilazione automatica ha aggiunto %lld reperto",
+  "other": "La compilazione automatica ha aggiunto %lld reperti"
+ },
+ "history.count.autofill.task": {
+  "one": "La compilazione automatica ha aggiunto %lld attività",
+  "other": "La compilazione automatica ha aggiunto %lld attività"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "La compilazione automatica ha aggiunto %lld collegamento di prova a una questione",
+  "other": "La compilazione automatica ha aggiunto %lld collegamenti di prova a questioni"
+ },
+ "history.count.autofill.statement": {
+  "one": "La compilazione automatica ha aggiunto %lld estratto conto",
+  "other": "La compilazione automatica ha aggiunto %lld estratti conto"
+ },
+ "history.kind.automatic": "Registrata da sé",
+ "history.kind.manual": "Registrata su richiesta",
+ "history.kind.milestone": "Traguardo",
+ "history.baseline": "Lo stato completo della mappa non è registrato prima del %@. Le azioni e le decisioni precedenti sono nel registro del caso; nessuna mappa precedente viene ricostruita.",
+ "history.summary.restored": "Schede rimesse com’erano in una versione precedente",
+ "history.summary.none": "Nessuna modifica contata (la prima versione, o una modifica fuori dalla mappa)",
+ "history.summary.unrecorded": "Che cosa l’ha prodotta non è stato registrato (una versione precedente)."
 }

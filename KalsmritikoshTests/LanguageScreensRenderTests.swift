@@ -156,7 +156,35 @@ struct LanguageScreensRenderTests {
         _ = try await history.record(caseID: rig.caseID, kind: .manual, actor: "Ada")
         _ = try await rig.state.caseFiles?.file.addAllegation(caseID: rig.caseID, text: "Who approved the second payment?", actor: "Ada")
         _ = await service.load(caseID: rig.caseID, generation: 2)
-        _ = try await history.record(caseID: rig.caseID, kind: .manual, actor: "Ada")
+        let second = try await history.record(caseID: rig.caseID, kind: .manual, actor: "Ada")
+        // The version's words on screen follow the interface language, made from its stored kind, counts and baseline; the
+        // stored English and the comparison of two versions do not change with the language.
+        let versions = try await history.versions(caseID: rig.caseID)
+        let latest = try #require(versions.last { $0.summary.id == second.id }?.summary ?? versions.first?.summary)
+        let trigger = try #require(latest.trigger)
+        let baseline = try await history.baseline(caseID: rig.caseID)
+        #expect(L10n.withLanguage(.en) { latest.kind.displayLabel } == latest.kind.label && latest.kind.label == "Recorded on request")
+        #expect(L10n.withLanguage(.de) { latest.kind.displayLabel } == "Auf Wunsch erfasst")
+        #expect(L10n.withLanguage(.de) { latest.displayTitle }.hasPrefix("Auf Wunsch erfasst — "))
+        let deSummary = L10n.withLanguage(.de) { trigger.displaySummary }
+        #expect(!trigger.lines.isEmpty && deSummary != trigger.summary && !deSummary.contains("recorded or decided"), "\(deSummary)")
+        #expect(L10n.withLanguage(.en) { trigger.displayLines } == trigger.lines, "English on screen is the record's own words")
+        #expect(L10n.withLanguage(.de) { baseline.displayLabel }.hasPrefix("Der vollständige Kartenstand"))
+        #expect(L10n.withLanguage(.zhHans) { CaseVersionTrigger(counts: ["cardsMoved": 3]).displaySummary } == "已移动 3 张卡片")
+        #expect(L10n.withLanguage(.de) { CaseVersionTrigger(counts: ["cardsMoved": 1]).displaySummary } == "1 Karte verschoben")
+        // Nothing stored is in another language: the summary, the title and the comparison read the same in any language.
+        let stored = try #require(versions.first { $0.summary.id == second.id }?.summary)
+        #expect(L10n.withLanguage(.de) { stored.title } == stored.title && L10n.withLanguage(.de) { trigger.summary } == trigger.summary)
+        if versions.count >= 2 {
+            let a = try await history.open(id: versions[0].summary.id, caseID: rig.caseID), b = try await history.open(id: versions[1].summary.id, caseID: rig.caseID)
+            // What changed (which item, added / withdrawn / changed / moved) is the same in any language; only the words
+            // that describe an entry are the interface's.
+            func what(_ c: CaseHistoryComparison) -> [String] { c.entries.map { "\($0.id) \($0.change) \($0.isLink)" } }
+            let en = what(CaseHistoryComparison.compare(a.payload, b.payload))
+            let de = what(L10n.withLanguage(.de) { CaseHistoryComparison.compare(a.payload, b.payload) })
+            #expect(!en.isEmpty && en == de, "comparing two versions does not depend on the language")
+            #expect(a.payload == (try await history.open(id: versions[0].summary.id, caseID: rig.caseID)).payload, "the stored version is unchanged")
+        }
         for lang in Self.languages {
             let l = lang.rawValue
             // The map is read in the language drawn (its lanes, kinds and states are made when it is read).

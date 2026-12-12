@@ -933,3 +933,95 @@ public nonisolated struct CaseVersionRestore: Sendable {
     public let before: [CaseMapNodeID: CaseMapPlacement]
     public let version: CaseCheckpointSummary?
 }
+
+// MARK: - Map history in the interface language (GUI walk 2026-12-12)
+//
+// The English above stays the record (exports, banners, tests, the version's own text). These are the same words for the
+// screen, made at display time from the stored structured fields (the version's kind, its counts, the baseline date), so
+// nothing stored changes and every version — old ones too — reads in the person's language.
+
+public extension CaseCheckpointKind {
+    var displayLabel: String {
+        switch self {
+        case .automatic: return String(localized: "history.kind.automatic", defaultValue: "Recorded by itself", table: "Shell", bundle: L10n.bundle, comment: "Map history: a version the app recorded by itself after a burst of work.")
+        case .manual: return String(localized: "history.kind.manual", defaultValue: "Recorded on request", table: "Shell", bundle: L10n.bundle, comment: "Map history: a version the person asked to record.")
+        case .milestone: return String(localized: "history.kind.milestone", defaultValue: "Milestone", table: "Shell", bundle: L10n.bundle, comment: "Map history: a named version.")
+        }
+    }
+}
+
+public extension CaseCheckpointSummary {
+    /// `title` for the screen: the name or the kind in the interface language, and the date in its format.
+    var displayTitle: String {
+        (name.map { "“\($0)”" } ?? kind.displayLabel) + " — " + recordedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(L10n.locale))
+    }
+}
+
+public extension CaseHistoryBaseline {
+    var displayLabel: String {
+        let when = effective.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(L10n.locale))
+        return String(localized: "history.baseline", defaultValue: "Full map state not recorded before \(when). Earlier actions and decisions are in the case log; no earlier map is reconstructed.", table: "Shell", bundle: L10n.bundle, comment: "Map history: from when the map's versions are kept. The argument is a date and time.")
+    }
+}
+
+public extension CaseVersionTrigger {
+    /// One count in the interface language, with the language's plural forms.
+    static func displayCount(_ key: String, _ n: Int) -> String? {
+        switch key {
+        case "documentsAdmitted": return String(localized: "history.count.documentsAdmitted", defaultValue: "\(n) documents admitted", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): documents admitted.")
+        case "documentsExcluded": return String(localized: "history.count.documentsExcluded", defaultValue: "\(n) documents excluded", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): documents excluded.")
+        case "linksDrawn": return String(localized: "history.count.linksDrawn", defaultValue: "\(n) links drawn", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): links drawn.")
+        case "linksRevised": return String(localized: "history.count.linksRevised", defaultValue: "\(n) links revised", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): links revised.")
+        case "linksWithdrawn": return String(localized: "history.count.linksWithdrawn", defaultValue: "\(n) links withdrawn", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): links withdrawn.")
+        case "decisions": return String(localized: "history.count.decisions", defaultValue: "\(n) review decisions", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): review decisions.")
+        case "questions": return String(localized: "history.count.questions", defaultValue: "\(n) questions recorded or decided", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): questions recorded or decided.")
+        case "autofillUndone": return String(localized: "history.count.autofillUndone", defaultValue: "\(n) Auto-fills undone", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): Auto-fills undone.")
+        case "linesDismissed": return String(localized: "history.count.linesDismissed", defaultValue: "\(n) automatic lines dismissed", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): automatic lines dismissed.")
+        case "linesShown": return String(localized: "history.count.linesShown", defaultValue: "\(n) automatic lines shown again", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): automatic lines shown again.")
+        case "cardsMoved": return String(localized: "history.count.cardsMoved", defaultValue: "\(n) cards moved", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards moved.")
+        case "cardsArranged": return String(localized: "history.count.cardsArranged", defaultValue: "\(n) cards arranged", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards arranged.")
+        case "cardsPinned": return String(localized: "history.count.cardsPinned", defaultValue: "\(n) cards pinned or unpinned", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards pinned or unpinned.")
+        case "cardsPlaced": return String(localized: "history.count.cardsPlaced", defaultValue: "\(n) new cards placed", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): new cards placed.")
+        case "cardsReset": return String(localized: "history.count.cardsReset", defaultValue: "\(n) cards' places forgotten (Reset view)", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards' places forgotten (Reset view).")
+        case "cardsRestored": return String(localized: "history.count.cardsRestored", defaultValue: "\(n) cards put back as they were", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards put back as they were.")
+        case "cardsUndone": return String(localized: "history.count.cardsUndone", defaultValue: "\(n) cards put back by Undo", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): cards put back by Undo.")
+        case "caseLog": return String(localized: "history.count.caseLog", defaultValue: "\(n) other case log entries", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — a count (plural forms): other case log entries.")
+        case "autofill:chronology": return String(localized: "history.count.autofill.chronology", defaultValue: "Auto-fill added \(n) chronology entries", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): chronology entries.")
+        case "autofill:person": return String(localized: "history.count.autofill.person", defaultValue: "Auto-fill added \(n) people", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): people.")
+        case "autofill:money": return String(localized: "history.count.autofill.money", defaultValue: "Auto-fill added \(n) money records", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): money records.")
+        case "autofill:exhibit": return String(localized: "history.count.autofill.exhibit", defaultValue: "Auto-fill added \(n) exhibits", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): exhibits.")
+        case "autofill:task": return String(localized: "history.count.autofill.task", defaultValue: "Auto-fill added \(n) tasks", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): tasks.")
+        case "autofill:issueLink": return String(localized: "history.count.autofill.issueLink", defaultValue: "Auto-fill added \(n) evidence links to issues", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): evidence links to issues.")
+        case "autofill:statement": return String(localized: "history.count.autofill.statement", defaultValue: "Auto-fill added \(n) bank statements", table: "Shell", bundle: L10n.bundle, locale: L10n.locale, comment: "Map history: what made a version — records Auto-fill added (plural forms): bank statements.")
+        default: return nil
+        }
+    }
+
+    /// `lines` for the screen, in the same order; a count the screen has no words for keeps its English line.
+    var displayLines: [String] {
+        var out: [String] = []
+        for w in Self.words {
+            if w.key == "autofillAdded" {
+                for (k, n) in counts.filter({ $0.key.hasPrefix("autofill:") && $0.value > 0 }).sorted(by: { $0.key < $1.key }) {
+                    let kind = CaseAutoFillKind(rawValue: String(k.dropFirst(9)))?.label ?? "record"
+                    out.append(Self.displayCount(k, n) ?? "Auto-fill added \(n) \(n == 1 ? kind : Self.plural(kind))")
+                }
+                continue
+            }
+            guard let n = counts[w.key], n > 0 else { continue }
+            out.append(Self.displayCount(w.key, n) ?? "\(n) \(n == 1 ? w.one : w.many)")
+        }
+        return out
+    }
+
+    /// `summary` for the screen.
+    var displaySummary: String {
+        let l = displayLines
+        if l.isEmpty {
+            return restoredFrom != nil
+                ? String(localized: "history.summary.restored", defaultValue: "Cards put back as they were in an earlier version", table: "Shell", bundle: L10n.bundle, comment: "Map history: what made a version.")
+                : String(localized: "history.summary.none", defaultValue: "No change counted (the first version, or a change outside the map)", table: "Shell", bundle: L10n.bundle, comment: "Map history: what made a version.")
+        }
+        return l.formatted(.list(type: .and, width: .narrow).locale(L10n.locale))
+    }
+}

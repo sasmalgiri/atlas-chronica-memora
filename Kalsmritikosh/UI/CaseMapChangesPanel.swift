@@ -219,7 +219,7 @@ struct CaseHistoryPanel: View {
                 if busy { ProgressView().controlSize(.small) }
             }
             if let baseline {
-                Label(baseline.label, systemImage: "calendar.badge.exclamationmark").font(.caption).fixedSize(horizontal: false, vertical: true)
+                Label(baseline.displayLabel, systemImage: "calendar.badge.exclamationmark").font(.caption).fixedSize(horizontal: false, vertical: true)
             }
             Text("Every change to this case is kept as a version, like pages of a diary: one is recorded by itself when a burst of work goes quiet, and you can record one or name a milestone. Open any version on the map, step through them, and see what changed. Versions are read-only: records and decisions are never rewritten — putting cards back or saving a view adds a new version.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -291,7 +291,7 @@ struct CaseHistoryPanel: View {
             } else {
                 List {
                     ForEach(days, id: \.self) { day in
-                        Section(day.formatted(date: .complete, time: .omitted)) {
+                        Section(day.formatted(Date.FormatStyle(date: .complete, time: .omitted).locale(L10n.locale))) {
                             ForEach(list.filter { Calendar.current.isDate($0.recordedAt, inSameDayAs: day) }) { cp in checkpointRow(cp) }
                         }
                     }
@@ -308,7 +308,7 @@ struct CaseHistoryPanel: View {
     @ViewBuilder private func checkpointRow(_ cp: CaseCheckpointSummary) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(cp.title).font(.callout.weight(cp.kind == .milestone ? .semibold : .regular))
+                Text(cp.displayTitle).font(.callout.weight(cp.kind == .milestone ? .semibold : .regular))
                 if let e = cp.erasedAt {
                     let why = cp.erasedReason ?? String(localized: "erasure", bundle: L10n.bundle, comment: "Why a version's content was erased, when no reason is recorded")
                     Text("Content erased \(e.formatted(date: .abbreviated, time: .omitted)) (\(why)). It cannot be opened.")
@@ -379,8 +379,8 @@ struct CaseHistoryPanel: View {
 
     /// What made a version, and who.
     private static func triggerLine(_ t: CaseVersionTrigger) -> String {
-        guard !t.actors.isEmpty else { return t.summary }
-        let summary = t.summary
+        guard !t.actors.isEmpty else { return t.displaySummary }
+        let summary = t.displaySummary
         let actors = t.actors.joined(separator: ", ")
         return String(localized: "\(summary) · by \(actors)", bundle: L10n.bundle, comment: "What made a version of the case; arguments: what happened, who did it")
     }
@@ -390,7 +390,7 @@ struct CaseHistoryPanel: View {
         busy = true; defer { busy = false }
         do {
             let cp = try await history.record(caseID: caseID, kind: kind, name: name, actor: actor)
-            status = String(localized: "Recorded: \(cp.title).", bundle: L10n.bundle)
+            status = String(localized: "Recorded: \(cp.displayTitle).", bundle: L10n.bundle)
             milestoneName = ""
             await reload()
         } catch {
@@ -429,7 +429,7 @@ struct CaseHistoryPanel: View {
         guard let history, let p = map.liveProjection else { status = String(localized: "The current case has not been read yet.", bundle: L10n.bundle); return }
         do {
             let x = try await history.open(id: cp.id, caseID: caseID)
-            let fromTitle = cp.title
+            let fromTitle = cp.displayTitle
             comparison = (String(localized: "From \(fromTitle) to the case now", bundle: L10n.bundle, comment: "Comparison with the current case; the argument is the version's title"), CaseHistoryComparison.compare(x.payload, CaseCheckpointPayload.make(p, placements: map.placements)))
         } catch {
             KalsmritikoshLog.ui.error("Recorded state not compared: \(error.localizedDescription, privacy: .public)")

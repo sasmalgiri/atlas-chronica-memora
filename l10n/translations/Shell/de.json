@@ -1147,5 +1147,112 @@
   "one": "%lld Name in den Dokumenten ist keine Person meiner Akte – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
   "other": "%lld Namen in den Dokumenten sind keine Personen meiner Akte – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
  },
- "noun.ownFile.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen meiner Akte – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+ "noun.ownFile.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen meiner Akte – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "history.count.documentsAdmitted": {
+  "one": "%lld Dokument zugelassen",
+  "other": "%lld Dokumente zugelassen"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld Dokument ausgeschlossen",
+  "other": "%lld Dokumente ausgeschlossen"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld Verknüpfung gezogen",
+  "other": "%lld Verknüpfungen gezogen"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld Verknüpfung überarbeitet",
+  "other": "%lld Verknüpfungen überarbeitet"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld Verknüpfung zurückgezogen",
+  "other": "%lld Verknüpfungen zurückgezogen"
+ },
+ "history.count.decisions": {
+  "one": "%lld Prüfentscheidung",
+  "other": "%lld Prüfentscheidungen"
+ },
+ "history.count.questions": {
+  "one": "%lld Frage erfasst oder entschieden",
+  "other": "%lld Fragen erfasst oder entschieden"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld automatisches Ausfüllen rückgängig gemacht",
+  "other": "%lld automatische Ausfüllvorgänge rückgängig gemacht"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld automatische Linie verworfen",
+  "other": "%lld automatische Linien verworfen"
+ },
+ "history.count.linesShown": {
+  "one": "%lld automatische Linie wieder angezeigt",
+  "other": "%lld automatische Linien wieder angezeigt"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld Karte verschoben",
+  "other": "%lld Karten verschoben"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld Karte angeordnet",
+  "other": "%lld Karten angeordnet"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld Karte angeheftet oder gelöst",
+  "other": "%lld Karten angeheftet oder gelöst"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld neue Karte platziert",
+  "other": "%lld neue Karten platziert"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld Kartenplatz vergessen (Ansicht zurücksetzen)",
+  "other": "%lld Kartenplätze vergessen (Ansicht zurücksetzen)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld Karte wie zuvor zurückgelegt",
+  "other": "%lld Karten wie zuvor zurückgelegt"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld Karte durch Widerrufen zurückgelegt",
+  "other": "%lld Karten durch Widerrufen zurückgelegt"
+ },
+ "history.count.caseLog": {
+  "one": "%lld weiterer Eintrag im Fallprotokoll",
+  "other": "%lld weitere Einträge im Fallprotokoll"
+ },
+ "history.count.autofill.chronology": {
+  "one": "Automatisch ausgefüllt: %lld Chronologieeintrag",
+  "other": "Automatisch ausgefüllt: %lld Chronologieeinträge"
+ },
+ "history.count.autofill.person": {
+  "one": "Automatisch ausgefüllt: %lld Person",
+  "other": "Automatisch ausgefüllt: %lld Personen"
+ },
+ "history.count.autofill.money": {
+  "one": "Automatisch ausgefüllt: %lld Geldeintrag",
+  "other": "Automatisch ausgefüllt: %lld Geldeinträge"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "Automatisch ausgefüllt: %lld Beweisstück",
+  "other": "Automatisch ausgefüllt: %lld Beweisstücke"
+ },
+ "history.count.autofill.task": {
+  "one": "Automatisch ausgefüllt: %lld Aufgabe",
+  "other": "Automatisch ausgefüllt: %lld Aufgaben"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "Automatisch ausgefüllt: %lld Beweisverknüpfung zu einer Streitfrage",
+  "other": "Automatisch ausgefüllt: %lld Beweisverknüpfungen zu Streitfragen"
+ },
+ "history.count.autofill.statement": {
+  "one": "Automatisch ausgefüllt: %lld Kontoauszug",
+  "other": "Automatisch ausgefüllt: %lld Kontoauszüge"
+ },
+ "history.kind.automatic": "Von selbst erfasst",
+ "history.kind.manual": "Auf Wunsch erfasst",
+ "history.kind.milestone": "Meilenstein",
+ "history.baseline": "Der vollständige Kartenstand ist vor %@ nicht erfasst. Frühere Handlungen und Entscheidungen stehen im Fallprotokoll; keine frühere Karte wird rekonstruiert.",
+ "history.summary.restored": "Karten wie in einer früheren Version zurückgelegt",
+ "history.summary.none": "Keine Änderung gezählt (die erste Version oder eine Änderung außerhalb der Karte)",
+ "history.summary.unrecorded": "Was sie ausgelöst hat, wurde nicht erfasst (eine frühere Version)."
 }

@@ -1128,5 +1128,87 @@
  "noun.ownFile.foundNames": {
   "other": "문서의 이름 %lld개는 내 파일의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
  },
- "noun.ownFile.foundNamesCapped": "문서의 이름 %1$lld개는 내 파일의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+ "noun.ownFile.foundNamesCapped": "문서의 이름 %1$lld개는 내 파일의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "history.count.documentsAdmitted": {
+  "other": "문서 %lld건 채택"
+ },
+ "history.count.documentsExcluded": {
+  "other": "문서 %lld건 제외"
+ },
+ "history.count.linksDrawn": {
+  "other": "링크 %lld개 작성"
+ },
+ "history.count.linksRevised": {
+  "other": "링크 %lld개 수정"
+ },
+ "history.count.linksWithdrawn": {
+  "other": "링크 %lld개 철회"
+ },
+ "history.count.decisions": {
+  "other": "검토 결정 %lld건"
+ },
+ "history.count.questions": {
+  "other": "질문 %lld건 기록 또는 결정"
+ },
+ "history.count.autofillUndone": {
+  "other": "자동 채우기 %lld건 취소"
+ },
+ "history.count.linesDismissed": {
+  "other": "자동 선 %lld개 기각"
+ },
+ "history.count.linesShown": {
+  "other": "자동 선 %lld개 다시 표시"
+ },
+ "history.count.cardsMoved": {
+  "other": "카드 %lld장 이동"
+ },
+ "history.count.cardsArranged": {
+  "other": "카드 %lld장 정렬"
+ },
+ "history.count.cardsPinned": {
+  "other": "카드 %lld장 고정 또는 해제"
+ },
+ "history.count.cardsPlaced": {
+  "other": "새 카드 %lld장 배치"
+ },
+ "history.count.cardsReset": {
+  "other": "카드 위치 %lld개 지움(보기 재설정)"
+ },
+ "history.count.cardsRestored": {
+  "other": "카드 %lld장 원래대로 되돌림"
+ },
+ "history.count.cardsUndone": {
+  "other": "카드 %lld장 실행 취소로 되돌림"
+ },
+ "history.count.caseLog": {
+  "other": "기타 사건 로그 항목 %lld건"
+ },
+ "history.count.autofill.chronology": {
+  "other": "자동 채우기로 타임라인 항목 %lld건 추가"
+ },
+ "history.count.autofill.person": {
+  "other": "자동 채우기로 인물 %lld명 추가"
+ },
+ "history.count.autofill.money": {
+  "other": "자동 채우기로 금전 기록 %lld건 추가"
+ },
+ "history.count.autofill.exhibit": {
+  "other": "자동 채우기로 증거물 %lld건 추가"
+ },
+ "history.count.autofill.task": {
+  "other": "자동 채우기로 작업 %lld건 추가"
+ },
+ "history.count.autofill.issueLink": {
+  "other": "자동 채우기로 쟁점 증거 링크 %lld개 추가"
+ },
+ "history.count.autofill.statement": {
+  "other": "자동 채우기로 은행 거래 내역서 %lld건 추가"
+ },
+ "history.kind.automatic": "자동으로 기록됨",
+ "history.kind.manual": "요청에 따라 기록됨",
+ "history.kind.milestone": "마일스톤",
+ "history.baseline": "%@ 이전의 전체 맵 상태는 기록되지 않았습니다. 이전 작업과 결정은 사건 로그에 있으며 이전 맵은 재구성되지 않습니다.",
+ "history.summary.restored": "이전 버전처럼 카드를 되돌림",
+ "history.summary.none": "집계된 변경 없음(첫 버전이거나 맵 밖의 변경)",
+ "history.summary.unrecorded": "무엇이 이 버전을 만들었는지 기록되지 않았습니다(이전 버전)."
 }

@@ -1128,5 +1128,87 @@
  "noun.ownFile.foundNames": {
   "other": "文件中有 %lld 個名稱不是我的卷宗的人物 — 以淡色繪製；選擇其中一個即可新增。"
  },
- "noun.ownFile.foundNamesCapped": "文件中有 %1$lld 個名稱不是我的卷宗的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+ "noun.ownFile.foundNamesCapped": "文件中有 %1$lld 個名稱不是我的卷宗的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "history.count.documentsAdmitted": {
+  "other": "已採納 %lld 份文件"
+ },
+ "history.count.documentsExcluded": {
+  "other": "已排除 %lld 份文件"
+ },
+ "history.count.linksDrawn": {
+  "other": "已繪製 %lld 條連結"
+ },
+ "history.count.linksRevised": {
+  "other": "已修改 %lld 條連結"
+ },
+ "history.count.linksWithdrawn": {
+  "other": "已撤回 %lld 條連結"
+ },
+ "history.count.decisions": {
+  "other": "%lld 項審閱決定"
+ },
+ "history.count.questions": {
+  "other": "已記錄或決定 %lld 個問題"
+ },
+ "history.count.autofillUndone": {
+  "other": "已復原 %lld 次自動填入"
+ },
+ "history.count.linesDismissed": {
+  "other": "已駁回 %lld 條自動連線"
+ },
+ "history.count.linesShown": {
+  "other": "已重新顯示 %lld 條自動連線"
+ },
+ "history.count.cardsMoved": {
+  "other": "已移動 %lld 張卡片"
+ },
+ "history.count.cardsArranged": {
+  "other": "已排列 %lld 張卡片"
+ },
+ "history.count.cardsPinned": {
+  "other": "已釘選或取消釘選 %lld 張卡片"
+ },
+ "history.count.cardsPlaced": {
+  "other": "已放置 %lld 張新卡片"
+ },
+ "history.count.cardsReset": {
+  "other": "已忘記 %lld 張卡片的位置（重設檢視）"
+ },
+ "history.count.cardsRestored": {
+  "other": "已將 %lld 張卡片恢復原樣"
+ },
+ "history.count.cardsUndone": {
+  "other": "已透過復原放回 %lld 張卡片"
+ },
+ "history.count.caseLog": {
+  "other": "%lld 筆其他案件日誌"
+ },
+ "history.count.autofill.chronology": {
+  "other": "自動填入新增了 %lld 筆時間軸項目"
+ },
+ "history.count.autofill.person": {
+  "other": "自動填入新增了 %lld 位人物"
+ },
+ "history.count.autofill.money": {
+  "other": "自動填入新增了 %lld 筆資金紀錄"
+ },
+ "history.count.autofill.exhibit": {
+  "other": "自動填入新增了 %lld 件證物"
+ },
+ "history.count.autofill.task": {
+  "other": "自動填入新增了 %lld 項任務"
+ },
+ "history.count.autofill.issueLink": {
+  "other": "自動填入新增了 %lld 條爭點證據連結"
+ },
+ "history.count.autofill.statement": {
+  "other": "自動填入新增了 %lld 份銀行對帳單"
+ },
+ "history.kind.automatic": "自動記錄",
+ "history.kind.manual": "依要求記錄",
+ "history.kind.milestone": "里程碑",
+ "history.baseline": "%@ 之前未記錄完整的圖狀態。先前的操作與決定在案件日誌中；不會重建更早的圖。",
+ "history.summary.restored": "卡片已恢復為某個早期版本的樣子",
+ "history.summary.none": "未計入任何變更（第一個版本，或圖之外的變更）",
+ "history.summary.unrecorded": "未記錄是什麼產生了此版本（早期版本）。"
 }

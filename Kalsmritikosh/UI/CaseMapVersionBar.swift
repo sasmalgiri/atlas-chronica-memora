@@ -103,9 +103,11 @@ struct CaseMapVersionBar: View {
 
     private func line(_ v: CaseMapVersion) -> String {
         let s = v.summary
-        let what = s.trigger?.summary ?? "What made it was not recorded (an earlier version)."
+        // GUI walk 2026-12-12: in the interface language (the version's kind and counts are stored as data, not words).
+        let what = s.trigger?.displaySummary ?? String(localized: "history.summary.unrecorded", defaultValue: "What made it was not recorded (an earlier version).", table: "Shell", bundle: L10n.bundle, comment: "Map history: a version from before what made each version was counted.")
         let who = s.trigger.map { $0.actors.isEmpty ? s.recordedBy : $0.actors.joined(separator: ", ") } ?? s.recordedBy
-        return "\(s.recordedAt.formatted(date: .abbreviated, time: .shortened)) · \(s.kind.label)\(s.name.map { " “\($0)”" } ?? "") · \(who) · \(what)"
+        let when = s.recordedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(L10n.locale))
+        return "\(when) · \(s.kind.displayLabel)\(s.name.map { " “\($0)”" } ?? "") · \(who) · \(what)"
     }
 
     private func step(_ delta: Int) {

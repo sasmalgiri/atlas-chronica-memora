@@ -1147,5 +1147,112 @@
   "one": "दस्तावेज़ों में %lld नाम मेरी फ़ाइल का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।",
   "other": "दस्तावेज़ों में %lld नाम मेरी फ़ाइल के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
  },
- "noun.ownFile.foundNamesCapped": "दस्तावेज़ों में %1$lld नाम मेरी फ़ाइल के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+ "noun.ownFile.foundNamesCapped": "दस्तावेज़ों में %1$lld नाम मेरी फ़ाइल के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।",
+ "history.count.documentsAdmitted": {
+  "one": "%lld दस्तावेज़ शामिल किया गया",
+  "other": "%lld दस्तावेज़ शामिल किए गए"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld दस्तावेज़ बाहर रखा गया",
+  "other": "%lld दस्तावेज़ बाहर रखे गए"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld लिंक बनाया गया",
+  "other": "%lld लिंक बनाए गए"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld लिंक संशोधित किया गया",
+  "other": "%lld लिंक संशोधित किए गए"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld लिंक वापस लिया गया",
+  "other": "%lld लिंक वापस लिए गए"
+ },
+ "history.count.decisions": {
+  "one": "%lld समीक्षा निर्णय",
+  "other": "%lld समीक्षा निर्णय"
+ },
+ "history.count.questions": {
+  "one": "%lld प्रश्न दर्ज या तय किया गया",
+  "other": "%lld प्रश्न दर्ज या तय किए गए"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld ऑटो-फ़िल पहले जैसा किया गया",
+  "other": "%lld ऑटो-फ़िल पहले जैसे किए गए"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld स्वचालित रेखा हटाई गई",
+  "other": "%lld स्वचालित रेखाएँ हटाई गईं"
+ },
+ "history.count.linesShown": {
+  "one": "%lld स्वचालित रेखा फिर दिखाई गई",
+  "other": "%lld स्वचालित रेखाएँ फिर दिखाई गईं"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld कार्ड खिसकाया गया",
+  "other": "%lld कार्ड खिसकाए गए"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld कार्ड व्यवस्थित किया गया",
+  "other": "%lld कार्ड व्यवस्थित किए गए"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld कार्ड पिन या अनपिन किया गया",
+  "other": "%lld कार्ड पिन या अनपिन किए गए"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld नया कार्ड रखा गया",
+  "other": "%lld नए कार्ड रखे गए"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld कार्ड की जगह भुलाई गई (दृश्य रीसेट)",
+  "other": "%lld कार्डों की जगहें भुलाई गईं (दृश्य रीसेट)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld कार्ड पहले जैसा वापस रखा गया",
+  "other": "%lld कार्ड पहले जैसे वापस रखे गए"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld कार्ड पहले जैसा करें से वापस रखा गया",
+  "other": "%lld कार्ड पहले जैसा करें से वापस रखे गए"
+ },
+ "history.count.caseLog": {
+  "one": "%lld केस लॉग की अन्य प्रविष्टि",
+  "other": "%lld केस लॉग की अन्य प्रविष्टियाँ"
+ },
+ "history.count.autofill.chronology": {
+  "one": "ऑटो-फ़िल ने %lld कालक्रम प्रविष्टि जोड़े",
+  "other": "ऑटो-फ़िल ने %lld कालक्रम प्रविष्टियाँ जोड़े"
+ },
+ "history.count.autofill.person": {
+  "one": "ऑटो-फ़िल ने %lld व्यक्ति जोड़े",
+  "other": "ऑटो-फ़िल ने %lld व्यक्ति जोड़े"
+ },
+ "history.count.autofill.money": {
+  "one": "ऑटो-फ़िल ने %lld धन रिकॉर्ड जोड़े",
+  "other": "ऑटो-फ़िल ने %lld धन रिकॉर्ड जोड़े"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "ऑटो-फ़िल ने %lld प्रदर्श जोड़े",
+  "other": "ऑटो-फ़िल ने %lld प्रदर्श जोड़े"
+ },
+ "history.count.autofill.task": {
+  "one": "ऑटो-फ़िल ने %lld कार्य जोड़े",
+  "other": "ऑटो-फ़िल ने %lld कार्य जोड़े"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "ऑटो-फ़िल ने %lld किसी मुद्दे से साक्ष्य लिंक जोड़े",
+  "other": "ऑटो-फ़िल ने %lld मुद्दों से साक्ष्य लिंक जोड़े"
+ },
+ "history.count.autofill.statement": {
+  "one": "ऑटो-फ़िल ने %lld बैंक स्टेटमेंट जोड़े",
+  "other": "ऑटो-फ़िल ने %lld बैंक स्टेटमेंट जोड़े"
+ },
+ "history.kind.automatic": "अपने-आप दर्ज",
+ "history.kind.manual": "अनुरोध पर दर्ज",
+ "history.kind.milestone": "पड़ाव",
+ "history.baseline": "%@ से पहले मैप की पूरी स्थिति दर्ज नहीं है। पहले के कार्य और निर्णय केस लॉग में हैं; कोई पुराना मैप दोबारा नहीं बनाया जाता।",
+ "history.summary.restored": "कार्ड किसी पिछले संस्करण जैसे वापस रखे गए",
+ "history.summary.none": "कोई बदलाव नहीं गिना गया (पहला संस्करण, या मैप के बाहर का बदलाव)",
+ "history.summary.unrecorded": "इसे किसने बनाया, यह दर्ज नहीं है (पुराना संस्करण)।"
 }

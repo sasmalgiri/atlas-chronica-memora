@@ -1128,5 +1128,87 @@
  "noun.ownFile.foundNames": {
   "other": "書類内の%lld件の名前は自分の案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
  },
- "noun.ownFile.foundNamesCapped": "書類内の%1$lld件の名前は自分の案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+ "noun.ownFile.foundNamesCapped": "書類内の%1$lld件の名前は自分の案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "history.count.documentsAdmitted": {
+  "other": "%lld件の書類を採用"
+ },
+ "history.count.documentsExcluded": {
+  "other": "%lld件の書類を除外"
+ },
+ "history.count.linksDrawn": {
+  "other": "%lld件のリンクを作成"
+ },
+ "history.count.linksRevised": {
+  "other": "%lld件のリンクを修正"
+ },
+ "history.count.linksWithdrawn": {
+  "other": "%lld件のリンクを取り下げ"
+ },
+ "history.count.decisions": {
+  "other": "%lld件のレビュー判断"
+ },
+ "history.count.questions": {
+  "other": "%lld件の問いを記録または判断"
+ },
+ "history.count.autofillUndone": {
+  "other": "%lld件の自動入力を元に戻した"
+ },
+ "history.count.linesDismissed": {
+  "other": "%lld件の自動の線を却下"
+ },
+ "history.count.linesShown": {
+  "other": "%lld件の自動の線を再表示"
+ },
+ "history.count.cardsMoved": {
+  "other": "%lld枚のカードを移動"
+ },
+ "history.count.cardsArranged": {
+  "other": "%lld枚のカードを整列"
+ },
+ "history.count.cardsPinned": {
+  "other": "%lld枚のカードを固定または解除"
+ },
+ "history.count.cardsPlaced": {
+  "other": "%lld枚の新しいカードを配置"
+ },
+ "history.count.cardsReset": {
+  "other": "%lld枚のカードの位置を消去（表示をリセット）"
+ },
+ "history.count.cardsRestored": {
+  "other": "%lld枚のカードを元の状態に戻した"
+ },
+ "history.count.cardsUndone": {
+  "other": "%lld枚のカードを取り消しで戻した"
+ },
+ "history.count.caseLog": {
+  "other": "%lld件のその他の案件ログ項目"
+ },
+ "history.count.autofill.chronology": {
+  "other": "自動入力で%lld件の時系列項目を追加"
+ },
+ "history.count.autofill.person": {
+  "other": "自動入力で%lld人の人物を追加"
+ },
+ "history.count.autofill.money": {
+  "other": "自動入力で%lld件の金銭記録を追加"
+ },
+ "history.count.autofill.exhibit": {
+  "other": "自動入力で%lld件の証拠物を追加"
+ },
+ "history.count.autofill.task": {
+  "other": "自動入力で%lld件のタスクを追加"
+ },
+ "history.count.autofill.issueLink": {
+  "other": "自動入力で%lld件の争点への証拠リンクを追加"
+ },
+ "history.count.autofill.statement": {
+  "other": "自動入力で%lld件の銀行取引明細を追加"
+ },
+ "history.kind.automatic": "自動で記録",
+ "history.kind.manual": "要求により記録",
+ "history.kind.milestone": "マイルストーン",
+ "history.baseline": "%@より前のマップの完全な状態は記録されていません。それ以前の操作と判断は案件ログにあります。以前のマップは再構成されません。",
+ "history.summary.restored": "以前のバージョンの状態にカードを戻しました",
+ "history.summary.none": "変更は数えられていません（最初のバージョン、またはマップ外の変更）",
+ "history.summary.unrecorded": "何がこのバージョンを生んだかは記録されていません（以前のバージョン）。"
 }
