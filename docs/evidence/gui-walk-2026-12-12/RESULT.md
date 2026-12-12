@@ -91,29 +91,25 @@ All translations are machine drafts (`needs_review`). Tests run:
   and smart-map suites);
 - `bash ci/guards/run-all.sh`, which was clean.
 
-## Remaining (not fixed, with why)
+## Remaining (updated after the follow-ups)
 
-1. **The map story's own sentences are English in every language.** Examples: an approval's "Approved by Vikram Rao
-   (director), 9 March 2026", "Where it is said: …", "As the source states it — not a finding that it was proper", the
-   lines' bases, and a date kept as written ("“9 March 2026” (as written; not placed in order)").
-   - They are built in `CaseMapStoryRules` and `CaseMapProjection.dateLabel` as plain English (24 sentences, none in a
-     catalogue).
-   - They are not translated at build time because these texts are recorded into the map's versions
-     (`CaseHistoryService`), and code compares them (`status.text == CaseMapStoryRules.foundText`).
-   - Translating them when the map is read would make a version's text, and the diff between two versions, depend on
-     the language the person had at that moment.
-   - The safe fix is a stable key per sentence, recorded with its values and turned into words when shown. That is a
-     design change of the map record and was left for a decision.
-2. **Map history labels are English** ("Recorded on request — …", "2 documents admitted, 1 question recorded or decided,
-   …", "Full map state not recorded before …"). They come from `CaseHistoryRepository` and `CaseChangeFeed` and are
-   stored with each version. This is the same class and needs the same fix as item 1.
-3. **The found-names line glues the case noun into the sentence.** `CaseMapCanvas.foundNamesLine` uses
-   `CaseMapHoverCard.thisCase`.
-   - German: "1 Name in den Dokumenten ist keine Person von dieser Fall" (should be "dieses Falls").
-   - Hindi: "यह केस का" (should be "इस केस का").
-   - Simplified Chinese: stray spaces.
-   - The fix is one sentence per case noun, the pattern `CaseNoun` already uses (`addFoundName`). That means 6 nouns ×
-     2 sentences × 10 languages with plural forms; it was not done in this pass.
+1. **The map story's own sentences — partly fixed in 3666213e.** They stay recorded in English exactly as before, so
+   map versions, the rules' comparisons and old versions are unchanged, and there is no schema change.
+   - `CaseMapStoredText.display` recognises them when the map is shown and puts them in the interface language. Names,
+     documents and quotations inside them stay as recorded.
+   - Covered: the approval's "Approved by …", "Where it is said: …" and "Payment: …"/"Decision: …" lines; "As the source
+     states it — not a finding that it was proper"; the approval line's state and why; "Read from the document — not
+     checked"; "Read from the message headers — not checked"; the profile and event lines; a date kept as written.
+   - Shown in: the hover card, and the inspector's state and "Why this link exists".
+   - **Still English:** the sentences that name the case in the profession's word ("Belongs to this case — from the case
+     file", "Found in the documents — not a person of this case", "Named in N document(s) of this case…", the
+     approver-same-name lines, a hypothesis's and a task's belongs line), and the line that quotes a document's verb.
+     These need one sentence per case noun (8 nouns), the same pattern as item 3.
+2. **Map history labels — fixed in df1619ff.** They are now made when shown, from the version's stored kind, counts and
+   baseline date, so old versions read in the person's language too. The English `label`, `title` and `summary` stay the
+   record. No schema change.
+3. **The found-names line — fixed in 89f82ed3.** It is now one whole sentence per case noun (`CaseNoun.foundNames` and
+   `foundNamesCapped`), translated into the ten languages with each language's own form of the noun.
 4. **The application menu's title reads "Kalsmritikosh"** (the bundle name) in every language, English included. This is
    a product-name setting, not a translation.
 
