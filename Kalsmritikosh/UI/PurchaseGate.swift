@@ -146,6 +146,11 @@ struct PurchaseScreen: View {
             Image(systemName: store.entitlement.hadAccessBefore ? "lock.open" : "sparkles")
                 .scaledFont(36, relativeTo: .largeTitle).foregroundStyle(.secondary)
             Text(title).font(.title2.bold()).multilineTextAlignment(.center)
+            if let reason = requestReason {
+                Text(reason).font(.callout.weight(.semibold)).multilineTextAlignment(.center).frame(maxWidth: 480)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("purchase.reason")
+            }
             Text(lead).multilineTextAlignment(.center).frame(maxWidth: 480).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -153,6 +158,7 @@ struct PurchaseScreen: View {
                 VStack(spacing: 8) {
                     Text("The App Store did not return the plans and prices for your storefront, so none can be shown and nothing can be subscribed to yet. Nothing is charged until a plan is shown and chosen. Reading, exporting, backing up, Help and the sample case work meanwhile.")
                         .font(.callout).multilineTextAlignment(.center).frame(maxWidth: 440).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)   // GUI walk 2026-12-12: cut to "Es wird nic…" in German
                     Button("Try again") { Task { await store.loadProducts(); await store.refresh() } }.disabled(store.busy)
                 }
             } else {
@@ -313,6 +319,16 @@ struct PurchaseScreen: View {
         }
         if trial { return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per month, 14-day free trial", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.") }
         return String(localized: "\(o.plan.label) plan, \(o.displayPrice) per month", bundle: L10n.bundle, comment: "VoiceOver: plan name, price.")
+    }
+
+    /// L1 — why the sheet opened, for someone who never had a plan ("A subscription is needed to add documents."): the
+    /// paid step they tried, named (GUI walk 2026-12-12: the sheet opened on "Add documents…" showed only the general
+    /// title and lead). Someone whose plan ended already has the step in the title ("Subscribe to add documents").
+    var requestReason: String? { Self.requestReason(store.paywallRequested, entitlement: store.entitlement) }
+
+    static func requestReason(_ what: String?, entitlement: Entitlement) -> String? {
+        guard let what, !entitlement.hadAccessBefore, what != "subscribe" else { return nil }
+        return PaywallWords.neededSentence(what)
     }
 
     private var title: String {

@@ -34,9 +34,9 @@ struct LocalizationLayoutRenderTests {
     /// styles do not follow the environment's size), so the narrow window is what puts long labels under pressure.
     static let variants: [(String, DynamicTypeSize, CGFloat)] = [("default", .large, 1100), ("larger", .xxxLarge, 1100), ("narrow", .large, 900)]
 
-    /// Draws `view` at 1100 × 720 in `lang` and `size`; attaches NAME.png; returns the picture's ink (non-white pixels).
-    static func draw<V: View>(_ name: String, _ view: V, lang: AppLanguage, size: DynamicTypeSize, width: CGFloat = width, settle: Int = 16,
-                              state: AppState) throws -> Int {
+    /// Draws `view` at `width` × `height` (default 1100 × 720) in `lang` and `size`; attaches NAME.png; returns the picture's ink (non-white pixels).
+    static func draw<V: View>(_ name: String, _ view: V, lang: AppLanguage, size: DynamicTypeSize, width: CGFloat = width, height: CGFloat = height,
+                              settle: Int = 16, state: AppState) throws -> Int {
         try L10n.withLanguage(lang) {
             let root = view
                 .defaultAppStorage(AppDefaults.store)
