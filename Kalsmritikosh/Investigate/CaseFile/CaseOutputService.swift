@@ -285,12 +285,19 @@ public actor CaseOutputService {
                 citations += active.compactMap(\.passage).filter { $0.sourceVersionID != nil }
             }
             let fingerprint = try await revalidate(caseID: caseID, citations: citations)
-            // 3. Render once; label; protect. The supplied-reports section sits before the identifiers' appendix.
-            var text = CaseCitationText.appendToAppendix(pointReferences, into: CaseCitationText.insertBeforeAppendix(reportSection, into: render(snapshot)))
-            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CaseOutputError.emptyContent }
-            if kind.isProse, custodyIncomplete { text = Self.custodyBanner + text }
             // S11 (OUTPUT-08) — the approval of exactly this revision, or the DRAFT banner with the revision.
             let stamp = try await conclusionStamp(caseID: caseID, kind: kind, fence: fence)
+            // Love programme L3 — the cover's Draft / Approved mark is this same approval (of exactly this revision).
+            var cover = CaseReportCover.current ?? CaseReportCover()
+            if let approvalID = stamp.approvalID, let a = try await approvalsRead(caseID: caseID).first(where: { $0.id == approvalID }) {
+                cover.approvedBy = a.approvedBy
+                cover.approvedAt = a.approvedAt
+            }
+            // 3. Render once; label; protect. The supplied-reports section sits before the identifiers' appendix.
+            let rendered = CaseReportCover.$current.withValue(cover) { render(snapshot) }
+            var text = CaseCitationText.appendToAppendix(pointReferences, into: CaseCitationText.insertBeforeAppendix(reportSection, into: rendered))
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CaseOutputError.emptyContent }
+            if kind.isProse, custodyIncomplete { text = Self.custodyBanner + text }
             if kind.presentsConclusions { text = stamp.line + text }
             if kind.carriesDraftBanner, stamp.approvalID == nil { text = Self.draftBanner + text }
             text = try await protect(text)
@@ -1059,10 +1066,16 @@ extension CaseOutputService {
                                       render: @escaping @Sendable (CaseFileSnapshot) -> String) async throws -> CaseOutputPackage {
         try await requireExport(caseID: caseID, actor: actor, recording: .caseFileReport, route: .file)
         let lang = issuance.appLanguage
-        let base = try await L10n.withLanguage(lang) {
-            try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: { snapshot in
-                CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: render(snapshot))
-            })
+        // Love programme L3 — the cover's version is this issue's revision of the case report (the issued case reports
+        // already recorded, plus this one), and a client recipient named in the issue dialog is the cover's client.
+        var cover = CaseReportCover(version: try await issuedReportCount(caseID: caseID) + 1)
+        if issuance.recipient.kind == .client { cover.recipientClient = issuance.recipient.name }
+        let base = try await CaseReportCover.$current.withValue(cover) {
+            try await L10n.withLanguage(lang) {
+                try await prepare(caseID: caseID, kind: .caseFileReport, route: .file, actor: actor, render: { snapshot in
+                    CaseCitationText.insertBeforeAppendix(CaseIssuedText.block(issuance), into: render(snapshot))
+                })
+            }
         }
         let drawn: Data? = L10n.withLanguage(lang) {
             switch format {
@@ -1084,6 +1097,16 @@ extension CaseOutputService {
         manifest?.issuance = issuance
         pkg.manifest = manifest
         return pkg
+    }
+
+    /// How many case reports of this case were issued (written with an issuance record) — the cover's version counts on.
+    func issuedReportCount(caseID: UUID) async throws -> Int {
+        let rows = try await database.query("""
+            SELECT manifest_json FROM case_document_outputs WHERE case_id = ? AND kind = ? AND status = 'written';
+            """, [.uuid(caseID), .text(CaseOutputKind.caseFileReport.rawValue)])
+        var n = 0
+        for r in rows where r.string(0).flatMap(CaseOutputManifest.decode)?.issuance != nil { n += 1 }
+        return n
     }
 
     // MARK: CS5 §7 — frozen issuance

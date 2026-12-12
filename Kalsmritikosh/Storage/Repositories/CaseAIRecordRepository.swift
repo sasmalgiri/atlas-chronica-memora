@@ -361,6 +361,32 @@ public actor CaseAIRecordRepository {
         }
     }
 
+    /// Love programme L3 — what the case report says about AI: the recorded run facts (finished runs and the kind of
+    /// provider each used — never a model name), how many case documents the AI read, how many of its findings are kept
+    /// (each passed the quote check) and how many of its writes the check refused.
+    public func reportUse(caseID: UUID) async throws -> CaseReportAIUse {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        var use = CaseReportAIUse()
+        let runs = try await database.query("""
+            SELECT provider, COUNT(*) FROM case_ai_runs WHERE upper(case_id) = upper(?) AND state IN ('done','cached') GROUP BY provider;
+            """, [.uuid(caseID)])
+        for r in runs {
+            let count = Int(r.int(1) ?? 0)
+            use.finishedRuns += count
+            if let p = r.string(0) { use.providerKinds.insert(p) }
+        }
+        let read = try await database.query("SELECT COUNT(*) FROM case_ai_picture_documents WHERE upper(case_id) = upper(?);", [.uuid(caseID)])
+        use.documentsRead = Int(read.first?.int(0) ?? 0)
+        let kept = try await database.query("SELECT COUNT(*) FROM case_ai_records WHERE upper(case_id) = upper(?) AND withdrawn_at IS NULL;", [.uuid(caseID)])
+        use.findingsKept = Int(kept.first?.int(0) ?? 0)
+        let hasRejected = try await database.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'case_ai_rejected_writes';", [])
+        if !hasRejected.isEmpty {
+            let refused = try await database.query("SELECT COUNT(*) FROM case_ai_rejected_writes WHERE upper(case_id) = upper(?);", [.uuid(caseID)])
+            use.writesRefused = Int(refused.first?.int(0) ?? 0)
+        }
+        return use
+    }
+
     // MARK: - ALCOA ALC-02: the person's decision on an AI record (append-only)
 
     public enum Decision: String, Sendable, CaseIterable { case accept, reject, correct }

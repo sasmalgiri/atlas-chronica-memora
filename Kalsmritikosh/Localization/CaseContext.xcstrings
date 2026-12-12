@@ -29737,8 +29737,212 @@
         }
       }
     },
+    "report.ai.check" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the evidence check verified: AI findings kept in the case: %1$@ — the quoted words of each were found in the case document it cites. AI writes refused because their quoted words were not found: %2$@."
+          }
+        }
+      }
+    },
+    "report.ai.counts" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case documents the AI read: %1$@ · finished AI runs: %2$@"
+          }
+        }
+      }
+    },
+    "report.ai.limit" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check confirms the quoted words, not the AI's reading of them; the findings and dispositions in this report are the investigator's."
+          }
+        }
+      }
+    },
+    "report.ai.none" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI involvement: none. No AI read the documents of this case; the report was prepared without AI, from the app's own reading of the documents and the investigator's entries."
+          }
+        }
+      }
+    },
+    "report.ai.notRead" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI involvement: not read when this report was written; check the case's AI record."
+          }
+        }
+      }
+    },
+    "report.ai.provider.and" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " and "
+          }
+        }
+      }
+    },
+    "report.ai.provider.notRecorded" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a plan or provider not recorded with the run"
+          }
+        }
+      }
+    },
+    "report.ai.provider.other" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "another online AI provider"
+          }
+        }
+      }
+    },
+    "report.ai.provider.ownKey" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the investigator's own Anthropic key"
+          }
+        }
+      }
+    },
+    "report.ai.provider.plan" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an AI plan (AI Included, AI Pro or Highest Precision), through the publisher's relay"
+          }
+        }
+      }
+    },
+    "report.ai.used" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI involvement: AI read the documents of this case, under %@."
+          }
+        }
+      }
+    },
+    "report.cover.approved" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status: **Approved** — approved by %1$@ on %2$@; the approval covers this revision of the case"
+          }
+        }
+      }
+    },
+    "report.cover.client" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client: %@"
+          }
+        }
+      }
+    },
+    "report.cover.clientNotRecorded" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client not recorded"
+          }
+        }
+      }
+    },
+    "report.cover.draft" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status: **Draft** — not approved"
+          }
+        }
+      }
+    },
+    "report.cover.version" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: %@"
+          }
+        }
+      }
+    },
+    "report.cover.versionDraft" : {
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version: draft (not issued)"
+          }
+        }
+      }
+    },
     "report.footer.of" : {
-      "comment" : "Professional context of a case (CS2).",
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -29810,7 +30014,7 @@
       }
     },
     "report.footer.page" : {
-      "comment" : "Professional context of a case (CS2).",
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -29882,7 +30086,7 @@
       }
     },
     "report.footer.pageOf" : {
-      "comment" : "Professional context of a case (CS2).",
+      "comment" : "Case report text, written in the export language when the report is issued. Keep Markdown marks (**bold**, _italic_, “quotes”) and every placeholder as given.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

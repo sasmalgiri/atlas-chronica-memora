@@ -62,12 +62,34 @@ public nonisolated enum CaseReportDocumentRenderer {
         case table([[String]])
     }
 
-    /// The cells of a Markdown table row ("| a | b |" → ["a", "b"]).
+    /// The cells of a Markdown table row ("| a | b |" → ["a", "b"]). An escaped bar ("\|", written by
+    /// `CaseFileDocuments.tableCell` for a quotation holding one) stays inside its cell as "|".
     static func cells(_ row: String) -> [String] {
         var t = row.trimmingCharacters(in: .whitespaces)
         if t.hasPrefix("|") { t.removeFirst() }
-        if t.hasSuffix("|") { t.removeLast() }
-        return t.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+        if t.hasSuffix("|"), !t.hasSuffix("\\|") { t.removeLast() }
+        var out: [String] = []
+        var current = ""
+        var escaped = false
+        for ch in t {
+            if escaped {
+                // Only "\|" is an escape; any other backslash is kept as written.
+                if ch != "|" { current.append("\\") }
+                if ch == "\\" { continue }
+                current.append(ch)
+                escaped = false
+            } else if ch == "\\" {
+                escaped = true
+            } else if ch == "|" {
+                out.append(current.trimmingCharacters(in: .whitespaces))
+                current = ""
+            } else {
+                current.append(ch)
+            }
+        }
+        if escaped { current.append("\\") }
+        out.append(current.trimmingCharacters(in: .whitespaces))
+        return out
     }
 
     /// A table's separator row ("|---|:--:|").

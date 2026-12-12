@@ -56,6 +56,8 @@ public nonisolated struct CaseFileSnapshot: Sendable {
     public var citationPlaces = CaseCitationPlaces()
     /// Owner 2026-12-06 — the records "Auto-fill this case" added that no person has accepted yet (printed as not reviewed).
     public var autoFilledPending: Set<UUID> = []
+    /// Love programme L3 — the case's recorded AI use (nil: not read, e.g. a snapshot built by hand).
+    public var aiUse: CaseReportAIUse?
 
     /// Every cited version, record and passage of the snapshot (what the output door reads places for).
     public var citedIDs: (versions: Set<UUID>, objects: Set<UUID>, blocks: Set<UUID>) {
@@ -128,6 +130,7 @@ extension CaseFileService {
             actions: forMap ? [] : try await file.actions(caseID: caseID), custody: custody, addenda: try await file.addenda(caseID: caseID),
             reportItems: items, supersededOrigins: superseded, attestations: try await file.attestations(caseID: caseID))
         snapshot.autoFilledPending = try await CaseAutoFillRepository(database: file.database).pendingRecords(caseID: caseID)
+        if !forMap { snapshot.aiUse = try await CaseAIRecordRepository(database: file.database).reportUse(caseID: caseID) }
         return snapshot
     }
 }
@@ -150,13 +153,18 @@ public nonisolated enum CaseFileDocuments {
     /// Ease fixes B — each place is printed as "document, p. 4" with its reference label; the identifiers go to the
     /// appendix (`references`).
     static func furtherCitations(_ refs: [StudioEvidenceRef], references: inout CaseReportReferences) -> String {
-        guard refs.count > 1 else { return "" }
-        var out = ""
+        furtherCitationItems(refs, references: &references).map { "\n  - " + $0 }.joined()
+    }
+
+    /// The same citations as items ("Citation 2 of 3: “…” [ref]"), for a table cell or a list.
+    static func furtherCitationItems(_ refs: [StudioEvidenceRef], references: inout CaseReportReferences) -> [String] {
+        guard refs.count > 1 else { return [] }
+        var out: [String] = []
         for (i, r) in refs.dropFirst().enumerated() {
-            var line = "\n  - Citation \(i + 2) of \(refs.count):"
+            var line = "Citation \(i + 2) of \(refs.count):"
             if let q = r.quote, !q.isEmpty { line += " “\(q)”" } else { line += " (no quoted passage)" }
             if r.sourceVersionID != nil || r.objectID != nil || r.blockID != nil { line += " [\(references.cite(r))]" }
-            out += line
+            out.append(line)
         }
         return out
     }
@@ -305,7 +313,7 @@ public nonisolated enum CaseFileDocuments {
 
     public static func caseFileReport(_ s: CaseFileSnapshot, named: StudioCaseFacts? = nil, coverage: CaseCoverageReadout? = nil,
                                       requests: [EvidenceRequestFile] = [], money: CaseMoneyLedger? = nil, by: String, at: Date = Date(),
-                                      persona: WorkPersona? = nil, procedure: String? = nil) -> String {
+                                      persona: WorkPersona? = nil, procedure: String? = nil, cover: CaseReportCover? = nil) -> String {
         // Owner 2026-12-07 — the persona's own words (claims and verdicts, issues, red flags…); nil: the investigator's.
         // CS3: the report keeps its own language (English until CS5 freezes the export language), whatever the interface's.
         let lang = PersonaLanguage.for(persona, bundle: L10n.englishBundle)
@@ -323,6 +331,8 @@ public nonisolated enum CaseFileDocuments {
         o += "Case reference: \(caseReference(c.id)) · Report prepared by \(by) on \(d(at))\n"
         // CS4 — the case's procedure, in the same words as the live gate, the SOP handbook and the certificate.
         o += procedure.map { "Procedure: \($0)\n" } ?? ""
+        // Love programme L3 — the client, the version and Draft / Approved on the cover.
+        o += coverLines(s, persona: persona, cover: cover ?? CaseReportCover.current)
         o += "\n"
         o += summaryOfFindings(s, lang: lang)
         o += preparation(s, coverage: coverage)
@@ -398,21 +408,24 @@ public nonisolated enum CaseFileDocuments {
         if !chron.isEmpty {
             o += "\n## Chronology (investigator entries)\n"
             o += "_The label in parentheses is the app's check that the quoted words are in the cited source; “Verified by …” is a person's own verification of the entry._\n"
-            var lines: [String] = []
+            // Love programme L3 — a real table (Date | What happened | Source), drawn as a table in the PDF and Word files.
+            o += "\n| Date | What happened | Source |\n|---|---|---|\n"
             for e in chron {
                 // S5 (TIME-02 / TIME-05) — the date at its own precision, range and zone; a day never gets a time.
-                var line = "- \(Self.chronologyDate(e)): \(e.text)" + (e.quote.map { " — “\($0)”" } ?? "")
-                if e.evidenceRef != nil || !e.citations.isEmpty { line += " (\(e.support.label))" }
+                let date = Self.chronologyDate(e)
+                var what = e.text + (e.quote.map { " — “\($0)”" } ?? "")
+                if e.evidenceRef != nil || !e.citations.isEmpty { what += " (\(e.support.label))" }
                 // N3 — a person's verification, kept apart from the machine check above.
-                line += " · \(s.factMark(for: e).reportLabel)"
-                if s.autoFilledPending.contains(e.id) { line += " · " + CaseAutoFillMark.pending }
-                if let ref = e.evidenceRef { line += " [\(Self.mainCitation(ref, citations: e.citations, references: &refs))]" }
-                line += Self.furtherCitations(e.citations, references: &refs)
-                line += Self.originNote(e.origin, review: e.reviewState, digest: nil,
+                what += " · \(s.factMark(for: e).reportLabel)"
+                if s.autoFilledPending.contains(e.id) { what += " · " + CaseAutoFillMark.pending }
+                what += Self.originNote(e.origin, review: e.reviewState, digest: nil,
                                         superseded: s.isSuperseded(e.origin) ? "SUPERSEDED — re-review" : nil, references: &refs)
-                lines.append(line)
+                var sources: [String] = []
+                if let ref = e.evidenceRef { sources.append("[\(Self.mainCitation(ref, citations: e.citations, references: &refs))]") }
+                sources += Self.furtherCitationItems(e.citations, references: &refs)
+                let source = sources.isEmpty ? "—" : sources.joined(separator: "; ")
+                o += "| \(tableCell(date)) | \(tableCell(what)) | \(tableCell(source)) |\n"
             }
-            o += lines.joined(separator: "\n") + "\n"
             // S5 (TIME-05) — what the order of the list does not establish, and the time zone assumed.
             let arranged = CaseChronologyOrder.arrange(chron.compactMap { e in e.timeValue.map { CaseChronologyItem(id: e.id.uuidString, title: String(e.text.prefix(60)), time: $0) } })
             o += arranged.notes.map { "_\($0)_" }.joined(separator: "\n") + "\n"
@@ -569,6 +582,8 @@ public nonisolated enum CaseFileDocuments {
         if !s.autoFilledPending.isEmpty {
             o += "- \(s.autoFilledPending.count) record\(s.autoFilledPending.count == 1 ? " was" : "s were") added by “Auto-fill this case” and not yet reviewed; each is marked “\(CaseAutoFillMark.pending)”.\n"
         }
+        // Love programme L3 — whether AI read the documents, under which plan or provider kind, and what the check verified.
+        o += aiInvolvement(s.aiUse)
         o += "- The label beside each quotation is the app's check, made when this report was written, that the quoted words are in the cited source.\n\n"
         return o
     }

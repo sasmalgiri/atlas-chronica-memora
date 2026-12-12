@@ -339,6 +339,77 @@ struct LovableReportTests {
         #expect(!EB.hasUUID(body))
     }
 
+    @Test("L3 cover: client (or “Client not recorded”), version (draft until issued, then the issued revision) and Draft / Approved from the case's approval of this revision")
+    func reportCover() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let (out, temp) = try EB.outputs(rig.f)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let draft = CaseCitationText.visibleBody(try await out.prepare(caseID: rig.f.caseID, kind: .caseFileReport, route: .file, actor: "Ada", render: EB.render).text)
+        #expect(draft.contains("Client not recorded") && draft.contains("Version: draft (not issued)") && draft.contains("Status: **Draft** — not approved"),
+                "\(draft.prefix(900))")
+        // The cover sits before the summary of findings.
+        let coverAt = try #require(draft.range(of: "Client not recorded")?.lowerBound)
+        let summaryAt = try #require(draft.range(of: "## Summary of findings")?.lowerBound)
+        #expect(coverAt < summaryAt)
+        // Approved only when the case's report approval of exactly this revision exists.
+        _ = try await out.approve(caseID: rig.f.caseID, kinds: [.caseFileReport], note: "Checked", actor: "Ada")
+        let approved = CaseCitationText.visibleBody(try await out.prepare(caseID: rig.f.caseID, kind: .caseFileReport, route: .file, actor: "Ada", render: EB.render).text)
+        #expect(approved.contains("Status: **Approved** — approved by Ada on") && !approved.contains("Status: **Draft**"))
+        // Issued to a named client: the client is on the cover and the version counts the issued case reports.
+        var issuance = CaseIssuanceContext.testDefault
+        issuance.recipient = CaseOutputRecipient(kind: .client, name: "Northwind Traders Ltd")
+        let first = try await out.prepareReportDocument(caseID: rig.f.caseID, format: .docx, actor: "Ada", issuance: issuance, render: EB.render)
+        #expect(first.text.contains("Client: Northwind Traders Ltd") && first.text.contains("Version: 1"), "\(first.text.prefix(900))")
+        let written = await out.writeRechecked(first, to: temp.appendingPathComponent("report-1.docx"))
+        #expect(written.status == .written, "\(written.summary)")
+        let second = try await out.prepareReportDocument(caseID: rig.f.caseID, format: .docx, actor: "Ada", issuance: .testDefault, render: EB.render)
+        #expect(second.text.contains("Version: 2") && second.text.contains("Client not recorded"), "an internal-file issue names no client")
+        // A client reference recorded on the case is the client when the issue names none.
+        var profile = try await rig.f.file.profile(caseID: rig.f.caseID)
+        profile.intake.references = [CaseReference(label: "Client", value: "Harbor Mutual")]
+        try await rig.f.file.saveProfile(profile, actor: "Ada")
+        let snapshot = try #require(try await rig.f.svc.snapshot(caseID: rig.f.caseID, custody: []))
+        #expect(CaseFileDocuments.caseFileReport(snapshot, by: "Ada").contains("Client: Harbor Mutual"))
+    }
+
+    @Test("L3 AI involvement: an AI-off case says it was prepared without AI; a case the AI read names the plan or provider kind (never a model) and what the evidence check verified")
+    func reportAIInvolvement() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let use = try await CaseAIRecordRepository(database: rig.f.db).reportUse(caseID: rig.f.caseID)
+        #expect(!use.aiWasUsed)
+        let snapshot = try #require(try await rig.f.svc.snapshot(caseID: rig.f.caseID, custody: []))
+        let off = CaseFileDocuments.caseFileReport(snapshot, by: "Ada")
+        let prep = off.components(separatedBy: "## How this report was prepared").last?.components(separatedBy: "\n## ").first ?? ""
+        #expect(prep.contains("AI involvement: none. No AI read the documents of this case; the report was prepared without AI"), "\(prep)")
+        var used = CaseReportAIUse()
+        used.finishedRuns = 3; used.providerKinds = ["included", "anthropic"]; used.documentsRead = 12; used.findingsKept = 9; used.writesRefused = 2
+        let on = CaseFileDocuments.aiInvolvement(used)
+        #expect(on.contains("AI read the documents of this case, under") && on.contains("an AI plan (AI Included, AI Pro or Highest Precision)")
+                && on.contains("the investigator's own Anthropic key"))
+        #expect(on.contains("Case documents the AI read: 12 · finished AI runs: 3") && on.contains("AI findings kept in the case: 9")
+                && on.contains("not found: 2") && on.contains("not the AI's reading of them"))
+        #expect(on.lowercased().range(of: "opus|sonnet|haiku|claude-|gpt", options: .regularExpression) == nil, "no model name: \(on)")
+    }
+
+    @Test("L3 chronology: a real table — Date | What happened | Source — read back as a table from the Word file, a quotation with a bar kept whole")
+    func chronologyTable() async throws {
+        let (rig, _) = try await EB.citedCase()
+        let f = rig.f
+        _ = try await f.file.addJournal(caseID: f.caseID, kind: .chronology, text: "Second payment approved", eventDate: Date(timeIntervalSince1970: 1_772_000_000),
+                                        evidenceRef: nil, quote: "Ref A|B paid", actor: "Ada")
+        let snapshot = try #require(try await f.svc.snapshot(caseID: f.caseID, custody: []))
+        let report = CaseFileDocuments.caseFileReport(snapshot, by: "Ada")
+        #expect(report.contains("| Date | What happened | Source |\n|---|---|---|\n"), "\(report)")
+        #expect(report.contains("| Second payment approved — “Ref A\\|B paid”"), "the bar is escaped in the Markdown")
+        let blocks = CaseReportDocumentRenderer.blocks(report)
+        let table = blocks.compactMap { b -> [[String]]? in if case .table(let rows) = b, rows.first == ["Date", "What happened", "Source"] { return rows }; return nil }.first
+        let rows = try #require(table)
+        #expect(rows.count == 2 && rows[1].count == 3 && rows[1][1].contains("“Ref A|B paid”") && rows[1][2] == "—", "\(rows)")
+        let docx = try #require(CaseReportDocumentRenderer.docx(report, paper: .a4))
+        let xml = String(decoding: try ZIPReader(data: docx).read("word/document.xml"), as: UTF8.self)
+        #expect(xml.contains("<w:tbl>") && xml.contains("What happened") && xml.contains("Ref A|B paid"))
+    }
+
     @Test("GUI walk 2026-12-09 (route 19): an export's receipt goes beside the file when allowed, otherwise into the app's Export receipts folder — the export never reports failure because of its receipt")
     @MainActor func exportReceiptFallsBack() throws {
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent("receipt-\(UUID().uuidString)", isDirectory: true)
