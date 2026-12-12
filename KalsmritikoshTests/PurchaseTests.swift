@@ -300,9 +300,12 @@ struct EntitlementBoundaryTests {
                 await #expect(throws: PaidUse.Refused.self) {
                     _ = try await datasets.createDataset(workspaceID: UUID(), title: "d", mode: .simple, actor: "me", at: t0)
                 }
-                await #expect(throws: PaidUse.Refused.self) {
+                // Love programme L1: opening a case is free — it reaches its own validation (no such workspace here);
+                // adding the person's own documents is the paid step.
+                await #expect(throws: InvestigationCaseError.self) {
                     _ = try await cases.createCase(workspaceID: UUID(), title: "c", actor: "me", at: t0)
                 }
+                #expect(PaidUse.refusal("add documents", importing: true) != nil)
                 #expect(PaidUse.refusal("read your folders", importing: true) != nil, "background reads skip silently")
             }
         }

@@ -42,7 +42,9 @@ public actor InvestigationCaseRepository {
                            timeWindowStart: Date? = nil, timeWindowEnd: Date? = nil,
                            possibleDeadlineNote: String? = nil, context: CaseContextProposal? = nil,
                            actor: String, at date: Date) async throws -> InvestigationCase {
-        try PaidUse.require("open a case")
+        // Love programme L1 (owner 2026-12-06): opening a case is free, so a new person sees value before paying; the plans
+        // appear the first time they add their OWN documents to a case ("add documents", AppState.addDocumentsToCase and every
+        // other import, `importing: true`). Every edit, analysis and job inside the case stays a paid step.
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty else { throw InvestigationCaseError.blankTitle }
         let cleanActor = actor.trimmingCharacters(in: .whitespacesAndNewlines)

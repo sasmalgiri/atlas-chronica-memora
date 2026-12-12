@@ -607,9 +607,9 @@ struct BaseCaseLapsedBoundaryTests {
             try await PaidUse.TestOverride.$sample.withValue(false) {
                 // The override is in force: paid edits are refused.
                 #expect(PaidUse.refusal("edit the case file") != nil)
-                await #expect(throws: PaidUse.Refused.self) {
-                    _ = try await f.cases.createCase(workspaceID: f.workspaceID, title: "New while lapsed", actor: "Ada", at: Date())
-                }
+                // Love programme L1: opening a case is free; adding the person's own documents to it is the paid step.
+                _ = try await f.cases.createCase(workspaceID: f.workspaceID, title: "New while lapsed", actor: "Ada", at: Date())
+                #expect(PaidUse.refusal("add documents", importing: true) != nil)
 
                 // The map loads, with the case's items.
                 let load = await caseMapLoad(f)

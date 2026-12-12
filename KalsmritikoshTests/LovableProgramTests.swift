@@ -26,6 +26,36 @@ struct LovableProgramTests {
         #expect(!Entitlement.notStarted.allowsPaidUse, "paid steps still need a plan")
     }
 
+    @Test("L1: no plan → a case opens; adding the person's own documents to it opens the plan sheet with its reason; the sample case never asks")
+    @MainActor func plansOnFirstOwnDocuments() async throws {
+        let db = try await MigrationFixtureBuilder.database(atVersion: SchemaMigrations.latestVersion)
+        let ws = UUID()
+        try await db.exec("INSERT INTO workspaces (id, title, created_at, updated_at) VALUES (?,?,?,?);", [.uuid(ws), .text("Matter"), .real(1), .real(1)])
+        let cases = InvestigationCaseRepository(database: db)
+        try await PaidUse.TestOverride.$entitlement.withValue(.notStarted) {
+            try await PaidUse.TestOverride.$sample.withValue(false) {
+                let c = try await cases.createCase(workspaceID: ws, title: "Was the supplier paid twice?", actor: "Ada", at: Date())
+                #expect(c.status == .open, "a new person opens a case without a plan")
+                #expect(PaidUse.refusal("add documents", importing: true) != nil, "their own documents are the paid step")
+                #expect(PaidUse.refusal("edit the case file") != nil, "every other paid step is unchanged")
+            }
+        }
+        // The case's "Add documents…" asks the plans first; with no plan the sheet opens with its reason.
+        let center = PurchaseCenter(talksToStore: false)
+        center.apply(.notStarted)
+        #expect(!center.allowPaidAction("add documents", importing: true))
+        #expect(center.paywallRequested == "add documents")
+        #expect(PaywallWords.subscribeTitle("add documents") == "Subscribe to add documents")
+        #expect(PaywallWords.neededReason("add documents").hasPrefix("A subscription is needed to add documents."))
+        let adder = try Self.source("Kalsmritikosh/App/AppState+CaseDocuments.swift")
+        #expect(adder.contains("allowPaidAction(\"add documents\", importing: true)"))
+        let repo = try Self.source("Kalsmritikosh/Personas/Investigator/InvestigationCaseRepository.swift")
+        #expect(!repo.contains("PaidUse.require(\"open a case\")"), "opening a case is free")
+        // The sample case: working in it never asks for a plan.
+        #expect(PaidUse.refusal("edit the case file", sample: true, entitlement: .notStarted) == nil)
+        #expect(PaidUse.refusal("record money", sample: true, entitlement: .notStarted) == nil)
+    }
+
     @Test("L1: the introduction's last page says what is really happening")
     @MainActor func honestDoneText() {
         #expect(OnboardingView.doneText(folders: 0, canRead: false).hasPrefix("You can try the sample case"))
