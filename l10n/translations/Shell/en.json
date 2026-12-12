@@ -1,0 +1,182 @@
+{
+ "_meta": {
+  "state": "translated",
+  "source": "English source plural forms (CS3 part A)."
+ },
+ "noun.case.count": {
+  "one": "%lld case",
+  "other": "%lld cases"
+ },
+ "noun.matter.count": {
+  "one": "%lld matter",
+  "other": "%lld matters"
+ },
+ "noun.story.count": {
+  "one": "%lld story",
+  "other": "%lld stories"
+ },
+ "noun.project.count": {
+  "one": "%lld project",
+  "other": "%lld projects"
+ },
+ "noun.claim.count": {
+  "one": "%lld claim",
+  "other": "%lld claims"
+ },
+ "noun.engagement.count": {
+  "one": "%lld engagement",
+  "other": "%lld engagements"
+ },
+ "noun.researchCase.count": {
+  "one": "%lld research case",
+  "other": "%lld research cases"
+ },
+ "noun.ownFile.count": {
+  "one": "%lld file",
+  "other": "%lld files"
+ },
+ "map.card.family.events": {
+  "one": "%lld event",
+  "other": "%lld events"
+ },
+ "map.card.family.people": {
+  "one": "%lld person",
+  "other": "%lld people"
+ },
+ "map.card.origins": {
+  "one": "%1$lld record — %2$@",
+  "other": "%1$lld records — %2$@"
+ },
+ "noun.case.foundNames": {
+  "one": "%lld name in the documents is not a person of this case — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this case — drawn faded; select one to add it."
+ },
+ "noun.matter.foundNames": {
+  "one": "%lld name in the documents is not a person of this matter — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this matter — drawn faded; select one to add it."
+ },
+ "noun.story.foundNames": {
+  "one": "%lld name in the documents is not a person of this story — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this story — drawn faded; select one to add it."
+ },
+ "noun.project.foundNames": {
+  "one": "%lld name in the documents is not a person of this project — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this project — drawn faded; select one to add it."
+ },
+ "noun.claim.foundNames": {
+  "one": "%lld name in the documents is not a person of this claim — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this claim — drawn faded; select one to add it."
+ },
+ "noun.engagement.foundNames": {
+  "one": "%lld name in the documents is not a person of this engagement — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this engagement — drawn faded; select one to add it."
+ },
+ "noun.researchCase.foundNames": {
+  "one": "%lld name in the documents is not a person of this research case — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this research case — drawn faded; select one to add it."
+ },
+ "noun.ownFile.foundNames": {
+  "one": "%lld name in the documents is not a person of my file — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of my file — drawn faded; select one to add it."
+ },
+ "history.count.documentsAdmitted": {
+  "one": "%lld document admitted",
+  "other": "%lld documents admitted"
+ },
+ "history.count.documentsExcluded": {
+  "one": "%lld document excluded",
+  "other": "%lld documents excluded"
+ },
+ "history.count.linksDrawn": {
+  "one": "%lld link drawn",
+  "other": "%lld links drawn"
+ },
+ "history.count.linksRevised": {
+  "one": "%lld link revised",
+  "other": "%lld links revised"
+ },
+ "history.count.linksWithdrawn": {
+  "one": "%lld link withdrawn",
+  "other": "%lld links withdrawn"
+ },
+ "history.count.decisions": {
+  "one": "%lld review decision",
+  "other": "%lld review decisions"
+ },
+ "history.count.questions": {
+  "one": "%lld question recorded or decided",
+  "other": "%lld questions recorded or decided"
+ },
+ "history.count.autofillUndone": {
+  "one": "%lld Auto-fill undone",
+  "other": "%lld Auto-fills undone"
+ },
+ "history.count.linesDismissed": {
+  "one": "%lld automatic line dismissed",
+  "other": "%lld automatic lines dismissed"
+ },
+ "history.count.linesShown": {
+  "one": "%lld automatic line shown again",
+  "other": "%lld automatic lines shown again"
+ },
+ "history.count.cardsMoved": {
+  "one": "%lld card moved",
+  "other": "%lld cards moved"
+ },
+ "history.count.cardsArranged": {
+  "one": "%lld card arranged",
+  "other": "%lld cards arranged"
+ },
+ "history.count.cardsPinned": {
+  "one": "%lld card pinned or unpinned",
+  "other": "%lld cards pinned or unpinned"
+ },
+ "history.count.cardsPlaced": {
+  "one": "%lld new card placed",
+  "other": "%lld new cards placed"
+ },
+ "history.count.cardsReset": {
+  "one": "%lld card's place forgotten (Reset view)",
+  "other": "%lld cards' places forgotten (Reset view)"
+ },
+ "history.count.cardsRestored": {
+  "one": "%lld card put back as it was",
+  "other": "%lld cards put back as they were"
+ },
+ "history.count.cardsUndone": {
+  "one": "%lld card put back by Undo",
+  "other": "%lld cards put back by Undo"
+ },
+ "history.count.caseLog": {
+  "one": "%lld other case log entry",
+  "other": "%lld other case log entries"
+ },
+ "history.count.autofill.chronology": {
+  "one": "Auto-fill added %lld chronology entry",
+  "other": "Auto-fill added %lld chronology entries"
+ },
+ "history.count.autofill.person": {
+  "one": "Auto-fill added %lld person",
+  "other": "Auto-fill added %lld people"
+ },
+ "history.count.autofill.money": {
+  "one": "Auto-fill added %lld money record",
+  "other": "Auto-fill added %lld money records"
+ },
+ "history.count.autofill.exhibit": {
+  "one": "Auto-fill added %lld exhibit",
+  "other": "Auto-fill added %lld exhibits"
+ },
+ "history.count.autofill.task": {
+  "one": "Auto-fill added %lld task",
+  "other": "Auto-fill added %lld tasks"
+ },
+ "history.count.autofill.issueLink": {
+  "one": "Auto-fill added %lld evidence link to an issue",
+  "other": "Auto-fill added %lld evidence links to issues"
+ },
+ "history.count.autofill.statement": {
+  "one": "Auto-fill added %lld bank statement",
+  "other": "Auto-fill added %lld bank statements"
+ }
+}

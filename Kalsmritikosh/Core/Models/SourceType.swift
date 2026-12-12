@@ -140,7 +140,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
                 || path.contains("/microsoft/edge/") || path.contains("/arc/user data/")) {
             return .chromeHistory
         }
-        if name.hasPrefix("whatsapp chat ") || name.hasPrefix("_chat ")
+        // R2 (2026-12-06): the file inside a WhatsApp export is "_chat.txt"; Android names it "WhatsApp Chat - Name.txt".
+        if name.hasPrefix("whatsapp chat") || name.hasPrefix("_chat ") || name == "_chat.txt"
             || name.contains("signal-") || name.contains("slack-export") {
             return .chatExport
         }
@@ -268,6 +269,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "xml": return .xml
         case "plist": return .plist
         case "log": return .log
+        case "journal", "journal~": return .log   // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet: binary systemd journal.
         case "sqlite", "sqlite3", "db": return .sqlite
         case "xlsx": return .xlsx
         case "xls": return .xls
@@ -292,6 +294,8 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "heic": return .heic
         case "tiff", "tif": return .tiff
         case "webp": return .webp
+        // R3 (2026-12-06): Image I/O reads GIF and BMP as it reads PNG; the file keeps its own name and extension.
+        case "gif", "bmp": return .png
         case "mp3": return .mp3
         case "wav": return .wav
         case "m4a": return .m4a
@@ -300,7 +304,7 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         case "caf": return .caf
         case "flac": return .flac
         case "3gp", "3gpp": return .threegp
-        case "mp4": return .mp4
+        case "mp4", "m4v": return .mp4   // R3: .m4v is the MPEG-4 container AVFoundation reads
         case "mov": return .mov
         case "zip": return .zip
         // E-6 — a Cellebrite UFDR is a plain ZIP (report.xml + extracted media), so
@@ -345,6 +349,9 @@ public enum SourceType: String, Codable, CaseIterable, Sendable {
         if has([0x72, 0x65, 0x67, 0x66]) { return .registryHive }         // "regf"
         // HOST-3 — "ElfFile": a Windows event log, however it was renamed.
         if has([0x45, 0x6C, 0x66, 0x46, 0x69, 0x6C, 0x65]) { return .eventLog }   // "ElfFile"
+        // Unified path SRC-12 (owner 2026-11-22, round 2) — not tested yet. "LPKSHHRH": a binary systemd journal,
+        // read by the log lane (JournaldReader) — formats die at ingestion, so no new source type.
+        if has(Array("LPKSHHRH".utf8)) { return .log }
         // HOST-6a — a Windows shortcut: header size 0x4C followed by the shell
         // link class id. Sixteen bytes of it are already unambiguous, and a
         // renamed `.lnk` is routine in an extraction.
@@ -472,8 +479,8 @@ public extension SourceType {
     /// the app extracts content from. Legacy-binary Office (.doc/.xls/.ppt) and
     /// Outlook mail (.msg/.pst) are INCLUDED (owner decision 2026-08-20): their
     /// loaders do extract real content, though the legacy-binary ones can be
-    /// partial. Still excluded are the true no-read stubs — .nsf, .rar, .7z and
-    /// Keynote (decoder pending) — and the path-pattern chat/browser DBs, which
+    /// partial. RAR and 7z are read through the system libarchive (IN-24, round 2).
+    /// Still excluded are the true no-read stubs — .nsf and Keynote (decoder pending) — and the path-pattern chat/browser DBs, which
     /// aren't hand-picked documents.
     nonisolated static let attachableExtensions: [String] = [
         // Documents (incl. legacy .doc — partial OLE2 extraction)
@@ -487,13 +494,15 @@ public extension SourceType {
         // Email (incl. Outlook .msg / .pst)
         "mbox", "eml", "emlx", "msg", "pst",
         // Images
-        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp",
+        "png", "jpg", "jpeg", "heic", "tiff", "tif", "webp", "gif", "bmp",
         // Audio
         "mp3", "wav", "m4a", "aac", "aiff", "aif", "aifc", "caf", "flac", "3gp", "3gpp",
         // Video
-        "mp4", "mov",
+        "mp4", "m4v", "mov",
         // Archives (incl. a Cellebrite .ufdr report, which is a ZIP)
         "zip", "ufdr",
+        // Unified path IN-24 (owner 2026-11-22, round 2) — not tested yet. RAR and 7z through the system libarchive.
+        "rar", "7z",
     ]
 
     /// The attachable set as `UTType`s for SwiftUI `.fileImporter` /
@@ -504,5 +513,5 @@ public extension SourceType {
 
     /// One-line, human-readable summary of the supported formats for tooltips.
     nonisolated static let attachableSummary =
-        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst), images, audio and video, ZIP archives and Cellebrite .ufdr reports."
+        "PDF, Word (.doc/.docx), Excel (.xls/.xlsx), CSV, PowerPoint (.ppt/.pptx), RTF, ODT, EPUB, HTML, JSON, XML, text & logs, SQLite, email (.mbox/.eml/.msg/.pst), images, audio and video, ZIP, RAR and 7z archives and Cellebrite .ufdr reports."
 }

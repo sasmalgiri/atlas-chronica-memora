@@ -440,8 +440,8 @@ struct AllDomainSyntheticMatrixTests {
                 + "\(p.maxRootExpandedBytes >> 30) GiB per root, \(p.maxNestedContainerCount) nested archives, "
                 + "\(p.maxCompressionRatio):1 ratio; beyond a limit a member is recorded as blocked, never read")
         case .rar, .sevenZip:
-            return MeasuredRow(type: type, claimed: claim, measured: "NOT EXPANDED", evidence:
-                "recognized and kept with custody; no native decoder, so members are not read (recorded as unsupported)")
+            return MeasuredRow(type: type, claimed: claim, measured: "CONTAINER", evidence:
+                "members expanded through the macOS system libarchive with the ZIP limits (RAR4 and RAR5 stored, compressed, solid, multi-volume and ARM-filter samples in RAR5ArchiveTests and UnifiedPathForensicTests; 7z in UnifiedPathIngestTests); a password-protected member or list of files is recorded as not read")
         default:
             let why = Self.isMediaType(type) ? "no fixture: speech transcription (PARTIAL) when the module is on, else deferred"
                 : "no structural parser: kept with custody, content not interpreted"
