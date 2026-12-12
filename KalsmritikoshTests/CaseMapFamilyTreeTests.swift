@@ -165,6 +165,44 @@ struct CaseMapFamilyTreeTests {
         let pts = r.placements.values.map(\.point)
         for i in pts.indices { for j in pts.indices where j > i { #expect(!CaseMapStoryLayout.overlaps(pts[i], pts[j], margin: 0)) } }
     }
+
+    @Test("Weak spot 2026-12-12: a spouse who married in is not pulled across their partner's brothers and sisters — no two parent lines cross")
+    func parentLinesDoNotCross() throws {
+        // Albert + Beatrice → Edward and George; Charles + Dora → Frances; Edward married Frances. By name the row read
+        // Edward, Frances (pulled beside him), George — George's lines from Albert and Beatrice crossed Frances's from Charles and Dora.
+        var nodes = [S3Synth.node(c, .caseFile, "case", .question, "Who were Frances Lowe's parents?")]
+        for (r, name) in [("albert", "Albert Hale"), ("beatrice", "Beatrice Hale"), ("charles", "Charles Lowe"), ("dora", "Dora Lowe"),
+                          ("edward", "Edward Hale"), ("george", "George Hale"), ("frances", "Frances Lowe")] {
+            nodes.append(S3Synth.node(c, .person, r, .person, name))
+        }
+        let links = [FamilyFixture.line(.spouseOf, "albert", "beatrice"), FamilyFixture.line(.spouseOf, "charles", "dora"),
+                     FamilyFixture.line(.parentOf, "albert", "edward"), FamilyFixture.line(.parentOf, "beatrice", "edward"),
+                     FamilyFixture.line(.parentOf, "albert", "george"), FamilyFixture.line(.parentOf, "beatrice", "george"),
+                     FamilyFixture.line(.parentOf, "charles", "frances"), FamilyFixture.line(.parentOf, "dora", "frances"),
+                     FamilyFixture.line(.spouseOf, "edward", "frances")]
+        let p = S3Synth.projection(c, nodes, links)
+        let r = CaseMapStoryLayout.layout(p, kind: .familyTree)
+        func pt(_ s: String) throws -> CaseMapPoint { try #require(r.placements[id(s)]?.point, "\(s) placed") }
+        // Straight segments parent → child. Lines of one couple to their children may meet (two parents, two children); lines
+        // of different families must not cross.
+        let parentLinks = p.links.filter { $0.type == .parentOf }
+        var parentsOf: [CaseMapNodeID: Set<CaseMapNodeID>] = [:]
+        for l in parentLinks { parentsOf[l.to, default: []].insert(l.from) }
+        let family = parentLinks.map { parentsOf[$0.to] ?? [] }
+        let segments = try parentLinks.map { (try #require(r.placements[$0.from]?.point), try #require(r.placements[$0.to]?.point)) }
+        func cross(_ a: (CaseMapPoint, CaseMapPoint), _ b: (CaseMapPoint, CaseMapPoint)) -> Bool {
+            func side(_ p: CaseMapPoint, _ q: CaseMapPoint, _ r: CaseMapPoint) -> Double { (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) }
+            let d1 = side(a.0, a.1, b.0), d2 = side(a.0, a.1, b.1), d3 = side(b.0, b.1, a.0), d4 = side(b.0, b.1, a.1)
+            return d1 * d2 < 0 && d3 * d4 < 0
+        }
+        var crossings = 0
+        for i in segments.indices { for j in segments.indices where j > i && family[i] != family[j] && cross(segments[i], segments[j]) { crossings += 1 } }
+        #expect(crossings == 0, "\(crossings) lines of different families cross")
+        // Still: the couple side by side, every child under its parents' row, the same tree from the records in another order.
+        #expect(abs(try pt("edward").x - pt("frances").x) == CaseMapCardSize.story.width + 28)
+        #expect(try pt("george").x < pt("edward").x && pt("edward").x < pt("frances").x, "George by his parents, Frances towards hers")
+        #expect(CaseMapStoryLayout.layout(S3Synth.projection(c, p.nodes.reversed(), p.links.reversed()), kind: .familyTree) == r)
+    }
 }
 
 // MARK: - The family lines in the ledger (v230)

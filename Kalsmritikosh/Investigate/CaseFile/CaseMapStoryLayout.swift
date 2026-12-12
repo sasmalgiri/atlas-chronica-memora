@@ -1064,22 +1064,43 @@ public nonisolated enum CaseMapStoryLayout {
                     let xs = (parentsOf[id] ?? []).compactMap { xOf[$0] }
                     return xs.isEmpty ? .infinity : xs.reduce(0, +) / Double(xs.count)
                 }
-                let first = (rows[g] ?? []).sorted { a, b in
-                    let ka = key(a), kb = key(b)
-                    if ka != kb { return ka < kb }
+                func titleOrder(_ a: CaseMapNodeID, _ b: CaseMapNodeID) -> Bool {
                     let ta = p.node(a).map(titleKey) ?? "", tb = p.node(b).map(titleKey) ?? ""
                     return ta != tb ? ta < tb : a < b
                 }
-                // Spouses side by side: each person, then their spouses in this row not placed yet.
-                var line: [CaseMapNodeID] = []
-                var seen = Set<CaseMapNodeID>()
-                let inRow = Set(first)
-                for id in first where !seen.contains(id) {
-                    line.append(id); seen.insert(id)
-                    for s in byTitle(spouseOf[id] ?? [], p) where inRow.contains(s) && !seen.contains(s) { line.append(s); seen.insert(s) }
+                func byKey(_ a: CaseMapNodeID, _ b: CaseMapNodeID) -> Bool {
+                    let ka = key(a), kb = key(b)
+                    return ka != kb ? ka < kb : titleOrder(a, b)
                 }
+                // Spouses side by side, without lines crossing (map weak spot 2026-12-12): a married couple used to be placed
+                // where the first of them fell, pulling the other spouse across the first one's brothers and sisters, so the
+                // spouse's own parent lines crossed theirs. Now each couple (the people of this row joined by marriage) is
+                // one unit, placed at the mean of its members' parents; inside it each person sits towards their own parents.
+                let inRow = Set(rows[g] ?? [])
+                var unitOf: [CaseMapNodeID: Int] = [:]
+                var units: [[CaseMapNodeID]] = []
+                for id in (rows[g] ?? []).sorted(by: byKey) where unitOf[id] == nil {
+                    var members: [CaseMapNodeID] = [], stack = [id]
+                    unitOf[id] = units.count
+                    while let m = stack.popLast() {
+                        members.append(m)
+                        for s in spouseOf[m] ?? [] where inRow.contains(s) && unitOf[s] == nil { unitOf[s] = units.count; stack.append(s) }
+                    }
+                    units.append(members.sorted(by: byKey))
+                }
+                func unitKey(_ u: [CaseMapNodeID]) -> Double {
+                    let ks = u.map(key).filter(\.isFinite)
+                    return ks.isEmpty ? .infinity : ks.reduce(0, +) / Double(ks.count)
+                }
+                let line = units.sorted { a, b in
+                    let ka = unitKey(a), kb = unitKey(b)
+                    return ka != kb ? ka < kb : byKey(a[0], b[0])
+                }.flatMap { $0 }
                 ordered[g] = line
-                for (i, id) in line.enumerated() { xOf[id] = Double(i) * (W + gapX) + W / 2 }
+                // Places measured from the row's middle, as the rows are drawn (each row is centred), so a child's place under
+                // its parents compares like with like across rows of different widths.
+                let width = Double(line.count) * W + Double(max(0, line.count - 1)) * gapX
+                for (i, id) in line.enumerated() { xOf[id] = Double(i) * (W + gapX) + W / 2 - width / 2 }
                 rowWidths[g] = Double(line.count) * W + Double(max(0, line.count - 1)) * gapX
             }
             // At least three cards wide, so the lane's title (with the GPS rule) is never cut by the lane beside it.
