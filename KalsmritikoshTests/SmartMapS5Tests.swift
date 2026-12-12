@@ -432,7 +432,7 @@ struct SmartMapS5TimeTests {
         // The report prints it at its precision, with what the order does not establish.
         let snap = try #require(try await f.svc.snapshot(caseID: c, custody: []))
         let report = CaseFileDocuments.caseFileReport(snap, by: "Ada")
-        #expect(report.contains("between 3 Mar 2024 and 5 Mar 2024: Seal broken"))
+        #expect(report.contains("| between 3 Mar 2024 and 5 Mar 2024 | Seal broken"))
         #expect(report.contains("approximately February 2024"))
         #expect(report.contains("Order cannot be determined from the recorded dates between"))
         #expect(report.contains("not evidence of the sequence"))
