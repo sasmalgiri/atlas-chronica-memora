@@ -157,7 +157,7 @@ public struct CasesView: View {
                     TableColumn(w.caseColumn) { r in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.title).fontWeight(.medium)
-                            if let k = CaseTemplate.template(id: r.kind) { Text(k.title).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                            if let k = CaseTemplate.template(id: r.kind) { Text(k.displayTitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                         }
                         // CS3: VoiceOver says the row in the person's words ("Matter: Harbour v Wells"); the title is literal.
                         .accessibilityElement(children: .combine)
@@ -369,7 +369,7 @@ struct NewCaseSheet: View {
                         Picker("What it is about (optional)", selection: $templateID) {
                             Text("None — start empty").tag("")
                             Section("Built in") {
-                                ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+                                ForEach(CaseTemplate.all) { Text($0.displayTitle).tag($0.id) }
                             }
                             // Case workflow (owner 2026-12-10): the person's own templates beside the built-in ones, marked.
                             if !userTemplates.isEmpty {

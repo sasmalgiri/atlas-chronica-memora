@@ -31,6 +31,26 @@ public nonisolated struct CaseTemplate: Identifiable, Sendable, Equatable {
 
     public static func template(id: String?) -> CaseTemplate? { all.first { $0.id == id } }
 
+    /// The subject's name in the interface language (GUI walk 2026-12-12: the first-run chooser's "What it is about" showed
+    /// "Internal misconduct or an incident" in English under German, Hindi and Chinese headings). `title` stays the English
+    /// record (written into plans and templates); screens show this.
+    public var displayTitle: String {
+        switch id {
+        case "workplace": return String(localized: "caseTemplate.workplace.title", defaultValue: "Workplace complaint (harassment, discrimination, policy breach)", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "internal": return String(localized: "caseTemplate.internal.title", defaultValue: "Internal misconduct or an incident", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "ipTheft": return String(localized: "caseTemplate.ipTheft.title", defaultValue: "IP theft or a data leak", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name. IP = intellectual property.")
+        case "financial": return String(localized: "caseTemplate.financial.title", defaultValue: "Fraud, embezzlement or missing funds", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "insurance": return String(localized: "caseTemplate.insurance.title", defaultValue: "A suspicious insurance claim", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "safety": return String(localized: "caseTemplate.safety.title", defaultValue: "A safety incident", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "research": return String(localized: "caseTemplate.research.title", defaultValue: "A research-integrity question", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "litigation": return String(localized: "caseTemplate.litigation.title", defaultValue: "A litigation matter", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        case "story": return String(localized: "caseTemplate.story.title", defaultValue: "A story to verify", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name: a journalist's story.")
+        case "lineage": return String(localized: "caseTemplate.lineage.title", defaultValue: "An identity or heirship question", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name: genealogy.")
+        case "personal": return String(localized: "caseTemplate.personal.title", defaultValue: "A personal dispute", table: "Shell", bundle: L10n.bundle, comment: "Case subject (template) name.")
+        default: return title
+        }
+    }
+
     public static let all: [CaseTemplate] = [
         CaseTemplate(
             id: "workplace", title: "Workplace complaint (harassment, discrimination, policy breach)",

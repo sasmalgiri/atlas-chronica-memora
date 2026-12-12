@@ -1082,5 +1082,16 @@
  "menu.contradictions.previous": "이전 모순",
  "menu.contradictions.confirm": "모순 확인",
  "menu.contradictions.dismiss": "모순 기각",
- "menu.contradictions.defer": "모순 보류"
+ "menu.contradictions.defer": "모순 보류",
+ "caseTemplate.workplace.title": "직장 내 고충(괴롭힘, 차별, 정책 위반)",
+ "caseTemplate.internal.title": "내부 비위 또는 사고",
+ "caseTemplate.ipTheft.title": "지식재산 도용 또는 데이터 유출",
+ "caseTemplate.financial.title": "사기, 횡령 또는 자금 누락",
+ "caseTemplate.insurance.title": "의심스러운 보험 청구",
+ "caseTemplate.safety.title": "안전 사고",
+ "caseTemplate.research.title": "연구 윤리 문제",
+ "caseTemplate.litigation.title": "소송 사건",
+ "caseTemplate.story.title": "검증할 기사",
+ "caseTemplate.lineage.title": "신원 또는 상속 문제",
+ "caseTemplate.personal.title": "개인 분쟁"
 }

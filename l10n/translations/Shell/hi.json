@@ -1093,5 +1093,16 @@
  "menu.contradictions.previous": "पिछला विरोधाभास",
  "menu.contradictions.confirm": "विरोधाभास की पुष्टि करें",
  "menu.contradictions.dismiss": "विरोधाभास ख़ारिज करें",
- "menu.contradictions.defer": "विरोधाभास स्थगित करें"
+ "menu.contradictions.defer": "विरोधाभास स्थगित करें",
+ "caseTemplate.workplace.title": "कार्यस्थल की शिकायत (उत्पीड़न, भेदभाव, नीति का उल्लंघन)",
+ "caseTemplate.internal.title": "आंतरिक कदाचार या कोई घटना",
+ "caseTemplate.ipTheft.title": "बौद्धिक संपदा की चोरी या डेटा लीक",
+ "caseTemplate.financial.title": "धोखाधड़ी, गबन या ग़ायब धनराशि",
+ "caseTemplate.insurance.title": "एक संदिग्ध बीमा दावा",
+ "caseTemplate.safety.title": "सुरक्षा से जुड़ी घटना",
+ "caseTemplate.research.title": "शोध-सत्यनिष्ठा का प्रश्न",
+ "caseTemplate.litigation.title": "एक मुक़दमा",
+ "caseTemplate.story.title": "सत्यापित करने के लिए एक ख़बर",
+ "caseTemplate.lineage.title": "पहचान या उत्तराधिकार का प्रश्न",
+ "caseTemplate.personal.title": "एक निजी विवाद"
 }

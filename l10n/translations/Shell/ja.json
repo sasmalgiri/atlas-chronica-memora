@@ -1082,5 +1082,16 @@
  "menu.contradictions.previous": "前の矛盾",
  "menu.contradictions.confirm": "矛盾を確定",
  "menu.contradictions.dismiss": "矛盾を却下",
- "menu.contradictions.defer": "矛盾を保留"
+ "menu.contradictions.defer": "矛盾を保留",
+ "caseTemplate.workplace.title": "職場での苦情（ハラスメント、差別、規程違反）",
+ "caseTemplate.internal.title": "社内の不正行為またはインシデント",
+ "caseTemplate.ipTheft.title": "知的財産の窃取またはデータ漏えい",
+ "caseTemplate.financial.title": "詐欺、横領、または資金の不明",
+ "caseTemplate.insurance.title": "不審な保険金請求",
+ "caseTemplate.safety.title": "安全上のインシデント",
+ "caseTemplate.research.title": "研究公正に関する問題",
+ "caseTemplate.litigation.title": "訴訟案件",
+ "caseTemplate.story.title": "検証する記事",
+ "caseTemplate.lineage.title": "身元または相続に関する問題",
+ "caseTemplate.personal.title": "個人的な紛争"
 }

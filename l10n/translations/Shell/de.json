@@ -1093,5 +1093,16 @@
  "menu.contradictions.previous": "Vorheriger Widerspruch",
  "menu.contradictions.confirm": "Widerspruch bestätigen",
  "menu.contradictions.dismiss": "Widerspruch verwerfen",
- "menu.contradictions.defer": "Widerspruch zurückstellen"
+ "menu.contradictions.defer": "Widerspruch zurückstellen",
+ "caseTemplate.workplace.title": "Beschwerde am Arbeitsplatz (Belästigung, Diskriminierung, Richtlinienverstoß)",
+ "caseTemplate.internal.title": "Internes Fehlverhalten oder ein Vorfall",
+ "caseTemplate.ipTheft.title": "Diebstahl geistigen Eigentums oder ein Datenleck",
+ "caseTemplate.financial.title": "Betrug, Unterschlagung oder fehlende Gelder",
+ "caseTemplate.insurance.title": "Ein verdächtiger Versicherungsfall",
+ "caseTemplate.safety.title": "Ein Sicherheitsvorfall",
+ "caseTemplate.research.title": "Eine Frage der wissenschaftlichen Integrität",
+ "caseTemplate.litigation.title": "Ein Rechtsstreit",
+ "caseTemplate.story.title": "Eine Geschichte, die zu prüfen ist",
+ "caseTemplate.lineage.title": "Eine Identitäts- oder Erbfolgefrage",
+ "caseTemplate.personal.title": "Eine persönliche Streitigkeit"
 }

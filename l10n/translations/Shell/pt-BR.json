@@ -1093,5 +1093,16 @@
  "menu.contradictions.previous": "Contradição anterior",
  "menu.contradictions.confirm": "Confirmar contradição",
  "menu.contradictions.dismiss": "Descartar contradição",
- "menu.contradictions.defer": "Adiar contradição"
+ "menu.contradictions.defer": "Adiar contradição",
+ "caseTemplate.workplace.title": "Reclamação no trabalho (assédio, discriminação, violação de política)",
+ "caseTemplate.internal.title": "Má conduta interna ou um incidente",
+ "caseTemplate.ipTheft.title": "Roubo de propriedade intelectual ou vazamento de dados",
+ "caseTemplate.financial.title": "Fraude, desvio ou recursos desaparecidos",
+ "caseTemplate.insurance.title": "Um sinistro de seguro suspeito",
+ "caseTemplate.safety.title": "Um incidente de segurança",
+ "caseTemplate.research.title": "Uma questão de integridade científica",
+ "caseTemplate.litigation.title": "Um processo judicial",
+ "caseTemplate.story.title": "Uma reportagem a verificar",
+ "caseTemplate.lineage.title": "Uma questão de identidade ou herança",
+ "caseTemplate.personal.title": "Uma disputa pessoal"
 }

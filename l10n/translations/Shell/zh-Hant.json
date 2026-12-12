@@ -1082,5 +1082,16 @@
  "menu.contradictions.previous": "上一個矛盾",
  "menu.contradictions.confirm": "確認矛盾",
  "menu.contradictions.dismiss": "駁回矛盾",
- "menu.contradictions.defer": "延後矛盾"
+ "menu.contradictions.defer": "延後矛盾",
+ "caseTemplate.workplace.title": "職場投訴（騷擾、歧視、違反政策）",
+ "caseTemplate.internal.title": "內部不當行為或事件",
+ "caseTemplate.ipTheft.title": "智慧財產竊取或資料外洩",
+ "caseTemplate.financial.title": "詐欺、挪用或資金短少",
+ "caseTemplate.insurance.title": "可疑的保險理賠",
+ "caseTemplate.safety.title": "安全事件",
+ "caseTemplate.research.title": "研究誠信問題",
+ "caseTemplate.litigation.title": "訴訟案件",
+ "caseTemplate.story.title": "待查證的報導",
+ "caseTemplate.lineage.title": "身分或繼承問題",
+ "caseTemplate.personal.title": "個人糾紛"
 }

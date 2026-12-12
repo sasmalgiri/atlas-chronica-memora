@@ -106,7 +106,7 @@ struct WorkflowTemplatesView: View {
 
     @ViewBuilder private var detail: some View {
         if let s = selected, s.hasPrefix("builtin:"), let t = CaseTemplate.template(id: String(s.dropFirst(8))) {
-            Text(t.title).font(.title3.weight(.semibold))
+            Text(t.displayTitle).font(.title3.weight(.semibold))
             Text("Built in. It cannot be changed; copy it to make a template of your own.").font(.callout).foregroundStyle(.secondary)
             Button("Copy to my templates") { Task { await copyBuiltIn(t) } }.caseMapControlHelp("Copy to my templates")
             bodyView(WorkflowTemplateBody(builtIn: t))

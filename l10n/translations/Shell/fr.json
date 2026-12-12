@@ -1093,5 +1093,16 @@
  "menu.contradictions.previous": "Contradiction précédente",
  "menu.contradictions.confirm": "Confirmer la contradiction",
  "menu.contradictions.dismiss": "Écarter la contradiction",
- "menu.contradictions.defer": "Reporter la contradiction"
+ "menu.contradictions.defer": "Reporter la contradiction",
+ "caseTemplate.workplace.title": "Plainte au travail (harcèlement, discrimination, manquement à une politique)",
+ "caseTemplate.internal.title": "Manquement interne ou incident",
+ "caseTemplate.ipTheft.title": "Vol de propriété intellectuelle ou fuite de données",
+ "caseTemplate.financial.title": "Fraude, détournement ou fonds manquants",
+ "caseTemplate.insurance.title": "Un sinistre d'assurance suspect",
+ "caseTemplate.safety.title": "Un incident de sécurité",
+ "caseTemplate.research.title": "Une question d'intégrité scientifique",
+ "caseTemplate.litigation.title": "Un contentieux",
+ "caseTemplate.story.title": "Une histoire à vérifier",
+ "caseTemplate.lineage.title": "Une question d'identité ou de succession",
+ "caseTemplate.personal.title": "Un litige personnel"
 }

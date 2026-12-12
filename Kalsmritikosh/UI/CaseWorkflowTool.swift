@@ -491,7 +491,7 @@ struct CaseWorkflowSaveSheet: View {
                 }
                 Picker("What it is about", selection: $subject) {
                     Text("Anything").tag("")
-                    ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+                    ForEach(CaseTemplate.all) { Text($0.displayTitle).tag($0.id) }
                 }
                 Picker("Save as", selection: $newVersionOf) {
                     Text("A new template").tag(UUID?.none)
@@ -561,7 +561,7 @@ struct WorkflowTemplatePicker: View {
         Picker(label, selection: $choice) {
             Text("Choose a template").tag("")
             Section("Built in") {
-                ForEach(CaseTemplate.all) { Text("\($0.title) (built in)").tag(WorkflowTemplateChoice.builtIn($0.id).id) }
+                ForEach(CaseTemplate.all) { Text("\($0.displayTitle) (built in)").tag(WorkflowTemplateChoice.builtIn($0.id).id) }
             }
             if !templates.isEmpty {
                 Section("Your templates") {

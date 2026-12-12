@@ -38,14 +38,14 @@ struct WorkProfilePicker: View {
             }
             Text("What it is about").font(.headline).padding(.top, 4)
             Picker("What it is about", selection: $subject) {
-                ForEach(CaseTemplate.all) { Text($0.title).tag($0.id) }
+                ForEach(CaseTemplate.all) { Text($0.displayTitle).tag($0.id) }
             }
             .labelsHidden()
             .accessibilityIdentifier("workProfile.subject")
             // CS2 (owner 2026-12-10) — the default working country: suggested from this Mac's region setting, confirmed here.
             WorkingCountrySection().padding(.top, 4)
             if let p = persona {
-                Text(p.caseNoun.profileSummary(subject: CaseTemplate.template(id: subject)?.title ?? String(localized: "workProfile.emptyPlan", defaultValue: "An empty plan", table: "Shell", bundle: L10n.bundle, comment: "Your work: the subject name when no subject is chosen."),
+                Text(p.caseNoun.profileSummary(subject: CaseTemplate.template(id: subject)?.displayTitle ?? String(localized: "workProfile.emptyPlan", defaultValue: "An empty plan", table: "Shell", bundle: L10n.bundle, comment: "Your work: the subject name when no subject is chosen."),
                                                outputs: p.outputs.map { $0.label(for: p) }.formatted(.list(type: .and))))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

@@ -1082,5 +1082,16 @@
  "menu.contradictions.previous": "上一个矛盾",
  "menu.contradictions.confirm": "确认矛盾",
  "menu.contradictions.dismiss": "驳回矛盾",
- "menu.contradictions.defer": "推迟矛盾"
+ "menu.contradictions.defer": "推迟矛盾",
+ "caseTemplate.workplace.title": "职场投诉（骚扰、歧视、违反制度）",
+ "caseTemplate.internal.title": "内部不当行为或事件",
+ "caseTemplate.ipTheft.title": "知识产权盗窃或数据泄露",
+ "caseTemplate.financial.title": "欺诈、挪用或资金缺失",
+ "caseTemplate.insurance.title": "可疑的保险索赔",
+ "caseTemplate.safety.title": "安全事件",
+ "caseTemplate.research.title": "科研诚信问题",
+ "caseTemplate.litigation.title": "诉讼事项",
+ "caseTemplate.story.title": "待核实的报道",
+ "caseTemplate.lineage.title": "身份或继承问题",
+ "caseTemplate.personal.title": "个人纠纷"
 }
