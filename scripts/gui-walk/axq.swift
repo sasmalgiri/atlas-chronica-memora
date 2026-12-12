@@ -249,18 +249,32 @@ case "moveto":
 case "drag":
     guard args.count > 5, let x1 = Double(args[2]), let y1 = Double(args[3]), let x2 = Double(args[4]), let y2 = Double(args[5]) else { exit(2) }
     let a = CGPoint(x: x1, y: y1), b = CGPoint(x: x2, y: y2)
-    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: a, mouseButton: .left)?.post(tap: .cghidEventTap)
+    // One source for the whole gesture, a click count of 1 on every event and the movement in each dragged event: AppKit then
+    // treats it as one press-drag-release of the left button (2026-12-12; bare events reached the map in 2 of 9 runs).
+    let src = CGEventSource(stateID: .hidSystemState)
+    func post(_ type: CGEventType, _ p: CGPoint, from last: CGPoint? = nil) {
+        guard let e = CGEvent(mouseEventSource: src, mouseType: type, mouseCursorPosition: p, mouseButton: .left) else { return }
+        if type != .mouseMoved { e.setIntegerValueField(.mouseEventClickState, value: 1) }
+        if let last {
+            e.setIntegerValueField(.mouseEventDeltaX, value: Int64((p.x - last.x).rounded()))
+            e.setIntegerValueField(.mouseEventDeltaY, value: Int64((p.y - last.y).rounded()))
+        }
+        e.post(tap: .cghidEventTap)
+    }
+    post(.mouseMoved, a)
     usleep(300_000)
-    CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: a, mouseButton: .left)?.post(tap: .cghidEventTap)
+    post(.leftMouseDown, a)
     usleep(150_000)
+    var last = a
     for k in 1...20 {
         let t = Double(k) / 20
         let q = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
-        CGEvent(mouseEventSource: nil, mouseType: .leftMouseDragged, mouseCursorPosition: q, mouseButton: .left)?.post(tap: .cghidEventTap)
+        post(.leftMouseDragged, q, from: last)
+        last = q
         usleep(30_000)
     }
     usleep(150_000)
-    CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: b, mouseButton: .left)?.post(tap: .cghidEventTap)
+    post(.leftMouseUp, b)
     print("dragged")
 case "items":
     _ = walk(root) { m in if str(m, kAXRoleAttribute) == "AXMenuItem" && !str(m, kAXTitleAttribute).isEmpty { print(str(m, kAXTitleAttribute)) }; return false }

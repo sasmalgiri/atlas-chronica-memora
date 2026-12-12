@@ -112,8 +112,11 @@ sleep 5   # let a reload after the previous step settle before reading where the
 A=$(ms_card "Evidence: "); B=$(ms_card "Question: ")
 fa=""; fb=""; [ -n "$A" ] && fa=$(ms_frame "$A"); [ -n "$B" ] && fb=$(ms_frame "$B")
 if [ -n "$fa" ] && [ -n "$fb" ]; then
-  IFS=, read -r ax ay aw ah <<<"$fa"; IFS=, read -r bx by bw bh <<<"$fb"
   mouse "$A"; sleep 1.5                                          # selected: its link handle shows on its right edge
+  # Read where the two cards are AFTER the selection: selecting can change the map's frame (the inspector), and a drag from the
+  # frames read before it can start beside the handle (2026-12-12; the drag passed 2 of 9 runs on 2026-12-10).
+  fa2=$(ms_frame "$A"); fb2=$(ms_frame "$B"); [ -n "$fa2" ] && fa=$fa2; [ -n "$fb2" ] && fb=$fb2
+  IFS=, read -r ax ay aw ah <<<"$fa"; IFS=, read -r bx by bw bh <<<"$fb"
   "$AXQ" drag $((ax + aw - 3)) $((ay + ah / 2)) $((bx + bw / 2)) $((by + bh / 2)) >/dev/null; sleep 2
   if wait_text "\|case.map.linkEditor$" 6; then
     pass "MAP-STORY drag from “$A”'s link handle to “$B” opens the link editor"
