@@ -101,3 +101,27 @@ struct ExportLanguageTests {
         #expect(String(decoding: english.data, as: UTF8.self).contains("# Case map — "))
     }
 }
+
+@Suite("Module names and the Tools menu in the interface language")
+struct ModuleNamesLanguageTests {
+    @Test("Settings ▸ Modules names every feature and group, and the Tools menu names its groups, in the interface language; English stays the source")
+    func moduleAndToolNamesTranslated() {
+        #expect(ProductModule.timeTravel.title == "Filter by document date")
+        for lang in AppLanguage.allCases where lang != .en {
+            let modules = L10n.withLanguage(lang) { ProductModule.allCases.map(\.title) }
+            let english = L10n.withLanguage(.en) { ProductModule.allCases.map(\.title) }
+            let same = zip(modules, english).filter { $0.0 == $0.1 }.map(\.0)
+            // Product names kept as they are (DEVONthink, Spotlight …) may match; nothing else does.
+            #expect(same.count <= 6, "\(lang): untranslated module names \(same)")
+            let families = L10n.withLanguage(lang) { CapabilityFamily.allCases.map(\.title) }
+            let englishFamilies = L10n.withLanguage(.en) { CapabilityFamily.allCases.map(\.title) }
+            #expect(zip(families, englishFamilies).filter { $0.0 == $0.1 }.count <= 1, "\(lang): \(families)")
+            let hubs = L10n.withLanguage(lang) { ToolHub.allCases.map(\.title) }
+            let englishHubs = L10n.withLanguage(.en) { ToolHub.allCases.map(\.title) }
+            #expect(zip(hubs, englishHubs).filter { $0.0 == $0.1 }.count <= 2, "\(lang): \(hubs)")   // "Documents", "Export" can be the same word
+        }
+        // "How an account changed" is a person's account of events, translated on its own key.
+        let german = L10n.withLanguage(.de) { ProductModule.statementDrift.title }
+        #expect(!german.contains("Konto"), "\(german)")
+    }
+}

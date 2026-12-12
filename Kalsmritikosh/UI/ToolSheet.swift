@@ -153,16 +153,16 @@ enum ToolHub: String, Identifiable, CaseIterable {
 
     var title: String {
         switch self {
-        case .legal: return "Legal review"
-        case .watch: return "Watch & alerts"
-        case .people: return "People & connections"
-        case .emailForensics: return "Email forensics"
-        case .writing: return "Writing & checking"
-        case .documents: return "Documents"
-        case .bringIn: return "Bring documents in"
-        case .export: return "Export"
-        case .holds: return "Legal holds"
-        case .team: return "Team review"
+        case .legal: return String(localized: "tools.hub.legal.title", defaultValue: "Legal review", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .watch: return String(localized: "tools.hub.watch.title", defaultValue: "Watch & alerts", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .people: return String(localized: "tools.hub.people.title", defaultValue: "People & connections", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .emailForensics: return String(localized: "tools.hub.emailForensics.title", defaultValue: "Email forensics", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .writing: return String(localized: "tools.hub.writing.title", defaultValue: "Writing & checking", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .documents: return String(localized: "tools.hub.documents.title", defaultValue: "Documents", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .bringIn: return String(localized: "tools.hub.bringIn.title", defaultValue: "Bring documents in", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .export: return String(localized: "tools.hub.export.title", defaultValue: "Export", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .holds: return String(localized: "tools.hub.holds.title", defaultValue: "Legal holds", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
+        case .team: return String(localized: "tools.hub.team.title", defaultValue: "Team review", table: "Shell", bundle: L10n.bundle, comment: "The Tools menu: the name of a group of tools.")
         }
     }
 

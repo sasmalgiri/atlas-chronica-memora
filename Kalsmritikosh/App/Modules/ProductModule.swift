@@ -94,314 +94,314 @@ nonisolated public enum ProductModule: String, CaseIterable, Sendable, Identifia
         switch self {
         // ── Wave 1 ───────────────────────────────────────────────────────
         case .advancedSearchSyntax:
-            return Spec(planID: "W1-1", group: "Search & organise", title: "Advanced search syntax",
+            return Spec(planID: "W1-1", group: "Search & organise", title: String(localized: "module.advancedSearchSyntax.title", defaultValue: "Advanced search syntax", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "AND, OR, NOT, \"exact phrase\", NEAR/5, wildcards and field filters such as from:, date:, type:, tag: and entity:. An operator the app does not understand is reported, never silently treated as a word.",
                         whenOff: "Plain keyword search, as before.",
                         implemented: true, defaultEnabled: true)
         case .searchCoverageBadge:
-            return Spec(planID: "W1-2", group: "Search & organise", title: "Search coverage badge",
+            return Spec(planID: "W1-2", group: "Search & organise", title: String(localized: "module.searchCoverageBadge.title", defaultValue: "Search coverage badge", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Under every result list: which fields matched and how much of the archive was searchable for this query, naming any source still being indexed.",
                         whenOff: "Results only; coverage is still recorded.",
                         implemented: true, defaultEnabled: true)
         case .signedReceipts:
-            return Spec(planID: "W1-3", group: "Evidence & proof", title: "Signed import and export receipts",
+            return Spec(planID: "W1-3", group: "Evidence & proof", title: String(localized: "module.signedReceipts.title", defaultValue: "Signed import and export receipts", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Every import and export ends in a receipt listing what was read or written with its hashes, signed with this Mac's key so a changed byte or a different signer fails verification.",
                         whenOff: "Unsigned receipts as before.",
                         implemented: true, defaultEnabled: true)
         case .userTags:
-            return Spec(planID: "W1-4", group: "Search & organise", title: "Tags",
+            return Spec(planID: "W1-4", group: "Search & organise", title: String(localized: "module.userTags.title", defaultValue: "Tags", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Tag documents, facts and entities; use a tag as a search or question scope. Tags are your organisation only — they never change what the evidence says.",
                         whenOff: "Tags are hidden but kept; turning this back on restores them.",
                         implemented: true, defaultEnabled: true)
         case .deepLinks:
-            return Spec(planID: "W1-5", group: "Integration", title: "Links to passages (kalsmritikosh://)",
+            return Spec(planID: "W1-5", group: "Integration", title: String(localized: "module.deepLinks.title", defaultValue: "Links to passages (kalsmritikosh://)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Copy a link to a document, an exact passage, a citation or a saved answer and paste it into any app; opening it jumps to that place, or says plainly that it is no longer in this archive.",
                         whenOff: "Links are not offered; existing links show a 'links are off' message.",
                         implemented: true, defaultEnabled: true)
         case .shortcutsActions:
-            return Spec(planID: "W1-6", group: "Integration", title: "Shortcuts actions",
+            return Spec(planID: "W1-6", group: "Integration", title: String(localized: "module.shortcutsActions.title", defaultValue: "Shortcuts actions", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Ask, Search, Add a folder, Open a source and Export a dossier from the Shortcuts app or the command line, and ask, search, add files and open links from AppleScript.",
                         whenOff: "Actions refuse with a message to turn them on.",
                         implemented: true, defaultEnabled: true)
         case .commandPalette:
-            return Spec(planID: "W1-7", group: "Integration", title: "Command palette",
+            return Spec(planID: "W1-7", group: "Integration", title: String(localized: "module.commandPalette.title", defaultValue: "Command palette", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Reach every screen and main action from one search box (⌘K); press ? for the list of keyboard shortcuts. This existed before the module matrix, so it is on by default.",
                         whenOff: "Menus and toolbar only; ⌘K does nothing.",
                         implemented: true, defaultEnabled: true)
         case .ledgerRelocation:
-            return Spec(planID: "W1-8", group: "Storage", title: "Move the ledger to another disk",
+            return Spec(planID: "W1-8", group: "Storage", title: String(localized: "module.ledgerRelocation.title", defaultValue: "Move the ledger to another disk", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Copy the ledger to an external disk, verify the copy by hash, then use it from there; the app says clearly when the disk is not connected.",
                         whenOff: "Boot uses the copy on this Mac; a copy on another disk is left in place.",
                         implemented: true, defaultEnabled: true)
         case .importQueue:
-            return Spec(planID: "W1-9", group: "Storage", title: "Import queue",
+            return Spec(planID: "W1-9", group: "Storage", title: String(localized: "module.importQueue.title", defaultValue: "Import queue", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "See pending, running and finished imports; pause, resume, stop one source or reorder. Resuming never processes a record twice.",
                         whenOff: "Imports run in the order added, with progress in the toolbar.",
                         implemented: true, defaultEnabled: true)
 
         // ── Wave I ───────────────────────────────────────────────────────
         case .proofBundles:
-            return Spec(planID: "I-1", group: "Evidence & proof", title: "Proof bundles",
+            return Spec(planID: "I-1", group: "Evidence & proof", title: String(localized: "module.proofBundles.title", defaultValue: "Proof bundles", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Export an answer as one signed file with every quote, its exact location and the fingerprint of each source. Anyone can check it offline with the included verifier page, without this app.",
                         whenOff: "Answers export as before, without a bundle.",
                         implemented: true, defaultEnabled: true)
         case .gapMap:
-            return Spec(planID: "I-2", group: "Investigation", title: "What is missing",
+            return Spec(planID: "I-2", group: "Investigation", title: String(localized: "module.gapMap.title", defaultValue: "What is missing", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Shows items your documents imply should exist but are absent: a missing number in a series, a missing month, a reply to an email you do not have, a referenced attachment. Each gap states the pattern behind it and is never presented as fact.",
                         whenOff: "The existing Insights gap list stays; the grouped map and per-answer gaps are hidden.",
                         implemented: true, defaultEnabled: true)
         case .corroborationMeter:
-            return Spec(planID: "I-3", group: "Evidence & proof", title: "Source counts",
+            return Spec(planID: "I-3", group: "Evidence & proof", title: String(localized: "module.corroborationMeter.title", defaultValue: "Source counts", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Beside each answer: how many documents it cites, how many of them are copies or forwards of another cited document (they count once), and how many could not be told apart. Counting is not assessing — separate documents can still repeat one original account, so the count says nothing about truth; review each source yourself.",
                         whenOff: "Citations only.",
                         implemented: true, defaultEnabled: true)
         case .devilsAdvocate:
-            return Spec(planID: "I-4", group: "Evidence & proof", title: "Look for contradicting evidence",
+            return Spec(planID: "I-4", group: "Evidence & proof", title: String(localized: "module.devilsAdvocate.title", defaultValue: "Look for contradicting evidence", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Before an answer is shown, the app searches your archive for evidence against it and reports either the conflict, with both sources, or how many sources it checked.",
                         whenOff: "Contradictions are shown only when they are found during the normal search.",
                         implemented: true, defaultEnabled: true)
         case .timeTravel:
-            return Spec(planID: "I-5", group: "Investigation", title: "Filter by document date",
+            return Spec(planID: "I-5", group: "Investigation", title: String(localized: "module.timeTravel.title", defaultValue: "Filter by document date", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Ask again using only documents whose file date is on or before a chosen day, and see which later-dated documents change the answer. This filters by the documents' own dates; it does not show what anyone knew on that day.",
                         whenOff: "Answers always use all evidence.",
                         implemented: true, defaultEnabled: true)
         case .liveFactCheck:
-            return Spec(planID: "I-6", group: "Writing", title: "Fact-check my writing",
+            return Spec(planID: "I-6", group: "Writing", title: String(localized: "module.liveFactCheck.title", defaultValue: "Fact-check my writing", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Write or paste a draft and each sentence is checked against your evidence after you pause: supported (with the source), contradicted (with the conflicting sentence) or unsupported.",
                         whenOff: "The fact-check tool is hidden.",
                         implemented: true, defaultEnabled: true)
         case .archiveSelfScore:
-            return Spec(planID: "I-7", group: "Diagnostics", title: "Archive self-test (diagnostic)",
+            return Spec(planID: "I-7", group: "Diagnostics", title: String(localized: "module.archiveSelfScore.title", defaultValue: "Archive self-test (diagnostic)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "A troubleshooting check under Settings ▸ Advanced ▸ Diagnostics: the app asks itself questions whose answers your ledger already states, plus questions it must refuse, and reports how many it got right. The questions come from the same archive, so the result is not a measure of real-world accuracy and is not shown with answers.",
                         whenOff: "No self-test runs.",
                         implemented: true)
         case .leastDataOnline:
-            return Spec(planID: "I-8", group: "Online (your own key)", title: "Send the least data",
+            return Spec(planID: "I-8", group: "Online (your own key)", title: String(localized: "module.leastDataOnline.title", defaultValue: "Send the least data", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Answers the ledger can give without AI never go online; for the rest, a daily limit on bytes sent (lower it to zero to send nothing), with every send measured and logged.",
                         whenOff: "Online answers send the passages the question needs, every send logged; no daily limit. No case document is sent until you allow AI for that case (questions inside an allowed case go without a further prompt).",
                         implemented: true, requiresOnline: true, dependsOn: [.onlineAnswers])
         case .statementDrift:
-            return Spec(planID: "I-9", group: "Investigation", title: "How an account changed",
+            return Spec(planID: "I-9", group: "Investigation", title: String(localized: "module.statementDrift.title", defaultValue: "How an account changed", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "For one person, line up everything they said or wrote about a topic in date order and flag where dates, amounts, who was present or denials changed, with both quotes.",
                         whenOff: "Contradictions between documents only.",
                         implemented: true, defaultEnabled: true)
         case .caseSlices:
-            return Spec(planID: "I-10", group: "Sharing", title: "Signed case slices",
+            return Spec(planID: "I-10", group: "Sharing", title: String(localized: "module.caseSlices.title", defaultValue: "Signed case slices", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Share a redacted, signed, read-only part of a case as one file that another Mac can open and verify. No server.",
                         whenOff: "Work products export as documents only.",
                         implemented: true, defaultEnabled: true, dependsOn: [.userTags])
         case .answerPath:
-            return Spec(planID: "I-11", group: "Evidence & proof", title: "How this answer was found",
+            return Spec(planID: "I-11", group: "Evidence & proof", title: String(localized: "module.answerPath.title", defaultValue: "How this answer was found", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "For every answer, which kinds of search ran, what each found, what the evidence check kept or dropped and why, and how many AI calls were used.",
                         whenOff: "The answer and its citations only.",
                         implemented: true, defaultEnabled: true)
         case .livingDossiers:
-            return Spec(planID: "I-12", group: "Investigation", title: "Living dossiers",
+            return Spec(planID: "I-12", group: "Investigation", title: String(localized: "module.livingDossiers.title", defaultValue: "Living dossiers", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "A profile per person or organisation that updates after each import, with 'what changed since you last looked'.",
                         whenOff: "Dossiers are built when opened, without the since-last-time strip.",
                         implemented: true, defaultEnabled: true)
 
         // ── Wave 2 ───────────────────────────────────────────────────────
         case .userGroups:
-            return Spec(planID: "X-2", group: "Search & organise", title: "Your own folders",
+            return Spec(planID: "X-2", group: "Search & organise", title: String(localized: "module.userGroups.title", defaultValue: "Your own folders", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Arrange documents in groups and sub-groups of your own. One document can sit in several groups at once without being copied. Search or ask inside a group with group:Name. Optionally build groups from a source folder's sub-folders — files on disk are never moved.",
                         whenOff: "Groups are hidden but kept, with their members.",
                         implemented: true, defaultEnabled: true)
         case .filingSuggestions:
-            return Spec(planID: "X-1", group: "Search & organise", title: "See Also and filing suggestions",
+            return Spec(planID: "X-1", group: "Search & organise", title: String(localized: "module.filingSuggestions.title", defaultValue: "See Also and filing suggestions", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "For any document: the documents most like it, and the groups and tags it most resembles, computed on this Mac from the documents' own meaning. Suggestions only — nothing is filed until you choose.",
                         whenOff: "No suggestions; groups and tags work as before.",
                         implemented: true, defaultEnabled: true, dependsOn: [.userGroups])
         case .richDocuments:
-            return Spec(planID: "X-3", group: "Writing", title: "Rich text notes and PDF marks",
+            return Spec(planID: "X-3", group: "Writing", title: String(localized: "module.richDocuments.title", defaultValue: "Rich text notes and PDF marks", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Write notes in rich text as well as Markdown, and highlight, underline, strike out or comment on PDFs. Marks are kept beside the PDF — the original file is never changed — and you can export an annotated copy.",
                         whenOff: "Rich notes and PDF marks are hidden but kept.",
                         implemented: true, defaultEnabled: true)
         case .contentCreatorPersona:
-            return Spec(planID: "IF-A5", group: "Personas", title: "Content creator persona (retired)",
+            return Spec(planID: "IF-A5", group: "Personas", title: String(localized: "module.contentCreatorPersona.title", defaultValue: "Content creator persona (retired)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Retired from the investigation product: the Content creator persona and its Publish Package studio, kept so earlier saved publish packages stay readable. The creator's pre-publish disclosure check lives in Compliance (Endorsement & disclosure review).",
                         whenOff: "The persona and its studio are hidden; saved publish packages are kept and return when this is turned on.",
                         implemented: true)
         case .folderSync:
-            return Spec(planID: "X-5", group: "Storage", title: "Sync through a folder",
+            return Spec(planID: "X-5", group: "Storage", title: String(localized: "module.folderSync.title", defaultValue: "Sync through a folder", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Keep your notes, tags, groups, highlights, PDF marks and the files you added inside the app in step between your Macs and your iPhone or iPad, through a folder you choose (iCloud Drive, Dropbox, a shared or USB disk). Everything in the folder is encrypted with a passphrase you set; the app itself makes no connection — the folder's own service moves the files.",
                         whenOff: "Nothing is written to or read from the sync folder; everything stays on this Mac.",
                         implemented: true)
         case .writtenNotes:
-            return Spec(planID: "P-2", group: "Writing", title: "Your own notes",
+            return Spec(planID: "P-2", group: "Writing", title: String(localized: "module.writtenNotes.title", defaultValue: "Your own notes", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Write and edit notes in Markdown inside the app. Each note is read into your archive like any document, so you can search it and ask about it. Every save keeps the earlier version, which you can restore.",
                         whenOff: "Notes are hidden but kept, with their versions; what the archive learned from them stays.",
                         implemented: true, defaultEnabled: true)
         case .annotations:
-            return Spec(planID: "W2-1", group: "Writing", title: "Highlights and notes",
+            return Spec(planID: "W2-1", group: "Writing", title: String(localized: "module.annotations.title", defaultValue: "Highlights and notes", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Highlight and annotate any passage. Notes are stored beside the source, never written into it, and count as your own confirmed or corrected evidence.",
                         whenOff: "Highlights are hidden but kept.",
                         implemented: true, defaultEnabled: true)
         case .emailAuthenticity:
-            return Spec(planID: "W2-2", group: "Email evidence", title: "Email authenticity checks",
+            return Spec(planID: "W2-2", group: "Email evidence", title: String(localized: "module.emailAuthenticity.title", defaultValue: "Email authenticity checks", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Checks DKIM and ARC signatures and S/MIME, and reads hidden time values in message identifiers. No internet lookups: keys come from the message or from you.",
                         whenOff: "Emails are read as before; no authenticity result.",
                         implemented: true, defaultEnabled: true)
         case .specPSTReader:
-            return Spec(planID: "W2-3", group: "Email evidence", title: "Outlook PST reader (MS-PST)",
+            return Spec(planID: "W2-3", group: "Email evidence", title: String(localized: "module.specPSTReader.title", defaultValue: "Outlook PST reader (MS-PST)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Reads Outlook PST and OST files by Microsoft's published format: every folder, message, recipient and attachment.",
                         whenOff: "The current PST reader is used.",
                         implemented: true, defaultEnabled: true)
         case .nearDuplicates:
-            return Spec(planID: "W2-4", group: "Search & organise", title: "Near-duplicates",
+            return Spec(planID: "W2-4", group: "Search & organise", title: String(localized: "module.nearDuplicates.title", defaultValue: "Near-duplicates", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Links drafts, forwards and re-saved copies as versions of one another. Nothing is merged or deleted.",
                         whenOff: "Exact duplicates only.",
                         implemented: true, defaultEnabled: true)
         case .legalProduction:
-            return Spec(planID: "W2-5", group: "Legal", title: "Production sets",
+            return Spec(planID: "W2-5", group: "Legal", title: String(localized: "module.legalProduction.title", defaultValue: "Production sets", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Bates-numbered production sets with slip sheets, a privilege log and Concordance/Relativity load files.",
                         whenOff: "No Bates numbering or load files. Legal holds are part of the core (Tools ▸ Legal holds): they can be created and released, and they block forgetting and erasing, with this switched off.",
                         implemented: true, defaultEnabled: true)
         case .exportFormats:
-            return Spec(planID: "W2-6", group: "Sharing", title: "More export formats",
+            return Spec(planID: "W2-6", group: "Sharing", title: String(localized: "module.exportFormats.title", defaultValue: "More export formats", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Specialist interchange formats for the timeline, entities and sources: mbox and EML of the original emails, TIFF page images, Excel, Markdown, JSON and HTML, with a check before export.",
                         whenOff: "Core exports stay: case reports in PDF, Word and CSV from the case file, and the timeline, entities and sources as CSV, Word or PDF from Tools ▸ Export.",
                         implemented: true, defaultEnabled: true)
         case .appLock:
-            return Spec(planID: "W2-7", group: "Storage", title: "Lock with Touch ID",
+            return Spec(planID: "W2-7", group: "Storage", title: String(localized: "module.appLock.title", defaultValue: "Lock with Touch ID", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Lock the app when the Mac sleeps or the screen locks, and when you come back after more than 5 minutes away; unlock with Touch ID or your Mac password. This controls who can open the app; separately, the ledger database is always encrypted on disk (AES-256, key in this Mac's Keychain), and copies of original files kept in the evidence vault are encrypted with a key derived from it.",
                         whenOff: "No app lock; the Mac's own login protects the data.",
                         implemented: true)
         case .byteRangeItems:
-            return Spec(planID: "W2-8", group: "Storage", title: "Very large items",
+            return Spec(planID: "W2-8", group: "Storage", title: String(localized: "module.byteRangeItems.title", defaultValue: "Very large items", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "A message or record larger than the per-record budget is read by byte range: only its leading part is decoded (memory stays flat), indexed with the exact byte range and marked partial, instead of being recorded as failed.",
                         whenOff: "Very large items are recorded as too large.",
                         implemented: true, defaultEnabled: true)
 
         // ── Wave 3 ───────────────────────────────────────────────────────
         case .devonthinkImport:
-            return Spec(planID: "W3-1", group: "Integration", title: "Import a DEVONthink database",
+            return Spec(planID: "W3-1", group: "Integration", title: String(localized: "module.devonthinkImport.title", defaultValue: "Import a DEVONthink database", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Read the files stored in a DEVONthink database in place, keeping its groups as collections and its tags. Nothing is written into the database.",
                         whenOff: "DEVONthink databases are not recognised.",
                         implemented: true)
         case .sendToDevonthink:
-            return Spec(planID: "W3-2", group: "Integration", title: "Send to DEVONthink",
+            return Spec(planID: "W3-2", group: "Integration", title: String(localized: "module.sendToDevonthink.title", defaultValue: "Send to DEVONthink", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Send an answer to DEVONthink as a Markdown note with a link back to each quoted passage; when DEVONthink is not installed the note is shown in Finder.",
                         whenOff: "Not offered.",
                         implemented: true)
         case .timelineGraph:
-            return Spec(planID: "W3-3", group: "Investigation", title: "Timeline and relationship views",
+            return Spec(planID: "W3-3", group: "Investigation", title: String(localized: "module.timelineGraph.title", defaultValue: "Timeline and relationship views", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "An interactive timeline and a graph of people and organisations; every point and line opens its evidence.",
                         whenOff: "Lists only.",
                         implemented: true, defaultEnabled: true)
         case .proactiveAlerts:
-            return Spec(planID: "W3-4", group: "Investigation", title: "Alerts",
+            return Spec(planID: "W3-4", group: "Investigation", title: String(localized: "module.proactiveAlerts.title", defaultValue: "Alerts", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Tells you when a new document contradicts what the ledger said, fills or opens a gap, or mentions someone you watch.",
                         whenOff: "No alerts; contradictions still appear in answers.",
                         implemented: true, defaultEnabled: true)
         case .smartCollections:
-            return Spec(planID: "W3-5", group: "Search & organise", title: "Automatic rules",
+            return Spec(planID: "W3-5", group: "Search & organise", title: String(localized: "module.smartCollections.title", defaultValue: "Automatic rules", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Rules such as 'when a document from this sender arrives, tag it' that run on every new batch. Rules show a dry run first.",
                         whenOff: "Saved searches stay part of the core (Tools ▸ Documents ▸ Saved searches); rules are kept but do not run.",
                         implemented: true, defaultEnabled: true)
         case .captureExtensions:
-            return Spec(planID: "W3-6", group: "Integration", title: "Import from iPhone or iPad",
+            return Spec(planID: "W3-6", group: "Integration", title: String(localized: "module.captureExtensions.title", defaultValue: "Import from iPhone or iPad", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "File ▸ Import from iPhone or iPad takes a photo or scans a document with a nearby iPhone or iPad and puts it into the intake. (“Save to Investigations Made Easy” in the Share and Services menus — files, selected text and web addresses, with a custody record — is part of the core.) Nothing is downloaded — to keep a whole page, save it as PDF or web archive and share that.",
                         whenOff: "“Save to Investigations Made Easy” in the Share and Services menus stays part of the core unless you switched this off yourself; importing from an iPhone or iPad is off.",
                         implemented: true, defaultEnabled: true)
         case .spotlightIndex:
-            return Spec(planID: "W3-7", group: "Integration", title: "Show in Spotlight",
+            return Spec(planID: "W3-7", group: "Integration", title: String(localized: "module.spotlightIndex.title", defaultValue: "Show in Spotlight", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Make document titles and summaries findable from Spotlight. This copies that text into macOS's own search index, so it is off by default.",
                         whenOff: "Nothing is given to Spotlight, and any earlier entries are removed.",
                         implemented: true)
 
         // ── Wave N ───────────────────────────────────────────────────────
         case .issueChronology:
-            return Spec(planID: "N-1", group: "Legal", title: "Issues and chronology",
+            return Spec(planID: "N-1", group: "Legal", title: String(localized: "module.issueChronology.title", defaultValue: "Issues and chronology", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Tag facts and events with the issues of a matter, read the chronology by issue and draft a statement of facts or deposition outline in which every sentence is cited.",
                         whenOff: "Chronology without issues.",
                         implemented: true, defaultEnabled: true)
         case .communicationAnalysis:
-            return Spec(planID: "N-2", group: "Email evidence", title: "Who talks to whom",
+            return Spec(planID: "N-2", group: "Email evidence", title: String(localized: "module.communicationAnalysis.title", defaultValue: "Who talks to whom", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "A communication graph with message counts and volume over time, and a marker on any reply whose original message is not in your archive.",
                         whenOff: "Threads only.",
                         implemented: true, defaultEnabled: true)
         case .watchlists:
-            return Spec(planID: "N-3", group: "Investigation", title: "Watchlists",
+            return Spec(planID: "N-3", group: "Investigation", title: String(localized: "module.watchlists.title", defaultValue: "Watchlists", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Paste or import a list of names, phone numbers and email addresses and screen it against the whole archive or one case: per term, the documents and mentions found as a named entity (including other spellings) or as words in the text, the terms with no match, a passage per document that opens its source, and a CSV export.",
                         whenOff: "Lists are kept but not matched.",
                         implemented: true, defaultEnabled: true)
         case .reviewCoding:
-            return Spec(planID: "N-4", group: "Legal", title: "Review coding",
+            return Spec(planID: "N-4", group: "Legal", title: String(localized: "module.reviewCoding.title", defaultValue: "Review coding", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Mark documents responsive, privileged or hot; suggestions learn from your choices and show why. Suggestions never change the evidence.",
                         whenOff: "No coding.",
                         implemented: true, defaultEnabled: true)
         case .studioOutputs:
-            return Spec(planID: "N-5", group: "Writing", title: "Briefings, FAQs and mind maps (retired)",
+            return Spec(planID: "N-5", group: "Writing", title: String(localized: "module.studioOutputs.title", defaultValue: "Briefings, FAQs and mind maps (retired)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Retired from the investigation product: generic briefing, FAQ, mind-map and spoken-briefing outputs. Kept only so earlier users can still make them; the cited case report and chronology are in the case file.",
                         whenOff: "Not offered. Files made earlier are yours and are not touched.",
                         implemented: true)
         case .menuBarAsk:
-            return Spec(planID: "N-6", group: "Integration", title: "Ask from anywhere",
+            return Spec(planID: "N-6", group: "Integration", title: String(localized: "module.menuBarAsk.title", defaultValue: "Ask from anywhere", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "A menu-bar panel reachable from any app: ask or search, and the answer opens in the main window with its sources. (A system-wide keyboard shortcut would need Accessibility permission, which the app does not request.)",
                         whenOff: "Ask from the main window only.",
                         implemented: true, defaultEnabled: true)
         case .imageIntelligence:
-            return Spec(planID: "N-7", group: "Investigation", title: "Similar images",
+            return Spec(planID: "N-7", group: "Investigation", title: String(localized: "module.imageIntelligence.title", defaultValue: "Similar images", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Find copies and crops of a photo across your archive, on this Mac. Face grouping is not part of this version.",
                         whenOff: "Images are searchable by their text only.",
                         implemented: true, defaultEnabled: true)
         case .locationMap:
-            return Spec(planID: "N-8", group: "Investigation", title: "Places",
+            return Spec(planID: "N-8", group: "Investigation", title: String(localized: "module.locationMap.title", defaultValue: "Places", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Photo locations and addresses found in documents: a list with coordinates and an offline plot on a latitude/longitude grid. Nothing is looked up online; in Online mode a place can be handed to Apple Maps.",
                         whenOff: "Not shown.",
                         implemented: true, defaultEnabled: true)
         case .notesImport:
-            return Spec(planID: "N-9", group: "Integration", title: "Import notes apps",
+            return Spec(planID: "N-9", group: "Integration", title: String(localized: "module.notesImport.title", defaultValue: "Import notes apps", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Read Obsidian vaults (links between notes become relations), Notion exports and notes exported from Apple Notes.",
                         whenOff: "These folders import as plain files.",
                         implemented: true, defaultEnabled: true)
         case .onlinePIIMasking:
-            return Spec(planID: "N-10", group: "Online (your own key)", title: "Mask personal details before sending",
+            return Spec(planID: "N-10", group: "Online (your own key)", title: String(localized: "module.onlinePIIMasking.title", defaultValue: "Mask personal details before sending", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Before anything goes online, names, emails, phone numbers, addresses, ID and account numbers are replaced with placeholders; the answer is restored on your Mac.",
                         whenOff: "Passages are sent unmasked. No case document is sent until you allow AI for that case (questions inside an allowed case go without a further prompt); every send is logged.",
                         implemented: true, requiresOnline: true, dependsOn: [.onlineAnswers])
         case .questionMonitors:
-            return Spec(planID: "N-11", group: "Investigation", title: "Watch a question",
+            return Spec(planID: "N-11", group: "Investigation", title: String(localized: "module.questionMonitors.title", defaultValue: "Watch a question", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Pin a question; after each import it is asked again and you are told when the answer, its sources or a contradiction changes, with the old and new answers.",
                         whenOff: "Pinned questions are kept but not re-asked.",
                         implemented: true)
         case .customEntityTypes:
-            return Spec(planID: "N-12", group: "Search & organise", title: "Your own record types",
+            return Spec(planID: "N-12", group: "Search & organise", title: String(localized: "module.customEntityTypes.title", defaultValue: "Your own record types", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Define types such as 'Contract: parties, value, start date'. Fields fill from your documents where the value is written, and show where it was found.",
                         whenOff: "Types are kept but not filled.",
                         implemented: true, defaultEnabled: true)
         case .riskScore:
-            return Spec(planID: "N-13", group: "Investigation", title: "Review priority (documents)",
+            return Spec(planID: "N-13", group: "Investigation", title: String(localized: "module.riskScore.title", defaultValue: "Review priority (documents)", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "In Review coding, documents can be ordered for review by the signals on each one — contradictions citing it, possible gaps found on it, watchlist names it mentions, added this week — each signal listed. It orders reading only; it never scores or ranks people and says nothing about anyone's conduct.",
                         whenOff: "Documents are listed in the order they were added.",
                         implemented: true, defaultEnabled: true, dependsOn: [.reviewCoding])
 
         // ── Wave 4 ───────────────────────────────────────────────────────
         case .ocrUpgrade:
-            return Spec(planID: "W4-1", group: "Reading files", title: "Improved text recognition",
+            return Spec(planID: "W4-1", group: "Reading files", title: String(localized: "module.ocrUpgrade.title", defaultValue: "Improved text recognition", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Reads scanned PDF pages at 300 dpi instead of 144, re-reads earlier scans once on request (keeping the earlier reading if the new one is worse), shows scans whose recognised text is thin, and saves searchable PDF copies.",
                         whenOff: "The current text recognition.",
                         implemented: true, defaultEnabled: true)
         case .extraParsers:
-            return Spec(planID: "W4-2", group: "Reading files", title: "More file types",
+            return Spec(planID: "W4-2", group: "Reading files", title: String(localized: "module.extraParsers.title", defaultValue: "More file types", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Reads Messages history, Safari and Chrome history, PowerPoint 97–2003 (.ppt) and Keynote text (partial). Takes effect the next time the app starts.",
                         whenOff: "These files are kept but not read.",
                         implemented: true)
         case .mailRecovery:
-            return Spec(planID: "W4-3", group: "Email evidence", title: "Deleted email recovery",
+            return Spec(planID: "W4-3", group: "Email evidence", title: String(localized: "module.mailRecovery.title", defaultValue: "Deleted email recovery", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Finds deleted mail that is still present: files in Deleted Items / Trash / Bin folders and messages whose headers mark them deleted or trashed. Shown as recovered and partial, never mixed with live mail. Carving unlisted messages out of Outlook/Notes free space is not included.",
                         whenOff: "Only live mail is read.",
                         implemented: true, defaultEnabled: true)
         case .teamReview:
-            return Spec(planID: "W4-4", group: "Sharing", title: "Team review over a shared folder",
+            return Spec(planID: "W4-4", group: "Sharing", title: String(localized: "module.teamReview.title", defaultValue: "Team review over a shared folder", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Reviewers work on one case through a shared folder with signed logs; tampering is reported at the exact entry. No server.",
                         whenOff: "Single-user cases.",
                         implemented: true, preview: true)
 
         // ── Wave O ───────────────────────────────────────────────────────
         case .onlineAnswers:
-            return Spec(planID: "O-4", group: "Online (your own key)", title: "Answers with your own cloud AI key",
+            return Spec(planID: "O-4", group: "Online (your own key)", title: String(localized: "module.onlineAnswers.title", defaultValue: "Answers with your own cloud AI key", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules and the Tools menu: the name of a feature."),
                         detail: "Use an AI plan, or Claude with your own Anthropic key. No case document is sent until you allow AI for that case (questions inside an allowed case go without a further prompt), every send is logged, and answers pass the same evidence check as private ones.",
                         whenOff: "All answers are made on your Mac.",
                         implemented: true, requiresOnline: true)
@@ -454,32 +454,32 @@ nonisolated public enum CapabilityFamily: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .core: return "Core investigation workflow"
-        case .professional: return "Professional workflows"
-        case .analysis: return "Advanced analysis"
-        case .media: return "Media and geography"
-        case .connections: return "Connections and automation"
-        case .ai: return "AI assistance"
-        case .presentation: return "Presentation and history exploration"
-        case .diagnostics: return "Diagnostics"
-        case .retired: return "Retired — kept for earlier work"
-        case .notInThisVersion: return "Not in this version"
+        case .core: return String(localized: "module.family.core.title", defaultValue: "Core investigation workflow", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .professional: return String(localized: "module.family.professional.title", defaultValue: "Professional workflows", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .analysis: return String(localized: "module.family.analysis.title", defaultValue: "Advanced analysis", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .media: return String(localized: "module.family.media.title", defaultValue: "Media and geography", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .connections: return String(localized: "module.family.connections.title", defaultValue: "Connections and automation", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .ai: return String(localized: "module.family.ai.title", defaultValue: "AI assistance", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .presentation: return String(localized: "module.family.presentation.title", defaultValue: "Presentation and history exploration", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .diagnostics: return String(localized: "module.family.diagnostics.title", defaultValue: "Diagnostics", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .retired: return String(localized: "module.family.retired.title", defaultValue: "Retired — kept for earlier work", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
+        case .notInThisVersion: return String(localized: "module.family.notInThisVersion.title", defaultValue: "Not in this version", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: the name of a group of features.")
         }
     }
 
     /// The investigative task the family supports (the catalog's explanation).
     public var task: String {
         switch self {
-        case .core: return "Collect records, find exact evidence, review it, track what is unresolved and export a source-backed report. Always available; these switches only change how much detail is shown."
-        case .professional: return "When the matter needs a formal legal work product: Bates-numbered productions, bulk review coding, signed read-only case slices and portable proof packages."
-        case .analysis: return "When the evidence is large or contested: compare a person's accounts over time, screen a list of names, see who wrote to whom, define your own record types, and order documents for review."
-        case .media: return "When photos, places or unusual file types matter: similar images, a places list, and browser, Messages and older presentation formats."
-        case .connections: return "When you work with other apps or several Macs: DEVONthink, notes apps, Shortcuts, the menu bar, Spotlight, rules, watched questions and folder sync. DEVONthink, Spotlight, watched questions and folder sync stay off until you turn them on; the rest are on."
-        case .ai: return "When you want an AI to help read: an AI plan or your own Anthropic key, with per-case consent, masking and spending limits. The manual workflow never depends on it."
-        case .presentation: return "When you want to look at the record another way: filter answers by document date, and rich notes with PDF marks."
-        case .diagnostics: return "For troubleshooting only; not a measure of how well the app works for your case."
-        case .retired: return "No longer part of the investigation product. Turn one on only to reach work you made with it earlier; nothing you saved was deleted."
-        case .notInThisVersion: return "Planned for a later version; not available in this one."
+        case .core: return String(localized: "module.family.core.task", defaultValue: "Collect records, find exact evidence, review it, track what is unresolved and export a source-backed report. Always available; these switches only change how much detail is shown.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .professional: return String(localized: "module.family.professional.task", defaultValue: "When the matter needs a formal legal work product: Bates-numbered productions, bulk review coding, signed read-only case slices and portable proof packages.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .analysis: return String(localized: "module.family.analysis.task", defaultValue: "When the evidence is large or contested: compare a person's accounts over time, screen a list of names, see who wrote to whom, define your own record types, and order documents for review.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .media: return String(localized: "module.family.media.task", defaultValue: "When photos, places or unusual file types matter: similar images, a places list, and browser, Messages and older presentation formats.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .connections: return String(localized: "module.family.connections.task", defaultValue: "When you work with other apps or several Macs: DEVONthink, notes apps, Shortcuts, the menu bar, Spotlight, rules, watched questions and folder sync. DEVONthink, Spotlight, watched questions and folder sync stay off until you turn them on; the rest are on.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .ai: return String(localized: "module.family.ai.task", defaultValue: "When you want an AI to help read: an AI plan or your own Anthropic key, with per-case consent, masking and spending limits. The manual workflow never depends on it.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .presentation: return String(localized: "module.family.presentation.task", defaultValue: "When you want to look at the record another way: filter answers by document date, and rich notes with PDF marks.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .diagnostics: return String(localized: "module.family.diagnostics.task", defaultValue: "For troubleshooting only; not a measure of how well the app works for your case.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .retired: return String(localized: "module.family.retired.task", defaultValue: "No longer part of the investigation product. Turn one on only to reach work you made with it earlier; nothing you saved was deleted.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
+        case .notInThisVersion: return String(localized: "module.family.notInThisVersion.task", defaultValue: "Planned for a later version; not available in this one.", table: "Shell", bundle: L10n.bundle, comment: "Settings ▸ Modules: what a group of features is for.")
         }
     }
 }
