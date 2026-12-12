@@ -299,6 +299,30 @@ final class CaseFileModel {
     /// (re-verified links, every cited source still cleared, protected identities scrubbed, banners),
     /// writes atomically, reads back and records the digest of the bytes on disk. A cancelled panel
     /// writes and records nothing; a refusal is recorded with its reason.
+    /// The claim table (export language): the same door as `exportDocument`, prepared by `prepareClaimTable`.
+    func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String, persona: WorkPersona?) {
+        guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(name.replacingOccurrences(of: "/", with: "-")).\(ext)"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }   // cancelled: nothing written, nothing recorded
+        let caseID = caseID, actor = actor
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                let pkg = try await outputs.prepareClaimTable(caseID: caseID, persona: persona, actor: actor)
+                let receipt = await outputs.write(pkg, to: url)
+                outputNotice = receipt.summary
+                error = receipt.status == .written && receipt.recorded ? nil : receipt.summary
+            } catch {
+                outputNotice = nil
+                report(error)
+            }
+            await load(app)
+        }
+    }
+
     func exportDocument(_ app: AppState, kind: CaseOutputKind, name: String, ext: String,
                         render: @escaping @Sendable (CaseFileSnapshot) -> String) {
         guard let outputs = app.caseOutputs else { error = String(localized: "The library isn't open yet; nothing was exported.", bundle: L10n.bundle); return }
@@ -3119,8 +3143,8 @@ struct CaseOutputsRow: View {
         case .disputeFile: StudioCaseLaunch.open(.dsStudio, from: model.caseID)
         case .production: showingProduction = true
         case .claimTable:
-            let lang = PersonaLanguage.for(persona, bundle: L10n.englishBundle)   // CS3: an export keeps its own language (CS5)
-            model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv") { CaseFileDocuments.claimTableCSV($0, lang: lang) }
+            // Export language (CS5 follow-up): the claim table is issued in the export language through the output service.
+            model.exportDocument(appState, kind: .findingsReport, name: "Claims - \(s.caseHeader.title)", ext: "csv", persona: persona)
         }
     }
 }

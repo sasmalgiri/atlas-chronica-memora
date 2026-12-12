@@ -228,8 +228,9 @@ public actor CaseOutputService {
 
     public func setHooks(_ h: Hooks) { hooks = h }
 
-    static let draftBanner = "> DRAFT case file — not an approved findings report.\n\n"
-    static let custodyBanner = "> INCOMPLETE — the custody record could not be read when this was released.\n\n"
+    // Export language (CS5 follow-up): the banners and the approval line are in the report's language (CaseReportText).
+    static var draftBanner: String { "> " + CaseReportText.text("report.banner.draft", "DRAFT case file — not an approved findings report.") + "\n\n" }
+    static var custodyBanner: String { "> " + CaseReportText.text("report.banner.custody", "INCOMPLETE — the custody record could not be read when this was released.") + "\n\n" }
 
     // MARK: - Prepare (freeze + revalidate + protect)
 
@@ -374,7 +375,51 @@ public actor CaseOutputService {
     /// rendered from the protected text and go through `prepareData` (every cited source re-checked against the
     /// export policy now, the rendered texts checked again for a protected name). `write` / `release` re-check
     /// at the moment of release. For `.png` the table is a second package (`.csv`) the caller releases with it.
-    public func prepareMap(_ request: CaseMapExportRequest, format: CaseMapExportFormat, route: CaseOutputRoute, actor: String) async throws -> CaseOutputPackage {
+    /// Export language (CS5 follow-up): the map export is frozen through the same issuance as a report — `issuance` when the
+    /// caller resolved one, else the default (the export-language preference, else the interface language; an internal
+    /// file) — rendered in its language and recorded with it in the manifest.
+    public func prepareMap(_ request: CaseMapExportRequest, format: CaseMapExportFormat, route: CaseOutputRoute, actor: String,
+                           issuance given: CaseIssuanceContext? = nil) async throws -> CaseOutputPackage {
+        let caseID = request.projection.caseID
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
+        var issuance = given
+        if issuance == nil {
+            let choice = CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .internalFile))
+            issuance = try await resolveIssuance(caseID: caseID, deliverable: .caseMap, choice: choice,
+                                                 interface: InterfaceLanguage.running, exportPreference: InterfaceLanguage.exportLanguage())
+        }
+        let lang = issuance?.appLanguage ?? .en
+        var pkg = try await L10n.withLanguage(lang) {
+            try await prepareMapInLanguage(request, format: format, route: route, actor: actor)
+        }
+        pkg.manifest?.issuance = issuance
+        return pkg
+    }
+
+    /// Export language (CS5 follow-up): the claim table (the journalist's fact-check record) through the same frozen path —
+    /// rendered in the issuance's language (default: the export-language preference, else the interface language), the
+    /// persona's words in that language, recorded with the issuance. Quotations, names and wording stay as written.
+    public func prepareClaimTable(caseID: UUID, persona: WorkPersona?, actor: String,
+                                  issuance given: CaseIssuanceContext? = nil) async throws -> CaseOutputPackage {
+        try await requireExport(caseID: caseID, actor: actor, recording: .findingsReport, route: .file)
+        var issuance = given
+        if issuance == nil {
+            let choice = CaseIssuanceChoice(recipient: CaseOutputRecipient(kind: .internalFile))
+            issuance = try await resolveIssuance(caseID: caseID, deliverable: .claimTable, choice: choice,
+                                                 interface: InterfaceLanguage.running, exportPreference: InterfaceLanguage.exportLanguage())
+        }
+        let lang = issuance?.appLanguage ?? .en
+        let render: @Sendable (CaseFileSnapshot) -> String = { s in
+            CaseFileDocuments.claimTableCSV(s, lang: PersonaLanguage.for(persona, bundle: CaseReportText.bundle))
+        }
+        var pkg = try await L10n.withLanguage(lang) {
+            try await prepare(caseID: caseID, kind: .findingsReport, route: .file, actor: actor, render: render)
+        }
+        pkg.manifest?.issuance = issuance
+        return pkg
+    }
+
+    private func prepareMapInLanguage(_ request: CaseMapExportRequest, format: CaseMapExportFormat, route: CaseOutputRoute, actor: String) async throws -> CaseOutputPackage {
         let caseID = request.projection.caseID
         let frozen: CaseMapExportFrozen
         let csv: String
@@ -390,9 +435,9 @@ public actor CaseOutputService {
             let shownSources = nodeSources + linkSources
             let places = try await CaseCitationText.read(database, versions: Set(shownSources.compactMap(\.sourceVersionID)),
                                                          objects: Set(shownSources.compactMap(\.objectID)), blocks: Set(shownSources.compactMap(\.blockID)))
-            var raw = CaseMapExportRenderer.freeze(request, restrictions: holds + [
-                "Protected source identities are removed from this export, as from every export.",
-                "Every cited source was re-checked against this case's export policy at the moment of release."], places: places)
+            let fixed = [CaseReportText.text("report.map.protected", "Protected source identities are removed from this export, as from every export."),
+                         CaseReportText.text("report.map.rechecked", "Every cited source was re-checked against this case's export policy at the moment of release.")]
+            var raw = CaseMapExportRenderer.freeze(request, restrictions: holds + fixed, places: places)
             guard !raw.items.isEmpty else { throw CaseOutputError.emptyContent }
             raw.references = try await typedReferences(request)
             var cache: [String: String] = [:]
@@ -795,13 +840,18 @@ extension CaseOutputService {
         let rev = String(fence.prefix(12))
         if let a = active.first(where: { $0.revisionFence == fence }) {
             // Ease fixes B — the approval is named by who and when; its identifier travels in the output's manifest.
-            return ("> APPROVED for release — approved by \(a.approvedBy) on \(Self.stamp(a.approvedAt))"
-                    + (a.selfReview ? " (self-approved: the case is worked alone)" : "") + "; it covers case revision \(rev) exactly.\n\n", a.id)
+            var line = "> " + CaseReportText.format("report.stamp.approved", "APPROVED for release — approved by %1$@ on %2$@", a.approvedBy, Self.stamp(a.approvedAt))
+            if a.selfReview { line += " " + CaseReportText.text("report.stamp.selfApproved", "(self-approved: the case is worked alone)") }
+            line += "; " + CaseReportText.format("report.stamp.covers", "it covers case revision %@ exactly.", rev) + "\n\n"
+            return (line, a.id)
         }
         if let earlier = active.first {
-            return ("> DRAFT — not approved. An approval exists for an earlier revision of the case (\(earlier.revisionFence.prefix(12))); the case has changed since, so it does not cover this output. Case revision \(rev), read \(Self.stamp(Date())).\n\n", nil)
+            let line = CaseReportText.format("report.stamp.earlier", "DRAFT — not approved. An approval exists for an earlier revision of the case (%1$@); the case has changed since, so it does not cover this output. Case revision %2$@, read %3$@.",
+                                             String(earlier.revisionFence.prefix(12)), rev, Self.stamp(Date()))
+            return ("> " + line + "\n\n", nil)
         }
-        return ("> Case revision \(rev), read \(Self.stamp(Date())). Not approved: a draft until a reviewer approves this revision.\n\n", nil)
+        let line = CaseReportText.format("report.stamp.draft", "Case revision %1$@, read %2$@. Not approved: a draft until a reviewer approves this revision.", rev, Self.stamp(Date()))
+        return ("> " + line + "\n\n", nil)
     }
 
     /// The release-time check for conclusion outputs (called by authorizeRelease).
@@ -1101,6 +1151,7 @@ extension CaseOutputService {
 
     /// How many case reports of this case were issued (written with an issuance record) — the cover's version counts on.
     func issuedReportCount(caseID: UUID) async throws -> Int {
+        try await CaseAccessPolicy.requireRead(database, caseID: caseID)
         let rows = try await database.query("""
             SELECT manifest_json FROM case_document_outputs WHERE case_id = ? AND kind = ? AND status = 'written';
             """, [.uuid(caseID), .text(CaseOutputKind.caseFileReport.rawValue)])

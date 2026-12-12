@@ -142,6 +142,10 @@ public nonisolated struct CaseDeliverable: Sendable, Equatable, Hashable {
         self.templateID = templateID; self.version = version; self.paper = paper
     }
     public static let caseFileReport = CaseDeliverable(templateID: "caseFileReport", version: "1")
+    /// The case map export (export language, CS5 follow-up).
+    public static let caseMap = CaseDeliverable(templateID: "caseMap", version: "1")
+    /// The claim table (journalist's fact-check record).
+    public static let claimTable = CaseDeliverable(templateID: "claimTable", version: "1")
 }
 
 public nonisolated enum CaseIssuanceDefaults {

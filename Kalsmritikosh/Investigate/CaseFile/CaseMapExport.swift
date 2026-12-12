@@ -152,30 +152,36 @@ public nonisolated enum CaseMapExportRenderer {
     /// restrictions applied now (holds, protection).
     public static func freeze(_ r: CaseMapExportRequest, restrictions: [String], timeZone: TimeZone = .current,
                               places: CaseCitationPlaces = CaseCitationPlaces()) -> CaseMapExportFrozen {
-        // CS3: an export keeps its own language — English until CS5 freezes the export language — whatever the interface's.
-        L10n.withLanguage(.en) { freezeInEnglish(r, restrictions: restrictions, timeZone: timeZone, places: places) }
+        // Export language (CS5 follow-up): the export is frozen in the language the output service renders it in (the
+        // issuance's export language, `L10n.withLanguage`), English when none is set — never the interface's by accident.
+        L10n.withLanguage(L10n.overrideLanguage ?? .en) { freezeInLanguage(r, restrictions: restrictions, timeZone: timeZone, places: places) }
     }
 
-    private static func freezeInEnglish(_ r: CaseMapExportRequest, restrictions: [String], timeZone: TimeZone,
+    private static func freezeInLanguage(_ r: CaseMapExportRequest, restrictions: [String], timeZone: TimeZone,
                                         places: CaseCitationPlaces) -> CaseMapExportFrozen {
         let p = r.projection
         let shown = Set(r.shown)
         let nodes = p.nodes.filter { shown.contains($0.id) }
         let links = r.links.compactMap { p.link($0) }.filter { shown.contains($0.from) && shown.contains($0.to) }
-        var header = ["Case map — \(p.title)", "View: \(r.viewTitle)"]
+        var header = [CaseReportText.format("report.map.title", "Case map — %@", p.title), CaseReportText.format("report.map.view", "View: %@", r.viewTitle)]
         switch r.state {
-        case .current(let at): header.append("State: the case as it was read at \(stamp(at)) (current).")
+        case .current(let at): header.append(CaseReportText.format("report.map.stateCurrent", "State: the case as it was read at %@ (current).", stamp(at)))
         case .recorded(let cp): header.append(cp.stateLabel)
         }
-        if let q = p.question { header.append("Question: \(q)") }
-        header.append("Scope fingerprint: \(r.scopeFingerprint ?? "not available")")
-        header.append("Shown: \(nodes.count) of \(p.nodes.count) item(s) and \(links.count) of \(p.links.count) link(s) — the rest of the case is not in this export.")
-        if let sel = r.selection, let n = p.node(sel) { header.append("Selected: \(n.title)") }
+        if let q = p.question { header.append(CaseReportText.format("report.map.question", "Question: %@", q)) }
+        let fingerprint = r.scopeFingerprint ?? CaseReportText.text("report.map.notAvailable", "not available")
+        header.append(CaseReportText.format("report.map.scope", "Scope fingerprint: %@", fingerprint))
+        header.append(CaseReportText.format("report.map.shown", "Shown: %1$@ of %2$@ item(s) and %3$@ of %4$@ link(s) — the rest of the case is not in this export.",
+                                            String(nodes.count), String(p.nodes.count), String(links.count), String(p.links.count)))
+        if let sel = r.selection, let n = p.node(sel) { header.append(CaseReportText.format("report.map.selected", "Selected: %@", n.title)) }
         header += restrictions
-        header.append("A map's layout, size or tidiness says nothing about whether anything is proved. Every link is traced to its sources in the table.")
-        let legend = CaseMapNodeKind.allCases.filter { $0 != .group }.map { "Item: \($0.label)" }
-            + CaseMapLinkType.allCases.map { "Link: \($0.label) (\($0.stroke.rawValue) line)" }
-            + CaseMapStatus.Kind.allCases.map { "State: \($0.label)" }
+        header.append(CaseReportText.text("report.map.proves", "A map's layout, size or tidiness says nothing about whether anything is proved. Every link is traced to its sources in the table."))
+        let itemWord = CaseReportText.text("report.map.legendItem", "Item: %@")
+        let linkWord = CaseReportText.text("report.map.legendLink", "Link: %1$@ (%2$@ line)")
+        let stateWord = CaseReportText.text("report.map.legendState", "State: %@")
+        var legend = CaseMapNodeKind.allCases.filter { $0 != .group }.map { String(format: itemWord, $0.label) }
+        legend += CaseMapLinkType.allCases.map { String(format: linkWord, $0.label, $0.stroke.rawValue) }
+        legend += CaseMapStatus.Kind.allCases.map { String(format: stateWord, $0.label) }
         let items = nodes.map { n in
             CaseMapExportFrozen.Item(ref: n.id.key, kind: n.kind.label, title: n.title, state: "\(n.status.kind.label): \(n.status.text)", review: n.review.label,
                                      recorded: day(n.recordedAt), event: eventText(n, zone: timeZone), sources: sourcesText(n.sources, places: places))
@@ -241,7 +247,7 @@ public nonisolated enum CaseMapExportRenderer {
     static func drawMap(_ f: CaseMapExportFrozen, placements: [String: CaseMapPoint], area: CGRect, ctx: CGContext) {
         let pts = f.items.compactMap { placements[$0.ref] }
         guard !pts.isEmpty else {
-            draw("No positioned items to draw; see the table.", in: area, size: 10, ctx: ctx)
+            draw(CaseReportText.text("report.map.noPositions", "No positioned items to draw; see the table."), in: area, size: 10, ctx: ctx)
             return
         }
         let minX = pts.map(\.x).min() ?? 0, maxX = pts.map(\.x).max() ?? 1, minY = pts.map(\.y).min() ?? 0, maxY = pts.map(\.y).max() ?? 1
@@ -256,8 +262,10 @@ public nonisolated enum CaseMapExportRenderer {
         ctx.setStrokeColor(CGColor(gray: 0.35, alpha: 1)); ctx.setLineWidth(0.8)
         for r in f.relations {
             guard let a = at(r.fromRef), let b = at(r.toRef) else { continue }
-            // The frozen export recorded the link type's English label (CS3: exports are frozen in English until CS5).
-            let dashed = L10n.withLanguage(.en) { CaseMapLinkType.allCases.first { $0.label == r.type }?.stroke }
+            // The frozen export recorded the link type's label in the export's language (drawn in that language too); an
+            // export frozen in English before is still matched.
+            let dashed = CaseMapLinkType.allCases.first { $0.label == r.type }?.stroke
+                ?? L10n.withLanguage(.en) { CaseMapLinkType.allCases.first { $0.label == r.type }?.stroke }
             ctx.setLineDash(phase: 0, lengths: dashed == .dashed ? [5, 3] : dashed == .dotted ? [1.5, 2.5] : [])
             ctx.move(to: a); ctx.addLine(to: b); ctx.strokePath()
         }
@@ -273,18 +281,26 @@ public nonisolated enum CaseMapExportRenderer {
 
     static func tableText(_ f: CaseMapExportFrozen) -> NSAttributedString {
         let s = NSMutableAttributedString()
-        s.append(attributed("Relationships and their evidence\n", 13, bold: true))
+        let none = CaseReportText.text("report.findings.noResponse", "none recorded")
+        let why = CaseReportText.text("report.map.why", "Why: %@"), asserted = CaseReportText.text("report.map.asserted", "Asserted: %@")
+        let state = CaseReportText.text("report.map.legendState", "State: %@"), sources = CaseReportText.text("report.map.sources", "Sources: %@")
+        s.append(attributed(CaseReportText.text("report.map.relations", "Relationships and their evidence") + "\n", 13, bold: true))
         for r in f.relations {
             s.append(attributed("\(r.from) — \(r.type) — \(r.to)\n", 9, bold: true))
-            s.append(attributed("Why: \(r.why)\nAsserted: \(r.assertedBy)\nState: \(r.state)\nSources: \(r.sources.isEmpty ? "none recorded" : r.sources)\n\n", 8.5))
+            let src = r.sources.isEmpty ? none : r.sources
+            let lines = [String(format: why, r.why), String(format: asserted, r.assertedBy), String(format: state, r.state), String(format: sources, src)]
+            s.append(attributed(lines.joined(separator: "\n") + "\n\n", 8.5))
         }
-        s.append(attributed("Items\n", 13, bold: true))
+        s.append(attributed(CaseReportText.text("report.map.items", "Items") + "\n", 13, bold: true))
         for i in f.items {
             s.append(attributed("\(i.kind): \(i.title)\n", 9, bold: true))
-            s.append(attributed("State: \(i.state) · \(i.review)" + (i.recorded.isEmpty ? "" : " · recorded \(i.recorded)") + (i.event.isEmpty ? "" : " · event date \(i.event)")
-                                + "\nSources: \(i.sources.isEmpty ? "none recorded" : i.sources)\n\n", 8.5))
+            var line = String(format: state, i.state + " · " + i.review)
+            if !i.recorded.isEmpty { line += " · " + CaseReportText.format("report.map.recorded", "recorded %@", i.recorded) }
+            if !i.event.isEmpty { line += " · " + CaseReportText.format("report.map.eventDate", "event date %@", i.event) }
+            let src = i.sources.isEmpty ? none : i.sources
+            s.append(attributed(line + "\n" + String(format: sources, src) + "\n\n", 8.5))
         }
-        s.append(attributed("Legend\n", 13, bold: true))
+        s.append(attributed(CaseReportText.text("report.map.legend", "Legend") + "\n", 13, bold: true))
         s.append(attributed(f.legend.joined(separator: "\n") + "\n", 8.5))
         return s
     }
