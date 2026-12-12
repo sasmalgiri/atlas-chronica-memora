@@ -1096,5 +1096,37 @@
  "caseTemplate.personal.title": "個人糾紛",
  "issue.template.caseFileReport": "案件檔案報告",
  "issue.template.caseMap": "案件圖",
- "issue.template.claimTable": "說法查核表"
+ "issue.template.claimTable": "說法查核表",
+ "noun.case.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此案件的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.case.foundNamesCapped": "文件中有 %1$lld 個名稱不是此案件的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.matter.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此委任案件的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.matter.foundNamesCapped": "文件中有 %1$lld 個名稱不是此委任案件的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.story.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此報導的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.story.foundNamesCapped": "文件中有 %1$lld 個名稱不是此報導的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.project.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此專案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.project.foundNamesCapped": "文件中有 %1$lld 個名稱不是此專案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.claim.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此理賠案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.claim.foundNamesCapped": "文件中有 %1$lld 個名稱不是此理賠案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.engagement.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此委託案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.engagement.foundNamesCapped": "文件中有 %1$lld 個名稱不是此委託案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.researchCase.foundNames": {
+  "other": "文件中有 %lld 個名稱不是此研究案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.researchCase.foundNamesCapped": "文件中有 %1$lld 個名稱不是此研究案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。",
+ "noun.ownFile.foundNames": {
+  "other": "文件中有 %lld 個名稱不是我的卷宗的人物 — 以淡色繪製；選擇其中一個即可新增。"
+ },
+ "noun.ownFile.foundNamesCapped": "文件中有 %1$lld 個名稱不是我的卷宗的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
 }

@@ -1107,5 +1107,45 @@
  "caseTemplate.personal.title": "Uma disputa pessoal",
  "issue.template.caseFileReport": "Relatório do caso",
  "issue.template.caseMap": "Mapa do caso",
- "issue.template.claimTable": "Tabela de alegações"
+ "issue.template.claimTable": "Tabela de alegações",
+ "noun.case.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa deste caso: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas deste caso: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.case.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas deste caso: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.matter.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa desta demanda: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas desta demanda: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.matter.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas desta demanda: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.story.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa desta matéria: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas desta matéria: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.story.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas desta matéria: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.project.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa deste projeto: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas deste projeto: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.project.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas deste projeto: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.claim.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa deste sinistro: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas deste sinistro: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.claim.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas deste sinistro: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.engagement.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa deste trabalho: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas deste trabalho: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.engagement.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas deste trabalho: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.researchCase.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa deste caso de pesquisa: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas deste caso de pesquisa: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.researchCase.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas deste caso de pesquisa: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados.",
+ "noun.ownFile.foundNames": {
+  "one": "%lld nome nos documentos não é uma pessoa do meu assunto: desenhado esmaecido; selecione-o para adicioná-lo.",
+  "other": "%lld nomes nos documentos não são pessoas do meu assunto: desenhados esmaecidos; selecione um para adicioná-lo."
+ },
+ "noun.ownFile.foundNamesCapped": "%1$lld nomes nos documentos não são pessoas do meu assunto: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
 }

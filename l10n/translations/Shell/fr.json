@@ -1107,5 +1107,45 @@
  "caseTemplate.personal.title": "Un litige personnel",
  "issue.template.caseFileReport": "Rapport du dossier de l’affaire",
  "issue.template.caseMap": "Carte de l’affaire",
- "issue.template.claimTable": "Tableau des affirmations"
+ "issue.template.claimTable": "Tableau des affirmations",
+ "noun.case.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de cette affaire — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de cette affaire — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.case.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de cette affaire — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.matter.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de ce dossier — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de ce dossier — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.matter.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de ce dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.story.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de cet article — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de cet article — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.story.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de cet article — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.project.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de ce projet — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de ce projet — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.project.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de ce projet — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.claim.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de ce sinistre — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de ce sinistre — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.claim.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de ce sinistre — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.engagement.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de ce mandat — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de ce mandat — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.engagement.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de ce mandat — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.researchCase.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de cette enquête généalogique — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de cette enquête généalogique — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.researchCase.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de cette enquête généalogique — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés.",
+ "noun.ownFile.foundNames": {
+  "one": "%lld nom dans les documents n’est pas une personne de mon dossier — dessiné en estompé ; sélectionnez-le pour l’ajouter.",
+  "other": "%lld noms dans les documents ne sont pas des personnes de mon dossier — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+ },
+ "noun.ownFile.foundNamesCapped": "%1$lld noms dans les documents ne sont pas des personnes de mon dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
 }

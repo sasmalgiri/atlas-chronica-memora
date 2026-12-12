@@ -85,4 +85,29 @@ struct CaseMapHoverCardTests {
         // The old arrowhead (30 units from the centre, under the card) is gone.
         #expect(!canvas.contains("cos(angle) * 30 * vp.scale"))
     }
+
+    @Test("The found-names note is one whole sentence per case noun, in every language — never “this case” pasted into another sentence")
+    @MainActor func foundNamesSentencePerNoun() {
+        // English: the profession's word, singular and plural, all drawn or some counted.
+        #expect(L10n.withLanguage(.en) { CaseMapCanvas.foundNamesLine(total: 1, drawn: 1, caseWord: "matter") }
+                == "1 name in the documents is not a person of this matter — drawn faded; select it to add it.")
+        #expect(L10n.withLanguage(.en) { CaseMapCanvas.foundNamesLine(total: 14, drawn: 12, caseWord: "file") }
+                == "14 names in the documents are not people of my file — the 12 named most often are drawn faded (select one to add it); the other 2 are counted, not drawn.")
+        // GUI walk 2026-12-12: German read "keine Person von dieser Fall", Hindi "यह केस का".
+        let de = L10n.withLanguage(.de) { CaseMapCanvas.foundNamesLine(total: 1, drawn: 1, caseWord: "case") }
+        #expect(de.contains("keine Person dieses Falls") && !de.contains("von dieser"), "\(de)")
+        let hi = L10n.withLanguage(.hi) { CaseMapCanvas.foundNamesLine(total: 3, drawn: 3, caseWord: "case") }
+        #expect(hi.contains("इस केस के") && !hi.contains("यह केस"), "\(hi)")
+        #expect(L10n.withLanguage(.de) { CaseMapCanvas.foundNamesLine(total: 14, drawn: 12, caseWord: "matter") }.contains("dieses Mandats"))
+        // Every noun has its own sentence in every language: translated, with its numbers, never the English.
+        for lang in AppLanguage.allCases where lang != .en {
+            for noun in CaseNoun.allCases {
+                let one = L10n.withLanguage(lang) { noun.foundNames(total: 5) }
+                let capped = L10n.withLanguage(lang) { noun.foundNamesCapped(total: 14, drawn: 12, counted: 2) }
+                let english = L10n.withLanguage(.en) { noun.foundNames(total: 5) }
+                #expect(one != english && one.contains("5"), "\(lang.rawValue) \(noun.rawValue): \(one)")
+                #expect(capped.contains("14") && capped.contains("12") && capped.contains("2") && !capped.contains("names in the documents"), "\(lang.rawValue) \(noun.rawValue)")
+            }
+        }
+    }
 }

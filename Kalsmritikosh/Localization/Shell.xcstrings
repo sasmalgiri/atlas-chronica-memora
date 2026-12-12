@@ -51679,6 +51679,257 @@
         }
       }
     },
+    "noun.case.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the case (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Falls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Falls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this case — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this case — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este caso: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este caso: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de cette affaire — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de cette affaire — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस केस का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस केस के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo caso: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo caso: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 사건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa deste caso: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas deste caso: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此案件的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此案件的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.case.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the case; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Falls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this case — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este caso: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de cette affaire — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस केस के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo caso: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 사건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas deste caso: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此案件的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此案件的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+          }
+        }
+      }
+    },
     "noun.case.glance" : {
       "comment" : "Heading of the case overview section.",
       "extractionState" : "extracted_with_value",
@@ -54014,6 +54265,257 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "所有專業畫面。一般理賠案都不需要用到它們：在「理賠案」中開始與繼續處理，在「證據」中加入並審閱文件，在「搜尋」中搜尋或提問，在「成果」中找到已儲存的工作。這裡的每個畫面也都在 ⌘K 命令面板中。"
+          }
+        }
+      }
+    },
+    "noun.claim.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the claim (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Schadenfalls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Schadenfalls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this claim — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this claim — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este siniestro: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este siniestro: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de ce sinistre — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de ce sinistre — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस क्लेम का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस क्लेम के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo sinistro: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo sinistro: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの請求案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 보험금 청구 건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa deste sinistro: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas deste sinistro: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此理赔案的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此理賠案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.claim.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the claim; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Schadenfalls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this claim — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este siniestro: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de ce sinistre — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस क्लेम के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo sinistro: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの請求案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 보험금 청구 건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas deste sinistro: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此理赔案的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此理賠案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
           }
         }
       }
@@ -56357,6 +56859,257 @@
         }
       }
     },
+    "noun.engagement.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the engagement (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Auftrags – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Auftrags – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this engagement — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this engagement — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este encargo: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este encargo: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de ce mandat — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de ce mandat — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस एंगेजमेंट का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस एंगेजमेंट के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo incarico: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo incarico: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの受託業務の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 수임 업무의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa deste trabalho: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas deste trabalho: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此委托业务的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此委託案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.engagement.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the engagement; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Auftrags – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this engagement — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este encargo: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de ce mandat — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस एंगेजमेंट के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo incarico: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの受託業務の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 수임 업무의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas deste trabalho: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此委托业务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此委託案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+          }
+        }
+      }
+    },
     "noun.engagement.glance" : {
       "comment" : "Heading of the engagement overview section.",
       "extractionState" : "extracted_with_value",
@@ -58696,6 +59449,257 @@
         }
       }
     },
+    "noun.matter.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the matter (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Mandats – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Mandats – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this matter — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this matter — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este asunto: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este asunto: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de ce dossier — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de ce dossier — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस मामले का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस मामले के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questa pratica: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questa pratica: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの事件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 법률 사건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa desta demanda: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas desta demanda: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此法律事务的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此委任案件的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.matter.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the matter; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Mandats – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this matter — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este asunto: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de ce dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस मामले के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questa pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの事件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 법률 사건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas desta demanda: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此法律事务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此委任案件的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+          }
+        }
+      }
+    },
     "noun.matter.glance" : {
       "comment" : "Heading of the matter overview section.",
       "extractionState" : "extracted_with_value",
@@ -61031,6 +62035,257 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "所有專業畫面。一般卷宗都不需要用到它們：在「我的卷宗」中開始與繼續處理，在「證據」中加入並審閱文件，在「搜尋」中搜尋或提問，在「成果」中找到已儲存的工作。這裡的每個畫面也都在 ⌘K 命令面板中。"
+          }
+        }
+      }
+    },
+    "noun.ownFile.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the ownFile (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person meiner Akte – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen meiner Akte – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of my file — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of my file — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de mi expediente: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de mi expediente: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de mon dossier — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de mon dossier — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम मेरी फ़ाइल का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम मेरी फ़ाइल के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona della mia pratica: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone della mia pratica: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前は自分の案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 내 파일의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa do meu assunto: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas do meu assunto: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是我的事务的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是我的卷宗的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.ownFile.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the ownFile; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen meiner Akte – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of my file — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de mi expediente: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de mon dossier — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम मेरी फ़ाइल के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone della mia pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前は自分の案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 내 파일의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas do meu assunto: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是我的事务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是我的卷宗的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
           }
         }
       }
@@ -63446,6 +64701,257 @@
         }
       }
     },
+    "noun.project.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the project (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Projekts – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Projekts – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this project — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this project — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este proyecto: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este proyecto: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de ce projet — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de ce projet — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस प्रोजेक्ट का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस प्रोजेक्ट के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo progetto: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo progetto: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこのプロジェクトの人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 프로젝트의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa deste projeto: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas deste projeto: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此项目的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此專案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.project.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the project; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Projekts – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this project — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este proyecto: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de ce projet — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस प्रोजेक्ट के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo progetto: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこのプロジェクトの人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 프로젝트의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas deste projeto: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此项目的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此專案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+          }
+        }
+      }
+    },
     "noun.project.glance" : {
       "comment" : "Heading of the project overview section.",
       "extractionState" : "extracted_with_value",
@@ -65785,6 +67291,257 @@
         }
       }
     },
+    "noun.researchCase.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the researchCase (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Forschungsfalls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Forschungsfalls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this research case — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this research case — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este caso de investigación: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este caso de investigación: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de cette enquête généalogique — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de cette enquête généalogique — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस शोध केस का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस शोध केस के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo caso di ricerca: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo caso di ricerca: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの家系調査案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 조사 과제의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa deste caso de pesquisa: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas deste caso de pesquisa: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此研究案的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此研究案的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.researchCase.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the researchCase; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Forschungsfalls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this research case — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este caso de investigación: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de cette enquête généalogique — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस शोध केस के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo caso di ricerca: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの家系調査案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 조사 과제의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas deste caso de pesquisa: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此研究案的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此研究案的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
+          }
+        }
+      }
+    },
     "noun.researchCase.glance" : {
       "comment" : "Heading of the research case overview section.",
       "extractionState" : "extracted_with_value",
@@ -68120,6 +69877,257 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "所有專業畫面。一般報導都不需要用到它們：在「報導」中開始與繼續處理，在「證據」中加入並審閱文件，在「搜尋」中搜尋或提問，在「成果」中找到已儲存的工作。這裡的每個畫面也都在 ⌘K 命令面板中。"
+          }
+        }
+      }
+    },
+    "noun.story.foundNames" : {
+      "comment" : "Case map note: names found in the documents that are not people of the story (plural forms).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Name in den Dokumenten ist keine Person dieses Beitrags – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld Namen in den Dokumenten sind keine Personen dieses Beitrags – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld name in the documents is not a person of this story — drawn faded; select it to add it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld names in the documents are not people of this story — drawn faded; select one to add it."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombre de los documentos no es una persona de este reportaje: se dibuja atenuado; selecciónelo para añadirlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nombres de los documentos no son personas de este reportaje: se dibujan atenuados; seleccione uno para añadirlo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nom dans les documents n’est pas une personne de cet article — dessiné en estompé ; sélectionnez-le pour l’ajouter."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld noms dans les documents ne sont pas des personnes de cet article — dessinés en estompé ; sélectionnez-en un pour l’ajouter."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस स्टोरी का व्यक्ति नहीं है — फीका दिखाया गया; जोड़ने के लिए इसे चुनें।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "दस्तावेज़ों में %lld नाम इस स्टोरी के लोग नहीं हैं — फीके दिखाए गए; जोड़ने के लिए कोई एक चुनें।"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nei documenti non è una persona di questo servizio: disegnato attenuato; selezionalo per aggiungerlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomi nei documenti non sono persone di questo servizio: disegnati attenuati; selezionane uno per aggiungerlo."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "書類内の%lld件の名前はこの記事の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "문서의 이름 %lld개는 이 기사의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nome nos documentos não é uma pessoa desta matéria: desenhado esmaecido; selecione-o para adicioná-lo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld nomes nos documentos não são pessoas desta matéria: desenhados esmaecidos; selecione um para adicioná-lo."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文稿中有 %lld 个名称不是此报道的人员 — 以淡色绘制；选择其中一个即可添加。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "文件中有 %lld 個名稱不是此報導的人物 — 以淡色繪製；選擇其中一個即可新增。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noun.story.foundNamesCapped" : {
+      "comment" : "Case map note: names found in the documents that are not people of the story; the first number is the total, then how many are drawn, then how many are only counted.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld Namen in den Dokumenten sind keine Personen dieses Beitrags – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld names in the documents are not people of this story — the %2$lld named most often are drawn faded (select one to add it); the other %3$lld are counted, not drawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nombres de los documentos no son personas de este reportaje: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld noms dans les documents ne sont pas des personnes de cet article — les %2$lld les plus cités sont dessinés en estompé (sélectionnez-en un pour l’ajouter) ; les %3$lld autres sont comptés, pas dessinés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "दस्तावेज़ों में %1$lld नाम इस स्टोरी के लोग नहीं हैं — सबसे अधिक बार आए %2$lld नाम फीके दिखाए गए हैं (जोड़ने के लिए कोई एक चुनें); बाकी %3$lld गिने गए हैं, दिखाए नहीं गए।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomi nei documenti non sono persone di questo servizio: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "書類内の%1$lld件の名前はこの記事の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "문서의 이름 %1$lld개는 이 기사의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld nomes nos documentos não são pessoas desta matéria: os %2$lld mais citados são desenhados esmaecidos (selecione um para adicioná-lo); os outros %3$lld são contados, não desenhados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文稿中有 %1$lld 个名称不是此报道的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件中有 %1$lld 個名稱不是此報導的人物 — 最常出現的 %2$lld 個以淡色繪製（選擇其中一個即可新增）；其餘 %3$lld 個只計數，不繪製。"
           }
         }
       }

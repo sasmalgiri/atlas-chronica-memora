@@ -1096,5 +1096,37 @@
  "caseTemplate.personal.title": "个人纠纷",
  "issue.template.caseFileReport": "案件档案报告",
  "issue.template.caseMap": "案件图谱",
- "issue.template.claimTable": "说法核查表"
+ "issue.template.claimTable": "说法核查表",
+ "noun.case.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此案件的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.case.foundNamesCapped": "文稿中有 %1$lld 个名称不是此案件的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.matter.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此法律事务的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.matter.foundNamesCapped": "文稿中有 %1$lld 个名称不是此法律事务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.story.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此报道的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.story.foundNamesCapped": "文稿中有 %1$lld 个名称不是此报道的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.project.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此项目的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.project.foundNamesCapped": "文稿中有 %1$lld 个名称不是此项目的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.claim.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此理赔案的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.claim.foundNamesCapped": "文稿中有 %1$lld 个名称不是此理赔案的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.engagement.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此委托业务的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.engagement.foundNamesCapped": "文稿中有 %1$lld 个名称不是此委托业务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.researchCase.foundNames": {
+  "other": "文稿中有 %lld 个名称不是此研究案的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.researchCase.foundNamesCapped": "文稿中有 %1$lld 个名称不是此研究案的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。",
+ "noun.ownFile.foundNames": {
+  "other": "文稿中有 %lld 个名称不是我的事务的人员 — 以淡色绘制；选择其中一个即可添加。"
+ },
+ "noun.ownFile.foundNamesCapped": "文稿中有 %1$lld 个名称不是我的事务的人员 — 最常出现的 %2$lld 个以淡色绘制（选择其中一个即可添加）；其余 %3$lld 个只计数，不绘制。"
 }

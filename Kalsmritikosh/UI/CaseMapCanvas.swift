@@ -1250,12 +1250,11 @@ struct CaseMapCanvas: View {
 
     /// "14 other names in the documents are not people of this case — 12 are drawn faded; select one to add it."
     static func foundNamesLine(total: Int, drawn: Int, caseWord: String) -> String {
-        let of = CaseMapHoverCard.thisCase(caseWord)
-        if drawn >= total {
-            return String(localized: "\(total) names in the documents are not people of \(of) — drawn faded; select one to add it.", bundle: L10n.bundle)
-        }
-        let counted = total - drawn
-        return String(localized: "\(total) names in the documents are not people of \(of) — the \(drawn) named most often are drawn faded (select one to add it); the other \(counted) are counted, not drawn.", bundle: L10n.bundle)
+        // One whole sentence per case noun (GUI walk 2026-12-12: the "this case" phrase pasted into one sentence did not
+        // agree with it in German or Hindi).
+        let noun = CaseNoun.from(conceptWord: caseWord)
+        if drawn >= total { return noun.foundNames(total: total) }
+        return noun.foundNamesCapped(total: total, drawn: drawn, counted: total - drawn)
     }
 }
 

@@ -1107,5 +1107,45 @@
  "caseTemplate.personal.title": "Eine persönliche Streitigkeit",
  "issue.template.caseFileReport": "Fallaktenbericht",
  "issue.template.caseMap": "Fallkarte",
- "issue.template.claimTable": "Tabelle der Behauptungen"
+ "issue.template.claimTable": "Tabelle der Behauptungen",
+ "noun.case.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Falls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Falls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.case.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Falls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.matter.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Mandats – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Mandats – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.matter.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Mandats – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.story.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Beitrags – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Beitrags – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.story.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Beitrags – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.project.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Projekts – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Projekts – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.project.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Projekts – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.claim.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Schadenfalls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Schadenfalls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.claim.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Schadenfalls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.engagement.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Auftrags – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Auftrags – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.engagement.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Auftrags – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.researchCase.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person dieses Forschungsfalls – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen dieses Forschungsfalls – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.researchCase.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen dieses Forschungsfalls – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet.",
+ "noun.ownFile.foundNames": {
+  "one": "%lld Name in den Dokumenten ist keine Person meiner Akte – blass dargestellt; wählen Sie ihn aus, um ihn hinzuzufügen.",
+  "other": "%lld Namen in den Dokumenten sind keine Personen meiner Akte – blass dargestellt; wählen Sie einen aus, um ihn hinzuzufügen."
+ },
+ "noun.ownFile.foundNamesCapped": "%1$lld Namen in den Dokumenten sind keine Personen meiner Akte – die %2$lld am häufigsten genannten sind blass dargestellt (wählen Sie einen aus, um ihn hinzuzufügen); die übrigen %3$lld werden gezählt, nicht gezeichnet."
 }

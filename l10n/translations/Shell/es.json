@@ -1107,5 +1107,45 @@
  "caseTemplate.personal.title": "Una disputa personal",
  "issue.template.caseFileReport": "Informe del expediente del caso",
  "issue.template.caseMap": "Mapa del caso",
- "issue.template.claimTable": "Tabla de afirmaciones"
+ "issue.template.claimTable": "Tabla de afirmaciones",
+ "noun.case.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este caso: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este caso: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.case.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este caso: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.matter.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este asunto: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este asunto: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.matter.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este asunto: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.story.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este reportaje: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este reportaje: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.story.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este reportaje: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.project.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este proyecto: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este proyecto: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.project.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este proyecto: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.claim.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este siniestro: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este siniestro: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.claim.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este siniestro: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.engagement.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este encargo: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este encargo: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.engagement.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este encargo: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.researchCase.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de este caso de investigación: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de este caso de investigación: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.researchCase.foundNamesCapped": "%1$lld nombres de los documentos no son personas de este caso de investigación: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan.",
+ "noun.ownFile.foundNames": {
+  "one": "%lld nombre de los documentos no es una persona de mi expediente: se dibuja atenuado; selecciónelo para añadirlo.",
+  "other": "%lld nombres de los documentos no son personas de mi expediente: se dibujan atenuados; seleccione uno para añadirlo."
+ },
+ "noun.ownFile.foundNamesCapped": "%1$lld nombres de los documentos no son personas de mi expediente: los %2$lld más mencionados se dibujan atenuados (seleccione uno para añadirlo); los otros %3$lld se cuentan, no se dibujan."
 }

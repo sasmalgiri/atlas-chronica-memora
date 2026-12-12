@@ -1107,5 +1107,45 @@
  "caseTemplate.personal.title": "Una controversia personale",
  "issue.template.caseFileReport": "Report del fascicolo del caso",
  "issue.template.caseMap": "Mappa del caso",
- "issue.template.claimTable": "Tabella delle affermazioni"
+ "issue.template.claimTable": "Tabella delle affermazioni",
+ "noun.case.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo caso: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo caso: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.case.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo caso: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.matter.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questa pratica: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questa pratica: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.matter.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questa pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.story.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo servizio: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo servizio: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.story.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo servizio: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.project.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo progetto: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo progetto: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.project.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo progetto: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.claim.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo sinistro: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo sinistro: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.claim.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo sinistro: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.engagement.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo incarico: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo incarico: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.engagement.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo incarico: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.researchCase.foundNames": {
+  "one": "%lld nome nei documenti non è una persona di questo caso di ricerca: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone di questo caso di ricerca: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.researchCase.foundNamesCapped": "%1$lld nomi nei documenti non sono persone di questo caso di ricerca: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati.",
+ "noun.ownFile.foundNames": {
+  "one": "%lld nome nei documenti non è una persona della mia pratica: disegnato attenuato; selezionalo per aggiungerlo.",
+  "other": "%lld nomi nei documenti non sono persone della mia pratica: disegnati attenuati; selezionane uno per aggiungerlo."
+ },
+ "noun.ownFile.foundNamesCapped": "%1$lld nomi nei documenti non sono persone della mia pratica: i %2$lld citati più spesso sono disegnati attenuati (selezionane uno per aggiungerlo); gli altri %3$lld sono contati, non disegnati."
 }

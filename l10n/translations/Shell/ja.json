@@ -1096,5 +1096,37 @@
  "caseTemplate.personal.title": "個人的な紛争",
  "issue.template.caseFileReport": "案件ファイル報告書",
  "issue.template.caseMap": "案件マップ",
- "issue.template.claimTable": "主張の一覧表"
+ "issue.template.claimTable": "主張の一覧表",
+ "noun.case.foundNames": {
+  "other": "書類内の%lld件の名前はこの案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.case.foundNamesCapped": "書類内の%1$lld件の名前はこの案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.matter.foundNames": {
+  "other": "書類内の%lld件の名前はこの事件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.matter.foundNamesCapped": "書類内の%1$lld件の名前はこの事件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.story.foundNames": {
+  "other": "書類内の%lld件の名前はこの記事の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.story.foundNamesCapped": "書類内の%1$lld件の名前はこの記事の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.project.foundNames": {
+  "other": "書類内の%lld件の名前はこのプロジェクトの人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.project.foundNamesCapped": "書類内の%1$lld件の名前はこのプロジェクトの人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.claim.foundNames": {
+  "other": "書類内の%lld件の名前はこの請求案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.claim.foundNamesCapped": "書類内の%1$lld件の名前はこの請求案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.engagement.foundNames": {
+  "other": "書類内の%lld件の名前はこの受託業務の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.engagement.foundNamesCapped": "書類内の%1$lld件の名前はこの受託業務の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.researchCase.foundNames": {
+  "other": "書類内の%lld件の名前はこの家系調査案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.researchCase.foundNamesCapped": "書類内の%1$lld件の名前はこの家系調査案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。",
+ "noun.ownFile.foundNames": {
+  "other": "書類内の%lld件の名前は自分の案件の人物ではありません。薄く表示しています。追加するには1つを選択してください。"
+ },
+ "noun.ownFile.foundNamesCapped": "書類内の%1$lld件の名前は自分の案件の人物ではありません。最も多く出てくる%2$lld件を薄く表示しています（追加するには1つを選択）。残りの%3$lld件は数えるだけで表示していません。"
 }

@@ -1096,5 +1096,37 @@
  "caseTemplate.personal.title": "개인 분쟁",
  "issue.template.caseFileReport": "사건 파일 보고서",
  "issue.template.caseMap": "사건 맵",
- "issue.template.claimTable": "주장 표"
+ "issue.template.claimTable": "주장 표",
+ "noun.case.foundNames": {
+  "other": "문서의 이름 %lld개는 이 사건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.case.foundNamesCapped": "문서의 이름 %1$lld개는 이 사건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.matter.foundNames": {
+  "other": "문서의 이름 %lld개는 이 법률 사건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.matter.foundNamesCapped": "문서의 이름 %1$lld개는 이 법률 사건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.story.foundNames": {
+  "other": "문서의 이름 %lld개는 이 기사의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.story.foundNamesCapped": "문서의 이름 %1$lld개는 이 기사의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.project.foundNames": {
+  "other": "문서의 이름 %lld개는 이 프로젝트의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.project.foundNamesCapped": "문서의 이름 %1$lld개는 이 프로젝트의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.claim.foundNames": {
+  "other": "문서의 이름 %lld개는 이 보험금 청구 건의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.claim.foundNamesCapped": "문서의 이름 %1$lld개는 이 보험금 청구 건의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.engagement.foundNames": {
+  "other": "문서의 이름 %lld개는 이 수임 업무의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.engagement.foundNamesCapped": "문서의 이름 %1$lld개는 이 수임 업무의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.researchCase.foundNames": {
+  "other": "문서의 이름 %lld개는 이 조사 과제의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.researchCase.foundNamesCapped": "문서의 이름 %1$lld개는 이 조사 과제의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다.",
+ "noun.ownFile.foundNames": {
+  "other": "문서의 이름 %lld개는 내 파일의 인물이 아닙니다. 흐리게 표시됩니다. 추가하려면 하나를 선택하세요."
+ },
+ "noun.ownFile.foundNamesCapped": "문서의 이름 %1$lld개는 내 파일의 인물이 아닙니다. 가장 자주 나오는 %2$lld개는 흐리게 표시됩니다(추가하려면 하나를 선택). 나머지 %3$lld개는 개수만 세고 표시하지 않습니다."
 }

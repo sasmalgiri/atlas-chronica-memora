@@ -46,5 +46,37 @@
  "map.card.origins": {
   "one": "%1$lld record — %2$@",
   "other": "%1$lld records — %2$@"
+ },
+ "noun.case.foundNames": {
+  "one": "%lld name in the documents is not a person of this case — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this case — drawn faded; select one to add it."
+ },
+ "noun.matter.foundNames": {
+  "one": "%lld name in the documents is not a person of this matter — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this matter — drawn faded; select one to add it."
+ },
+ "noun.story.foundNames": {
+  "one": "%lld name in the documents is not a person of this story — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this story — drawn faded; select one to add it."
+ },
+ "noun.project.foundNames": {
+  "one": "%lld name in the documents is not a person of this project — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this project — drawn faded; select one to add it."
+ },
+ "noun.claim.foundNames": {
+  "one": "%lld name in the documents is not a person of this claim — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this claim — drawn faded; select one to add it."
+ },
+ "noun.engagement.foundNames": {
+  "one": "%lld name in the documents is not a person of this engagement — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this engagement — drawn faded; select one to add it."
+ },
+ "noun.researchCase.foundNames": {
+  "one": "%lld name in the documents is not a person of this research case — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of this research case — drawn faded; select one to add it."
+ },
+ "noun.ownFile.foundNames": {
+  "one": "%lld name in the documents is not a person of my file — drawn faded; select it to add it.",
+  "other": "%lld names in the documents are not people of my file — drawn faded; select one to add it."
  }
 }
